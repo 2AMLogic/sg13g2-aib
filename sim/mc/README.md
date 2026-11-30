@@ -16,8 +16,10 @@ The manifest cites all six rows under `spec_rows."6.analog"`. Item 6 / analog is
 (`check_failed`). The November 12 TX records for T-13 and T-14 fail the 7-sigma gate
 on the pad cell that predates the XResd change in `e47bb80`. The current cell's TX skew
 is unmeasured. [Issue #447](https://github.com/2AMLogic/sg13g2-aib/issues/447) tracks both reruns.
-On the adopted cell, T-10, T-15 and T-16 pass. T-19 fails the 150 ps capture aperture
-limit at low-supply ss/sf corners. Issue #190 tracks the output-stage work.
+On the adopted cell, T-10, T-15 and T-16 pass the mechanical pooled `klt yield` gate
+(for T-16, the binding corner `sf/1.080V/27C` has a per-corner point estimate of 6.18;
+DR-0019 leaves the pooled-vs-per-corner closure rule provisional). T-19 fails the 150 ps
+capture aperture limit at low-supply ss/sf corners. Issue #190 tracks the output-stage work.
 
 ## Method
 
@@ -99,8 +101,8 @@ Single-edge benches over `spec/channel/channel_rc.cir` (CH-3MM-RC, nominal chann
 `sim/channel-eye` lane (`edge_lane.inc`: TX, pad ESD, channel, pad ESD, RX, 5 fF on DOUT) as
 subject. `tb_t15.cir`: lane A rises and complement lane B falls together; skew is B's falling
 minus A's rising mid-rail crossing of the RX pad node. `tb_t16.cir`: lane A rises, the
-center-aligned clock pair (`rxc - rxcb`) rises 500 ps later; the graded quantity is data-to-clock
-delay minus the nominal 0.5 UI. Measured cost is about 0.5 s (T-15) and 0.7 s (T-16) of ngspice
+center-aligned clock pair (`rxc - rxcb`) crosses zero 500 ps later; the graded quantity is
+the delay from A's mid-rail crossing to `rxc - rxcb = 0`, minus the nominal 0.5 UI. Measured cost is about 0.5 s (T-15) and 0.7 s (T-16) of ngspice
 per unit, against about 22 s per corner for the PRBS bench. Limits +-60 ps / +-30 ps, `target_sigma` 7
 (signed difference; see below). 45 corners, seeds 4415 / 4420, negative-control seeds 4416 / 4421.
 Both supplies of every block move together on the grid (`vdd_*` in lockstep, as the channel-eye grid).
@@ -151,7 +153,8 @@ margin; the two-edge DDR disposition at the receiver outputs is recorded in
 Single-edge benches at the TX pad node (near-side output: `aib_tx_data` / `aib_tx_clk` plus `aib_pad_esd`;
 no channel, no receiver). `tb_t13.cir`: lane A rises and complement lane B falls together; skew is B's
 falling minus A's rising mid-rail crossing. `tb_t14.cir`: lane A rises, the center-aligned `aib_tx_clk` pair
-(`padc - padcb`) rises 500 ps later; the graded quantity is data-to-clock delay minus the nominal 0.5 UI.
+(`padc - padcb`) crosses zero 500 ps later; the graded quantity is the delay from A's mid-rail
+crossing to `padc - padcb = 0`, minus the nominal 0.5 UI.
 Limits +-40 ps / +-20 ps (0.04 / 0.02 UI at 1 Gb/s), `target_sigma` 7 per side as proposed in DR-0019.
 45 corners, supplies of each block in lockstep, seeds 4413 / 4418, negative-control seeds 4414 / 4419.
 N: a 20-draw pilot (900 samples) gave a `klt yield` required N of 183 for both rows, so the pilot is the
@@ -213,8 +216,11 @@ append-only evidence; nothing was tuned.
 
 ## Assumptions for ratification (not in the spec)
 
-- T-13 through T-16 use signed crossing-time differences with limits +-bound. DR-0019 reads
-  "14 sigma peak-to-peak" as `target_sigma` 7 on each side.
+- T-13 through T-16 use signed crossing-time differences (mid-rail `0.5 * VDD` on both data
+  lanes for T-13/T-15; data mid-rail to differential clock zero crossing `V(clk) - V(clkb) = 0`
+  minus 0.5 UI for T-14/T-16) with request limits `+-bound` and `target_sigma` 7 on each side
+  (DR-0019). DR-0019 ratifies the per-draw observable and request parameterization while
+  leaving the pooled-vs-per-corner pass/fail closure rule provisional.
 - T-19 (#138) measures the setup-plus-hold aperture against a one-sided 150 ps maximum at
   `target_sigma` 7. The negedge flop (same cell, inverted clock) is not run as a second measurement and
   no posedge/negedge difference was estimated; setup and hold are quantised to the 10 ps sweep step
