@@ -809,7 +809,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:305542b0f92867bf559c1aebe1f7492447808c46d4cd7a1f5424517d8817c327",
+          "content_hash": "sha256:a20c6a87817e79194b8c0eaa2d2f56a319f40583db26aafcda641ebec1d06950",
           "status": "ratified",
           "row_count": 5
         },

@@ -131,7 +131,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:305542b0f92867bf559c1aebe1f7492447808c46d4cd7a1f5424517d8817c327"
+          "content_hash": "sha256:a20c6a87817e79194b8c0eaa2d2f56a319f40583db26aafcda641ebec1d06950"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
@@ -162,11 +162,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:452ebd06d169ae29f889c0db44a9dbb6cd5556e655bb94f5e7fb6445c240bd9e"
+      "content_hash": "sha256:19726aa226717c374a9b2b3c0d18bc95c89394c7b208b3fb7c4b2a73dbe33a5f"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:452ebd06d169ae29f889c0db44a9dbb6cd5556e655bb94f5e7fb6445c240bd9e"
+      "content_hash": "sha256:19726aa226717c374a9b2b3c0d18bc95c89394c7b208b3fb7c4b2a73dbe33a5f"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
