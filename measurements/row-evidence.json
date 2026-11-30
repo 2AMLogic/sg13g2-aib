@@ -616,25 +616,25 @@
         "supporting_only": true
       },
       {
-        "record": "sim/channel-eye/records/20261113T105218Z-l1/rows.json",
+        "record": "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
         "field": "rows.T-01.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
         "scope": "TC",
-        "basis": "archived L1 simulation, failing T-01 edge-count checks out of 270",
+        "basis": "L1 simulation on the current cells, failing T-01 edge-count checks out of 270",
         "note": "Both data lanes recovered 64 edges per PRBS period. The bench held all transmitters enabled and did not compare received bits. The L1 route uses the declared R/C tolerance with zero inductance (DR-0009). Extracted R/C is pending (#182).",
         "supporting_only": true
       },
       {
-        "record": "sim/channel-eye/records/20261113T105218Z-l1/rows.json",
+        "record": "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
         "field": "rows.T-09.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
         "scope": "TC",
-        "basis": "archived L1 simulation, failing T-09 pin-excursion checks out of 2160",
-        "note": "Worst L1 pin excursion was 0.0053 × VOS with zero dwell above the limit. Both electrical records predate the pad resistor change (e47bb80) and data receiver replacement (4b73f7c).",
+        "basis": "L1 simulation on the current cells, failing T-09 pin-excursion checks out of 2160",
+        "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. This record was run on the committed tb_l1.cir (same SHA-256) after the pad resistor change (e47bb80) and data receiver replacement (4b73f7c); it supersedes 20261113T105218Z-l1, which was run on a stale bench and older cells.",
         "supporting_only": true
       },
       {

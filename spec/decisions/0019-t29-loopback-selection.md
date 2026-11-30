@@ -121,7 +121,7 @@ Two consequences, stated plainly because they are easy to get wrong:
      (`l1_round_trip_ddr`, `l1_round_trip_sdr`, `l1_ignores_rx_wire`), recorded in
      `signoff/attest/item5-digital/fv_datapath_n20.json`. This is the `l1 = 1` digital
      path; it contains no I/O cell.
-   - `SIM` leg, L1: `sim/channel-eye/tb_l1.cir` and its 135-corner record — PVT-FULL ×
+   - `SIM` leg, L1: `sim/channel-eye/tb_l1.cir` and its 135-corner record `sim/channel-eye/records/20261130T195241Z-l1/` (run on the committed bench and the current `aib_pad_esd` / `aib_rx_data`; it supersedes `20261113T105218Z-l1`) — PVT-FULL ×
      the route's −20 %, nominal and +20 % R/C points, through the real
      `aib_tx_data` / `aib_pad_esd` / `aib_rx_data` cells.
    - `SIM` leg, L2: the existing `sim/channel-eye/records/20261110T083756Z-tc/`.
@@ -164,16 +164,17 @@ Two consequences, stated plainly because they are easy to get wrong:
   `cfar = 0.1 pF`, as `tb_ch.cir` does, on top of the real cells' own pin capacitance.
   Both benches therefore load the receiver side the same way, and both over-count the pin
   load by that term.
-- **Per-group enable and observation remain unverified.** The archived L1 and L2 runs held
+- **Per-group enable and observation remain unverified.** The L1 and L2 runs held
   all TX enables high. L1 counted edges and checked pin excursions. L2 checked pin
-  excursions. Both runs predate the pad resistor and data receiver changes, and L2 also
-  predates the TX predriver change. Even under the interpretation proposed here, T-29 needs
+  excursions. The L1 record is current with the pad resistor and data receiver; the archived
+  L2 record predates both and the TX predriver change. Even under the interpretation proposed here, T-29 needs
   a current-cell test that enables two groups in turn, compares the received bits on each
   active path to the transmitted sequence, and verifies the other group stays disabled (#446).
 - **No silicon.** T-29 is TC-scoped: it is what a part *could* show. Every number cited
   for it today is simulated or an RTL functional result.
-- **Clock-lane loopback** remains outside the evidence. The archived L1 bench used
-  `aib_rx_data` on all four lanes. The live bench uses `aib_rx_inv` on its clock lanes.
+- **Clock-lane loopback** remains outside the evidence. The L1 bench's clock
+  lanes use `aib_rx_inv` (the receiver `aib_rx_clk` instantiates) and `aib_tx_data`, not
+  the `aib_tx_clk` / `aib_rx_clk` cells themselves.
 
 ## Effects on other work
 

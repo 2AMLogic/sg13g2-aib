@@ -636,17 +636,19 @@ client, so both are pinned in `gen_channel_eye.py` (ceiling undocumented:
 `2AMLogic/klayout-tools#4675`; the ceiling treats a job's units as serial although the runner
 runs them concurrently: `#5544`).
 
-**L1 record (#176, DR-0019): `channel-eye/records/20261113T105218Z-l1/`** — the first
-record of the **L1 on-die loopback**. It and the L2 record (`20261110T083756Z-tc`)
-provide historical support for T-29. Both runs held TX enables high and predate the
-current pad and data receiver. T-29's per-group and received-sequence checks are open (#446).
+**L1 record (#176, DR-0019): `channel-eye/records/20261130T195241Z-l1/`** — the record of the **L1 on-die loopback**, run on the
+committed `tb_l1.cir` and the current pad and data receiver. It supersedes
+`20261113T105218Z-l1`, which was run before the bench gained its `aib_rx_inv` include and
+before `e47bb80` / `4b73f7c` (kept, append-only, not cited). It and the L2 record
+(`20261110T083756Z-tc`, which predates both changes) provide supporting evidence for T-29.
+Both runs held TX enables high. T-29's per-group and received-sequence checks are open (#446).
 Scope is TC. The 135 simulated corners cover PVT-FULL x the route's −20 %, nominal and +20 % R and C points (`corners.params`
 zips `kr_l1`/`kc_l1`, so R and C move together), 20 batch jobs of 7 units, `klt sim` exit 0,
 135/135 corners `pass`. T-01 passes 270/270 (`dout` edge count 64.0 on both data lanes at
-every corner) and T-09 passes 2160/2160 (worst over/undershoot 0.0053 x VOS against the
+every corner) and T-09 passes 2160/2160 (worst over/undershoot 0.0074 x VOS against the
 0.25 bound, zero dwell above the level — L1 loads the pin far less than L2's bond wire
 does). T-26 is **report-only** in L1 per `spec/test-configuration.md` and is
-**simulated**: 0.308 pJ/bit (`mos_ss`/−40 C/0.8) to 0.691 pJ/bit (`mos_ff`/125 C/1.2),
+**simulated**: 0.346 pJ/bit (`mos_ss`/−40 C/0.8) to 0.800 pJ/bit (`mos_ff`/125 C/1.2),
 rising monotonically with the route's C, which cross-checks that the R/C axis took effect.
 T-15/T-16/T-18 are not observable in L1 and are not requested. No bound was changed and
 nothing under `design/` or `spec/` was edited to produce it.
