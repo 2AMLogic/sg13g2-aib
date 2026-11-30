@@ -207,7 +207,7 @@ def check_against_netlists(design_dir):
     for name, kind, size, a, b in ESD_DIODES:
         nodes, kv = esd[name]
         if name == "Dp1":
-            # DR-0030 (#196): the netlist's primary pad diode is the PDK subcircuit
+            # DR-0031 (#196): the netlist's primary pad diode is the PDK subcircuit
             # diodevdd_2kv (anode PAD, cathode VDDIO, substrate diode to VSS); the drawn
             # cell still carries the 4.5 um dpantenna of this table until the layout is
             # regenerated (#435). The check pins the netlist side so a further change

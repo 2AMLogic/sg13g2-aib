@@ -1,12 +1,16 @@
-# DR-0030: adopt `diodevdd_2kv` as the primary pad diode; T-25 SIM leg at the 0.5 A pulse
+# DR-0031: adopt `diodevdd_2kv` as the primary pad diode; T-25 SIM leg at the 0.5 A pulse
 
 **Status**: proposed; ratified by the merge of the pull request that carries it
 (DR-0001, issue #196). The device choice itself is the operator ruling of 2026-11-18
 (`/fleet:decide` round 20261118-r16, q210, option (a)) recorded at the top of issue #196;
 this record states what was adopted and what the transient must show.
-**Numbering**: written as DR-0029; renumbered DR-0030 when `main` took DR-0029 for the T-12
-conformance leg. The immutable record `sim/esd-transient/records/20261119T085126Z/` still
-says DR-0029 in its copied bench. **Review**: the EE-key review of 2026-11-22 requested
+**Numbering**: written as DR-0029, renumbered DR-0030 when `main` took DR-0029 for the T-12
+conformance leg, and renumbered DR-0031 when `main` took DR-0030 for the record host-path
+disposition (`0030-record-host-path-disposition.md`). Evidence written under an earlier number
+is immutable and keeps it: `sim/esd-transient/records/20261119T085126Z/` says DR-0029, and
+`sim/esd-transient/records/20261123T211728Z/`, the committed bench `tb_esd_transient.cir`, its
+generator and `run_esd_transient.sh` (hash-bound closure members of the cited record) say
+DR-0030. Every "DR-0030" in those files means **this** record, not `main`'s DR-0030. **Review**: the EE-key review of 2026-11-22 requested
 changes; "Review round 1" below records what changed.
 **Rows**: T-16, T-22, T-24, T-25. **Amends**: nothing. No spec row or limit changes.
 T-24 is *held at its fallback column* for this cell by the ruling, as DR-0008 §2 requires

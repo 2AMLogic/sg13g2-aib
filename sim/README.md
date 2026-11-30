@@ -850,13 +850,13 @@ See `sim/io-cell-study/README.md`.
 
 ## esd-transient
 
-`sim/esd-transient/` is the T-25 SIM leg (issue #196, operator ruling q210, DR-0030): one
+`sim/esd-transient/` is the T-25 SIM leg (issue #196, operator ruling q210, DR-0031): one
 0.5 A CDM-class triangular pulse into PAD -- both polarities, VDDIO powered and unpowered --
 on the committed `aib_pad_esd` netlist, one nominal corner (`mos_tt`, 1.20 V, 27 C), local
 backend, through `run_esd_transient.sh` (the record procedure of the shared harness minus
 the fleet handling: a single-unit local run). T-25's grid column is n/a, so this is a
-single-configuration bench; the bounds were fixed in DR-0030 before the run and are not
+single-configuration bench; the bounds were fixed in DR-0031 before the run and are not
 edited after it. Three DC model-check steps report the conduction models the transient
 credits (the pad diode's forward I-V at the powered and unpowered rail, XMn1's drain-body
 junction in the negative-pulse direction). Simulated; no MEAS exists and no CDM level is
-claimed from a transient. See `sim/esd-transient/README.md` and DR-0030.
+claimed from a transient. See `sim/esd-transient/README.md` and DR-0031.

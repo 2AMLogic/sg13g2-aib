@@ -15,10 +15,14 @@ reference. The data-path RTL and its cocotb benches exist, as do the analog I/O
 cells (`design/`) and a structurally checked I/O column stream (`layout/`).
 Per the committed T1 signoff record
 ([`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)),
-16 of 22 T1 signoff rows read `met` — items 3 (DRC) and 4 (LVS) clean with the
-I/O column included, and digital corner and post-route verification
-(`5.digital`, `7.digital`). Five rows read `unmet`, each for the reason its
-record gives: `5.analog` `partial_coverage` — 14 of the 18 declared analog SIM
+14 of 22 T1 signoff rows read `met` — item 3 (DRC) clean with the I/O column
+included, item 4 digital LVS, and digital corner and post-route verification
+(`5.digital`, `7.digital`). Seven rows read `unmet`, each for the reason its
+record gives: `4.analog` `check_failed` and `11.analog` `lvs_did_not_pass` — the
+whole-column LVS re-run against the DR-0031 reference reads `mismatch` (4540 drawn
+devices against 4588 referenced: the drawn cells still carry one `dpantenna` per I/O
+unit, not the adopted `diodevdd_2kv` plus its substrate diode; redraw tracked in #435);
+`5.analog` `partial_coverage` — 14 of the 18 declared analog SIM
 rows covered by four cited PVT-FULL `klt sim` records, 4 declared gaps;
 `6.analog` `check_failed` — four cited Monte Carlo campaigns, of which T-10
 fails, T-15, T-16 and T-19 pass, and T-13/T-14 are declared gaps with no

@@ -168,11 +168,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:3672442e2a9a8a29ed44aaf53b33c6a1938a49ca426522d396500729a3568cbc"
+      "content_hash": "sha256:81bf7fe6a52e9be36762547454f00dd75c357ad91b0407117ddc4ee5e61e4a94"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:3672442e2a9a8a29ed44aaf53b33c6a1938a49ca426522d396500729a3568cbc"
+      "content_hash": "sha256:81bf7fe6a52e9be36762547454f00dd75c357ad91b0407117ddc4ee5e61e4a94"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -356,7 +356,7 @@
       },
       {
         "id": "T-25",
-        "gap": "carried forward from 5.analog, not re-measured post-layout: the 0.5 A transient ran on the schematic netlist (whole I/O cell, DR-0030) and failed its receiver-isolation bound (sim/esd-transient/records/20261123T211728Z, returned to the operator); no post-layout T-25 exists. Grid is n/a for this row. Tracked in #196"
+        "gap": "carried forward from 5.analog, not re-measured post-layout: the 0.5 A transient ran on the schematic netlist (whole I/O cell, DR-0031) and failed its receiver-isolation bound (sim/esd-transient/records/20261123T211728Z, returned to the operator); no post-layout T-25 exists. Grid is n/a for this row. Tracked in #196"
       },
       {
         "id": "T-26",

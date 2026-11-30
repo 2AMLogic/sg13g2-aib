@@ -7,7 +7,7 @@ gate-level netlist.
 | Partition | Result | Row |
 |---|---|---|
 | Digital (`aib_datapath`) | `status: match`, `power_connectivity.status: match` | `4.digital` reads `met` |
-| Analog, whole stream (`aib_io_column`: 24 TX + 24 RX units) | `status: match`, 4320 / 4320 devices, 389 / 389 nets, 101 / 101 pins (predriver pull-up stream, #187) | `4.analog` reads `met`, citing `aib_io_column.report.json` |
+| Analog, whole stream (`aib_io_column`: 24 TX + 24 RX units) | **`status: mismatch`** at this head: 4540 layout / 4588 reference devices (DR-0031 promoted `diodevdd_2kv` in the reference; the drawn stream still has the antenna diode; redraw #435). Earlier: `match`, 4320 / 4320 (#187) | `4.analog` reads `unmet`, citing `aib_io_column.report.json` |
 | Analog, per cell (`aib_io_tx`, `aib_io_rx`, `aib_io_tx_clk`, `aib_io_rx_clk`) | `status: match` on all four (stream regenerated, issue #70; the earlier stream was `mismatch`) | not cited: item 4 takes one report per partition (2AMLogic/klayout-tools#4354) |
 
 Issue #40 recorded the analog result as a mismatch and did not change the generator. Issue #70 fixed the

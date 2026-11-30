@@ -14,11 +14,13 @@ the signoff record.
 
 ## Where it stands
 
-**T1 signoff record: 16 of 22 rows `met`, 1 `not_applicable`, 5 `unmet`.**
+**T1 signoff record: 14 of 22 rows `met`, 1 `not_applicable`, 7 `unmet`.**
 
-Items 1 to 4 (design sources, layout, DRC, LVS) and 9 to 11 (testbenches,
-hygiene, power delivery) read `met` in both partitions, as do `5.digital` and
-`7.digital`; `6.digital` is `not_applicable`. The unmet rows are `5.analog`,
+Items 1 to 3 (design sources, layout, DRC), `4.digital`, and 9 to 11 (testbenches,
+hygiene, power delivery; `11.analog` excepted) read `met`, as do `5.digital` and
+`7.digital`; `6.digital` is `not_applicable`. `4.analog` and `11.analog` read
+`unmet`: the column LVS against the DR-0031 pad-diode reference is a `mismatch`
+(+48 referenced devices; layout redraw is #435). The other unmet rows are `5.analog`,
 `6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
 `signoff/README.md`):
 

@@ -3,15 +3,15 @@
 `block-manifest.json` declares the block (`sg13g2-aib`, `mixed-signal`) and the
 evidence it cites. `block-manifest.signoff.json` is the committed verdict of
 record: the output of `klt signoff --manifest` for that manifest. Of the 22 T1
-rows (11 items x analog and digital partitions), item 1 (both partitions), `2.analog`, `2.digital`, `3.analog`, `3.digital`, `4.analog`, `4.digital`, `5.digital`, `7.digital`, `11.analog`, `11.digital` and items 9
+rows (11 items x analog and digital partitions), item 1 (both partitions), `2.analog`, `2.digital`, `3.analog`, `3.digital`, `4.digital`, `5.digital`, `7.digital`, `11.digital` and items 9
 and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1 / digital attestation", "Attest item 1 (analog)",
-"Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
+"Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `4.analog` reads `unmet` / `check_failed` and `11.analog` `unmet` / `lvs_did_not_pass` (see "Item 4 (LVS)": the column LVS against the DR-0031 reference is a `mismatch`); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
 and `5.analog` `unmet` / `check_failed` (see "Item 5 / analog evidence" — the T-25 transient
-record fails its DR-0030 bound and the T-24 record fails the 100 fF target; both are recorded results);
+record fails its DR-0031 bound and the T-24 record fails the 100 fF target; both are recorded results);
 `7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the cited `klt pex`
 runs extracted the cells and graded nothing, which is not the same as a spec row failing);
 `8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — three recorded rows
-fail (T-19 since the #398 adoption; T-24 and T-25 since the DR-0030 pad-diode adoption), so the aggregate's envelope is `status: fail`; that is the report following the records,
+fail (T-19 since the #398 adoption; T-24 and T-25 since the DR-0031 pad-diode adoption), so the aggregate's envelope is `status: fail`; that is the report following the records,
 not a spec target being missed by the report);
 every other row reads
 `unmet` / `no_evidence`, which is the honest state until evidence is cited. Evidence paths resolve
@@ -128,8 +128,8 @@ records stay. Re-check with `klt drc --check <report>`.
 `4.digital` cites the `klt lvs` report `layout/lvs/digital.report.json` directly (an `lvs`-kind
 check: `status: match` and `power_connectivity.status` not `mismatch`; here both are `match`).
 `4.analog` cites `layout/lvs/aib_io_column.report.json`, one `klt lvs` of the whole analog stream
-(top `aib_io_column`, 48 I/O units, 3360 devices) against a generated reference; it is `status: match`
-and reads `met`. Item 4 takes one report per partition (2AMLogic/klayout-tools#4354), so the four
+(top `aib_io_column`, 48 I/O units, 3360 devices) against a generated reference; it is now `status: mismatch`
+and `4.analog` reads `unmet` (it read `met` before DR-0031's pad-diode change). Item 4 takes one report per partition (2AMLogic/klayout-tools#4354), so the four
 per-cell reports (all `match`, issue #70) are not cited; they localise, the column report is the claim.
 `power_connectivity` is `unchecked` there, because the `subckt-call` reference carries its own power pins
 and they take part in the ordinary compare. Details, the
@@ -138,9 +138,10 @@ two layout differences behind the earlier mismatch, and the commands are in
 current directory, so `--check` runs from `layout/lvs/`; the grader runs from the repo root and
 re-hashes the same files. Re-run after any change to `layout/pnr/` or `design/`, then regenerate the record.
 
-**Stale at this head:** DR-0030 changed `design/aib_pad_esd.spice` and regenerated the
-`layout/lvs/*.ref.spice` references to the two-diode mapping, but `aib_io_column.report.json` was
-not re-run, so it still attests the earlier reference against the drawn stream. The drawn layout
+**Re-run at this head (mismatch):** DR-0031 changed `design/aib_pad_esd.spice` and regenerated the
+`layout/lvs/*.ref.spice` references to the two-diode mapping; `aib_io_column.report.json` was re-run and
+reads `mismatch` (4540 drawn devices against 4588 referenced: +48, one extra diode per I/O unit), because the
+drawn stream still carries the antenna diode. This is a recorded result, not a defect in the report; it clears only when the cell is redrawn. The drawn layout
 and LVS for the promoted cell are tracked in #435.
 
 ## Item 5 / analog evidence
@@ -149,7 +150,7 @@ and LVS for the promoted cell are tracked in #435.
 `spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, 15 covered and
 3 declared gaps. The item reads **`unmet` / `check_failed`** with
 `failed_rows: ["T-06", "T-07", "T-08", "T-11", "T-24", "T-25", "T-28"]` and `uncovered_rows: []`
-(only T-24 and T-25 actually fail; see the note below the paragraph): T-24 on the promoted pad netlist (DR-0030) measures 110.89 fF worst
+(only T-24 and T-25 actually fail; see the note below the paragraph): T-24 on the promoted pad netlist (DR-0031) measures 110.89 fF worst
 against the 100 fF target (recorded failure; the operator ruling holds the fallback column),
 and the T-25 transient (`sim/esd-transient/records/20261123T211728Z/`, whole I/O cell) fails
 its pre-stated receiver-isolation bound and is with the operator. Every other envelope passes.
@@ -182,11 +183,11 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 
 | envelope | rows | result |
 |---|---|---|
-| `sim/dc-static/records/20261123T211634Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 | 45/45 corners pass for T-06/07/08/11/28; **T-24 fails 100 fF** (re-run on the promoted `diodevdd_2kv` netlist, DR-0030: 91.8 / 97.6 / 110.9 fF at 0 V / VDDIO/2 / VDDIO, worst `ss/1.080V/125C`) |
+| `sim/dc-static/records/20261123T211634Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 | 45/45 corners pass for T-06/07/08/11/28; **T-24 fails 100 fF** (re-run on the promoted `diodevdd_2kv` netlist, DR-0031: 91.8 / 97.6 / 110.9 fF at 0 V / VDDIO/2 / VDDIO, worst `ss/1.080V/125C`) |
 | `sim/channel-eye/records/20261123T093440Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 | 45/45 corners pass (CH, simulated; #398 re-run on the split; T-16 binding margin unchanged, T-26 energy per bit 0.387-0.741 pJ, +9.4-22.3 % per corner from the standing divider/tail current) |
 | `sim/clock-path/records/20261123T091724Z/report.json` | T-17 | 45/45 corners pass (CH; #398 re-run on the split; T-17 still inside +/-3 %; the t02 separations the two-edge disposition reads are in its `report_only_ranges`) |
 | `sim/channel-model/records/20261121T000100Z/report.json` | T-12 | 675/675 corners pass (CH, simulated; netlist vs declared table) |
-| `sim/esd-transient/records/20261123T211728Z/report.json` | T-25 | **fails**: peak `|V(PADI)|` 5.13 V powered / 3.91 V unpowered vs 3.5 V on the positive pulse (whole I/O cell, nominal corner, DR-0030; with the operator) |
+| `sim/esd-transient/records/20261123T211728Z/report.json` | T-25 | **fails**: peak `|V(PADI)|` 5.13 V powered / 3.91 V unpowered vs 3.5 V on the positive pulse (whole I/O cell, nominal corner, DR-0031; with the operator) |
 
 The declared row set is every row in `spec/target-spec.md` whose verification column has a
 plain `SIM` leg and that is not owned by item 5 / digital or item 6 (`SIM-MC`: T-10, T-13,
@@ -519,7 +520,7 @@ makes the CI `--check` exit 3 (`drifted`).
 ## Item 11 (power delivery)
 
 `11.analog` cites `layout/erc/io_cells.erc-report.json` plus item 4's analog LVS report and
-reads `met`. `11.digital` cites `layout/erc/aib_datapath.erc-report.json`, the digital LVS report
+reads `unmet` / `lvs_did_not_pass` while that LVS report is a `mismatch` (see "Item 4 (LVS)"). `11.digital` cites `layout/erc/aib_datapath.erc-report.json`, the digital LVS report
 and the P&R response (`layout/pnr/request.report.json`), and reads `met` (klt 0.9.0). The
 standard-cell library ships no tapcell or endcap master, so the routed result has `power.pdn: true`,
 `power.tapcell_master: null` and no tapcells; klt 0.9.0 (`2AMLogic/klayout-tools#4199`, fixed by
