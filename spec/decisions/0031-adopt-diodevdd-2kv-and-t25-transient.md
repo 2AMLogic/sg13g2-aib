@@ -12,7 +12,7 @@ is immutable and keeps it: `sim/esd-transient/records/20261119T085126Z/` says DR
 generator and `run_esd_transient.sh` (hash-bound closure members of the cited record) say
 DR-0030. Every "DR-0030" in those files means **this** record, not `main`'s DR-0030. **Review**: the EE-key review of 2026-11-22 requested
 changes; "Review round 1" below records what changed.
-**Rows**: T-16, T-22, T-24, T-25. **Amends**: nothing. No spec row or limit changes.
+**Rows**: T-16, T-22, T-23, T-24, T-25. **Amends**: nothing. No spec row or limit changes.
 T-24 is *held at its fallback column* for this cell by the ruling, as DR-0008 §2 requires
 ("the fallback applies by a new decision record, not a quiet relaxation"); the spec's
 column definitions are unchanged.
@@ -57,7 +57,14 @@ whichever diode #196 selects.
    predates the #251 shortening (its header says it is evidence only), and the #251 study
    measured the adopted configuration as K02, at the committed 1 µm.
 2. **Columns held.**
-   - **T-22 at 55 µm (target column).** The cell stays in the 55 µm class; the PDK I/O
+   - **T-22 at 55 µm (target column), as a design intent, not a measured reading for the
+     promoted cell.** `layout/stats/t22-t23.json` measures 55.0 µm against the 55.0 µm target
+     (zero margin; T-23 likewise 5500 µm² against 5500 µm²) on `layout/aib_io_column.gds`,
+     which still carries the 4.5 µm antenna diode and is **not regenerated** here; the adopted
+     device's well footprint (`sub_A = 224.96 µm²`) is far larger than the active it replaces,
+     so any growth moves T-22 to its 80 µm fallback and T-23 toward its ≤ 14400 µm² fallback.
+     No T-22/T-23 reading is claimed for the promoted cell until #435 redraws it. The cell is
+     intended to stay in the 55 µm class; the PDK I/O
      cells at 80 µm are not adopted: the study's T-06 and T-08 findings (not T-24, which the
      16 mA cell meets at its fallback column; T-16 with that cell is unmeasured) and the
      operator ruling. See the Context correction.
@@ -206,8 +213,10 @@ the operator's ruling.
 - **Circular pad-side bounds**: the 7.0 V / 3.0 V pass bounds were derived from the same
   level-1 diode card that is then simulated, and the pad node sits directly on `XMn1`
   (`sg13_lv_nmos`, `BVDSSN013` 2.0 V min / 2.7 V target in `SG13G2_os_process_spec.pdf`
-  Rev. 1.2 §2.1) and on the driver's thin-oxide devices; the PSP103 OSDI build has no
-  avalanche or snapback, so ngspice carries 5 V across them without breaking down. The
+  Rev. 1.2 §2.1) and on the driver's thin-oxide devices; the PSP103 OSDI build represents
+  weak avalanche (impact ionization, `swimpact = 1.0`, the `iavl` branch) but not
+  parasitic-bipolar snapback, and whether that branch is calibrated at ESD-level current is not
+  traced, so ngspice carries 5 V across them without a verified breakdown path. The
   bounds are **not edited** (they were fixed before the run), but their "pass" verdicts are
   **model self-consistency only**, report-only in the `gf180-io-ring` DR-0006 sense; this
   record does **not** claim the pad survives 0.5 A. The 3.5 V PADI bound is the only one
@@ -219,8 +228,11 @@ the operator's ruling.
   longer cited. The T-12 far-end-load tie is stated above as unreconciled. *Disputed (a
   ruling, not an agent decision); stale citation fixed.*
 - **T-22 pitch, layout and LVS**: not re-derived. The drawn layout predates the promoted
-  netlist and the reference netlists are regenerated, not re-LVSed (#435); no signoff
-  reading is claimed for this cell. *Still open (follow-up).*
+  netlist and the reference netlists are regenerated; LVS was re-run at this head and reports
+  `status: mismatch` (7776; 4540 drawn devices against 4588 referenced, one extra diode per
+  I/O unit), so `4.analog` reads `unmet`/`check_failed`. The drawn layout still carries the
+  antenna diode; its redraw is #435. No geometric reading exists for the promoted cell and
+  none is claimed. *Still open (follow-up).*
 - **T-16 at PVT-FULL** on the promoted netlist: still the screen only. *Still open
   (follow-up).*
 - **Other cited records are stale against the promoted netlist**: `main`'s channel-eye,
@@ -256,9 +268,10 @@ the operator's ruling.
 ## Effects on other work
 
 - The LVS reference netlists under `layout/lvs/` are regenerated from the sources in the
-  PR that carries this record (they are derived, and CI checks them fresh); the **actual
-  LVS re-run, the drawn layout and the I/O-column regeneration are follow-up issues**
-  (#435), as DR-0018 already anticipated.
+  PR that carries this record (they are derived, and CI checks them fresh). LVS **was re-run**
+  at this head (`layout/lvs/aib_io_column.report.json`: `status: mismatch`, 7776), and
+  `4.analog` grades `unmet`/`check_failed` on it. The **drawn layout and the I/O-column
+  regeneration are follow-up issues** (#435), as DR-0018 already anticipated.
 - Channel-eye, T-09 and T-16 re-runs on the new netlist are follow-up issues.
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.
@@ -273,8 +286,9 @@ T-25's recorded SIM failure) and asked that the pre-stated bounds' derivations b
 honestly. No bound, record or result is edited; the wording is.
 
 - **7.0 V / 3.0 V pad bounds**: model self-consistency screens (expectation from the same
-  level-1 card + about 1 V / 0.5 V). Not device-anchored; the PSP103 build has no
-  avalanche or snapback, so they say nothing about survival.
+  level-1 card + about 1 V / 0.5 V). Not device-anchored; the PSP103 build represents weak
+  avalanche (`swimpact = 1.0`) but not snapback, and its calibration at ESD-level current is
+  not traced, so they say nothing about survival.
 - **3.5 V PADI bound**: an engineering screen. The device limit (gate oxide, `V_GS` ≤
   1.65 V) is tighter; the recorded 5.1 V / 3.9 V exceeds both.
 - **0.40 recovery ratio**: the RC derivation was wrong by three orders (0.935 ps / 0.473 ps,
@@ -284,3 +298,12 @@ honestly. No bound, record or result is edited; the wording is.
   conducting secondary clamp. They are to be re-derived from device limits (gate oxide,
   `BVDSS`, `IMRPPD`) before use, in a new decision record.
 - **80 µm fallback**: Context and §2 corrected; the departure from DR-0008 §2 is stated.
+
+## Forward pointer (review round 3, 2026-11-30)
+
+The hand-back in the Result ("returned to the operator") has since been ruled on: issue #196
+carries a newer operator ruling (2026-11-23, round `20261121-r19`, q314), option (a) — size
+`XDp2` to conduct, then re-close T-24 and T-16. That sizing is the next increment and a new
+decision record; it is not part of this one. Round 3 changed wording only (the PSP103
+avalanche statement, the LVS re-run statement, T-22/T-23 stated as design intent): no bound,
+record or result was edited.

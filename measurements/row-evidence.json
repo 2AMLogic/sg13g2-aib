@@ -483,7 +483,7 @@
         "corner": "nominal corner mos_tt/1.20 V/27 C (T-25's grid column is n/a)",
         "scope": "BOTH",
         "basis": "simulated, per-row verdict of the 0.5 A ESD discharge transient on the whole I/O cell (DR-0031)",
-        "note": "Simulated, not measured; no CDM level is claimed from a transient. The DUT carries the tristated aib_tx_data on PAD and aib_rx_data on PADI. The pre-stated receiver-isolation bound fails: peak |V(PADI)| 5.13 V powered / 3.91 V unpowered against 3.5 V on the positive pulse -- XDp2 is a 2 um antenna diode that cannot conduct. The pad-side peak voltages are model self-consistency numbers (the PSP103 build has no avalanche or snapback), not a survivability result against the SG13G2 device limits. T-25 is not relaxed; the measurement is returned to the operator (DR-0031 fail branch)."
+        "note": "Simulated, not measured; no CDM level is claimed from a transient. The DUT carries the tristated aib_tx_data on PAD and aib_rx_data on PADI. The pre-stated receiver-isolation bound fails: peak |V(PADI)| 5.13 V powered / 3.91 V unpowered against 3.5 V on the positive pulse -- XDp2 is a 2 um antenna diode that cannot conduct. The pad-side peak voltages are model self-consistency numbers (the PSP103 build represents weak avalanche but not snapback; its calibration at ESD-level current is not traced), not a survivability result against the SG13G2 device limits. T-25 is not relaxed; the measurement is returned to the operator (DR-0031 fail branch)."
       }
     ],
     "T-24": [

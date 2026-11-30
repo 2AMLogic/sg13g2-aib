@@ -16,7 +16,7 @@ bench omitted the driver and receiver, so the second record's DUT is the whole I
 (ESD cell + tristated `aib_tx_data` on PAD + `aib_rx_data` on PADI). The measurement has
 been returned to the operator (DR-0031 fail branch); T-25 is not relaxed and no bound was
 edited after either run. The pad-side voltage "passes" are model self-consistency numbers
-(the PSP103 build has no avalanche or snapback; `XMn1` and the driver are thin-oxide
+(the PSP103 build has weak avalanche but no snapback, calibration at ESD current untraced; `XMn1` and the driver are thin-oxide
 devices with BVDSS of a few volts): they are **not** a claim that the pad survives 0.5 A.
 
 ## What was run
