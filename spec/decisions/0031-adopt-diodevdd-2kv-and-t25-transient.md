@@ -29,10 +29,17 @@ target: with `diodevdd_2kv` as `XDp1`, T-24 is 108.9 fF worst case against the 1
 target — inside the 200 fF fallback, outside the target. DR-0018 named the two fallbacks,
 each needing its own decision: the PDK `sg13g2_io` cells at 80 µm pitch, or a lower T-25
 target. The #337 study (PR merged 2026-11-19, `sim/io-cell-study/records/20261118T213945Z/`)
-measured the PDK cells and found no bidirectional cell meets even the 200 fF fallback at
-the AIB signalling biases (112.9-195.4 fF for the 4 mA/16 mA cells, 265 fF for the 30 mA
-cell), so the numbers went back to the operator beside option (a). The ruling adopted
-option (a): `diodevdd_2kv` at 55 µm, T-24 at its fallback column.
+measured the PDK cells. **Correction (EE-key, 2026-11-30):** T-24 alone does not rule the
+80 µm cells out. The 16 mA cell is inside the 200 fF fallback (162.8 fF at VDDIO, 195.4 fF
+at pad = iovdd, a 4.6 fF margin); only the 30 mA cell (265 fF) is over it, and the study
+leaves T-16 over the channel with that cell **unmeasured**. What the study does show
+against them: the cell needs its own `iovdd` (about 3.0-3.6 V) and does not drive at
+`iovdd = VDDIO`, so it breaks T-06 (thin-oxide, VDDIO-only data path, no fallback column);
+and the 16 mA cell's T-08 (46-107 Ω) is inside the fallback column only. DR-0008 §2
+specified the 80 µm PDK-cell fallback; **this record departs from that fallback by
+operator ruling**, not because T-24 fails it. The numbers went back to the operator beside
+option (a), and the ruling adopted option (a): `diodevdd_2kv` at 55 µm, T-24 at its
+fallback column.
 
 The #251 sizing study (`sim/channel-eye/records/20261118T220000Z-t16-sizing/`) had already
 run the diode question for T-16: candidate **K02** — `diodevdd_2kv` as `XDp1` at the
@@ -51,7 +58,9 @@ whichever diode #196 selects.
    measured the adopted configuration as K02, at the committed 1 µm.
 2. **Columns held.**
    - **T-22 at 55 µm (target column).** The cell stays in the 55 µm class; the PDK I/O
-     cells at 80 µm are rejected by the study's numbers and the ruling.
+     cells at 80 µm are not adopted: the study's T-06 and T-08 findings (not T-24, which the
+     16 mA cell meets at its fallback column; T-16 with that cell is unmeasured) and the
+     operator ruling. See the Context correction.
    - **T-24 at its fallback column (≤ 200 fF).** Worst case **110.89 fF** on the promoted
      netlist with the #398 receiver (`sim/dc-static/records/20261123T211634Z/`, 45 corners,
      pad at VDDIO, `ss/1.080V/125C`; 97.57 fF at VDDIO/2, 91.84 fF at 0 V). The earlier
@@ -113,14 +122,19 @@ whichever diode #196 selects.
      resistance (8.4-8.6 Ω at 0.12-0.13 A overdrive, about 12 Ω chord at 3 V) plus the
      ≈ 1.1 V junction knee at 0.5 A gives a predicted peak near `VDDIO` + knee +
      `I × rs` ≈ 6.2 V. 7.0 V is that prediction plus about 1 V; failing high means the
-     declared path is not carrying the discharge.
+     declared path is not carrying the discharge. *Review round 2: this bound and the
+     3.0 V one below are anchored to the same level-1 card they test, so they are
+     model self-consistency checks, not device limits (see Review round 2).*
    - **Negative pulse: peak `|V(PAD)|` ≤ 3.0 V.** The declared path is `XMn1`'s
      drain-body junction; the expected drop at 0.5 A is ≈ 1.7 V (a power-junction-scale
      forward drop, corroborated by `mc_xmn1_neg`); 3.0 V is the expectation plus about
      0.5 V.
    - **Peak `|V(PADI)|` ≤ 3.5 V, either polarity.** The secondary stage (`XDp2`,
      `XMn2`) behind `XResd` must absorb the isolation; 3.5 V is the primary drop's
-     magnitude at this pulse plus headroom above the receiver rail.
+     magnitude at this pulse plus headroom above the receiver rail. *Review round 2: this
+     is an engineering screen, **not** a device limit. The receiver gate oxide
+     (`V_GS` ≤ 1.65 V at 125 °C) is the actual limit and is far tighter, so passing 3.5 V
+     would not have shown the receiver safe; the failure at 5.1 V is a failure of both.*
    - **Protected branch: peak `|I(PADI)|` ≤ 0.05 A (10 % of the pulse), either
      polarity.** Source: circuit arithmetic, **corrected in review round 1**: `XResd`
      (`w=2u l=1u`) is 0.5 square (130 Ω at 260 Ω/sq) plus two contacts (35 Ω·µm / 2 µm
@@ -130,11 +144,14 @@ whichever diode #196 selects.
      bound is unchanged.
    - **Recovery: `|V(PAD)|` 1 ns after its crest ≤ 40 % of its own peak, either
      polarity.** The node must discharge through the clamp path, not sit at its peak:
-     `τ = R_path · C_node` with `R_path` from DR-0018's measured forward resistance
-     (≈ 8.5 Ω diode, ≈ 4.3 Ω junction) and `C_node` from T-24 (≈ 110 fF) is ≈ 0.5 ns,
-     so 1 ns is about 2 time constants and the excess above the conduction knee decays
-     to ≈ 14 %; the knee itself is ≈ 12 % of the positive peak, so ≈ 25 % of the peak is
-     expected and 40 % bounds it.
+     the 0.40 ratio is an engineering screen with **no valid time-constant derivation**.
+     *Review round 2: the earlier text claimed `τ = R_path · C_node ≈ 0.5 ns`; with
+     `R_path` ≈ 8.5 Ω / 4.3 Ω and `C_node` ≈ 110 fF the product is **0.935 ps and
+     0.473 ps**, three orders smaller, so that arithmetic cannot support the 1 ns window or
+     a 25 % expectation. In a 400 ps-class pulse the node follows the forced current, and
+     the recovery is set by the pulse's own fall and by the nonlinear diode knee against
+     the rail reference, not by an RC. The ratio passed at ≤ 0.290; it is reported as a
+     shape check on that pulse, and no recovery claim rests on it.*
    These bounds are stated here before the run and are not edited after it. If the
    transient fails any bound, the record is committed as it ran and the measurement goes
    back to the operator via `loom-daemon operator-decision apply`; T-25 is not relaxed
@@ -248,3 +265,22 @@ the operator's ruling.
 - The dc-static family's *next* nominal run will pick up the promoted netlist through
   `design/aib_pad_esd.spice`; its committed records are append-only and keep the
   antenna-diode T-24 evidence they were run with.
+
+## Review round 2 (EE-key, 2026-11-30): derivations restated, bounds and results unchanged
+
+The EE key found the three dispositions sound (device adoption, T-24 at its fallback column,
+T-25's recorded SIM failure) and asked that the pre-stated bounds' derivations be stated
+honestly. No bound, record or result is edited; the wording is.
+
+- **7.0 V / 3.0 V pad bounds**: model self-consistency screens (expectation from the same
+  level-1 card + about 1 V / 0.5 V). Not device-anchored; the PSP103 build has no
+  avalanche or snapback, so they say nothing about survival.
+- **3.5 V PADI bound**: an engineering screen. The device limit (gate oxide, `V_GS` ≤
+  1.65 V) is tighter; the recorded 5.1 V / 3.9 V exceeds both.
+- **0.40 recovery ratio**: the RC derivation was wrong by three orders (0.935 ps / 0.473 ps,
+  not 0.5 ns); it is a shape check only. Any re-spin must derive its recovery criterion from
+  the nonlinear current path, the pulse timing and the rail reference.
+- **Acceptance for the re-spin**: the bounds above are not acceptance criteria for a
+  conducting secondary clamp. They are to be re-derived from device limits (gate oxide,
+  `BVDSS`, `IMRPPD`) before use, in a new decision record.
+- **80 µm fallback**: Context and §2 corrected; the departure from DR-0008 §2 is stated.
