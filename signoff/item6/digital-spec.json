@@ -1,7 +1,7 @@
 {
   "status": "ratified",
   "derived_from": "spec/target-spec.md",
-  "derived_from_sha256": "sha256:8aad5a012e196e3b8f0cb994e1213ec814b6633ac7ff2d0b8b07886e3c0921df",
+  "derived_from_sha256": "sha256:16d7b62c5b3e72e83a6af7f3347977c11fb8a9472d06a668f28857ce385cad65",
   "partition": "digital",
   "rows": [
     {
