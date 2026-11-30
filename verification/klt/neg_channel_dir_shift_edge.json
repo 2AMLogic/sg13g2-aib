@@ -1,0 +1,27 @@
+{
+  "schema": "klt.functional_verification.request/1",
+  "engine": "icarus",
+  "sources": [
+    "../../rtl/shift_redundancy.v",
+    "../../rtl/aib_tx_slice.v",
+    "../../rtl/aib_rx_slice.v",
+    "../../rtl/aib_datapath.v",
+    "../../rtl/aib_channel_dir.v",
+    "../tb_channel_dir.v"
+  ],
+  "hdl_toplevel": "tb_channel_dir",
+  "testbench": {
+    "module": "test_channel_dir",
+    "search_path": ".."
+  },
+  "options": {
+    "timescale": [
+      "1ns",
+      "1ps"
+    ],
+    "random_seed": 1,
+    "defines": {
+      "INJECT_BUG_SHIFT_EDGE": "1"
+    }
+  }
+}

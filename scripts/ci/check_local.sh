@@ -4,7 +4,7 @@
 # a new checker is one line here and ci.yml stays byte-stable.
 #
 #   scripts/ci/check_local.sh            # both parts (what `npm run check:ci` runs)
-#   scripts/ci/check_local.sh rtl        # cocotb + Icarus benches and the two
+#   scripts/ci/check_local.sh rtl        # cocotb + Icarus benches and the three
 #                                        # negative controls, through the pinned
 #                                        # klt (needs iverilog; uvx or KLT=klt)
 #   scripts/ci/check_local.sh evidence   # the python3 -I checkers (stdlib only)
@@ -235,7 +235,7 @@ if [ "$want_rtl" = 1 ]; then
   # functional-verification extra and sets KLT=klt; locally the default fetches
   # the pin with uvx. A klt that cannot be fetched fails loudly, never skips.
   #
-  # PDK_ROOT is unset: these five requests are PDK-free, and a set PDK_ROOT is
+  # PDK_ROOT is unset: these seven requests are PDK-free, and a set PDK_ROOT is
   # not something the check should depend on.
   KLT="${KLT:-uvx --from klayout-tools[functional-verification]==$(cat signoff/KLT_VERSION) klt}"
   fv_out="$(mktemp -d)"
@@ -292,4 +292,9 @@ PY
       fv_counted "$req" "$want_dp"
   done
   run_neg_fv "Latency negative control must exit exactly 3" neg_extra_stage
+
+  want_cd=94
+  run "Run the channel-direction bench from channel_dir.json (expect $want_cd/$want_cd)" \
+    fv_counted channel_dir "$want_cd"
+  run_neg_fv "Channel-direction negative control must exit exactly 3" neg_channel_dir_shift_edge
 fi
