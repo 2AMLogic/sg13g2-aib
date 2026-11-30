@@ -219,6 +219,85 @@ class UngradedRequestTests(unittest.TestCase):
         self.assertIn("cap_a_0.cpad_a_0_ff", out["report_only_ranges"])
 
 
+class HostPathScrubTests(unittest.TestCase):
+    """The shared scrub (#437): by value over the whole tree, not by field name."""
+
+    def test_every_home_prefix_in_any_field_and_nesting_is_scrubbed(self):
+        doc = {"environment": {"client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+                               "ngspice_binary": "/Users/dev/bin/ngspice"},
+               "files": [{"path": "/root/work/pdk/models.lib"},
+                         ["/home/x/a/b.cir", "ok"]],
+               "n": 3, "flag": True, "none": None}
+        out = write_record.scrub_host_paths(doc)
+        self.assertEqual(out["environment"]["client_ngspice_binary"], "/usr/local/bin/ngspice")
+        self.assertEqual(out["environment"]["ngspice_binary"], "/usr/local/bin/ngspice")
+        self.assertEqual(out["files"][0]["path"], "<home>/pdk/models.lib")
+        self.assertEqual(out["files"][1], ["<home>/a/b.cir", "ok"])
+        self.assertEqual((out["n"], out["flag"], out["none"]), (3, True, None))
+        self.assertNotIn("/home/", json.dumps(out))
+
+    def test_strings_that_are_not_home_paths_are_untouched(self):
+        keep = ["/usr/local/bin/ngspice", "/tmp/loom-398/x.json", "see /home/ubuntu/x in the log",
+                "/homework/a/b", "home/ubuntu/x", "/home/ubuntu", "corner mos_tt"]
+        self.assertEqual(write_record.scrub_host_paths(keep), keep)
+
+    def test_main_scrubs_the_record_files_it_is_handed(self):
+        with tempfile.TemporaryDirectory() as t:
+            rec = Path(t)
+            rep = {"corners": [], "environment": {"client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice"}}
+            with gzip.open(rec / "report.json.gz", "wt") as f:
+                json.dump(rep, f)
+            (rec / "rows.json").write_text(json.dumps({"rows": {}, "note": "/Users/a/b/c"}))
+            (rec / "request.json").write_text("{}")
+            write_record.main([str(rec), "--record", "x", "--stamp", "20261123T000000Z",
+                               "--pdk-tag", "t", "--klt-exit-code", "0"])
+            for name in ("report.json.gz", "rows.json"):
+                raw = gzip.decompress((rec / name).read_bytes()) if name.endswith(".gz") \
+                    else (rec / name).read_bytes()
+                self.assertNotIn(b"/home/", raw)
+                self.assertNotIn(b"/Users/", raw)
+            self.assertIn(b"/usr/local/bin/ngspice", gzip.decompress((rec / "report.json.gz").read_bytes()))
+
+    def test_a_clean_report_is_left_byte_identical(self):
+        with tempfile.TemporaryDirectory() as t:
+            rec = Path(t)
+            with gzip.open(rec / "report.json.gz", "wt") as f:
+                json.dump({"corners": []}, f)
+            (rec / "rows.json").write_text(json.dumps({"rows": {}}))
+            before = (rec / "report.json.gz").read_bytes()
+            write_record.scrub_record_files(rec)
+            self.assertEqual((rec / "report.json.gz").read_bytes(), before)
+
+
+class ScrubOnlyTests(unittest.TestCase):
+    """--scrub-only: the entry point for the writers that bypass batch_record.sh (#437)."""
+
+    def test_scrubs_every_json_and_gz_and_writes_no_record(self):
+        with tempfile.TemporaryDirectory() as t:
+            rec = Path(t)
+            env = {"environment": {"client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice"}}
+            for name in ("report.json.gz", "report_ctl.json.gz"):
+                with gzip.open(rec / name, "wt") as f:
+                    json.dump(env, f)
+            (rec / "samples.json").write_text(json.dumps({"p": "/Users/a/b/c"}))
+            (rec / "clean.json").write_text(json.dumps({"p": "/tmp/x"}))
+            (rec / "notes.txt").write_text("/home/ubuntu/x")
+            (rec / "empty.json").write_text("")
+            before = (rec / "clean.json").read_bytes()
+            self.assertEqual(write_record.main([str(rec), "--scrub-only"]), 0)
+            for name in ("report.json.gz", "report_ctl.json.gz"):
+                self.assertIn(b"/usr/local/bin/ngspice", gzip.decompress((rec / name).read_bytes()))
+                self.assertNotIn(b"/home/", gzip.decompress((rec / name).read_bytes()))
+            self.assertEqual(json.loads((rec / "samples.json").read_text()), {"p": "<home>/b/c"})
+            self.assertEqual((rec / "clean.json").read_bytes(), before)
+            self.assertEqual((rec / "notes.txt").read_text(), "/home/ubuntu/x")
+            self.assertFalse((rec / "record.json").exists())
+
+    def test_record_flags_are_still_required_without_scrub_only(self):
+        with tempfile.TemporaryDirectory() as t, self.assertRaises(SystemExit):
+            write_record.main([t, "--record", "x"])
+
+
 class NoDriftTests(unittest.TestCase):
     """The duplication this harness replaced must not grow back."""
 
@@ -247,13 +326,27 @@ class EntryPointTests(unittest.TestCase):
         return json.loads(out)
 
     def committed(self, in_dir, **match):
+        """The NEWEST committed record of a family that matches, not the oldest.
+
+        Record directories are UTC stamps and committed_records() yields them in sorted
+        order, so the last match is the most recent run of that family. The entry point
+        under test describes the bench **as it is now**, and assert_matches_committed
+        compares its --copy list with the record's bench files: pinning that comparison to
+        the first record ever written would fail the moment a family gains a bench file
+        (adding sg13g2_mux2_2.inc and sg13g2_buf_4.inc to redundancy-mux did exactly that,
+        #232). Records are append-only evidence, so the fix is to compare against the run
+        the entry point would reproduce today -- never to edit an older record into line.
+        """
+        newest = None
         for rec in committed_records():
             if rec.parent.parent.name != in_dir:
                 continue
             data = json.loads((rec / "record.json").read_text())
             if all(data.get(k) == v for k, v in match.items()):
-                return rec, data
-        self.fail(f"no committed {in_dir} record matching {match}")
+                newest = (rec, data)       # sorted order: keep overwriting, end with the newest
+        if newest is None:
+            self.fail(f"no committed {in_dir} record matching {match}")
+        return newest
 
     def assert_matches_committed(self, cfg, rec, data):
         """The entry point's family fields and copy list must reproduce a committed record."""
@@ -301,6 +394,22 @@ class EntryPointTests(unittest.TestCase):
         # T-05's SIM leg has no bound of its own (DR-0023); the record must say so itself.
         self.assertTrue(cfg["fields_tail"]["t05_bound"].startswith("none:"))
         self.assert_matches_committed(cfg, *self.committed("redundancy-mux"))
+
+    def test_committed_selects_the_newest_record_not_the_first(self):
+        """The bench comparison tracks the newest run of a family, not the first (#232).
+
+        With two or more committed records of a family this is what keeps
+        assert_matches_committed honest: an entry point that gains a --copy is compared
+        with the record that run produced, and the earlier records stay untouched.
+        """
+        for family in FAMILIES:
+            stamps = sorted(r.name for r in committed_records()
+                            if r.parent.parent.name == family)
+            if len(stamps) < 2:
+                continue
+            with self.subTest(family=family):
+                rec, _ = self.committed(family)
+                self.assertEqual(rec.name, stamps[-1])
 
     def test_an_unknown_kind_is_refused(self):
         r = subprocess.run([str(SIM / "channel-eye/run_channel_eye.sh"), "nope", "--dry-run"],
