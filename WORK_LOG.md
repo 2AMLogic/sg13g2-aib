@@ -2,6 +2,11 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-11-30
+
+- **PR #249**: evidence(sim): measure two sized remap stages and place the T-05 remap ahead of the TX input register
+- **Issue #232** (closed): T-20: one shift-redundancy remap stage adds up to 0.184 UI of data-to-clock delay, exceeding the whole margin target
+
 ### 2026-11-24
 
 - **PR #438**: feat(sim): scrub host home paths from new records and fail CI on new ones
