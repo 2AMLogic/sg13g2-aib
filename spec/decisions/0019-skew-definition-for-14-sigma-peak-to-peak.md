@@ -25,9 +25,19 @@ one-sided maximum of 150 ps.
   signed value.
 - **Tail**: `target_sigma` 7 on each side, so the two-sided span is 14 sigma peak-to-peak. A row
   passes the gate when the `klt yield` lower confidence bound on sigma-to-spec is at least 7.
-- **Population**: the 45-corner PVT-FULL grid is pooled, as for T-10 (`klt yield` reports a
-  worst-case envelope, not a distribution anyone sampled). Per-corner readings are not part of
-  the verdict.
+- **Population**: the 45-corner PVT-FULL grid is pooled for the recorded gate, as for T-10
+  (`klt yield` reports a worst-case envelope, not a distribution anyone sampled). The pooled
+  score is **not** a per-corner bound: the corners differ by a deterministic shift, so the
+  pooled sigma mixes corner-mean spread into the mismatch spread. Every graded row therefore
+  also records its **binding corner** and a per-corner sigma-to-spec (point estimate, no
+  confidence bound) in `sim/mc/per_corner.md`, and the two readings are reported side by side.
+  On the committed samples they disagree in both directions: T-13 pooled 6.08, lowest corner
+  12.02; T-14 pooled 5.75, lowest corner 5.03; T-16 pooled 8.67, lowest corner 6.18
+  (`sf/1.080V/27C`). Which reading decides a row's pass/fail is **open for the operator**: this
+  record does not choose the per-corner gate, because that would turn the recorded T-16 pass
+  into a fail and change the T-13 disposition, and no spec row or limit is moved here.
+  Normality is rejected on the pooled draws, so a sigma distance is a scoring convention, not
+  a tail probability.
 
 ## Rejected
 
@@ -39,6 +49,7 @@ one-sided maximum of 150 ps.
 ## Consequences
 
 - T-13 and T-14 are measured with this definition (`sim/mc/records/*-t13`, `*-t14`).
-- T-15 and T-16 were recorded under the same definition and need no re-run.
+- T-15 and T-16 were recorded under the same definition. Their per-corner reading is in
+  `sim/mc/per_corner.md`; whether T-16 re-grades follows the population decision above.
 - If the PO reads the line differently, the DR changes first, then the requests, and the
   affected rows re-run in a separate issue; no recorded result is edited.
