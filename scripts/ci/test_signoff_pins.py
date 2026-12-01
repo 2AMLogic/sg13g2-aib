@@ -529,7 +529,7 @@ class DesignSourcesTests(unittest.TestCase):
 
     def test_stale_netlist_fails(self):
         def edit(r):
-            nl = next((r / "design/synth/.klt").rglob("aib_datapath_synth.v"))
+            nl = next((r / "design/synth/.klt").rglob("aib_channel_dir_synth.v"))
             with open(nl, "a") as f:
                 f.write("// x\n")
         self.assertNotEqual(self.check(edit), 0)
@@ -560,8 +560,8 @@ class Item7SdfTests(unittest.TestCase):
             shutil.copy(REPO / "verification/klt/run_evidence.py", root / "verification/klt/run_evidence.py")
             shutil.copy(REPO / "signoff/KLT_VERSION", root / "signoff/KLT_VERSION")
             shutil.copy(REPO / "signoff/block-manifest.json", root / "signoff/block-manifest.json")
-            shutil.copy(REPO / "layout/pnr/.klt/place-and-route/aib_datapath_route.sdf",
-                        root / "layout/pnr/.klt/place-and-route/aib_datapath_route.sdf")
+            shutil.copy(REPO / "layout/pnr/.klt/place-and-route/aib_channel_dir_route.sdf",
+                        root / "layout/pnr/.klt/place-and-route/aib_channel_dir_route.sdf")
             for f in (REPO / "signoff/attest/item7-digital").glob("*.sdf"):
                 shutil.copy(f, root / "signoff/attest/item7-digital" / f.name)
             if mutate:
@@ -573,13 +573,13 @@ class Item7SdfTests(unittest.TestCase):
 
     def test_edited_derived_sdf_fails(self):
         def edit(r):
-            with open(r / "signoff/attest/item7-digital/aib_datapath_route.tb.sdf", "a") as f:
+            with open(r / "signoff/attest/item7-digital/aib_channel_dir_route.tb.sdf", "a") as f:
                 f.write("\n")
         self.assertNotEqual(self.check(edit).returncode, 0)
 
     def test_edited_source_sdf_fails(self):
         def edit(r):
-            with open(r / "layout/pnr/.klt/place-and-route/aib_datapath_route.sdf", "a") as f:
+            with open(r / "layout/pnr/.klt/place-and-route/aib_channel_dir_route.sdf", "a") as f:
                 f.write("\n")
         self.assertNotEqual(self.check(edit).returncode, 0)
 
@@ -604,7 +604,7 @@ class Item7SdfTests(unittest.TestCase):
         # absent file died in a traceback instead of reporting it (#283). The
         # exit code alone cannot tell those apart (both are 1); the stderr can.
         def edit(r):
-            (r / "signoff/attest/item7-digital/aib_datapath_route.tb.sdf").unlink()
+            (r / "signoff/attest/item7-digital/aib_channel_dir_route.tb.sdf").unlink()
         r = self.check(edit)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("file is missing", r.stderr)
@@ -620,7 +620,7 @@ class PnrPinTests(unittest.TestCase):
             pnr.mkdir(parents=True)
             (root / "signoff").mkdir()
             shutil.copy(REPO / "signoff/block-manifest.json", root / "signoff/block-manifest.json")
-            for n in ("aib_datapath_route.spef", "aib_datapath.def"):
+            for n in ("aib_channel_dir_route.spef", "aib_channel_dir.def"):
                 shutil.copy(REPO / "layout/pnr/.klt/place-and-route" / n, pnr / n)
             if mutate:
                 mutate(root)
@@ -639,13 +639,13 @@ class PnrPinTests(unittest.TestCase):
 
     def test_edited_spef_fails(self):
         def edit(r):
-            with open(r / "layout/pnr/.klt/place-and-route/aib_datapath_route.spef", "a") as f:
+            with open(r / "layout/pnr/.klt/place-and-route/aib_channel_dir_route.spef", "a") as f:
                 f.write("\n")
         self.assertNotEqual(self.check(edit), 0)
 
     def test_edited_def_fails(self):
         def edit(r):
-            with open(r / "layout/pnr/.klt/place-and-route/aib_datapath.def", "a") as f:
+            with open(r / "layout/pnr/.klt/place-and-route/aib_channel_dir.def", "a") as f:
                 f.write("\n")
         self.assertNotEqual(self.check(edit), 0)
 
@@ -676,11 +676,15 @@ class EvidencePinsTests(unittest.TestCase):
 
     STREAM = "layout/aib_stream.gds"
     NETLIST = "design/synth/aib_netlist.v"
+    DEF = "layout/pnr/.klt/place-and-route/aib_channel_dir.def"
     SCHEMS = ("design/a_pad.sch", "design/b_pad.sch", "design/c_pad.sch")
     RECORD = "layout/pex/records/20260101T000000Z/aib_io_tx.extract.report.json"
     PNR = "layout/pnr/request.report.json"
     MULTI = "signoff/attest/item1-analog.json"
     FV = "signoff/fv_post_route.json"
+    # a `klt sta` run on the routed DEF (geometry_source: routed, #247): its stream
+    # is named only by `def_path`, the last key of the resolution table
+    STA_INPUT = "signoff/attest/item5-digital/sta_clk_input.json"
     STALE = "layout/pex/records/20250101T000000Z/superseded.extract.report.json"
     SPEC = "signoff/item6/digital-spec.json"
     STATEMENT = "signoff/item6/digital-statement.json"
@@ -710,6 +714,7 @@ class EvidencePinsTests(unittest.TestCase):
     def tree(self, root):
         for rel, text in [(self.STREAM, "stream bytes v1\n"),
                           (self.NETLIST, "module m; endmodule\n"),
+                          (self.DEF, "DEFUNITS 1000;\n"),
                           *[(s, f"schematic {s}\n") for s in self.SCHEMS]]:
             self.put_raw(root, rel, text)
         self.put(root, self.RECORD, {
@@ -737,6 +742,16 @@ class EvidencePinsTests(unittest.TestCase):
             }},
         })
         self.put(root, self.FV, {"status": "pass"})
+        self.put(root, self.STA_INPUT, {
+            "geometry_source": "routed",
+            "def_path": {"path": self.DEF, "scope": "repo"},
+            "spef_path": {"path": "layout/pnr/.klt/place-and-route/aib_channel_dir_route.spef",
+                          "scope": "repo"},
+            "verilog_path": None,
+            "provenance": {"input": {
+                "content_hash": manifest_pins.sha((root / self.DEF).read_bytes()),
+                "role": "layout"}},
+        })
         self.put(root, self.SPEC, {"rows": [1, 2]})
         self.put(root, self.STATEMENT, {"statement": "ok"})
         self.put(root, self.STALE, {
@@ -749,7 +764,7 @@ class EvidencePinsTests(unittest.TestCase):
                 "7.analog": [{"file": self.RECORD}],
                 "11.digital": [{"file": self.PNR}],
                 "1.analog": {"file": self.MULTI, "content_hash": "sha256:" + "1" * 64},
-                "5.digital": [{"file": self.FV}],
+                "5.digital": [{"file": self.FV}, {"file": self.STA_INPUT}],
                 "6.digital": {"not_applicable": {
                     "spec": {"file": self.SPEC, "content_hash": "sha256:" + "2" * 64},
                     "statement": {"file": self.STATEMENT,
@@ -783,6 +798,17 @@ class EvidencePinsTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn(self.PNR, r.stderr)
 
+    def test_edited_routed_def_fails_through_def_path(self):
+        # The DEF-mode `klt sta` record names its stream only by `def_path`;
+        # a P&R re-run that moves the DEF must be caught on it like any other.
+        def edit(r):
+            with open(r / self.DEF, "a") as f:
+                f.write("edited\n")
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.STA_INPUT, r.stderr)
+        self.assertIn(self.DEF, r.stderr)
+
     def test_edited_multi_source_path_fails(self):
         def edit(r):
             with open(r / self.SCHEMS[1], "a") as f:
@@ -800,7 +826,7 @@ class EvidencePinsTests(unittest.TestCase):
         r = self.check(edit)
         self.assertEqual(r.returncode, 1)
         self.assertIn(self.RECORD, r.stderr)
-        self.assertIn("tried provenance.input.path, file, layout, netlist, verilog_path",
+        self.assertIn("tried provenance.input.path, file, layout, netlist, verilog_path, def_path",
                       r.stderr)
 
     def test_an_empty_multi_source_paths_list_fails_closed(self):

@@ -48,12 +48,12 @@ Fmax and power are STA / netlist estimates (`geometry_source: netlist_estimate` 
 
 | Source | Clock / run | Corner | Fmax (MHz) | Worst setup slack (ns) | Power (mW) |
 |---|---|---|---|---|---|
-| [`signoff/attest/item5-digital/sta_clk.json`](../signoff/attest/item5-digital/sta_clk.json) | clk | slow_1p08V_125C | 1647.47 | 0.54688 | 2.3952 |
-| [`signoff/attest/item5-digital/sta_clk.json`](../signoff/attest/item5-digital/sta_clk.json) | clk | fast_1p32V_m40C | 4092.51 | 0.81448 | 3.5319 |
-| [`signoff/attest/item5-digital/sta_rx_clk.json`](../signoff/attest/item5-digital/sta_rx_clk.json) | rx_clk | slow_1p08V_125C | 2312.68 | 0.5676 | 2.1643 |
-| [`signoff/attest/item5-digital/sta_rx_clk.json`](../signoff/attest/item5-digital/sta_rx_clk.json) | rx_clk | fast_1p32V_m40C | 5653.69 | 0.82312 | 3.1859 |
-| [`layout/pnr/request.report.json`](../layout/pnr/request.report.json) | place-and-route headline | as reported by `klt place-and-route` | 1531.51 | 0.49367 | 6.2685 |
+| [`signoff/attest/item5-digital/sta_clk.json`](../signoff/attest/item5-digital/sta_clk.json) | clk | slow_1p08V_125C | 1647.47 | 0.54688 | 2.8066 |
+| [`signoff/attest/item5-digital/sta_clk.json`](../signoff/attest/item5-digital/sta_clk.json) | clk | fast_1p32V_m40C | 4092.51 | 0.81448 | 4.1667 |
+| [`signoff/attest/item5-digital/sta_rx_clk.json`](../signoff/attest/item5-digital/sta_rx_clk.json) | rx_clk | slow_1p08V_125C | 2312.68 | 0.5676 | 2.5104 |
+| [`signoff/attest/item5-digital/sta_rx_clk.json`](../signoff/attest/item5-digital/sta_rx_clk.json) | rx_clk | fast_1p32V_m40C | 5653.69 | 0.82312 | 3.7203 |
+| [`layout/pnr/request.report.json`](../layout/pnr/request.report.json) | place-and-route headline | as reported by `klt place-and-route` | 1535.91 | 0.52225 | 6.91 |
 
 | Source | Die area (µm²) | Core area (µm²) | Utilization (%) |
 |---|---|---|---|
-| [`layout/pnr/request.report.json`](../layout/pnr/request.report.json) | 26841.9 | 23442 | 57.3839 |
+| [`layout/pnr/request.report.json`](../layout/pnr/request.report.json) | 39489.6 | 35206.6 | 52.1387 |

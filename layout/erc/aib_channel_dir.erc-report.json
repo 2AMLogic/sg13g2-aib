@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
   "file": {
-    "path": "layout/pnr/.klt/place-and-route/aib_datapath.gds",
+    "path": "layout/pnr/.klt/place-and-route/aib_channel_dir.gds",
     "scope": "repo"
   },
-  "spec": "layout/erc/aib_datapath.erc-spec.json",
+  "spec": "layout/erc/aib_channel_dir.erc-spec.json",
   "pdk": null,
   "findings_only": true,
   "gate_role": "gate",
-  "gate_count": 1714,
+  "gate_count": 2689,
   "antenna_tables_omitted": true,
   "gates": [],
   "nets": [
@@ -90,7 +90,7 @@
       "erc.missing_tie:[\"psub_vss\"]"
     ],
     "layers_in_stream_without_declaration": [
-      "63/0"
+      "10/25"
     ],
     "well_assertion_coverage": []
   },
@@ -99,7 +99,7 @@
     "klt_version": "0.9.0",
     "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
     "klt_reinstall_spec": "klayout-tools==0.9.0",
-    "klayout_version": "0.30.12",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
       "name": "sg13g2",
@@ -107,11 +107,11 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:971af57a23583548c7ef6efb2b6fd66a6dea55d0a478aec7ac9e500681e4fcc9",
+      "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
       "role": "layout"
     },
     "spec": {
-      "content_hash": "sha256:a91b4091a529163aa09e88ac364955c3bb01b657e73cbdf8f8e43bffa28a2ef2"
+      "content_hash": "sha256:f3fab542d9d27e33949d6e9e38218cc83d94b9d19ef7300707efcbeca7401770"
     },
     "devices": [],
     "net_exclusions": [],
@@ -119,12 +119,12 @@
       {
         "name": "Metal1",
         "label_layer": "8/25",
-        "label_text_count": 7523
+        "label_text_count": 13548
       },
       {
         "name": "Metal3",
         "label_layer": "30/25",
-        "label_text_count": 125
+        "label_text_count": 0
       },
       {
         "name": "TopMetal2",
@@ -134,10 +134,10 @@
     ]
   },
   "compact": {
-    "gate_count": 1714,
-    "antenna_levels_skipped": 11998,
-    "antenna_reference_levels": 1714,
-    "floating_gate_checked": 1714,
+    "gate_count": 2689,
+    "antenna_levels_skipped": 18823,
+    "antenna_reference_levels": 2689,
+    "floating_gate_checked": 2689,
     "skipped_reason": "findings_only"
   }
 }

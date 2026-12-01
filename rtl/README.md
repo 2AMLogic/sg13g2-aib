@@ -29,8 +29,9 @@ by this mux; neither is RX input-disable or TX standby on the vacated wires.
 
 **Scope of the evidence.** This is the `RTL` leg of T-05 only, in the test
 configuration: it shows the mux function, not repair on a real channel, and not the
-added load and delay of the mux (no SIM leg). The synthesized netlist under
-`design/` predates the mux and does not contain it.
+added load and delay of the mux (no SIM leg). The synthesized netlist under `design/`
+contains the mux since #247 (through `aib_channel_dir`, below); the delay it adds in
+front of the TX input register is timed there, post-route.
 
 `INJECT_BUG_SHIFT_EDGE` (negative control): TX skips the shift at
 position 19 (bit 19 stays on the faulty wire).
@@ -101,5 +102,9 @@ to different channel directions. The data ports are 20 bits, the wire ports 22.
 `verification/klt/channel_dir.json`) shows the mux **function** in the test
 configuration: the channel is a zero-delay wire and `rx_clk` is `clk` delayed a quarter
 cycle. It is not repair on a real channel, and it makes no timing claim: DR-0024 point 3
-(the setup path to the input register) is #247's. **The committed netlist under `design/`
-does not contain this wrapper**; synthesizing it as the new top is #247.
+(the setup path to the input register) is answered by STA, not here. **The committed
+netlist under `design/` is this wrapper** since #247: `aib_channel_dir` is the synthesis
+top (`design/synth/`), the placed-and-routed top (`layout/pnr/`) and the top of the item 7
+post-route run; the `tx_d0`/`tx_d1` -> `tx_remap` -> input-register path is timed post-route
+at zero input delay in `signoff/README.md`, "The `tx_d0`/`tx_d1` input path (DR-0024 point 3)".
+No RTL file changed for that re-synthesis.
