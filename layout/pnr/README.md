@@ -6,7 +6,7 @@
 floorplan through detailed route, with a `power` block. **P&R-tool output. It is not DRC, LVS or
 signoff timing evidence**: DRC of this stream is in [`../records/`](../README.md#drc-records) (`klt drc`, not
 this tool's own route DRC), LVS belongs to #40, STA corners to #43 and the post-route
-`tx_d0`/`tx_d1` input path to #247 (`../signoff/README.md`, "Item 5 / digital evidence").
+`tx_d0`/`tx_d1` input path to #247 (`signoff/README.md`, "Item 5 / digital evidence").
 
 | File | What |
 |---|---|
