@@ -4,6 +4,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-01
 
+- **PR #468**: docs: fix two stale artifact paths left by the aib_channel_dir re-synthesis
+- **PR #465**: feat(design): synthesize and route aib_channel_dir with the T-05 remap in; time the tx_d0/tx_d1 input path post-route
+- **Issue #466** (closed): Stale aib_datapath-era text left after the #247 re-synthesis (3 sites)
+- **Issue #247** (closed): Re-synthesize and re-place-and-route with the remap in: confirm the tx_d0/tx_d1 path closes setup at 500 MHz
 - **PR #462**: test(sim): assert t05_bound cites no T-20/T-13 term from T-05
 - **PR #456**: feat(rtl): wrap the T-05 remap around the 22-wire datapath
 - **PR #455**: docs: drop the T-20/T-13 attribution of T-05's remap delay (DR-0024)
