@@ -6,23 +6,20 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-29T17:21:35Z (snapshot; compare against live labels)_
+_Generated: 2026-12-01T01:37:42Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
-Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — only a human merge decision is missing.
+Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#168**: feat(sim): record T-13/T-14 TX skew Monte Carlo and ratify skew definition (DR-0019)
-- **#188**: feat(spec,sim): decide T-29 loopback selection and add the L1 on-die SIM record
-- **#201**: docs(spec): refer T-19's aperture to the RX pin, add DR-0021
-- **#249**: evidence(sim): measure two sized remap stages and place the T-05 remap ahead of the TX input register
-- **#374**: feat(design,sim): adopt diodevdd_2kv as the primary pad diode (DR-0030) and record the failing 0.5 A T-25 transient
-- **#451**: chore: resync installed Loom surfaces
+- **#168**: feat(sim): record T-13/T-14 TX skew Monte Carlo and ratify skew definition (DR-0019) *(held: champion ratification hold)*
+- **#188**: feat(spec,sim): decide T-29 loopback selection and add the L1 on-die SIM record *(held: champion ratification hold)*
+- **#374**: feat(design,sim): adopt diodevdd_2kv as the primary pad diode (DR-0030) and record the failing 0.5 A T-25 transient *(held: champion ratification hold)*
 
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-_None._
+- **#454**: main red: check_no_host_paths flags sim/redundancy-mux/records/20261113T174852Z/report.json.gz (not in host_path_baseline.json) *(held)*
 
 ## Important
 
@@ -42,8 +39,8 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#196**: T-25 SIM leg: the 0.5 A ESD transient is blocked on the T-24/T-25 device trade (DR-0017, DR-0018) — open PR #374 (held)
 - **#136**: T1 item 6 (Monte Carlo): TX skew campaigns T-13/T-14 (klt yield) — open PR #168 (held)
+- **#196**: T-25 SIM leg: the 0.5 A ESD transient is blocked on the T-24/T-25 device trade (DR-0017, DR-0018) — open PR #374 (held)
 
 ## In Progress
 
@@ -52,7 +49,7 @@ Issues currently being built (`loom:building`).
 - **#29**: spec: decide the T-05 shift-redundancy layout (AIB 1.2 shifts two signals, shared spares)
 - **#176**: T-29 SIM: no loopback mux exists in design/, so loopback modes L1/L2 are unverifiable
 - **#177**: RX receiver buffer adds up to 0.103 UI of DDR half-period off-centring after the pin, where T-16 is graded
-- **#232**: T-20: one shift-redundancy remap stage adds up to 0.184 UI of data-to-clock delay, exceeding the whole margin target
+- **#247**: Re-synthesize and re-place-and-route with the remap in: confirm the tx_d0/tx_d1 path closes setup at 500 MHz
 
 ## PRs Awaiting Review
 
@@ -62,14 +59,11 @@ _None._
 
 ## Approved (Awaiting Merge)
 
-PRs that passed review and are queued for Champion auto-merge (`loom:pr`).
+PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#168**: feat(sim): record T-13/T-14 TX skew Monte Carlo and ratify skew definition (DR-0019) — closes #136
-- **#188**: feat(spec,sim): decide T-29 loopback selection and add the L1 on-die SIM record — closes #176
-- **#201**: docs(spec): refer T-19's aperture to the RX pin, add DR-0021 — closes #177
-- **#249**: evidence(sim): measure two sized remap stages and place the T-05 remap ahead of the TX input register — closes #232
-- **#374**: feat(design,sim): adopt diodevdd_2kv as the primary pad diode (DR-0030) and record the failing 0.5 A T-25 transient
-- **#451**: chore: resync installed Loom surfaces
+- **#168**: feat(sim): record T-13/T-14 TX skew Monte Carlo and ratify skew definition (DR-0019) — closes #136 *(held: champion ratification hold)*
+- **#188**: feat(spec,sim): decide T-29 loopback selection and add the L1 on-die SIM record — closes #176 *(held: champion ratification hold)*
+- **#374**: feat(design,sim): adopt diodevdd_2kv as the primary pad diode (DR-0030) and record the failing 0.5 A T-25 transient *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -86,8 +80,9 @@ Issues carrying `loom:curated`.
 - **#195**: T-21 SIM half of the forwarded-clock alignment contract is still a gap after #175 *(curated)* *(held)*
 - **#196**: T-25 SIM leg: the 0.5 A ESD transient is blocked on the T-24/T-25 device trade (DR-0017, DR-0018) *(curated)*
 - **#226**: T1 item 7 (analog): submit the committed 45-corner pex delta campaign and record delta[] once klt pex can simulate an sg13g2 extraction *(curated)* *(held)*
-- **#232**: T-20: one shift-redundancy remap stage adds up to 0.184 UI of data-to-clock delay, exceeding the whole margin target *(curated)*
+- **#247**: Re-synthesize and re-place-and-route with the remap in: confirm the tx_d0/tx_d1 path closes setup at 500 MHz *(curated)*
 - **#285**: Remove sim/channel-eye/scratch94: the #111 keep premise expired when the committed ESD diode was resized *(curated)* *(held)*
+- **#454**: main red: check_no_host_paths flags sim/redundancy-mux/records/20261113T174852Z/report.json.gz (not in host_path_baseline.json) *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -103,15 +98,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 6 |
-| Very important | 0 |
+| Operator merge-risk holds | 3 |
+| Very important | 1 |
 | Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 4 |
-| Held, no other bucket | 12 |
+| Held, no other bucket | 11 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 6 |
-| Curated | 13 |
+| Approved PRs awaiting merge | 3 |
+| Curated | 14 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
