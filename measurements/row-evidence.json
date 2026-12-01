@@ -33,7 +33,7 @@
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, every single-fault position (41 cases)",
-        "note": "RTL leg only. The analog leg is not graded: the remap's added load and delay are measured over PVT-FULL in sim/redundancy-mux/records/20261113T160050Z/ and reported into T-20 (common term) and T-13 (select-dependent term), with no bound of their own (DR-0023, DR-0028)."
+        "note": "RTL leg only. T-05 carries no SIM leg (DR-0028). The remap sits ahead of the TX input register, so its in-lane added delay at the TX output is zero by construction and this row contributes no term to T-20 or to T-13 (DR-0024). The PVT-FULL measurements in sim/redundancy-mux/records/20261113T160050Z/ are reported evidence for the rejected in-lane placement (DR-0023, DR-0024); they feed no row."
       },
       {
         "record": "signoff/attest/item5-digital/fv_shift_redundancy.json",
