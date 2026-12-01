@@ -4,6 +4,7 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-11-30
 
+- **PR #458**: fix: baseline the unlisted redundancy-mux host-path record so check_no_host_paths passes
 - **PR #249**: evidence(sim): measure two sized remap stages and place the T-05 remap ahead of the TX input register
 - **Issue #232** (closed): T-20: one shift-redundancy remap stage adds up to 0.184 UI of data-to-clock delay, exceeding the whole margin target
 
