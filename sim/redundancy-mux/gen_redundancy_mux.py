@@ -106,11 +106,15 @@ def measurements():
             param(f"t05_{tag}_cl_f", "F", f"t05_{tag}_q_c/(2*t05_vdd_v)"),
         ]
     # --- the three terms the row's "added load/delay" names -----------------------------
-    # 1. common added delay: every data lane gains one remap stage, the clock lane does not,
-    #    so this is a data-to-clock offset and reports into T-20 (#177, #194). One set of
-    #    terms per remap variant -- unsuffixed for the drive-1 stand-in, "2" and "3" for the
-    #    two sized stages -- so the sizing comparison is a difference inside one simulation
-    #    too, read against the same baseline lane b.
+    # 1. common added delay: in the arrangement this deck measures, the in-lane
+    #    placement DR-0024 rejects, every data lane gains one remap stage and the clock
+    #    lane does not, so the term is a data-to-clock offset. It is reported evidence
+    #    for that rejection and feeds no row: with the remap ahead of the TX input
+    #    register the in-lane term is zero by construction, and T-05 contributes
+    #    nothing to T-20 (DR-0024). One set of terms per remap variant -- unsuffixed for
+    #    the drive-1 stand-in, "2" and "3" for the two sized stages -- so the sizing
+    #    comparison is a difference inside one simulation too, read against the same
+    #    baseline lane b.
     for sfx, lane, _ in VARIANTS:
         out += [param(f"t05_add{sfx}_r_s", "s", f"t05_{lane}_dpr_s-t05_b_dpr_s"),
                 param(f"t05_add{sfx}_f_s", "s", f"t05_{lane}_dpf_s-t05_b_dpf_s")]
@@ -118,10 +122,12 @@ def measurements():
         out += [param(f"t05_pwd{sfx}_s", "s", f"t05_add{sfx}_f_s-t05_add{sfx}_r_s")]
     out += [param("t05_add1_r_s", "s", "t05_m1_dpr_s-t05_b_dpr_s"),
             param("t05_add1_f_s", "s", "t05_m1_dpf_s-t05_b_dpf_s")]
-    # 2. select-dependent delay: in a repaired direction, wires below `pos` take A0 and wires
-    #    at or above it take A1, so any A1-A0 difference is lane-to-lane skew (T-13, #136).
-    #    Measured on the drive-1 stand-in only: it is a property of the select stack, which
-    #    sg13g2_mux2_2 does not change (same A0/A1 devices, a wider output inverter).
+    # 2. select-dependent delay: in a repaired direction, wires below `pos` take A0 and
+    #    wires at or above it take A1, so in that in-lane arrangement any A1-A0
+    #    difference is lane-to-lane skew (T-13, #136) -- reported evidence for the
+    #    rejected placement, it feeds no row (DR-0024). Measured on the drive-1 stand-in
+    #    only: it is a property of the select stack, which sg13g2_mux2_2 does not change
+    #    (same A0/A1 devices, a wider output inverter).
     out += [param("t05_sel_r_s", "s", "t05_m1_dpr_s-t05_m0_dpr_s"),
             param("t05_sel_f_s", "s", "t05_m1_dpf_s-t05_m0_dpf_s")]
     # 3. added load on the serializer output: two remap inputs instead of one DIN. Split the
