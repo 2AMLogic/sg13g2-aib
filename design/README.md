@@ -1,32 +1,38 @@
 # design
 
-## synth/: gate-level netlist of `aib_datapath` (T1 item 1, digital)
+## synth/: gate-level netlist of `aib_channel_dir` (T1 item 1, digital)
 
-`klt synthesize` of `rtl/aib_datapath.v` (N = 20, the module default) onto
-`sg13g2_stdcell` at the slow corner `slow_1p08V_125C` (exact shipped point:
-1.08 V, 125 C). One corner only: a corner changes cell sizing, and timing is
-item 5, not this item. No timing, area or power claim is made from it.
+`klt synthesize` of `rtl/aib_channel_dir.v` onto `sg13g2_stdcell` at the slow corner
+`slow_1p08V_125C` (exact shipped point: 1.08 V, 125 C). The top is the DR-0024 wrapper
+(#246): two `tx_remap` ahead of `aib_datapath #(.N(22))` and two `rx_remap` behind it, so
+the netlist contains the T-05 remap. One corner only: a corner changes cell sizing, and
+timing is item 5, not this item. No timing, area or power claim is made from it.
 
 | File | What |
 |---|---|
-| `synth/aib_datapath.synth.json` | the `klt synthesize` request |
-| `synth/aib_datapath.report.json` | the report it produced (verbatim) |
-| `synth/.klt/synthesize/<run_id>/` | the run's netlist `aib_datapath_synth.v`, `.ys` script |
+| `synth/aib_channel_dir.synth.json` | the `klt synthesize` request (the five RTL sources) |
+| `synth/aib_channel_dir.report.json` | the report it produced (verbatim) |
+| `synth/aib_channel_dir.sta_clk.json`, `.sta_rx_clk.json` | the item 5 `klt sta` requests on this netlist, one per clock (netlist estimate) |
+| `synth/aib_channel_dir.sta_clk_input.json`, `.sta_clk_input_neg.json` | the post-route input-path `klt sta` request and its negative control (DR-0024 point 3, #247; see `signoff/README.md`) |
+| `synth/.klt/synthesize/<run_id>/` | the run's netlist `aib_channel_dir_synth.v`, `.ys` script |
 
-**Revision.** Synthesized from `main` @ `a800088`. `rtl/shift_redundancy.v`
-(last commit `42fa21ca9fa178a70b06cea249bd5a17eb8eec13`) is the pre-decision
-T-05 remap; `aib_datapath` does not instantiate it, so the netlist does not
-contain the mux. Re-synthesize after #29 / PR #32 settles; that is a new,
-dated artifact (a new `run_id`, a new inventory hash).
+**Revision.** Synthesized from `main` @ `e3bd0f8` for #247 (the first synthesis with the
+remap in). `rtl/shift_redundancy.v` (last commit
+`3ca54aa4913076cbca5de4c19fa19a0ac6419277`) is instantiated through `rtl/aib_channel_dir.v`.
+The run holds 682 instances (176 flops: 22 wires x 4 x {TX, RX}) and no latch, combinational
+loop or multi-driven net; abc's own pre-layout estimate puts `tx_remap` at 803 ps and
+`rx_remap` at 831 ps, the two longest combinational blocks. The previous netlist (top
+`aib_datapath`, N = 20, run `run-2080128096…`, 262 instances) predates the remap and is
+replaced, not kept: every item that cited it was re-cited on this one.
 
 **Regenerate and check** (needs the PDK and `yosys`; see `signoff/README.md`):
 
 ```bash
 export PDK_ROOT=<path containing ihp-sg13g2>
 uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" klt synthesize \
-  design/synth/aib_datapath.synth.json --pdk ihp-sg13g2 --format json \
-  > design/synth/aib_datapath.report.json
-# keep only the new design/synth/.klt/synthesize/<run_id>/ (drop *.log), delete older run dirs
+  design/synth/aib_channel_dir.synth.json --pdk ihp-sg13g2 --format json \
+  > design/synth/aib_channel_dir.report.json
+# keep only the new design/synth/.klt/synthesize/<run_id>/ (the .v, .ys and .constr; drop *.log), delete older run dirs
 python3 -I scripts/ci/check_design_sources.py --regenerate
 ```
 

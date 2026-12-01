@@ -3,18 +3,18 @@
   "t1_item": 1,
   "partition": "digital",
   "block": "sg13g2-aib",
-  "top": "aib_datapath",
+  "top": "aib_channel_dir",
   "synthesis": {
     "tool": "klt synthesize",
-    "request": "design/synth/aib_datapath.synth.json",
-    "report": "design/synth/aib_datapath.report.json",
-    "netlist": "design/synth/.klt/synthesize/run-2080128096d444afaa0672134a2e026a/aib_datapath_synth.v",
+    "request": "design/synth/aib_channel_dir.synth.json",
+    "report": "design/synth/aib_channel_dir.report.json",
+    "netlist": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_synth.v",
     "cell_library": "sg13g2_stdcell",
     "corner": "slow_1p08V_125C"
   },
   "rtl_revision": {
-    "shift_redundancy_v_last_commit": "42fa21ca9fa178a70b06cea249bd5a17eb8eec13",
-    "note": "rtl/shift_redundancy.v is not instantiated by aib_datapath; the netlist does not depend on it. Re-synthesize after the T-05 decision (#29, PR #32)."
+    "shift_redundancy_v_last_commit": "3ca54aa4913076cbca5de4c19fa19a0ac6419277",
+    "note": "rtl/shift_redundancy.v is instantiated through rtl/aib_channel_dir.v (two tx_remap ahead of, two rx_remap behind aib_datapath #(.N(22)); DR-0024, #246), so the netlist depends on it; the commit above is the last that touched it. Re-synthesize after any edit to any of the five RTL files."
   },
   "files": [
     {
@@ -34,20 +34,24 @@
       "sha256": "sha256:02d34f722d1fd3e3216350d0cc513934500e354d3bbe248ab87808007f1acf82"
     },
     {
-      "path": "design/synth/aib_datapath.synth.json",
-      "sha256": "sha256:86081349dc87af7fec184707af297a199bb19ff408233192dfcf28e5073365e9"
+      "path": "rtl/aib_channel_dir.v",
+      "sha256": "sha256:57b8d8cda712766a3256b35db6874cd34fa8552f1c5dcaf7c49c97db7f8f1ec9"
     },
     {
-      "path": "design/synth/aib_datapath.report.json",
-      "sha256": "sha256:188765b75dac809633d8d4657a2a130ff2532e9db264b202f53b3b688caab570"
+      "path": "design/synth/aib_channel_dir.synth.json",
+      "sha256": "sha256:a3e53d56757757196e91797bc58c70bac74ceb42756271e8899b7869461ce130"
     },
     {
-      "path": "design/synth/.klt/synthesize/run-2080128096d444afaa0672134a2e026a/aib_datapath_synth.v",
-      "sha256": "sha256:43736551ba49fcac8dfd62e577f59c617a22492e226645b7a415ef49ecca52d1"
+      "path": "design/synth/aib_channel_dir.report.json",
+      "sha256": "sha256:863569354cbd7483a27116c5115b12eaac5edf11562f8a7a639005bfdc23acde"
     },
     {
-      "path": "design/synth/.klt/synthesize/run-2080128096d444afaa0672134a2e026a/synth_aib_datapath.ys",
-      "sha256": "sha256:4b633c518de02da60913fcc8723db3359c0b10505e830a951270ed5093808ae1"
+      "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_synth.v",
+      "sha256": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701"
+    },
+    {
+      "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/synth_aib_channel_dir.ys",
+      "sha256": "sha256:2de95e4cf64293036e3cb20b7045699a9a06689291cf87456ac9e30aad9c4156"
     }
   ]
 }

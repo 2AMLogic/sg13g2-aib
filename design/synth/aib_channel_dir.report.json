@@ -1,0 +1,203 @@
+{
+  "schema_version": 2,
+  "engine": "yosys",
+  "engine_version": "0.67+post",
+  "hdl_toplevel": "aib_channel_dir",
+  "parameters": {},
+  "defines": {},
+  "run_id": "run-4c90d21abb4143bc856df7a1a81452f3",
+  "status": "ok",
+  "instance_count": 682,
+  "area_um2": 13821.8724,
+  "sequential_area_um2": 8622.0288,
+  "instance_counts_by_type": {
+    "sg13g2_a21o_1": 14,
+    "sg13g2_a21oi_1": 26,
+    "sg13g2_a21oi_2": 2,
+    "sg13g2_a22oi_1": 6,
+    "sg13g2_and2_1": 10,
+    "sg13g2_and2_2": 2,
+    "sg13g2_buf_1": 2,
+    "sg13g2_buf_8": 2,
+    "sg13g2_dfrbpq_1": 176,
+    "sg13g2_inv_1": 54,
+    "sg13g2_inv_2": 22,
+    "sg13g2_mux2_1": 100,
+    "sg13g2_mux2_2": 6,
+    "sg13g2_nand2_1": 28,
+    "sg13g2_nand2_2": 2,
+    "sg13g2_nand2b_1": 2,
+    "sg13g2_nand2b_2": 6,
+    "sg13g2_nand3_1": 18,
+    "sg13g2_nor2_1": 10,
+    "sg13g2_nor2_2": 2,
+    "sg13g2_nor2b_1": 10,
+    "sg13g2_nor2b_2": 4,
+    "sg13g2_nor3_1": 4,
+    "sg13g2_nor4_1": 2,
+    "sg13g2_o21ai_1": 38,
+    "sg13g2_or2_1": 2,
+    "sg13g2_or3_1": 4,
+    "sg13g2_tiehi": 8,
+    "sg13g2_tielo": 120
+  },
+  "macros": [],
+  "macro_instance_counts_by_type": {},
+  "macro_instance_count": 0,
+  "cells_without_area": [],
+  "leakage_power_nw": 669.0807923999998,
+  "leakage_by_type_nw": {
+    "sg13g2_a21o_1": 0.650173,
+    "sg13g2_a21oi_1": 0.43903600000000004,
+    "sg13g2_a21oi_2": 0.878053,
+    "sg13g2_a22oi_1": 0.56289,
+    "sg13g2_and2_1": 0.63537,
+    "sg13g2_and2_2": 1.0274100000000002,
+    "sg13g2_buf_1": 0.531712,
+    "sg13g2_buf_8": 3.3707800000000003,
+    "sg13g2_dfrbpq_1": 2.3842600000000003,
+    "sg13g2_inv_1": 0.30652100000000004,
+    "sg13g2_inv_2": 0.6128640000000001,
+    "sg13g2_mux2_1": 1.057,
+    "sg13g2_mux2_2": 1.36334,
+    "sg13g2_nand2_1": 0.316193,
+    "sg13g2_nand2_2": 0.6271660000000001,
+    "sg13g2_nand2b_1": 0.5414450000000001,
+    "sg13g2_nand2b_2": 0.852367,
+    "sg13g2_nand3_1": 0.251459,
+    "sg13g2_nor2_1": 0.40894600000000003,
+    "sg13g2_nor2_2": 0.817902,
+    "sg13g2_nor2b_1": 0.634146,
+    "sg13g2_nor2b_2": 1.0823800000000001,
+    "sg13g2_nor3_1": 0.471464,
+    "sg13g2_nor4_1": 0.447985,
+    "sg13g2_o21ai_1": 0.49334500000000003,
+    "sg13g2_or2_1": 0.522719,
+    "sg13g2_or3_1": 0.560748,
+    "sg13g2_tiehi": 0.0143388,
+    "sg13g2_tielo": 0.0126011
+  },
+  "timing": {
+    "source": "abc_stime",
+    "wire_load": null,
+    "critical_path_ps": 831.14,
+    "delay_target_ps": null,
+    "regions": [
+      {
+        "module": "$paramod\\aib_datapath\\N=s32",
+        "critical_path_ps": 420.34
+      },
+      {
+        "module": "aib_rx_slice",
+        "critical_path_ps": 46.26
+      },
+      {
+        "module": "aib_tx_slice",
+        "critical_path_ps": 253.27
+      },
+      {
+        "module": "rx_remap",
+        "critical_path_ps": 831.14
+      },
+      {
+        "module": "tx_remap",
+        "critical_path_ps": 803.38
+      }
+    ]
+  },
+  "clock_targets": {
+    "clocks": [],
+    "delay_target_ps": null,
+    "delay_target_basis": "none",
+    "per_clock_enforced": false
+  },
+  "sta": null,
+  "sta_unavailable_reason": "the optional klt_statime_native extension is not installed (it is not shipped with the published klayout-tools package), so no gate-level static timing analysis was attempted -- from a repo checkout, run `uv sync --group statime` (or `maturin develop --release` inside native/statime/) and re-run to populate `sta`; from an installed package, `klt sta` with a `verilog` request gives a netlist-level timing estimate (needs OpenSTA)",
+  "structural": {
+    "latches": 0,
+    "expected_latches": 0,
+    "unexpected_latches": 0,
+    "comb_loops": 0,
+    "multi_driven": 0,
+    "has_critical": false
+  },
+  "cell_exclusions": {
+    "mode": "additive",
+    "requested": [],
+    "library_defaults": [
+      "sg13g2_lgcp_1",
+      "sg13g2_sighold",
+      "sg13g2_slgcp_1",
+      "sg13g2_sdfbbp_1",
+      "sg13g2_dfrbp_2"
+    ],
+    "effective": [
+      "sg13g2_lgcp_1",
+      "sg13g2_sighold",
+      "sg13g2_slgcp_1",
+      "sg13g2_sdfbbp_1",
+      "sg13g2_dfrbp_2"
+    ],
+    "validated": null,
+    "engine_supports_dont_use": true
+  },
+  "abc_constr": {
+    "source": "builtin",
+    "driving_cell": "sg13g2_buf_4",
+    "load_ff": 6.0
+  },
+  "warnings": {
+    "total": 0,
+    "by_category": {},
+    "representatives": []
+  },
+  "memory_mapping": {
+    "status": "none_detected",
+    "reason": null,
+    "modules": [],
+    "script_path": {
+      "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_memory_evidence.ys",
+      "scope": "repo"
+    }
+  },
+  "blackbox_modules": [],
+  "netlist_path": {
+    "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_synth.v",
+    "scope": "repo"
+  },
+  "netlist_sha256": "7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
+  "script_path": {
+    "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/synth_aib_channel_dir.ys",
+    "scope": "repo"
+  },
+  "run_script_path": {
+    "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/synth_aib_channel_dir.run.ys",
+    "scope": "repo"
+  },
+  "provenance": {
+    "klt_version": "0.9.0",
+    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": "fetched:0.3.0"
+    },
+    "deck": {
+      "name": "sg13g2_stdcell__slow_1p08V_125C",
+      "content_hash": "sha256:1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:974dff3e5c5da8d939c132d7091ee74ffba73e9b1c8cb9c157e79973c70224fd",
+      "role": "source"
+    },
+    "parameters": {},
+    "defines": {}
+  },
+  "equivalence": null,
+  "restructuring": null,
+  "arithmetic": null,
+  "baseline": null
+}

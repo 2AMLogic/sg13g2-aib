@@ -23,12 +23,16 @@ netlist-load probe), so a glob would report failures on a correct tree.
 Stream resolution is a fixed key order, not `provenance.input.role`: role is
 not reliable (`layout/lvs/digital.report.json` declares `role: "netlist"` but
 its hash names the file in its `.layout` field). The first of
-`provenance.input.path`, `file`, `layout`, `netlist`, `verilog_path` whose
+`provenance.input.path`, `file`, `layout`, `netlist`, `verilog_path`,
+`def_path` whose
 value is a `{path, scope}` object with `scope == "repo"` and a non-null path
 names the stream; the scope/null filter is what makes the order safe (a PEX
 report carries both `.layout`, repo-scoped, and `.netlist`, external with a
 null path, while the P&R report's top-level `verilog_path` is a bare string a
-scratch worktree left behind).
+scratch worktree left behind). `def_path` is last because a `klt sta` run on
+a routed DEF (`geometry_source: routed`) names its input -- the DEF, whose
+sha256 is the declared hash, `role: layout` -- only there; its `spef_path`
+is deliberately not in the table, since the hash is not the SPEF's (#247).
 
 The multi-source attest shape (`provenance.input.paths[]`, item 1 analog) is
 verified per path, whether or not the envelope also declares an aggregate
@@ -54,7 +58,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest_pins  # noqa: E402  (the one manifest pin definition, #283)
 
 INPUT_KEY = "provenance.input.path"
-TOP_KEYS = ("file", "layout", "netlist", "verilog_path")
+TOP_KEYS = ("file", "layout", "netlist", "verilog_path", "def_path")
 RESOLUTION_KEYS = (INPUT_KEY,) + TOP_KEYS
 
 
