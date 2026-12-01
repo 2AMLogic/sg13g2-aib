@@ -2,6 +2,15 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-01
+
+- **PR #462**: test(sim): assert t05_bound cites no T-20/T-13 term from T-05
+- **PR #456**: feat(rtl): wrap the T-05 remap around the 22-wire datapath
+- **PR #455**: docs: drop the T-20/T-13 attribution of T-05's remap delay (DR-0024)
+- **Issue #461** (closed): No positive guard keeps run_redundancy_mux.sh's t05_bound consistent with DR-0024/DR-0028
+- **Issue #403** (closed): T-05 attribution strings still say the remap delay reports into T-20/T-13 after DR-0024
+- **Issue #246** (closed): T-05: instantiate the shift-redundancy remap ahead of the TX input register (and mirror it at the RX)
+
 ### 2026-11-30
 
 - **PR #458**: fix: baseline the unlisted redundancy-mux host-path record so check_no_host_paths passes
