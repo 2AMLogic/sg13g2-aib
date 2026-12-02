@@ -2,6 +2,11 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-02
+
+- **PR #471**: chore(sim): remove the redundancy-mux single-corner probe request_tt.json
+- **Issue #470** (closed): Remove sim/redundancy-mux/request_tt.json: single-corner local probe duplicate of request.json (566 lines)
+
 ### 2026-12-01
 
 - **PR #468**: docs: fix two stale artifact paths left by the aib_channel_dir re-synthesis
