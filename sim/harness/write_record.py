@@ -14,7 +14,7 @@ Usage:
 
 --scrub-only scrubs every .json and .json.gz in REC and exits, writing no record.json: the
 one-line call for a record writer that does not go through batch_record.sh (sim/mc campaigns,
-the rx-threshold mc leg, layout/pex), and for a record assembled by hand. Run it on a record
+layout/pex), and for a record assembled by hand. Run it on a record
 directory that is still being written, before it is committed.
 
 Host paths: before anything is read, report.json.gz and rows.json in REC are scrubbed of
@@ -107,8 +107,8 @@ def scrub_record_files(rec: Path):
 def scrub_record_dir(rec: Path):
     """Scrub every .json and .json.gz directly in REC (the --scrub-only entry point).
 
-    For the record writers that do not go through batch_record.sh (the mc campaign, the
-    rx-threshold mc leg, layout/pex). A file that is not a JSON document is left alone.
+    For the record writers that do not go through batch_record.sh (the mc campaign,
+    layout/pex). A file that is not a JSON document is left alone.
     Returns the names rewritten.
     """
     changed = []

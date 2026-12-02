@@ -93,7 +93,7 @@ what would reverse it. The forwarded-clock alignment (DLL) is out of scope.
 ## Receive split (#398): the data lanes take the supply-referenced receiver
 
 `aib_rx_data` is the **supply-referenced input stage** selected by the #386 sizing study
-(study cell `rx__vref`, `sim/rx-threshold-study/cand_cells.inc`, device sizes adopted
+(study cell `rx__vref`, `sim/rx-threshold-study/records/20261121T084734Z-screen/cand_cells.inc`, device sizes adopted
 verbatim): an NMOS input pair (the pad vs `vrn`, a matched `rppd` VDDIO/2 divider —
 `Rdiv1`/`Rdiv2`, 0.5 um x 48 um each), a PMOS mirror load (`Mlp` diode-connected, `Mln`
 4 um/0.25 um ng=4), a ~100 uA tail (`Mtail` 2 um/0.5 um, gate VDDIO), and a restore

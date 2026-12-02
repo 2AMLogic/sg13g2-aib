@@ -9,27 +9,28 @@ record `sim/mc/records/20261108T035315Z-t10/`), so no re-centring of the present
 closes the row. This study screens first-stage candidates on the T-10 bench form,
 confirms the selected one by Monte Carlo, and measures its side effects. **It changes no
 `design/`, `layout/`, spec or manifest file**: candidates are study cells in
-`cand_cells.inc`, inlined into the benches; the T-10 row and item 6 stay honestly
-`unmet` until an adoption lands a passing record on a committed cell.
+`records/20261121T084734Z-screen/cand_cells.inc`, inlined into the benches; the T-10
+row and item 6 stay honestly `unmet` until an adoption lands a passing record on a
+committed cell.
 
-**Simulated, pre-layout**, on the batch fleet through `run_rx_threshold.sh` (one leg per
-record; `--wait-for-capacity 600`, append-only `records/<UTC>-<leg>/`). Design revision
-simulated: `design/aib_rx_data.spice` as of `df5bcfa` (`XMi1p` w=2.5u, `XMi1n` w=1u,
-both l=0.13u ng=2 — `w` is total width, the PDK device splits it into `ng` fingers;
-restore stage `XMi2p`/`XMi2n` 4u/2u l=0.13u ng=2).
+**Simulated, pre-layout**, on the batch fleet, one leg per record (`--wait-for-capacity
+600`, append-only `records/<UTC>-<leg>/`). Design revision simulated:
+`design/aib_rx_data.spice` as of `df5bcfa` (`XMi1p` w=2.5u, `XMi1n` w=1u, both l=0.13u
+ng=2 — `w` is total width, the PDK device splits it into `ng` fingers; restore stage
+`XMi2p`/`XMi2n` 4u/2u l=0.13u ng=2).
 
 ## Outcome (one of the two the issue allows)
 
 **(a) holds: a candidate is named, confirmed by Monte Carlo, side effects measured,
 adoption issue filed.** The candidate is **`vref`**, a supply-referenced input stage:
 an NMOS pair (input vs a matched `rppd` VDDIO/2 divider) with a PMOS mirror load and a
-~100 µA tail, restore inverter at half the committed width (`cand_cells.inc`, study
-cell `rx__vref`). Comparing the pad against a divider that tracks the same supply turns
-the PVT N/P strength skew — the mechanism that moves an inverter trip point — into a
-near common-mode current change. Its T-10 Monte Carlo record reads `klt yield`
-**status `pass`** at ±60 mV / 3σ pooled over the 45 corners, **0 of 5400 draws and 0 of
-45 corners outside the limits**, negative control detected (record
-`records/20261121T091822Z-mc/`, per-corner table in its `per_corner.md`).
+~100 µA tail, restore inverter at half the committed width (study cell `rx__vref`,
+`records/20261121T084734Z-screen/cand_cells.inc`). Comparing the pad against a divider
+that tracks the same supply turns the PVT N/P strength skew — the mechanism that moves
+an inverter trip point — into a near common-mode current change. Its T-10 Monte Carlo
+record reads `klt yield` **status `pass`** at ±60 mV / 3σ pooled over the 45 corners,
+**0 of 5400 draws and 0 of 45 corners outside the limits**, negative control detected
+(record `records/20261121T091822Z-mc/`, per-corner table in its `per_corner.md`).
 Adoption follow-up: #398 (netlist change, layout regeneration, re-attestation,
 new T-10 record; coordinated with #190 so the cell is resized once).
 **But see "Clock path" below: the candidate is for the data lanes only — the clock
@@ -168,18 +169,21 @@ with a self-test, `sim/harness/test_write_record.py::test_a_null_fleet_entry_is_
 
 ## Reproduce
 
-```bash
-python3 -I sim/rx-threshold-study/gen_rx_threshold.py --check   # benches/requests fresh
-sim/rx-threshold-study/run_rx_threshold.sh screen               # then hyst pin clk
-sim/rx-threshold-study/run_rx_threshold.sh t16-base             # t16-cand t16-mixed
-sim/rx-threshold-study/run_rx_threshold.sh mc                   # T-10 MC pair + yield
-```
+The study's generator, runner and their inputs were removed from the working tree once
+the #398 adoption closed (#450, operator ruling; the #418 precedent); the nine records
+above are self-contained and stay. Recover them together from the pre-removal commit
+`b97baa59`, which holds `gen_rx_threshold.py`, `run_rx_threshold.sh`, the benches, the
+request JSONs and the `.inc` files, e.g.
+`git show b97baa59:sim/rx-threshold-study/run_rx_threshold.sh`
+(`git ls-tree --name-only b97baa59:sim/rx-threshold-study/` lists the directory as it
+stood). The generator imports `sim/channel-eye/gen_channel_eye.py`, so a rerun needs a
+checkout of that revision, not the study directory alone.
 
-Every leg is one `klt sim` request on the batch fleet (`--wait-for-capacity 600`), one
-append-only record; there is no local loop and no fallback. The mc leg is the pinned
+Every leg was one `klt sim` request on the batch fleet (`--wait-for-capacity 600`), one
+append-only record; there was no local loop and no fallback. The mc leg was the pinned
 `sim/mc/README.md` flow (two requests, `klt yield-samples`, `klt yield`); its
 `record.json` and `per_corner.md` are written by hand from the yield verdict, as for
-the committed mc records. The study adds no post-processing script: the per-corner
+the committed mc records. The study added no post-processing script: the per-corner
 table is committed evidence inside the record, computed by the same recipe
 `sim/mc/gen_per_corner.py` documents.
 
