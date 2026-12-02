@@ -5,7 +5,7 @@ Stdlib only. Usage:
   python3 -I sim/redundancy-mux/gen_redundancy_mux.py          # write the generated files
   python3 -I sim/redundancy-mux/gen_redundancy_mux.py --check  # exit 1 if they are stale
 
-Generated: redundancy_mux_stim.inc, request.json, request_tt.json.
+Generated: redundancy_mux_stim.inc, request.json.
 
 Timing: UI 1000 ps (1 Gb/s DDR, 500 MHz forwarded clock, period 2 ns). `clk` is the
 serializer's select input and the one common reference every lane's delay is measured
@@ -168,28 +168,9 @@ def request():
     }
 
 
-def request_tt():
-    """The single-corner local debug probe, same deck and same measurements.
-
-    `mos_tt` / 1.20 V / 27 C on the local backend: what the bench is checked with before a
-    45-corner grid is submitted to the fleet, and what reproduces the negative control
-    cheaply. It is a probe, never design evidence -- no record is written from it.
-
-        cd sim/redundancy-mux && klt sim request_tt.json --backend local \\
-            --report-out /tmp/rm_tt.json --format json
-    """
-    r = request()
-    r["backend"] = "local"
-    r["corners"] = pvt_full.corners(SUPPLIES, only=["tt"], supply_v=[1.2], temperature_c=[27])
-    r.pop("batch")
-    r["options"] = dict(r["options"], timeout_s=300)
-    return r
-
-
 def outputs():
     return {"redundancy_mux_stim.inc": stim_include(),
-            "request.json": json.dumps(request(), indent=2) + "\n",
-            "request_tt.json": json.dumps(request_tt(), indent=2) + "\n"}
+            "request.json": json.dumps(request(), indent=2) + "\n"}
 
 
 def main(argv):
