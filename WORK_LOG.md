@@ -4,6 +4,9 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-02
 
+- **PR #473**: chore(sim): remove the closed rx-threshold-study scaffolding and its CI coupling
+- **Issue #450** (closed): Remove the closed #386 rx-threshold-study scaffolding (23 files, 4779 lines)
+- **Issue #454** (closed): main red: check_no_host_paths flags sim/redundancy-mux/records/20261113T174852Z/report.json.gz (not in host_path_baseline.json)
 - **PR #471**: chore(sim): remove the redundancy-mux single-corner probe request_tt.json
 - **Issue #470** (closed): Remove sim/redundancy-mux/request_tt.json: single-corner local probe duplicate of request.json (566 lines)
 
