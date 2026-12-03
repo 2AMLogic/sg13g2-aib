@@ -6,7 +6,7 @@ gate-level netlist.
 
 | Partition | Result | Row |
 |---|---|---|
-| Digital (`aib_datapath`) | `status: match`, `power_connectivity.status: match` | `4.digital` reads `met` |
+| Digital (`aib_channel_dir`, the DR-0024 wrapper with the T-05 remap; re-run for #247) | `status: match`, `power_connectivity.status: match` | `4.digital` reads `met` |
 | Analog, whole stream (`aib_io_column`: 24 TX + 24 RX units) | `status: match`, 4320 / 4320 devices, 389 / 389 nets, 101 / 101 pins (predriver pull-up stream, #187) | `4.analog` reads `met`, citing `aib_io_column.report.json` |
 | Analog, per cell (`aib_io_tx`, `aib_io_rx`, `aib_io_tx_clk`, `aib_io_rx_clk`) | `status: match` on all four (stream regenerated, issue #70; the earlier stream was `mismatch`) | not cited: item 4 takes one report per partition (2AMLogic/klayout-tools#4354) |
 
@@ -23,7 +23,7 @@ reports here are those re-runs. The item 1 sources, `gen_reference.py` and the P
 | `<cell>.request.json`, `<cell>.report.json` | the `klt lvs` request and its `--format json` report, verbatim |
 | `aib_io_column.ref.spice`, `aib_io_column.request.json`, `aib_io_column.report.json` | the whole analog stream (all 48 units) against one generated reference; this is the report `4.analog` cites |
 | `<cell>.diag.*` | the same against a diagnostic reference. **Superseded** by the layout fix (below): the generator path that wrote it is removed, the files are kept as recorded results and do not reproduce. **Not a result reference.** |
-| `aib_datapath.gate.spice`, `aib_datapath.extract.report.json` | layout side of the digital compare: `klt extract --abstract-cells 'sg13g2_*' --def-net-names` of the routed GDS |
+| `aib_channel_dir.gate.spice`, `aib_channel_dir.extract.report.json` | layout side of the digital compare: `klt extract --abstract-cells 'sg13g2_*' --def-net-names` of the routed GDS |
 | `digital.request.json`, `digital.report.json` | digital request and report, verbatim |
 | `neg/` | negative controls: digital (the as-built netlist with one gate input rewired) and analog column (`aib_io_column.rewired.ref.spice`: one clamp finger gate moved from `VSS` to `VDDIO`), each with its report. Written by `gen_reference.py`, not by hand (below) |
 
@@ -38,7 +38,7 @@ anchor must match its source exactly once:
 | Output | Source | Seeded change | A source edit that moves the anchor |
 |---|---|---|---|
 | `neg/aib_io_column.rewired.ref.spice` | the `aib_io_column` reference as just built, not the committed file | gate of `Mt0esd_Mclamp_f0`: `VSS` -> `VDDIO` | the generator exits non-zero naming the anchor |
-| `neg/aib_datapath.rewired.v` | `../pnr/.klt/place-and-route/aib_datapath.v` | `.A1(tx_wire[0])` -> `.A1(rx_wire[0])` | same |
+| `neg/aib_channel_dir.rewired.v` | `../pnr/.klt/place-and-route/aib_channel_dir.v` | `.A1(tx_wire[0])` -> `.A1(rx_wire[0])` | same |
 
 The anchors are scoped to the defect: the column one stops at the device class, so a clamp *resize*
 flows through into the control untouched, while a *rewiring* of the clamp's other terminals halts the
@@ -77,9 +77,9 @@ $K klt lvs --check aib_io_tx.report.json --rerun                              # 
 The digital layout netlist is regenerated with:
 
 ```bash
-$K klt extract ../pnr/.klt/place-and-route/aib_datapath.gds --deck sg13g2 --top aib_datapath \
-  --abstract-cells 'sg13g2_*' --def-net-names --pdk ihp-sg13g2 -o aib_datapath.gate.spice --format json \
-  > aib_datapath.extract.report.json
+$K klt extract ../pnr/.klt/place-and-route/aib_channel_dir.gds --deck sg13g2 --top aib_channel_dir \
+  --abstract-cells 'sg13g2_*' --def-net-names --pdk ihp-sg13g2 -o aib_channel_dir.gate.spice --format json \
+  > aib_channel_dir.extract.report.json
 ```
 
 Recorded results (2026-10-27): cheap `--check` exits 0 on all 5 result reports and on the 4 diagnostic
@@ -91,17 +91,17 @@ and `mismatches` are identical to the committed report, with equal layout and re
 
 ## Digital
 
-Reference `aib_datapath.v` (the as-built netlist, with CTS buffers and antenna repair), not the pre-P&R
-`aib_datapath_synth.v`, because those cells exist only in the former. The layout side is abstracted to
-standard-cell black boxes (3172 instances), so the compare covers signal connectivity between cells,
+Reference `aib_channel_dir.v` (the as-built netlist, with CTS buffers and antenna repair), not the pre-P&R
+`aib_channel_dir_synth.v`, because those cells exist only in the former. The layout side is abstracted to
+standard-cell black boxes (33 cell classes), so the compare covers signal connectivity between cells,
 not transistors. Results:
 
 - `status: match`; `power_connectivity.status: match` with `expected_nets` `{VDD: VDD, VSS: VSS}`,
   `finding_count: 0`, `unchecked_expected_pins: []`.
 - Residual warnings, listed with the claim: `topology.power_only_pruned` (the filler cells
   `SG13G2_FILL_1`, `SG13G2_FILL_2` were removed from the layout side before comparing) and
-  `topology.top_level_pins_anchored` (125 top-level pin names declared on both sides were anchored by
-  name). The layout side exposes 421 pins (every net with a DEF name); the Verilog reference declares 125
+  `topology.top_level_pins_anchored` (141 top-level pin names declared on both sides were anchored by
+  name). The layout side exposes 868 pins (every net with a DEF name); the Verilog reference declares 141
   ports, so only those are anchored.
 - Reach: `power_connectivity` checks per-instance pin-to-net, not rail continuity. The library ships no
   tap cells, so item 11 still does not read `met` (`layout/pnr/README.md`, 2AMLogic/klayout-tools#4199).
@@ -333,3 +333,30 @@ category counts as #387). The `PAD_OF_DOUT` bookkeeping held: klt's extraction n
 still assigns the pair's two units to `DOUT$22`/`DOUT$23`. Whole-column DRC
 (`records/20261123T092956Z`), the ERC report, `stats/`, the item 2 attestation and the
 four `klt pex` extractions (`pex/records/20261123T093102Z/`) all re-ran on this stream.
+
+## Issue #247: the digital compare on the remap-in stream (2026-12-01)
+
+The digital top changed from `aib_datapath` (N = 20, no remap) to `aib_channel_dir`
+(the DR-0024 wrapper: two `tx_remap` ahead of `aib_datapath #(.N(22))`, two `rx_remap`
+behind it), and the stream was re-placed-and-routed on it (`layout/pnr/README.md`), so
+the digital compare was re-run with klt 0.9.0 on the new GDS (`78f06fec…`). Nothing in
+`design/`, the analog references or `gen_reference.py`'s analog half changed: the five
+analog references and their reports are untouched (`gen_reference.py --check` is clean),
+and only the digital files moved:
+
+| Report | Result | Nets (layout / reference) | Pins (layout / reference ports) |
+|---|---|---|---|
+| `digital.report.json` (the `4.digital` citation) | `match`, `power_connectivity: match`, 0 findings | 881 / 878 | 868 / 141 |
+| `neg/digital.neg.report.json` (the negative control) | `mismatch`, klt exit 3, 5 mismatches | 881 / 878 | 868 / 141 |
+
+The digital negative control is derived from the new as-built netlist as before
+(`gen_reference.py` seeds the same one line, `.A1(tx_wire[0])` -> `.A1(rx_wire[0])`, on
+`aib_channel_dir.v`'s L1 mux), and still isolates that one defect. Warning categories are
+the same two as before (`topology.power_only_pruned` for the filler cells,
+`topology.top_level_pins_anchored`, now for 141 ports). `klt lvs --check digital.report.json`
+exits 0 (`environment.layout_sha256` and `reference_sha256` match). The layout side is
+`klt extract` of the routed GDS abstracted to 33 standard-cell classes (`aib_channel_dir.gate.spice`,
+881 nets, 868 pins). **Engine note:** the resolved klayout engine was 0.30.14, where the
+previous reports record 0.30.12 (the version this klt build was tested against); klt warns
+that report *counts* may differ from a 0.30.12 run while the verdict is unaffected. The
+counts above are the 0.30.14 run's.

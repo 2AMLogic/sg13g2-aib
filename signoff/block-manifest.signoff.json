@@ -236,7 +236,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:a519cbeabfafcd2f4189ae6f7454276b861fd29dcb2bc02c5225b9ae72be309e",
+        "content_hash": "sha256:32a0514eb7d09fee38504ab1206c4dcc65459c09ce65ef580eb7ac237226a661",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -245,7 +245,7 @@
             "path": "signoff/attest/item1-digital.inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:a519cbeabfafcd2f4189ae6f7454276b861fd29dcb2bc02c5225b9ae72be309e",
+          "content_hash": "sha256:32a0514eb7d09fee38504ab1206c4dcc65459c09ce65ef580eb7ac237226a661",
           "input_verified": true,
           "summary": "Design-source inventory for the digital partition: RTL sources, klt synthesize request/report, and the gate-level netlist derived from them, each pinned by sha256.",
           "source": "scripts/ci/check_design_sources.py --regenerate"
@@ -312,19 +312,19 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:971af57a23583548c7ef6efb2b6fd66a6dea55d0a478aec7ac9e500681e4fcc9",
+        "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 2,
           "path": {
-            "path": "layout/pnr/.klt/place-and-route/aib_datapath.gds",
+            "path": "layout/pnr/.klt/place-and-route/aib_channel_dir.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:971af57a23583548c7ef6efb2b6fd66a6dea55d0a478aec7ac9e500681e4fcc9",
+          "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-          "source": "layout/pnr/.klt/place-and-route/aib_datapath.gds",
+          "source": "layout/pnr/.klt/place-and-route/aib_channel_dir.gds",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": null,
@@ -333,7 +333,7 @@
           },
           "regeneration": {
             "generator": "PDK_ROOT=<pdk root> uvx --from klayout-tools==$(cat signoff/KLT_VERSION) klt place-and-route layout/pnr/request.json --pdk ihp-sg13g2 --format json > layout/pnr/request.report.json",
-            "regenerated_hash": "sha256:92a8f99a155e7aa89fb04975d071e94e5b88b7886ec2313cd0130d3c36d94ee0",
+            "regenerated_hash": "sha256:54c1e57efbe7a20679112ade8a23fb31a89818e730d7f6316a0b91f507640da8",
             "executed_by_klt": false,
             "hash_kind": "geometry"
           }
@@ -426,21 +426,19 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/records/20261027T063033Z/drc_digital.json",
+        "file": "layout/records/20261201T014547Z/drc_digital.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:971af57a23583548c7ef6efb2b6fd66a6dea55d0a478aec7ac9e500681e4fcc9",
+        "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
           "layers_in_stream_without_rules": [
             "8/2",
             "8/25",
-            "30/2",
-            "30/25",
-            "63/0",
-            "99/31",
+            "10/2",
+            "10/25",
             "134/2",
             "134/25",
             "189/4"
@@ -516,7 +514,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:516d457db24a99ce52a3e300bbd0f9a7bfdba7507bfc446de36150e0fabe6e0b",
+        "content_hash": "sha256:5d14ae0ffc4be3ca9ef03ff45054b98be6be661e400e80c46d9f0e6d82703e25",
         "input_verified": true,
         "exit_status": 0
       }
@@ -666,6 +664,11 @@
           "citation": "signoff/attest/item5-digital/sta_rx_clk.json",
           "status": "met",
           "reason": null
+        },
+        {
+          "citation": "signoff/attest/item5-digital/sta_clk_input.json",
+          "status": "met",
+          "reason": null
         }
       ],
       "citations": [
@@ -701,7 +704,7 @@
           "command": null,
           "kind": "sta",
           "check_status": "ok",
-          "content_hash": "sha256:43736551ba49fcac8dfd62e577f59c617a22492e226645b7a415ef49ecca52d1",
+          "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
           "input_verified": true,
           "exit_status": 0
         },
@@ -710,7 +713,16 @@
           "command": null,
           "kind": "sta",
           "check_status": "ok",
-          "content_hash": "sha256:43736551ba49fcac8dfd62e577f59c617a22492e226645b7a415ef49ecca52d1",
+          "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
+          "input_verified": true,
+          "exit_status": 0
+        },
+        {
+          "file": "signoff/attest/item5-digital/sta_clk_input.json",
+          "command": null,
+          "kind": "sta",
+          "check_status": "ok",
+          "content_hash": "sha256:14239e47b6214d5fa51e9b4b2b69b0956ff6d1f4d588484590ff5128fd3dd57e",
           "input_verified": true,
           "exit_status": 0
         }
@@ -1169,20 +1181,20 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/erc/aib_datapath.erc-report.json",
+        "file": "layout/erc/aib_channel_dir.erc-report.json",
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:971af57a23583548c7ef6efb2b6fd66a6dea55d0a478aec7ac9e500681e4fcc9",
+        "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
           {
-            "file": "layout/erc/aib_datapath.erc-report.json",
+            "file": "layout/erc/aib_channel_dir.erc-report.json",
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:971af57a23583548c7ef6efb2b6fd66a6dea55d0a478aec7ac9e500681e4fcc9",
+            "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
             "input_verified": true,
             "exit_status": 0
           },
@@ -1191,7 +1203,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:516d457db24a99ce52a3e300bbd0f9a7bfdba7507bfc446de36150e0fabe6e0b",
+            "content_hash": "sha256:5d14ae0ffc4be3ca9ef03ff45054b98be6be661e400e80c46d9f0e6d82703e25",
             "input_verified": true,
             "exit_status": 0
           },
@@ -1200,7 +1212,7 @@
             "command": null,
             "kind": "place-and-route",
             "check_status": "ok",
-            "content_hash": "sha256:43736551ba49fcac8dfd62e577f59c617a22492e226645b7a415ef49ecca52d1",
+            "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
             "input_verified": null,
             "exit_status": 0
           }

@@ -2,21 +2,36 @@
   "schema_version": 2,
   "engine": "openroad",
   "engine_version": "26Q3-1510-g6cb3f2b704",
-  "hdl_toplevel": "aib_datapath",
+  "hdl_toplevel": "aib_channel_dir",
   "status": "ok",
   "def_path": null,
   "verilog_path": {
-    "path": "design/synth/.klt/synthesize/run-2080128096d444afaa0672134a2e026a/aib_datapath_synth.v",
+    "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_synth.v",
     "scope": "repo"
   },
   "geometry_source": "netlist_estimate",
   "wire_load_model": null,
   "wire_load_mode": null,
+  "macros": [],
   "clock_mode": "ideal",
+  "clock_targets": {
+    "clocks": [
+      {
+        "port": "rx_clk",
+        "period_ns": 2.0
+      }
+    ],
+    "clock_groups": []
+  },
+  "clock_uncertainty": {
+    "applied": false
+  },
   "spef_path": null,
   "provenance": {
-    "klt_version": "0.8.0",
-    "klayout_version": "0.30.12",
+    "klt_version": "0.9.0",
+    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klayout_version": "0.30.14",
     "pdk": {
       "name": "ihp-sg13g2",
       "source": "PDK_ROOT environment variable",
@@ -24,7 +39,7 @@
     },
     "deck": null,
     "input": {
-      "content_hash": "sha256:43736551ba49fcac8dfd62e577f59c617a22492e226645b7a415ef49ecca52d1",
+      "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
       "role": "netlist"
     }
   },
@@ -32,33 +47,33 @@
     {
       "corner": "slow_1p08V_125C",
       "engine_log": {
-        "invocation_id": "6177f94bd4a74de18f75558c348fa621",
-        "script_name": "sta_aib_datapath_synth__slow_1p08V_125C.tcl",
+        "invocation_id": "fcd7732c5dd04ce485b67efbf70495d4",
+        "script_name": "sta_aib_channel_dir_synth__slow_1p08V_125C.tcl",
         "script_path": {
-          "path": "design/synth/.klt/sta/sta_aib_datapath_synth__slow_1p08V_125C.tcl",
+          "path": "design/synth/.klt/sta/sta_aib_channel_dir_synth__slow_1p08V_125C.tcl",
           "scope": "repo"
         },
-        "script_sha256": "80e20c275bc95795d27ad1bc340e5408681ca843e4d1e17a13a58fbd3d3f3bc2",
+        "script_sha256": "9a207316cbf37e3afea0c75ebda4926403583e183a560a2bce61da8d5d1a3fac",
         "metrics_path": {
-          "path": "design/synth/.klt/sta/aib_datapath_synth__slow_1p08V_125C_metrics.json",
+          "path": "design/synth/.klt/sta/aib_channel_dir_synth__slow_1p08V_125C_metrics.json",
           "scope": "repo"
         },
         "outcome": "exited",
         "returncode": 0,
         "directory": {
-          "path": "design/synth/.klt/sta/openroad-logs/6177f94bd4a74de18f75558c348fa621",
+          "path": "design/synth/.klt/sta/openroad-logs/fcd7732c5dd04ce485b67efbf70495d4",
           "scope": "repo"
         },
         "stdout_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/6177f94bd4a74de18f75558c348fa621/stdout.log",
+          "path": "design/synth/.klt/sta/openroad-logs/fcd7732c5dd04ce485b67efbf70495d4/stdout.log",
           "scope": "repo"
         },
         "stderr_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/6177f94bd4a74de18f75558c348fa621/stderr.log",
+          "path": "design/synth/.klt/sta/openroad-logs/fcd7732c5dd04ce485b67efbf70495d4/stderr.log",
           "scope": "repo"
         },
         "metadata_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/6177f94bd4a74de18f75558c348fa621/invocation.json",
+          "path": "design/synth/.klt/sta/openroad-logs/fcd7732c5dd04ce485b67efbf70495d4/invocation.json",
           "scope": "repo"
         },
         "retention_errors": []
@@ -73,7 +88,7 @@
         "status": "incomplete",
         "unconstrained_endpoints": {
           "status": "ok",
-          "count": 180,
+          "count": 194,
           "sample": [
             "rx_q0[0]",
             "rx_q0[10]",
@@ -101,28 +116,28 @@
         },
         "unclocked_registers": {
           "status": "ok",
-          "count": 80,
+          "count": 88,
           "sample": [
-            "g_wire[0].u_tx/_5_/CLK",
-            "g_wire[0].u_tx/_6_/CLK",
-            "g_wire[0].u_tx/_7_/CLK",
-            "g_wire[0].u_tx/_8_/CLK",
-            "g_wire[10].u_tx/_5_/CLK",
-            "g_wire[10].u_tx/_6_/CLK",
-            "g_wire[10].u_tx/_7_/CLK",
-            "g_wire[10].u_tx/_8_/CLK",
-            "g_wire[11].u_tx/_5_/CLK",
-            "g_wire[11].u_tx/_6_/CLK",
-            "g_wire[11].u_tx/_7_/CLK",
-            "g_wire[11].u_tx/_8_/CLK",
-            "g_wire[12].u_tx/_5_/CLK",
-            "g_wire[12].u_tx/_6_/CLK",
-            "g_wire[12].u_tx/_7_/CLK",
-            "g_wire[12].u_tx/_8_/CLK",
-            "g_wire[13].u_tx/_5_/CLK",
-            "g_wire[13].u_tx/_6_/CLK",
-            "g_wire[13].u_tx/_7_/CLK",
-            "g_wire[13].u_tx/_8_/CLK"
+            "u_datapath/g_wire[0].u_tx/_5_/CLK",
+            "u_datapath/g_wire[0].u_tx/_6_/CLK",
+            "u_datapath/g_wire[0].u_tx/_7_/CLK",
+            "u_datapath/g_wire[0].u_tx/_8_/CLK",
+            "u_datapath/g_wire[10].u_tx/_5_/CLK",
+            "u_datapath/g_wire[10].u_tx/_6_/CLK",
+            "u_datapath/g_wire[10].u_tx/_7_/CLK",
+            "u_datapath/g_wire[10].u_tx/_8_/CLK",
+            "u_datapath/g_wire[11].u_tx/_5_/CLK",
+            "u_datapath/g_wire[11].u_tx/_6_/CLK",
+            "u_datapath/g_wire[11].u_tx/_7_/CLK",
+            "u_datapath/g_wire[11].u_tx/_8_/CLK",
+            "u_datapath/g_wire[12].u_tx/_5_/CLK",
+            "u_datapath/g_wire[12].u_tx/_6_/CLK",
+            "u_datapath/g_wire[12].u_tx/_7_/CLK",
+            "u_datapath/g_wire[12].u_tx/_8_/CLK",
+            "u_datapath/g_wire[13].u_tx/_5_/CLK",
+            "u_datapath/g_wire[13].u_tx/_6_/CLK",
+            "u_datapath/g_wire[13].u_tx/_7_/CLK",
+            "u_datapath/g_wire[13].u_tx/_8_/CLK"
           ],
           "truncated": true,
           "reason": null
@@ -135,8 +150,8 @@
         "status": "ok",
         "check_type": "setup",
         "engine_check_role": "setup",
-        "startpoint": "g_wire[0].u_rx/_4_/Q",
-        "endpoint": "g_wire[0].u_rx/_3_/D",
+        "startpoint": "u_datapath/g_wire[0].u_rx/_4_/Q",
+        "endpoint": "u_datapath/g_wire[0].u_rx/_3_/D",
         "slack_ns": 0.5676,
         "consistent_with_aggregate": true,
         "reason": null
@@ -145,14 +160,14 @@
         "status": "ok",
         "check_type": "hold",
         "engine_check_role": "hold",
-        "startpoint": "g_wire[0].u_rx/_5_/Q",
-        "endpoint": "g_wire[0].u_rx/_2_/D",
+        "startpoint": "u_datapath/g_wire[0].u_rx/_5_/Q",
+        "endpoint": "u_datapath/g_wire[0].u_rx/_2_/D",
         "slack_ns": 0.28861,
         "consistent_with_aggregate": true,
         "reason": null
       },
       "clock_skew_ns": 0.02269,
-      "estimated_power_mw": 2.1643,
+      "estimated_power_mw": 2.5104,
       "power_basis": {
         "activity_source": "engine_default",
         "activity": null,
@@ -176,33 +191,33 @@
     {
       "corner": "fast_1p32V_m40C",
       "engine_log": {
-        "invocation_id": "28e68e03a2f04137b31d46b64cbccaee",
-        "script_name": "sta_aib_datapath_synth__fast_1p32V_m40C.tcl",
+        "invocation_id": "b38774daeec946378c52ec24c7b27bda",
+        "script_name": "sta_aib_channel_dir_synth__fast_1p32V_m40C.tcl",
         "script_path": {
-          "path": "design/synth/.klt/sta/sta_aib_datapath_synth__fast_1p32V_m40C.tcl",
+          "path": "design/synth/.klt/sta/sta_aib_channel_dir_synth__fast_1p32V_m40C.tcl",
           "scope": "repo"
         },
-        "script_sha256": "446e4f6eaf74a2dfc147cfa3457b8ddbfad04af5831639464c31fadd6bd816e2",
+        "script_sha256": "70452d58edaa711709ab4bd72ee75baa1cd399f3970c21c49aec5bcd442708c9",
         "metrics_path": {
-          "path": "design/synth/.klt/sta/aib_datapath_synth__fast_1p32V_m40C_metrics.json",
+          "path": "design/synth/.klt/sta/aib_channel_dir_synth__fast_1p32V_m40C_metrics.json",
           "scope": "repo"
         },
         "outcome": "exited",
         "returncode": 0,
         "directory": {
-          "path": "design/synth/.klt/sta/openroad-logs/28e68e03a2f04137b31d46b64cbccaee",
+          "path": "design/synth/.klt/sta/openroad-logs/b38774daeec946378c52ec24c7b27bda",
           "scope": "repo"
         },
         "stdout_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/28e68e03a2f04137b31d46b64cbccaee/stdout.log",
+          "path": "design/synth/.klt/sta/openroad-logs/b38774daeec946378c52ec24c7b27bda/stdout.log",
           "scope": "repo"
         },
         "stderr_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/28e68e03a2f04137b31d46b64cbccaee/stderr.log",
+          "path": "design/synth/.klt/sta/openroad-logs/b38774daeec946378c52ec24c7b27bda/stderr.log",
           "scope": "repo"
         },
         "metadata_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/28e68e03a2f04137b31d46b64cbccaee/invocation.json",
+          "path": "design/synth/.klt/sta/openroad-logs/b38774daeec946378c52ec24c7b27bda/invocation.json",
           "scope": "repo"
         },
         "retention_errors": []
@@ -217,7 +232,7 @@
         "status": "incomplete",
         "unconstrained_endpoints": {
           "status": "ok",
-          "count": 180,
+          "count": 194,
           "sample": [
             "rx_q0[0]",
             "rx_q0[10]",
@@ -245,28 +260,28 @@
         },
         "unclocked_registers": {
           "status": "ok",
-          "count": 80,
+          "count": 88,
           "sample": [
-            "g_wire[0].u_tx/_5_/CLK",
-            "g_wire[0].u_tx/_6_/CLK",
-            "g_wire[0].u_tx/_7_/CLK",
-            "g_wire[0].u_tx/_8_/CLK",
-            "g_wire[10].u_tx/_5_/CLK",
-            "g_wire[10].u_tx/_6_/CLK",
-            "g_wire[10].u_tx/_7_/CLK",
-            "g_wire[10].u_tx/_8_/CLK",
-            "g_wire[11].u_tx/_5_/CLK",
-            "g_wire[11].u_tx/_6_/CLK",
-            "g_wire[11].u_tx/_7_/CLK",
-            "g_wire[11].u_tx/_8_/CLK",
-            "g_wire[12].u_tx/_5_/CLK",
-            "g_wire[12].u_tx/_6_/CLK",
-            "g_wire[12].u_tx/_7_/CLK",
-            "g_wire[12].u_tx/_8_/CLK",
-            "g_wire[13].u_tx/_5_/CLK",
-            "g_wire[13].u_tx/_6_/CLK",
-            "g_wire[13].u_tx/_7_/CLK",
-            "g_wire[13].u_tx/_8_/CLK"
+            "u_datapath/g_wire[0].u_tx/_5_/CLK",
+            "u_datapath/g_wire[0].u_tx/_6_/CLK",
+            "u_datapath/g_wire[0].u_tx/_7_/CLK",
+            "u_datapath/g_wire[0].u_tx/_8_/CLK",
+            "u_datapath/g_wire[10].u_tx/_5_/CLK",
+            "u_datapath/g_wire[10].u_tx/_6_/CLK",
+            "u_datapath/g_wire[10].u_tx/_7_/CLK",
+            "u_datapath/g_wire[10].u_tx/_8_/CLK",
+            "u_datapath/g_wire[11].u_tx/_5_/CLK",
+            "u_datapath/g_wire[11].u_tx/_6_/CLK",
+            "u_datapath/g_wire[11].u_tx/_7_/CLK",
+            "u_datapath/g_wire[11].u_tx/_8_/CLK",
+            "u_datapath/g_wire[12].u_tx/_5_/CLK",
+            "u_datapath/g_wire[12].u_tx/_6_/CLK",
+            "u_datapath/g_wire[12].u_tx/_7_/CLK",
+            "u_datapath/g_wire[12].u_tx/_8_/CLK",
+            "u_datapath/g_wire[13].u_tx/_5_/CLK",
+            "u_datapath/g_wire[13].u_tx/_6_/CLK",
+            "u_datapath/g_wire[13].u_tx/_7_/CLK",
+            "u_datapath/g_wire[13].u_tx/_8_/CLK"
           ],
           "truncated": true,
           "reason": null
@@ -279,8 +294,8 @@
         "status": "ok",
         "check_type": "setup",
         "engine_check_role": "setup",
-        "startpoint": "g_wire[0].u_rx/_4_/Q",
-        "endpoint": "g_wire[0].u_rx/_3_/D",
+        "startpoint": "u_datapath/g_wire[0].u_rx/_4_/Q",
+        "endpoint": "u_datapath/g_wire[0].u_rx/_3_/D",
         "slack_ns": 0.82312,
         "consistent_with_aggregate": true,
         "reason": null
@@ -289,14 +304,14 @@
         "status": "ok",
         "check_type": "hold",
         "engine_check_role": "hold",
-        "startpoint": "g_wire[0].u_rx/_5_/Q",
-        "endpoint": "g_wire[0].u_rx/_2_/D",
+        "startpoint": "u_datapath/g_wire[0].u_rx/_5_/Q",
+        "endpoint": "u_datapath/g_wire[0].u_rx/_2_/D",
         "slack_ns": 0.12318,
         "consistent_with_aggregate": true,
         "reason": null
       },
       "clock_skew_ns": 0.01276,
-      "estimated_power_mw": 3.1859,
+      "estimated_power_mw": 3.7203,
       "power_basis": {
         "activity_source": "engine_default",
         "activity": null,

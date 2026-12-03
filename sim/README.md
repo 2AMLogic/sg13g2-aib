@@ -803,11 +803,17 @@ is instantiated or re-synthesized.
 ```bash
 python3 -I sim/redundancy-mux/gen_redundancy_mux.py --check   # generated files fresh?
 cd sim/redundancy-mux && klt sim request.json --dry-run       # 45 corners
-cd sim/redundancy-mux && klt sim request_tt.json --backend local \
-    --report-out /tmp/rm_tt.json --format json                # one corner, ~25 s, no fleet
 sim/redundancy-mux/run_redundancy_mux.sh                      # batch fleet; writes records/<UTC>/
                                                               # procedure: "Record harness" above
 ```
+
+Both records' `README.md` files name `request_tt.json`, a single-corner local probe that was
+removed from the working tree after the study closed (#470). It was this `request.json` with
+`corners` narrowed to one corner (`mos_tt` 1.20 V 27 C), `backend` `local`, no `batch` and
+`timeout_s` 300 -- a probe, never design evidence; no record is written from it. It is in git
+history at the pre-removal commit `ae717b8`, e.g.
+`git show ae717b8:sim/redundancy-mux/request_tt.json`. A one-corner check of the bench today is
+the same narrowing of `request.json`, run with `--backend local`.
 
 ### First record (2026-11-13): the drive-1 stand-in
 

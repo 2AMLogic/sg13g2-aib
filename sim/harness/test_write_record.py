@@ -395,6 +395,8 @@ class EntryPointTests(unittest.TestCase):
         self.assertTrue(cfg["report_only_ranges"])
         # T-05 carries no SIM leg (DR-0028) and the record must say it carries no bound.
         self.assertTrue(cfg["fields_tail"]["t05_bound"].startswith("none:"))
+        self.assertIn("neither T-20 nor T-13 receives a term from T-05",
+                      cfg["fields_tail"]["t05_bound"])
         # t05_bound is provenance prose that DR-0024 restated: the committed records keep
         # the superseded T-20/T-13 attribution because records are append-only, so that one
         # field is not compared against them. Every other field and the copy list still are.

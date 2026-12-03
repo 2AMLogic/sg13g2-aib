@@ -15,10 +15,6 @@
 # sim/redundancy-mux/records/<UTC>/. After a fleet error no record is written and the failing run
 # prints the REDUNDANCY_MUX_WORK=... REDUNDANCY_MUX_RESUME=1 line that retries the same batch
 # jobs. Needs PDK_ROOT (see sim/README.md) and uvx.
-#
-# Check the bench on one corner first -- it needs no fleet and takes about 25 s:
-#   cd sim/redundancy-mux && klt sim request_tt.json --backend local \
-#       --report-out /tmp/rm_tt.json --format json
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

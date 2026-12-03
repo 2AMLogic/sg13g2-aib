@@ -4,7 +4,7 @@
   "status": "pass",
   "t1_item": 2,
   "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-  "source": "layout/pnr/.klt/place-and-route/aib_datapath.gds",
+  "source": "layout/pnr/.klt/place-and-route/aib_channel_dir.gds",
   "attestation": {
     "producer": "klt signoff --attest",
     "hash_algorithm": "sha256-raw-bytes",
@@ -15,14 +15,14 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:971af57a23583548c7ef6efb2b6fd66a6dea55d0a478aec7ac9e500681e4fcc9"
+        "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908"
       },
       {
         "check": "top_cell_non_empty",
         "role": "layout",
         "passed": true,
         "top_cells": [
-          "aib_datapath"
+          "aib_channel_dir"
         ]
       },
       {
@@ -35,19 +35,19 @@
   },
   "provenance": {
     "klt_version": "0.9.0",
-    "klayout_version": "0.30.12",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
       "path": {
-        "path": "layout/pnr/.klt/place-and-route/aib_datapath.gds",
+        "path": "layout/pnr/.klt/place-and-route/aib_channel_dir.gds",
         "scope": "repo"
       },
-      "content_hash": "sha256:971af57a23583548c7ef6efb2b6fd66a6dea55d0a478aec7ac9e500681e4fcc9"
+      "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908"
     },
     "regeneration": {
       "generator": "PDK_ROOT=<pdk root> uvx --from klayout-tools==$(cat signoff/KLT_VERSION) klt place-and-route layout/pnr/request.json --pdk ihp-sg13g2 --format json > layout/pnr/request.report.json",
-      "regenerated_hash": "sha256:92a8f99a155e7aa89fb04975d071e94e5b88b7886ec2313cd0130d3c36d94ee0",
+      "regenerated_hash": "sha256:54c1e57efbe7a20679112ade8a23fb31a89818e730d7f6316a0b91f507640da8",
       "hash_kind": "geometry"
     }
   }
