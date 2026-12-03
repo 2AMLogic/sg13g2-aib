@@ -2,6 +2,33 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-02
+
+- **PR #473**: chore(sim): remove the closed rx-threshold-study scaffolding and its CI coupling
+- **Issue #450** (closed): Remove the closed #386 rx-threshold-study scaffolding (23 files, 4779 lines)
+- **Issue #454** (closed): main red: check_no_host_paths flags sim/redundancy-mux/records/20261113T174852Z/report.json.gz (not in host_path_baseline.json)
+- **PR #471**: chore(sim): remove the redundancy-mux single-corner probe request_tt.json
+- **Issue #470** (closed): Remove sim/redundancy-mux/request_tt.json: single-corner local probe duplicate of request.json (566 lines)
+
+### 2026-12-01
+
+- **PR #468**: docs: fix two stale artifact paths left by the aib_channel_dir re-synthesis
+- **PR #465**: feat(design): synthesize and route aib_channel_dir with the T-05 remap in; time the tx_d0/tx_d1 input path post-route
+- **Issue #466** (closed): Stale aib_datapath-era text left after the #247 re-synthesis (3 sites)
+- **Issue #247** (closed): Re-synthesize and re-place-and-route with the remap in: confirm the tx_d0/tx_d1 path closes setup at 500 MHz
+- **PR #462**: test(sim): assert t05_bound cites no T-20/T-13 term from T-05
+- **PR #456**: feat(rtl): wrap the T-05 remap around the 22-wire datapath
+- **PR #455**: docs: drop the T-20/T-13 attribution of T-05's remap delay (DR-0024)
+- **Issue #461** (closed): No positive guard keeps run_redundancy_mux.sh's t05_bound consistent with DR-0024/DR-0028
+- **Issue #403** (closed): T-05 attribution strings still say the remap delay reports into T-20/T-13 after DR-0024
+- **Issue #246** (closed): T-05: instantiate the shift-redundancy remap ahead of the TX input register (and mirror it at the RX)
+
+### 2026-11-30
+
+- **PR #458**: fix: baseline the unlisted redundancy-mux host-path record so check_no_host_paths passes
+- **PR #249**: evidence(sim): measure two sized remap stages and place the T-05 remap ahead of the TX input register
+- **Issue #232** (closed): T-20: one shift-redundancy remap stage adds up to 0.184 UI of data-to-clock delay, exceeding the whole margin target
+
 ### 2026-11-24
 
 - **PR #438**: feat(sim): scrub host home paths from new records and fail CI on new ones

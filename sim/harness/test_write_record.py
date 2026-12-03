@@ -348,9 +348,11 @@ class EntryPointTests(unittest.TestCase):
             self.fail(f"no committed {in_dir} record matching {match}")
         return newest
 
-    def assert_matches_committed(self, cfg, rec, data):
+    def assert_matches_committed(self, cfg, rec, data, skip_fields=()):
         """The entry point's family fields and copy list must reproduce a committed record."""
         for k, v in list(cfg["fields_head"].items()) + list(cfg["fields_tail"].items()):
+            if k in skip_fields:
+                continue
             self.assertEqual(v, data.get(k), f"{rec.name}: field {k!r}")
         request = json.loads((rec / "request.json").read_text())
         bench = set(cfg["copy"]) | {request["netlist"]}
@@ -391,9 +393,15 @@ class EntryPointTests(unittest.TestCase):
         self.assertEqual(cfg["max_units_per_job"], "3")
         self.assertEqual(cfg["env_prefix"], "REDUNDANCY_MUX")
         self.assertTrue(cfg["report_only_ranges"])
-        # T-05's SIM leg has no bound of its own (DR-0023); the record must say so itself.
+        # T-05 carries no SIM leg (DR-0028) and the record must say it carries no bound.
         self.assertTrue(cfg["fields_tail"]["t05_bound"].startswith("none:"))
-        self.assert_matches_committed(cfg, *self.committed("redundancy-mux"))
+        self.assertIn("neither T-20 nor T-13 receives a term from T-05",
+                      cfg["fields_tail"]["t05_bound"])
+        # t05_bound is provenance prose that DR-0024 restated: the committed records keep
+        # the superseded T-20/T-13 attribution because records are append-only, so that one
+        # field is not compared against them. Every other field and the copy list still are.
+        self.assert_matches_committed(cfg, *self.committed("redundancy-mux"),
+                                      skip_fields=("t05_bound",))
 
     def test_committed_selects_the_newest_record_not_the_first(self):
         """The bench comparison tracks the newest run of a family, not the first (#232).

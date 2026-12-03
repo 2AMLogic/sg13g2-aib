@@ -1,0 +1,11 @@
+{
+  "sources": [
+    "../../rtl/shift_redundancy.v",
+    "../../rtl/aib_tx_slice.v",
+    "../../rtl/aib_rx_slice.v",
+    "../../rtl/aib_datapath.v",
+    "../../rtl/aib_channel_dir.v"
+  ],
+  "hdl_toplevel": "aib_channel_dir",
+  "pdk": {"cell_library": "sg13g2_stdcell", "corner": "slow_1p08V_125C"}
+}

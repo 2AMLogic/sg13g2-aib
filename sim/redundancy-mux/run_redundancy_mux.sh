@@ -15,16 +15,12 @@
 # sim/redundancy-mux/records/<UTC>/. After a fleet error no record is written and the failing run
 # prints the REDUNDANCY_MUX_WORK=... REDUNDANCY_MUX_RESUME=1 line that retries the same batch
 # jobs. Needs PDK_ROOT (see sim/README.md) and uvx.
-#
-# Check the bench on one corner first -- it needs no fleet and takes about 25 s:
-#   cd sim/redundancy-mux && klt sim request_tt.json --backend local \
-#       --report-out /tmp/rm_tt.json --format json
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 head_fields='{"claim_scope": "CH (modeled channel CH-3MM-RC, nominal) for the lane loading; the reported deltas are lane-internal differences measured inside one simulation, not channel claims"}'
-tail_fields='{"t05_bound": "none: spec/target-spec.md T-05 states no bound for the SIM leg and DR-0023 invents none. Every measurement is reported. The common added delay reports into T-20 and the select-dependent delay into T-13; neither row is graded here",
+tail_fields='{"t05_bound": "none: T-05 carries no SIM leg (DR-0028) and DR-0023 invents none. Every measurement is reported. This deck measures the in-lane placement DR-0024 rejects (the remap on the serialized wire; it now sits ahead of the TX input register): its measurements are reported evidence for that rejection and feed no row, so neither T-20 nor T-13 receives a term from T-05",
        "negative_control": "t05_ctl_* -- lane c is lane b built a second time (the remap stage shorted out) and must reproduce it; it is the noise floor the added-delay terms are read against, and claims nothing about the design",
        "remap_variants": "t05_add_* is the drive-1 sg13g2_mux2_1 stand-in DR-0023 declared; t05_add2_* is sg13g2_mux2_2 (drive 2) and t05_add3_* is sg13g2_mux2_1 followed by sg13g2_buf_4, the two sized stages spec/decisions/0024-*.md weighs. All three are measured against the same baseline lane b inside one simulation"}'
 
