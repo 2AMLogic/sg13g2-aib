@@ -24,15 +24,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from manifest_pins import MANIFEST, sha  # noqa: E402  (the one manifest pin definition, #283)
 
 DIR = "design/synth"
-REQUEST = f"{DIR}/aib_datapath.synth.json"
-REPORT = f"{DIR}/aib_datapath.report.json"
+REQUEST = f"{DIR}/aib_channel_dir.synth.json"
+REPORT = f"{DIR}/aib_channel_dir.report.json"
 INVENTORY = "signoff/attest/item1-digital.inventory.json"
 ENVELOPE = "signoff/attest/item1-digital.attest.json"
 MANIFEST_KEY = "1.digital"
-RTL = ("rtl/aib_tx_slice.v", "rtl/aib_rx_slice.v", "rtl/aib_datapath.v", "rtl/shift_redundancy.v")
-# The request lists the sources klt synthesizes; shift_redundancy.v is in the
-# inventory (design source) but is not instantiated by aib_datapath.
-SYNTH_RTL = RTL[:3]
+RTL = ("rtl/aib_tx_slice.v", "rtl/aib_rx_slice.v", "rtl/aib_datapath.v", "rtl/shift_redundancy.v",
+       "rtl/aib_channel_dir.v")
+# The request lists the sources klt synthesizes: aib_channel_dir (the DR-0024 wrapper,
+# #246) instantiates aib_datapath #(.N(22)) and the T-05 remap, so every RTL file is in
+# the netlist (since #247; before it the top was aib_datapath and the mux was not in).
+SYNTH_RTL = RTL
 
 
 def klt_combined(paths) -> str:
@@ -59,7 +61,7 @@ def build_inventory(root: Path, t05_commit: str) -> dict:
         "t1_item": 1,
         "partition": "digital",
         "block": "sg13g2-aib",
-        "top": "aib_datapath",
+        "top": "aib_channel_dir",
         "synthesis": {
             "tool": "klt synthesize",
             "request": REQUEST,
@@ -70,7 +72,7 @@ def build_inventory(root: Path, t05_commit: str) -> dict:
         },
         "rtl_revision": {
             "shift_redundancy_v_last_commit": t05_commit,
-            "note": "rtl/shift_redundancy.v is not instantiated by aib_datapath; the netlist does not depend on it. Re-synthesize after the T-05 decision (#29, PR #32).",
+            "note": "rtl/shift_redundancy.v is instantiated through rtl/aib_channel_dir.v (two tx_remap ahead of, two rx_remap behind aib_datapath #(.N(22)); DR-0024, #246), so the netlist depends on it; the commit above is the last that touched it. Re-synthesize after any edit to any of the five RTL files.",
         },
         "files": [{"path": p, "sha256": sha((root / p).read_bytes())} for p in files],
     }

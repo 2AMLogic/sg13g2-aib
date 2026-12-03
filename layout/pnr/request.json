@@ -1,7 +1,7 @@
 {
   "engine": "openroad",
-  "netlist": "../../design/synth/.klt/synthesize/run-2080128096d444afaa0672134a2e026a/aib_datapath_synth.v",
-  "hdl_toplevel": "aib_datapath",
+  "netlist": "../../design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_synth.v",
+  "hdl_toplevel": "aib_channel_dir",
   "pdk": {"cell_library": "sg13g2_stdcell", "corner": "slow_1p08V_125C"},
   "floorplan": {
     "method": "utilization",

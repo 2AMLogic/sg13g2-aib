@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.join(ROOT, "sim"))
 import gen_common  # noqa: E402  (write_or_check and the seeded-defect substitution)
 DESIGN = os.path.join(ROOT, "design")
 OUT = os.path.join(ROOT, "layout", "lvs")
-PNR_V = os.path.join(ROOT, "layout", "pnr", ".klt", "place-and-route", "aib_datapath.v")
+PNR_V = os.path.join(ROOT, "layout", "pnr", ".klt", "place-and-route", "aib_channel_dir.v")
 SOURCES = ["aib_pad_esd", "aib_tx_data", "aib_rx_data", "aib_rx_inv", "aib_tx_clk", "aib_rx_clk"]
 CLK_DIN = ("DIN$1", "DIN")      # the DIN label that shares a unit with PAD, PAD$1 in the drawn tx pair
 CLK_DOUT = ("DOUT$1", "DOUT")    # same for the rx pair
@@ -168,9 +168,9 @@ def neg(column):
             "Mt0esd_Mclamp_f0 VDDIO VDDIO VSS VSS nfet ",
             "neg/aib_io_column.rewired.ref.spice"),
         # digital data path: one mux input is rewired from the TX wire to the RX wire
-        "neg/aib_datapath.rewired.v": gen_common.seed(
+        "neg/aib_channel_dir.rewired.v": gen_common.seed(
             open(PNR_V).read(), "    .A1(tx_wire[0]),\n", "    .A1(rx_wire[0]),\n",
-            "neg/aib_datapath.rewired.v"),
+            "neg/aib_channel_dir.rewired.v"),
     }
 
 

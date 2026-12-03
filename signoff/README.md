@@ -104,7 +104,7 @@ under a `records/` directory may declare stale hashes by design.
 ## Item 2 (layout, digital)
 
 `layout/attest_item2.py digital` writes `attest/item2-digital.json` through
-`klt signoff --attest 2`, anchored on the routed GDS `layout/pnr/.klt/place-and-route/aib_datapath.gds` (the P&R report
+`klt signoff --attest 2`, anchored on the routed GDS `layout/pnr/.klt/place-and-route/aib_channel_dir.gds` (the P&R report
 itself is item 11 evidence, so item 2 cannot cite it). It refuses to write unless
 `layout/pnr/request.report.json` is `ok`, `stage_reached: route`, `power.pdn: true`. The manifest
 cites it under `2.digital` with the stream's sha256. Regenerate after re-running P&R
@@ -256,21 +256,22 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
 
 `attest/item5-digital/` holds the verbatim `klt` envelopes, cited as a list under
 `5.digital` (the grader requires both kinds): three `klt functional-verification` runs
-(`fv_shift_redundancy` 41/41, `fv_datapath_n20` and `fv_datapath_n8` 8/8) and two
-`klt sta` runs (`sta_clk`, `sta_rx_clk`), each over `slow_1p08V_125C` and
-`fast_1p32V_m40C` at a 2.0 ns period (T-01, 500 MHz). Requests live in
-`verification/klt/` and `design/synth/aib_datapath.sta_*.json`.
+(`fv_shift_redundancy` 41/41, `fv_datapath_n20` and `fv_datapath_n8` 8/8) and three
+`klt sta` runs (`sta_clk`, `sta_rx_clk`, `sta_clk_input`), each over
+`slow_1p08V_125C` and `fast_1p32V_m40C` at a 2.0 ns period (T-01, 500 MHz). Requests live in
+`verification/klt/` and `design/synth/aib_channel_dir.sta_*.json`.
 
 - The two negative controls (`fv_neg_shift_edge`, `fv_neg_extra_stage`) are committed
-  but **not cited**: they must fail (klt exit 3), and do (39/41, 6/8).
-- STA is `geometry_source: netlist_estimate` (the `klt synthesize` netlist, ideal wires,
-  no SPEF). It is not post-route; re-run after #38. The netlist predates the T-05 mux
-  decision (#29 / PR #32), so it does not contain the mux; re-synthesize and re-run
-  both after that merges.
+  but **not cited**: they must fail (klt exit 3), and do (39/41, 6/8). The STA negative
+  control `sta_clk_input_neg.json` is likewise committed and not cited (below).
+- `sta_clk` and `sta_rx_clk` are `geometry_source: netlist_estimate` (the `klt synthesize`
+  netlist of `aib_channel_dir`, ideal wires, no SPEF). They time the register-to-register
+  paths of each clock domain; they contain the T-05 remap (since #247; the netlist is the
+  wrapper `aib_channel_dir`, two `tx_remap` ahead of `aib_datapath #(.N(22))`).
 - `klt sta` takes one `clock_port`, and the datapath has two clocks, so there is one
   request per clock. In each, the registers on the other clock are `unclocked` and
   the outputs have no output delay, so every envelope reports
-  `constraint_completeness: incomplete` (180 unconstrained endpoints, 80 unclocked
+  `constraint_completeness: incomplete` (194 unconstrained endpoints, 88 unclocked
   registers) while `timing_status` is `constrained`. The grader reads the latter.
   The completeness gap is a real limit of this evidence: no I/O budget is
   invented here, and the TX-to-RX path across the two clocks is not timed.
@@ -280,6 +281,60 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
   are the only cited evidence entries left unpinned, each for this reason. The runner
   reduces the three absolute scratch paths in `environment` to file names; nothing
   else is edited.
+
+### The `tx_d0`/`tx_d1` input path (DR-0024 point 3, #247)
+
+DR-0024 moved the T-05 remap ahead of the TX input register and said in as many words that
+it **does not claim the new path closes**: the remap's delay becomes setup and hold time on
+`tx_d0`/`tx_d1` -> `tx_remap` -> the slice input register `a0`/`a1`, inside a 2 ns period.
+`sta_clk_input.json` is that path's answer. It is a **post-route** `klt sta` run
+(`geometry_source: routed`) on `layout/pnr/.klt/place-and-route/aib_channel_dir.def` with
+`aib_channel_dir_route.spef` annotated (868 / 868 design nets, `annotation_complete: true`),
+over the two item 5 corners, with **`constraints.input_delay_ns: 0`** and every
+`tx_d0`/`tx_d1` bit listed under `constraints.report_ports`, so the envelope carries each
+bit's own worst setup and hold path (`port_paths`, 40 per corner).
+
+At zero input delay the reported slack is exactly **the budget left to whatever drives
+`tx_d0`/`tx_d1`**. This invents no I/O budget and changes no spec row: the upstream launch
+delay is **not modelled**, and "closes" means "positive, and by this much".
+
+| corner | input-path worst setup (of 40) | budget left to the upstream driver | input-path worst hold (of 40) |
+|---|---|---|---|
+| `slow_1p08V_125C` | `tx_d1[16]` -> `u_datapath/g_wire[18].u_tx/_8_/D` **+1.420 ns** | 1.42 ns of the 2.0 ns period | `tx_d1[0]` -> `u_datapath/g_wire[0].u_tx/_8_/D` **+0.138 ns** |
+| `fast_1p32V_m40C` | `tx_d1[16]` -> `u_datapath/g_wire[18].u_tx/_8_/D` **+1.769 ns** | 1.77 ns of the 2.0 ns period | `tx_d1[0]` -> `u_datapath/g_wire[0].u_tx/_8_/D` **+0.061 ns** |
+
+Readings:
+
+- **Setup closes at both corners.** The remap, its route and the flop's setup time take
+  0.58 ns of the period at the slow corner and 0.23 ns at the fast one. The worst bit is the
+  remap's k + 2 shift path (`tx_d1[16]` to wire 18), as the mux's `k >= pos` compare
+  predicts; the no-shift bits sit at 1.61 / 1.85 ns.
+- **Hold is the check that moved, and the fast corner binds it** (0.061 ns). The input
+  path is now the design's worst hold path, where before the remap the worst was
+  register-to-register. That is a real consequence of putting combinational logic in front
+  of a flop at zero input delay, and it is positive: an upstream driver that launches
+  `tx_d0`/`tx_d1` at the clock edge keeps 61 ps of hold margin at the fast corner. Any
+  upstream driver slower than zero-delay only adds to it.
+- **The path is constrained, not blank**: `constraint_completeness.unconstrained_endpoints`
+  falls from 194 (`sta_clk`, and the negative control) to **150**, the 44 `clk`-domain input
+  registers (22 wires x `a0`/`a1`); the remaining 150 are the 62 output ports and the 88
+  `rx_clk` registers, the declared limits above.
+- **Negative control** (`sta_clk_input_neg.json`, the same request without
+  `input_delay_ns`, committed, **not cited**): 194 unconstrained endpoints, every one of the
+  40 `port_paths` reads `no_paths` for setup and hold, and the reported worst hold is the
+  register-to-register **0.463 / 0.193 ns**, three times the input path's true value. The
+  flow as it stood would have under-reported hold by 3x; this is what proves the recorded
+  slack is this path's and not a register-to-register number.
+- Not shown: the upstream driver's launch delay and wire (zero here, by construction), the
+  `rx_en`/`rx_pos` selects' own paths (they are the RX remap's inputs and sit behind the RX
+  output register, DR-0024 point 4; not timed), any corner beyond the two, and the SDF
+  TIMINGCHECK limits (item 7).
+
+This envelope is cited under `5.digital`, not `7.digital` as #247 words it: the pinned
+grader's item 7 / digital accepts only `pex` or `functional-verification` kinds
+(`signoff.py` `_ITEM_ALLOWED_KINDS`), so an `sta` envelope there grades `wrong_kind` and
+would turn `7.digital` from `met` to `unmet`. Item 5 is where `sta` is an allowed kind, and
+the envelope's `geometry_source: routed` is what says it is post-route.
 
 Regenerate (needs `uv`, `iverilog`, `openroad`, and `PDK_ROOT`), then regenerate the record:
 
@@ -329,42 +384,59 @@ Like the item-5 attest above it is a `klt functional-verification` record, which
 provenance block, so the manifest pins no `content_hash` on it — it is one of the four
 unpinned citations, all of that kind.
 Inputs, pinned by sha256 in `run_evidence.py` (the run refuses if either changes):
-`layout/pnr/.klt/place-and-route/aib_datapath.v` `a27bec23…` and `aib_datapath_route.sdf`
-`3e8edd07…`, plus the `sg13g2_stdcell` Verilog models from `PDK_ROOT`. The SDF is one corner,
+`layout/pnr/.klt/place-and-route/aib_channel_dir.v` `80b29ea7…` and `aib_channel_dir_route.sdf`
+`bc0e520d…`, plus the `sg13g2_stdcell` Verilog models from `PDK_ROOT`. The SDF is one corner,
 `slow_1p08V_125C` (1.08 V, 125 C), the binding corner; klt's `corner: max` selects its
 min:typ:max column. There is no second SDF, so no fast-corner post-route run exists.
 
 - **Negative control** (`fv_neg_post_route_timing`, committed, **not cited**; klt exit 3, 1/8):
   the same run on a copy of the SDF in which every delay of the mux driving `tx_wire[0]`
-  is 12 ns, longer than the 10 ns test period. It fails for that reason (round trips lose
-  bit-exactness and the TX marker never reaches the wire); only `l1_ignores_rx_wire` still passes.
-- **Derived SDF.** `aib_datapath_route.tb.sdf` is the routed SDF with one mechanical edit:
-  every `(INSTANCE ...)` is prefixed with `dut`, because the bench instantiates the netlist as
-  `dut` and klt annotates at the bench top. `aib_datapath_route.tb.neg_timing.sdf` adds the
-  inflated arc. `run_evidence.py` regenerates both from the committed SDF. Both are kept as
-  committed evidence inputs and pinned by sha256 in the manifest's `derived_inputs."7.digital"`
-  block, with the routed SDF they derive from (a separate key because the grader reads every
-  `evidence` entry as an envelope). `python3 -I scripts/ci/check_item7_sdf.py` (PDK-free, run in CI)
-  fails if the routed SDF is not the pinned one, if regeneration does not reproduce the committed
-  bytes, or if the committed bytes differ from the pins. If a P&R re-run changes the routed SDF,
-  re-cite `PNR_SHA256`, the SDFs and the pins together. The routed SPEF and DEF from the same
-  P&R run (read by no item) are pinned the same way under `derived_inputs."pnr.digital"`;
-  `python3 -I scripts/ci/check_pnr_pins.py` fails if either differs from its pin, so a re-run
-  re-cites those too.
-- **Bench.** `verification/tb_datapath_postroute.v` is `tb_datapath.v` with `N` fixed at 20
-  (klt rejects `request.parameters` together with `options.sdf`, and the routed netlist has no
-  `N`) and no parameter list (klt's SDF wrapper needs a plain `module` declaration). It also holds
-  `tx_d0`/`tx_d1` for 1 ns after the clock edge. The suite moves them on the edge; the routed clock
-  tree delays the edge at the registers, so without the hold the stimulus races it (observed: the
-  latency tests never saw their marker). That is a declared input-hold assumption of the bench,
-  not a result about the netlist, and it is not timed by any STA here.
-- **Dropped by the simulator** (recorded in the envelope's `environment.sdf.dropped`): all 159
-  `TIMINGCHECK` sections (Icarus does not implement them, so setup/hold/recovery/width limits are
-  **not** checked against the SDF; the evidence is delay-annotated function, not timing closure), and
-  41 `INTERCONNECT` entries from bit-selected top-level inputs, all zero-delay. `annotated: true`,
-  `partial: true`.
-- Not shown: skew across a real I/O column, the TX-to-RX channel (zero-delay wire, `rx_clk` a fixed
-  quarter cycle behind `clk`), or any fast-corner behaviour.
+  (`u_datapath/g_wire[0].u_tx/_3_`) is 12 ns, longer than the 10 ns test period. It fails for
+  that reason (round trips lose bit-exactness and the TX marker never reaches the wire); only
+  `l1_ignores_rx_wire` still passes.
+- **Derived SDF.** `aib_channel_dir_route.tb.sdf` is the routed SDF with two mechanical edits
+  by `run_evidence.py`'s `scope_sdf`: every `(INSTANCE ...)` is prefixed with `dut`, because
+  the bench instantiates the netlist as `dut` and klt annotates at the bench top; and the
+  zero-delay `INTERCONNECT` entries sourced from the `tx_pos[4:0]` / `rx_pos[4:0]` bits (112 of
+  them) are removed. The second edit is klt's own rule (`zero_delay_bus_port_source_interconnect`:
+  a zero-delay entry models no delay, so dropping it cannot change simulated timing; a non-zero
+  one stays and fails loudly) applied to two ports klt's implementation of that rule cannot
+  see: it keys on the ports of `hdl_toplevel`, the bench, and the bench ties the repair
+  selects off at the no-fault setting rather than exposing them (filed upstream as
+  [2AMLogic/klayout-tools#8380](https://github.com/2AMLogic/klayout-tools/issues/8380)). Without the drop klt refuses the run ("SDF back-annotation did
+  not fully apply: 101 `Could not find intermodpath!`"). `aib_channel_dir_route.tb.neg_timing.sdf`
+  adds the inflated arc. `run_evidence.py` regenerates both from the committed SDF and prints
+  the dropped count. Both are kept as committed evidence inputs and pinned by sha256 in the
+  manifest's `derived_inputs."7.digital"` block, with the routed SDF they derive from (a
+  separate key because the grader reads every `evidence` entry as an envelope).
+  `python3 -I scripts/ci/check_item7_sdf.py` (PDK-free, run in CI) fails if the routed SDF is
+  not the pinned one, if regeneration does not reproduce the committed bytes, or if the
+  committed bytes differ from the pins. If a P&R re-run changes the routed SDF, re-cite
+  `PNR_SHA256`, the SDFs and the pins together. The routed SPEF and DEF from the same
+  P&R run (the DEF read by `sta_clk_input`, the SPEF by nothing else) are pinned the same way
+  under `derived_inputs."pnr.digital"`; `python3 -I scripts/ci/check_pnr_pins.py` fails if
+  either differs from its pin, so a re-run re-cites those too.
+- **Bench.** `verification/tb_channel_dir_postroute.v` is `tb_datapath_postroute.v`'s
+  stimulus and wiring on the routed top `aib_channel_dir`: `tx_en`/`rx_en` and
+  `tx_pos`/`rx_pos` are tied to the no-fault setting inside the bench (so each remap is the
+  wire map and the suite runs unchanged on the 20 data bits; `tx_wire` is 22 bits and the two
+  spares carry 0), and there is no parameter list (klt's SDF wrapper needs a plain `module`
+  declaration). It also holds `tx_d0`/`tx_d1` for 1 ns after the clock edge. The suite moves
+  them on the edge; the routed clock tree delays the edge at the registers, so without the
+  hold the stimulus races it (observed: the latency tests never saw their marker). That is a
+  declared input-hold assumption of the bench, not a result about the netlist; the input
+  path's own setup and hold are timed by `sta_clk_input` (above), not here.
+- **Dropped by the simulator** (recorded in the envelope's `environment.sdf.dropped`): all 175
+  `TIMINGCHECK` sections (Icarus does not implement them, so setup/hold/recovery/width limits
+  are **not** checked against the SDF; the evidence is delay-annotated function, not timing
+  closure), and 78 zero-delay `INTERCONNECT` entries from the `tx_d0`/`tx_d1` bench-port bits
+  (klt's own pre-drop, counted in the envelope). The 112 bench-tied entries of the previous
+  bullet are dropped before klt sees them and so are **not** in that block; the runner's
+  output and this paragraph are their record. `annotated: true`, `partial: true`.
+- Not shown: skew across a real I/O column, the TX-to-RX channel (zero-delay wire, `rx_clk`
+  a fixed quarter cycle behind `clk`), any fast-corner behaviour, or the remap in any
+  repaired setting (the bench holds no-fault; the repaired function is the RTL bench
+  `verification/test_channel_dir.py`, 94/94).
 
 Regenerate with the Item 5 command (it now also writes this directory).
 
@@ -520,7 +592,7 @@ makes the CI `--check` exit 3 (`drifted`).
 ## Item 11 (power delivery)
 
 `11.analog` cites `layout/erc/io_cells.erc-report.json` plus item 4's analog LVS report and
-reads `unmet` / `lvs_did_not_pass` while that LVS report is a `mismatch` (see "Item 4 (LVS)"). `11.digital` cites `layout/erc/aib_datapath.erc-report.json`, the digital LVS report
+reads `unmet` / `lvs_did_not_pass` while that LVS report is a `mismatch` (see "Item 4 (LVS)"). `11.digital` cites `layout/erc/aib_channel_dir.erc-report.json`, the digital LVS report
 and the P&R response (`layout/pnr/request.report.json`), and reads `met` (klt 0.9.0). The
 standard-cell library ships no tapcell or endcap master, so the routed result has `power.pdn: true`,
 `power.tapcell_master: null` and no tapcells; klt 0.9.0 (`2AMLogic/klayout-tools#4199`, fixed by

@@ -1,0 +1,2287 @@
+{
+  "schema_version": 2,
+  "engine": "openroad",
+  "engine_version": "26Q3-1510-g6cb3f2b704",
+  "hdl_toplevel": "aib_channel_dir",
+  "status": "ok",
+  "def_path": {
+    "path": "layout/pnr/.klt/place-and-route/aib_channel_dir.def",
+    "scope": "repo"
+  },
+  "verilog_path": null,
+  "geometry_source": "routed",
+  "wire_load_model": null,
+  "wire_load_mode": null,
+  "macros": [],
+  "clock_mode": "ideal",
+  "clock_targets": {
+    "clocks": [
+      {
+        "port": "clk",
+        "period_ns": 2.0
+      }
+    ],
+    "clock_groups": []
+  },
+  "clock_uncertainty": {
+    "applied": false
+  },
+  "spef_path": {
+    "path": "layout/pnr/.klt/place-and-route/aib_channel_dir_route.spef",
+    "scope": "repo"
+  },
+  "provenance": {
+    "klt_version": "0.9.0",
+    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
+    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": "fetched:0.3.0"
+    },
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:14239e47b6214d5fa51e9b4b2b69b0956ff6d1f4d588484590ff5128fd3dd57e",
+      "role": "layout"
+    }
+  },
+  "corners": [
+    {
+      "corner": "slow_1p08V_125C",
+      "engine_log": {
+        "invocation_id": "552cecc63e424d5b93c8538dec2d4c1c",
+        "script_name": "sta_aib_channel_dir__slow_1p08V_125C.tcl",
+        "script_path": {
+          "path": "design/synth/.klt/sta/sta_aib_channel_dir__slow_1p08V_125C.tcl",
+          "scope": "repo"
+        },
+        "script_sha256": "f1222845c4fe130bf436b95480b7012d6dc00363cf80bea7b6e30860f30ff4fb",
+        "metrics_path": {
+          "path": "design/synth/.klt/sta/aib_channel_dir__slow_1p08V_125C_metrics.json",
+          "scope": "repo"
+        },
+        "outcome": "exited",
+        "returncode": 0,
+        "directory": {
+          "path": "design/synth/.klt/sta/openroad-logs/552cecc63e424d5b93c8538dec2d4c1c",
+          "scope": "repo"
+        },
+        "stdout_path": {
+          "path": "design/synth/.klt/sta/openroad-logs/552cecc63e424d5b93c8538dec2d4c1c/stdout.log",
+          "scope": "repo"
+        },
+        "stderr_path": {
+          "path": "design/synth/.klt/sta/openroad-logs/552cecc63e424d5b93c8538dec2d4c1c/stderr.log",
+          "scope": "repo"
+        },
+        "metadata_path": {
+          "path": "design/synth/.klt/sta/openroad-logs/552cecc63e424d5b93c8538dec2d4c1c/invocation.json",
+          "scope": "repo"
+        },
+        "retention_errors": []
+      },
+      "worst_slack_ns": 0.52401,
+      "total_negative_slack_ns": 0,
+      "worst_hold_slack_ns": 0.13811,
+      "total_negative_hold_slack_ns": 0,
+      "fmax_mhz": 761.97,
+      "timing_status": "constrained",
+      "constraint_completeness": {
+        "status": "incomplete",
+        "unconstrained_endpoints": {
+          "status": "ok",
+          "count": 150,
+          "sample": [
+            "rx_q0[0]",
+            "rx_q0[10]",
+            "rx_q0[11]",
+            "rx_q0[12]",
+            "rx_q0[13]",
+            "rx_q0[14]",
+            "rx_q0[15]",
+            "rx_q0[16]",
+            "rx_q0[17]",
+            "rx_q0[18]",
+            "rx_q0[19]",
+            "rx_q0[1]",
+            "rx_q0[2]",
+            "rx_q0[3]",
+            "rx_q0[4]",
+            "rx_q0[5]",
+            "rx_q0[6]",
+            "rx_q0[7]",
+            "rx_q0[8]",
+            "rx_q0[9]"
+          ],
+          "truncated": true,
+          "reason": null
+        },
+        "unclocked_registers": {
+          "status": "ok",
+          "count": 88,
+          "sample": [
+            "u_datapath/g_wire[0].u_rx/_2_/CLK",
+            "u_datapath/g_wire[0].u_rx/_3_/CLK",
+            "u_datapath/g_wire[0].u_rx/_4_/CLK",
+            "u_datapath/g_wire[0].u_rx/_5_/CLK",
+            "u_datapath/g_wire[10].u_rx/_2_/CLK",
+            "u_datapath/g_wire[10].u_rx/_3_/CLK",
+            "u_datapath/g_wire[10].u_rx/_4_/CLK",
+            "u_datapath/g_wire[10].u_rx/_5_/CLK",
+            "u_datapath/g_wire[11].u_rx/_2_/CLK",
+            "u_datapath/g_wire[11].u_rx/_3_/CLK",
+            "u_datapath/g_wire[11].u_rx/_4_/CLK",
+            "u_datapath/g_wire[11].u_rx/_5_/CLK",
+            "u_datapath/g_wire[12].u_rx/_2_/CLK",
+            "u_datapath/g_wire[12].u_rx/_3_/CLK",
+            "u_datapath/g_wire[12].u_rx/_4_/CLK",
+            "u_datapath/g_wire[12].u_rx/_5_/CLK",
+            "u_datapath/g_wire[13].u_rx/_2_/CLK",
+            "u_datapath/g_wire[13].u_rx/_3_/CLK",
+            "u_datapath/g_wire[13].u_rx/_4_/CLK",
+            "u_datapath/g_wire[13].u_rx/_5_/CLK"
+          ],
+          "truncated": true,
+          "reason": null
+        },
+        "sample_limit": 20
+      },
+      "setup_violation_count": 0,
+      "hold_violation_count": 0,
+      "worst_setup_path": {
+        "status": "ok",
+        "check_type": "setup",
+        "engine_check_role": "setup",
+        "startpoint": "u_datapath/g_wire[0].u_tx/_7_/Q",
+        "endpoint": "u_datapath/g_wire[0].u_tx/_6_/D",
+        "slack_ns": 0.52401,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "worst_hold_path": {
+        "status": "ok",
+        "check_type": "hold",
+        "engine_check_role": "hold",
+        "startpoint": "tx_d1[0]",
+        "endpoint": "u_datapath/g_wire[0].u_tx/_8_/D",
+        "slack_ns": 0.1381,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "clock_skew_ns": 0.03982,
+      "estimated_power_mw": 6.9942,
+      "power_basis": {
+        "activity_source": "engine_default",
+        "activity": null,
+        "duty": null,
+        "parasitics": "spef_annotated"
+      },
+      "port_paths": {
+        "tx_d0[0]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[0]",
+            "endpoint": "u_datapath/g_wire[2].u_tx/_7_/D",
+            "slack_ns": 1.54944,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[0]",
+            "endpoint": "u_datapath/g_wire[0].u_tx/_7_/D",
+            "slack_ns": 0.15541,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[1]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[1]",
+            "endpoint": "u_datapath/g_wire[3].u_tx/_7_/D",
+            "slack_ns": 1.57833,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[1]",
+            "endpoint": "u_datapath/g_wire[1].u_tx/_7_/D",
+            "slack_ns": 0.155,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[2]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[2]",
+            "endpoint": "u_datapath/g_wire[4].u_tx/_7_/D",
+            "slack_ns": 1.5324,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[2]",
+            "endpoint": "u_datapath/g_wire[2].u_tx/_7_/D",
+            "slack_ns": 0.2163,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[3]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[3]",
+            "endpoint": "u_datapath/g_wire[3].u_tx/_7_/D",
+            "slack_ns": 1.5719,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[3]",
+            "endpoint": "u_datapath/g_wire[5].u_tx/_7_/D",
+            "slack_ns": 0.22913,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[4]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[4]",
+            "endpoint": "u_datapath/g_wire[4].u_tx/_7_/D",
+            "slack_ns": 1.55009,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[4]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_7_/D",
+            "slack_ns": 0.19479,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[5]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[5]",
+            "endpoint": "u_datapath/g_wire[5].u_tx/_7_/D",
+            "slack_ns": 1.5038,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[5]",
+            "endpoint": "u_datapath/g_wire[7].u_tx/_7_/D",
+            "slack_ns": 0.27513,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[6]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[6]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_7_/D",
+            "slack_ns": 1.60493,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[6]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_7_/D",
+            "slack_ns": 0.19495,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[7]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[7]",
+            "endpoint": "u_datapath/g_wire[7].u_tx/_7_/D",
+            "slack_ns": 1.55469,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[7]",
+            "endpoint": "u_datapath/g_wire[9].u_tx/_7_/D",
+            "slack_ns": 0.20723,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[8]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[8]",
+            "endpoint": "u_datapath/g_wire[8].u_tx/_7_/D",
+            "slack_ns": 1.48318,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[8]",
+            "endpoint": "u_datapath/g_wire[10].u_tx/_7_/D",
+            "slack_ns": 0.22534,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[9]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[9]",
+            "endpoint": "u_datapath/g_wire[9].u_tx/_7_/D",
+            "slack_ns": 1.53505,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[9]",
+            "endpoint": "u_datapath/g_wire[11].u_tx/_7_/D",
+            "slack_ns": 0.21331,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[10]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[10]",
+            "endpoint": "u_datapath/g_wire[12].u_tx/_7_/D",
+            "slack_ns": 1.60617,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[10]",
+            "endpoint": "u_datapath/g_wire[10].u_tx/_7_/D",
+            "slack_ns": 0.18086,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[11]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[11]",
+            "endpoint": "u_datapath/g_wire[11].u_tx/_7_/D",
+            "slack_ns": 1.55947,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[11]",
+            "endpoint": "u_datapath/g_wire[13].u_tx/_7_/D",
+            "slack_ns": 0.22284,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[12]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[12]",
+            "endpoint": "u_datapath/g_wire[14].u_tx/_7_/D",
+            "slack_ns": 1.51479,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[12]",
+            "endpoint": "u_datapath/g_wire[12].u_tx/_7_/D",
+            "slack_ns": 0.18077,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[13]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[13]",
+            "endpoint": "u_datapath/g_wire[13].u_tx/_7_/D",
+            "slack_ns": 1.52253,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[13]",
+            "endpoint": "u_datapath/g_wire[15].u_tx/_7_/D",
+            "slack_ns": 0.21845,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[14]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[14]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_7_/D",
+            "slack_ns": 1.5957,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[14]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_7_/D",
+            "slack_ns": 0.19979,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[15]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[15]",
+            "endpoint": "u_datapath/g_wire[17].u_tx/_7_/D",
+            "slack_ns": 1.56446,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[15]",
+            "endpoint": "u_datapath/g_wire[15].u_tx/_7_/D",
+            "slack_ns": 0.2379,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[16]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[16]",
+            "endpoint": "u_datapath/g_wire[18].u_tx/_7_/D",
+            "slack_ns": 1.42194,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[16]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_7_/D",
+            "slack_ns": 0.19343,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[17]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[17]",
+            "endpoint": "u_datapath/g_wire[19].u_tx/_7_/D",
+            "slack_ns": 1.56404,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[17]",
+            "endpoint": "u_datapath/g_wire[17].u_tx/_7_/D",
+            "slack_ns": 0.20149,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[18]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[18]",
+            "endpoint": "u_datapath/g_wire[18].u_tx/_7_/D",
+            "slack_ns": 1.56607,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[18]",
+            "endpoint": "u_datapath/g_wire[20].u_tx/_7_/D",
+            "slack_ns": 0.151,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[19]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[19]",
+            "endpoint": "u_datapath/g_wire[19].u_tx/_7_/D",
+            "slack_ns": 1.60221,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[19]",
+            "endpoint": "u_datapath/g_wire[21].u_tx/_7_/D",
+            "slack_ns": 0.14807,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[0]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[0]",
+            "endpoint": "u_datapath/g_wire[2].u_tx/_8_/D",
+            "slack_ns": 1.56276,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[0]",
+            "endpoint": "u_datapath/g_wire[0].u_tx/_8_/D",
+            "slack_ns": 0.1381,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[1]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[1]",
+            "endpoint": "u_datapath/g_wire[3].u_tx/_8_/D",
+            "slack_ns": 1.59136,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[1]",
+            "endpoint": "u_datapath/g_wire[1].u_tx/_8_/D",
+            "slack_ns": 0.14845,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[2]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[2]",
+            "endpoint": "u_datapath/g_wire[4].u_tx/_8_/D",
+            "slack_ns": 1.58244,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[2]",
+            "endpoint": "u_datapath/g_wire[4].u_tx/_8_/D",
+            "slack_ns": 0.20655,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[3]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[3]",
+            "endpoint": "u_datapath/g_wire[3].u_tx/_8_/D",
+            "slack_ns": 1.58484,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[3]",
+            "endpoint": "u_datapath/g_wire[5].u_tx/_8_/D",
+            "slack_ns": 0.21091,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[4]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[4]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_8_/D",
+            "slack_ns": 1.56171,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[4]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_8_/D",
+            "slack_ns": 0.19269,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[5]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[5]",
+            "endpoint": "u_datapath/g_wire[5].u_tx/_8_/D",
+            "slack_ns": 1.52728,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[5]",
+            "endpoint": "u_datapath/g_wire[7].u_tx/_8_/D",
+            "slack_ns": 0.22614,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[6]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[6]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_8_/D",
+            "slack_ns": 1.60122,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[6]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_8_/D",
+            "slack_ns": 0.19901,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[7]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[7]",
+            "endpoint": "u_datapath/g_wire[7].u_tx/_8_/D",
+            "slack_ns": 1.60281,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[7]",
+            "endpoint": "u_datapath/g_wire[9].u_tx/_8_/D",
+            "slack_ns": 0.22288,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[8]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[8]",
+            "endpoint": "u_datapath/g_wire[8].u_tx/_8_/D",
+            "slack_ns": 1.50119,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[8]",
+            "endpoint": "u_datapath/g_wire[10].u_tx/_8_/D",
+            "slack_ns": 0.24772,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[9]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[9]",
+            "endpoint": "u_datapath/g_wire[9].u_tx/_8_/D",
+            "slack_ns": 1.51539,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[9]",
+            "endpoint": "u_datapath/g_wire[11].u_tx/_8_/D",
+            "slack_ns": 0.20747,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[10]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[10]",
+            "endpoint": "u_datapath/g_wire[12].u_tx/_8_/D",
+            "slack_ns": 1.5942,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[10]",
+            "endpoint": "u_datapath/g_wire[10].u_tx/_8_/D",
+            "slack_ns": 0.19853,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[11]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[11]",
+            "endpoint": "u_datapath/g_wire[11].u_tx/_8_/D",
+            "slack_ns": 1.56782,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[11]",
+            "endpoint": "u_datapath/g_wire[13].u_tx/_8_/D",
+            "slack_ns": 0.22136,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[12]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[12]",
+            "endpoint": "u_datapath/g_wire[14].u_tx/_8_/D",
+            "slack_ns": 1.53657,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[12]",
+            "endpoint": "u_datapath/g_wire[12].u_tx/_8_/D",
+            "slack_ns": 0.18218,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[13]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[13]",
+            "endpoint": "u_datapath/g_wire[13].u_tx/_8_/D",
+            "slack_ns": 1.50897,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[13]",
+            "endpoint": "u_datapath/g_wire[15].u_tx/_8_/D",
+            "slack_ns": 0.22587,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[14]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[14]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_8_/D",
+            "slack_ns": 1.59239,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[14]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_8_/D",
+            "slack_ns": 0.20049,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[15]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[15]",
+            "endpoint": "u_datapath/g_wire[17].u_tx/_8_/D",
+            "slack_ns": 1.55555,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[15]",
+            "endpoint": "u_datapath/g_wire[15].u_tx/_8_/D",
+            "slack_ns": 0.2453,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[16]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[16]",
+            "endpoint": "u_datapath/g_wire[18].u_tx/_8_/D",
+            "slack_ns": 1.41982,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[16]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_8_/D",
+            "slack_ns": 0.19049,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[17]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[17]",
+            "endpoint": "u_datapath/g_wire[19].u_tx/_8_/D",
+            "slack_ns": 1.57091,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[17]",
+            "endpoint": "u_datapath/g_wire[17].u_tx/_8_/D",
+            "slack_ns": 0.20577,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[18]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[18]",
+            "endpoint": "u_datapath/g_wire[18].u_tx/_8_/D",
+            "slack_ns": 1.57313,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[18]",
+            "endpoint": "u_datapath/g_wire[20].u_tx/_8_/D",
+            "slack_ns": 0.147,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[19]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[19]",
+            "endpoint": "u_datapath/g_wire[19].u_tx/_8_/D",
+            "slack_ns": 1.60714,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[19]",
+            "endpoint": "u_datapath/g_wire[21].u_tx/_8_/D",
+            "slack_ns": 0.14576,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        }
+      },
+      "spef_annotation": {
+        "nets_annotated": 868,
+        "nets_total": 868,
+        "design_nets_annotated": 868,
+        "design_nets_total": 868,
+        "design_nets_missing_sample": [],
+        "reader_warning_count": 0,
+        "reader_warning_sample": [],
+        "unannotated_driver_count": 13,
+        "partially_unannotated_driver_count": 0,
+        "floating_driver_count": 13,
+        "floating_driver_sample": [
+          "clkload0/Y",
+          "clkload1/Y",
+          "clkload10/Y",
+          "clkload11/Y",
+          "clkload12/Y",
+          "clkload2/Y",
+          "clkload3/Y",
+          "clkload4/Y",
+          "clkload5/Y",
+          "clkload6/Y",
+          "clkload7/Y",
+          "clkload8/Y",
+          "clkload9/Y"
+        ],
+        "unannotated_driver_sample": [],
+        "unannotated_driver_detail": [],
+        "partially_unannotated_driver_sample": [],
+        "delay_changed": true,
+        "annotation_complete": true,
+        "annotation_warning": null
+      },
+      "electrical_checks": {
+        "parasitics_source": "spef",
+        "max_transition": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null
+        },
+        "max_capacitance": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "pF",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null
+        }
+      },
+      "clock_propagation": null,
+      "sdf": null,
+      "deck": {
+        "name": "sg13g2_stdcell__slow_1p08V_125C",
+        "content_hash": "sha256:1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+        "released": false,
+        "path": {
+          "path": null,
+          "scope": "external"
+        }
+      }
+    },
+    {
+      "corner": "fast_1p32V_m40C",
+      "engine_log": {
+        "invocation_id": "73c5f3b6e60e447b8509ab4b89a07afc",
+        "script_name": "sta_aib_channel_dir__fast_1p32V_m40C.tcl",
+        "script_path": {
+          "path": "design/synth/.klt/sta/sta_aib_channel_dir__fast_1p32V_m40C.tcl",
+          "scope": "repo"
+        },
+        "script_sha256": "ab7f3a39ba49b3e373b9b63595ccc2e3f4a2e49df1abdf4b02339020dd36ca8b",
+        "metrics_path": {
+          "path": "design/synth/.klt/sta/aib_channel_dir__fast_1p32V_m40C_metrics.json",
+          "scope": "repo"
+        },
+        "outcome": "exited",
+        "returncode": 0,
+        "directory": {
+          "path": "design/synth/.klt/sta/openroad-logs/73c5f3b6e60e447b8509ab4b89a07afc",
+          "scope": "repo"
+        },
+        "stdout_path": {
+          "path": "design/synth/.klt/sta/openroad-logs/73c5f3b6e60e447b8509ab4b89a07afc/stdout.log",
+          "scope": "repo"
+        },
+        "stderr_path": {
+          "path": "design/synth/.klt/sta/openroad-logs/73c5f3b6e60e447b8509ab4b89a07afc/stderr.log",
+          "scope": "repo"
+        },
+        "metadata_path": {
+          "path": "design/synth/.klt/sta/openroad-logs/73c5f3b6e60e447b8509ab4b89a07afc/invocation.json",
+          "scope": "repo"
+        },
+        "retention_errors": []
+      },
+      "worst_slack_ns": 0.80638,
+      "total_negative_slack_ns": 0,
+      "worst_hold_slack_ns": 0.06112,
+      "total_negative_hold_slack_ns": 0,
+      "fmax_mhz": 1867.91,
+      "timing_status": "constrained",
+      "constraint_completeness": {
+        "status": "incomplete",
+        "unconstrained_endpoints": {
+          "status": "ok",
+          "count": 150,
+          "sample": [
+            "rx_q0[0]",
+            "rx_q0[10]",
+            "rx_q0[11]",
+            "rx_q0[12]",
+            "rx_q0[13]",
+            "rx_q0[14]",
+            "rx_q0[15]",
+            "rx_q0[16]",
+            "rx_q0[17]",
+            "rx_q0[18]",
+            "rx_q0[19]",
+            "rx_q0[1]",
+            "rx_q0[2]",
+            "rx_q0[3]",
+            "rx_q0[4]",
+            "rx_q0[5]",
+            "rx_q0[6]",
+            "rx_q0[7]",
+            "rx_q0[8]",
+            "rx_q0[9]"
+          ],
+          "truncated": true,
+          "reason": null
+        },
+        "unclocked_registers": {
+          "status": "ok",
+          "count": 88,
+          "sample": [
+            "u_datapath/g_wire[0].u_rx/_2_/CLK",
+            "u_datapath/g_wire[0].u_rx/_3_/CLK",
+            "u_datapath/g_wire[0].u_rx/_4_/CLK",
+            "u_datapath/g_wire[0].u_rx/_5_/CLK",
+            "u_datapath/g_wire[10].u_rx/_2_/CLK",
+            "u_datapath/g_wire[10].u_rx/_3_/CLK",
+            "u_datapath/g_wire[10].u_rx/_4_/CLK",
+            "u_datapath/g_wire[10].u_rx/_5_/CLK",
+            "u_datapath/g_wire[11].u_rx/_2_/CLK",
+            "u_datapath/g_wire[11].u_rx/_3_/CLK",
+            "u_datapath/g_wire[11].u_rx/_4_/CLK",
+            "u_datapath/g_wire[11].u_rx/_5_/CLK",
+            "u_datapath/g_wire[12].u_rx/_2_/CLK",
+            "u_datapath/g_wire[12].u_rx/_3_/CLK",
+            "u_datapath/g_wire[12].u_rx/_4_/CLK",
+            "u_datapath/g_wire[12].u_rx/_5_/CLK",
+            "u_datapath/g_wire[13].u_rx/_2_/CLK",
+            "u_datapath/g_wire[13].u_rx/_3_/CLK",
+            "u_datapath/g_wire[13].u_rx/_4_/CLK",
+            "u_datapath/g_wire[13].u_rx/_5_/CLK"
+          ],
+          "truncated": true,
+          "reason": null
+        },
+        "sample_limit": 20
+      },
+      "setup_violation_count": 0,
+      "hold_violation_count": 0,
+      "worst_setup_path": {
+        "status": "ok",
+        "check_type": "setup",
+        "engine_check_role": "setup",
+        "startpoint": "u_datapath/g_wire[0].u_tx/_7_/Q",
+        "endpoint": "u_datapath/g_wire[0].u_tx/_6_/D",
+        "slack_ns": 0.80638,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "worst_hold_path": {
+        "status": "ok",
+        "check_type": "hold",
+        "engine_check_role": "hold",
+        "startpoint": "tx_d1[0]",
+        "endpoint": "u_datapath/g_wire[0].u_tx/_8_/D",
+        "slack_ns": 0.06112,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "clock_skew_ns": 0.01381,
+      "estimated_power_mw": 10.8412,
+      "power_basis": {
+        "activity_source": "engine_default",
+        "activity": null,
+        "duty": null,
+        "parasitics": "spef_annotated"
+      },
+      "port_paths": {
+        "tx_d0[0]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[0]",
+            "endpoint": "u_datapath/g_wire[2].u_tx/_7_/D",
+            "slack_ns": 1.82274,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[0]",
+            "endpoint": "u_datapath/g_wire[0].u_tx/_7_/D",
+            "slack_ns": 0.06695,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[1]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[1]",
+            "endpoint": "u_datapath/g_wire[3].u_tx/_7_/D",
+            "slack_ns": 1.83829,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[1]",
+            "endpoint": "u_datapath/g_wire[1].u_tx/_7_/D",
+            "slack_ns": 0.06601,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[2]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[2]",
+            "endpoint": "u_datapath/g_wire[4].u_tx/_7_/D",
+            "slack_ns": 1.8162,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[2]",
+            "endpoint": "u_datapath/g_wire[2].u_tx/_7_/D",
+            "slack_ns": 0.09056,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[3]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[3]",
+            "endpoint": "u_datapath/g_wire[3].u_tx/_7_/D",
+            "slack_ns": 1.8345,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[3]",
+            "endpoint": "u_datapath/g_wire[5].u_tx/_7_/D",
+            "slack_ns": 0.09408,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[4]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[4]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_7_/D",
+            "slack_ns": 1.82346,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[4]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_7_/D",
+            "slack_ns": 0.08106,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[5]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[5]",
+            "endpoint": "u_datapath/g_wire[5].u_tx/_7_/D",
+            "slack_ns": 1.80172,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[5]",
+            "endpoint": "u_datapath/g_wire[7].u_tx/_7_/D",
+            "slack_ns": 0.10736,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[6]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[6]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_7_/D",
+            "slack_ns": 1.83965,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[6]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_7_/D",
+            "slack_ns": 0.08322,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[7]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[7]",
+            "endpoint": "u_datapath/g_wire[7].u_tx/_7_/D",
+            "slack_ns": 1.82765,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[7]",
+            "endpoint": "u_datapath/g_wire[9].u_tx/_7_/D",
+            "slack_ns": 0.08614,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[8]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[8]",
+            "endpoint": "u_datapath/g_wire[8].u_tx/_7_/D",
+            "slack_ns": 1.79193,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[8]",
+            "endpoint": "u_datapath/g_wire[10].u_tx/_7_/D",
+            "slack_ns": 0.09413,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[9]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[9]",
+            "endpoint": "u_datapath/g_wire[9].u_tx/_7_/D",
+            "slack_ns": 1.8114,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[9]",
+            "endpoint": "u_datapath/g_wire[11].u_tx/_7_/D",
+            "slack_ns": 0.08797,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[10]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[10]",
+            "endpoint": "u_datapath/g_wire[12].u_tx/_7_/D",
+            "slack_ns": 1.84036,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[10]",
+            "endpoint": "u_datapath/g_wire[10].u_tx/_7_/D",
+            "slack_ns": 0.07676,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[11]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[11]",
+            "endpoint": "u_datapath/g_wire[11].u_tx/_7_/D",
+            "slack_ns": 1.82302,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[11]",
+            "endpoint": "u_datapath/g_wire[13].u_tx/_7_/D",
+            "slack_ns": 0.0918,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[12]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[12]",
+            "endpoint": "u_datapath/g_wire[14].u_tx/_7_/D",
+            "slack_ns": 1.80373,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[12]",
+            "endpoint": "u_datapath/g_wire[12].u_tx/_7_/D",
+            "slack_ns": 0.07652,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[13]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[13]",
+            "endpoint": "u_datapath/g_wire[13].u_tx/_7_/D",
+            "slack_ns": 1.80832,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[13]",
+            "endpoint": "u_datapath/g_wire[15].u_tx/_7_/D",
+            "slack_ns": 0.08667,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[14]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[14]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_7_/D",
+            "slack_ns": 1.83639,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[14]",
+            "endpoint": "u_datapath/g_wire[14].u_tx/_7_/D",
+            "slack_ns": 0.08389,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[15]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[15]",
+            "endpoint": "u_datapath/g_wire[17].u_tx/_7_/D",
+            "slack_ns": 1.82545,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[15]",
+            "endpoint": "u_datapath/g_wire[15].u_tx/_7_/D",
+            "slack_ns": 0.09565,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[16]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[16]",
+            "endpoint": "u_datapath/g_wire[18].u_tx/_7_/D",
+            "slack_ns": 1.76896,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[16]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_7_/D",
+            "slack_ns": 0.08212,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[17]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[17]",
+            "endpoint": "u_datapath/g_wire[19].u_tx/_7_/D",
+            "slack_ns": 1.82482,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[17]",
+            "endpoint": "u_datapath/g_wire[17].u_tx/_7_/D",
+            "slack_ns": 0.08406,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[18]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[18]",
+            "endpoint": "u_datapath/g_wire[18].u_tx/_7_/D",
+            "slack_ns": 1.8257,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[18]",
+            "endpoint": "u_datapath/g_wire[20].u_tx/_7_/D",
+            "slack_ns": 0.06396,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d0[19]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d0[19]",
+            "endpoint": "u_datapath/g_wire[19].u_tx/_7_/D",
+            "slack_ns": 1.84418,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d0[19]",
+            "endpoint": "u_datapath/g_wire[21].u_tx/_7_/D",
+            "slack_ns": 0.06358,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[0]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[0]",
+            "endpoint": "u_datapath/g_wire[2].u_tx/_8_/D",
+            "slack_ns": 1.82775,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[0]",
+            "endpoint": "u_datapath/g_wire[0].u_tx/_8_/D",
+            "slack_ns": 0.06112,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[1]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[1]",
+            "endpoint": "u_datapath/g_wire[3].u_tx/_8_/D",
+            "slack_ns": 1.84297,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[1]",
+            "endpoint": "u_datapath/g_wire[1].u_tx/_8_/D",
+            "slack_ns": 0.06371,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[2]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[2]",
+            "endpoint": "u_datapath/g_wire[4].u_tx/_8_/D",
+            "slack_ns": 1.83528,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[2]",
+            "endpoint": "u_datapath/g_wire[4].u_tx/_8_/D",
+            "slack_ns": 0.08615,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[3]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[3]",
+            "endpoint": "u_datapath/g_wire[3].u_tx/_8_/D",
+            "slack_ns": 1.83921,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[3]",
+            "endpoint": "u_datapath/g_wire[5].u_tx/_8_/D",
+            "slack_ns": 0.08749,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[4]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[4]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_8_/D",
+            "slack_ns": 1.8272,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[4]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_8_/D",
+            "slack_ns": 0.08052,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[5]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[5]",
+            "endpoint": "u_datapath/g_wire[5].u_tx/_8_/D",
+            "slack_ns": 1.81006,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[5]",
+            "endpoint": "u_datapath/g_wire[7].u_tx/_8_/D",
+            "slack_ns": 0.08948,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[6]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[6]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_8_/D",
+            "slack_ns": 1.83797,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[6]",
+            "endpoint": "u_datapath/g_wire[6].u_tx/_8_/D",
+            "slack_ns": 0.08468,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[7]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[7]",
+            "endpoint": "u_datapath/g_wire[7].u_tx/_8_/D",
+            "slack_ns": 1.84593,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[7]",
+            "endpoint": "u_datapath/g_wire[9].u_tx/_8_/D",
+            "slack_ns": 0.0918,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[8]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[8]",
+            "endpoint": "u_datapath/g_wire[8].u_tx/_8_/D",
+            "slack_ns": 1.79892,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[8]",
+            "endpoint": "u_datapath/g_wire[10].u_tx/_8_/D",
+            "slack_ns": 0.10178,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[9]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[9]",
+            "endpoint": "u_datapath/g_wire[9].u_tx/_8_/D",
+            "slack_ns": 1.80439,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[9]",
+            "endpoint": "u_datapath/g_wire[11].u_tx/_8_/D",
+            "slack_ns": 0.08588,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[10]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[10]",
+            "endpoint": "u_datapath/g_wire[12].u_tx/_8_/D",
+            "slack_ns": 1.83626,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[10]",
+            "endpoint": "u_datapath/g_wire[10].u_tx/_8_/D",
+            "slack_ns": 0.08286,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[11]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[11]",
+            "endpoint": "u_datapath/g_wire[11].u_tx/_8_/D",
+            "slack_ns": 1.82609,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[11]",
+            "endpoint": "u_datapath/g_wire[13].u_tx/_8_/D",
+            "slack_ns": 0.09127,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[12]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[12]",
+            "endpoint": "u_datapath/g_wire[14].u_tx/_8_/D",
+            "slack_ns": 1.81201,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[12]",
+            "endpoint": "u_datapath/g_wire[12].u_tx/_8_/D",
+            "slack_ns": 0.0771,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[13]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[13]",
+            "endpoint": "u_datapath/g_wire[13].u_tx/_8_/D",
+            "slack_ns": 1.80324,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[13]",
+            "endpoint": "u_datapath/g_wire[15].u_tx/_8_/D",
+            "slack_ns": 0.08938,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[14]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[14]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_8_/D",
+            "slack_ns": 1.83522,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[14]",
+            "endpoint": "u_datapath/g_wire[14].u_tx/_8_/D",
+            "slack_ns": 0.08423,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[15]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[15]",
+            "endpoint": "u_datapath/g_wire[17].u_tx/_8_/D",
+            "slack_ns": 1.82212,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[15]",
+            "endpoint": "u_datapath/g_wire[15].u_tx/_8_/D",
+            "slack_ns": 0.09836,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[16]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[16]",
+            "endpoint": "u_datapath/g_wire[18].u_tx/_8_/D",
+            "slack_ns": 1.76852,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[16]",
+            "endpoint": "u_datapath/g_wire[16].u_tx/_8_/D",
+            "slack_ns": 0.08114,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[17]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[17]",
+            "endpoint": "u_datapath/g_wire[19].u_tx/_8_/D",
+            "slack_ns": 1.82732,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[17]",
+            "endpoint": "u_datapath/g_wire[17].u_tx/_8_/D",
+            "slack_ns": 0.08561,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[18]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[18]",
+            "endpoint": "u_datapath/g_wire[18].u_tx/_8_/D",
+            "slack_ns": 1.82822,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[18]",
+            "endpoint": "u_datapath/g_wire[20].u_tx/_8_/D",
+            "slack_ns": 0.06255,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "tx_d1[19]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "tx_d1[19]",
+            "endpoint": "u_datapath/g_wire[19].u_tx/_8_/D",
+            "slack_ns": 1.84584,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "tx_d1[19]",
+            "endpoint": "u_datapath/g_wire[21].u_tx/_8_/D",
+            "slack_ns": 0.06277,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        }
+      },
+      "spef_annotation": {
+        "nets_annotated": 868,
+        "nets_total": 868,
+        "design_nets_annotated": 868,
+        "design_nets_total": 868,
+        "design_nets_missing_sample": [],
+        "reader_warning_count": 0,
+        "reader_warning_sample": [],
+        "unannotated_driver_count": 13,
+        "partially_unannotated_driver_count": 0,
+        "floating_driver_count": 13,
+        "floating_driver_sample": [
+          "clkload0/Y",
+          "clkload1/Y",
+          "clkload10/Y",
+          "clkload11/Y",
+          "clkload12/Y",
+          "clkload2/Y",
+          "clkload3/Y",
+          "clkload4/Y",
+          "clkload5/Y",
+          "clkload6/Y",
+          "clkload7/Y",
+          "clkload8/Y",
+          "clkload9/Y"
+        ],
+        "unannotated_driver_sample": [],
+        "unannotated_driver_detail": [],
+        "partially_unannotated_driver_sample": [],
+        "delay_changed": true,
+        "annotation_complete": true,
+        "annotation_warning": null
+      },
+      "electrical_checks": {
+        "parasitics_source": "spef",
+        "max_transition": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null
+        },
+        "max_capacitance": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "pF",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null
+        }
+      },
+      "clock_propagation": null,
+      "sdf": null,
+      "deck": {
+        "name": "sg13g2_stdcell__fast_1p32V_m40C",
+        "content_hash": "sha256:f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701",
+        "released": false,
+        "path": {
+          "path": null,
+          "scope": "external"
+        }
+      }
+    }
+  ]
+}

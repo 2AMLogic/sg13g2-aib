@@ -29,8 +29,9 @@ by this mux; neither is RX input-disable or TX standby on the vacated wires.
 
 **Scope of the evidence.** This is the `RTL` leg of T-05 only, in the test
 configuration: it shows the mux function, not repair on a real channel, and not the
-added load and delay of the mux (no SIM leg). The synthesized netlist under
-`design/` predates the mux and does not contain it.
+added load and delay of the mux (no SIM leg). The synthesized netlist under `design/`
+contains the mux since #247 (through `aib_channel_dir`, below); the delay it adds in
+front of the TX input register is timed there, post-route.
 
 `INJECT_BUG_SHIFT_EDGE` (negative control): TX skips the shift at
 position 19 (bit 19 stays on the faulty wire).
@@ -76,3 +77,34 @@ wire, ideal eye-centred `rx_clk`); they are not channel results.
 
 Synthesis: `design/synth/` (`klt synthesize`); place-and-route: `layout/pnr/`. An early
 dated Yosys smoke is kept as history under `sim/rtl-synth/records/`.
+
+## aib_channel_dir.v: one 20 + 2 channel direction with the T-05 remap in place (DR-0024)
+
+`aib_channel_dir` is the DR-0024 placement built as a wrapper, so
+`shift_redundancy.v`, `aib_datapath.v` and the two slice files stay byte-identical and
+the committed netlist stays fresh against them: two `tx_remap`
+(on the `tx_d0` and the `tx_d1` bus, one shared `{tx_en, tx_pos}`) ahead of
+`aib_datapath #(.N(22))`, and two `rx_remap` behind its `rx_q0` / `rx_q1` (one shared
+`{rx_en, rx_pos}`). The remap is combinational logic in front of each slice's posedge
+input register (`a0`/`a1`, DR-0024 point 1) and behind the RX output register (`p0`/`p1`,
+point 4), in the half-rate clock domain; the serialized path inside the slices is
+unchanged. TX and RX selections are separate ports because a chiplet's TX and RX belong
+to different channel directions. The data ports are 20 bits, the wire ports 22.
+
+| Port | Meaning |
+|---|---|
+| `tx_en`, `tx_pos` | the TX remap's selection: `tx_en` = 0 no fault; else the faulty wire, 0..19 |
+| `rx_en`, `rx_pos` | the RX remap's selection, same encoding, for the RX end of the channel |
+| `tx_d0`, `tx_d1`, `rx_q0`, `rx_q1` | the 20 data bits per wire per cycle, as in `aib_datapath` |
+| `tx_wire`, `rx_wire` | the 22 wires out and in: 0..19 data, 20 and 21 the spares |
+
+**Scope of the evidence.** The bench (`verification/test_channel_dir.py`, request
+`verification/klt/channel_dir.json`) shows the mux **function** in the test
+configuration: the channel is a zero-delay wire and `rx_clk` is `clk` delayed a quarter
+cycle. It is not repair on a real channel, and it makes no timing claim: DR-0024 point 3
+(the setup path to the input register) is answered by STA, not here. **The committed
+netlist under `design/` is this wrapper** since #247: `aib_channel_dir` is the synthesis
+top (`design/synth/`), the placed-and-routed top (`layout/pnr/`) and the top of the item 7
+post-route run; the `tx_d0`/`tx_d1` -> `tx_remap` -> input-register path is timed post-route
+at zero input delay in `signoff/README.md`, "The `tx_d0`/`tx_d1` input path (DR-0024 point 3)".
+No RTL file changed for that re-synthesis.

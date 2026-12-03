@@ -213,6 +213,8 @@ EXEMPT = {
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
     "verification/test_shift_redundancy.py":
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
+    "verification/test_channel_dir.py":
+        "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
     "layout/check_io_column.py":
         "needs the pinned klt environment (imports klayout.db); CI-only, like the klt signoff steps",
     "layout/erc/gen_specs.py":
@@ -419,7 +421,8 @@ class CheckListCompletenessTests(unittest.TestCase):
         self.assertNotIn("scripts/ci/check_netlist_closure.py", EXEMPT)
 
     def test_the_cocotb_bench_modules_are_exempt_with_reasons(self):
-        for mod in ("verification/test_datapath.py", "verification/test_shift_redundancy.py"):
+        for mod in ("verification/test_datapath.py", "verification/test_shift_redundancy.py",
+                    "verification/test_channel_dir.py"):
             self.assertIn(mod, EXEMPT)
             self.assertIn("cocotb", EXEMPT[mod])
 
