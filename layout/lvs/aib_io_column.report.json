@@ -164,7 +164,7 @@
     "engine_version": "0.30.14",
     "netgen_binary": null,
     "layout_sha256": "d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-    "reference_sha256": "370e53c73636bb87b81236eabf482a99336da06f4bf991a22d43f94652d8c3d3",
+    "reference_sha256": "3b453ab0c13a9d49573a17effaca69b393a00f9c944bd8090870b4905994a088",
     "extracted_netlist": null
   },
   "provenance": {

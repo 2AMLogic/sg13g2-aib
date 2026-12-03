@@ -20,9 +20,10 @@ included, item 4 digital LVS, and digital corner and post-route verification
 (`5.digital`, `7.digital`). Seven rows read `unmet`, each for the reason its
 record gives: `4.analog` `check_failed` and `11.analog` `lvs_did_not_pass` — the
 whole-column LVS re-run against the DR-0031 reference reads `mismatch` (4540 drawn
-devices against 4588 referenced: the drawn cells still carry one `dpantenna` per I/O
-unit, not the adopted `diodevdd_2kv` plus its substrate diode; redraw tracked in #435);
-`5.analog` `check_failed` — T-25 fails the data RX isolation screen. Five simulation
+devices against 4588 referenced). The GDS retains the antenna diode. The reference
+uses two simulation-model cards for `diodevdd_2kv`, and the pinned deck extracts zero
+devices from the PDK primitive. Issue #435 covers the redraw and LVS support.
+`5.analog` reads `check_failed` because T-25 fails the data RX isolation screen. Five simulation
 records cover 15 of the 18 declared rows, with three declared gaps;
 `6.analog` `check_failed` — four cited Monte Carlo campaigns, of which T-19
 fails, T-10, T-15 and T-16 pass, and T-13/T-14 are declared gaps with no
@@ -103,7 +104,7 @@ assembled and LVS-clean → post-layout re-verification → shuttle seat →
 measured silicon. **Current position: spec ratified; digital data-path
 verification, PDK/synthesis smoke, analog I/O cells and a structurally checked
 I/O column stream — graded in the signoff record above. Column DRC passes within the deck's coverage.
-Analog column LVS reports a mismatch pending the #435 redraw. Seven T1 rows read
+Analog column LVS reports a mismatch. The redraw and diode extraction are tracked in #435. Seven T1 rows read
 `unmet`. These include `4.analog` and `11.analog` on the LVS result,
 `5.analog` on the failed T-25 RX screen (15 of 18 rows cited, three declared gaps), `6.analog` four cited
 Monte Carlo campaigns with T-19 failing, T-10, T-15 and T-16 passing, and

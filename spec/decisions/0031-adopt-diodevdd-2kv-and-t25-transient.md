@@ -144,10 +144,13 @@ whichever diode #196 selects.
    - **Protected branch: peak `|I(PADI)|` ≤ 0.05 A (10 % of the pulse), either
      polarity.** Source: circuit arithmetic, **corrected in review round 1**: `XResd`
      (`w=2u l=1u`) is 0.5 square (130 Ω at 260 Ω/sq) plus two contacts (35 Ω·µm / 2 µm
-     each, 35 Ω) ≈ 165 Ω, not 260 Ω; into the 0 V ammeter the branch current is
-     `V(pad_ti)/R_esd` with `V(pad_ti)` including the rail and the diode knee (≈ 2.25 V),
-     so ≈ 37 mA (7.4 % of the pulse) was the right expectation, not ≈ 2 %. The 0.05 A
-     bound is unchanged.
+     each, 35 Ω) ≈ 165 Ω. At the powered positive crest the 0 V ammeter takes
+     current `I` through `XResd`, leaving approximately `0.5 A − I` in the
+     primary diode. The rail plus junction knee gives about 2.25 V, and the
+     diode’s 8.3 Ω series resistance adds a drop of `(0.5 A − I) × 8.3 Ω`.
+     Equating the pad voltage to `I × 165 Ω` gives
+     `I ≈ (2.25 V + 0.5 A × 8.3 Ω) / (165 Ω + 8.3 Ω) = 36.9 mA`
+     (7.4 % of the pulse), consistent with the recorded 36.885 mA.
    - **Recovery: `|V(PAD)|` 1 ns after its crest ≤ 40 % of its own peak, either
      polarity.** The node must discharge through the clamp path, not sit at its peak:
      the 0.40 ratio is an engineering screen with **no valid time-constant derivation**.
@@ -226,12 +229,14 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
   100 fF limit, so the November 23 composite-pad failure was recorded; the stale `dpantenna` record is no
   longer cited. The T-12 far-end-load tie is stated above as unreconciled. *Disputed (a
   ruling, not an agent decision); stale citation fixed.*
-- **T-22 pitch, layout and LVS**: not re-derived. The drawn layout predates the promoted
-  netlist and the reference netlists are regenerated; LVS was re-run at this head and reports
-  `status: mismatch` (7776; 4540 drawn devices against 4588 referenced, one extra diode per
-  I/O unit), so `4.analog` reads `unmet`/`check_failed`. The drawn layout still carries the
-  antenna diode; its redraw is #435. No geometric reading exists for the promoted cell and
-  none is claimed. *Still open (follow-up).*
+- **T-22 pitch, layout and LVS.** The drawn stream still contains the antenna diode.
+  The promoted references use two ngspice-model placeholder cards for `diodevdd_2kv`.
+  All four per-cell requests mismatch, and the column reports 7776 mismatches
+  (4540 drawn / 4588 reference devices). The four archived per-cell matches predate
+  the promotion. Independently, klt 0.9.0 extracts zero devices from the PDK
+  diode's own layout. The PDK LVS rule identifies one three-terminal device.
+  Item `4.analog` grades `unmet` / `check_failed`. The redraw, extraction support
+  and a pitch measurement on the promoted cell remain open in #435.
 - **T-16 at PVT-FULL** on the promoted netlist: still the screen only. *Still open
   (follow-up).*
 - **Other cited records are stale against the promoted netlist**: `main`'s channel-eye,
@@ -266,11 +271,11 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
 
 ## Effects on other work
 
-- The LVS reference netlists under `layout/lvs/` are regenerated from the sources in the
-  PR that carries this record (they are derived, and CI checks them fresh). LVS **was re-run**
-  at this head (`layout/lvs/aib_io_column.report.json`: `status: mismatch`, 7776), and
-  `4.analog` grades `unmet`/`check_failed` on it. The **drawn layout and the I/O-column
-  regeneration are follow-up issues** (#435), as DR-0018 already anticipated.
+- For #435, align the LVS reference with the extractor's physical device and
+  verify PAD, VDDIO and VSS on the shipped PDK `diodevdd_2kv` as a positive
+  control. Then rerun all four per-cell requests and the signoff column on the
+  redrawn GDS. The current device counts and reproduction commands are in the
+  [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
 - Channel-eye, T-09 and T-16 re-runs on the new netlist are follow-up issues.
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.

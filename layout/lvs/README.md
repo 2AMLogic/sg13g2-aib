@@ -1,18 +1,43 @@
 # layout/lvs: LVS for T1 item 4 (both partitions)
 
-`klt lvs` (klt 0.8.0, `signoff/KLT_VERSION`, engine `klayout` with the `sg13g2` extraction deck) of the
+`klt lvs` (klt 0.9.0, `signoff/KLT_VERSION`, engine `klayout` with the `sg13g2` extraction deck) of the
 drawn I/O cells against the item 1 analog netlists, and of the routed data path against its as-built
 gate-level netlist.
 
 | Partition | Result | Row |
 |---|---|---|
 | Digital (`aib_channel_dir`, the DR-0024 wrapper with the T-05 remap; re-run for #247) | `status: match`, `power_connectivity.status: match` | `4.digital` reads `met` |
-| Analog, whole stream (`aib_io_column`: 24 TX + 24 RX units) | **`status: mismatch`** at this head: 4540 layout / 4588 reference devices (DR-0031 promoted `diodevdd_2kv` in the reference; the drawn stream still has the antenna diode; redraw #435). Earlier: `match`, 4320 / 4320 (#187) | `4.analog` reads `unmet`, citing `aib_io_column.report.json` |
-| Analog, per cell (`aib_io_tx`, `aib_io_rx`, `aib_io_tx_clk`, `aib_io_rx_clk`) | `status: match` on all four (stream regenerated, issue #70; the earlier stream was `mismatch`) | not cited: item 4 takes one report per partition (2AMLogic/klayout-tools#4354) |
+| Analog, whole stream (`aib_io_column`, 24 TX + 24 RX units) | `mismatch`, 4540 drawn / 4588 reference devices | `4.analog` reads `unmet` / `check_failed` on `aib_io_column.report.json` |
+| Analog, per cell | All four DR-0031 comparisons return `mismatch` (exit 3). The four archived `match` reports used the antenna-diode references from #398. | Diagnostic only. Item 4 takes one report per partition (2AMLogic/klayout-tools#4354). |
 
-Issue #40 recorded the analog result as a mismatch and did not change the generator. Issue #70 fixed the
-generator (below) and re-ran all four compares against the same, unchanged reference netlists; the
-reports here are those re-runs. The item 1 sources, `gen_reference.py` and the P&R flow are unchanged.
+## DR-0031 per-cell comparisons
+
+The GDS still contains the 4.5 µm antenna diode. Each promoted schematic reference
+contains two placeholder cards per primary pad diode. The per-cell requests give
+these results with klt 0.9.0 and KLayout 0.30.14 on the committed GDS. For
+example, the archived data RX match pins reference SHA-256 `d11809d5…`. The
+current data RX comparison pins `38877b59…`.
+
+| Cell | Drawn devices | Reference devices | Result |
+|---|---:|---:|---|
+| `aib_io_rx` | 52 | 53 | mismatch |
+| `aib_io_tx` | 138 | 139 | mismatch |
+| `aib_io_rx_clk` | 84 | 86 | mismatch |
+| `aib_io_tx_clk` | 276 | 278 | mismatch |
+
+The two cards, `diodevdd_mod` and `dsub_2kv_mod`, describe the pad and substrate
+branches in the PDK's ngspice model. They appear in each cell reference and 48
+times as a pair in both the column reference and its rewired control.
+The PDK LVS rule defines a single three-terminal `diodevdd_2kv` device.
+[SG13G2 v0.3.0 ESD extraction rule](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/rule_decks/esd_extraction.lvs#L30-L37)
+
+Independently of the column drawing, extracting the PDK's own diode cell with
+the pinned klt `sg13g2` deck returns `device_count: 0`. Comparing that isolated
+cell to the two cards with the column's LVS engine and deck gives 0 layout
+devices, 2 reference devices and 0 matches (exit 3). For #435, the extractor
+and reference must first agree on the PDK primitive and its PAD, VDDIO and VSS
+connections. Use the shipped cell as a positive control, then rerun the four
+cells and the whole column on the redrawn GDS.
 
 ## Files
 
@@ -20,7 +45,7 @@ reports here are those re-runs. The item 1 sources, `gen_reference.py` and the P
 |---|---|
 | `gen_reference.py` | writes the assembled reference netlists from `design/*.spice` and the `neg/` negative controls (one anchored substitution each); `--check` compares to the committed files |
 | `<cell>.ref.spice` | reference for `aib_io_tx`, `aib_io_rx`, `aib_io_tx_clk`, `aib_io_rx_clk`; each header carries the sha256 of every `design/*.spice` it was built from |
-| `<cell>.request.json`, `<cell>.report.json` | the `klt lvs` request and its `--format json` report, verbatim |
+| `<cell>.request.json`, `<cell>.report.json` | current per-cell request and archived pre-DR-0031 report. Each archive pins its earlier reference in `environment.reference_sha256` |
 | `aib_io_column.ref.spice`, `aib_io_column.request.json`, `aib_io_column.report.json` | the whole analog stream (all 48 units) against one generated reference; this is the report `4.analog` cites |
 | `<cell>.diag.*` | the same against a diagnostic reference. **Superseded** by the layout fix (below): the generator path that wrote it is removed, the files are kept as recorded results and do not reproduce. **Not a result reference.** |
 | `aib_channel_dir.gate.spice`, `aib_channel_dir.extract.report.json` | layout side of the digital compare: `klt extract --abstract-cells 'sg13g2_*' --def-net-names` of the routed GDS |
@@ -42,10 +67,8 @@ anchor must match its source exactly once:
 
 The anchors are scoped to the defect: the column one stops at the device class, so a clamp *resize*
 flows through into the control untouched, while a *rewiring* of the clamp's other terminals halts the
-generator — at that point the control has to be restated, not silently rebuilt. Both outputs are
-byte-identical to the hand-made copies they replace, so the `reference_sha256` the committed
-`neg/*.report.json` carry is unchanged and `klt lvs --check` still exits 0 on both (run from `neg/`:
-`--check` resolves a report's relative paths against the current directory).
+generator. The archived analog negative-control report pins the earlier antenna-diode reference. Its one-gate failure was isolated against a matching column
+at the time. The promoted column already mismatches before the gate is rewired.
 
 `gen_reference.py --check` runs in CI: it is a line in `scripts/ci/check_local.sh` (the `evidence`
 part), which both jobs in `.github/workflows/ci.yml` call, so a source change that is not carried into
@@ -64,14 +87,22 @@ From the repo root (`klt lvs` and `--check` resolve the relative paths in a requ
 current directory, so run them from `layout/lvs/`):
 
 ```bash
-K="uvx --from klayout-tools==$(cat signoff/KLT_VERSION)"
+K="uvx --from klayout-tools==$(cat signoff/KLT_VERSION) --with klayout==0.30.14"
 python3 -I layout/lvs/gen_reference.py --check
-export PDK_ROOT=<path containing ihp-sg13g2>              # digital only
+source sim/harness/env.sh   # PDK_ROOT for the primitive and digital checks
 cd layout/lvs
-$K klt lvs aib_io_tx.request.json --format json > aib_io_tx.report.json      # exit 0: match
-$K klt lvs digital.request.json --format json > digital.report.json          # exit 0: match
-$K klt lvs --check digital.report.json                                        # exit 0
-$K klt lvs --check aib_io_tx.report.json --rerun                              # exit 0 (the report is reproduced)
+# A fresh output directory preserves the four archived matches.
+out=$(mktemp -d)
+for top in aib_io_rx aib_io_tx aib_io_rx_clk aib_io_tx_clk; do
+  rc=0
+  $K klt lvs "$top.request.json" --format json > "$out/$top.json" || rc=$?
+  test "$rc" -eq 3 || exit 1
+  jq -e 'select(.status == "mismatch") | .counts.devices' "$out/$top.json" || exit 1
+done
+$K klt lvs digital.request.json --format json > "$out/digital.json"   # exit 0, match
+$K klt lvs --check digital.report.json
+$K klt extract "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds" \
+  --top diodevdd_2kv --deck sg13g2 --no-netlist --format json | jq .device_count  # 0
 ```
 
 The digital layout netlist is regenerated with:
@@ -111,11 +142,11 @@ not transistors. Results:
 
 ## Analog
 
-Device recognition (the question the issue asked first): the `sg13g2` deck extracts every device in the
-drawn cells, including the ESD structure. (As first recorded, for `aib_io_tx`: `dantenna` 1;
-since issue #94 the PAD-to-VSS element `Mn1` is a grounded-gate `nfet` and the `dantenna` count is 0.) For `aib_io_tx`: `dantenna` 1, `dpantenna` 2, `rppd` 3, and the
-clamp NMOS fingers among 45 `nfet`. No device is left unrecognised, so no deck gap is filed for the ESD
-devices. The drawn layout does not carry labels on the datatype the deck reads by default (the generator
+The original #40 TX extraction recognized one `dantenna`, two `dpantenna`,
+three `rppd` and the clamp fingers among 45 `nfet` devices. Issue #94 later
+replaced the PAD-to-VSS `dantenna` with a grounded-gate `nfet`.
+These counts describe the earlier drawing. The DR-0031 primitive check above
+covers the promoted primary pad diode. The drawn layout does not carry labels on the datatype the deck reads by default (the generator
 writes datatype 1), so the requests pass `layout.label_layers`; with it the pins extract as named
 (TX: `DIN OE PAD PD PUN VDDIO VSS`).
 

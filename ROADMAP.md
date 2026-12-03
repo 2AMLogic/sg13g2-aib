@@ -20,7 +20,8 @@ Items 1 to 3 (design sources, layout, DRC), `4.digital`, and 9 to 11 (testbenche
 hygiene, power delivery; `11.analog` excepted) read `met`, as do `5.digital` and
 `7.digital`; `6.digital` is `not_applicable`. `4.analog` and `11.analog` read
 `unmet`: the column LVS against the DR-0031 pad-diode reference is a `mismatch`
-(+48 referenced devices; layout redraw is #435). The other unmet rows are `5.analog`,
+(48 additional reference cards). Issue #435 covers the layout redraw and physical
+extraction of the promoted diode. The other unmet rows are `5.analog`,
 `6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
 `signoff/README.md`):
 
@@ -43,7 +44,7 @@ hygiene, power delivery; `11.analog` excepted) read `met`, as do `5.digital` and
 
 On the README's maturity ladder: I/O cells simulated across PVT, channel
 simulated end to end over CH-3MM-RC (with the ±20 % R/C spread run of #252),
-I/O column drawn with DRC `met`. Analog column LVS awaits the #435 redraw.
+I/O column drawn with DRC `met`. Analog column LVS awaits the #435 redraw and verified diode extraction.
 
 ## Now
 

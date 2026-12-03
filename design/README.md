@@ -87,10 +87,10 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   transient measures the isolation (`sim/esd-transient/`). `design/aib_pad_esd_2kv.spice` keeps `l=2u` as
   committed DR-0018 evidence. Evidence: `sim/channel-eye/records/20261118T220000Z-t16-sizing/README.md`. The committed
   layout draws `Resd` at this netlist size since the #387 regeneration (2 um wide, 1 um long;
-  DRC `layout/records/20261120T202314Z`). The LVS is a connectivity match
-  on the layout and records `device.geometry_not_compared` for `rppd`, so it cannot
-  distinguish the two resistor lengths; the drawn size rests on the generator table, which
-  the CI evidence job now compares against this netlist on every push
+  DRC `layout/records/20261120T202314Z`). The archived LVS connectivity match used the antenna-diode reference.
+  All four per-cell comparisons mismatch with the DR-0031 references. LVS reports
+  `device.geometry_not_compared` for `rppd`. The CI evidence job verifies the drawn
+  resistor size by comparing the generator table against this netlist on every push
   (`python3 -I layout/gen_io_column.py --check`).
 
 Known open point: T-25's SIM leg fails (DR-0031); DR-0017 states the original trade and

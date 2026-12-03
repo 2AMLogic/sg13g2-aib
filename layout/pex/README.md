@@ -8,9 +8,10 @@ about post-layout behaviour.
 
 ## Status: `7.analog` is `unmet`. The extracted netlist cannot be simulated.
 
-**Extraction works. The measurement does not.** `klt pex` extracts all four drawn I/O cells
-cleanly, and the schematic leg of both benches here runs and reproduces item 5's committed
-numbers. The **extracted** leg has never produced a single `delta[]` row: every corner of
+The archived PEX runs extracted all four drawn I/O cells with the antenna diode.
+Today's schematic DUTs use the DR-0031 primary diode. Their port order follows
+the current LVS reference. The archived per-cell LVS matches and schematic-leg
+measurements predate that change. The **extracted** leg has never produced a single `delta[]` row: every corner of
 every leg dies in ngspice before any analysis starts, because the extracted netlist writes the
 pad/ESD antenna diode as a card the SG13G2 PDK has no model for. That is a defect in the tool,
 not in this design or these benches, and there is no caller-side way around it (defect 2
@@ -255,7 +256,7 @@ question defect 2 prevents answering.
 | File | What |
 |---|---|
 | `gen_pex_benches.py` | writes everything in `benches/`; `--check` fails on a stale file |
-| `benches/<top>.dut.spice` | the simulatable assembly of one drawn cell: a `.subckt` with the pin list and order of `layout/lvs/<top>.ref.spice`, calling the item 1 cells, whose text is inlined verbatim from `design/`. One self-contained file, so the bench has exactly one `.include` |
+| `benches/<top>.dut.spice` | the schematic assembly for one I/O cell: a `.subckt` with the pin list and order of `layout/lvs/<top>.ref.spice`, calling the item 1 cells, whose text is inlined verbatim from `design/`. One self-contained file, so the bench has exactly one `.include` |
 | `benches/tb_dc_static_<top>.cir` | the bench body: that single `.include`, the supply, and this leg's stimulus |
 | `benches/request_dc_static_<top>.json` | the `klt sim` request; corner grid, steps, measurement names and limits imported from `sim/dc-static/gen_dc_static.py`, never restated |
 | `benches/extraction.json` | layout, deck, PDK, `--label-layer` roles and the per-top `--pins` list, in one machine-readable place both the script and the record read |
@@ -308,7 +309,7 @@ ran.
 
 `--extract-only` reports carry `status: "not_checked"` and exit 4 by contract: they graded
 nothing, which is a result, not a failure. Extracted device counts cross-check against the LVS
-run that matched these cells — `aib_io_tx` 138, `aib_io_rx` 42, `aib_io_tx_clk` 276 (= 2 x 138),
+run on the antenna-diode references for that stream — `aib_io_tx` 138, `aib_io_rx` 42, `aib_io_tx_clk` 276 (= 2 x 138),
 `aib_io_rx_clk` 84 (= 2 x 42), and 24 x 138 + 24 x 42 = 4320, the figure
 `layout/lvs/README.md` records for the whole column.
 

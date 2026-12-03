@@ -128,9 +128,10 @@ records stay. Re-check with `klt drc --check <report>`.
 `4.digital` cites the `klt lvs` report `layout/lvs/digital.report.json` directly (an `lvs`-kind
 check: `status: match` and `power_connectivity.status` not `mismatch`; here both are `match`).
 `4.analog` cites `layout/lvs/aib_io_column.report.json`, one `klt lvs` of the whole analog stream
-(top `aib_io_column`, 48 I/O units, 3360 devices) against a generated reference; it is now `status: mismatch`
-and `4.analog` reads `unmet` (it read `met` before DR-0031's pad-diode change). Item 4 takes one report per partition (2AMLogic/klayout-tools#4354), so the four
-per-cell reports (all `match`, issue #70) are not cited; they localise, the column report is the claim.
+(top `aib_io_column`, 48 I/O units). Its `mismatch` gives `4.analog` the grade
+`unmet` / `check_failed`. Each of the four per-cell requests also returns `mismatch`
+on the promoted reference. The archived per-cell matches used the earlier antenna-diode
+references. Item 4 takes one report per partition (2AMLogic/klayout-tools#4354).
 `power_connectivity` is `unchecked` there, because the `subckt-call` reference carries its own power pins
 and they take part in the ordinary compare. Details, the
 two layout differences behind the earlier mismatch, and the commands are in
@@ -138,11 +139,13 @@ two layout differences behind the earlier mismatch, and the commands are in
 current directory, so `--check` runs from `layout/lvs/`; the grader runs from the repo root and
 re-hashes the same files. Re-run after any change to `layout/pnr/` or `design/`, then regenerate the record.
 
-**Re-run at this head (mismatch):** DR-0031 changed `design/aib_pad_esd.spice` and regenerated the
-`layout/lvs/*.ref.spice` references to the two-diode mapping; `aib_io_column.report.json` was re-run and
-reads `mismatch` (4540 drawn devices against 4588 referenced: +48, one extra diode per I/O unit), because the
-drawn stream still carries the antenna diode. This is a recorded result, not a defect in the report; it clears only when the cell is redrawn. The drawn layout
-and LVS for the promoted cell are tracked in #435.
+The column rerun counts 4540 drawn and 4588 reference devices. The GDS still
+contains the antenna diode. Each DR-0031 reference represents `diodevdd_2kv`
+with two simulation-model placeholder cards. Independently, the pinned klt deck
+extracts zero devices from the PDK diode cell, which the PDK LVS rule models as
+one three-terminal device. Issue #435 covers the redraw and the work to align
+the extractor and reference with that device. A passing comparison of the shipped primitive and its
+three terminals is the positive control for LVS of the redrawn cells and column.
 
 ## Item 5 / analog evidence
 
