@@ -5,8 +5,10 @@
 #
 # No PDK, no klayout-tools and no network: PDK_ROOT points at an empty tree with the
 # one directory sim/harness/env.sh probes for, and a stub `uvx` on PATH answers every
-# `klt pex` call. The run happens inside a throwaway copy of layout/pex (the rest of
-# the tree is symlinked), so nothing under layout/pex/records/ is written.
+# `klt pex` call. The run happens in a throwaway tree holding only the runner, the
+# generator and the benches out of layout/pex, over an empty records/ (everything
+# else is linked): nothing under layout/pex/records/ is written and no archived
+# record is copied (#476).
 #
 # What it pins down (issue #315; the reproduction in the issue is the shape of case 2):
 #   1. a clean extract run writes ONE record -- record.json plus the four reports --
@@ -30,11 +32,11 @@ fail() { echo "  FAIL -- $1" >&2; FAILED=1; }
 check() { if [[ "$2" == "$3" ]]; then ok "$1"; else fail "$1: expected '$3', got '$2'"; fi; }
 want() { local m="$1"; shift; if "$@"; then ok "${m}"; else fail "${m}"; fi; }
 
-# --- a throwaway tree: layout/pex copied, everything the generator reads linked ------
+# --- a throwaway tree: runner, generator and benches staged, the rest linked ---------
 TREE="${TMP}/tree"
-mkdir -p "${TREE}/layout"
-cp -r "${REPO}/layout/pex" "${TREE}/layout/pex"
-rm -rf "${TREE}/layout/pex/records"
+mkdir -p "${TREE}/layout/pex/records"
+cp "${REPO}/layout/pex/run_pex.sh" "${REPO}/layout/pex/gen_pex_benches.py" "${TREE}/layout/pex/"
+cp -r "${REPO}/layout/pex/benches" "${TREE}/layout/pex/benches"
 ln -s "${REPO}/sim" "${TREE}/sim"
 ln -s "${REPO}/design" "${TREE}/design"
 ln -s "${REPO}/layout/lvs" "${TREE}/layout/lvs"
