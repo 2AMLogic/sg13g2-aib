@@ -71,14 +71,19 @@ class GeneratorTests(unittest.TestCase):
         graded = {m["spec_row"] for m in tc["measurements"] if "limits" in m}
         self.assertEqual(graded, {"T-09"})
 
-    def test_l1_request_is_the_on_die_loopback_and_grades_t01_and_t09(self):
+    def test_l1_request_is_the_on_die_loopback_and_grades_only_t09(self):
         l1 = json.loads((HERE / "request_l1_1g.json").read_text())
         self.assertEqual(l1["netlist"], "tb_l1.cir")
         rows = {m["spec_row"] for m in l1["measurements"]}
         # test-configuration.md: L1 cannot observe an eye (T-18) or RX-input skew (T-15/T-16)
         self.assertFalse({"T-15", "T-16", "T-18"} & rows)
-        # the matrix marks T-01 and T-09 `yes` for L1; T-26 is "not measured" there, so report-only
-        self.assertEqual({m["spec_row"] for m in l1["measurements"] if "limits" in m}, {"T-01", "T-09"})
+        # T-09 is graded. T-01 is `yes: error-free at the rate` for L1, but the bench only counts
+        # DOUT edges, which a complemented stream preserves, so the edge counts are report-only
+        # until a sampled received-bit comparison exists (#446). T-26 is report-only there too.
+        self.assertEqual({m["spec_row"] for m in l1["measurements"] if "limits" in m}, {"T-09"})
+        t01 = [m for m in l1["measurements"] if m["spec_row"] == "T-01"]
+        self.assertEqual(len(t01), 2)
+        self.assertTrue(all("limits" not in m for m in t01))
         self.assertIn("T-26", rows)
 
     def test_l1_sweeps_the_route_rc_band_as_separate_corners(self):

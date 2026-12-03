@@ -274,8 +274,10 @@ wire-bond loopback** of `spec/test-configuration.md` (2 nH per wire, 0.5 pF per 
 declared); `request_l1_1g.json` is the **L1 on-die loopback** (DR-0019), an RC route
 emulating the model's R and C with its inductance removed per DR-0009 "Limits"
 (`tb_l1.cir`: `chan_rlc` at `l_mm = 0`). L2 grades only T-09 (expected to fail there;
-recorded, not relaxed); its T-01 and T-26 are report-only. L1 grades T-01 and T-09 — the
-rows `test-configuration.md` marks `yes` for it — and reports T-26. T-15/T-16/T-18 are not
+recorded, not relaxed); its T-01 and T-26 are report-only. L1 grades T-09 and reports T-26 and its T-01 edge
+counts. `test-configuration.md` marks T-01 `yes: error-free at the rate` for L1, but a DOUT edge
+count cannot show that: a complemented PRBS stream keeps all 64 edges per period. The L1 T-01 pass
+therefore waits for a sampled expected-bit comparison that shows inverted data fails (#446). T-15/T-16/T-18 are not
 observable in either loopback and are not requested. L1 adds a third corner axis
 (`corners.params`): the route's −20 %, nominal and +20 % R and C points, zipped so R and C
 move together, so its grid is 135 corners against the other two requests' 45. Both
@@ -658,8 +660,10 @@ before `e47bb80` / `4b73f7c` (kept, append-only, not cited). It and the L2 recor
 Both runs held TX enables high. T-29's per-group and received-sequence checks are open (#446).
 Scope is TC. The 135 simulated corners cover PVT-FULL x the route's −20 %, nominal and +20 % R and C points (`corners.params`
 zips `kr_l1`/`kc_l1`, so R and C move together), 20 batch jobs of 7 units, `klt sim` exit 0,
-135/135 corners `pass`. T-01 passes 270/270 (`dout` edge count 64.0 on both data lanes at
-every corner) and T-09 passes 2160/2160 (worst over/undershoot 0.0074 x VOS against the
+135/135 corners `pass`. T-01 is not graded in L1 (the November 30 record's `rows.json` still carries the
+`pass` it was given under the earlier request, kept append-only and not cited as a T-01 pass):
+`dout` edge count 64.0 on both data lanes at every corner is supporting only, because an edge
+count does not detect wrong bits. T-09 passes 2160/2160 (worst over/undershoot 0.0074 x VOS against the
 0.25 bound, zero dwell above the level — L1 loads the pin far less than L2's bond wire
 does). T-26 is **report-only** in L1 per `spec/test-configuration.md` and is
 **simulated**: 0.346 pJ/bit (`mos_ss`/−40 C/0.8) to 0.800 pJ/bit (`mos_ff`/125 C/1.2),

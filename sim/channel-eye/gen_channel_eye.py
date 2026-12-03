@@ -44,13 +44,17 @@ L1_RC = [0.8, 1.0, 1.2]
 # measures. A loopback request grades only what spec/test-configuration.md marks `yes`
 # for that loopback among the rows this bench measures:
 #   L2 (tc) -> T-09 only (the matrix reports T-01 there: "report (loaded channel)");
-#   L1      -> T-01 ("yes: error-free at the rate") and T-09 ("yes").
+#   L1      -> T-09 ("yes"). The matrix also marks T-01 `yes: error-free at the rate` for L1,
+#              but this bench counts DOUT edges, and a complemented PRBS stream keeps every
+#              edge, so the count cannot show the received bits are right. L1's edge counts
+#              are reported (no limits) and the L1 T-01 pass waits for a sampled received-bit
+#              comparison (#446).
 # T-26 is report-only in both loopbacks (the matrix says "not measured" for each), and
 # T-15 / T-16 / T-18 are not observable in either and are not emitted at all.
 GRADED = {
     "ch": {"T-01", "T-09", "T-15", "T-16", "T-18", "T-26"},
     "tc": {"T-09"},
-    "l1": {"T-01", "T-09"},
+    "l1": {"T-09"},
 }
 # T-12: the declared +-20 % channel R/C spread, as the zipped (kr, kc) axis of one request.
 # `corners.params` is zipped by index, not crossed, so the four combinations are spelled out.
@@ -171,6 +175,8 @@ def measurements(kind):
     lim = lambda row, **k: {"limits": k} if row in graded else {}
     pr = prbs7()
     n_edges = sum(1 for i in range(PERIOD) if pr[i] != pr[i - 1])  # cyclic transitions per period
+    # T-01 edge count: graded for CH only. In L2 and L1 it is supporting data: an edge count
+    # is blind to inverted or otherwise wrong bits, so it is never a pass of "error-free".
     for lane, rx in (("a", "vdd_arx"), ("b", "vdd_brx")):
         x = f"(v(dout{lane})-0.5*v({rx}) gt 0)"
         n = "length(time)"
