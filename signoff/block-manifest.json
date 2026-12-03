@@ -12,7 +12,7 @@
     },
     "1.analog": {
       "file": "signoff/attest/item1-analog.json",
-      "content_hash": "sha256:c7da83b120258fbecbeaefa00942fbe0f7a8dad134df67e6209493c9bda9afbd"
+      "content_hash": "sha256:c0d6b4e21c62b0075e2c1f98ae16c574a7fddcf35609a8e069d5f08b70cdbe90"
     },
     "2.analog": {
       "file": "signoff/attest/item2-analog.json",
@@ -79,6 +79,7 @@
       },
       {
         "file": "sim/esd-transient/records/20261203T175539Z/report.json",
+        "content_hash": "sha256:cd5e9fbf982fe201e7b36a825fad39e5568b173c27c91c06a2cc6b80267953d1",
         "rows": [
           "T-25"
         ]
