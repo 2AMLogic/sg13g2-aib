@@ -1,10 +1,10 @@
-* Implemented data pads: TX leakage and weak pulls (T-07/T-28), RX capacitance (T-24).
+* Implemented data pads: TX/RX leakage (T-07), TX weak pulls (T-28), RX capacitance (T-24).
 * Control levels are fractions of VDDIO (Voef/Vdinf/Vpunf/Vpdf) so one request
 * tracks every supply corner. Default state: output disabled, DIN low, weak
 * pull-up off (PUN high), weak pull-down off (PD low).
 * The pin is forced by Bpin through the zero-volt series source Vacp, whose
 * current is the pin current (positive = into the forcing side from the pad)
-* on the TX pad. Vacrx independently drives the RX pad for the capacitance steps.
+* on the TX pad. Vacrx measures RX leakage and drives the RX capacitance steps.
 Voef oef 0 dc 0
 Vdinf dinf 0 dc 0
 Vpunf punf 0 dc 1

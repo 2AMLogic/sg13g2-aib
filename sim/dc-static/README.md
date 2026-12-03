@@ -10,17 +10,19 @@ table (`sim/pvt_full.py`) rather than restating it; CI checks both that the comm
 requests reproduce (`gen_dc_static.py --check`) and that every committed `sim/` request
 agrees with the table (`scripts/ci/check_corner_bundles.py`).
 
-**Current item 5 record.** `records/20261203T172806Z/` covers all 45 corners on
+**Current item 5 record.** `records/20261203T200536Z/` covers all 45 corners on
 the promoted diode. The data RX pad (`aib_pad_esd` and `aib_rx_data`) measures
 41.91 / 46.43 / 55.80 fF worst case at 0 / half / full VDDIO. All 135 T-24
 measurements pass the 100 fF target. The full-bias maximum is at FF, 1.08 V,
-125 °C. The separate TX pad carries the driver and its ESD network for the leakage
-and pull tests. All six DC-static rows pass. The 20261123T211634Z record measured
+125 °C. T-07 grades both pads at each bias. Peak leakage across the grid is
+0.842 µA on TX and 0.171 µA on RX, within the 1 µA screen in all 270 readings.
+T-28 grades the TX leakage and weak pulls. All six DC-static rows pass.
+The earlier `20261203T172806Z` record graded only TX leakage for T-07. The 20261123T211634Z record measured
 110.89 fF on a composite ESD + TX + RX pin. Earlier records below describe the
 assemblies and grades at the time of their runs.
 
 The cited run used ngspice 47, PDK v0.3.0 and klt 0.9.0. From this directory with
-the PDK and OSDI models installed, run `klt sim request.json --backend local-parallel --max-workers 3`. The explicit backend override is
+the pinned tool and models installed and `PDK_ROOT` set, run `klt sim request.json --backend local-parallel --max-workers 3`. The explicit backend override is
 recorded in `report.json`. The fleet submission profile was unavailable on this host.
 
 - `records/20261108T002904Z/` (batch `klt-sim-abe0ec2c5d05`): the first-cut cells. T-07, T-11,
@@ -103,7 +105,8 @@ not relaxed. Names are `<step>.<measurement>` in the report.
 |---|---|---|---|
 | T-06 | `drv_nl`, `drv_ld` | `t06_voh_droop_v` (VDDIO - V(pad), driving high), `t06_vol_v` | <= 0.1 V, unloaded and at 1 mA |
 | T-08 | `drv_ld` | `t08_rout_up_ohm`, `t08_rout_dn_ohm` (chord resistance at 1 mA) | 40-80 ohm |
-| T-07, T-28 | `lk_0`, `lk_5`, `lk_10` | `t07_t28_ipin_a`: pin current, driver tristated, pulls off, pad at 0, VDDIO/2, VDDIO | <= 1 uA |
+| T-07 | `lk_0`, `lk_5`, `lk_10` | `t07_rx_ipin_a` measured at the RX pad at 0, VDDIO/2, VDDIO | <= 1 uA |
+| T-07, T-28 | `lk_0`, `lk_5`, `lk_10` | `t07_t28_ipin_a`: TX pin current, driver tristated, pulls off, pad at 0, VDDIO/2, VDDIO | <= 1 uA |
 | T-28 | `pu_on`, `pd_on` | `t28_rpu_ohm`, `t28_rpd_ohm` at VDDIO/2 | 10-20 kohm |
 | T-24 | `cap_0`, `cap_5`, `cap_10` | `t24_cpin_ff`: imaginary admittance / (2 pi 500 MHz) at pad = 0, VDDIO/2, VDDIO | <= 100 fF |
 | T-11 | `rx_up`, `rx_dn` + derived | `t11_hyst_mv` = abs(up trip - down trip) | <= 60 mV |

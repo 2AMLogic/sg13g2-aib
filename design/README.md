@@ -75,7 +75,7 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   `DEV_A=35`; was the 4.5u x 4.5u `dpantenna`), adopted by DR-0031 (issue #196, operator
   ruling q210). T-24 remains at the operator's 200 fF fallback column. The data RX
   pad (ESD and receiver) measures 55.80 fF worst at full bias, FF, 1.08 V, 125 °C
-  (`sim/dc-static/records/20261203T172806Z/`), passing the 100 fF target across
+  (`sim/dc-static/records/20261203T200536Z/`), passing the 100 fF target across
   PVT-FULL. On the same pad, the positive 0.5 A T-25 pulse drives PADI to
   6.346 V powered and 5.146 V unpowered against 3.5 V. The operator assigned
   the secondary clamp revision to q314. `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`

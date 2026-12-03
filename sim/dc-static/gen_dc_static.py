@@ -67,7 +67,7 @@ VOL = meas("t06_vol_v", "v(pad_l)", "V", max=0.1)
 IPIN = meas("t07_t28_ipin_a", "abs(i(vacp))", "A", max=1e-06)
 
 
-def dc_steps(cap_probe: str, cap_controls: dict) -> list:
+def dc_steps(cap_probe: str, cap_controls: dict, leakage_measurements: list) -> list:
     """Shared DC family. Item 5 uses a separate RX meter, PEX one meter per pad."""
     cpin = meas("t24_cpin_ff", f"vecmax(imag(-i({cap_probe.lower()})))/(2*pi*500e6)*1e15",
                 "fF", max=100)
@@ -79,7 +79,8 @@ def dc_steps(cap_probe: str, cap_controls: dict) -> list:
               meas("t08_rout_up_ohm", "(v(vddio)-v(pad_h))/1e-3", "ohm", min=40, max=80),
               meas("t08_rout_dn_ohm", "v(pad_l)/1e-3", "ohm", min=40, max=80)]),
         # T-07/T-28 tristate leakage, pulls off, at the three pad biases.
-        *[step(f"lk_{tag}", OP, {"Vpf": v, "Vpunf": 1, "Vpdf": 0}, [IPIN]) for tag, v in PAD_BIAS],
+        *[step(f"lk_{tag}", OP, {"Vpf": v, "Vpunf": 1, "Vpdf": 0}, leakage_measurements)
+          for tag, v in PAD_BIAS],
         # T-28 weak pulls, one at a time, at VDDIO/2.
         step("pu_on", OP, {"Vpf": 0.5, "Vpunf": 0, "Vpdf": 0},
              [meas("t28_rpu_ohm", "0.5*v(vddio)/i(vacp)", "ohm", min=10000.0, max=20000.0)]),
@@ -97,7 +98,8 @@ def dc_steps(cap_probe: str, cap_controls: dict) -> list:
     ]
 
 
-DC_STEPS = dc_steps("Vacrx", {})
+RX_IPIN = meas("t07_rx_ipin_a", "abs(i(vacrx))", "A", max=1e-06)
+DC_STEPS = dc_steps("Vacrx", {}, [IPIN, RX_IPIN])
 DC_TOP = [meas("t11_hyst_mv", "abs(rx_up.vth_up-rx_dn.vth_dn)*rx_up.vddio_v*1000", "mV", max=60)]
 
 # --- the DR-0018 pad-diode extraction (tb_esd_diode.cir) ---

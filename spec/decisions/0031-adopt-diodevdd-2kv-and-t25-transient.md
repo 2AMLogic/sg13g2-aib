@@ -69,12 +69,13 @@ whichever diode #196 selects.
      operator ruling. See the Context correction.
    - **T-24 remains at its operator-selected fallback column (≤ 200 fF).** The
      implemented data RX pad also passes the 100 fF target at every bias and corner.
-     In `sim/dc-static/records/20261203T172806Z/`, the 45-corner maxima at 0,
+     In `sim/dc-static/records/20261203T200536Z/`, the 45-corner maxima at 0,
      VDDIO/2 and VDDIO are 41.91, 46.43 and **55.80 fF**. Full bias at
      `ff/1.080V/125C` binds. The target leaves 44.20 fF above this modeled RX
      input. The 110.89 fF in `20261123T211634Z` included a tristated TX at the
      same pad. DR-0018's 108.92 fF also predates the #398 receiver. The 100 fF
-     far-end load in T-12 covers the present schematic RX estimate. Package and
+     far-end load in T-12 is the supported channel load, including RX, pad and
+     ESD. The 200 fF device fallback would require a new channel timing run. Package and
      layout parasitics are unmeasured. The 100 fF limit remains the acceptance
      threshold in the DC bench. The operator's q314 estimate of 26–34 fF for a
      larger secondary diode would bring the 55.80 fF schematic baseline to
@@ -129,12 +130,11 @@ whichever diode #196 selects.
      ≈ 1.1 V junction knee at 0.5 A gives a predicted peak near `VDDIO` + knee +
      `I × rs` ≈ 6.2 V. 7.0 V is that prediction plus about 1 V; failing high means the
      declared path is not carrying the discharge. *Review round 2: this bound and the
-     3.0 V one below are anchored to the same level-1 card they test, so they are
-     model self-consistency checks, not device limits (see Review round 2).*
+     3.0 V negative-pulse bound both check consistency with the conduction models
+     used to predict each peak (see Review round 2).*
    - **Negative pulse: peak `|V(PAD)|` ≤ 3.0 V.** The declared path is `XMn1`'s
-     drain-body junction; the expected drop at 0.5 A is ≈ 1.7 V (a power-junction-scale
-     forward drop, corroborated by `mc_xmn1_neg`); 3.0 V is the expectation plus about
-     0.5 V.
+     drain-body junction. The expected drop at 0.5 A is ≈ 1.7 V, corroborated
+     by `mc_xmn1_neg`. The 3.0 V screen allows 1.3 V above that estimate.
    - **Peak `|V(PADI)|` ≤ 3.5 V, either polarity.** The secondary stage (`XDp2`,
      `XMn2`) behind `XResd` must absorb the isolation; 3.5 V is the primary drop's
      magnitude at this pulse plus headroom above the receiver rail. *Review round 2: this
@@ -209,8 +209,8 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
 - **Derivations corrected in this record**: binding T-24 corner (`fs/1.320V/125C`, not
   `fs/1.080V/125C`), `XDp2` series resistance (≈ 27 kΩ), `XResd` (≈ 165 Ω) and the
   `I(PADI)` expectation (≈ 37 mA, 7.4 %). *Fixed.*
-- **Circular pad-side bounds**: the 7.0 V / 3.0 V pass bounds were derived from the same
-  level-1 diode card that is then simulated, and the pad node sits directly on `XMn1`
+- **Circular pad-side bounds**: the 7.0 V / 3.0 V pass bounds were derived from the
+  simulated pad-diode and NMOS junction models, respectively. The pad node sits directly on `XMn1`
   (`sg13_lv_nmos`, `BVDSSN013` 2.0 V min / 2.7 V target in `SG13G2_os_process_spec.pdf`
   Rev. 1.2 §2.1) and on the driver's thin-oxide devices; the PSP103 OSDI build represents
   weak avalanche (impact ionization, `swimpact = 1.0`, the `iavl` branch) but not
@@ -283,10 +283,11 @@ The EE key found the three dispositions sound (device adoption, T-24 at its fall
 T-25's recorded SIM failure) and asked that the pre-stated bounds' derivations be stated
 honestly. No bound, record or result is edited; the wording is.
 
-- **7.0 V / 3.0 V pad bounds**: model self-consistency screens (expectation from the same
-  level-1 card + about 1 V / 0.5 V). Not device-anchored; the PSP103 build represents weak
-  avalanche (`swimpact = 1.0`) but not snapback, and its calibration at ESD-level current is
-  not traced, so they say nothing about survival.
+- **7.0 V / 3.0 V pad bounds**: model self-consistency screens. The positive bound
+  allows about 1 V above the pad-diode estimate. The negative bound allows 1.3 V
+  above the 1.7 V `XMn1` junction estimate. The PSP103 build represents weak
+  avalanche (`swimpact = 1.0`). Snapback and calibration at ESD-level current
+  remain unverified, so device survival remains open.
 - **3.5 V PADI bound**: an engineering screen. The device limit (gate oxide, `V_GS` ≤
   1.65 V) is tighter; the November 23 composite-pad result of 5.1 V / 3.9 V exceeded the screen.
 - **0.40 recovery ratio**: the RC derivation was wrong by three orders (0.935 ps / 0.473 ps,

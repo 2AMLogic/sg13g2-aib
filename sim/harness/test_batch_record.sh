@@ -205,7 +205,8 @@ assert cfg["allow_empty_rows"] is False, "a graded leg must not opt out of #267"
 # the three sub-benches tb_dc_static.cir .includes; the netlist itself is always copied
 assert set(cfg["copy"]) == {"tb_drive.cir", "tb_pin.cir", "tb_rx_hyst.cir"}, cfg["copy"]
 # the committed request declares no spec_row, so rows come from the prefix map
-assert set(cfg["row_map"]) == {"t06_", "t07_t28_", "t08_", "t11_", "t24_", "t28_"}, cfg["row_map"]
+assert set(cfg["row_map"]) == {"t06_", "t07_", "t07_t28_", "t08_", "t11_", "t24_", "t28_"}, cfg["row_map"]
+assert cfg["row_map"]["t07_"] == "T-07", "receiver leakage grades T-07"
 assert cfg["row_map"]["t07_t28_"] == ["T-07", "T-28"], "one measurement grades T-07 and T-28"
 PY
 }

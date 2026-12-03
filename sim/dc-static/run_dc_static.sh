@@ -41,6 +41,7 @@ shift
 # T-06, T-08, T-11, T-24, T-28 and the two-row T-07/T-28 pin current; the ungraded
 # rx_up/rx_dn trip points carry no tNN_ prefix and so grade nothing.
 row_map='{"t06_": "T-06",
+          "t07_": "T-07",
           "t07_t28_": ["T-07", "T-28"],
           "t08_": "T-08",
           "t11_": "T-11",

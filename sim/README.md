@@ -162,7 +162,7 @@ declared gaps remain. Each record gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
-| dc-static | `dc-static/records/20261203T172806Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 |
+| dc-static | `dc-static/records/20261203T200536Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 |
 | channel-eye (CH) | `channel-eye/records/20261123T093440Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 |
 | clock-path | `clock-path/records/20261123T091724Z/report.json` | T-17 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
@@ -902,7 +902,7 @@ Historical re-run on the #408 pad cell: `dc-static/records/20261123T001034Z/` (b
 `klt-sim-ac6b06b68783`, same `request.json`, written by the entry point against the
 post-`e47bb80` cells): 45/45 corners pass, 810/810 measurements pass — no verdict moved; only
 T-24's extracted capacitance shifted (worst 84.2 / 96.4 / 90.3 -> 83.9 / 96.4 / 90.0 fF at
-pad 0 / VDDIO/2 / VDDIO). The current manifest cites `dc-static/records/20261203T172806Z/`.
+pad 0 / VDDIO/2 / VDDIO). The current manifest cites `dc-static/records/20261203T200536Z/`.
 It measures 55.80 fF worst on the implemented data receiver with the DR-0031 primary diode.
 
 The four records above were built by hand. The next run goes through

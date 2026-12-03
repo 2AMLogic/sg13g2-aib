@@ -290,7 +290,7 @@ def leg_steps(top: str) -> tuple:
     steps = []
     # One meter serves leakage and capacitance on each extracted top. Disable
     # the TX pulls for its AC steps; the RX leg filters out the absent controls.
-    for s in dc.dc_steps("Vacp", {"Vpunf": 1, "Vpdf": 0}):
+    for s in dc.dc_steps("Vacp", {"Vpunf": 1, "Vpdf": 0}, [dc.IPIN]):
         # A `dc` step sweeps a named source; without it the step cannot run at
         # all, however measurable its measurements look on their own (the TX leg
         # has no Vfr, so `rx_up` goes even though `vddio_v` needs nothing).

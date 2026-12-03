@@ -202,6 +202,14 @@
           "limits": {
             "max": 1e-06
           }
+        },
+        {
+          "name": "t07_rx_ipin_a",
+          "expr": "abs(i(vacrx))",
+          "unit": "A",
+          "limits": {
+            "max": 1e-06
+          }
         }
       ]
     },
@@ -224,6 +232,14 @@
           "limits": {
             "max": 1e-06
           }
+        },
+        {
+          "name": "t07_rx_ipin_a",
+          "expr": "abs(i(vacrx))",
+          "unit": "A",
+          "limits": {
+            "max": 1e-06
+          }
         }
       ]
     },
@@ -242,6 +258,14 @@
         {
           "name": "t07_t28_ipin_a",
           "expr": "abs(i(vacp))",
+          "unit": "A",
+          "limits": {
+            "max": 1e-06
+          }
+        },
+        {
+          "name": "t07_rx_ipin_a",
+          "expr": "abs(i(vacrx))",
           "unit": "A",
           "limits": {
             "max": 1e-06

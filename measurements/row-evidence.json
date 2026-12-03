@@ -48,7 +48,7 @@
     ],
     "T-06": [
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=drv_nl.t06_voh_droop_v].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -58,7 +58,7 @@
         "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=drv_nl.t06_vol_v].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -68,7 +68,7 @@
         "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=drv_ld.t06_voh_droop_v].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -78,7 +78,7 @@
         "note": "Loaded leg: the 1 mA DC load is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=drv_ld.t06_vol_v].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -90,39 +90,69 @@
     ],
     "T-07": [
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=lk_0.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "simulated DC, pin current with the driver tristated and the weak pulls off, pad at 0 V, margin to the 1 uA limit, A",
+        "basis": "simulated DC, TX pin current with the driver tristated and the weak pulls off, pad at 0 V, margin to the 1 uA limit, A",
         "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=lk_5.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "simulated DC, pin current with the driver tristated and the weak pulls off, pad at VDDIO/2, margin to the 1 uA limit, A",
+        "basis": "simulated DC, TX pin current with the driver tristated and the weak pulls off, pad at VDDIO/2, margin to the 1 uA limit, A",
         "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=lk_10.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "simulated DC, pin current with the driver tristated and the weak pulls off, pad at VDDIO, margin to the 1 uA limit, A",
+        "basis": "simulated DC, TX pin current with the driver tristated and the weak pulls off, pad at VDDIO, margin to the 1 uA limit, A",
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+      },
+      {
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
+        "field": "measurements[name=lk_0.t07_rx_ipin_a].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "simulated DC, RX pin current through the ESD network and receiver input, pad at 0 V, margin to the 1 uA limit, A",
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+      },
+      {
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
+        "field": "measurements[name=lk_5.t07_rx_ipin_a].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "simulated DC, RX pin current through the ESD network and receiver input, pad at VDDIO/2, margin to the 1 uA limit, A",
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+      },
+      {
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
+        "field": "measurements[name=lk_10.t07_rx_ipin_a].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "simulated DC, RX pin current through the ESD network and receiver input, pad at VDDIO, margin to the 1 uA limit, A",
         "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       }
     ],
     "T-08": [
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=drv_ld.t08_rout_up_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -132,7 +162,7 @@
         "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=drv_ld.t08_rout_dn_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -218,7 +248,7 @@
     ],
     "T-11": [
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=t11_hyst_mv].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -488,34 +518,34 @@
     ],
     "T-24": [
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=cap_0.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated, pin capacitance from the model small-signal admittance at 500 MHz, pad at 0 V, margin to the 100 fF limit, fF",
-        "note": "Schematic estimate for the implemented aib_io_rx data pad (ESD and receiver input). The DC bench grades 100 fF. Channel margin at the operator-selected 200 fF fallback and the post-layout load remain open. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Schematic estimate for the implemented aib_io_rx data pad (ESD and receiver input). The DC bench grades 100 fF. T-12 supports 100 fF total at the RX pin. Timing at the 200 fF device fallback and post-layout capacitance remain open. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=cap_5.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated, pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO/2, margin to the 100 fF limit, fF",
-        "note": "Schematic estimate for the implemented aib_io_rx data pad (ESD and receiver input). The DC bench grades 100 fF. Channel margin at the operator-selected 200 fF fallback and the post-layout load remain open. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Schematic estimate for the implemented aib_io_rx data pad (ESD and receiver input). The DC bench grades 100 fF. T-12 supports 100 fF total at the RX pin. Timing at the 200 fF device fallback and post-layout capacitance remain open. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=cap_10.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated, pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO, margin to the 100 fF limit, fF",
-        "note": "Schematic estimate for the implemented aib_io_rx data pad (ESD and receiver input). The DC bench grades 100 fF. Channel margin at the operator-selected 200 fF fallback and the post-layout load remain open. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Schematic estimate for the implemented aib_io_rx data pad (ESD and receiver input). The DC bench grades 100 fF. T-12 supports 100 fF total at the RX pin. Timing at the 200 fF device fallback and post-layout capacitance remain open. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       }
     ],
     "T-26": [
@@ -554,7 +584,7 @@
     ],
     "T-28": [
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=pu_on.t28_rpu_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -564,7 +594,7 @@
         "note": "Pull-strength leg. T-28's tristate and pull *control* is the RTL leg, not this record. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=pd_on.t28_rpd_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -574,7 +604,7 @@
         "note": "Pull-strength leg. T-28's tristate and pull *control* is the RTL leg, not this record. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=lk_0.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -584,7 +614,7 @@
         "note": "Tristate-leakage leg, shared with T-07 (the record measures one quantity for both rows). The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=lk_5.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -594,7 +624,7 @@
         "note": "Tristate-leakage leg, shared with T-07 (the record measures one quantity for both rows). The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
       },
       {
-        "record": "sim/dc-static/records/20261203T172806Z/report.json",
+        "record": "sim/dc-static/records/20261203T200536Z/report.json",
         "field": "measurements[name=lk_10.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,

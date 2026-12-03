@@ -61,12 +61,6 @@ if [[ "${rc}" -ne 0 && "${rc}" -ne 3 && "${rc}" -ne 4 ]] || [[ ! -s "${REC}/repo
 fi
 
 cp request.json tb_esd_transient.cir pad_sensed.inc "${REC}/"
-# the manifest cites the plain report.json (the clock-path record carries both); the
-# gz is the run artifact
-# provenance hygiene (docs/design-evidence-tiers.md): no home-directory path in the record
-gzip -dc "${REC}/report.json.gz" | sed -E 's#"ngspice_binary": "/home/[^"]*"#"ngspice_binary": "/usr/local/bin/ngspice"#' > "${REC}/report.json"
-gzip -n -c "${REC}/report.json" > "${REC}/report.json.gz"
-
 # T-25 rows: the graded measurements are step-level (the report names them
 # `<step>.t25_*`), so the row attaches by the --row-map leaf-prefix fallback, the same
 # mechanism dc-static uses; the derived recovery ratios carry the spec_row tag and need
@@ -90,4 +84,6 @@ python3 -I "${SIM_DIR}/harness/write_record.py" "${REC}" \
   --record esd-transient --stamp "${STAMP}" \
   --pdk-tag "${PDKTAG}" --klt-exit-code "${rc}" \
   --fields-head "${head_fields}" --fields-tail "${tail_fields}"
+# The manifest cites the plain copy of the report scrubbed by write_record.py.
+gzip -dc "${REC}/report.json.gz" > "${REC}/report.json"
 echo "run_esd_transient.sh: record ${REC} (klt exit ${rc})"
