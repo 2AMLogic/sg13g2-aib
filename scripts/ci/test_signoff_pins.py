@@ -473,6 +473,23 @@ class CharacterizationReportTests(unittest.TestCase):
             for line in unmapped:
                 self.assertIn("not-yet-measured", line)
 
+    def test_provisional_rows_keep_recorded_failures_in_item8(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.populate(root)
+            path = root / "measurements/row-evidence.json"
+            evidence = json.loads(path.read_text())
+            evidence["provisional_rows"] = dict.fromkeys(evidence["rows"], "Awaiting characterization")
+            path.write_text(json.dumps(evidence))
+            self.assertEqual(run(GEN, "--root", root).returncode, 0)
+            item = json.loads((root / "signoff/attest/item8.json").read_text())
+            counts = item["metrics"]
+            self.assertEqual((counts["rows_pass"], counts["rows_fail"]), (0, 0))
+            self.assertGreater(counts["rows_provisional_fail"], 0)
+            self.assertEqual(counts["rows_provisional_pass"] + counts["rows_provisional_fail"],
+                             len(evidence["rows"]))
+            self.assertEqual(item["status"], "fail")
+
     def test_manifest_cited_row_missing_from_map_fails(self):
         """A row the manifest cites as evidence must be graded, not silently not-yet-measured."""
         def drop(r):

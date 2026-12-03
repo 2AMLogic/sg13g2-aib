@@ -33,8 +33,8 @@ import gen_common  # noqa: E402  (write_or_check)
 # records (#136), pre-layout and on the pad cell that predates the XResd change.
 RECORDS = [
     ("T-10 receiver threshold", "records/20261123T092848Z-t10"),
-    ("T-13 TX data-to-data skew (CH)", "records/20261112T080126Z-t13"),
-    ("T-14 TX data-to-clock skew (CH)", "records/20261112T080126Z-t14"),
+    ("T-13 TX data-to-data skew (historical unloaded pair)", "records/20261112T080126Z-t13"),
+    ("T-14 TX data-to-clock skew (historical unloaded pair)", "records/20261112T080126Z-t14"),
     ("T-15 RX data-to-data skew (CH)", "records/20261123T093311Z-t15"),
     ("T-16 RX data-to-clock skew (CH)", "records/20261123T093311Z-t16"),
 ]

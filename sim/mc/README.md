@@ -6,14 +6,15 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 | Row | Status | Where |
 |---|---|---|
 | T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
-| T-13 data-to-data skew (TX output) | **recorded, fails** | `records/20261112T080126Z-t13/` |
-| T-14 data-to-clock skew (TX output) | **recorded, fails** | `records/20261112T080126Z-t14/` |
-| T-15 RX data-to-data skew (CH) | **recorded, passes** | `records/20261123T093311Z-t15/` (the #398 re-run on the split cells; supersedes `20261120T202400Z-t15/`) |
-| T-16 RX data-to-clock skew (CH) | **recorded, passes** | `records/20261123T093311Z-t16/` (the #398 re-run on the split cells; supersedes `20261120T202400Z-t16/`) |
+| T-13 data-to-data skew (TX output) | **historical pooled FAIL, current-pad gap** | `records/20261112T080126Z-t13/` |
+| T-14 data-to-clock skew (TX output) | **historical pooled FAIL, current-pad gap** | `records/20261112T080126Z-t14/` |
+| T-15 RX data-to-data skew (CH) | **pooled pass, provisional row** | `records/20261123T093311Z-t15/` (the #398 re-run on the split cells; supersedes `20261120T202400Z-t15/`) |
+| T-16 RX data-to-clock skew (CH) | **pooled pass, provisional row** | `records/20261123T093311Z-t16/` (the #398 re-run on the split cells; supersedes `20261120T202400Z-t16/`) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
-The manifest cites all six rows under `spec_rows."6.analog"`. Item 6 / analog is `unmet`
-(`check_failed`). The November 12 TX records for T-13 and T-14 fail the 7-sigma gate
+The manifest declares six rows for analog item 6. Four have current citations and
+two have current-pad gaps. Item 6 is `unmet` / `check_failed` on T-19.
+The November 12 TX records for T-13 and T-14 fail the pooled 7-sigma gate
 on the pad cell that predates the XResd change in `e47bb80`. The current cell's TX skew
 is unmeasured. [Issue #447](https://github.com/2AMLogic/sg13g2-aib/issues/447) tracks both reruns.
 On the adopted cell, T-10, T-15 and T-16 pass the mechanical pooled `klt yield` gate
@@ -137,8 +138,8 @@ are CH results only; the L2 loopback does not observe RX-input skew, so no TC va
 here. PR #374's pad-diode change was open at run time and is not covered; if it merges, one
 more re-run is a follow-up, not a reason to hold this one.
 
-**2026-11-23 re-run (#398, `records/20261123T093311Z-t15/`, `...-t16/`): both rows still pass
-the 7-sigma gate on the split cells** — the data lanes on the adopted supply-referenced
+**2026-11-23 re-run (#398, `records/20261123T093311Z-t15/`, `...-t16/`): both records pass
+the pooled 7-sigma gate on the split cells** — the data lanes on the adopted supply-referenced
 receiver, the clock pair through `lane_clk` on the committed inverter. At the recorded counts
 and seeds, T-15 reads mean -1.3 ps / sigma 5.4 ps (sigma-to-spec 10.9, lower bound 10.4;
 worst draw -18.6 ps; control yield drops 1.0 -> 0.263, detected) and T-16 mean -0.3 ps /
@@ -148,7 +149,7 @@ t16-mixed leg predicted for the split. The RX-pin T-16 value is not the receiver
 margin; the two-edge DDR disposition at the receiver outputs is recorded in
 `design/README.md` from the clock-path record.
 
-## T-13, T-14 (TX-output skew, CH)
+## T-13, T-14 (historical unloaded TX pads)
 
 Single-edge benches at the TX pad node (near-side output: `aib_tx_data` / `aib_tx_clk` plus `aib_pad_esd`;
 no channel, no receiver). `tb_t13.cir`: lane A rises and complement lane B falls together; skew is B's
@@ -157,16 +158,19 @@ falling minus A's rising mid-rail crossing. `tb_t14.cir`: lane A rises, the cent
 crossing to `padc - padcb = 0`, minus the nominal 0.5 UI.
 Limits +-40 ps / +-20 ps (0.04 / 0.02 UI at 1 Gb/s), `target_sigma` 7 per side as proposed in DR-0019.
 45 corners, supplies of each block in lockstep, seeds 4413 / 4418, negative-control seeds 4414 / 4419.
-N: a 20-draw pilot (900 samples) gave a `klt yield` required N of 183 for both rows, so the pilot is the
-recorded run (verdict sufficient). Negative control: an extra 2 pF on one pad (`tb_t13_ctl.cir`,
+The 20 draws at each corner give 900 samples per row. The zero-failure Clopper–Pearson
+yield half-width requires 183 pooled samples. DR-0019 gives the separate uncertainty
+on per-corner sigma distance and the basis for sizing a future per-corner campaign. Negative control: an extra 2 pF on one pad (`tb_t13_ctl.cir`,
 `tb_t14_ctl.cir`, not design evidence), 0 of 900 pass, detected. Both ran on the batch fleet
 (`--wait-for-capacity 600`); job ids are in each `record.json`.
 
 **Results: both fail the 7-sigma gate** (no draw is outside the limit; the row fails on the tail). T-13: mean +2.5 ps,
 sigma 6.2 ps, sigma-to-spec 6.08 (lower bound 5.79) against 7, worst draw 18.3 ps. T-14: mean +1.0 ps, sigma 3.3 ps,
 sigma-to-spec 5.75 (lower bound 5.48) against 7, worst 14.4 ps. Distributions are not normal; pooled grid as for T-10.
-The CH result measures a single lane pair at the TX output before the channel.
-TC on-die array skew remains unmeasured and requires the array shmoo.
+The November 12 bench leaves the TX pads unloaded. Its archived claim that the channel adds
+nothing at the near-side pin overlooks the channel input capacitance. Current-pad reruns
+are tracked in #447. CH closure needs the declared load and DDR edge and lane coverage.
+TC on-die array skew requires the separate array shmoo.
 
 ## T-19 (receiver capture window, BOTH)
 
@@ -219,8 +223,8 @@ append-only evidence; nothing was tuned.
 - T-13 through T-16 use signed crossing-time differences (mid-rail `0.5 * VDD` on both data
   lanes for T-13/T-15; data mid-rail to differential clock zero crossing `V(clk) - V(clkb) = 0`
   minus 0.5 UI for T-14/T-16) with request limits `+-bound` and `target_sigma` 7 on each side
-  (DR-0019). DR-0019 ratifies the per-draw observable and request parameterization while
-  leaving the pooled-vs-per-corner pass/fail closure rule provisional.
+  (DR-0019). DR-0019 proposes the signed observable, documents the request parameterization
+  and keeps both the population gate and the use of ±B in the T-20 budget open.
 - T-19 (#138) measures the setup-plus-hold aperture against a one-sided 150 ps maximum at
   `target_sigma` 7. The negedge flop (same cell, inverted clock) is not run as a second measurement and
   no posedge/negedge difference was estimated; setup and hold are quantised to the 10 ps sweep step

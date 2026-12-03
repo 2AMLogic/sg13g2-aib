@@ -9,8 +9,7 @@ and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1
 and `5.analog` `unmet` / `partial_coverage` (see "Item 5 / analog evidence");
 `7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the cited `klt pex`
 runs extracted the cells and graded nothing, which is not the same as a spec row failing);
-`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — one recorded row
-fails (T-19, since the #398 adoption; before it, T-10), so the aggregate's envelope is `status: fail`; that is the report following the records,
+`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — T-19 fails and two provisional rows retain historical TX failures, so the aggregate's envelope is `status: fail`; that is the report following the records,
 not a spec target being missed by the report);
 every other row reads
 `unmet` / `no_evidence`, which is the honest state until evidence is cited. Evidence paths resolve
@@ -41,11 +40,11 @@ derives `item6/digital-spec.json` (a ratified JSON row list for the five determi
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `6.analog` cites the `klt yield` reports under
 `sim/mc/records/` with `rows`, and `spec_rows."6"` declares all six STAT rows; rows
-without a campaign are declared gaps (see `sim/mc/README.md`). Since the #398 adoption
-T-10, T-15 and T-16 pass and **T-19 is the recorded failure** (the adopted receiver's
-slow asymmetric output edge widens the capture aperture past the 150 ps row at the
-low-supply ss/sf corners; `sim/mc/records/20261123T094302Z-t19/`, #190 tracks the
-output-stage work), so analog stays `unmet` — on that failure, not on T-10.
+with incomplete current coverage carry a gap. The superseded, unloaded TX records fail
+the pooled gate for T-13 and T-14. Their current-pad gaps name #447. T-15 and T-16
+pass the pooled gate on the modeled channel. DR-0019 leaves all four skew row
+dispositions provisional. T-10 passes on the #398 receiver and T-19 fails on that
+cell at low supply. #190 tracks the output-stage work.
 
 ## Item 1 / digital attestation
 
@@ -445,16 +444,11 @@ how 13 rows — three of them recorded failures — read `not-yet-measured` here
 while already being cited for item 5 and item 6 (issue #230). The map may still
 carry extra entries the manifest does not cite; the check is one-directional.
 
-**Item 8 currently reads `unmet` / `check_failed`, and that is the honest state.**
-T-19 has a committed `klt yield` record whose verdict is `fail` (the #398 adoption's
-recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`), so the
-envelope is `status: fail` and the aggregate says so -- one failing row of 30; T-10 now
-passes on the adopted cell (`sim/mc/records/20261123T092848Z-t10/`), the failure this
-item used to carry. T-15 and T-16 pass on the #398 re-runs
-(`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the
-2026-11-10 failing ones. No spec target, limit or comparator was changed, and no record
-under `sim/*/records/` was touched, to produce it. The `met` reading it replaced was an artefact of those
-records never being read.
+Item 8 reads `unmet` / `check_failed`. T-19 fails on the #398 receiver and the
+November 12 records fail the pooled TX skew gate. The `provisional_rows` entries
+in the map explain why the aggregate reports T-13 through T-16 separately from
+closed dispositions. Each of those rows still displays its recorded grade, and
+a failing record still fails the item 8 envelope.
 
 ## Item 9 attestation
 

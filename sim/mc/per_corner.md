@@ -87,7 +87,7 @@ Record `records/20261123T092848Z-t10/`: 45 corners x 120 draws, 0 outside the li
 
 Pooled sigma-to-spec (point estimate) 5.96; lowest per-corner sigma-to-spec 4.73 at `ff/1.200V/125C`. Sigma-to-spec is the nearest-limit distance over the sample sigma of that corner's own draws, a point estimate with no confidence bound.
 
-## T-13 TX data-to-data skew (CH) -- `t13_skew_ps` (ps), limits +-40 ps
+## T-13 TX data-to-data skew (historical unloaded pair) -- `t13_skew_ps` (ps), limits +-40 ps
 
 Record `records/20261112T080126Z-t13/`: 45 corners x 20 draws, 0 outside the limits (0.0 %), pooled mean 2.501 ps, pooled sigma (n-1) 6.172 ps.
 **0 of 45 corners hold out-of-limit draws; the binding corner is `fs/1.080V/125C`** (holder of the margin-ranked worst draw).
@@ -142,7 +142,7 @@ Record `records/20261112T080126Z-t13/`: 45 corners x 20 draws, 0 outside the lim
 
 Pooled sigma-to-spec (point estimate) 6.08; lowest per-corner sigma-to-spec 12.02 at `sf/1.080V/-40C`. Sigma-to-spec is the nearest-limit distance over the sample sigma of that corner's own draws, a point estimate with no confidence bound.
 
-## T-14 TX data-to-clock skew (CH) -- `t14_dev_from_half_ui_ps` (ps), limits +-20 ps
+## T-14 TX data-to-clock skew (historical unloaded pair) -- `t14_dev_from_half_ui_ps` (ps), limits +-20 ps
 
 Record `records/20261112T080126Z-t14/`: 45 corners x 20 draws, 0 outside the limits (0.0 %), pooled mean 1.038 ps, pooled sigma (n-1) 3.295 ps.
 **0 of 45 corners hold out-of-limit draws; the binding corner is `sf/1.080V/-40C`** (holder of the margin-ranked worst draw).

@@ -1,79 +1,98 @@
-# DR-0019: per-draw skew definition for the "14 sigma peak-to-peak" rows
+# DR-0019: signed skew for the 14-sigma timing rows
 
-**Status**: proposed; ratified by the merge of the pull request that carries it
-(DR-0001, issue #136).
-**Rows**: T-13, T-14, T-15, T-16. **Amends**: nothing. No spec row or limit changes.
-
-## Context
-
-The skew rows of `spec/target-spec.md` are **STAT** (DR-0013) and their bound is read at
-"14 sigma peak-to-peak". The spec does not say how one Monte Carlo draw yields a skew number or
-how a peak-to-peak line maps to a `target_sigma` in `klt yield`. `sim/mc/README.md` has carried
-a reading ("Assumptions for ratification") since the T-15/T-16 records (`415a6f2`); this record
-ratifies it, so T-13/T-14 and T-15/T-16 use one definition.
-
-T-19 separately measures the receiver capture aperture (setup plus hold) against a
-one-sided maximum of 150 ps; setup plus hold is an aperture width rather than a signed
-two-edge crossing difference and is outside this record's scope.
+**Status**: proposed for ratification by merge under DR-0001 and issue #136.
+**Rows**: T-13 through T-16. Clarifies DR-0013 for these four rows.
 
 ## Decision
 
-- **Per draw (ratified observable)**:
-  - **Data-to-data rows (T-13, T-15)**: the **signed** difference of mid-rail (`0.5 * VDD`)
-    crossing times in one transient, lane B falling minus lane A rising, launched together.
-  - **Data-to-clock rows (T-14, T-16)**: the **signed** difference from the data pad's
-    mid-rail (`0.5 * VDD`) crossing to the complementary clock pair's differential zero
-    crossing (`V(clk) - V(clkb) = 0`), minus the imposed nominal centre-alignment offset
-    (0.5 UI = 500 ps at 1 Gb/s), matching `sim/mc/tb_t14.cir` and `sim/mc/tb_t16.cir`.
-- **Request limits and parameterization**: `klt yield` requests apply two-sided `+-bound`
-  limits (T-13 `+-0.04 UI` / `+-40 ps`, T-14 `+-0.02 UI` / `+-20 ps`, T-15 `+-0.06 UI` /
-  `+-60 ps`, T-16 `+-0.03 UI` / `+-30 ps` at 1 Gb/s) to the signed per-draw value with
-  `target_sigma` set to 7 on each side (a 14-sigma two-sided span of `2 * bound`). How that
-  two-sided `+-bound` span reconciles with the one-sided subtraction in `spec/target-spec.md`
-  ("Timing budget") and DR-0006 for T-20 is not decided here and remains open for T-20 closure.
-- **Population and provisional row dispositions**: `klt yield` evaluates a pooled 45-corner
-  PVT-FULL distribution and reports a 95 % lower confidence bound on pooled sigma-to-spec,
-  which `yield.json` and `measurements/row-evidence.json` record mechanically, as for T-10.
-  Because the corners differ by deterministic mean shifts, pooling folds between-corner shift
-  into variance and averages within-corner variances; it is **not** a worst-corner bound, and
-  Anderson-Darling rejects normality on the pooled draws (so sigma distance is a scoring
-  metric rather than a physical tail probability). Every row therefore also reports per-corner
-  `(B - |mu_c|) / s_c` point estimates and the binding corner side by side in
-  `sim/mc/per_corner.md` (T-13: pooled 6.08, lowest corner 12.02; T-14: pooled 5.75, lowest
-  corner 5.03; T-15: pooled 10.91, lowest corner 13.69; T-16: pooled 8.67, lowest corner
-  6.18 at `sf/1.080V/27C` from 40 draws without a per-corner confidence bound). **This record
-  ratifies the signed per-draw observable and request parameterization only, and explicitly
-  leaves the population acceptance criterion (pooled vs per-corner confidence gate) and final
-  pass/fail closure dispositions of T-13 through T-16 provisional** pending a separate
-  grading-population decision record.
+Record a signed timing error for each lane and edge combination in each mismatch
+draw, at the near-side output for TX and the far-side input for RX.
 
-## Rejected
+- For T-13 and T-15, subtract the mid-rail crossing time on lane A from the
+  mid-rail crossing time on lane B for transitions launched together. Each lane's
+  crossing threshold is half its own supply.
+- For T-14 and T-16, subtract the data mid-rail crossing time from the associated
+  differential clock zero crossing (`V(clk) - V(clkb) = 0`), then subtract the nominal
+  clock offset for that edge. The center-aligned benches place the sampling edge
+  half a UI after the data edge (500 ps at 1 Gb/s).
 
-- **Absolute value per draw**: hides the sign (a systematic offset and a symmetric spread look
-  alike) and halves the tail the row names.
-- **A single 14 sigma one-sided line on `+-bound`**: it would ask 14 sigma on each side (28
-  sigma across `+-bound`) in `klt yield`; reconciliation with T-20's one-sided budget span is
-  tracked separately rather than via asymmetric one-sided `klt yield` limits.
-- **Ratifying pooled `klt yield` pass/fail as a worst-corner guarantee**: pooling can penalize
-  a row whose corners all sit above 7 sigma individually (T-13) while hiding a binding corner
-  below 7 sigma (T-16 at `sf/1.080V/27C`).
+For a channel maximum in one draw, take the largest absolute timing error over
+all applicable lane pairs and rising/falling data transitions for the same
+launch, or over all lanes and data polarities for both DDR sampling edges.
+Keep the signed observations so a systematic offset is visible. The recorded
+data-to-data MC benches exercise A rising with B falling. The data-to-clock MC
+benches exercise rising data with a rising differential clock. Unequal pull-up
+and pull-down delays can make a different combination bind.
 
-## Consequences
+### Request limits and timing budget
 
-- T-13 (`sim/mc/records/20261112T080126Z-t13/`) and T-14 (`sim/mc/records/20261112T080126Z-t14/`)
-  record historical pre-layout FAIL baselines under this observable on the pre-`e47bb80`
-  `aib_pad_esd` cell (`XResd` `l=2u` before `e47bb80` shortened it to `l=1u`), carried on
-  `scripts/ci/netlist_closure_allowlist.json` until #447 re-runs and re-cites both rows on the
-  current pad cell. Those single-pair unloaded-pad MOS-mismatch benches (one edge-polarity
-  pair) do not establish current-pad skew, channel-loaded near-side skew, the opposite DDR
-  clock/data edge polarity, resistor/diode mismatch, or 20-wire TC array skew.
-- T-15 (`sim/mc/records/20261123T093311Z-t15/`) and T-16 (`sim/mc/records/20261123T093311Z-t16/`)
-  use the same observable on the current split cells (#398). T-15 exceeds 7 on both the
-  pooled lower bound (10.4) and the lowest per-corner point estimate (13.69). T-16 meets the
-  mechanical pooled `klt yield` score (8.67, lower bound 8.4) while its binding corner
-  (`sf/1.080V/27C`) has a point estimate of 6.18; its recorded `pass` in `row-evidence.json`
-  establishes only the pooled score and remains provisional until the population rule is
-  ratified.
-- When a subsequent decision record settles the PVT-FULL population confidence rule (or
-  reconciles the T-20 budget span), `measurements/row-evidence.json` and any new requests
-  update accordingly in a separate issue; no committed simulation record is edited.
+AIB 1.2 §2.1.3.3 Table 7 specifies maximum tDS and tDCS at the two observation
+points. Figure 19 identifies the edge relationships and §4.1 references skew
+to the eye center. The simulations interpret each row value B as a **per-side
+magnitude**: a measured pair satisfies the magnitude limit when its signed error
+lies in [−B, +B]. At 1 Gb/s, B is 40, 20, 60 and 30 ps for T-13 through T-16
+respectively. The project requests seven standard deviations to *each* limit.
+For mean μ and standard deviation σ, this requires |μ| + 7σ ≤ B. At zero mean,
+the resulting 14σ span can be 2B. DR-0013 identifies the tail convention. For
+T-21 the specified jitter quantity is itself a full peak-to-peak width, so
+0.03 UI at 1 Gb/s gives 30 ps / 14 ≈ 2.1 ps rms. T-19 separately measures the
+one-sided setup-plus-hold aperture. [AIB 1.2 specification](https://github.com/chipsalliance/AIB-specification/blob/096a97006a1e46dbab51b4e16ca99e6193dd16cb/AIB_Specification%201_2.pdf)
+
+Use ±B to reproduce the historical requests. Its use for **T-20 closure is
+provisional**. For example, translate an eye of width W by each signed relative
+edge offset e. The common window has width W − (max e − min e). A common
+offset translates both edges together, while opposite offsets at +B and −B
+can cost 2B in common width. DR-0006 charges 0.03 UI for T-16. Charging the
+full 0.06 UI instead gives 0.40 − 0.15 − 0.06 − 0.0625 − 0.05 = 0.0775 UI,
+below the 0.10 UI target. Closing T-20 requires both DDR boundaries at the
+same corner and a common sampling phase across the lanes, with skew already
+included in the measured eye accounted for once. These pair simulations supply
+neither that demonstration nor a part-specific performance comparison.
+
+### Population and confidence
+
+The pooled `klt yield` score includes deterministic shifts of the mean over
+45 PVT corners. The pooled samples reject normality. Their sigma distances are
+descriptive scores. [Per-corner results](../../sim/mc/per_corner.md) report
+(B − |mean|) / s from the mismatch draws at each fixed corner.
+
+| Row | Pooled score | Pooled 95% lower bound | Draws per corner | Lowest corner score | Normal-model 95% lower bound at that corner |
+|---|---:|---:|---:|---:|---:|
+| T-13 | 6.08 | 5.79 | 20 | 12.02 | 8.75 |
+| T-14 | 5.75 | 5.48 | 20 | 5.03 | 3.62 |
+| T-15 | 10.91 | 10.4 | 20 | 13.69 | 9.97 |
+| T-16 | 8.67 | 8.4 | 40 | 6.18 | 4.98 |
+
+The last column assumes independent normal draws *within* a corner. For each
+limit, let d be the sample mean's inward distance to that limit divided by the
+sample standard deviation. Solve `CDF_nct(sqrt(n) * d; df=n−1, nc=sqrt(n) * L) = 0.95`
+for the one-sided lower bound L. Use the smaller L across the two limits.
+These are pointwise bounds. At n=20 the relative standard error of s alone is
+about 16% (1/√(2(n−1))). The TX records' `required_n=183` addresses the
+Clopper–Pearson interval half-width for empirical yield over the pooled draws.
+It gives no precision guarantee for either corner's distance to a limit.
+
+All four row dispositions remain provisional. A separate population decision
+must choose the population and confidence gate before a new campaign. For a
+per-corner gate, size the draws **per corner** from that gate, using a stated
+design margin above 7, desired power, and the required confidence coverage
+across corners and edges. For scale, testing one limiting side at one corner
+at one-sided 95% confidence with 80% power at a true distance of 8σ takes
+187 draws under the normal model (noncentral t test of a 7σ null). A full
+campaign needs its own design assumptions and coverage calculation.
+
+## Evidence and open gaps
+
+- The November 12 TX records retain their pooled FAILs. They used one unloaded
+  pair on the old `aib_pad_esd` cell (`XResd` length 2 µm, now 1 µm). The channel
+  input loads the near-side pad: the nominal ladder alone presents 0.03 pF
+  directly at its input and 0.6 pF of distributed line capacitance in total.
+  The archived `record.json` claim that the channel adds nothing at TX is
+  superseded. The runs sweep the lane supplies together and vary MOS mismatch.
+  Independent lane supply offsets, passive mismatch, channel-loaded current-pad
+  skew and the TC 20-wire array remain open. [Current-pad reruns (#447)](https://github.com/2AMLogic/sg13g2-aib/issues/447)
+- The November 23 RX simulations use the split cells and the modeled channel.
+  T-15 clears seven on both readings. T-16 clears the pooled gate and falls
+  below seven at `sf/1.080V/27C`, even on the corner point estimate. These are
+  simulated results for the exercised pair. The characterization report keeps
+  their recorded verdicts visible alongside the provisional dispositions.
