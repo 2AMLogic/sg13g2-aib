@@ -8,9 +8,8 @@ this record states what was adopted and what the transient must show.
 conformance leg, and renumbered DR-0031 when `main` took DR-0030 for the record host-path
 disposition (`0030-record-host-path-disposition.md`). Evidence written under an earlier number
 is immutable and keeps it: `sim/esd-transient/records/20261119T085126Z/` says DR-0029, and
-`sim/esd-transient/records/20261123T211728Z/`, the committed bench `tb_esd_transient.cir`, its
-generator and `run_esd_transient.sh` (hash-bound closure members of the cited record) say
-DR-0030. Every "DR-0030" in those files means **this** record, not `main`'s DR-0030. **Review**: the EE-key review of 2026-11-22 requested
+`sim/esd-transient/records/20261123T211728Z/` says DR-0030. Both refer to this decision.
+The corrected data RX records use DR-0031. **Review**: the EE-key review of 2026-11-22 requested
 changes; "Review round 1" below records what changed.
 **Rows**: T-16, T-22, T-23, T-24, T-25. **Amends**: nothing. No spec row or limit changes.
 T-24 is *held at its fallback column* for this cell by the ruling, as DR-0008 §2 requires
@@ -68,17 +67,16 @@ whichever diode #196 selects.
      cells at 80 µm are not adopted: the study's T-06 and T-08 findings (not T-24, which the
      16 mA cell meets at its fallback column; T-16 with that cell is unmeasured) and the
      operator ruling. See the Context correction.
-   - **T-24 at its fallback column (≤ 200 fF).** Worst case **110.89 fF** on the promoted
-     netlist with the #398 receiver (`sim/dc-static/records/20261123T211634Z/`, 45 corners,
-     pad at VDDIO, `ss/1.080V/125C`; 97.57 fF at VDDIO/2, 91.84 fF at 0 V). The earlier
-     108.92 fF figure (DR-0018's 45-corner run `sim/dc-static/records/20261110T084631Z/`,
-     VDDIO/2 bias, binding corner `fs/1.320V/125C`; the #251 candidate table repeats it)
-     was measured on the pre-#398 receiver and is superseded. The 100 fF target column is
-     **not met**, and the evidence rows still grade the 100 fF limit, so it is a recorded
-     failure; that is the ruling's stated cost. `spec/channel-model.md` (T-12) defines the
-     channel's 0.1 pF far-end load from T-24's 100 fF target; **that tie is not reconciled
-     here** (the T-12 conformance and channel-eye records use 0.1 pF) and is a follow-up. The
-     extraction is a model small-signal estimate, no bond pad, no PEX (unchanged caveat).
+   - **T-24 remains at its operator-selected fallback column (≤ 200 fF).** The
+     implemented data RX pad also passes the 100 fF target at every bias and corner.
+     In `sim/dc-static/records/20261203T172806Z/`, the 45-corner maxima at 0,
+     VDDIO/2 and VDDIO are 41.91, 46.43 and **55.80 fF**. Full bias at
+     `ff/1.080V/125C` binds. The target leaves 44.20 fF above this modeled RX
+     input. The 110.89 fF in `20261123T211634Z` included a tristated TX at the
+     same pad. DR-0018's 108.92 fF also predates the #398 receiver. The 100 fF
+     far-end load in T-12 covers the present schematic RX estimate. Package and
+     layout parasitics are unmeasured, and q314 requires a new measurement after
+     sizing the secondary clamp.
    - **T-25's `SIM` leg** is answered by the transient below; its verdict is recorded in
      the Result section and the T-22/T-24 columns above are unaffected by it. T-25's
      CDM-voltage half stays unmeasurable (no ESD tester access; `MEAS` is not planned)
@@ -108,14 +106,11 @@ whichever diode #196 selects.
      a ≈ 1.7 V drop at 0.5 A. Values in this range confirm the models conduct credibly at
      0.5 A; a divergence, a convergence failure or a non-physical I-V would be stated in
      the record and the transient verdict would go back to the operator with both numbers.
-     (The transient reports no direct `XMn1` branch current: the PSP103 OSDI build
-     exposes no device-current vector, and a mirrored sense device on the pad node would
-     be a second, parallel discharge path changing the transient it claims to measure.
-     XMn1's conduction is evidenced by the `mc_xmn1_neg` sweep against the transient's
-     own pad-voltage trough and recovery.)
+     The current record also samples series ammeters on the stressed data RX pad
+     at each crest. The model sweeps and the transient split are independent readouts.
 4. **The pulse, fixed before the run.** A triangular current pulse forced into PAD:
    0.5 A peak (T-25's discharge current, AIB 1.2 §4.3 Table 19 at 55 µm), 200 ps rise,
-   400 ps fall, ≈ 400 ps at half amplitude, one event per polarity, the other polarity
+   1 ps plateau, 400 ps fall, 301 ps at half amplitude, one event per polarity, the other polarity
    50 ns away so both fit one transient per supply state. **Source**: T-25 names the CDM
    class (DR-0008); a field-induced CDM pulse is sub-nanosecond (JEDEC JESD22-C101
    class), and the exact tester waveform is not reproducible in SPICE — the class shape
@@ -141,7 +136,7 @@ whichever diode #196 selects.
      magnitude at this pulse plus headroom above the receiver rail. *Review round 2: this
      is an engineering screen, **not** a device limit. The receiver gate oxide
      (`V_GS` ≤ 1.65 V at 125 °C) is the actual limit and is far tighter, so passing 3.5 V
-     would not have shown the receiver safe; the failure at 5.1 V is a failure of both.*
+     would not have shown the receiver safe; the composite pad exceeded the screen at 5.1 V and the data RX pad at 6.35 V.*
    - **Protected branch: peak `|I(PADI)|` ≤ 0.05 A (10 % of the pulse), either
      polarity.** Source: circuit arithmetic, **corrected in review round 1**: `XResd`
      (`w=2u l=1u`) is 0.5 square (130 Ω at 260 Ω/sq) plus two contacts (35 Ω·µm / 2 µm
@@ -155,9 +150,9 @@ whichever diode #196 selects.
      *Review round 2: the earlier text claimed `τ = R_path · C_node ≈ 0.5 ns`; with
      `R_path` ≈ 8.5 Ω / 4.3 Ω and `C_node` ≈ 110 fF the product is **0.935 ps and
      0.473 ps**, three orders smaller, so that arithmetic cannot support the 1 ns window or
-     a 25 % expectation. In a 400 ps-class pulse the node follows the forced current, and
+     a 25 % expectation. During this sub-nanosecond pulse the node follows the forced current, and
      the recovery is set by the pulse's own fall and by the nonlinear diode knee against
-     the rail reference, not by an RC. The ratio passed at ≤ 0.290; it is reported as a
+     the rail reference, not by an RC. The composite-pad ratio passed at ≤ 0.290; it is reported as a
      shape check on that pulse, and no recovery claim rests on it.*
    These bounds are stated here before the run and are not edited after it. If the
    transient fails any bound, the record is committed as it ran and the measurement goes
@@ -169,43 +164,38 @@ whichever diode #196 selects.
 
 ## Result
 
-Two records exist; the bench changed between them (review round 1), and both stand as
-committed (append-only).
+**The data RX pad fails T-25 receiver isolation.** In
+`sim/esd-transient/records/20261203T172624Z/`, peak PADI on the positive pulse
+is **6.346 V powered / 5.146 V unpowered** against the 3.5 V screen. ESD and
+the receiver gate make up the `aib_io_rx` assembly. At the two supply states,
+the negative PADI peaks are 1.774 / 1.010 V. Positive PAD peaks are 6.384 /
+5.185 V and negative PAD magnitudes are 1.774 / 1.722 V. The protected-branch
+peak reaches 36.885 mA (50 mA bound) and the largest recovery ratio is 0.29744
+(0.40 bound). The pad-side bounds are model consistency checks.
+The run completed all four cases with zero simulator diagnostics.
 
-**First record, `sim/esd-transient/records/20261119T085126Z/` (ESD subcircuit alone).**
-Superseded as the cited evidence by the second: the DUT omitted the tristated driver and the
-receiver, so it could not show the driver's drain-well diodes sharing the pulse through
-`XRsp`/`XRsn`, nor the receiver's gate load on PADI. Its numbers (pad 6.385/5.186 V
-positive, PADI 6.359/5.161 V) are kept as history.
+At the +0.5 A crest `XDp1` takes 499.53 / 499.52 mA powered / unpowered.
+At the −0.5 A crest the `XMn1` drain takes −495.52 / −495.37 mA. The rail-clamp
+drain current is 8.98 nA powered and zero unpowered at both crests, with VDDIO
+held by an ideal source. The signed four-case table, including the current into
+`XResd` to close the pad-node sum, is in [the transient results](../../sim/esd-transient/README.md#current-at-the-pulse-crest).
 
-**Cited record, `sim/esd-transient/records/20261123T211728Z/` (whole I/O cell: ESD cell +
-tristated `aib_tx_data` on PAD + `aib_rx_data` on PADI; klt exit 3: a result).** The bounds
-of §5 are unchanged and were not edited after either run. **T-25's `SIM` leg fails its
-pre-stated bound, on the receiver-node isolation:**
+The first record (`20261119T085126Z`) measured the ESD cell alone and gave
+6.359 / 5.161 V peak positive PADI. The second (`20261123T211728Z`) added
+both RX and a tristated TX, giving 5.131 / 3.910 V. The driver junctions provided
+an extra discharge path absent from the implemented receiver. Both historical
+records describe the 301 ps FWHM pulse as approximately 400 ps. Their decks
+contain the same 200 ps rise, 1 ps plateau and 400 ps fall as the corrected run.
 
-- Peak `|V(PADI)|`, positive pulse: **5.131 V powered / 3.910 V unpowered** against 3.5 V:
-  both fail. The secondary stage `XDp2` (2 µm antenna diode, ≈ 27 kΩ) does not conduct, so
-  PADI follows the pad through `XResd` within the 600 ps pulse. The negative pulse passes
-  (1.341 / 1.005 V, `XMn2`'s junction).
-- Peak `|V(PAD)|` with the driver attached: 5.158 / 3.937 V positive (bound 7.0), 1.668 /
-  1.667 V negative (bound 3.0). These are **lower** than the ESD-only 6.385 / 5.186 V
-  because the driver's PMOS drain-well diode shares the current through `XRsp`; they
-  confirm the first run's isolated bench was not representative. **They are model
-  self-consistency numbers, not a survivability result**: see "Review round 1".
-- Protected-branch current ≤ 0.030 A (bound 0.05): pass. Recovery ratio ≤ 0.290 (bound
-  0.40): pass. Model-check sweeps unchanged (6.39 V / 5.19 V / −1.73 V).
-
-Per the fail branch: T-25 is not relaxed, no bound was edited after the run, and the
-measurement returns to the operator (`loom-daemon operator-decision apply`) with the choice
-a passing secondary clamp implies — a conducting `XDp2` costs T-24 (about 26-34 fF more on
-the receiver pin, on top of 110.89 fF, before bond-pad or PEX parasitics) and re-opens
-T-16's sizing (it loads `C_PADI` behind `XResd`). The adoption in §1 is unaffected: it is
-the operator's ruling.
+Operator ruling q314 assigns the conducting secondary clamp and the subsequent
+T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
+55.80 fF before layout and package parasitics. T-25 remains failed and the
+70 V CDM rating remains unverified.
 
 ## Review round 1 (EE-key, 2026-11-22): what changed and what did not
 
-- **Provenance / DUT**: the transient bench now carries the tristated driver and the
-  receiver; the new record has no home-directory path in `environment.ngspice_binary`, and
+- **Provenance / DUT**: the November 23 transient bench carried the tristated driver and the
+  receiver; that record has no home-directory path in `environment.ngspice_binary`, and
   `run_esd_transient.sh` scrubs it for later runs. *Fixed.*
 - **Derivations corrected in this record**: binding T-24 corner (`fs/1.320V/125C`, not
   `fs/1.080V/125C`), `XDp2` series resistance (≈ 27 kΩ), `XResd` (≈ 165 Ω) and the
@@ -224,7 +214,7 @@ the operator's ruling.
   editing a bound after a run; the verdict wording is corrected.*
 - **T-24 relaxation**: the operator ruling (q210) holds T-24 at the fallback column; an
   agent does not overrule it and the spec is unchanged. The evidence rows keep grading the
-  100 fF limit, so the failure is recorded, not hidden; the stale `dpantenna` record is no
+  100 fF limit, so the November 23 composite-pad failure was recorded; the stale `dpantenna` record is no
   longer cited. The T-12 far-end-load tie is stated above as unreconciled. *Disputed (a
   ruling, not an agent decision); stale citation fixed.*
 - **T-22 pitch, layout and LVS**: not re-derived. The drawn layout predates the promoted
@@ -275,9 +265,8 @@ the operator's ruling.
 - Channel-eye, T-09 and T-16 re-runs on the new netlist are follow-up issues.
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.
-- The dc-static family's *next* nominal run will pick up the promoted netlist through
-  `design/aib_pad_esd.spice`; its committed records are append-only and keep the
-  antenna-diode T-24 evidence they were run with.
+- The nominal dc-static run includes `design/aib_pad_esd.spice`. The original
+  antenna-diode and composite-pad records preserve the inputs used in those runs.
 
 ## Review round 2 (EE-key, 2026-11-30): derivations restated, bounds and results unchanged
 
@@ -290,7 +279,7 @@ honestly. No bound, record or result is edited; the wording is.
   avalanche (`swimpact = 1.0`) but not snapback, and its calibration at ESD-level current is
   not traced, so they say nothing about survival.
 - **3.5 V PADI bound**: an engineering screen. The device limit (gate oxide, `V_GS` ≤
-  1.65 V) is tighter; the recorded 5.1 V / 3.9 V exceeds both.
+  1.65 V) is tighter; the November 23 composite-pad result of 5.1 V / 3.9 V exceeded the screen.
 - **0.40 recovery ratio**: the RC derivation was wrong by three orders (0.935 ps / 0.473 ps,
   not 0.5 ns); it is a shape check only. Any re-spin must derive its recovery criterion from
   the nonlinear current path, the pulse timing and the rail reference.

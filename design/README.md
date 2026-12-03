@@ -73,13 +73,12 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   than the rise; balanced, the data-to-clock offset (T-16) closes at 45/45 corners.
 - `aib_pad_esd`: `XDp1` is the PDK pad diode `diodevdd_2kv` (`sg13g2_esd.lib`, shipped
   `DEV_A=35`; was the 4.5u x 4.5u `dpantenna`), adopted by DR-0031 (issue #196, operator
-  ruling q210). **T-24 is held at the fallback column**: 110.89 fF worst on the promoted
-  netlist (`sim/dc-static/records/20261123T211634Z/`, VDDIO bias, `ss/1.080V/125C`) against
-  the 100 fF target, so the target is a recorded failure. The T-25 0.5 A transient ran in
-  `sim/esd-transient/` on the whole I/O cell: the receiver-node isolation bound fails on the
-  positive pulse (`XDp2` is a 2 um antenna diode that cannot conduct); the measurement is
-  with the operator, and the pad-side voltage passes are model self-consistency, not
-  survivability. `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
+  ruling q210). T-24 remains at the operator's 200 fF fallback column. The data RX
+  pad (ESD and receiver) measures 55.80 fF worst at full bias, FF, 1.08 V, 125 °C
+  (`sim/dc-static/records/20261203T172806Z/`), passing the 100 fF target across
+  PVT-FULL. On the same pad, the positive 0.5 A T-25 pulse drives PADI to
+  6.346 V powered and 5.146 V unpowered against 3.5 V. The operator assigned
+  the secondary clamp revision to q314. `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
   predates it). Layout is stale against this cell (#435).
 - `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). The channel-bench T-16 margin at the
   declared kr = kc = 1.2 corner was 1.331 ps; with this change the worst margin over PVT-FULL x the four

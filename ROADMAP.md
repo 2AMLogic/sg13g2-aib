@@ -28,25 +28,22 @@ hygiene, power delivery; `11.analog` excepted) read `met`, as do `5.digital` and
   PVT-FULL: T-01, T-06 to T-09, T-11, T-12, T-15 to T-18, T-24, T-26,
   T-28. T-12 is cited from the channel-model conformance record
   (`sim/channel-model/`, #384; DR-0029, proposed) and covers the netlist
-  against its declared table, not the table against silicon. The four
-  declared gaps keep the item `unmet` / `partial_coverage`: T-20, T-21, T-25,
-  T-29 as open work (#194, #195, #196, #176). DR-0026 removed T-02 and T-04, and DR-0028 removes T-05: the
+  against its declared table, not the table against silicon. A fifteenth row, T-25, fails the data RX isolation screen. Item 5 reads
+  `unmet` / `check_failed` with declared gaps T-20, T-21 and T-29 (#194, #195, #176). DR-0026 removed T-02 and T-04, and DR-0028 removes T-05: the
   operator ruled on 2026-11-18 that the ungraded SIM leg leaves the row set,
   its measured load and delay staying reported inputs to T-20 and T-13.
-- **Item 6 / analog.** T-15, T-16 (2026-11-20 re-run, #385) and T-19 pass their
-  sigma gates (`sim/mc/README.md`); T-10 is recorded and fails (#386 tracks its
-  re-run on the current cells); T-13 and T-14 have no campaign on `main` (#136).
+- **Item 6 / analog.** T-10, T-15 and T-16 pass their sigma gates. T-19 fails
+  on the #398 receiver (`sim/mc/README.md`); T-13 and T-14 have no campaign on `main` (#136).
 - **Item 7 / analog.** The four I/O cells extract cleanly, but nothing is
   graded: `klt pex` cannot yet simulate an sg13g2 extraction
   ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).
   No spec row has been measured post-layout.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  19 pass, 1 fails (T-10) and 10 are `not-yet-measured`.
+  19 pass, 2 fail (T-19 and T-25) and 9 are `not-yet-measured`.
 
 On the README's maturity ladder: I/O cells simulated across PVT, channel
 simulated end to end over CH-3MM-RC (with the ±20 % R/C spread run of #252),
-I/O column drawn with DRC and LVS `met`. Post-layout re-verification is the
-first rung not reached.
+I/O column drawn with DRC `met`. Analog column LVS awaits the #435 redraw.
 
 ## Now
 

@@ -209,12 +209,11 @@ the second reason the two link families carry no bench here yet: with defect 2 b
 extracted leg, there is nothing to validate a link bench against, and committing an unexercised
 one would be scaffolding presented as work. They stay declared gaps.
 
-## Row split: the item 5 pin is not a pin this layout draws
+## Row split across the TX and RX pads
 
-`sim/dc-static/tb_pin.cir` models **one bidirectional pin** — pad/ESD, driver and receiver all
-on the same node. No drawn cell is that. The column draws 24 TX pads (`aib_io_tx`: pad/ESD +
-driver) and 24 RX pads (`aib_io_rx`: pad/ESD + receiver), each unidirectional, as an AIB-class
-channel is. Post-layout the pin rows are therefore measured on the two pins that exist:
+The column draws 24 TX pads (`aib_io_tx`, ESD plus driver) and 24 RX pads
+(`aib_io_rx`, ESD plus receiver). The item 5 schematic uses separate TX and RX
+pads. Each PEX leg can probe only its own extracted top.
 
 | Leg (`--top`) | Rows | Steps |
 |---|---|---|
@@ -224,13 +223,12 @@ channel is. Post-layout the pin rows are therefore measured on the two pins that
 `spec/target-spec.md` binds T-24 "at the receiver pin", so the `aib_io_rx` leg is its binding
 one. T-28 is TX-only: the receiver cell has no weak pulls, so the two pull steps are dropped
 from that leg rather than reported from a default state under a T-28 name
-(`gen_pex_benches.py`, `MEASUREMENT_NEEDS`). This is a change of **measurement point**, never
-of limit: every limit is imported unchanged from `sim/dc-static/gen_dc_static.py`, so the spec
+(`gen_pex_benches.py`, `MEASUREMENT_NEEDS`). Each PEX leg uses the same limits as `sim/dc-static/gen_dc_static.py`, so the spec
 bound stays the only threshold and no delta tolerance is invented.
 
 ### What the split already shows pre-layout (schematic leg, verified)
 
-The schematic leg of both generated benches runs. At `tt / 1.200 V / 27 C` it reproduces item
+The following comparison predates the DR-0031 diode adoption and RX pad correction. At `tt / 1.200 V / 27 C` it reproduces item
 5's committed record (`sim/dc-static/records/20261112T001207Z/report.json`) **exactly** for
 every row whose circuit the merge does not change — T-06 (`8.559169e-08` V droop,
 `1.446819e-07` V VOL), T-08 (`56.26209` / `52.69882` Ω), T-28 (`13340.54` / `13047.72` Ω) — which
@@ -244,7 +242,7 @@ Where it differs, it differs for a stated reason:
 | `t07_t28_ipin_a` (`lk_0`) | 2.63e-9 A | 2.59e-9 A | 4.80e-11 A |
 | `t11_hyst_mv` | 0.00096 mV | — | 0.00084 mV |
 
-Item 5's combined pin carries **one** ESD structure shared by a driver and a receiver; the two
+The historical item 5 bench carried **one** ESD structure shared by a driver and a receiver; the two
 drawn pads carry one each, which is why TX + RX exceeds the combined figure. **This is not a
 post-layout result and is not cited as evidence** — it is the pre-layout value of the same
 circuit at the pins the layout actually draws, and it says that T-24's pre-layout margin at the

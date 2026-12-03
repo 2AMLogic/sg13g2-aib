@@ -40,8 +40,8 @@
     },
     "5.analog": [
       {
-        "file": "sim/dc-static/records/20261123T211634Z/report.json",
-        "content_hash": "sha256:ab9af08cbac23b437fc6e8fd5c8cf7e2cac508008802c7b3dcc4fe3c12f4b634",
+        "file": "sim/dc-static/records/20261203T172806Z/report.json",
+        "content_hash": "sha256:562f94c06f733d7879c45e1bf8bd3530e69f4d5cf1857a86cdbe34ed61e05548",
         "rows": [
           "T-06",
           "T-07",
@@ -78,7 +78,7 @@
         ]
       },
       {
-        "file": "sim/esd-transient/records/20261123T211728Z/report.json",
+        "file": "sim/esd-transient/records/20261203T172624Z/report.json",
         "rows": [
           "T-25"
         ]
@@ -172,11 +172,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:dab65bc3cbc9c40e469cf31768954c8120951945c908bb0ab40c29a0537524cd"
+      "content_hash": "sha256:b6c621c7ba5de02a610fbd8cb0d218a940e0fedabba83b0231fc360b21abe471"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:dab65bc3cbc9c40e469cf31768954c8120951945c908bb0ab40c29a0537524cd"
+      "content_hash": "sha256:b6c621c7ba5de02a610fbd8cb0d218a940e0fedabba83b0231fc360b21abe471"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -360,7 +360,7 @@
       },
       {
         "id": "T-25",
-        "gap": "carried forward from 5.analog, not re-measured post-layout: the 0.5 A transient ran on the schematic netlist (whole I/O cell, DR-0031) and failed its receiver-isolation bound (sim/esd-transient/records/20261123T211728Z, returned to the operator); no post-layout T-25 exists. Grid is n/a for this row. Tracked in #196"
+        "gap": "carried forward from 5.analog, not re-measured post-layout: the 0.5 A transient ran on the schematic netlist (data RX pad, DR-0031) and failed its receiver-isolation bound (sim/esd-transient/records/20261203T172624Z, returned to the operator); no post-layout T-25 exists. Grid is n/a for this row. Tracked in #196"
       },
       {
         "id": "T-26",

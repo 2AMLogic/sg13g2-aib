@@ -167,19 +167,14 @@ def dut_text(top: str) -> str:
 # `alter`; a step naming anything outside it is dropped from that leg (see
 # `leg_steps`), which is how the row split below is enforced rather than asserted.
 #
-# Row split, and why it is not the item 5 pin:
-#   sim/dc-static/tb_pin.cir models one bidirectional pin -- pad/ESD, driver and
-#   receiver on the same node. No drawn cell is that: the column draws 24 TX pads
-#   (`aib_io_tx`: pad/ESD + driver) and 24 RX pads (`aib_io_rx`: pad/ESD +
-#   receiver), each unidirectional. Post-layout, the pin rows are therefore
-#   measured on the two pins that exist, not on the combined one that does not:
+# Each PEX leg has one physical pad and one Vacp probe. The item 5 schematic
+# uses separate TX and RX pads and drives its RX-only AC stimulus through Vacrx.
 #     TX pad (aib_io_tx): T-06, T-08 (drive), T-07 (leakage), T-28 (weak pulls),
 #                         T-24 (pad capacitance at the TX pin)
 #     RX pad (aib_io_rx): T-07 (leakage), T-11 (hysteresis),
 #                         T-24 (pad capacitance at the RX pin -- spec/target-spec.md
 #                         binds T-24 "at the receiver pin", so this is its leg)
-# This is a change of measurement point against item 5, not of limit: every limit
-# is the spec bound, imported unchanged from gen_dc_static.py.
+# The TX capacitance is supplementary. The RX pad is the T-24 measurement point.
 LEGS = {
     "aib_io_tx": {
         "sources": {"Ih", "Il", "Voef", "Vdinf", "Vpunf", "Vpdf", "Vpf", "Vacp.ac"},
@@ -190,8 +185,7 @@ LEGS = {
 * sub-bench: the drawn cell already contains the pad/ESD structure, so no
 * separate aib_pad_esd is instantiated (that is the merge this leg exists for).
 * Stimulus is sim/dc-static/tb_drive.cir and tb_pin.cir, rewired onto that cell;
-* the receiver tb_pin.cir hangs on the same node is not on a drawn TX pad and is
-* measured on the RX leg instead (layout/pex/README.md, "Row split").
+* the RX input is measured on the separate RX leg (layout/pex/README.md).
 Vddio vddio 0 dc 1.2
 
 * -- drive: Ih sinks from the high-driving pad, Il sources into the low one --
@@ -294,7 +288,9 @@ def leg_steps(top: str) -> tuple:
     """
     have = LEGS[top]["sources"]
     steps = []
-    for s in dc.DC_STEPS:
+    # One meter serves leakage and capacitance on each extracted top. Disable
+    # the TX pulls for its AC steps; the RX leg filters out the absent controls.
+    for s in dc.dc_steps("Vacp", {"Vpunf": 1, "Vpdf": 0}):
         # A `dc` step sweeps a named source; without it the step cannot run at
         # all, however measurable its measurements look on their own (the TX leg
         # has no Vfr, so `rx_up` goes even though `vddio_v` needs nothing).

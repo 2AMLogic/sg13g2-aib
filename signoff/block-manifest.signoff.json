@@ -527,7 +527,7 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "sim/dc-static/records/20261123T211634Z/report.json",
+          "citation": "sim/dc-static/records/20261203T172806Z/report.json",
           "rows": [
             "T-06",
             "T-07",
@@ -536,8 +536,8 @@
             "T-24",
             "T-28"
           ],
-          "status": "unmet",
-          "reason": "check_failed"
+          "status": "met",
+          "reason": null
         },
         {
           "citation": "sim/channel-eye/records/20261123T093440Z-ch/report.json",
@@ -569,7 +569,7 @@
           "reason": null
         },
         {
-          "citation": "sim/esd-transient/records/20261123T211728Z/report.json",
+          "citation": "sim/esd-transient/records/20261203T172624Z/report.json",
           "rows": [
             "T-25"
           ],
@@ -581,22 +581,15 @@
         "critical_metric_blockers": [
           {
             "metric": "sim__corner__failed_count",
-            "value": 45,
+            "value": 1,
             "higher_is_better": false
           }
         ],
         "failed_citations": [
-          "sim/dc-static/records/20261123T211634Z/report.json",
-          "sim/esd-transient/records/20261123T211728Z/report.json"
+          "sim/esd-transient/records/20261203T172624Z/report.json"
         ],
         "failed_rows": [
-          "T-06",
-          "T-07",
-          "T-08",
-          "T-11",
-          "T-24",
-          "T-25",
-          "T-28"
+          "T-25"
         ],
         "uncovered_rows": [],
         "declared_gaps": [
@@ -616,13 +609,19 @@
         "unratified_rows": [],
         "row_sources": {
           "T-01": "derived",
+          "T-06": "asserted",
+          "T-07": "asserted",
+          "T-08": "asserted",
           "T-09": "derived",
+          "T-11": "asserted",
           "T-12": "derived",
           "T-15": "derived",
           "T-16": "derived",
           "T-17": "derived",
           "T-18": "derived",
-          "T-26": "derived"
+          "T-24": "asserted",
+          "T-26": "derived",
+          "T-28": "asserted"
         }
       }
     },

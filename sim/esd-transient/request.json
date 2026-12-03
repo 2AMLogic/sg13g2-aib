@@ -96,6 +96,46 @@
           }
         },
         {
+          "name": "xdp1_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xdp1_pos_crest_a FIND i(v.xpad.v_xdp1) AT=1.2n"
+        },
+        {
+          "name": "xmn1_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn1_pos_crest_a FIND i(v.xpad.v_xmn1) AT=1.2n"
+        },
+        {
+          "name": "xmclamp_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmclamp_pos_crest_a FIND i(v.xpad.v_xmclamp) AT=1.2n"
+        },
+        {
+          "name": "xresd_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_pos_crest_a FIND i(v.xpad.v_xresd) AT=1.2n"
+        },
+        {
+          "name": "xdp1_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xdp1_neg_crest_a FIND i(v.xpad.v_xdp1) AT=51.2n"
+        },
+        {
+          "name": "xmn1_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn1_neg_crest_a FIND i(v.xpad.v_xmn1) AT=51.2n"
+        },
+        {
+          "name": "xmclamp_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmclamp_neg_crest_a FIND i(v.xpad.v_xmclamp) AT=51.2n"
+        },
+        {
+          "name": "xresd_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_neg_crest_a FIND i(v.xpad.v_xresd) AT=51.2n"
+        },
+        {
           "name": "pad_late_pos_v",
           "expr": "vecmax(abs(v(pad_t))*(time ge 2.2n)*(time le 3n))",
           "unit": "V"
@@ -170,6 +210,46 @@
           "limits": {
             "max": 0.05
           }
+        },
+        {
+          "name": "xdp1_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xdp1_pos_crest_a FIND i(v.xpad.v_xdp1) AT=1.2n"
+        },
+        {
+          "name": "xmn1_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn1_pos_crest_a FIND i(v.xpad.v_xmn1) AT=1.2n"
+        },
+        {
+          "name": "xmclamp_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmclamp_pos_crest_a FIND i(v.xpad.v_xmclamp) AT=1.2n"
+        },
+        {
+          "name": "xresd_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_pos_crest_a FIND i(v.xpad.v_xresd) AT=1.2n"
+        },
+        {
+          "name": "xdp1_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xdp1_neg_crest_a FIND i(v.xpad.v_xdp1) AT=51.2n"
+        },
+        {
+          "name": "xmn1_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn1_neg_crest_a FIND i(v.xpad.v_xmn1) AT=51.2n"
+        },
+        {
+          "name": "xmclamp_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmclamp_neg_crest_a FIND i(v.xpad.v_xmclamp) AT=51.2n"
+        },
+        {
+          "name": "xresd_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_neg_crest_a FIND i(v.xpad.v_xresd) AT=51.2n"
         },
         {
           "name": "pad_late_pos_v",
@@ -280,7 +360,7 @@
     "fail_on_diagnostic": [
       "nonconvergence"
     ],
-    "timeout_s": 120,
+    "timeout_s": 600,
     "keep_artifacts": false,
     "osdi_preload": [
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",

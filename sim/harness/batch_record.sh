@@ -151,8 +151,8 @@ cleanup_abort() {
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 REC="${DIR}/records/${STAMP}${SUFFIX}"
-[[ -e "${REC}" ]] && { echo "${SELF}: ${REC} exists (records are append-only)" >&2; exit 4; }
-mkdir -p "${REC}"
+mkdir -p "$(dirname "${REC}")"
+mkdir "${REC}" || { echo "${SELF}: ${REC} could not be reserved (records are append-only)" >&2; exit 4; }
 trap cleanup_abort ERR
 WORK_VAR="${ENV_PREFIX}_WORK" ; RESUME_VAR="${ENV_PREFIX}_RESUME"
 WORK="${!WORK_VAR:-$(mktemp -d)}"   # kept on a batch error so `klt sim --resume` can reuse it

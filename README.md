@@ -22,13 +22,13 @@ record gives: `4.analog` `check_failed` and `11.analog` `lvs_did_not_pass` — t
 whole-column LVS re-run against the DR-0031 reference reads `mismatch` (4540 drawn
 devices against 4588 referenced: the drawn cells still carry one `dpantenna` per I/O
 unit, not the adopted `diodevdd_2kv` plus its substrate diode; redraw tracked in #435);
-`5.analog` `partial_coverage` — 14 of the 18 declared analog SIM
-rows covered by four cited PVT-FULL `klt sim` records, 4 declared gaps;
+`5.analog` `check_failed` — T-25 fails the data RX isolation screen. Five simulation
+records cover 15 of the 18 declared rows, with three declared gaps;
 `6.analog` `check_failed` — four cited Monte Carlo campaigns, of which T-19
 fails, T-10, T-15 and T-16 pass, and T-13/T-14 are declared gaps with no
 campaign yet; `7.analog` `check_failed` — four cited `klt pex` runs extracted
 the I/O cells and graded nothing; `8.analog` and `8.digital` `check_failed` —
-the item-8 aggregate envelopes read `fail` (19 pass, 1 fail, 10
+the item-8 aggregate envelopes read `fail` (19 pass, 2 fail, 9
 not-yet-measured, of 30 spec rows). No spec row has been measured post-layout;
 every number here is simulated. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
@@ -102,12 +102,10 @@ simulated end to end over the channel model → I/O column DRC-clean →
 assembled and LVS-clean → post-layout re-verification → shuttle seat →
 measured silicon. **Current position: spec ratified; digital data-path
 verification, PDK/synthesis smoke, analog I/O cells and a structurally checked
-I/O column stream — graded in the signoff record above. DRC and LVS clean, I/O
-column included (DRC under the deck's own disclosure, not full sg13g2 DRC
-signoff: latch-up and pad rules not transcribed, no ESD rules, the pad/ESD
-structure covered only by generic base-layer rules). Five T1 rows read
-`unmet`, each for the reason its record gives — `5.analog` partial coverage
-(14 of 18 declared SIM rows covered, 4 declared gaps), `6.analog` four cited
+I/O column stream — graded in the signoff record above. Column DRC passes within the deck's coverage.
+Analog column LVS reports a mismatch pending the #435 redraw. Seven T1 rows read
+`unmet`. These include `4.analog` and `11.analog` on the LVS result,
+`5.analog` on the failed T-25 RX screen (15 of 18 rows cited, three declared gaps), `6.analog` four cited
 Monte Carlo campaigns with T-19 failing, T-10, T-15 and T-16 passing, and
 T-13/T-14 declared gaps with no campaign yet, `7.analog` four cited `klt pex` runs that extracted
 the I/O cells and graded nothing, `8.analog`/`8.digital` aggregate envelopes

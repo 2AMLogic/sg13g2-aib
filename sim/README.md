@@ -156,20 +156,17 @@ record; N = 8 function is covered by `verification/klt/datapath_n8.json`.
 
 ## Item 5 / analog: the declared row set
 
-The four families below are the T1 item 5 (analog) campaign. `signoff/block-manifest.json`
-cites one envelope per family under `evidence."5.analog"` and declares the **full** analog
-`SIM` row set under `spec_rows."5.analog"`. Item 5 / analog reads `unmet` /
-`partial_coverage`: every cited envelope passes, no covered row is uncovered, and four rows
-are declared gaps. See `signoff/README.md` ("Item 5 / analog evidence") for the grading rules.
-
-**Cited records** (each 45 corners, batch fleet, `klt sim` 0.9.0, PDK v0.3.0):
+The five families below cover 15 of the 18 declared analog SIM rows. Item 5
+reads `unmet` / `check_failed` because T-25 fails its isolation screen. Three
+declared gaps remain. Each record gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
-| dc-static | `dc-static/records/20261123T001034Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 |
-| channel-eye (CH) | `channel-eye/records/20261123T001529Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 |
-| clock-path | `clock-path/records/20261123T001348Z/report.json` | T-17 |
+| dc-static | `dc-static/records/20261203T172806Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 |
+| channel-eye (CH) | `channel-eye/records/20261123T093440Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 |
+| clock-path | `clock-path/records/20261123T091724Z/report.json` | T-17 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
+| esd-transient (data RX) | `esd-transient/records/20261203T172624Z/report.json` | T-25 |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
 derives their coverage from the envelope and catches a wrong `rows` entry. **The dc-static
@@ -180,7 +177,7 @@ decorative") for the per-row measurements and bounds, and re-check them there wh
 dc-static `rows` entry changes. Tool gap: `2AMLogic/klayout-tools#5462`.
 
 The grader still takes the manifest's word, but the grouping itself is no longer unchecked:
-`sim/harness/test_batch_record.sh` case 8 runs the record harness over this same cited
+`sim/harness/test_batch_record.sh` case 8 runs the record harness over a historical dc-static
 `report.json` and checks that `run_dc_static.sh`'s prefix map reproduces exactly these six
 rows, their 45-corner pass counts and T-24's binding corner (#228). That is a check on the
 row *grouping*, not on the manifest's claim that these six are the rows item 5 covers.
@@ -191,7 +188,7 @@ mix a modeled-channel claim with a test-configuration one. `spec/test-configurat
 those apart.
 
 **Declared gaps.** A gap keeps item 5 / analog `unmet`; it is not a deferral of the row.
-All four are *pending* — a measurement that has not been made yet, and the gap closes
+All three are *pending* — a measurement that has not been made yet, and the gap closes
 when it is. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
 `sim/channel-model/` (below) covers it. T-02, T-04 and T-05 are no longer declared: DR-0026 removes the T-02/T-04 `SIM`
 legs and DR-0028 removes T-05's (no bound exists in the specification for any of the three),
@@ -204,7 +201,6 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 |---|---|---|
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
-| T-25 | 0.5 A diode/clamp transient blocked on the T-24/T-25 device trade (DR-0017, DR-0018) | #196 |
 | T-29 | no loopback mux exists in `design/`, so L1/L2 cannot be exercised; also a TC row | #176 |
 
 `SIM-MC` rows (T-10, T-13, T-14, T-19) belong to item 6, not here.
@@ -596,7 +592,7 @@ measurements at 45/45 corners; the binding point is now `mos_ss/mixed/-40C` `t16
 the bench and the spec are unchanged. DIN input capacitance of the cell rises (NOR PMOS gate area
 doubled); the upstream driver of DIN is not modelled in this bench.
 
-**Re-run on the current pad cell (#408):** record `channel-eye/records/20261123T001529Z-ch/`
+**Historical re-run on the #408 pad cell:** record `channel-eye/records/20261123T001529Z-ch/`
 (simulated, CH-3MM-RC, 45 corners, batch backend, 45 jobs of 1 unit, `klt` exit 0; job ids in the
 record's `batch_job_ids`). `20261111T235838Z-ch` predates `e47bb80` (`XResd` l 0.5u -> 1u), so its
 `environment.netlist_closure` names `design/aib_pad_esd.spice` at `78e22362...` while the tree holds
@@ -689,7 +685,7 @@ and `design/` and `spec/` are untouched.
 
 See the record's `README.md` for the per-corner numbers and the decomposition.
 
-**Re-run on the current pad cell (#408):** record `clock-path/records/20261123T001348Z/`
+**Historical re-run on the #408 pad cell:** record `clock-path/records/20261123T001348Z/`
 (simulated, CH-3MM-RC, 45 corners, batch backend, 15 jobs of 3 corners, `klt` exit 0; job ids in
 the record's `batch_job_ids`). `20261113T095936Z` predates `e47bb80` (`XResd` l 0.5u -> 1u), so its
 `environment.netlist_closure` names `design/aib_pad_esd.spice` at `78e22362...` while the tree holds
@@ -902,11 +898,12 @@ Re-check after the #142 predriver change: `dc-static/records/20261112T001207Z/` 
 so T-06/T-08/T-24 (and T-07, T-11, T-28) are unchanged in verdict. Report only, no
 `record.json`.
 
-Re-run on the current pad cell (#408): `dc-static/records/20261123T001034Z/` (batch job
+Historical re-run on the #408 pad cell: `dc-static/records/20261123T001034Z/` (batch job
 `klt-sim-ac6b06b68783`, same `request.json`, written by the entry point against the
 post-`e47bb80` cells): 45/45 corners pass, 810/810 measurements pass — no verdict moved; only
 T-24's extracted capacitance shifted (worst 84.2 / 96.4 / 90.3 -> 83.9 / 96.4 / 90.0 fF at
-pad 0 / VDDIO/2 / VDDIO). This is the record the manifest cites.
+pad 0 / VDDIO/2 / VDDIO). The current manifest cites `dc-static/records/20261203T172806Z/`.
+It measures 55.80 fF worst on the implemented data receiver with the DR-0031 primary diode.
 
 The four records above were built by hand. The next run goes through
 `sim/dc-static/run_dc_static.sh nominal|2kv|esd-diode` on the shared procedure ("Record
@@ -927,11 +924,11 @@ See `sim/io-cell-study/README.md`.
 
 `sim/esd-transient/` is the T-25 SIM leg (issue #196, operator ruling q210, DR-0031): one
 0.5 A CDM-class triangular pulse into PAD -- both polarities, VDDIO powered and unpowered --
-on the committed `aib_pad_esd` netlist, one nominal corner (`mos_tt`, 1.20 V, 27 C), local
+on the implemented `aib_io_rx` data pad (ESD plus RX), one nominal corner (`mos_tt`, 1.20 V, 27 C), local
 backend, through `run_esd_transient.sh` (the record procedure of the shared harness minus
 the fleet handling: a single-unit local run). T-25's grid column is n/a, so this is a
 single-configuration bench; the bounds were fixed in DR-0031 before the run and are not
-edited after it. Three DC model-check steps report the conduction models the transient
+edited after it. Signed branch currents are sampled at 1.2 ns and 51.2 ns. Three DC model-check steps report the conduction models the transient
 credits (the pad diode's forward I-V at the powered and unpowered rail, XMn1's drain-body
 junction in the negative-pulse direction). Simulated; no MEAS exists and no CDM level is
 claimed from a transient. See `sim/esd-transient/README.md` and DR-0031.

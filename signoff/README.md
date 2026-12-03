@@ -7,11 +7,11 @@ rows (11 items x analog and digital partitions), item 1 (both partitions), `2.an
 and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1 / digital attestation", "Attest item 1 (analog)",
 "Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `4.analog` reads `unmet` / `check_failed` and `11.analog` `unmet` / `lvs_did_not_pass` (see "Item 4 (LVS)": the column LVS against the DR-0031 reference is a `mismatch`); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
 and `5.analog` `unmet` / `check_failed` (see "Item 5 / analog evidence" — the T-25 transient
-record fails its DR-0031 bound and the T-24 record fails the 100 fF target; both are recorded results);
+record fails its DR-0031 isolation bound);
 `7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the cited `klt pex`
 runs extracted the cells and graded nothing, which is not the same as a spec row failing);
-`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — three recorded rows
-fail (T-19 since the #398 adoption; T-24 and T-25 since the DR-0031 pad-diode adoption), so the aggregate's envelope is `status: fail`; that is the report following the records,
+`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — two recorded rows
+fail (T-19 on the #398 receiver and T-25 on the DR-0031 data RX pad), so the aggregate's envelope is `status: fail`; that is the report following the records,
 not a spec target being missed by the report);
 every other row reads
 `unmet` / `no_evidence`, which is the honest state until evidence is cited. Evidence paths resolve
@@ -149,19 +149,9 @@ and LVS for the promoted cell are tracked in #435.
 `5.analog` cites five `klt sim` reports as a list, each naming the `rows` it covers, and
 `spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, 15 covered and
 3 declared gaps. The item reads **`unmet` / `check_failed`** with
-`failed_rows: ["T-06", "T-07", "T-08", "T-11", "T-24", "T-25", "T-28"]` and `uncovered_rows: []`
-(only T-24 and T-25 actually fail; see the note below the paragraph): T-24 on the promoted pad netlist (DR-0031) measures 110.89 fF worst
-against the 100 fF target (recorded failure; the operator ruling holds the fallback column),
-and the T-25 transient (`sim/esd-transient/records/20261123T211728Z/`, whole I/O cell) fails
-its pre-stated receiver-isolation bound and is with the operator. Every other envelope passes.
-
-`failed_rows` lists five rows that **pass**: T-06, T-07, T-08, T-11 and T-28 are credited as
-failed because a failing `klt sim` envelope credits none of its passing `spec_row`-tagged rows
-(2AMLogic/klayout-tools#6027, fixed on klayout-tools main after the `v0.9.2` tag), and
-`signoff/KLT_VERSION` pins 0.9.0, so no released klt carries the fix here. The per-row truth is
-in the dc-static record's `rows.json` (T-06 180/0, T-07 135/0, T-08 90/0, T-11 45/0, T-28
-225/0, as pass/fail corner counts; only T-24 fails, 90/45). Do not read `failed_rows` as a regression of
-those five.
+`failed_rows: ["T-25"]` and `uncovered_rows: []`. The simulated data RX pad
+passes T-24 at all 45 corners. Its 0.5 A positive pulse exceeds the 3.5 V PADI
+screen in both supply states. T-25 remains open for the q314 secondary-clamp revision.
 
 Three of those gaps are **pending** — a measurement not yet made, which closes when the work is
 done; progress toward T1 is tracked in #3, not here. Those three are T-20, T-21 and T-29,
@@ -183,11 +173,11 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 
 | envelope | rows | result |
 |---|---|---|
-| `sim/dc-static/records/20261123T211634Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 | 45/45 corners pass for T-06/07/08/11/28; **T-24 fails 100 fF** (re-run on the promoted `diodevdd_2kv` netlist, DR-0031: 91.8 / 97.6 / 110.9 fF at 0 V / VDDIO/2 / VDDIO, worst `ss/1.080V/125C`) |
+| `sim/dc-static/records/20261203T172806Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 | All six rows pass at 45/45 corners. Data RX T-24 maxima are 41.91 / 46.43 / 55.80 fF at 0 / half / full VDDIO. Full bias at FF, 1.08 V, 125 °C binds. |
 | `sim/channel-eye/records/20261123T093440Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 | 45/45 corners pass (CH, simulated; #398 re-run on the split; T-16 binding margin unchanged, T-26 energy per bit 0.387-0.741 pJ, +9.4-22.3 % per corner from the standing divider/tail current) |
 | `sim/clock-path/records/20261123T091724Z/report.json` | T-17 | 45/45 corners pass (CH; #398 re-run on the split; T-17 still inside +/-3 %; the t02 separations the two-edge disposition reads are in its `report_only_ranges`) |
 | `sim/channel-model/records/20261121T000100Z/report.json` | T-12 | 675/675 corners pass (CH, simulated; netlist vs declared table) |
-| `sim/esd-transient/records/20261123T211728Z/report.json` | T-25 | **fails**: peak `|V(PADI)|` 5.13 V powered / 3.91 V unpowered vs 3.5 V on the positive pulse (whole I/O cell, nominal corner, DR-0031; with the operator) |
+| `sim/esd-transient/records/20261203T172624Z/report.json` | T-25 | **Fails** the 3.5 V isolation bound. On the positive pulse, data RX peak PADI is 6.346 V powered and 5.146 V unpowered. |
 
 The declared row set is every row in `spec/target-spec.md` whose verification column has a
 plain `SIM` leg and that is not owned by item 5 / digital or item 6 (`SIM-MC`: T-10, T-13,
@@ -467,7 +457,7 @@ carry extra entries the manifest does not cite; the check is one-directional.
 **Item 8 currently reads `unmet` / `check_failed`, and that is the honest state.**
 T-19 has a committed `klt yield` record whose verdict is `fail` (the #398 adoption's
 recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`), so the
-envelope is `status: fail` and the aggregate says so -- one failing row of 30; T-10 now
+envelope is `status: fail` and the aggregate says so -- T-19 and T-25 fail among the 30 rows; T-10 now
 passes on the adopted cell (`sim/mc/records/20261123T092848Z-t10/`), the failure this
 item used to carry. T-15 and T-16 pass on the #398 re-runs
 (`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the

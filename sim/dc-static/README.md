@@ -10,11 +10,18 @@ table (`sim/pvt_full.py`) rather than restating it; CI checks both that the comm
 requests reproduce (`gen_dc_static.py --check`) and that every committed `sim/` request
 agrees with the table (`scripts/ci/check_corner_bundles.py`).
 
-**Status: recorded, five records (append-only).** The two below are the item 5 pair; see
-"ESD pad diode against T-24" for `20261110T084631Z`, "Batch run history" for the #142
-re-check `20261112T001207Z` and the #408 re-run `20261123T001034Z`, which is the record the
-manifest cites (the #142 one predates `e47bb80` and its closure names `aib_pad_esd.spice` at
-`78e22362...`).
+**Current item 5 record.** `records/20261203T172806Z/` covers all 45 corners on
+the promoted diode. The data RX pad (`aib_pad_esd` and `aib_rx_data`) measures
+41.91 / 46.43 / 55.80 fF worst case at 0 / half / full VDDIO. All 135 T-24
+measurements pass the 100 fF target. The full-bias maximum is at FF, 1.08 V,
+125 °C. The separate TX pad carries the driver and its ESD network for the leakage
+and pull tests. All six DC-static rows pass. The 20261123T211634Z record measured
+110.89 fF on a composite ESD + TX + RX pin. Earlier records below describe the
+assemblies and grades at the time of their runs.
+
+The cited run used ngspice 47, PDK v0.3.0 and klt 0.9.0. From this directory with
+the PDK and OSDI models installed, run `klt sim request.json --backend local-parallel --max-workers 3`. The explicit backend override is
+recorded in `report.json`. The fleet submission profile was unavailable on this host.
 
 - `records/20261108T002904Z/` (batch `klt-sim-abe0ec2c5d05`): the first-cut cells. T-07, T-11,
   T-28 pass; T-06 (1 mA load), T-08, T-24 fail (issue #130). Untouched.
@@ -112,13 +119,11 @@ Test conditions chosen here, not given by the spec (flagged for ratification):
   which leads to the receiver gates.
 - **T-24 is an extracted-capacitance estimate** from the model small-signal admittance at
   500 MHz, labelled as such. The PDK `bondpad` is an empty placeholder, so no bond pad
-  is in it; post-layout PEX is out of scope. It covers the whole pin: ESD, tristated
-  driver drains and receiver.
+  is in it; post-layout PEX is out of scope. The AC stimulus is on the RX pad with its ESD and receiver input.
 - **T-11** is a structural check: a DC sweep of a memoryless inverter pair cannot show
   hysteresis unless the cell has positive feedback, which is what this detects.
 
-Pin assembly: driver and primary ESD stage on `PAD`, receiver behind the ESD series
-resistor on `PADI`. The assembly itself is another issue.
+The RX pad has the receiver behind the ESD series resistor on `PADI`. The TX pad has the driver on `PAD`. The two pads have independent current probes.
 
 Scope: every row here is `BOTH` (channel and test configuration); no channel model is used.
 

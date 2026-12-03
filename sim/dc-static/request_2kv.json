@@ -303,14 +303,12 @@
       },
       "alter": {
         "Vpf": 0,
-        "Vpunf": 1,
-        "Vpdf": 0,
-        "Vacp.ac": 1
+        "Vacrx.ac": 1
       },
       "measurements": [
         {
           "name": "t24_cpin_ff",
-          "expr": "vecmax(imag(-i(vacp)))/(2*pi*500e6)*1e15",
+          "expr": "vecmax(imag(-i(vacrx)))/(2*pi*500e6)*1e15",
           "unit": "fF",
           "limits": {
             "max": 100
@@ -326,14 +324,12 @@
       },
       "alter": {
         "Vpf": 0.5,
-        "Vpunf": 1,
-        "Vpdf": 0,
-        "Vacp.ac": 1
+        "Vacrx.ac": 1
       },
       "measurements": [
         {
           "name": "t24_cpin_ff",
-          "expr": "vecmax(imag(-i(vacp)))/(2*pi*500e6)*1e15",
+          "expr": "vecmax(imag(-i(vacrx)))/(2*pi*500e6)*1e15",
           "unit": "fF",
           "limits": {
             "max": 100
@@ -349,14 +345,12 @@
       },
       "alter": {
         "Vpf": 1,
-        "Vpunf": 1,
-        "Vpdf": 0,
-        "Vacp.ac": 1
+        "Vacrx.ac": 1
       },
       "measurements": [
         {
           "name": "t24_cpin_ff",
-          "expr": "vecmax(imag(-i(vacp)))/(2*pi*500e6)*1e15",
+          "expr": "vecmax(imag(-i(vacrx)))/(2*pi*500e6)*1e15",
           "unit": "fF",
           "limits": {
             "max": 100

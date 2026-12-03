@@ -3,7 +3,7 @@
 
 Stdlib only. `python3 -I sim/esd-transient/gen_esd_transient.py [--check]` writes (or
 checks) the committed request, request.json, for tb_esd_transient.cir (issue #196: the
-T-25 SIM leg, the 0.5 A ESD discharge transient, DR-0030).
+T-25 SIM leg, the 0.5 A ESD discharge transient, DR-0031).
 
 T-25's grid column is n/a: this is a single-configuration bench, not a grid. The corners
 object is the PVT-FULL bundle restricted to its nominal point (mos_tt, 1.20 V, 27 C --
@@ -14,16 +14,17 @@ local (`backend: "local"`, one unit); no `--wait-for-capacity` and no fleet are 
 Two tran steps alter Vddio between powered (1.2 V) and unpowered (0 V, the discharge
 case); both pulse polarities fire inside each step and the per-measurement time windows
 separate them (see the bench header). Pulse shape and the pass bounds below are fixed by
-DR-0030 before the run; they are not edited after it.
+DR-0031 before the run; they are not edited after it.
 
 Graded T-25 measurements, per step:
   - peak |V(PAD)| and peak |V(PADI)| per polarity (the clamp-path impedance and the
     isolation the secondary stage must absorb);
   - the protected-branch current per polarity (the XResd + secondary-stage branch);
   - the recovery ratio per polarity: |V(PAD)| 1 ns after the crest over its own peak
-    (derived, top level: the node discharges through the clamp path -- about 2 time
-    constants of R_path*C_node, R_path from DR-0018's measured forward resistance and
-    C_node from T-24 -- not a node stuck at its peak).
+    (the DR-0031 pulse-shape screen).
+
+The signed branch currents at the two pulse crests are report-only. The pad-node
+sum includes XDp1, XMn1 and XResd. XMclamp is measured separately at the rail.
 
 The three mc_ steps carry no `spec_row`: they are the model check (the conduction models
 the transient credits, measured at the sizes the committed netlist uses), reported, not
@@ -46,14 +47,14 @@ import gen_common  # noqa: E402  (the one write-or-check implementation)
 # bound because the meter pins PADI at 0 V).
 # Measurement windows in the 55 ns transient: window A covers the positive pulse
 # (crest at t = 1.2 ns), window B the negative pulse (crest at t = 51.2 ns); the late
-# windows start 1 ns after the crest (DR-0030's recovery bound).
+# windows start 1 ns after the crest (DR-0031's recovery bound).
 MASK_A = "(time ge 0.8n)*(time le 4n)"
 MASK_B = "(time ge 50.8n)*(time le 54n)"
 LATE_A = "(time ge 2.2n)*(time le 3n)"
 LATE_B = "(time ge 52.2n)*(time le 53n)"
 I_PADI = "i(vmeas_padi)"
 TRAN = {"kind": "tran", "args": "1p 55n 0 5p"}
-# DR-0030 s5 bounds, stated before the run.
+# DR-0031 s5 bounds, stated before the run.
 MAX_VPAD_POS = 7.0      # V, positive-pulse peak |V(PAD)|
 MAX_VPAD_NEG = 3.0      # V, negative-pulse peak |V(PAD)|
 MAX_VADI = 3.5          # V, |V(PADI)| either polarity
@@ -70,7 +71,7 @@ def meas(name: str, expr: str, unit: str, limits: dict, graded: bool = True) -> 
 
 
 def tran_step(name: str, alter: dict) -> dict:
-    """One supply state, both pulse polarities, DR-0030 bounds."""
+    """One supply state, both pulse polarities, DR-0031 bounds."""
     return {
         "name": name,
         "analysis": TRAN,
@@ -88,6 +89,12 @@ def tran_step(name: str, alter: dict) -> dict:
                  {"max": MAX_IPADI}),
             meas("t25_ipadi_neg_pk_a", f"vecmax(abs({I_PADI})*{MASK_B})", "A",
                  {"max": MAX_IPADI}),
+            # Signed currents into each device at the same 0.5 A source crest.
+            *[{"name": f"{device}_{polarity}_crest_a", "unit": "A",
+               "spice": f".meas tran {device}_{polarity}_crest_a "
+                        f"FIND i(v.xpad.v_{device}) AT={crest}"}
+              for polarity, crest in (("pos", "1.2n"), ("neg", "51.2n"))
+              for device in SENSE_PINS],
             # feeds the derived recovery ratio; grades nothing itself
             meas("pad_late_pos_v", f"vecmax(abs(v(pad_t))*{LATE_A})", "V",
                  None, graded=False),
@@ -141,7 +148,7 @@ def steps() -> list:
 
 
 def derived() -> list:
-    """The DR-0030 recovery ratios: late-window |V(PAD)| over its own peak, per step
+    """The DR-0031 recovery ratios: late-window |V(PAD)| over its own peak, per step
     and polarity. Top level (like dc-static's t11_hyst_mv), graded T-25; names carry
     the step because top-level measurement names are globally unique."""
     out = []
@@ -168,14 +175,46 @@ def request() -> dict:
         "analysis_steps": steps(),
         "measurements": derived(),
         "options": {"stage_model_inputs": True, "fail_on_diagnostic": ["nonconvergence"],
-                    "timeout_s": 120, "keep_artifacts": False,
+                    "timeout_s": 600, "keep_artifacts": False,
                     "osdi_preload": pvt_full.osdi_preload()},
         "backend": "local",
     }
 
 
+# Device, zero-based terminal index, and expected net. The sense-source polarity
+# is positive into that terminal. XMclamp is on VDDIO, downstream of XDp1.
+SENSE_PINS = {"xdp1": (1, "PAD"), "xmn1": (0, "PAD"),
+              "xmclamp": (0, "VDDIO"), "xresd": (0, "PAD")}
+
+
+def sensed_pad() -> str:
+    """Insert ideal series ammeters in the committed ESD cell for the stressed DUT."""
+    source = HERE.parents[1] / "design/aib_pad_esd.spice"
+    out = ["* Generated by gen_esd_transient.py from design/aib_pad_esd.spice."]
+    seen = set()
+    for line in source.read_text().splitlines():
+        fields = line.split()
+        device = fields[0].lower() if fields else ""
+        if device == ".subckt" and fields[1] == "aib_pad_esd":
+            fields[1] = "aib_pad_esd_sensed"
+            line = " ".join(fields)
+        elif device in SENSE_PINS:
+            pin, net = SENSE_PINS[device]
+            if fields[pin + 1] != net or device in seen:
+                raise ValueError(f"unexpected {device} terminal in {source}")
+            seen.add(device)
+            fields[pin + 1] = f"sense_{device}"
+            out.append(f"V_{device} {net} {fields[pin + 1]} 0")
+            line = " ".join(fields)
+        out.append(line)
+    if seen != SENSE_PINS.keys():
+        raise ValueError(f"missing sense terminal(s): {SENSE_PINS.keys() - seen}")
+    return "\n".join(out) + "\n"
+
+
 def main() -> int:
-    outputs = {"request.json": json.dumps(request(), indent=2) + "\n"}
+    outputs = {"request.json": json.dumps(request(), indent=2) + "\n",
+               "pad_sensed.inc": sensed_pad()}
     return gen_common.write_or_check(outputs, base=HERE, description=__doc__.splitlines()[0])
 
 
