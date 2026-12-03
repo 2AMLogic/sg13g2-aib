@@ -156,15 +156,13 @@ record; N = 8 function is covered by `verification/klt/datapath_n8.json`.
 
 ## Item 5 / analog: the declared row set
 
-The five families below cover 15 of the 18 declared analog SIM rows. Item 5
-reads `unmet` / `check_failed` because T-25 fails its isolation screen. Three
+The three cited families cover eight of the 18 declared analog SIM rows. Item 5
+reads `unmet` / `check_failed` because T-25 fails its isolation screen. Ten
 declared gaps remain. Each record gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
 | dc-static | `dc-static/records/20261203T200536Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 |
-| channel-eye (CH) | `channel-eye/records/20261123T093440Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 |
-| clock-path | `clock-path/records/20261123T091724Z/report.json` | T-17 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
 | esd-transient (data RX) | `esd-transient/records/20261203T175539Z/report.json` | T-25 |
 
@@ -188,8 +186,8 @@ mix a modeled-channel claim with a test-configuration one. `spec/test-configurat
 those apart.
 
 **Declared gaps.** A gap keeps item 5 / analog `unmet`; it is not a deferral of the row.
-All three are *pending* — a measurement that has not been made yet, and the gap closes
-when it is. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
+Seven gaps need reruns on the promoted pad. The table also lists the three
+rows awaiting their original measurements. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
 `sim/channel-model/` (below) covers it. T-02, T-04 and T-05 are no longer declared: DR-0026 removes the T-02/T-04 `SIM`
 legs and DR-0028 removes T-05's (no bound exists in the specification for any of the three),
 so the "plain `SIM` leg" rule yields this 18-row set mechanically. T-05's measured load and
@@ -199,6 +197,8 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 
 | row | why no envelope covers it | issue |
 |---|---|---|
+| T-01, T-09, T-15, T-16, T-18, T-26 | channel-eye results use the earlier antenna-diode pad | #435 |
+| T-17 | clock-path results use the earlier antenna-diode pad | #435 |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
 | T-29 | no loopback mux exists in `design/`, so L1/L2 cannot be exercised; also a TC row | #176 |
@@ -229,13 +229,13 @@ margin in the design, with the 470-530 ps window and the declared +20 % channel-
 **19.92 ps** worst-case T-16 margin across the four spread pairs
 ([`channel-eye/records/20261118T220000Z-t16-sizing/README.md`](channel-eye/records/20261118T220000Z-t16-sizing/README.md)).
 
-The spread record is **supporting evidence for the six dependent rows, not cited for T-12**. Probed
+The spread record documents the earlier pad. The promoted pad awaits the #435 spread run. Probed
 with the pinned grader (klt 0.9.0, a scratch copy of the manifest, nothing committed): citing
 it with `rows: ["T-12"]` grades item 5 `unmet` / `invalid_evidence` ("a member names a row
 that is undeclared or a declared gap") while T-12 is a declared gap, and `unmet` /
 `partial_coverage` with `uncovered_rows: ["T-12"]` once it is not — because coverage is
-derived from the `spec_row` tags the report carries, and no measurement carries T-12. So the
-six dependent rows keep their nominal citation (`20261123T001529Z-ch`), unchanged.
+derived from the `spec_row` tags the report carries, and no measurement carries T-12. The earlier
+nominal channel run (`20261123T001529Z-ch`) is also historical.
 
 ### The decompressed `report.json` copies
 

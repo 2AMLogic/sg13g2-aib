@@ -70,7 +70,7 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   PVT-FULL, wider than T-08's 2x window, so no width closes it; the poly leg compresses it.
 - `aib_tx_data` (#142): the predriver NOR pull-up `XMnr1p`/`XMnr2p` is 8u/ng=4 (was 4u/ng=2).
   The fall edge charged the 22u `XMn` gate through two series PMOS and ran about 41 ps slower
-  than the rise; balanced, the data-to-clock offset (T-16) closes at 45/45 corners.
+  than the rise. With the balanced predriver, the earlier pad passed T-16 at 45/45 corners.
 - `aib_pad_esd`: `XDp1` is the PDK pad diode `diodevdd_2kv` (`sg13g2_esd.lib`, shipped
   `DEV_A=35`; was the 4.5u x 4.5u `dpantenna`), adopted by DR-0031 (issue #196, operator
   ruling q210). T-24 remains at the operator's 200 fF fallback column. The data RX
@@ -80,7 +80,7 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   6.346 V powered and 5.146 V unpowered against 3.5 V. The operator assigned
   the secondary clamp revision to q314. `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
   predates it). Layout is stale against this cell (#435).
-- `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). The channel-bench T-16 margin at the
+- `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). On the earlier antenna-diode pad, the channel-bench T-16 margin at the
   declared kr = kc = 1.2 corner was 1.331 ps; with this change the worst margin over PVT-FULL x the four
   (kr, kc) spread pairs is 19.92 ps. T-08 (min margin bound 42.86 ohm) and T-24 (worst 96.42 fF) are unchanged
   in the dc-static runs (before DR-0031's diode change). `XResd` is the receiver-isolation element; DR-0031's
@@ -118,8 +118,9 @@ cell as first committed (#35) — and `aib_rx_data` carries the adopted stage fo
 lanes (and the spares, which are data-lane spares). The study's variant-d measured exactly
 this split; the landed re-run reproduces it (below).
 
-**Recorded results on the landed split** (all simulated, pre-layout, batch fleet; the
-records are the evidence, this note quotes them):
+**Recorded results on the #398 receiver split.** The channel, clock-path and RX skew
+simulations below used the antenna-diode pad. The DR-0031 data RX now peaks at 55.80 fF on T-24.
+The channel, clock and skew measurements on the promoted assembly await #435.
 
 | Quantity | Result | Record |
 |---|---|---|
@@ -155,7 +156,7 @@ records are the evidence, this note quotes them):
 
 **Two-edge timing disposition (the DDR sampling decision).** A passing T-16 at the RX pins
 does not establish margin at the receiver outputs, so the four signed t02 separations were
-read per corner from the landed clock-path record (all values at the RX **outputs**;
+read per corner from the #398 antenna-diode clock-path record (all values at the RX **outputs**;
 `t02_dr_cr` a, `t02_df_cf` b, `t02_cr_df` c, `t02_cf_dr` d; UI 1000 ps, nominal 500 each).
 With one legal forwarded-clock phase phi per operating condition — both clock edges shifted
 together, the alignment's one degree of freedom — the DDR margins are

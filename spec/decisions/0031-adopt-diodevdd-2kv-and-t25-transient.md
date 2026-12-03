@@ -23,9 +23,9 @@ DR-0017 closed T-24 at 96.4 fF by shrinking the primary diode to a 4.5 µm × 4.
 series resistance at 4.5 µm × 4.5 µm (20 µm²), so it cannot carry the T-25 discharge
 credibly. (The secondary `XDp2` is the 2 µm × 2 µm `dpantenna`: from `diodes.lib`
 `DEV_A=4, DEV_P=8, DEV_C=4` its series resistance is about 27 kΩ, more than 3× higher.) DR-0018
-measured the PDK pad diodes (`sg13g2_esd.lib`) and found the pair cannot close at the
-target: with `diodevdd_2kv` as `XDp1`, T-24 is 108.9 fF worst case against the 100 fF
-target — inside the 200 fF fallback, outside the target. DR-0018 named the two fallbacks,
+measured the PDK pad diodes (`sg13g2_esd.lib`) on the earlier receiver. With
+`diodevdd_2kv` as `XDp1`, that assembly reached 108.9 fF against the 100 fF
+target and 200 fF fallback. DR-0018 named the two fallbacks,
 each needing its own decision: the PDK `sg13g2_io` cells at 80 µm pitch, or a lower T-25
 target. The #337 study (PR merged 2026-11-19, `sim/io-cell-study/records/20261118T213945Z/`)
 measured the PDK cells. **Correction (EE-key, 2026-11-30):** T-24 alone does not rule the
@@ -40,21 +40,23 @@ operator ruling**, not because T-24 fails it. The numbers went back to the opera
 option (a), and the ruling adopted option (a): `diodevdd_2kv` at 55 µm, T-24 at its
 fallback column.
 
-The #251 sizing study (`sim/channel-eye/records/20261118T220000Z-t16-sizing/`) had already
-run the diode question for T-16: candidate **K02** — `diodevdd_2kv` as `XDp1` at the
-committed `XResd` (`w=2u l=1u`) and `XMn1` (`w=20u ng=10`) — screens at a 22.07 ps T-16
-worst margin at +20 % R and +20 % C (SS/FS, 1.08 V, −40/125 °C), against S07's 21.70 ps for the antenna diode
-(the same netlist that closed T-24 at the target). The study states the conclusion holds
-whichever diode #196 selects.
+The historical #251 sizing study compared K02 (`diodevdd_2kv`) with S07
+(`dpantenna`). At +20 % channel R and C, K02 had 22.07 ps of T-16 margin and
+S07 had 21.70 ps over the screen corners (SS/FS, 1.08 V, −40/125 °C).
+K02 drove the protected side of `XResd` and used the same receiver for data
+and clock. Its report pins `aib_rx_data.spice` at `43f326de`. The implemented
+TX drives PAD directly, the data RX hashes to `7863828c`, and the clock lane
+uses its own receiver. The promoted assembly's T-16 margin is unverified.
+[Archived sizing results](../../sim/channel-eye/records/20261118T220000Z-t16-sizing/README.md)
+and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen-2kv/tb_body.inc).
 
 ## Decision
 
 1. **Adopt `diodevdd_2kv` as `XDp1`** (anode PAD, cathode VDDIO, the PDK `sg13g2_esd.lib`
    subcircuit instantiated at its shipped `DEV_A=35`), in the committed
    `design/aib_pad_esd.sch` / `.spice`. Nothing else changes: `XResd` stays `w=2u l=1u`
-   (#251). The `l=2u` in `design/aib_pad_esd_2kv.spice` is **not** promoted — that file
-   predates the #251 shortening (its header says it is evidence only), and the #251 study
-   measured the adopted configuration as K02, at the committed 1 µm.
+   (#251). The older `l=2u` variant in `design/aib_pad_esd_2kv.spice` remains
+   the evidence netlist for DR-0018.
 2. **Columns held.**
    - **T-22 at 55 µm (target column), as a design intent, not a measured reading for the
      promoted cell.** `layout/stats/t22-t23.json` measures 55.0 µm against the 55.0 µm target
@@ -86,10 +88,9 @@ whichever diode #196 selects.
      the Result section and the T-22/T-24 columns above are unaffected by it. T-25's
      CDM-voltage half stays unmeasurable (no ESD tester access; `MEAS` is not planned)
      and no CDM level is claimed from a transient.
-   - **T-16**: the K02 screen margin is 22.07 ps at the single +20 % R, +20 % C combination. The full
-     PVT-FULL × spread re-run of the channel benches **on the promoted netlist** is a
-     follow-up issue: the #251 finalist validation at PVT-FULL (180/180) ran on the
-     antenna-diode netlist (S07), not on K02.
+   - **T-16 remains unverified on the promoted assembly.** The 180-corner
+     #251 validation used S07. Issue #435 tracks PVT-FULL × channel R/C spread
+     and mismatch runs using the implemented TX, data RX and clock RX.
 3. **Model check, with its stated test.** The transient below credits two conduction
    models and no others:
    - `diodevdd_2kv` (`sg13g2_esd.lib`): a ngspice level-1 diode with `rs = 289.6/35 ≈
@@ -237,12 +238,11 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
   diode's own layout. The PDK LVS rule identifies one three-terminal device.
   Item `4.analog` grades `unmet` / `check_failed`. The redraw, extraction support
   and a pitch measurement on the promoted cell remain open in #435.
-- **T-16 at PVT-FULL** on the promoted netlist: still the screen only. *Still open
-  (follow-up).*
-- **Other cited records are stale against the promoted netlist**: `main`'s channel-eye,
-  clock-path and Monte Carlo records were run with `design/aib_pad_esd.spice` sha256
-  `4de31ffa…`; the promoted netlist is `3cb704eb…`. They are allowlisted in
-  `scripts/ci/netlist_closure_allowlist.json`, each naming the re-run follow-up.
+- **T-16 and the other historical pad results.** The earlier channel-eye,
+  clock-path and skew Monte Carlo records pin the antenna-diode pad at
+  `4de31ffa`. Items 5 and 6 declare gaps for their rows. Item 8 retains the
+  values and sources for comparison. The promoted pad (`3cb704eb`) awaits the
+  channel, clock and mismatch measurements in #435.
 - **Item 9 inventory**: it lists only the PDK smoke bench by design (no sim family is
   listed); extending it is outside this PR. *Disputed.*
 
@@ -265,9 +265,8 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
 - **The receiver input is assumed high-impedance.** The floating-PADI configuration
   models the `aib_rx_data` gate; a real gate leak or a receiver-side ESD path of its own
   would change the `V(PADI)` excursion the record reports.
-- **T-16 at PVT-FULL on the promoted netlist** is a follow-up (K02 was screened at the
-  spread corners, not validated at PVT-FULL); the committed layout is stale against the
-  netlists (#435) and stays stale by this record.
+- **T-16 on the promoted assembly is unmeasured.** The spread and mismatch
+  reruns and the redraw of the antenna-diode layout are tracked in #435.
 
 ## Effects on other work
 
@@ -276,7 +275,7 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
   control. Then rerun all four per-cell requests and the signoff column on the
   redrawn GDS. The current device counts and reproduction commands are in the
   [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
-- Channel-eye, T-09 and T-16 re-runs on the new netlist are follow-up issues.
+- Rerun channel-eye, clock-path and RX skew mismatch on the DR-0031 assembly (#435).
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.
 - The nominal dc-static run includes `design/aib_pad_esd.spice`. The original

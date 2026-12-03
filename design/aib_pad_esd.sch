@@ -7,8 +7,9 @@ v {xschem version=3.4.7 file_version=1.3
 * as its drain-junction diode, see sim/README.md. Series resistor
 * to the core node PADI, small secondary diode pair at PADI (Dp2 to VDDIO; Mn2 to VSS, a
 * grounded-gate NMOS used as its drain-junction diode, see sim/README.md). Thin-oxide
-* devices only (T-06). T-24 is held at its fallback column (108.9 fF against the 100 fF
-* target, DR-0018/DR-0031); the T-25 0.5 A transient is sim/esd-transient/.
+* devices only (T-06). DR-0018 measured 108.9 fF on the earlier receiver. The DR-0031
+* data RX peaks at 55.80 fF against the 100 fF target. Channel timing at the 200 fF device
+* fallback awaits requalification. The T-25 0.5 A transient is in sim/esd-transient/.
 }
 G {}
 K {}

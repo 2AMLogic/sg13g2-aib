@@ -1,6 +1,14 @@
 {
   "schema_version": 1,
-  "note": "Maps spec rows (spec/target-spec.md, T-01..T-30) to committed records. A row with no entry reads not-yet-measured. Every (record, row) pair signoff/block-manifest.json cites under evidence.\"5.analog\" and evidence.\"6.analog\" must be graded here by an entry citing a file in that same record directory; the generator fails when one is missing, so the manifest is the list of which rows have a record and this file is how each is graded. A row may carry extra entries the manifest does not cite. Grade a row from every record cited for it: one failing record fails the row. Prefer the record's own per-row digest (rows.json, yield.json) over the raw klt sim envelope when the record has one. An entry graded only on a `fail` count passes a row the record merely `reported` (no limits), so grade the record's own `verdict` alongside it. Never edit a spec target to make a row pass. Fields: record (repo path), field (dotted path; [name=X] picks a list item by its name), op (>= <= ==), value or value_field (sibling field of the same record), corner, scope (CH, TC, BOTH or n/a), basis (what the number is), note.",
+  "note": "Maps spec rows (spec/target-spec.md, T-01..T-30) to committed records. The historical_records list identifies results for superseded designs. They are displayed with their values and sources. A row without current evidence reads not-yet-measured. Every (record, row) pair signoff/block-manifest.json cites under evidence.\"5.analog\" and evidence.\"6.analog\" must be graded here by an entry citing a file in that same record directory; the generator fails when one is missing, so the manifest is the list of which rows have a record and this file is how each is graded. A row may carry extra entries the manifest does not cite. Grade a row from every record cited for it: one failing record fails the row. Prefer the record's own per-row digest (rows.json, yield.json) over the raw klt sim envelope when the record has one. An entry graded only on a `fail` count passes a row the record merely `reported` (no limits), so grade the record's own `verdict` alongside it. Never edit a spec target to make a row pass. Fields: record (repo path), field (dotted path; [name=X] picks a list item by its name), op (>= <= ==), value or value_field (sibling field of the same record), corner, scope (CH, TC, BOTH or n/a), basis (what the number is), note.",
+  "historical_records": [
+    "layout/stats/t22-t23.json",
+    "sim/channel-eye/records/20261110T083756Z-tc/rows.json",
+    "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
+    "sim/clock-path/records/20261123T091724Z/rows.json",
+    "sim/mc/records/20261123T093311Z-t15/yield.json",
+    "sim/mc/records/20261123T093311Z-t16/yield.json"
+  ],
   "rows": {
     "T-01": [
       {
@@ -181,7 +189,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-09 (overshoot / undershoot level and dwell at the RX pin, both polarities)",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t09_dwell_over_a = 0.0 (no dwell above the level). This is the CH record the manifest cites under 5.analog; it supersedes the 20261110T082948Z-ch and 20261111T235838Z-ch runs (both describe the pre-e47bb80 pad cell)."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t09_dwell_over_a = 0.0 (no dwell above the level). This CH record superseded the 20261110T082948Z-ch and 20261111T235838Z-ch runs (both describe the pre-e47bb80 pad cell)."
       },
       {
         "record": "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -191,7 +199,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-09 corner-measurements of 720",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t09_dwell_over_a = 0.0 (no dwell above the level). This is the CH record the manifest cites under 5.analog; it supersedes the 20261110T082948Z-ch and 20261111T235838Z-ch runs (both describe the pre-e47bb80 pad cell)."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t09_dwell_over_a = 0.0 (no dwell above the level). This CH record superseded the 20261110T082948Z-ch and 20261111T235838Z-ch runs (both describe the pre-e47bb80 pad cell)."
       },
       {
         "record": "sim/channel-eye/records/20261110T083756Z-tc/rows.json",

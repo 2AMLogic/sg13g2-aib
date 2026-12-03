@@ -12,7 +12,7 @@
     },
     "1.analog": {
       "file": "signoff/attest/item1-analog.json",
-      "content_hash": "sha256:c0d6b4e21c62b0075e2c1f98ae16c574a7fddcf35609a8e069d5f08b70cdbe90"
+      "content_hash": "sha256:d190e1638ff21ef98d5b7270fc29abcc702636825bd08e7100499335267405e4"
     },
     "2.analog": {
       "file": "signoff/attest/item2-analog.json",
@@ -49,25 +49,6 @@
           "T-11",
           "T-24",
           "T-28"
-        ]
-      },
-      {
-        "file": "sim/channel-eye/records/20261123T093440Z-ch/report.json",
-        "content_hash": "sha256:ea9fdd160c303863293109db99ac0f38cdf219d061eb482b50f922f1caad4419",
-        "rows": [
-          "T-01",
-          "T-09",
-          "T-15",
-          "T-16",
-          "T-18",
-          "T-26"
-        ]
-      },
-      {
-        "file": "sim/clock-path/records/20261123T091724Z/report.json",
-        "content_hash": "sha256:3ea39be918568f7118f3a06071aff9c8a793a905fc4ad3ae944dc68e76c7f4ac",
-        "rows": [
-          "T-17"
         ]
       },
       {
@@ -117,20 +98,6 @@
         ]
       },
       {
-        "file": "sim/mc/records/20261123T093311Z-t15/yield.json",
-        "content_hash": "sha256:c0a80949ababde677eb17d299e8e163643eaaa60b28d089b4708536794c0c402",
-        "rows": [
-          "T-15"
-        ]
-      },
-      {
-        "file": "sim/mc/records/20261123T093311Z-t16/yield.json",
-        "content_hash": "sha256:6ad0a490f7dd718509cd50343a8b1ea284c29e4fcbd2bc71b47a97472b7b886f",
-        "rows": [
-          "T-16"
-        ]
-      },
-      {
         "file": "sim/mc/records/20261123T094302Z-t19/yield.json",
         "content_hash": "sha256:4a678b113f73b82298f94c173ecbf9f721fe7b7b6efb84b14962e5412573956f",
         "rows": [
@@ -173,11 +140,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:914cf317051b2815f30b0844d1e0f24a71b5a4855e1d0f346102745dc9dbd2e1"
+      "content_hash": "sha256:1436207d450358947da4655436f8753303bd203b96be2c7cf0fe8d341282dca6"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:914cf317051b2815f30b0844d1e0f24a71b5a4855e1d0f346102745dc9dbd2e1"
+      "content_hash": "sha256:1436207d450358947da4655436f8753303bd203b96be2c7cf0fe8d341282dca6"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -223,7 +190,8 @@
   "spec_rows": {
     "5.analog": [
       {
-        "id": "T-01"
+        "id": "T-01",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
         "id": "T-06"
@@ -235,7 +203,8 @@
         "id": "T-08"
       },
       {
-        "id": "T-09"
+        "id": "T-09",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
         "id": "T-11"
@@ -244,16 +213,20 @@
         "id": "T-12"
       },
       {
-        "id": "T-15"
+        "id": "T-15",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
-        "id": "T-16"
+        "id": "T-16",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
-        "id": "T-17"
+        "id": "T-17",
+        "gap": "The clock-path record used the earlier antenna-diode pad. The DR-0031 assembly needs a new clock-path run. Tracked in #435"
       },
       {
-        "id": "T-18"
+        "id": "T-18",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
         "id": "T-20",
@@ -270,7 +243,8 @@
         "id": "T-25"
       },
       {
-        "id": "T-26"
+        "id": "T-26",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
         "id": "T-28"
@@ -293,10 +267,12 @@
         "gap": "no campaign yet; tracked in #136"
       },
       {
-        "id": "T-15"
+        "id": "T-15",
+        "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
       },
       {
-        "id": "T-16"
+        "id": "T-16",
+        "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
       },
       {
         "id": "T-19"

@@ -39,13 +39,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:c0d6b4e21c62b0075e2c1f98ae16c574a7fddcf35609a8e069d5f08b70cdbe90",
+        "content_hash": "sha256:d190e1638ff21ef98d5b7270fc29abcc702636825bd08e7100499335267405e4",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:c0d6b4e21c62b0075e2c1f98ae16c574a7fddcf35609a8e069d5f08b70cdbe90",
+          "content_hash": "sha256:d190e1638ff21ef98d5b7270fc29abcc702636825bd08e7100499335267405e4",
           "input_verified": true,
           "members": [
             {
@@ -53,7 +53,7 @@
                 "path": "design/aib_pad_esd.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:cba3bd55e268562bcf81b8b4ff80b8f0eb356d34d08e72262344be5d559edd79",
+              "content_hash": "sha256:4f8a52833ae8747172b51b7ab8b7f85cd7c11e6c6d47965488b39d77d0fdcb4b",
               "status": "verified"
             },
             {
@@ -540,27 +540,6 @@
           "reason": null
         },
         {
-          "citation": "sim/channel-eye/records/20261123T093440Z-ch/report.json",
-          "rows": [
-            "T-01",
-            "T-09",
-            "T-15",
-            "T-16",
-            "T-18",
-            "T-26"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
-          "citation": "sim/clock-path/records/20261123T091724Z/report.json",
-          "rows": [
-            "T-17"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
           "citation": "sim/channel-model/records/20261121T000100Z/report.json",
           "rows": [
             "T-12"
@@ -594,6 +573,30 @@
         "uncovered_rows": [],
         "declared_gaps": [
           {
+            "id": "T-01",
+            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+          },
+          {
+            "id": "T-09",
+            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+          },
+          {
+            "id": "T-15",
+            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+          },
+          {
+            "id": "T-16",
+            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+          },
+          {
+            "id": "T-17",
+            "gap": "The clock-path record used the earlier antenna-diode pad. The DR-0031 assembly needs a new clock-path run. Tracked in #435"
+          },
+          {
+            "id": "T-18",
+            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+          },
+          {
             "id": "T-20",
             "gap": "no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-19 and T-21, both open. Tracked in #194"
           },
@@ -602,25 +605,22 @@
             "gap": "SIM half of the dll-interface contract; this repo does not design a DLL (CLAUDE.md, DR-0020). #175 delivered the sibling comparison only. Tracked in #195"
           },
           {
+            "id": "T-26",
+            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+          },
+          {
             "id": "T-29",
             "gap": "no loopback mux exists in design/, so L1/L2 cannot be exercised; also a TC row. Tracked in #176"
           }
         ],
         "unratified_rows": [],
         "row_sources": {
-          "T-01": "derived",
           "T-06": "asserted",
           "T-07": "asserted",
           "T-08": "asserted",
-          "T-09": "derived",
           "T-11": "asserted",
           "T-12": "derived",
-          "T-15": "derived",
-          "T-16": "derived",
-          "T-17": "derived",
-          "T-18": "derived",
           "T-24": "asserted",
-          "T-26": "derived",
           "T-28": "asserted"
         }
       }
@@ -761,22 +761,6 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261123T093311Z-t15/yield.json",
-          "rows": [
-            "T-15"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
-          "citation": "sim/mc/records/20261123T093311Z-t16/yield.json",
-          "rows": [
-            "T-16"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
           "citation": "sim/mc/records/20261123T094302Z-t19/yield.json",
           "rows": [
             "T-19"
@@ -801,13 +785,19 @@
           {
             "id": "T-14",
             "gap": "no campaign yet; tracked in #136"
+          },
+          {
+            "id": "T-15",
+            "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
+          },
+          {
+            "id": "T-16",
+            "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
           }
         ],
         "unratified_rows": [],
         "row_sources": {
-          "T-10": "asserted",
-          "T-15": "asserted",
-          "T-16": "asserted"
+          "T-10": "asserted"
         }
       }
     },
