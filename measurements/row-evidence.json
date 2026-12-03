@@ -275,7 +275,7 @@
         "record": "sim/mc/records/20261123T093311Z-t15/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "The #398 pre-layout simulation used the split cells on CH-3MM-RC. The pooled 95% lower bound is 10.4 against seven. The lowest per-corner point estimate is 13.69.",
+        "note": "The #398 pre-layout simulation used the split cells on CH-3MM-RC. The pooled 95% lower bound is 10.4 against seven. The lowest per-corner point estimate is 13.69. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. The failing 2026-11-10 run predates the TX predriver widening (89d803b) and XResd shortening (e47bb80). The reruns also changed dio_tt to dio_ss/dio_ff at ss/ff and upgraded ngspice from 46 to 47, so the comparison cannot isolate the resize effect.",
         "field": "status",
         "op": "==",
         "value": "pass",
@@ -334,7 +334,7 @@
         "record": "sim/mc/records/20261123T093311Z-t16/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "The #398 pre-layout simulation used the split cells on CH-3MM-RC. The pooled 95% lower bound is 8.4 against seven. The lowest per-corner point estimate is 6.18.",
+        "note": "The #398 pre-layout simulation used the split cells on CH-3MM-RC. The pooled 95% lower bound is 8.4 against seven. The lowest per-corner point estimate is 6.18. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. The failing 2026-11-10 run predates the TX predriver widening (89d803b) and XResd shortening (e47bb80). The reruns also changed dio_tt to dio_ss/dio_ff at ss/ff and upgraded ngspice from 46 to 47, so the comparison cannot isolate the resize effect.",
         "field": "status",
         "op": "==",
         "value": "pass",
@@ -592,17 +592,17 @@
         "field": "status",
         "op": "==",
         "value": "pass",
-        "corner": "PVT-FULL, 45 corners (pooled)",
+        "corner": "45 corners (pooled, dio_tt at ss and ff)",
         "scope": "Historical unloaded TX pair",
         "basis": "pre-layout TX pad simulation, klt yield verdict",
-        "note": "All 900 draws on the November 12 pad cell were within ±40 ps. Both lane supplies moved together."
+        "note": "All 900 draws on the November 12 pad cell were within ±40 ps. Both lane supplies moved together. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive."
       },
       {
         "record": "sim/mc/records/20261112T080126Z-t13/yield.json",
         "field": "measurements[name=t13_skew_ps].sigma_target.lower_bound",
         "op": ">=",
         "value_field": "measurements[name=t13_skew_ps].sigma_target.k",
-        "corner": "PVT-FULL, 45 corners (pooled)",
+        "corner": "45 corners (pooled, dio_tt at ss and ff)",
         "scope": "Historical unloaded TX pair",
         "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)"
       }
@@ -613,17 +613,17 @@
         "field": "status",
         "op": "==",
         "value": "pass",
-        "corner": "PVT-FULL, 45 corners (pooled)",
+        "corner": "45 corners (pooled, dio_tt at ss and ff)",
         "scope": "Historical unloaded TX pair",
         "basis": "pre-layout TX pad simulation, klt yield verdict",
-        "note": "All 900 draws on the November 12 pad cell were within ±20 ps. Both lane supplies moved together."
+        "note": "All 900 draws on the November 12 pad cell were within ±20 ps. Both lane supplies moved together. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive."
       },
       {
         "record": "sim/mc/records/20261112T080126Z-t14/yield.json",
         "field": "measurements[name=t14_dev_from_half_ui_ps].sigma_target.lower_bound",
         "op": ">=",
         "value_field": "measurements[name=t14_dev_from_half_ui_ps].sigma_target.k",
-        "corner": "PVT-FULL, 45 corners (pooled)",
+        "corner": "45 corners (pooled, dio_tt at ss and ff)",
         "scope": "Historical unloaded TX pair",
         "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)"
       }

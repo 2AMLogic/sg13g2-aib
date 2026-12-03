@@ -6,7 +6,7 @@
     "release_tag": "v0.3.0"
   },
   "row": "T-13",
-  "claim_scope": "BOTH. CH: the near-side output is the same TX cell and pad before the declared channel (spec/channel/channel_rc.cir adds nothing here). TC: spec/test-configuration.md:72 reads the on-die array skew through the shmoo; this record is the single-lane-pair statistical spread of that skew, pre-layout, not the array measurement and not a wire-bond loopback result",
+  "claim_scope": "Historical pre-layout skew of one unloaded TX-pad pair for the edge combination in this bench. CH closure requires the declared channel load and lane and DDR-edge coverage. TC array skew requires the on-die array shmoo.",
   "bench": "tb_t13.cir: lane A rises, lane B (complement) falls, launched together; skew = lane-B falling minus lane-A rising crossing of the TX pad node (after the driver and its pad ESD cell, no channel, no receiver) at mid-rail",
   "skew_definition": "signed difference, limits +-bound, target_sigma 7 each side (DR-0019)",
   "requests": {
@@ -70,5 +70,5 @@
     "normality": "rejected",
     "negative_control": "detected"
   },
-  "note": "T-13 FAILS the 7-sigma gate (lower confidence bound 5.79 against 7): pooled over the 45-corner grid mean 2.5 ps, sigma 6.2 ps, sigma-to-spec 6.08 against 7. No draw falls outside the limit (worst 18.3 ps against 40); the row fails on the tail the spec asks for (14 sigma peak-to-peak), not on a sampled violation. The distribution is not normal (Anderson-Darling rejected), so the normal-model sigma-to-spec is indicative. Pooled grid, as for T-10. Recorded, not tuned; the limit and the sigma convention are not relaxed. Negative control: an extra 2 pF on lane B's pad (tb_t13_ctl.cir, not design evidence), detected (0 of 900 pass)."
+  "note": "T-13 FAILS the 7-sigma gate (lower confidence bound 5.79 against 7): pooled over the 45-corner grid mean 2.5 ps, sigma 6.2 ps, sigma-to-spec 6.08 against 7. No draw falls outside the limit (worst 18.3 ps against 40); the row fails on the tail the spec asks for (14 sigma peak-to-peak), not on a sampled violation. The distribution is not normal (Anderson-Darling rejected), so the normal-model sigma-to-spec is indicative. Pooled grid, as for T-10. Recorded, not tuned; the limit and the sigma convention are not relaxed. Negative control: an extra 2 pF on lane B's pad (tb_t13_ctl.cir, not design evidence), detected (0 of 900 pass). The archived nominal and control requests used dio_tt at ss and ff (18 of 45 corners). The current sim/mc/request_t13.json and request_t13_ctl.json use dio_ss and dio_ff at those corners and run a different diode bundle."
 }

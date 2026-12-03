@@ -25,7 +25,7 @@ capture aperture limit at low-supply ss/sf corners. Issue #190 tracks the output
 ## Method
 
 `gen_mc.py` writes one nominal and one negative-control `klt sim` request per row, and the
-T-10 control bench `tb_t10_ctl.cir` (`--check` for staleness; CI runs it). Each request is the
+T-10 control bench `tb_t10_ctl.cir` (`--check` for staleness; CI runs it). Each current top-level request uses the
 45-corner PVT-FULL grid of `sim/pvt_full.py` with `mos_<corner>_mismatch` process sections (the
 PDK's per-instance mismatch sections), `monte_carlo.vary: mismatch`, a recorded seed, and goes to
 the batch fleet; the negative control is a bench copy of the cell with a seeded degradation. The
@@ -48,7 +48,8 @@ throwaway `uvx` environment.
 Each committed `report.json.gz` holds one entry per corner and draw. `gen_per_corner.py` reads
 the T-10 adoption record, the T-13/T-14 TX records and the two T-15/T-16 re-run records and regenerates [`per_corner.md`](per_corner.md) -- per corner, the
 draw count, mean, sample sigma (n-1, as `klt`), margin-ranked worst draw and draws outside the
-row's limits, with the pooled totals cross-checked against the record (`--check` in CI;
+row's limits, plus sigma-to-spec and its pointwise normal-model 95% lower bound. The generator
+cross-checks the pooled totals against the record (`--check` in CI;
 `klt yield` itself pools the corners and cannot answer this).
 
 ## T-10
@@ -156,8 +157,12 @@ no channel, no receiver). `tb_t13.cir`: lane A rises and complement lane B falls
 falling minus A's rising mid-rail crossing. `tb_t14.cir`: lane A rises, the center-aligned `aib_tx_clk` pair
 (`padc - padcb`) crosses zero 500 ps later; the graded quantity is the delay from A's mid-rail
 crossing to `padc - padcb = 0`, minus the nominal 0.5 UI.
-Limits +-40 ps / +-20 ps (0.04 / 0.02 UI at 1 Gb/s), `target_sigma` 7 per side as proposed in DR-0019.
-45 corners, supplies of each block in lockstep, seeds 4413 / 4418, negative-control seeds 4414 / 4419.
+Limits +-40 ps / +-20 ps (0.04 / 0.02 UI at 1 Gb/s), `target_sigma` 7 per side as defined in DR-0019.
+The archived nominal and control requests used `dio_tt` at ss and ff (18 of 45 corners).
+The current top-level `request_t13{,_ctl}.json` and `request_t14{,_ctl}.json` use the
+PVT-FULL `dio_ss` and `dio_ff` sections there. Use the requests in each record for the
+historical bundle. The block supplies moved in lockstep, with nominal seeds 4413 / 4418
+and control seeds 4414 / 4419.
 The 20 draws at each corner give 900 samples per row. The zero-failure Clopper–Pearson
 yield half-width requires 183 pooled samples. DR-0019 gives the separate uncertainty
 on per-corner sigma distance and the basis for sizing a future per-corner campaign. Negative control: an extra 2 pF on one pad (`tb_t13_ctl.cir`,
@@ -167,9 +172,9 @@ on per-corner sigma distance and the basis for sizing a future per-corner campai
 **Results: both fail the 7-sigma gate** (no draw is outside the limit; the row fails on the tail). T-13: mean +2.5 ps,
 sigma 6.2 ps, sigma-to-spec 6.08 (lower bound 5.79) against 7, worst draw 18.3 ps. T-14: mean +1.0 ps, sigma 3.3 ps,
 sigma-to-spec 5.75 (lower bound 5.48) against 7, worst 14.4 ps. Distributions are not normal; pooled grid as for T-10.
-The November 12 bench leaves the TX pads unloaded. Its archived claim that the channel adds
-nothing at the near-side pin overlooks the channel input capacitance. Current-pad reruns
-are tracked in #447. CH closure needs the declared load and DDR edge and lane coverage.
+The November 12 records cover one unloaded TX-pad pair. The nominal channel ladder would
+place 0.03 pF directly at the near-side pin, with 0.6 pF distributed across the line.
+Issue #447 tracks loaded current-pad reruns. CH closure needs the declared load and DDR edge and lane coverage.
 TC on-die array skew requires the separate array shmoo.
 
 ## T-19 (receiver capture window, BOTH)
@@ -218,13 +223,13 @@ falling-hold fit inside them (worst phase-window width 599 ps at `ss/1.080V/27C`
 own 150 ps budget is what the adopted cell misses. The pre-adoption record stays committed as
 append-only evidence; nothing was tuned.
 
-## Assumptions for ratification (not in the spec)
+## Statistical conventions and open assumptions
 
 - T-13 through T-16 use signed crossing-time differences (mid-rail `0.5 * VDD` on both data
   lanes for T-13/T-15; data mid-rail to differential clock zero crossing `V(clk) - V(clkb) = 0`
   minus 0.5 UI for T-14/T-16) with request limits `+-bound` and `target_sigma` 7 on each side
-  (DR-0019). DR-0019 proposes the signed observable, documents the request parameterization
-  and keeps both the population gate and the use of ±B in the T-20 budget open.
+  (DR-0019). The choice of population for closure and the common-window skew charge for T-20
+  remain open.
 - T-19 (#138) measures the setup-plus-hold aperture against a one-sided 150 ps maximum at
   `target_sigma` 7. The negedge flop (same cell, inverted clock) is not run as a second measurement and
   no posedge/negedge difference was estimated; setup and hold are quantised to the 10 ps sweep step

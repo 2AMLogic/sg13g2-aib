@@ -52,10 +52,10 @@ are reported as mean, sigma and the tail used, not as a single corner value.
 | ID | Parameter | Target | Fallback | Stretch | Verification | PVT | AIB 1.2 basis | Scope |
 |---|---|---|---|---|---|---|---|---|
 | T-12 | Channel model | **CH-3MM-RC**: 3 mm line, R = 5.5 Ω/mm, C = 0.20 pF/mm, L = 0.5 nH/mm, far-end load 0.1 pF, defined in [`channel-model.md`](channel-model.md) and `channel/channel_rc.cir` | **CH-1MM**: 1 mm (same per-mm values) | **CH-5MM**: 5 mm | `SIM` | PVT-FULL, plus channel R/C ±20 % (DR-0005) | not defined by AIB 1.2 (its Table 17 has a "Trace" column of eye width only; §1.3.2 gives no trace model) | **CH only.** No test uses it as silicon |
-| T-13 | Data-to-data skew, TX output (UI at near-side output) | ≤ 0.04 UI (40 ps at 1 Gb/s) | ≤ 0.08 UI | ≤ 0.04 UI (20 ps at 2 Gb/s) | `SIM-MC` over PVT-FULL; `PEX` after layout | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.3.3 Table 7 (tDS 0.04 UI near-side output) | BOTH. **STAT** |
-| T-14 | Data-to-clock skew, TX output | ≤ 0.02 UI (20 ps at 1 Gb/s) | ≤ 0.04 UI | ≤ 0.02 UI (10 ps at 2 Gb/s) | `SIM-MC`; `PEX` | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.3.3 Table 7 (tDCS 0.02 UI) | BOTH. **STAT** |
-| T-15 | Data-to-data skew, RX input (after the channel) | ≤ 0.06 UI (60 ps at 1 Gb/s) | ≤ 0.12 UI | ≤ 0.06 UI | `SIM` over the channel model; `SIM-MC` for the array | PVT-FULL | §2.1.3.3 Table 7 (tDS 0.06 UI far-side input) | CH (the channel adds skew); the TC value is reported separately and is not the channel's. **STAT** |
-| T-16 | Data-to-clock skew, RX input | ≤ 0.03 UI (30 ps at 1 Gb/s) | ≤ 0.06 UI | ≤ 0.03 UI | `SIM` over the channel model; `SIM-MC` | PVT-FULL | §2.1.3.3 Table 7 (tDCS 0.03 UI) | CH. **STAT** |
+| T-13 | Data-to-data skew, TX output (UI at near-side output) | ≤ 0.04 UI (40 ps at 1 Gb/s) | ≤ 0.08 UI | ≤ 0.04 UI (20 ps at 2 Gb/s) | `SIM-MC` over PVT-FULL; `PEX` after layout | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.3.3 Table 7 (tDS 0.04 UI near-side output) | BOTH. **STAT** ([DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)) |
+| T-14 | Data-to-clock skew, TX output | ≤ 0.02 UI (20 ps at 1 Gb/s) | ≤ 0.04 UI | ≤ 0.02 UI (10 ps at 2 Gb/s) | `SIM-MC`; `PEX` | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.3.3 Table 7 (tDCS 0.02 UI) | BOTH. **STAT** ([DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)) |
+| T-15 | Data-to-data skew, RX input (after the channel) | ≤ 0.06 UI (60 ps at 1 Gb/s) | ≤ 0.12 UI | ≤ 0.06 UI | `SIM` over the channel model; `SIM-MC` for the array | PVT-FULL | §2.1.3.3 Table 7 (tDS 0.06 UI far-side input) | CH (the channel adds skew); the TC value is reported separately and is not the channel's. **STAT** ([DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)) |
+| T-16 | Data-to-clock skew, RX input | ≤ 0.03 UI (30 ps at 1 Gb/s) | ≤ 0.06 UI | ≤ 0.03 UI | `SIM` over the channel model; `SIM-MC` | PVT-FULL | §2.1.3.3 Table 7 (tDCS 0.03 UI) | CH. **STAT** ([DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)) |
 | T-17 | Forwarded-clock duty-cycle distortion at TX output | ±3 % (DDR) | ±5 % | ±3 % | `SIM` | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.6.5 Table 8 (tFDCD: DDR ±3 %, SDR ±10 %) | BOTH |
 | T-18 | Eye at the far-end RX input (width) | ≥ 0.40 UI valid window, ≥ ±90 mV eye height around VDDIO/2 | ≥ 0.30 UI | ≥ 0.40 UI | `SIM` (eye over PRBS-7 at the rate, channel model) | PVT-FULL | §4.1 Table 17 (tEW far end 0.40 UI; VEH ±90 mV). The AIB 1.2 near-end width (0.56 UI) and trace consumption (0.1 UI) are reported alongside | CH |
 | T-19 | Receiver capture window (setup + hold aperture), including mismatch | ≤ 0.15 UI (150 ps at 1 Gb/s) | ≤ 0.25 UI | ≤ 0.15 UI (75 ps at 2 Gb/s) | `SIM-MC` of the RX capture flop/latch plus input stage | PVT-FULL | not defined by AIB 1.2 (it defines the eye at the pin, not the capture aperture). Allocation in §Timing budget below; DR-0006 | BOTH. **STAT** |
@@ -87,7 +87,13 @@ is a verified row, and the sum is what T-20 checks, not an independent claim.
 | − forwarded-clock + DLL jitter, peak-to-peak (all contributors in the block's clock path) | 0.050 | 50 | T-21 |
 | **= margin left** | **0.1075** | **107.5** | **T-20 ≥ 0.10 UI** |
 
-The margin line closes by 7.5 ps at the target. The fallback rate (UI 2000 ps)
+With one 0.030 UI charge for T-16, the allocation leaves 7.5 ps above target.
+If opposite signed offsets at the two DDR boundaries consume 2B = 0.060 UI,
+the common window falls to 0.0775 UI, below T-20's 0.10 UI target. Closure
+depends on the common sampling phase across lanes and both edges at each corner.
+[DR-0019 timing-budget accounting](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md#request-limits-and-timing-budget)
+
+The fallback rate (UI 2000 ps)
 doubles every absolute figure and costs nothing in the UI budget. The 2 Gb/s
 stretch halves the absolute values and is not shown to close on these allocations
 (a 75 ps aperture and a 31 ps step are both demanding on this node); that is why

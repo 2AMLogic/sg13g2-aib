@@ -1,6 +1,6 @@
 # DR-0019: signed skew for the 14-sigma timing rows
 
-**Status**: proposed for ratification by merge under DR-0001 and issue #136.
+**Status**: effective upon merge under DR-0001 and issue #136.
 **Rows**: T-13 through T-16. Clarifies DR-0013 for these four rows.
 
 ## Decision
@@ -54,7 +54,9 @@ neither that demonstration nor a part-specific performance comparison.
 The pooled `klt yield` score includes deterministic shifts of the mean over
 45 PVT corners. The pooled samples reject normality. Their sigma distances are
 descriptive scores. [Per-corner results](../../sim/mc/per_corner.md) report
-(B − |mean|) / s from the mismatch draws at each fixed corner.
+(B − |mean|) / s and its pointwise normal-model lower bound from the mismatch
+draws at each fixed corner. The generator checks the last column below against
+the archived draws.
 
 | Row | Pooled score | Pooled 95% lower bound | Draws per corner | Lowest corner score | Normal-model 95% lower bound at that corner |
 |---|---:|---:|---:|---:|---:|
@@ -81,14 +83,23 @@ at one-sided 95% confidence with 80% power at a true distance of 8σ takes
 187 draws under the normal model (noncentral t test of a 7σ null). A full
 campaign needs its own design assumptions and coverage calculation.
 
+The gf180 PLL assigns a separate
+`target_sigma` and signed limits to each corner measurement. The sg13g2 DLL
+reserves its spacing limit for a locked, post-layout array. Here the historical
+pooled verdicts remain visible in item 8 while the applicable population and
+physical coverage remain open. [PLL per-corner limits](https://github.com/2AMLogic/gf180-pll/blob/6c7d885a96c2e4d18cf3fda6ccf5456d6163315a/signoff/yield/limits/term1.json) · [DLL DR-0017](https://github.com/2AMLogic/sg13g2-dll/blob/99b2d0da639e17108cd60eaae1c5878fdd1fdc9a/spec/decisions/0017-row-4-monte-carlo-limit-commit-later.md)
+
 ## Evidence and open gaps
 
 - The November 12 TX records retain their pooled FAILs. They used one unloaded
   pair on the old `aib_pad_esd` cell (`XResd` length 2 µm, now 1 µm). The channel
   input loads the near-side pad: the nominal ladder alone presents 0.03 pF
   directly at its input and 0.6 pF of distributed line capacitance in total.
-  The archived `record.json` claim that the channel adds nothing at TX is
-  superseded. The runs sweep the lane supplies together and vary MOS mismatch.
+  Both archived nominal and control requests use `dio_tt` at ss and ff (18 of
+  45 corners). The current top-level `sim/mc/request_t13{,_ctl}.json` and
+  `request_t14{,_ctl}.json` use `dio_ss` and `dio_ff` there. The archived
+  requests identify the bundle behind the scores. These unloaded-pair runs
+  swept the lane supplies together and varied MOS mismatch.
   Independent lane supply offsets, passive mismatch, channel-loaded current-pad
   skew and the TC 20-wire array remain open. [Current-pad reruns (#447)](https://github.com/2AMLogic/sg13g2-aib/issues/447)
 - The November 23 RX simulations use the split cells and the modeled channel.

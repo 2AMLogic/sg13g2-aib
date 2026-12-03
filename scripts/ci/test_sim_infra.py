@@ -211,6 +211,18 @@ class PvtFullTableTests(unittest.TestCase):
             self.pvt.process(style="sections")
 
 
+class CornerConfidenceTests(unittest.TestCase):
+    def test_one_sided_normal_model_bounds(self):
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        from gen_per_corner import sigma_lower_95
+
+        # Reference roots of scipy.stats.nct.cdf(sqrt(n)*d, n-1, sqrt(n)*L) = 0.95.
+        for n, distance, expected in [(20, 5.0, 3.595673468), (40, 6.0, 4.839080527),
+                                      (20, -3.0, -3.855711492), (20, 0.0, -0.367800452)]:
+            with self.subTest(n=n, distance=distance):
+                self.assertAlmostEqual(sigma_lower_95(distance, n), expected, places=7)
+
+
 class WriteOrCheckHelperTests(unittest.TestCase):
     """sim/gen_common.py is the one write-or-check implementation the generators share (#227)."""
 
