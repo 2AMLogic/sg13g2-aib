@@ -166,7 +166,7 @@ declared gaps remain. Each record gives its backend and corner grid.
 | channel-eye (CH) | `channel-eye/records/20261123T093440Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 |
 | clock-path | `clock-path/records/20261123T091724Z/report.json` | T-17 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
-| esd-transient (data RX) | `esd-transient/records/20261203T172624Z/report.json` | T-25 |
+| esd-transient (data RX) | `esd-transient/records/20261203T175539Z/report.json` | T-25 |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
 derives their coverage from the envelope and catches a wrong `rows` entry. **The dc-static
@@ -676,8 +676,8 @@ and `design/` and `spec/` are untouched.
   **alternate DDR half-period at the RX output is off-centre by up to 0.103 UI** (397.4 ps instead
   of 500 ps at `mos_sf`, 1.08 V, -40 C). Only -20.7 ps of that is at the TX pad (T-17); the rest is
   added after the pad, dominantly by the receiver. This does **not** contradict T-16, which
-  channel-eye grades at the RX *pins* (before the receiver) and which passes 45/45 on current
-  `main` — the two measure different nodes. Whether the T-20 margin still closes is a T-19/T-20
+  channel-eye grades at the RX *pins* (before the receiver) and which passed 45/45 on the earlier
+  antenna-diode pad — the two measure different nodes. Whether the T-20 margin still closes is a T-19/T-20
   budget question, filed as #177; this record relaxes no bound.
 - **T-21 and T-29 are declared gaps**, not claimed: T-21 needs a DLL-side model this repo does not
   build (scope discipline), and no loopback mux exists in the five `design/` cells for T-29 (which

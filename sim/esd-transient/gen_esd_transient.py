@@ -19,11 +19,12 @@ DR-0031 before the run; they are not edited after it.
 Graded T-25 measurements, per step:
   - peak |V(PAD)| and peak |V(PADI)| per polarity (the clamp-path impedance and the
     isolation the secondary stage must absorb);
-  - the protected-branch current per polarity (the XResd + secondary-stage branch);
-  - the recovery ratio per polarity: |V(PAD)| 1 ns after the crest over its own peak
-    (the DR-0031 pulse-shape screen).
+  - the protected-branch current on the second DUT with PADI held at 0 V;
+  - the recovery ratio per polarity: |V(PAD)| 1 ns after the crest divided by the
+    magnitude of the PAD excursion in the direction of the pulse.
 
-The signed branch currents at the two pulse crests are report-only. The pad-node
+Signed voltage extrema, XResd current extrema, the XMn2 drain junction current and
+the signed branch currents at the two pulse crests are report-only. The pad-node
 sum includes XDp1, XMn1 and XResd. XMclamp is measured separately at the rail.
 
 The three mc_ steps carry no `spec_row`: they are the model check (the conduction models
@@ -41,18 +42,6 @@ sys.path.insert(0, str(HERE.parent))
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
 import gen_common  # noqa: E402  (the one write-or-check implementation)
 
-# The DUT is instantiated twice (see the bench header): the voltage
-# measurements read the floating-PADI instance (pad_t / padi_f), the
-# protected-branch current the metered instance (i(vmeas_padi), an upper
-# bound because the meter pins PADI at 0 V).
-# Measurement windows in the 55 ns transient: window A covers the positive pulse
-# (crest at t = 1.2 ns), window B the negative pulse (crest at t = 51.2 ns); the late
-# windows start 1 ns after the crest (DR-0031's recovery bound).
-MASK_A = "(time ge 0.8n)*(time le 4n)"
-MASK_B = "(time ge 50.8n)*(time le 54n)"
-LATE_A = "(time ge 2.2n)*(time le 3n)"
-LATE_B = "(time ge 52.2n)*(time le 53n)"
-I_PADI = "i(vmeas_padi)"
 TRAN = {"kind": "tran", "args": "1p 55n 0 5p"}
 # DR-0031 s5 bounds, stated before the run.
 MAX_VPAD_POS = 7.0      # V, positive-pulse peak |V(PAD)|
@@ -61,13 +50,45 @@ MAX_VADI = 3.5          # V, |V(PADI)| either polarity
 MAX_IPADI = 0.05        # A, protected-branch peak (10 % of the 0.5 A pulse)
 MAX_RELIEF = 0.40       # ratio, |V(PAD)| 1 ns after its crest over its own peak
 
+# Each interval spans the 200 ps rise, 1 ps plateau and 400 ps fall.
+# Fields: polarity, start, end, source crest, recovery sample, extremum, PAD limit.
+PULSES = (("pos", "1n", "1.601n", "1.2n", "2.2n", "MAX", MAX_VPAD_POS),
+          ("neg", "51n", "51.601n", "51.2n", "52.2n", "MIN", MAX_VPAD_NEG))
 
-def meas(name: str, expr: str, unit: str, limits: dict, graded: bool = True) -> dict:
-    m = {"name": name, "expr": expr, "unit": unit}
-    if graded:
-        m["spec_row"] = "T-25"
-        m["limits"] = limits
-    return m
+
+def pulse_measurements(polarity, start, end, crest, recovery, extreme, pad_limit):
+    """Keep the absolute stress screens separate from the signed pulse excursions."""
+    window = f"FROM={start} TO={end}"
+    mask = f"(time ge {start})*(time le {end})"
+    measurements = []
+    for name, vector, unit, limit in (
+        ("vpad", "v(pad_t)", "V", pad_limit),
+        ("vadi", "v(padi_f)", "V", MAX_VADI),
+        ("ipadi", "i(vmeas_padi)", "A", MAX_IPADI),
+    ):
+        measurements.append({"name": f"t25_{name}_{polarity}_pk_{unit.lower()}",
+                             "expr": f"vecmax(abs({vector})*{mask})", "unit": unit,
+                             "spec_row": "T-25", "limits": {"max": limit}})
+
+    def probe(name, unit, command):
+        measurements.append({"name": name, "unit": unit,
+                             "spice": f".meas tran {name} {command}"})
+
+    for node, vector in (("pad", "v(pad_t)"), ("padi", "v(padi_f)")):
+        probe(f"{node}_{polarity}_start_v", "V", f"FIND {vector} AT={start}")
+        probe(f"{node}_{polarity}_extreme_v", "V", f"{extreme} {vector} {window}")
+    probe(f"pad_late_{polarity}_v", "V", f"FIND v(pad_t) AT={recovery}")
+
+    for op in ("min", "max"):
+        probe(f"xresd_{polarity}_{op}_a", "A",
+              f"{op.upper()} i(v.xpad.v_xresd) {window}")
+    for device in SENSE_PINS:
+        probe(f"{device}_{polarity}_crest_a", "A", f"FIND i(v.xpad.v_{device}) AT={crest}")
+    # PSP103 exposes its two junction components as operating-point variables.
+    for junction in ("ijd", "ijs"):
+        probe(f"xmn2_{junction}_{polarity}_crest_a", "A",
+              f"FIND @n.xpad.xmn2.nsg13_lv_nmos[{junction}] AT={crest}")
+    return measurements
 
 
 def tran_step(name: str, alter: dict) -> dict:
@@ -76,31 +97,7 @@ def tran_step(name: str, alter: dict) -> dict:
         "name": name,
         "analysis": TRAN,
         "alter": alter,
-        "measurements": [
-            meas("t25_vpad_pos_pk_v", f"vecmax(abs(v(pad_t))*{MASK_A})", "V",
-                 {"max": MAX_VPAD_POS}),
-            meas("t25_vpad_neg_pk_v", f"vecmax(abs(v(pad_t))*{MASK_B})", "V",
-                 {"max": MAX_VPAD_NEG}),
-            meas("t25_vadi_pos_pk_v", f"vecmax(abs(v(padi_f))*{MASK_A})", "V",
-                 {"max": MAX_VADI}),
-            meas("t25_vadi_neg_pk_v", f"vecmax(abs(v(padi_f))*{MASK_B})", "V",
-                 {"max": MAX_VADI}),
-            meas("t25_ipadi_pos_pk_a", f"vecmax(abs({I_PADI})*{MASK_A})", "A",
-                 {"max": MAX_IPADI}),
-            meas("t25_ipadi_neg_pk_a", f"vecmax(abs({I_PADI})*{MASK_B})", "A",
-                 {"max": MAX_IPADI}),
-            # Signed currents into each device at the same 0.5 A source crest.
-            *[{"name": f"{device}_{polarity}_crest_a", "unit": "A",
-               "spice": f".meas tran {device}_{polarity}_crest_a "
-                        f"FIND i(v.xpad.v_{device}) AT={crest}"}
-              for polarity, crest in (("pos", "1.2n"), ("neg", "51.2n"))
-              for device in SENSE_PINS],
-            # feeds the derived recovery ratio; grades nothing itself
-            meas("pad_late_pos_v", f"vecmax(abs(v(pad_t))*{LATE_A})", "V",
-                 None, graded=False),
-            meas("pad_late_neg_v", f"vecmax(abs(v(pad_t))*{LATE_B})", "V",
-                 None, graded=False),
-        ],
+        "measurements": [m for pulse in PULSES for m in pulse_measurements(*pulse)],
     }
 
 
@@ -148,7 +145,7 @@ def steps() -> list:
 
 
 def derived() -> list:
-    """The DR-0031 recovery ratios: late-window |V(PAD)| over its own peak, per step
+    """The DR-0031 recovery ratios: |V(PAD)| 1 ns after the crest over the signed peak magnitude, per step
     and polarity. Top level (like dc-static's t11_hyst_mv), graded T-25; names carry
     the step because top-level measurement names are globally unique."""
     out = []
@@ -158,7 +155,7 @@ def derived() -> list:
                 "spec_row": "T-25",
                 "name": f"t25_{step}_{tag}_relief",
                 "expr": (f"abs({step}.pad_late_{tag}_v)"
-                         f"/abs({step}.t25_vpad_{tag}_pk_v)"),
+                         f"/abs({step}.pad_{tag}_extreme_v)"),
                 "unit": "ratio",
                 "limits": {"max": MAX_RELIEF},
             })
@@ -184,7 +181,7 @@ def request() -> dict:
 # Device, zero-based terminal index, and expected net. The sense-source polarity
 # is positive into that terminal. XMclamp is on VDDIO, downstream of XDp1.
 SENSE_PINS = {"xdp1": (1, "PAD"), "xmn1": (0, "PAD"),
-              "xmclamp": (0, "VDDIO"), "xresd": (0, "PAD")}
+              "xmclamp": (0, "VDDIO"), "xresd": (0, "PAD"), "xmn2": (3, "VSS")}
 
 
 def sensed_pad() -> str:

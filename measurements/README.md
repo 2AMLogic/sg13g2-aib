@@ -7,11 +7,10 @@ value read `not-yet-measured`; that is a gap, not a pass. Read the header of the
 report before reading item 8 `met` as anything more than "the aggregate exists
 and no recorded row fails".
 
-Item 8 does not read `met` today. T-10 has a committed
-`klt yield` record whose verdict is `fail` (T-15 and T-16 pass on their 2026-11-20 re-run), so the envelope is `status: fail` and
-`8.analog` / `8.digital` read `unmet` / `check_failed`. That is the report
-following the records; no spec target, limit or comparator was changed and no
-record was touched to produce it.
+Item 8 grades `unmet` / `check_failed` in both partitions. The recorded
+failures are the T-19 receiver capture window and the T-25 positive-pulse
+isolation screen. The T-15 and T-16 passes describe the earlier antenna-diode
+pad. Issue #435 tracks the channel and Monte Carlo reruns on the promoted pad.
 
 Do not edit the report. It is generated from committed records and
 `row-evidence.json` (row id to record, field, corner, comparator). When a record

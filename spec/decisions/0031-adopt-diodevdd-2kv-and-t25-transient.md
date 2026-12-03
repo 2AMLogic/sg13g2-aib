@@ -43,7 +43,7 @@ fallback column.
 The #251 sizing study (`sim/channel-eye/records/20261118T220000Z-t16-sizing/`) had already
 run the diode question for T-16: candidate **K02** — `diodevdd_2kv` as `XDp1` at the
 committed `XResd` (`w=2u l=1u`) and `XMn1` (`w=20u ng=10`) — screens at a 22.07 ps T-16
-worst margin at the declared ±20 % C spread, against S07's 21.70 ps for the antenna diode
+worst margin at +20 % R and +20 % C (SS/FS, 1.08 V, −40/125 °C), against S07's 21.70 ps for the antenna diode
 (the same netlist that closed T-24 at the target). The study states the conclusion holds
 whichever diode #196 selects.
 
@@ -75,13 +75,17 @@ whichever diode #196 selects.
      input. The 110.89 fF in `20261123T211634Z` included a tristated TX at the
      same pad. DR-0018's 108.92 fF also predates the #398 receiver. The 100 fF
      far-end load in T-12 covers the present schematic RX estimate. Package and
-     layout parasitics are unmeasured, and q314 requires a new measurement after
-     sizing the secondary clamp.
+     layout parasitics are unmeasured. The 100 fF limit remains the acceptance
+     threshold in the DC bench. The operator's q314 estimate of 26–34 fF for a
+     larger secondary diode would bring the 55.80 fF schematic baseline to
+     about 82–90 fF before parasitics. The resized pad still needs a measurement.
+     Channel timing at 200 fF and a comparable total pin capacitance for a named
+     AIB part remain open.
    - **T-25's `SIM` leg** is answered by the transient below; its verdict is recorded in
      the Result section and the T-22/T-24 columns above are unaffected by it. T-25's
      CDM-voltage half stays unmeasurable (no ESD tester access; `MEAS` is not planned)
      and no CDM level is claimed from a transient.
-   - **T-16**: the K02 screen margin is 22.07 ps at the declared spread. The full
+   - **T-16**: the K02 screen margin is 22.07 ps at the single +20 % R, +20 % C combination. The full
      PVT-FULL × spread re-run of the channel benches **on the promoted netlist** is a
      follow-up issue: the #251 finalist validation at PVT-FULL (180/180) ran on the
      antenna-diode netlist (S07), not on K02.
@@ -165,13 +169,18 @@ whichever diode #196 selects.
 ## Result
 
 **The data RX pad fails T-25 receiver isolation.** In
-`sim/esd-transient/records/20261203T172624Z/`, peak PADI on the positive pulse
+`sim/esd-transient/records/20261203T175539Z/`, peak PADI on the positive pulse
 is **6.346 V powered / 5.146 V unpowered** against the 3.5 V screen. ESD and
-the receiver gate make up the `aib_io_rx` assembly. At the two supply states,
-the negative PADI peaks are 1.774 / 1.010 V. Positive PAD peaks are 6.384 /
-5.185 V and negative PAD magnitudes are 1.774 / 1.722 V. The protected-branch
-peak reaches 36.885 mA (50 mA bound) and the largest recovery ratio is 0.29744
-(0.40 bound). The pad-side bounds are model consistency checks.
+the receiver gate make up the `aib_io_rx` assembly. The signed negative PADI
+minima are −1.009 / −1.010 V. Positive PAD peaks are +6.384 / +5.185 V and
+negative PAD minima are −1.722 / −1.722 V. The original RX record
+(`20261203T172624Z`) included residual positive charge in its powered negative
+peak of 1.774 V. Using the signed pulse extrema, the powered / unpowered
+recovery ratios are 0.2975 / 0.1357 (positive) and 0.1722 / 0.1758 (negative)
+against 0.40. The separate DUT with PADI held at 0 V reaches 36.885 mA against
+the 50 mA bound. On the stressed receiver itself, the largest XResd current
+magnitudes are 1.978 / 1.000 mA (positive pulse) and 4.335 / 4.337 mA
+(negative pulse). The pad-side bounds are model consistency checks.
 The run completed all four cases with zero simulator diagnostics.
 
 At the +0.5 A crest `XDp1` takes 499.53 / 499.52 mA powered / unpowered.

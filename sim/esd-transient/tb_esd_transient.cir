@@ -6,14 +6,12 @@
 * the measurement windows never overlap a pulse from the other polarity.
 *
 * The DUT is instantiated twice, and the difference is the measurement:
-*   Xpad  -- PADI floating (padi_f), the real receiver-side configuration; all pad and
+*   Xpad  -- PADI drives the receiver input (padi_f). All pad and
 *            PADI voltages are read here.
-*   Xpadi -- PADI tied to Vmeas_padi, so i(vmeas_padi) is exactly the XResd +
-*            secondary-stage branch current. The ammeter pins PADI at 0 V, a stronger
-*            stress on the secondary stage than the floating node, so the reported
-*            protected-branch current is an upper bound on the real one.
+*   Xpadi -- Vmeas_padi holds PADI at 0 V for the original 50 mA current screen.
+*            The series XResd probe on Xpad measures current in the implemented branch.
 * Xpad uses the aib_io_rx assembly: the ESD network at PAD and the data receiver
-* at PADI. Four ideal ammeters in series with existing terminals report signed
+* at PADI. Ideal ammeters in series with existing terminals report signed
 * currents on this stressed copy. The generated pad_sensed.inc derives its devices
 * and sizes from design/aib_pad_esd.spice.
 * The three mc_ steps characterise the conduction models the transient credits, at the
@@ -27,6 +25,7 @@
 * not represent the gate-grounded snapback path; sg13g2_esd.lib states bv/ibv, so the pad
 * diode model carries a reverse-breakdown representation (DR-0031, "Model check").
 .options savecurrents
+.save all @n.xpad.xmn2.nsg13_lv_nmos[ijd] @n.xpad.xmn2.nsg13_lv_nmos[ijs]
 Vddio vddio 0 dc 1.2
 Vmeas_padi padi_m 0 dc 0
 .include ../../design/aib_pad_esd.spice

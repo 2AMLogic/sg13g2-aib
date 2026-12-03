@@ -43,7 +43,7 @@
       "measurements": [
         {
           "name": "t25_vpad_pos_pk_v",
-          "expr": "vecmax(abs(v(pad_t))*(time ge 0.8n)*(time le 4n))",
+          "expr": "vecmax(abs(v(pad_t))*(time ge 1n)*(time le 1.601n))",
           "unit": "V",
           "spec_row": "T-25",
           "limits": {
@@ -51,26 +51,8 @@
           }
         },
         {
-          "name": "t25_vpad_neg_pk_v",
-          "expr": "vecmax(abs(v(pad_t))*(time ge 50.8n)*(time le 54n))",
-          "unit": "V",
-          "spec_row": "T-25",
-          "limits": {
-            "max": 3.0
-          }
-        },
-        {
           "name": "t25_vadi_pos_pk_v",
-          "expr": "vecmax(abs(v(padi_f))*(time ge 0.8n)*(time le 4n))",
-          "unit": "V",
-          "spec_row": "T-25",
-          "limits": {
-            "max": 3.5
-          }
-        },
-        {
-          "name": "t25_vadi_neg_pk_v",
-          "expr": "vecmax(abs(v(padi_f))*(time ge 50.8n)*(time le 54n))",
+          "expr": "vecmax(abs(v(padi_f))*(time ge 1n)*(time le 1.601n))",
           "unit": "V",
           "spec_row": "T-25",
           "limits": {
@@ -79,7 +61,7 @@
         },
         {
           "name": "t25_ipadi_pos_pk_a",
-          "expr": "vecmax(abs(i(vmeas_padi))*(time ge 0.8n)*(time le 4n))",
+          "expr": "vecmax(abs(i(vmeas_padi))*(time ge 1n)*(time le 1.601n))",
           "unit": "A",
           "spec_row": "T-25",
           "limits": {
@@ -87,13 +69,39 @@
           }
         },
         {
-          "name": "t25_ipadi_neg_pk_a",
-          "expr": "vecmax(abs(i(vmeas_padi))*(time ge 50.8n)*(time le 54n))",
+          "name": "pad_pos_start_v",
+          "unit": "V",
+          "spice": ".meas tran pad_pos_start_v FIND v(pad_t) AT=1n"
+        },
+        {
+          "name": "pad_pos_extreme_v",
+          "unit": "V",
+          "spice": ".meas tran pad_pos_extreme_v MAX v(pad_t) FROM=1n TO=1.601n"
+        },
+        {
+          "name": "padi_pos_start_v",
+          "unit": "V",
+          "spice": ".meas tran padi_pos_start_v FIND v(padi_f) AT=1n"
+        },
+        {
+          "name": "padi_pos_extreme_v",
+          "unit": "V",
+          "spice": ".meas tran padi_pos_extreme_v MAX v(padi_f) FROM=1n TO=1.601n"
+        },
+        {
+          "name": "pad_late_pos_v",
+          "unit": "V",
+          "spice": ".meas tran pad_late_pos_v FIND v(pad_t) AT=2.2n"
+        },
+        {
+          "name": "xresd_pos_min_a",
           "unit": "A",
-          "spec_row": "T-25",
-          "limits": {
-            "max": 0.05
-          }
+          "spice": ".meas tran xresd_pos_min_a MIN i(v.xpad.v_xresd) FROM=1n TO=1.601n"
+        },
+        {
+          "name": "xresd_pos_max_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_pos_max_a MAX i(v.xpad.v_xresd) FROM=1n TO=1.601n"
         },
         {
           "name": "xdp1_pos_crest_a",
@@ -116,6 +124,83 @@
           "spice": ".meas tran xresd_pos_crest_a FIND i(v.xpad.v_xresd) AT=1.2n"
         },
         {
+          "name": "xmn2_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_pos_crest_a FIND i(v.xpad.v_xmn2) AT=1.2n"
+        },
+        {
+          "name": "xmn2_ijd_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_ijd_pos_crest_a FIND @n.xpad.xmn2.nsg13_lv_nmos[ijd] AT=1.2n"
+        },
+        {
+          "name": "xmn2_ijs_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_ijs_pos_crest_a FIND @n.xpad.xmn2.nsg13_lv_nmos[ijs] AT=1.2n"
+        },
+        {
+          "name": "t25_vpad_neg_pk_v",
+          "expr": "vecmax(abs(v(pad_t))*(time ge 51n)*(time le 51.601n))",
+          "unit": "V",
+          "spec_row": "T-25",
+          "limits": {
+            "max": 3.0
+          }
+        },
+        {
+          "name": "t25_vadi_neg_pk_v",
+          "expr": "vecmax(abs(v(padi_f))*(time ge 51n)*(time le 51.601n))",
+          "unit": "V",
+          "spec_row": "T-25",
+          "limits": {
+            "max": 3.5
+          }
+        },
+        {
+          "name": "t25_ipadi_neg_pk_a",
+          "expr": "vecmax(abs(i(vmeas_padi))*(time ge 51n)*(time le 51.601n))",
+          "unit": "A",
+          "spec_row": "T-25",
+          "limits": {
+            "max": 0.05
+          }
+        },
+        {
+          "name": "pad_neg_start_v",
+          "unit": "V",
+          "spice": ".meas tran pad_neg_start_v FIND v(pad_t) AT=51n"
+        },
+        {
+          "name": "pad_neg_extreme_v",
+          "unit": "V",
+          "spice": ".meas tran pad_neg_extreme_v MIN v(pad_t) FROM=51n TO=51.601n"
+        },
+        {
+          "name": "padi_neg_start_v",
+          "unit": "V",
+          "spice": ".meas tran padi_neg_start_v FIND v(padi_f) AT=51n"
+        },
+        {
+          "name": "padi_neg_extreme_v",
+          "unit": "V",
+          "spice": ".meas tran padi_neg_extreme_v MIN v(padi_f) FROM=51n TO=51.601n"
+        },
+        {
+          "name": "pad_late_neg_v",
+          "unit": "V",
+          "spice": ".meas tran pad_late_neg_v FIND v(pad_t) AT=52.2n"
+        },
+        {
+          "name": "xresd_neg_min_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_neg_min_a MIN i(v.xpad.v_xresd) FROM=51n TO=51.601n"
+        },
+        {
+          "name": "xresd_neg_max_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_neg_max_a MAX i(v.xpad.v_xresd) FROM=51n TO=51.601n"
+        },
+        {
           "name": "xdp1_neg_crest_a",
           "unit": "A",
           "spice": ".meas tran xdp1_neg_crest_a FIND i(v.xpad.v_xdp1) AT=51.2n"
@@ -136,14 +221,19 @@
           "spice": ".meas tran xresd_neg_crest_a FIND i(v.xpad.v_xresd) AT=51.2n"
         },
         {
-          "name": "pad_late_pos_v",
-          "expr": "vecmax(abs(v(pad_t))*(time ge 2.2n)*(time le 3n))",
-          "unit": "V"
+          "name": "xmn2_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_neg_crest_a FIND i(v.xpad.v_xmn2) AT=51.2n"
         },
         {
-          "name": "pad_late_neg_v",
-          "expr": "vecmax(abs(v(pad_t))*(time ge 52.2n)*(time le 53n))",
-          "unit": "V"
+          "name": "xmn2_ijd_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_ijd_neg_crest_a FIND @n.xpad.xmn2.nsg13_lv_nmos[ijd] AT=51.2n"
+        },
+        {
+          "name": "xmn2_ijs_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_ijs_neg_crest_a FIND @n.xpad.xmn2.nsg13_lv_nmos[ijs] AT=51.2n"
         }
       ]
     },
@@ -159,7 +249,7 @@
       "measurements": [
         {
           "name": "t25_vpad_pos_pk_v",
-          "expr": "vecmax(abs(v(pad_t))*(time ge 0.8n)*(time le 4n))",
+          "expr": "vecmax(abs(v(pad_t))*(time ge 1n)*(time le 1.601n))",
           "unit": "V",
           "spec_row": "T-25",
           "limits": {
@@ -167,26 +257,8 @@
           }
         },
         {
-          "name": "t25_vpad_neg_pk_v",
-          "expr": "vecmax(abs(v(pad_t))*(time ge 50.8n)*(time le 54n))",
-          "unit": "V",
-          "spec_row": "T-25",
-          "limits": {
-            "max": 3.0
-          }
-        },
-        {
           "name": "t25_vadi_pos_pk_v",
-          "expr": "vecmax(abs(v(padi_f))*(time ge 0.8n)*(time le 4n))",
-          "unit": "V",
-          "spec_row": "T-25",
-          "limits": {
-            "max": 3.5
-          }
-        },
-        {
-          "name": "t25_vadi_neg_pk_v",
-          "expr": "vecmax(abs(v(padi_f))*(time ge 50.8n)*(time le 54n))",
+          "expr": "vecmax(abs(v(padi_f))*(time ge 1n)*(time le 1.601n))",
           "unit": "V",
           "spec_row": "T-25",
           "limits": {
@@ -195,7 +267,7 @@
         },
         {
           "name": "t25_ipadi_pos_pk_a",
-          "expr": "vecmax(abs(i(vmeas_padi))*(time ge 0.8n)*(time le 4n))",
+          "expr": "vecmax(abs(i(vmeas_padi))*(time ge 1n)*(time le 1.601n))",
           "unit": "A",
           "spec_row": "T-25",
           "limits": {
@@ -203,13 +275,39 @@
           }
         },
         {
-          "name": "t25_ipadi_neg_pk_a",
-          "expr": "vecmax(abs(i(vmeas_padi))*(time ge 50.8n)*(time le 54n))",
+          "name": "pad_pos_start_v",
+          "unit": "V",
+          "spice": ".meas tran pad_pos_start_v FIND v(pad_t) AT=1n"
+        },
+        {
+          "name": "pad_pos_extreme_v",
+          "unit": "V",
+          "spice": ".meas tran pad_pos_extreme_v MAX v(pad_t) FROM=1n TO=1.601n"
+        },
+        {
+          "name": "padi_pos_start_v",
+          "unit": "V",
+          "spice": ".meas tran padi_pos_start_v FIND v(padi_f) AT=1n"
+        },
+        {
+          "name": "padi_pos_extreme_v",
+          "unit": "V",
+          "spice": ".meas tran padi_pos_extreme_v MAX v(padi_f) FROM=1n TO=1.601n"
+        },
+        {
+          "name": "pad_late_pos_v",
+          "unit": "V",
+          "spice": ".meas tran pad_late_pos_v FIND v(pad_t) AT=2.2n"
+        },
+        {
+          "name": "xresd_pos_min_a",
           "unit": "A",
-          "spec_row": "T-25",
-          "limits": {
-            "max": 0.05
-          }
+          "spice": ".meas tran xresd_pos_min_a MIN i(v.xpad.v_xresd) FROM=1n TO=1.601n"
+        },
+        {
+          "name": "xresd_pos_max_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_pos_max_a MAX i(v.xpad.v_xresd) FROM=1n TO=1.601n"
         },
         {
           "name": "xdp1_pos_crest_a",
@@ -232,6 +330,83 @@
           "spice": ".meas tran xresd_pos_crest_a FIND i(v.xpad.v_xresd) AT=1.2n"
         },
         {
+          "name": "xmn2_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_pos_crest_a FIND i(v.xpad.v_xmn2) AT=1.2n"
+        },
+        {
+          "name": "xmn2_ijd_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_ijd_pos_crest_a FIND @n.xpad.xmn2.nsg13_lv_nmos[ijd] AT=1.2n"
+        },
+        {
+          "name": "xmn2_ijs_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_ijs_pos_crest_a FIND @n.xpad.xmn2.nsg13_lv_nmos[ijs] AT=1.2n"
+        },
+        {
+          "name": "t25_vpad_neg_pk_v",
+          "expr": "vecmax(abs(v(pad_t))*(time ge 51n)*(time le 51.601n))",
+          "unit": "V",
+          "spec_row": "T-25",
+          "limits": {
+            "max": 3.0
+          }
+        },
+        {
+          "name": "t25_vadi_neg_pk_v",
+          "expr": "vecmax(abs(v(padi_f))*(time ge 51n)*(time le 51.601n))",
+          "unit": "V",
+          "spec_row": "T-25",
+          "limits": {
+            "max": 3.5
+          }
+        },
+        {
+          "name": "t25_ipadi_neg_pk_a",
+          "expr": "vecmax(abs(i(vmeas_padi))*(time ge 51n)*(time le 51.601n))",
+          "unit": "A",
+          "spec_row": "T-25",
+          "limits": {
+            "max": 0.05
+          }
+        },
+        {
+          "name": "pad_neg_start_v",
+          "unit": "V",
+          "spice": ".meas tran pad_neg_start_v FIND v(pad_t) AT=51n"
+        },
+        {
+          "name": "pad_neg_extreme_v",
+          "unit": "V",
+          "spice": ".meas tran pad_neg_extreme_v MIN v(pad_t) FROM=51n TO=51.601n"
+        },
+        {
+          "name": "padi_neg_start_v",
+          "unit": "V",
+          "spice": ".meas tran padi_neg_start_v FIND v(padi_f) AT=51n"
+        },
+        {
+          "name": "padi_neg_extreme_v",
+          "unit": "V",
+          "spice": ".meas tran padi_neg_extreme_v MIN v(padi_f) FROM=51n TO=51.601n"
+        },
+        {
+          "name": "pad_late_neg_v",
+          "unit": "V",
+          "spice": ".meas tran pad_late_neg_v FIND v(pad_t) AT=52.2n"
+        },
+        {
+          "name": "xresd_neg_min_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_neg_min_a MIN i(v.xpad.v_xresd) FROM=51n TO=51.601n"
+        },
+        {
+          "name": "xresd_neg_max_a",
+          "unit": "A",
+          "spice": ".meas tran xresd_neg_max_a MAX i(v.xpad.v_xresd) FROM=51n TO=51.601n"
+        },
+        {
           "name": "xdp1_neg_crest_a",
           "unit": "A",
           "spice": ".meas tran xdp1_neg_crest_a FIND i(v.xpad.v_xdp1) AT=51.2n"
@@ -252,14 +427,19 @@
           "spice": ".meas tran xresd_neg_crest_a FIND i(v.xpad.v_xresd) AT=51.2n"
         },
         {
-          "name": "pad_late_pos_v",
-          "expr": "vecmax(abs(v(pad_t))*(time ge 2.2n)*(time le 3n))",
-          "unit": "V"
+          "name": "xmn2_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_neg_crest_a FIND i(v.xpad.v_xmn2) AT=51.2n"
         },
         {
-          "name": "pad_late_neg_v",
-          "expr": "vecmax(abs(v(pad_t))*(time ge 52.2n)*(time le 53n))",
-          "unit": "V"
+          "name": "xmn2_ijd_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_ijd_neg_crest_a FIND @n.xpad.xmn2.nsg13_lv_nmos[ijd] AT=51.2n"
+        },
+        {
+          "name": "xmn2_ijs_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xmn2_ijs_neg_crest_a FIND @n.xpad.xmn2.nsg13_lv_nmos[ijs] AT=51.2n"
         }
       ]
     },
@@ -321,7 +501,7 @@
     {
       "spec_row": "T-25",
       "name": "t25_pwr_pos_relief",
-      "expr": "abs(pwr.pad_late_pos_v)/abs(pwr.t25_vpad_pos_pk_v)",
+      "expr": "abs(pwr.pad_late_pos_v)/abs(pwr.pad_pos_extreme_v)",
       "unit": "ratio",
       "limits": {
         "max": 0.4
@@ -330,7 +510,7 @@
     {
       "spec_row": "T-25",
       "name": "t25_pwr_neg_relief",
-      "expr": "abs(pwr.pad_late_neg_v)/abs(pwr.t25_vpad_neg_pk_v)",
+      "expr": "abs(pwr.pad_late_neg_v)/abs(pwr.pad_neg_extreme_v)",
       "unit": "ratio",
       "limits": {
         "max": 0.4
@@ -339,7 +519,7 @@
     {
       "spec_row": "T-25",
       "name": "t25_unpwr_pos_relief",
-      "expr": "abs(unpwr.pad_late_pos_v)/abs(unpwr.t25_vpad_pos_pk_v)",
+      "expr": "abs(unpwr.pad_late_pos_v)/abs(unpwr.pad_pos_extreme_v)",
       "unit": "ratio",
       "limits": {
         "max": 0.4
@@ -348,7 +528,7 @@
     {
       "spec_row": "T-25",
       "name": "t25_unpwr_neg_relief",
-      "expr": "abs(unpwr.pad_late_neg_v)/abs(unpwr.t25_vpad_neg_pk_v)",
+      "expr": "abs(unpwr.pad_late_neg_v)/abs(unpwr.pad_neg_extreme_v)",
       "unit": "ratio",
       "limits": {
         "max": 0.4

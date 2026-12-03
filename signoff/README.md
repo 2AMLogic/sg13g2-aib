@@ -42,8 +42,8 @@ derives `item6/digital-spec.json` (a ratified JSON row list for the five determi
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `6.analog` cites the `klt yield` reports under
 `sim/mc/records/` with `rows`, and `spec_rows."6"` declares all six STAT rows; rows
-without a campaign are declared gaps (see `sim/mc/README.md`). Since the #398 adoption
-T-10, T-15 and T-16 pass and **T-19 is the recorded failure** (the adopted receiver's
+without a campaign are declared gaps (see `sim/mc/README.md`). The #398 records pass T-10, T-15 and T-16. The two skew
+records use the earlier antenna-diode pad (#435). In this campaign, **T-19 is the recorded failure** (the adopted receiver's
 slow asymmetric output edge widens the capture aperture past the 150 ps row at the
 low-supply ss/sf corners; `sim/mc/records/20261123T094302Z-t19/`, #190 tracks the
 output-stage work), so analog stays `unmet` — on that failure, not on T-10.
@@ -174,10 +174,10 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 | envelope | rows | result |
 |---|---|---|
 | `sim/dc-static/records/20261203T172806Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 | All six rows pass at 45/45 corners. Data RX T-24 maxima are 41.91 / 46.43 / 55.80 fF at 0 / half / full VDDIO. Full bias at FF, 1.08 V, 125 °C binds. |
-| `sim/channel-eye/records/20261123T093440Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 | 45/45 corners pass (CH, simulated; #398 re-run on the split; T-16 binding margin unchanged, T-26 energy per bit 0.387-0.741 pJ, +9.4-22.3 % per corner from the standing divider/tail current) |
-| `sim/clock-path/records/20261123T091724Z/report.json` | T-17 | 45/45 corners pass (CH; #398 re-run on the split; T-17 still inside +/-3 %; the t02 separations the two-edge disposition reads are in its `report_only_ranges`) |
+| `sim/channel-eye/records/20261123T093440Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 | 45/45 corners pass on the earlier antenna-diode pad (CH, simulated; #398 re-run on the split; T-16 binding margin unchanged, T-26 energy per bit 0.387-0.741 pJ, +9.4-22.3 % per corner from the standing divider/tail current) |
+| `sim/clock-path/records/20261123T091724Z/report.json` | T-17 | 45/45 corners pass on the earlier antenna-diode pad (CH; #398 re-run on the split; T-17 still inside +/-3 %; the t02 separations the two-edge disposition reads are in its `report_only_ranges`) |
 | `sim/channel-model/records/20261121T000100Z/report.json` | T-12 | 675/675 corners pass (CH, simulated; netlist vs declared table) |
-| `sim/esd-transient/records/20261203T172624Z/report.json` | T-25 | **Fails** the 3.5 V isolation bound. On the positive pulse, data RX peak PADI is 6.346 V powered and 5.146 V unpowered. |
+| `sim/esd-transient/records/20261203T175539Z/report.json` | T-25 | **Fails** the 3.5 V isolation bound. On the positive pulse, data RX peak PADI is 6.346 V powered and 5.146 V unpowered. |
 
 The declared row set is every row in `spec/target-spec.md` whose verification column has a
 plain `SIM` leg and that is not owned by item 5 / digital or item 6 (`SIM-MC`: T-10, T-13,
@@ -459,7 +459,7 @@ T-19 has a committed `klt yield` record whose verdict is `fail` (the #398 adopti
 recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`), so the
 envelope is `status: fail` and the aggregate says so -- T-19 and T-25 fail among the 30 rows; T-10 now
 passes on the adopted cell (`sim/mc/records/20261123T092848Z-t10/`), the failure this
-item used to carry. T-15 and T-16 pass on the #398 re-runs
+item used to carry. T-15 and T-16 pass on the historical #398 antenna-diode re-runs
 (`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the
 2026-11-10 failing ones. No spec target, limit or comparator was changed, and no record
 under `sim/*/records/` was touched, to produce it. The `met` reading it replaced was an artefact of those
