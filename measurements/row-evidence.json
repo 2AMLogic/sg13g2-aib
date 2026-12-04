@@ -532,8 +532,8 @@
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "simulated, pin capacitance from the model small-signal admittance at 500 MHz, pad at 0 V, margin to the 100 fF limit, fF",
-        "note": "Schematic estimate for the implemented aib_io_rx data pad (ESD and receiver input). The DC bench grades 100 fF. T-12 supports 100 fF total at the RX pin. Timing at the 200 fF device fallback and post-layout capacitance remain open. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at 0 V, margin to the 100 fF limit, fF",
+        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners. Its maximum is 55.80 fF at full bias (FF, 1.08 V, 125 °C), leaving 44.20 fF for omitted data-pin loading. Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       },
       {
         "record": "sim/dc-static/records/20261203T200536Z/report.json",
@@ -542,8 +542,8 @@
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "simulated, pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO/2, margin to the 100 fF limit, fF",
-        "note": "Schematic estimate for the implemented aib_io_rx data pad (ESD and receiver input). The DC bench grades 100 fF. T-12 supports 100 fF total at the RX pin. Timing at the 200 fF device fallback and post-layout capacitance remain open. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO/2, margin to the 100 fF limit, fF",
+        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners. Its maximum is 55.80 fF at full bias (FF, 1.08 V, 125 °C), leaving 44.20 fF for omitted data-pin loading. Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       },
       {
         "record": "sim/dc-static/records/20261203T200536Z/report.json",
@@ -552,8 +552,8 @@
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "simulated, pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO, margin to the 100 fF limit, fF",
-        "note": "Schematic estimate for the implemented aib_io_rx data pad (ESD and receiver input). The DC bench grades 100 fF. T-12 supports 100 fF total at the RX pin. Timing at the 200 fF device fallback and post-layout capacitance remain open. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO, margin to the 100 fF limit, fF",
+        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners. Its maximum is 55.80 fF at full bias (FF, 1.08 V, 125 °C), leaving 44.20 fF for omitted data-pin loading. Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       }
     ],
     "T-26": [

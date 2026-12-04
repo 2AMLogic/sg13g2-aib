@@ -150,10 +150,11 @@ three terminals is the positive control for LVS of the redrawn cells and column.
 ## Item 5 / analog evidence
 
 `5.analog` cites three `klt sim` reports as a list, each naming the `rows` it covers, and
-`spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, eight covered and
-ten declared gaps. The item reads **`unmet` / `check_failed`** with
+`spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, seven covered and
+eleven declared gaps. The item reads **`unmet` / `check_failed`** with
 `failed_rows: ["T-25"]` and `uncovered_rows: []`. The simulated data RX pad
-passes T-24 at all 45 corners. Its 0.5 A positive pulse exceeds the 3.5 V PADI
+passes the 100 fF screen at all 45 corners. T-24 awaits clock-pin sweeps
+and extraction of the landing and routing. Its 0.5 A positive pulse exceeds the 3.5 V PADI
 screen in both supply states. T-25 remains open for the q314 secondary-clamp revision.
 
 Seven gaps await measurements on the promoted pad in #435. The earlier antenna-diode
@@ -177,14 +178,14 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 
 | envelope | rows | result |
 |---|---|---|
-| `sim/dc-static/records/20261203T200536Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 | All six rows pass at 45/45 corners. Data RX T-24 maxima are 41.91 / 46.43 / 55.80 fF at 0 / half / full VDDIO. Full bias at FF, 1.08 V, 125 °C binds. |
+| `sim/dc-static/records/20261203T200536Z/report.json` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners. The record also supplies partial T-24 evidence. Data RX schematic maxima are 41.91 / 46.43 / 55.80 fF at 0 / half / full VDDIO. Full bias at FF, 1.08 V, 125 °C binds. |
 | `sim/channel-model/records/20261121T000100Z/report.json` | T-12 | 675/675 corners pass (CH, simulated; netlist vs declared table) |
 | `sim/esd-transient/records/20261203T175539Z/report.json` | T-25 | **Fails** the 3.5 V isolation bound. On the positive pulse, data RX peak PADI is 6.346 V powered and 5.146 V unpowered. |
 
 The declared row set is every row in `spec/target-spec.md` whose verification column has a
 plain `SIM` leg and that is not owned by item 5 / digital or item 6 (`SIM-MC`: T-10, T-13,
 T-14, T-19). **Re-derive it from the spec table** when a row changes — see `sim/README.md`
-("Item 5 / analog: the declared row set") for the ten gaps and their issues.
+("Item 5 / analog: the declared row set") for the eleven gaps and their issues.
 
 ### Two citation rules this item depends on
 
@@ -224,7 +225,7 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
 - `detail.row_sources` is what tells the two apart: `derived` where the grader matched the row
   against the envelope's own measurement names, `asserted` where it did not. **An `asserted`
   entry means "the grader did not check this row — verify it by hand", not "checked and
-  covered".** Under `5.analog` the six `asserted` rows are exactly the dc-static ones, and they
+  covered".** Under `5.analog` the five `asserted` rows are exactly the dc-static ones, and they
   are covered on this manifest's word rather than the grader's check. Each was read against
   `sim/dc-static/records/20261123T091724Z/report.json` by hand (repeated on the #408 re-run and the #398 re-run; the
   first read was against `20261112T001207Z`); all have bounded, passing
@@ -236,7 +237,6 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
   | T-07 | `lk_{0,5,10}.t07_t28_ipin_a` | `max` 1 uA |
   | T-08 | `drv_ld.t08_rout_{up,dn}_ohm` | 40-80 ohm |
   | T-11 | `t11_hyst_mv` | `max` 60 mV |
-  | T-24 | `cap_{0,5,10}.t24_cpin_ff` | `max` 100 fF |
   | T-28 | `pu_on.t28_rpu_ohm`, `pd_on.t28_rpd_ohm`, `lk_*.t07_t28_ipin_a` | 10-20 kohm |
 
   Re-check this table by hand whenever a dc-static row's `rows` entry changes: the grader will
@@ -356,7 +356,7 @@ a backend) and #5494 (one `--top` per run cannot express a link testbench, which
 The citation is deliberate: it is a true `klt pex` report about this layout, and `check_failed`
 naming it leads a reader to the reports, where `no_evidence` would have hidden that the
 extraction exists. `spec_rows."7.analog"` declares all 18 rows as gaps with the reason — the
-eight rows covered by item 5 and its ten gaps. The promoted-pad reruns are tracked in #435.
+seven rows covered by item 5 and its eleven gaps. The promoted-pad reruns are tracked in #435.
 The other item 5 gaps are T-20 (#194), T-21 (#195) and T-29 (#176). T-25 is carried forward as a post-layout gap (#196); T-12 stays
 a declared gap here (DR-0029 keeps it: item 7 has no extracted T-12 measurement; the
 channel-R/C spread campaign that closed #193 and the T-05 campaign the closed #192

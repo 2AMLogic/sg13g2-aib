@@ -41,16 +41,17 @@ spec row's post-layout value.** Nothing in `spec/` is relaxed and no cell is cha
 | T-01, T-09, T-15, T-16, T-18, T-26 | `channel-eye` | **not measured** | defect 2, and no bench yet (see "One extracted top per run") |
 | T-17 | `clock-path` | **not measured** | same |
 
-Item 5's four declared gaps (`T-20`, `T-21`, `T-25`, `T-29`) are carried
-forward unchanged, with the same trackers: T-20 (#194), T-21 (#195),
-T-25 (#196), T-29 (#176). T-12 is no longer an item 5 gap (DR-0029, proposed): the
+Item 5 has a partial T-24 data-pin sweep and a failing T-25 schematic screen.
+Item 7 still needs extracted receiver-pin capacitance and a post-layout protection
+result. T-20 (#194), T-21 (#195) and T-29 (#176) retain their declared gaps.
+T-12 is no longer an item 5 gap (DR-0029, proposed): the
 channel-model conformance record `sim/channel-model/` covers it pre-layout, and item 7
 keeps its own T-12 declaration, since no extracted T-12 measurement exists.
 `T-02`, `T-04` and `T-05` left the declared set: DR-0026 ruled the first two
 carry no `SIM` leg and DR-0028 removes T-05's (the T-05 measurement campaign the
 closed #192 recorded is complete; its numbers feed T-20 and T-13 as reported inputs).
 Nothing here measures them and nothing here closes them. Item 7 declares all 18 of its rows
-as gaps: the 14 rows item 5 grades plus these four carried forward.
+as gaps. Item 5 grades seven of those rows and declares eleven gaps.
 
 ## The two defects
 
@@ -221,8 +222,8 @@ pads. Each PEX leg can probe only its own extracted top.
 | `aib_io_tx` | T-06, T-08 (drive levels, output resistance), T-07 (pin leakage), T-28 (weak pulls), T-24 (pad capacitance at the TX pin) | `drv_nl`, `drv_ld`, `lk_{0,5,10}`, `pu_on`, `pd_on`, `cap_{0,5,10}` |
 | `aib_io_rx` | T-07 (pin leakage), T-11 (receiver hysteresis), T-24 (pad capacitance at the RX pin) | `lk_{0,5,10}`, `cap_{0,5,10}`, `rx_up`, `rx_dn` |
 
-`spec/target-spec.md` binds T-24 "at the receiver pin", so the `aib_io_rx` leg is its binding
-one. T-28 is TX-only: the receiver cell has no weak pulls, so the two pull steps are dropped
+`aib_io_rx` is the data-pin leg of T-24. The clock RX pins also need their own
+capacitance sweep. T-28 is TX-only: the receiver cell has no weak pulls, so the two pull steps are dropped
 from that leg rather than reported from a default state under a T-28 name
 (`gen_pex_benches.py`, `MEASUREMENT_NEEDS`). Each PEX leg uses the same limits as `sim/dc-static/gen_dc_static.py`, so the spec
 bound stays the only threshold and no delta tolerance is invented.

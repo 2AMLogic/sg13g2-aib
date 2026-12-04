@@ -16,7 +16,8 @@ the promoted diode. The data RX pad (`aib_pad_esd` and `aib_rx_data`) measures
 measurements pass the 100 fF target. The full-bias maximum is at FF, 1.08 V,
 125 °C. T-07 grades both pads at each bias. Peak leakage across the grid is
 0.842 µA on TX and 0.171 µA on RX, within the 1 µA screen in all 270 readings.
-T-28 grades the TX leakage and weak pulls. All six DC-static rows pass.
+T-28 grades the TX leakage and weak pulls. Five DC-static rows earn item 5 credit.
+T-24 awaits the clock-pin bias and PVT sweep and extraction of the total receiver-pin load.
 The earlier `20261203T172806Z` record graded only TX leakage for T-07. The 20261123T211634Z record measured
 110.89 fF on a composite ESD + TX + RX pin. Earlier records below describe the
 assemblies and grades at the time of their runs.
@@ -120,9 +121,9 @@ Test conditions chosen here, not given by the spec (flagged for ratification):
   T-07's structural half is the netlists: the only resistors on `PAD` are the weak
   pulls (`XRpu`, `XRpd`, each behind a gated switch) and the ESD series resistor,
   which leads to the receiver gates.
-- **T-24 is an extracted-capacitance estimate** from the model small-signal admittance at
-  500 MHz, labelled as such. The PDK `bondpad` is an empty placeholder, so no bond pad
-  is in it; post-layout PEX is out of scope. The AC stimulus is on the RX pad with its ESD and receiver input.
+- **T-24 data RX schematic estimate.** The AC stimulus measures small-signal admittance
+  at 500 MHz on the data RX pad with its ESD and receiver input. The PDK `bondpad` is an
+  empty placeholder. Layout extraction supplies the missing landing and routing capacitance.
 - **T-11** is a structural check: a DC sweep of a memoryless inverter pair cannot show
   hysteresis unless the cell has positive feedback, which is what this detects.
 

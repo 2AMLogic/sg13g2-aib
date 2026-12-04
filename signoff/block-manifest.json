@@ -47,7 +47,6 @@
           "T-07",
           "T-08",
           "T-11",
-          "T-24",
           "T-28"
         ]
       },
@@ -140,11 +139,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:1436207d450358947da4655436f8753303bd203b96be2c7cf0fe8d341282dca6"
+      "content_hash": "sha256:50045a3ea033cb9e497af181e3cc66138ae1fed264da25d6ce0797193259ac02"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:1436207d450358947da4655436f8753303bd203b96be2c7cf0fe8d341282dca6"
+      "content_hash": "sha256:50045a3ea033cb9e497af181e3cc66138ae1fed264da25d6ce0797193259ac02"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -237,7 +236,8 @@
         "gap": "SIM half of the dll-interface contract; this repo does not design a DLL (CLAUDE.md, DR-0020). #175 delivered the sibling comparison only. Tracked in #195"
       },
       {
-        "id": "T-24"
+        "id": "T-24",
+        "gap": "Only the data RX schematic was swept. The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing."
       },
       {
         "id": "T-25"

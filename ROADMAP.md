@@ -25,8 +25,9 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
 `6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
 `signoff/README.md`):
 
-- **Item 5 / analog.** Seven rows pass (T-06, T-07, T-08, T-11, T-12, T-24
-  and T-28). T-25 fails the data RX isolation screen. Of the ten gaps, seven
+- **Item 5 / analog.** Six rows pass (T-06, T-07, T-08, T-11, T-12 and T-28).
+  T-25 fails the data RX isolation screen. T-24 has passing data RX schematic
+  readings and awaits clock-pin and extracted-load results. Seven other gaps
   await channel-eye and clock-path reruns on the promoted pad (#435). T-20,
   T-21 and T-29 remain open in #194, #195 and #176. T-12 verifies the channel
   netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
@@ -40,7 +41,7 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).
   No spec row has been measured post-layout.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  10 pass, 2 fail (T-19 and T-25) and 18 are `not-yet-measured`.
+  9 pass, 2 fail (T-19 and T-25) and 19 are `not-yet-measured`.
 
 On the README's maturity ladder: I/O cells simulated across PVT, earlier pad
 simulated end to end over CH-3MM-RC (including the ±20 % R/C spread run of #252),

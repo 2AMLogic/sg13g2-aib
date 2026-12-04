@@ -533,7 +533,6 @@
             "T-07",
             "T-08",
             "T-11",
-            "T-24",
             "T-28"
           ],
           "status": "met",
@@ -605,6 +604,10 @@
             "gap": "SIM half of the dll-interface contract; this repo does not design a DLL (CLAUDE.md, DR-0020). #175 delivered the sibling comparison only. Tracked in #195"
           },
           {
+            "id": "T-24",
+            "gap": "Only the data RX schematic was swept. The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing."
+          },
+          {
             "id": "T-26",
             "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
           },
@@ -620,7 +623,6 @@
           "T-08": "asserted",
           "T-11": "asserted",
           "T-12": "derived",
-          "T-24": "asserted",
           "T-28": "asserted"
         }
       }

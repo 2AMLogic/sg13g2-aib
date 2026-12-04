@@ -47,14 +47,13 @@ def spec_rows(root):
     return rows
 
 
-def manifest_citations(root):
+def manifest_citations(evidence):
     """(record directory, row) pairs the manifest cites as analog per-row evidence."""
-    man = load(root, MANIFEST)["evidence"]
     return sorted({(posixpath.dirname(e["file"]), row)
-                   for key in CITED for e in man.get(key, []) for row in e.get("rows", [])})
+                   for key in CITED for e in evidence.get(key, []) for row in e.get("rows", [])})
 
 
-def check_map_covers_manifest(root, mapping, historical):
+def check_map_covers_manifest(evidence, mapping, historical):
     """Every (record, row) the manifest cites for signoff must be graded by the map.
 
     The manifest is the list of which rows have a record; MAP says how each is graded. An
@@ -62,7 +61,7 @@ def check_map_covers_manifest(root, mapping, historical):
     klt sim envelope), so compare record directories, not file paths. Without this the map
     silently omits a cited record and its row reads not-yet-measured (issue #230).
     """
-    missing = [f"{row} from {d}/" for d, row in manifest_citations(root)
+    missing = [f"{row} from {d}/" for d, row in manifest_citations(evidence)
                if not any(posixpath.dirname(e["record"]) == d and e["record"] not in historical
                           for e in mapping.get(row, []))]
     if missing:
@@ -91,7 +90,7 @@ def link(rel):
     return f"[`{rel}`](../{rel})"
 
 
-def row_table(root, rows, mapping, historical):
+def row_table(root, rows, mapping, historical, gaps):
     out = ["| ID | Parameter | Measured | Binding corner | Scope | Status | Record |", "|---|---|---|---|---|---|---|"]
     counts = {"pass": 0, "fail": 0, NYM: 0}
     for rid, name in rows:
@@ -103,8 +102,10 @@ def row_table(root, rows, mapping, historical):
         results = [evaluate(root, e) for e in evs]
         current = [passed for e, (_, _, passed) in zip(evs, results) if e["record"] not in historical]
         status = NYM
-        if current:
-            status = "pass" if all(current) else "fail"
+        if not all(current):
+            status = "fail"
+        elif current and rid not in gaps:
+            status = "pass"
         counts[status] += 1
         readings = []
         for e, (got, want, _) in zip(evs, results):
@@ -144,8 +145,10 @@ def build_report(root):
     unused = historical - {e["record"] for entries in mapping.values() for e in entries}
     if unused:
         sys.exit(f"{MAP} lists historical records without a matching entry: {sorted(unused)}")
-    check_map_covers_manifest(root, mapping, historical)
-    table, counts = row_table(root, rows, mapping, historical)
+    manifest = load(root, MANIFEST)
+    check_map_covers_manifest(manifest["evidence"], mapping, historical)
+    gaps = {row["id"] for key in CITED for row in manifest["spec_rows"][key] if row.get("gap")}
+    table, counts = row_table(root, rows, mapping, historical, gaps)
     dig, area = digital_table(root)
     text = "\n".join([
         "# Characterization report (T1 item 8)",
@@ -155,7 +158,8 @@ def build_report(root):
         "",
         f"For the current design, {counts['pass']} of 30 rows pass, {counts['fail']} fail, and "
         f"{counts[NYM]} are `{NYM}`. Historical readings identify the earlier pad or layout and "
-        "contribute only to the comparison. Item 8 grades the aggregate as failing if any current row fails.",
+        "contribute only to the comparison. A declared item 5 or 6 analog gap keeps a row open even "
+        "when its available readings pass. Any failing current reading fails the row and the aggregate.",
         "",
         "Scope labels follow the spec: CH is the modeled die-to-die channel, TC is the test configuration "
         "(loopback, wire bond). A value that exists only for TC is labelled TC.",

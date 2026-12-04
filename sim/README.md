@@ -156,19 +156,19 @@ record; N = 8 function is covered by `verification/klt/datapath_n8.json`.
 
 ## Item 5 / analog: the declared row set
 
-The three cited families cover eight of the 18 declared analog SIM rows. Item 5
-reads `unmet` / `check_failed` because T-25 fails its isolation screen. Ten
+The three cited families cover seven of the 18 declared analog SIM rows. Item 5
+reads `unmet` / `check_failed` because T-25 fails its isolation screen. Eleven
 declared gaps remain. Each record gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
-| dc-static | `dc-static/records/20261203T200536Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 |
+| dc-static | `dc-static/records/20261203T200536Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
 | esd-transient (data RX) | `esd-transient/records/20261203T175539Z/report.json` | T-25 |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
 derives their coverage from the envelope and catches a wrong `rows` entry. **The dc-static
-report has no `spec_row` tags**, so its six rows are `asserted` in `detail.row_sources` —
+report has no `spec_row` tags**, so its five cited rows are `asserted` in `detail.row_sources` —
 taken on this manifest's word, with nothing in the grader checking them. They were checked by
 hand against the report; see `signoff/README.md` ("The declared row set is load-bearing, not
 decorative") for the per-row measurements and bounds, and re-check them there whenever a
@@ -176,9 +176,9 @@ dc-static `rows` entry changes. Tool gap: `2AMLogic/klayout-tools#5462`.
 
 The grader still takes the manifest's word, but the grouping itself is no longer unchecked:
 `sim/harness/test_batch_record.sh` case 8 runs the record harness over a historical dc-static
-`report.json` and checks that `run_dc_static.sh`'s prefix map reproduces exactly these six
-rows, their 45-corner pass counts and T-24's binding corner (#228). That is a check on the
-row *grouping*, not on the manifest's claim that these six are the rows item 5 covers.
+`report.json` and checks that `run_dc_static.sh`'s prefix map reproduces the six bench rows,
+their 45-corner pass counts and T-24's binding corner (#228). The data RX schematic
+contributes a T-24 reading. Signoff also requires clock-pin and extracted-load evidence.
 
 The **TC** channel-eye record (`channel-eye/records/20261110T083756Z-tc/`) is deliberately
 **not** cited: it carries the same row ids from the test configuration, and item 5 would then
@@ -186,7 +186,7 @@ mix a modeled-channel claim with a test-configuration one. `spec/test-configurat
 those apart.
 
 **Declared gaps.** A gap keeps item 5 / analog `unmet`; it is not a deferral of the row.
-Seven gaps need reruns on the promoted pad. The table also lists the three
+Seven gaps need reruns on the promoted pad. The table also lists the T-24 pin-capacitance gap and three
 rows awaiting their original measurements. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
 `sim/channel-model/` (below) covers it. T-02, T-04 and T-05 are no longer declared: DR-0026 removes the T-02/T-04 `SIM`
 legs and DR-0028 removes T-05's (no bound exists in the specification for any of the three),
@@ -201,6 +201,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 | T-17 | clock-path results use the earlier antenna-diode pad | #435 |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
+| T-24 | data RX schematic only, clock-pin sweep and total extracted pin load pending | #196 |
 | T-29 | no loopback mux exists in `design/`, so L1/L2 cannot be exercised; also a TC row | #176 |
 
 `SIM-MC` rows (T-10, T-13, T-14, T-19) belong to item 6, not here.

@@ -72,7 +72,8 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      here (EE-key F1, 2026-12-03).** The operator-selected fallback column is not exercised:
      the implemented data RX pad measures 41.91, 46.43 and **55.80 fF** (45-corner maxima at
      0, VDDIO/2 and VDDIO; `ff/1.080V/125C` at full bias binds) in
-     `sim/dc-static/records/20261203T200536Z/`. The 44.20 fF difference is the budget for all omitted loads.
+     `sim/dc-static/records/20261203T200536Z/`. The 44.20 fF difference is the budget for loads omitted from the data RX schematic.
+     Each clock RX pin drives a different input and needs its own bias and PVT sweep.
      For scale, `layout/gen_io_column.py` draws a 43.0 × 43.2 µm landing.
      The nominal M3 area coefficient in the v0.3.0 PDK's
      `ihp-sg13g2-extract.tech` is 11.994 aF/µm². Over bare substrate the
@@ -211,7 +212,7 @@ records describe the 301 ps FWHM pulse as approximately 400 ps. Their decks
 contain the same 200 ps rise, 1 ps plateau and 400 ps fall as the corrected run.
 
 Operator ruling q314 assigns the conducting secondary clamp and the subsequent
-T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
+T-24 and T-16 rechecks to the next increment. Its data RX schematic capacitance baseline is
 55.80 fF before layout and package parasitics. T-25 remains failed and the
 70 V CDM rating remains unverified.
 
