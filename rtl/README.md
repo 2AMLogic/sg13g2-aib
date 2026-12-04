@@ -108,3 +108,39 @@ top (`design/synth/`), the placed-and-routed top (`layout/pnr/`) and the top of 
 post-route run; the `tx_d0`/`tx_d1` -> `tx_remap` -> input-register path is timed post-route
 at zero input delay in `signoff/README.md`, "The `tx_d0`/`tx_d1` input path (DR-0024 point 3)".
 No RTL file changed for that re-synthesis.
+
+## aib_wire_group.v: one wire group at its pins, with the per-group output enable (T-28, DR-0031)
+
+`aib_wire_group #(N)` is one wire group — the granularity T-29's "per wire group" selects
+at, which is one `aib_datapath` instance — together with the enable of the group's TX
+cells. It instantiates `aib_datapath #(.N(N))` unchanged and adds one control, `oe`. The
+five files of the committed netlist are byte-identical: this wrapper is not synthesized,
+and `aib_channel_dir` stays the netlist top (`design/synth/`).
+
+| Port | Meaning |
+|---|---|
+| `clk`, `rx_clk`, `rst_n`, `sdr`, `l1`, `tx_d0`, `tx_d1`, `rx_q0`, `rx_q1` | passed to the `aib_datapath` instance unchanged |
+| `oe` | the per-group output enable (T-28): 1 = the group's TX pins follow the serializer, 0 = they are released. One per wire group; drive it low through reset |
+| `tx_pin` | the group's TX pins: `tx_wire` when `oe` = 1, `z` when `oe` = 0 |
+| `rx_pin` | the group's RX pins, what the RX cells deliver; the datapath's `rx_wire` |
+
+The release is the `aib_tx_data` cell's output stage, gated by its `OE` pin
+(`design/aib_tx_data.spice`). `tx_pin` stands in for that stage's **enable** and for
+nothing else about the cell: it is not the cell, and it carries no leakage or
+pull-strength claim (T-28's `SIM` leg, `sim/dc-static/`). The serializer output `tx_wire`
+is the cells' `DIN` and stays two-state, so the `l1 = 1` digital loopback, which samples
+`tx_wire` ahead of the pins, does not pass through the pins and does not depend on `oe`.
+An integration wires `oe` to the `OE` pins of the group's `aib_tx_data` cells, the way
+this module does; no committed netlist joins the digital block to the I/O cells yet.
+
+**Scope of the evidence.** The bench (`verification/test_wire_group.py`, request
+`verification/klt/wire_group.json`) is the `RTL` (control) leg of T-28: two groups
+alternate `oe`, and the released group's pins read `z` at every sample and on every
+change while its serializer keeps running. It is the control only. The weak pulls
+(`PUN`/`PD`) have no RTL control, and the forwarded-clock TX cells (`aib_tx_clk`), whose
+`OE` the drawn column shares with the data cells, are not reached by this module; neither
+is decided (DR-0031, "What this does not show").
+
+`INJECT_NO_RELEASE` (negative control): `tx_pin` follows `tx_wire` regardless of `oe`.
+With `INJECT_TIED_OE` the bench ties group b's enable to group a's. Each must fail the
+isolation tests.
