@@ -4,6 +4,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-04
+
+- **PR #483**: test(layout): enforce exact record counts in the PEX self-test
+- **Issue #482** (closed): Use one directory glob to check the PEX runner’s one-record contract
+- **PR #481**: test(layout): drop the redundant sleep in the pex runner self-test
+- **Issue #480** (closed): Remove the redundant timestamp wait from the PEX runner self-test
+
 ### 2026-12-03
 
 - **PR #478**: test(layout): skip archived records in the pex self-test fixture
