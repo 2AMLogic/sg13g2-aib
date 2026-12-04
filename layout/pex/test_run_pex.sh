@@ -92,7 +92,6 @@ PY
   }
   want "the record lists the four report files, all present" record_is_complete
   want "the run says it wrote the record" grep -q "wrote layout/pex/records" "${TMP}/stdout"
-  sleep 1   # the next case must not collide with this stamp
   rm -rf "${TREE}/layout/pex/records"
 fi
 
