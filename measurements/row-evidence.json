@@ -601,7 +601,7 @@
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: PRBS-7 round trip with the datapath's loopback select on",
-        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables (DR-0019).",
+        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables. Which loopback (L1 or L2) a group offers is fixed by routing and bonding, not switched at run time (DR-0019).",
         "supporting_only": true
       },
       {
@@ -612,18 +612,7 @@
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: a decoy on rx_wire corrupts the round trip with the select off and not with it on",
-        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables (DR-0019).",
-        "supporting_only": true
-      },
-      {
-        "record": "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
-        "field": "rows.T-01.fail",
-        "op": "==",
-        "value": 0,
-        "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
-        "scope": "TC",
-        "basis": "L1 simulation on the current cells, failing T-01 edge-count checks out of 270",
-        "note": "Both data lanes recovered 64 edges per PRBS period. The bench held all transmitters enabled and did not compare received bits. The L1 route uses the declared R/C tolerance with zero inductance (DR-0009). Extracted R/C is pending (#182).",
+        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables. Which loopback (L1 or L2) a group offers is fixed by routing and bonding, not switched at run time (DR-0019).",
         "supporting_only": true
       },
       {
@@ -634,7 +623,7 @@
         "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
         "scope": "TC",
         "basis": "L1 simulation on the current cells, failing T-09 pin-excursion checks out of 2160",
-        "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. This record was run on the committed tb_l1.cir (same SHA-256) after the pad resistor change (e47bb80) and data receiver replacement (4b73f7c); it supersedes 20261113T105218Z-l1, which was run on a stale bench and older cells.",
+        "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. Bounds no ringing mechanism: the L1 bench sets l_mm = 0, so the link is a pure RC ladder that cannot overshoot, and the channel's ringing is set by L (DR-0019 F3). Declared R/C tolerance; extracted R/C pending (#182). Run on the committed tb_l1.cir (same SHA-256) after e47bb80 and 4b73f7c; supersedes 20261113T105218Z-l1.",
         "supporting_only": true
       },
       {
@@ -644,8 +633,8 @@
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "TC",
-        "basis": "archived L2 wire-bond simulation, failing T-09 pin-excursion checks",
-        "note": "L2 also predates the TX predriver change (89d803b) and assumes 2 nH per wire and 0.5 pF per pin. T-29 remains open until a current-cell test enables two groups in turn, checks the expected bits on each active electrical path, and verifies that the other group stays disabled (#446).",
+        "basis": "archived L2 wire-bond simulation (report-only, stale), failing T-09 pin-excursion checks",
+        "note": "Report-only and stale. test-configuration.md marks T-09 in L2 'expected to fail; reported', so fail == 0 here is no pass. The record predates 89d803b, e47bb80 and 4b73f7c and assumes 2 nH per wire and 0.5 pF per pin. T-29 remains open until a current-cell test enables two groups in turn, checks the expected bits on each active electrical path, and verifies that the other group stays disabled (#446).",
         "supporting_only": true
       }
     ]

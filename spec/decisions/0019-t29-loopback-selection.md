@@ -101,12 +101,20 @@ Two consequences, stated plainly because they are easy to get wrong:
 2. **L1 and L2 are not two runtime states of one group.** Which loopback a group offers
    is fixed when the die is routed and the part is bonded. Per group, "selectable" is:
    whether that group is in loopback at all (its `OE`, and which group you drive and
-   read), at the granularity of one `aib_datapath` instance. This is the reading
-   `test-configuration.md` already takes: its T-03 row gives L1 "the subset the seat
-   holds" and L2 "the pads the package allows" — the ratified definitions already put
-   the two loopbacks on *different* wire subsets, so "both selectable per wire group"
-   cannot mean "every group can be switched between them at run time". The target text
-   is read together with the document it cites, and is not changed.
+   read), at the granularity of one `aib_datapath` instance. The reason is the
+   pin node. A group can offer both paths only if both sit on the same pin, which needs
+   an analog select at that node, and that is the in-cell mux rejected below. Without
+   it, each group's pins serve one path, so "both selectable per wire group" cannot mean
+   "every group can be switched between them at run time". `test-configuration.md`'s T-03
+   row (L1 "the subset the seat holds", L2 "the pads the package allows") bounds each
+   setup's wire count by a different constraint. It is consistent with this reading but
+   does not by itself establish that the sets are disjoint. The target text is read
+   together with the document it cites, and is not changed.
+
+   L1 and L2 are test-chip bring-up features, not catalog features of the channel. In any
+   comparison with another part's loopback, state where the signal turns around: L1 turns
+   around at the RX pin of the same die after an on-die route, L2 after bond wires and a
+   package trace, and the digital `l1 = 1` path turns around inside the datapath.
 
 ## Decision
 
@@ -124,8 +132,15 @@ Two consequences, stated plainly because they are easy to get wrong:
    - `SIM` leg, L1: `sim/channel-eye/tb_l1.cir` and its 135-corner record `sim/channel-eye/records/20261130T195241Z-l1/` (run on the committed bench and the current `aib_pad_esd` / `aib_rx_data`; it supersedes `20261113T105218Z-l1`) — PVT-FULL ×
      the route's −20 %, nominal and +20 % R/C points, through the real
      `aib_tx_data` / `aib_pad_esd` / `aib_rx_data` cells.
-   - `SIM` leg, L2: the existing `sim/channel-eye/records/20261110T083756Z-tc/`.
-   These are supporting results at **TC** scope. T-29 remains open (#446).
+   - `SIM` leg, L2: the existing `sim/channel-eye/records/20261110T083756Z-tc/`. This is
+     **report-only and stale**: `test-configuration.md` marks T-09 in L2 "expected to fail;
+     reported", so `fail == 0` there is not a pass, and the record predates the pad
+     resistor change (`e47bb80`), the data receiver replacement (`4b73f7c`) and the TX
+     predriver change (`89d803b`).
+   The L1 record's T-01 edge counts are not cited: a complemented PRBS keeps every edge,
+   so an edge count cannot show that bits were received correctly, and the request no
+   longer grades it (`d7bb6b3`). The remaining results are supporting results at **TC**
+   scope. T-29 remains open (#446).
 4. **T-29's target, fallback, verification, PVT and scope cells in `target-spec.md` are
    unchanged**, and no limit is relaxed anywhere by this record.
 
@@ -159,11 +174,20 @@ Two consequences, stated plainly because they are easy to get wrong:
   capacitor if the route alone is short of the model's C. That check is owed and is filed as **#182**,
   not done here.
 - **The route's inductance is not reproduced** (DR-0009 "Limits"): `tb_l1.cir` sets
-  `l_mm = 0`. A real TopMetal2 line has inductance; this bench does not model it.
+  `l_mm = 0`. A real TopMetal2 line has inductance; this bench does not model it. With
+  `l_mm = 0` the link is a pure RC ladder, which cannot overshoot. At the channel model's
+  L, Z0 = sqrt(L/C) is about 50 ohm against 16.5 ohm of series R, and the 30 ps time of
+  flight is much longer than the 5 ps RC, so L sets the ringing. **The L1 T-09 pass
+  therefore bounds no ringing mechanism**; it bounds the RC-only excursion. The T-09
+  entry carries this caveat in `row-evidence.json`.
 - **The far-end term is the model's.** `tb_l1.cir` keeps the channel model's default
   `cfar = 0.1 pF`, as `tb_ch.cir` does, on top of the real cells' own pin capacitance.
   Both benches therefore load the receiver side the same way, and both over-count the pin
   load by that term.
+- **No RTL control drives the per-group enable.** Decision 2 resolves "selectable" onto
+  `OE`, but `grep -i '\boe\b' rtl/` returns nothing, while T-28's verification leg
+  includes `RTL` (control). This record flags the missing L2 control and, equally, this
+  one. It is filed as #484; #446 is the test and #181 the `l1` rename.
 - **Per-group enable and observation remain unverified.** The L1 and L2 runs held
   all TX enables high. L1 counted edges and checked pin excursions. L2 checked pin
   excursions. The L1 record is current with the pad resistor and data receiver; the archived
