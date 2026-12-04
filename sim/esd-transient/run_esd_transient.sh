@@ -51,11 +51,23 @@ rc=0
 "${KLT[@]}" sim request.json --backend local -o "${WORK}/out" \
   --report-out "${REC}/report.json.gz" --format json > "${WORK}/stdout" 2> "${WORK}/stderr" || rc=$?
 sed -E 's#s3://[^ /]+#s3://<bucket>#g' "${WORK}/stderr" > "${REC}/klt.stderr" || true
-# exit 0 = every limit met, 3 = some limit failed (a result), 4 = unmeasurable corners
-# (a result); anything else is a tool error: report it, no record.
+# exit 0 = every limit met, 3 = some limit failed (a result), 4 = unmeasurable corners;
+# the completeness check below decides whether 4 is a result. Anything else is a tool
+# error: report it, no record.
 if [[ "${rc}" -ne 0 && "${rc}" -ne 3 && "${rc}" -ne 4 ]] || [[ ! -s "${REC}/report.json.gz" ]]; then
   echo "run_esd_transient.sh: klt sim failed (exit ${rc}); tool error, no record:" >&2
   tail -5 "${WORK}/stderr" >&2
+  rm -rf "${REC}"
+  exit 6
+fi
+
+# klt exit 4 (and a report of errored corners) means no analysis ran -- an unknown
+# subcircuit, a missing include -- which is not a measured failure: refuse it, no record.
+# A measured limit violation (exit 3) passes here and stays a failed T-25 row.
+if ! python3 -I "${SIM_DIR}/harness/check_report_complete.py" "${REC}/report.json.gz" \
+     --request request.json --corners 1 2> "${WORK}/complete"; then
+  echo "run_esd_transient.sh: analysis incomplete (klt exit ${rc}); no record:" >&2
+  head -8 "${WORK}/complete" >&2
   rm -rf "${REC}"
   exit 6
 fi

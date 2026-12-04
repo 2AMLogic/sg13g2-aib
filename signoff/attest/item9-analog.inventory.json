@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "DR-0031 testbenches. The PDK smoke test checks model loading. The DC cold start replays all 45 corners of the cited T-24 schematic run on the local-parallel backend. The local T-25 transient records the receiver-isolation failure.",
+  "description": "DR-0031 testbenches. The PDK smoke test checks model loading. The DC cold start replays all 45 corners of the cited T-24 schematic run on the local-parallel backend and fails if any analysis did not run. The local T-25 transient records the receiver-isolation failure and fails if the analysis did not run. A measured limit violation passes both cold starts and fails its electrical row.",
   "testbenches": [
     "sim/pdk-smoke/tb_pdk_smoke.cir.in",
     "sim/pdk-smoke/run_smoke.sh",
@@ -10,13 +10,8 @@
       "path": "sim/dc-static/tb_dc_static.cir",
       "cold_start": {
         "argv": [
-          "klt",
-          "sim",
-          "request.json",
-          "--backend",
-          "local-parallel"
+          "sim/dc-static/cold_start.sh"
         ],
-        "cwd": "sim/dc-static",
         "local_only": true,
         "timeout_s": 600
       }
@@ -26,6 +21,7 @@
     "sim/dc-static/tb_rx_hyst.cir",
     "sim/dc-static/request.json",
     "sim/dc-static/run_dc_static.sh",
+    "sim/dc-static/cold_start.sh",
     {
       "path": "sim/esd-transient/tb_esd_transient.cir",
       "cold_start": {
@@ -37,7 +33,8 @@
     },
     "sim/esd-transient/pad_sensed.inc",
     "sim/esd-transient/request.json",
-    "sim/esd-transient/run_esd_transient.sh"
+    "sim/esd-transient/run_esd_transient.sh",
+    "sim/harness/check_report_complete.py"
   ],
   "cold_start": {
     "argv": [

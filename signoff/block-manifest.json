@@ -148,7 +148,7 @@
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
-      "content_hash": "sha256:1e579ed8af2ed4ddc0f9e828177b61c7753b955a167ab9e3ce605cff1009c11d"
+      "content_hash": "sha256:27bff8fda545a34c60fb6eca50a083570a0c31f9ae6bf59a4b7c98a8b9efdd3a"
     },
     "9.digital": {
       "file": "signoff/attest/item9-digital.json",

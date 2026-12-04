@@ -484,9 +484,15 @@ done
 Then update the two `content_hash` values in the manifest and regenerate the
 record. The analog inventory runs the PDK smoke test, the 45-corner
 DC request on the local-parallel backend, and the single-corner ESD transient.
-The DC replay uses the same request and backend as the cited schematic run.
-The ESD bench succeeds when it produces a record, including a failed isolation
-screen. Its electrical verdict belongs to item 5. The smoke and ESD runners
+The DC replay uses the same request and backend as the cited schematic run,
+through `sim/dc-static/cold_start.sh`.
+Both analog cold starts judge whether the analyses ran, not the electrical
+verdict: `sim/harness/check_report_complete.py` reads the `klt sim` report and
+requires every corner, step and declared measurement to have run and carry a
+value. A measured limit violation (klt exit 3, including the failed T-25
+isolation screen) passes the cold start and fails its row in item 5. An aborted
+analysis (an unknown subcircuit, a missing include, klt exit 4) fails it; the ESD
+runner then writes no record. The smoke and ESD runners
 write timestamped records. Retain a fresh smoke record when the simulator pin
 changes so CI can verify the version. The digital cold start uses
 `/usr/bin/python3` to find cocotb. CI carries the recorded `local_only`

@@ -80,6 +80,8 @@ if [ "$want_evidence" = 1 ]; then
   # batch fleet, so it belongs in the PDK-free list like every checker above.
   run "Self-test the shared sim record harness (stubbed klt sim)" \
     python3 -I sim/harness/test_write_record.py
+  run "Self-test the sim report-completeness check (cold starts, PR #374)" \
+    python3 -I sim/harness/test_check_report_complete.py
   run "Self-test the shared batch record harness (stubbed klt sim)" \
     sim/harness/test_batch_record.sh
   run "Check evidence structure and sim/ record format" \

@@ -3,15 +3,22 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 17/17 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 19/19 attestation checks passed (klt signoff --attest)",
   "source": "signoff/attest/item9-analog.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 17,
-    "passed_count": 17,
+    "check_count": 19,
+    "passed_count": 19,
     "checks": [
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/dc-static/cold_start.sh",
+        "passed": true,
+        "content_hash": "sha256:4ec6e08d9232e1950010795b4d47d3cc468c28dc8676ac427217222a2f231952"
+      },
       {
         "check": "present",
         "role": "testbench",
@@ -73,7 +80,7 @@
         "role": "testbench",
         "path": "sim/esd-transient/run_esd_transient.sh",
         "passed": true,
-        "content_hash": "sha256:247bdece7db42e4de533fe7839380ab23f4ef52174a569bd93c0950d90a76729"
+        "content_hash": "sha256:ce65e48af8a1c65eb05f6afbacd76c5998ced46cddfb9f031db44d55bccd8d1a"
       },
       {
         "check": "present",
@@ -81,6 +88,13 @@
         "path": "sim/esd-transient/tb_esd_transient.cir",
         "passed": true,
         "content_hash": "sha256:cd5e9fbf982fe201e7b36a825fad39e5568b173c27c91c06a2cc6b80267953d1"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/harness/check_report_complete.py",
+        "passed": true,
+        "content_hash": "sha256:53f0ace85965cbcfee0efd486da593538fa0295853aa912037d14b56344be4b5"
       },
       {
         "check": "present",
@@ -112,13 +126,9 @@
         "role": "cold_start",
         "testbench": "sim/dc-static/tb_dc_static.cir",
         "argv": [
-          "klt",
-          "sim",
-          "request.json",
-          "--backend",
-          "local-parallel"
+          "sim/dc-static/cold_start.sh"
         ],
-        "cwd": "sim/dc-static",
+        "cwd": ".",
         "exit_status": 0,
         "passed": true,
         "local_only": true
@@ -166,7 +176,7 @@
         "path": "signoff/attest/item9-analog.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:1e579ed8af2ed4ddc0f9e828177b61c7753b955a167ab9e3ce605cff1009c11d"
+      "content_hash": "sha256:27bff8fda545a34c60fb6eca50a083570a0c31f9ae6bf59a4b7c98a8b9efdd3a"
     }
   }
 }
