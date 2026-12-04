@@ -1,22 +1,10 @@
-* tb_ch_spread.cir -- CH-3MM-RC at the declared +-20 % channel R/C spread (T-12).
-* Identical to tb_ch.cir (TX -> declared channel model -> RX, four lanes, tb_body.inc)
-* except that the R and C spread multipliers of spec/channel/channel_rc.cir are lifted to
-* top-level .param and passed into the instance. `corners.params` in a klt sim request can
-* only target a top-level .param, not a subcircuit-local one, so the sweep needs this form;
-* tb_ch.cir itself is left alone because the nominal records cite it.
-* kr = kc = 1 here is the nominal channel; request_ch_spread_1g.json sets the four
-* +-20 % combinations (0.8/0.8, 0.8/1.2, 1.2/0.8, 1.2/1.2).
-* Far-end load (T-12 defines 100 fF as the TOTAL load at the pin): the explicit receiver and
-* ESD (aib_pad_esd + aib_rx_*) ARE the far-end load here, so the model's own cfar is set to 0
-* (ch_cfar) and receiver capacitance is counted once. Set ch_cfar=100f only in a deck that
-* replaces the receiver with a bare termination.
+* CH-3MM-RC, with ch_kr and ch_kc swept by request_ch_spread_1g.json.
+* ch_device_load selects the same RX termination as the nominal channel deck.
 .include ../../spec/channel/channel_rc.cir
 .include ../../design/aib_tx_data.spice
 .include ../../design/aib_rx_data.spice
 .include ../../design/aib_rx_inv.spice
 .include ../../design/aib_pad_esd.spice
-.param ch_kr=1 ch_kc=1 ch_cfar=0
-.subckt link txp rxp gnd
-Xch txp rxp gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc} cfar={ch_cfar}
-.ends link
+.param ch_kr=1 ch_kc=1 ch_device_load=0
+.include ../harness/channel_link.inc
 .include tb_body.inc

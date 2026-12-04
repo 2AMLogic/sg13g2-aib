@@ -482,11 +482,15 @@ done
 ```
 
 Then update the two `content_hash` values in the manifest and regenerate the
-record. The analog cold start (`run_smoke.sh`) writes a new
-`sim/pdk-smoke/records/<UTC>/` on every run: delete the untracked directory
-before committing. The digital cold start calls `/usr/bin/python3` by absolute
-path because `uvx` puts its own `python3`, without cocotb, first on `PATH`.
-Both cold starts are `local_only`, so CI skips them under `--check`.
+record. The analog inventory runs the PDK smoke test, the 45-corner
+DC request on the local-parallel backend, and the single-corner ESD transient.
+The DC replay uses the same request and backend as the cited schematic run.
+The ESD bench succeeds when it produces a record, including a failed isolation
+screen. Its electrical verdict belongs to item 5. The smoke and ESD runners
+write timestamped records. Retain a fresh smoke record when the simulator pin
+changes so CI can verify the version. The digital cold start uses
+`/usr/bin/python3` to find cocotb. CI carries the recorded `local_only`
+command outcomes during `--check` and verifies the file hashes.
 
 Inventories cover only the benches that exist today; extend them (and re-attest)
 as new benches land.
@@ -607,7 +611,7 @@ rebuilt with `klt signoff --attest 2` (see issue 120), which populates `klayout_
 `signoff/attest/` envelopes not named here were not regenerated; they still record the klt that
 produced them — except `item9-digital.json`, which issue #217 regenerated under 0.9.0 when
 the local cocotb runner (since removed, #245) changed, so it now records `klt_version: 0.9.0`. A `--check` of a
-0.8.0-produced envelope under the 0.9.0 pin passes (`item9-analog.json` still does), so
+0.8.0-produced envelope under the 0.9.0 pin passes, so
 `klt_version` is recorded provenance here, not something the re-attest compares.
 
 ## What CI does not check

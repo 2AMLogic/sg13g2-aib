@@ -2,8 +2,7 @@ v {xschem version=3.4.7 file_version=1.3
 * aib_pad_esd -- pad protection structure for one AIB-class I/O pin.
 * Primary pair + rail clamp at PAD: Dp1 to VDDIO is the PDK pad diode diodevdd_2kv
 * (sg13g2_esd.lib), adopted from the dpantenna antenna-diode by DR-0031 (issue #196,
-* operator ruling 2026-11-18: T-24 is held at its fallback column so the 0.5 A T-25
-* discharge has a device that can carry it); Mn1 to VSS is a grounded-gate NMOS used
+* operator ruling q210). T-24 binds at 100 fF in DR-0031; Mn1 to VSS is a grounded-gate NMOS used
 * as its drain-junction diode, see sim/README.md. Series resistor
 * to the core node PADI, small secondary diode pair at PADI (Dp2 to VDDIO; Mn2 to VSS, a
 * grounded-gate NMOS used as its drain-junction diode, see sim/README.md). Thin-oxide

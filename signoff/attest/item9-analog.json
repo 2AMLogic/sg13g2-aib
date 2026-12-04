@@ -3,15 +3,85 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 5/5 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 17/17 attestation checks passed (klt signoff --attest)",
   "source": "signoff/attest/item9-analog.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 5,
-    "passed_count": 5,
+    "check_count": 17,
+    "passed_count": 17,
     "checks": [
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/dc-static/request.json",
+        "passed": true,
+        "content_hash": "sha256:9ad31ca79324c02879b0994296d4fff32f0dc7a38ad58cf5ebf865e5990614e3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/dc-static/run_dc_static.sh",
+        "passed": true,
+        "content_hash": "sha256:23322d504b55eeaf364354e396ae3d9c4cdd898f4881e26d4bd1c8ec50e8cfc0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/dc-static/tb_dc_static.cir",
+        "passed": true,
+        "content_hash": "sha256:562f94c06f733d7879c45e1bf8bd3530e69f4d5cf1857a86cdbe34ed61e05548"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/dc-static/tb_drive.cir",
+        "passed": true,
+        "content_hash": "sha256:975c1e841b42a3e50d8f455a01cbac2455e88969bd73561331210416c543589a"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/dc-static/tb_pin.cir",
+        "passed": true,
+        "content_hash": "sha256:ecbfae36bd9789c0a7c6370bfbc5778fb3be19752e3f0f96aac88a30bf3c49f7"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/dc-static/tb_rx_hyst.cir",
+        "passed": true,
+        "content_hash": "sha256:273900d0523167a7c66afbfd64d98cbdf1ad2cb9432affa72fcceac8505337fc"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/esd-transient/pad_sensed.inc",
+        "passed": true,
+        "content_hash": "sha256:79a2b673e61a86c0a1170618f4b45ec14559f41d20100643a05f63a0991af347"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/esd-transient/request.json",
+        "passed": true,
+        "content_hash": "sha256:f87cfb70f6363c42ac67d4834b1a6c7603d4e6417e732fbe8f2caec3a75c28e0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/esd-transient/run_esd_transient.sh",
+        "passed": true,
+        "content_hash": "sha256:247bdece7db42e4de533fe7839380ab23f4ef52174a569bd93c0950d90a76729"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/esd-transient/tb_esd_transient.cir",
+        "passed": true,
+        "content_hash": "sha256:cd5e9fbf982fe201e7b36a825fad39e5568b173c27c91c06a2cc6b80267953d1"
+      },
       {
         "check": "present",
         "role": "testbench",
@@ -38,6 +108,34 @@
         "local_only": true
       },
       {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/dc-static/tb_dc_static.cir",
+        "argv": [
+          "klt",
+          "sim",
+          "request.json",
+          "--backend",
+          "local-parallel"
+        ],
+        "cwd": "sim/dc-static",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "testbench": "sim/esd-transient/tb_esd_transient.cir",
+        "argv": [
+          "sim/esd-transient/run_esd_transient.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
         "check": "pin",
         "role": "pdk",
         "passed": true,
@@ -52,7 +150,7 @@
         "passed": true,
         "value": {
           "klt": "0.9.0",
-          "ngspice": "ngspice-46",
+          "ngspice": "ngspice-47",
           "osdi": "OpenVAF-Reloaded v24.0.1mob (sim/harness/common/build-osdi.sh --print-pins)"
         }
       }
@@ -68,7 +166,7 @@
         "path": "signoff/attest/item9-analog.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3766a60bd41e0c417f6ab956c6ccc3456967c62313f937f73849e06b08dc6227"
+      "content_hash": "sha256:1e579ed8af2ed4ddc0f9e828177b61c7753b955a167ab9e3ce605cff1009c11d"
     }
   }
 }

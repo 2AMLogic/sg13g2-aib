@@ -276,11 +276,13 @@ A third request, `request_ch_spread_1g.json`, is the **same CH claim at the decl
 +-20 % channel R/C spread** that T-12's grid column asks for (#193): PVT-FULL once at each
 of the four (kr, kc) pairs in {0.8, 1.2}, so 45 x 4 = 180 units. It comes out of the same
 `request("ch")` builder with only the netlist and an added `corners.params` axis changed,
-so its measurements and limits cannot drift from the nominal request. Two mechanics are
-worth knowing: `corners.params` can target a **top-level** `.param` only, which is why
-`tb_ch_spread.cir` exists (it is `tb_ch.cir` with `kr`/`kc` lifted to `.param ch_kr`/
-`ch_kc`, leaving the nominal bench the records cite untouched); and the axis is **zipped
-by index, not crossed**, so the four pairs are spelled out as
+so its measurements and limits cannot drift from the nominal request. The nominal and spread decks share the
+same line and termination. The spread request varies the top-level `ch_kr` and
+`ch_kc` parameters. With `ch_device_load=0`, the total at each far pin is
+100 fF and the receiver senses that voltage through a unity-gain source. With
+`ch_device_load=1`, the attached RX and ESD present their own nonlinear load.
+The T-15/T-16 mismatch benches use the device load. The spread axis is zipped
+by index, so the four pairs are spelled out as
 `ch_kr: [0.8, 0.8, 1.2, 1.2]`, `ch_kc: [0.8, 1.2, 0.8, 1.2]`. All four are run because R
 and C spread independently and which combination binds differs by row -- the two diagonal
 corners alone cannot bound a row whose worst case is off-diagonal. The corner ids gain a

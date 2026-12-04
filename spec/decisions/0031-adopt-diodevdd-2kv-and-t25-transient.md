@@ -12,9 +12,8 @@ is immutable and keeps it: `sim/esd-transient/records/20261119T085126Z/` says DR
 The corrected data RX records use DR-0031. **Review**: the EE-key review of 2026-11-22 requested
 changes; "Review round 1" below records what changed.
 **Rows**: T-16, T-22, T-23, T-24, T-25. **Amends**: nothing. No spec row or limit changes.
-T-24 is *held at its fallback column* for this cell by the ruling, as DR-0008 §2 requires
-("the fallback applies by a new decision record, not a quiet relaxation"); the spec's
-column definitions are unchanged.
+T-24 binds at **100 fF total at the RX pin**. The 200 fF fallback authorized by q210
+remains available for a separately justified decision.
 
 ## Context
 
@@ -37,8 +36,8 @@ against them: the cell needs its own `iovdd` (about 3.0-3.6 V) and does not driv
 and the 16 mA cell's T-08 (46-107 Ω) is inside the fallback column only. DR-0008 §2
 specified the 80 µm PDK-cell fallback; **this record departs from that fallback by
 operator ruling**, not because T-24 fails it. The numbers went back to the operator beside
-option (a), and the ruling adopted option (a): `diodevdd_2kv` at 55 µm, T-24 at its
-fallback column.
+option (a). The November ruling adopted `diodevdd_2kv` at 55 µm and allowed the
+T-24 fallback. Decision 2 records the active column for the implemented receiver.
 
 The historical #251 sizing study compared K02 (`diodevdd_2kv`) with S07
 (`dpantenna`). At +20 % channel R and C, K02 had 22.07 ps of T-16 margin and
@@ -65,29 +64,36 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      device's well footprint (`sub_A = 224.96 µm²`) is far larger than the active it replaces,
      so any growth moves T-22 to its 80 µm fallback and T-23 toward its ≤ 14400 µm² fallback.
      No T-22/T-23 reading is claimed for the promoted cell until #435 redraws it. The cell is
-     intended to stay in the 55 µm class; the PDK I/O
-     cells at 80 µm are not adopted: the study's T-06 and T-08 findings (not T-24, which the
-     16 mA cell meets at its fallback column; T-16 with that cell is unmeasured) and the
-     operator ruling. See the Context correction.
+     intended to stay in the 55 µm class. The 80 µm fallback falls outside the
+     55 µm AIB microbump pitch class. Cell abutment and bump pitch will need separate
+     dimensions on the redraw. The Context section records the T-06 and T-08
+     findings behind the decision to keep the custom cell.
    - **T-24 binds at the 100 fF target for this cell; the 200 fF fallback is not activated
      here (EE-key F1, 2026-12-03).** The operator-selected fallback column is not exercised:
      the implemented data RX pad measures 41.91, 46.43 and **55.80 fF** (45-corner maxima at
      0, VDDIO/2 and VDDIO; `ff/1.080V/125C` at full bias binds) in
-     `sim/dc-static/records/20261203T200536Z/`. That leaves 44.20 fF below the 100 fF
-     target before layout and package parasitics. The operator's q314 estimate of 26-34 fF
-     for a larger secondary diode would bring the schematic baseline to about 82-90 fF,
-     still under 100 fF, so no larger budget is derived or claimed. The 110.89 fF in
+     `sim/dc-static/records/20261203T200536Z/`. The 44.20 fF difference is the budget for all omitted loads.
+     For scale, `layout/gen_io_column.py` draws a 43.0 × 43.2 µm landing.
+     The nominal M3 area coefficient in the v0.3.0 PDK's
+     `ihp-sg13g2-extract.tech` is 11.994 aF/µm². Over bare substrate the
+     bottom plate alone contributes about 22.3 fF by area. With q314's estimated
+     26–34 fF secondary-clamp increment, the sum is about 104–112 fF before
+     fringe, routing and package contributions. This estimate assumes the old
+     landing dimensions. The redrawn cell needs extraction at the receiver pin. The 110.89 fF in
      `20261123T211634Z` included a tristated TX at the same pad; DR-0018's 108.92 fF
      predates the #398 receiver. T-12 defines 100 fF as the **total** far-end load (RX, pad
      and ESD). A 200 fF allowance would need an independent timing justification and a
      new channel run; none exists. Package and layout parasitics are unmeasured.
-   - **Channel deck counts receiver capacitance once (EE-key F2).** `tb_ch_spread.cir`
-     previously left the channel model's 100 fF `cfar` in parallel with the explicit
-     receiver and ESD, loading the pin with both. It now sets `cfar=0` (`ch_cfar`), so the
-     explicit RX/ESD is the far-end load. Existing channel-eye records were taken with the
-     old deck and are append-only; they are not evidence for the total-load claim. The
-     T-16 re-run at the corrected load (45 PVT corners x 4 channel R/C spreads) is **not
-     yet recorded**, so T-16 stays unverified.
+   - **Channel loading and TX connection.** The nominal, R/C-spread and clock-path
+     decks drive the channel from PAD. They terminate the line in the declared
+     100 fF total on each data and clock wire. A unity-gain voltage source copies
+     the far-pin voltage to the explicit RX/ESD so its current does not add a
+     second load. This exercises T-12's linear termination across PVT. To measure
+     the device-dependent loading, `ch_device_load=1` connects the receiver
+     directly with zero added capacitance. The skew mismatch decks use that mode.
+     Both the declared-load timing and skew with the physical receivers belong
+     in the promoted assembly's #435 requalification. Historical timing records
+     used the earlier connection and cannot establish that margin.
    - **T-25's `SIM` leg** is answered by the transient below; its verdict is recorded in
      the Result section and the T-22/T-24 columns above are unaffected by it. T-25's
      CDM-voltage half stays unmeasurable (no ESD tester access; `MEAS` is not planned)
@@ -229,11 +235,9 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
   record does **not** claim the pad survives 0.5 A. The 3.5 V PADI bound is the only one
   tied to a device limit (receiver gate oxide, `V_GS` ≤ 1.65 V at 125 °C). *Disputed as to
   editing a bound after a run; the verdict wording is corrected.*
-- **T-24 relaxation**: the operator ruling (q210) holds T-24 at the fallback column; an
-  agent does not overrule it and the spec is unchanged. The evidence rows keep grading the
-  100 fF limit, so the November 23 composite-pad failure was recorded; the stale `dpantenna` record is no
-  longer cited. The T-12 far-end-load tie is stated above as unreconciled. *Disputed (a
-  ruling, not an agent decision); stale citation fixed.*
+- **T-24 in the November review.** The November 23 composite-pad record exceeded
+  100 fF and the review cited q210's fallback. Decision 2 uses the later
+  implemented data RX record and retains the 100 fF target.
 - **T-22 pitch, layout and LVS.** The drawn stream still contains the antenna diode.
   The promoted references use two ngspice-model placeholder cards for `diodevdd_2kv`.
   All four per-cell requests mismatch, and the column reports 7776 mismatches
@@ -247,8 +251,8 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
   `4de31ffa`. Items 5 and 6 declare gaps for their rows. Item 8 retains the
   values and sources for comparison. The promoted pad (`3cb704eb`) awaits the
   channel, clock and mismatch measurements in #435.
-- **Item 9 inventory**: it lists only the PDK smoke bench by design (no sim family is
-  listed); extending it is outside this PR. *Disputed.*
+- **Item 9 at the November review.** The inventory then covered only the PDK smoke
+  bench. The December revision below adds the two DR-0031 benches.
 
 ## What is not shown
 
@@ -264,6 +268,9 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
 - **Ideal rails.** VDDIO is a stiff bench source at 1.20 V or 0 V: no bond-wire or
   package inductance, no floating-rail charge sharing; the L·di/dt overshoot a real CDM
   event adds at the pad is not modeled (no PDK bond-pad model exists, DR-0008).
+  At the positive crest the ideal rail accepts about 499 mA through `XDp1`
+  while the powered `XMclamp` carries only 8.98 nA. This fixture does not
+  exercise the PAD–VDDIO–VSS return loop or establish its clamping voltage.
 - **Single nominal corner.** T-25's grid column is `n/a`; the run is one configuration
   (mos_tt, 1.20 V, 27 °C). Corner spread on the transient is not measured.
 - **The receiver input is assumed high-impedance.** The floating-PADI configuration
@@ -287,7 +294,7 @@ T-24 and T-16 rechecks to the next increment. Its RX capacitance baseline is
 
 ## Review round 2 (EE-key, 2026-11-30): derivations restated, bounds and results unchanged
 
-The EE key found the three dispositions sound (device adoption, T-24 at its fallback column,
+The EE key found the three dispositions sound (device adoption, the then-proposed T-24 fallback,
 T-25's recorded SIM failure) and asked that the pre-stated bounds' derivations be stated
 honestly. No bound, record or result is edited; the wording is.
 
@@ -303,7 +310,10 @@ honestly. No bound, record or result is edited; the wording is.
   the nonlinear current path, the pulse timing and the rail reference.
 - **Acceptance for the re-spin**: the bounds above are not acceptance criteria for a
   conducting secondary clamp. They are to be re-derived from device limits (gate oxide,
-  `BVDSS`, `IMRPPD`) before use, in a new decision record.
+  `BVDSS`, `IMRPPD`) before use, in a new decision record. Exercise the full
+  PAD–VDDIO–VSS discharge loop with a finite rail/return impedance in both
+  supply states. Record clamp current, rail bounce and peak receiver stress
+  against those pre-stated limits.
 - **80 µm fallback**: Context and §2 corrected; the departure from DR-0008 §2 is stated.
 
 ## Forward pointer (review round 3, 2026-11-30)
@@ -319,11 +329,9 @@ record or result was edited.
 
 - **F1 (T-24 binding)**: *Fixed.* T-24 binds at 100 fF; the 200 fF fallback is not
   activated (Decision 2, T-24 bullet).
-- **F2 (RX capacitance counted twice)**: *Fixed in the deck* (`sim/channel-eye/tb_ch_spread.cir`,
-  `cfar=0`; test updated). The timing re-run at the corrected load is **still open**; T-16
-  remains unverified.
-- **F3 (benches unregistered)**: *Fixed.* `signoff/attest/item9-analog.inventory.json` registers
-  the T-24 dc-static bench and the T-25 ESD transient with per-bench cold-start commands
-  and the ngspice-47 / klt pins their records carry. The committed
-  `item9-analog.json` envelope has **not** been regenerated and still reflects the
-  smoke-only inventory.
+- **F2 (channel loading).** The initial spread-deck change exposed the explicit
+  RX alone. The current declared-load and device-load fixtures are described
+  in Decision 2. Full promoted-pad timing remains open in #435.
+- **F3 (bench registration).** The item 9 analog envelope covers the PDK smoke
+  test, the 45-corner T-24 DC request and the T-25 transient. Item 9 records
+  whether the benches ran. Item 5 records the T-25 failure.
