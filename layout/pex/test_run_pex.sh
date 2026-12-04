@@ -19,6 +19,7 @@
 #      abandoned the partial directory to the append-only freeze;
 #   3. a tool/usage exit (2) stops the run with exit 6 and leaves no record either.
 set -euo pipefail
+shopt -s nullglob
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
@@ -60,25 +61,19 @@ exit "${STUB_RC:-0}"
 UVX
 chmod +x "${TMP}/bin/uvx"
 
-# shellcheck disable=SC2012  # the names are UTC stamps this script just created
-count_records() { ls -1d "${TREE}/layout/pex/records"/*/ 2>/dev/null | wc -l; }
-run_extract() {  # run_extract -> prints the exit code, leaves ${TMP}/stdout+stderr
-  local rc=0
+run_extract() {
+  rc=0
   "${TREE}/layout/pex/run_pex.sh" extract > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
-  echo "${rc}"
+  records=("${TREE}/layout/pex/records"/*/)
 }
-# shellcheck disable=SC2012  # the names are UTC stamps this script just created
-latest_record() { ls -1d "${TREE}/layout/pex/records"/*/ 2>/dev/null | tail -1; }
 
 # --- 1. a clean run writes one record, and the trap leaves it alone -------------------
 echo "case 1: clean extract run"
-rc="$(STUB_REPORT='{}' STUB_RC=0 run_extract)"
+STUB_REPORT='{}' STUB_RC=0 run_extract
 check "exit code is 0" "${rc}" "0"
-REC="$(latest_record)"
-if [[ -z "${REC}" ]]; then
-  fail "a record directory was written"
-else
-  ok "a record directory was written"
+check "exactly one record directory was written" "${#records[@]}" "1"
+if (( ${#records[@]} == 1 )); then
+  REC="${records[0]}"
   want "the completed record keeps its record.json" test -f "${REC}/record.json"
   # shellcheck disable=SC2317  # invoked indirectly, through want() below
   record_is_complete() { python3 -I - "${REC}" <<'PY'
@@ -92,22 +87,22 @@ PY
   }
   want "the record lists the four report files, all present" record_is_complete
   want "the run says it wrote the record" grep -q "wrote layout/pex/records" "${TMP}/stdout"
-  sleep 1   # the next case must not collide with this stamp
-  rm -rf "${TREE}/layout/pex/records"
 fi
+rm -rf "${TREE}/layout/pex/records"
 
 # --- 2. an empty report on a recordable exit is refused, nothing left behind ----------
 echo "case 2: recordable exit (4) with an empty report"
-rc="$(STUB_RC=4 run_extract)"
+STUB_RC=4 run_extract
 check "exit code is 6" "${rc}" "6"
-check "no record directory is left behind" "$(count_records)" "0"
+check "no record directory is left behind" "${#records[@]}" "0"
 want "the refusal names the empty report" grep -q "empty report" "${TMP}/stderr"
+rm -rf "${TREE}/layout/pex/records"
 
 # --- 3. a tool/usage exit stops the run with no record --------------------------------
 echo "case 3: tool exit (2)"
-rc="$(STUB_RC=2 run_extract)"
+STUB_RC=2 run_extract
 check "exit code is 6" "${rc}" "6"
-check "no record directory is left behind" "$(count_records)" "0"
+check "no record directory is left behind" "${#records[@]}" "0"
 
 echo
 if [[ "${FAILED}" -eq 0 ]]; then echo "test_run_pex.sh: OK"; else echo "test_run_pex.sh: FAILED" >&2; fi
