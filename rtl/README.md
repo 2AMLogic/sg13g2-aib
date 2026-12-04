@@ -121,7 +121,7 @@ and `aib_channel_dir` stays the netlist top (`design/synth/`).
 |---|---|
 | `clk`, `rx_clk`, `rst_n`, `sdr`, `tx_d0`, `tx_d1`, `rx_q0`, `rx_q1` | passed to the `aib_datapath` instance unchanged |
 | `dig_loop` | the digital loopback select, mapped to the datapath's `l1` (same meaning as the row above) |
-| `oe` | the per-group output enable (T-28): 1 = the group's TX pins follow the serializer, 0 = they are released. One per wire group; drive it low through reset |
+| `oe` | per-group output enable (T-28). At 1 the TX pins follow the serializer. At 0 the drivers release. The caller must supply a known 0 at power-up and throughout reset. |
 | `tx_pin` | the group's TX pins: `tx_wire` when `oe` = 1, `z` when `oe` = 0 |
 | `rx_pin` | the group's RX pins, what the RX cells deliver; the datapath's `rx_wire` |
 
@@ -131,16 +131,15 @@ nothing else about the cell: it is not the cell, and it carries no leakage or
 pull-strength claim (T-28's `SIM` leg, `sim/dc-static/`). The serializer output `tx_wire`
 is the cells' `DIN` and stays two-state, so the `dig_loop = 1` digital loopback, which samples
 `tx_wire` ahead of the pins, does not pass through the pins and does not depend on `oe`.
-An integration wires `oe` to the `OE` pins of the group's `aib_tx_data` cells, the way
-this module does; no committed netlist joins the digital block to the I/O cells yet.
+An integration using the drawn I/O column wires `oe` to its single `OE` net. Driving
+it low releases the 20 data drivers, both spares and both forwarded-clock drivers
+(CLK and CLKB) together. No committed netlist joins the digital block to the I/O cells yet.
 
 **Scope of the evidence.** The bench (`verification/test_wire_group.py`, request
 `verification/klt/wire_group.json`) is partial T-28 coverage, the data-driver release only: two groups
 alternate `oe`, and the released group's pins read `z` at every sample and on every
-change while its serializer keeps running. It is the control only. The weak pulls
-(`PUN`/`PD`) have no RTL control, and the forwarded-clock TX cells (`aib_tx_clk`), whose
-`OE` the drawn column shares with the data cells, are not reached by this module; neither
-is decided (DR-0031, "What this does not show").
+change while its serializer keeps running. The wrapper models the data pins only.
+Clock-driver release and weak-pull selection (`PUN`/`PD`) remain outside the RTL bench.
 
 `INJECT_NO_RELEASE` (negative control): `tx_pin` follows `tx_wire` regardless of `oe`.
 With `INJECT_TIED_OE` the bench ties group b's enable to group a's. Each must fail the

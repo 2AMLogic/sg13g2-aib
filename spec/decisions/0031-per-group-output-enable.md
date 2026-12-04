@@ -55,14 +55,17 @@ What exists on `main` @ `b748ba5` (2026-12-04):
    not depend on `oe`; the pins are in the path only with `dig_loop = 0`. The wrapper
    exposes the select as `dig_loop` (#181's name for it) and maps it to the datapath's
    unchanged `l1` port, so the five hash-pinned sources stay intact.
-4. **An integration wires `oe` to the `OE` pin of every `aib_tx_data` cell of the group**,
-   as this module does and as the column's shared `OE` net is drawn. No committed netlist
-   joins the digital block to the I/O cells yet, and this record does not add one.
-5. **`oe` is driven low through reset.** An input has no reset value of its own; the bench
-   holds both groups released through reset and reads both buses while reset is asserted
-   (`start()`, before reset is deasserted); `both_released` also checks the state after it.
-6. **Tristate enable only.** The weak pulls (`PUN`/`PD`) get no RTL control here, and no
-   bound changes.
+4. **The integration connects each group's `oe` to its column's shared `OE`.** A low
+   level releases all 24 TX drivers together, including the 20 data drivers, the two spares
+   and both forwarded-clock drivers (CLK and CLKB). The integration must supply a known low
+   at power-up and throughout reset. No committed netlist joins these blocks yet.
+5. **The caller controls release during reset.** `rst_n` resets the datapath. The wrapper
+   uses `oe` directly, so asserting reset with `oe = 1` still enables the drivers. The
+   bench supplies `oe = 0` to both groups and checks each data bus three times during
+   reset in `start()`. The `both_released` test keeps both enables low after reset.
+6. **Tristate enable only.** Standby with a weak pull-down would also require `PUN = 1`
+   (pull-up off) and `PD = 1` (pull-down on) at the TX cell. The bench models strong-driver
+   release only. The pull settings at reset still need an integration-level check.
 
 ## Evidence
 
@@ -82,11 +85,13 @@ not come from `rx_pin` fails.
 | after reset | neither | `a` and `b`: every pin `z` at all 396 readings each, 128 values each |
 | `rx_follows_pins` | neither (`rx_pin` fed from outside, `dig_loop = 0`) | both groups' recovered words follow the pin pattern, not their own TX data |
 
-Pin values are also recorded on every change, not only at the samples. Two negative
-controls must exit 3: `INJECT_TIED_OE` (the bench ties group b's enable to group a's) fails
-`groups_alternate` with "group b drove its pins while released" at 1181 of 1181 readings,
-and `INJECT_NO_RELEASE` (`tx_pin` ignores `oe`) fails both tests. The tied enable cannot
-show in `both_released`, where both enables are low by construction.
+During the traffic windows the bench also records every pin change. All three tests
+pass with independent enables (exit 0). Both negative controls exit 3.
+
+- With `INJECT_TIED_OE`, group b follows group a's enable and drives on all 1,181
+  readings in the first window of `groups_alternate`. Only that test fails (2/3 pass).
+- With `INJECT_NO_RELEASE`, all three tests fail at the first pin read in `start()`
+  (0/3 pass). Group a drives during reset with `oe = 0`, before any traffic window.
 
 ## Alternatives rejected
 
@@ -95,7 +100,8 @@ show in `both_released`, where both enables are low by construction.
   control (`sdr`, `dig_loop`, and `aib_channel_dir`'s `tx_en`/`tx_pos`/`rx_en`/`rx_pos`) is a
   per-instance input. A register would need a write interface, an address, a clock-domain
   statement and synthesized state inside a netlist whose inputs are hash-pinned, for no row
-  that asks for it. The one thing it adds, a defined value after reset, is had by point 5.
+  that asks for it. With an input port, the integration supplies the defined low level
+  through reset and keeps it low until the group should drive.
 - **`oe` on `aib_datapath`, with the release inside `aib_tx_slice`.** Rejected on where the
   hardware puts it. The tristate buffer is the `aib_tx_data` output stage; the serializer
   output is `DIN`, which the cell keeps reading while released. A `z` on `tx_wire` would
@@ -118,10 +124,10 @@ show in `both_released`, where both enables are low by construction.
 - **Not the clock lane.** The drawn column exposes one `OE`, shared by all 24 TX inverter
   connections (`rg -c '^Mt[0-9]+tx_Mi1p_f0 \S+ OE ' layout/lvs/aib_io_column.ref.spice`),
   and both `aib_tx_clk` drivers use that same `OE` (`design/aib_tx_clk.spice` lines 4 and 5).
-  Connecting a group's `oe` to this column therefore gates the clock pair along with the data
-  and spares. The forwarded clock has no RTL, so `aib_wire_group` covers the data
-  wires only; clock release and weak-pull selection are untested here. Whether the clock cells follow the group's `oe` is the integration's to wire
-  (point 4) and is not tested here.
+  This constrains T-29 loopback on the drawn column. Releasing a group's data drivers
+  also stops it driving CLK and CLKB. Independent clock drive would require a separate
+  clock enable net in the column. The RTL bench verifies data-driver release only.
+  Clock release and weak-pull selection remain untested here.
 - **Not an integration.** No netlist joins `aib_channel_dir` to the I/O cells.
   `aib_wire_group` is not synthesized, and `scripts/ci/check_design_sources.py` does not
   list it.
@@ -146,6 +152,7 @@ show in `both_released`, where both enables are low by construction.
   re-cited.
 - `aib_wire_group` already exposes `dig_loop` (#181's name), so that rename reaches only the
   datapath's internal `l1` port.
-- Owed by later work, not filed here: the integration that joins the digital block to the
-  I/O cells (point 4); an RTL control for `PUN`/`PD`; the item 8 citation of this bench
-  for T-28.
+- The integration must connect the digital block to the I/O cells and verify that it
+  drives the shared `OE` low from power-up through reset (points 4–5). The RTL control
+  for `PUN`/`PD` is tracked in #487. The item 8 citation of this bench for T-28 also
+  remains open.
