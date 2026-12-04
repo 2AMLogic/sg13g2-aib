@@ -296,7 +296,7 @@ PY
     fv_counted channel_dir "$want_cd"
   run_neg_fv "Channel-direction negative control must exit exactly 3" neg_channel_dir_shift_edge
 
-  want_wg=2
+  want_wg=3
   run "Run the wire-group bench from wire_group.json (expect $want_wg/$want_wg)" \
     fv_counted wire_group "$want_wg"
   run_neg_fv "Tied-enable negative control must exit exactly 3" neg_wire_group_tied_oe

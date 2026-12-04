@@ -119,7 +119,8 @@ and `aib_channel_dir` stays the netlist top (`design/synth/`).
 
 | Port | Meaning |
 |---|---|
-| `clk`, `rx_clk`, `rst_n`, `sdr`, `l1`, `tx_d0`, `tx_d1`, `rx_q0`, `rx_q1` | passed to the `aib_datapath` instance unchanged |
+| `clk`, `rx_clk`, `rst_n`, `sdr`, `tx_d0`, `tx_d1`, `rx_q0`, `rx_q1` | passed to the `aib_datapath` instance unchanged |
+| `dig_loop` | the digital loopback select, mapped to the datapath's `l1` (same meaning as the row above) |
 | `oe` | the per-group output enable (T-28): 1 = the group's TX pins follow the serializer, 0 = they are released. One per wire group; drive it low through reset |
 | `tx_pin` | the group's TX pins: `tx_wire` when `oe` = 1, `z` when `oe` = 0 |
 | `rx_pin` | the group's RX pins, what the RX cells deliver; the datapath's `rx_wire` |
@@ -128,13 +129,13 @@ The release is the `aib_tx_data` cell's output stage, gated by its `OE` pin
 (`design/aib_tx_data.spice`). `tx_pin` stands in for that stage's **enable** and for
 nothing else about the cell: it is not the cell, and it carries no leakage or
 pull-strength claim (T-28's `SIM` leg, `sim/dc-static/`). The serializer output `tx_wire`
-is the cells' `DIN` and stays two-state, so the `l1 = 1` digital loopback, which samples
+is the cells' `DIN` and stays two-state, so the `dig_loop = 1` digital loopback, which samples
 `tx_wire` ahead of the pins, does not pass through the pins and does not depend on `oe`.
 An integration wires `oe` to the `OE` pins of the group's `aib_tx_data` cells, the way
 this module does; no committed netlist joins the digital block to the I/O cells yet.
 
 **Scope of the evidence.** The bench (`verification/test_wire_group.py`, request
-`verification/klt/wire_group.json`) is the `RTL` (control) leg of T-28: two groups
+`verification/klt/wire_group.json`) is partial T-28 coverage, the data-driver release only: two groups
 alternate `oe`, and the released group's pins read `z` at every sample and on every
 change while its serializer keeps running. It is the control only. The weak pulls
 (`PUN`/`PD`) have no RTL control, and the forwarded-clock TX cells (`aib_tx_clk`), whose
