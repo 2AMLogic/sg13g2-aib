@@ -125,10 +125,11 @@ class GeneratorTests(unittest.TestCase):
         form; everything else must be the nominal bench, which the records cite."""
         ch = [l for l in (HERE / "tb_ch.cir").read_text().splitlines() if not l.startswith("*")]
         sp = [l for l in (HERE / "tb_ch_spread.cir").read_text().splitlines() if not l.startswith("*")]
-        self.assertIn(".param ch_kr=1 ch_kc=1", sp)
-        self.assertIn("Xch txp rxp gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc}", sp)
+        self.assertIn(".param ch_kr=1 ch_kc=1 ch_cfar=0", sp)
+        # the explicit RX/ESD is the far-end load, so the model's own cfar is zeroed (T-12 total)
+        self.assertIn("Xch txp rxp gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc} cfar={ch_cfar}", sp)
         # same cards otherwise: the .param line added, the Xch line parameterised
-        self.assertEqual([l for l in sp if l != ".param ch_kr=1 ch_kc=1"
+        self.assertEqual([l for l in sp if l != ".param ch_kr=1 ch_kc=1 ch_cfar=0"
                           and not l.startswith("Xch ")],
                          [l for l in ch if not l.startswith("Xch ")])
 

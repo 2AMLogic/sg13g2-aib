@@ -2,22 +2,49 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "Analog partition: the PDK/OSDI smoke bench (DC operating point and Id-Vgs convergence, one corner). Smoke only; no design measurement is claimed yet.",
+  "description": "Analog partition: the PDK/OSDI smoke bench plus the two design benches behind DR-0031: the T-24 pin-capacitance bench (dc-static, nominal request, 45-corner batch grid) and the T-25 0.5 A ESD transient (single nominal corner, local). Registration is of the benches and their cold-start commands; the T-25 result is a recorded FAIL and the T-24 reading is a schematic estimate.",
   "testbenches": [
-    "sim/pdk-smoke/tb_pdk_smoke.cir.in",
-    "sim/pdk-smoke/run_smoke.sh"
+    {
+      "path": "sim/pdk-smoke/tb_pdk_smoke.cir.in",
+      "cold_start": {
+        "argv": [
+          "sim/pdk-smoke/run_smoke.sh"
+        ],
+        "local_only": true
+      }
+    },
+    "sim/pdk-smoke/run_smoke.sh",
+    {
+      "path": "sim/dc-static/tb_dc_static.cir",
+      "cold_start": {
+        "argv": [
+          "sim/dc-static/run_dc_static.sh",
+          "nominal"
+        ],
+        "local_only": true
+      }
+    },
+    "sim/dc-static/request.json",
+    "sim/dc-static/run_dc_static.sh",
+    {
+      "path": "sim/esd-transient/tb_esd_transient.cir",
+      "cold_start": {
+        "argv": [
+          "sim/esd-transient/run_esd_transient.sh"
+        ],
+        "local_only": true
+      }
+    },
+    "sim/esd-transient/request.json",
+    "sim/esd-transient/run_esd_transient.sh"
   ],
-  "cold_start": {
-    "argv": ["sim/pdk-smoke/run_smoke.sh"],
-    "local_only": true
-  },
   "pins": {
     "pdk": {
       "name": "IHP-Open-PDK",
       "revision": "v0.3.0 tarball sha256:f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc"
     },
     "tools": {
-      "ngspice": "ngspice-46",
+      "ngspice": "ngspice-47",
       "osdi": "OpenVAF-Reloaded v24.0.1mob (sim/harness/common/build-osdi.sh --print-pins)",
       "klt": "0.9.0"
     }

@@ -69,21 +69,25 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      cells at 80 µm are not adopted: the study's T-06 and T-08 findings (not T-24, which the
      16 mA cell meets at its fallback column; T-16 with that cell is unmeasured) and the
      operator ruling. See the Context correction.
-   - **T-24 remains at its operator-selected fallback column (≤ 200 fF).** The
-     implemented data RX pad also passes the 100 fF target at every bias and corner.
-     In `sim/dc-static/records/20261203T200536Z/`, the 45-corner maxima at 0,
-     VDDIO/2 and VDDIO are 41.91, 46.43 and **55.80 fF**. Full bias at
-     `ff/1.080V/125C` binds. The target leaves 44.20 fF above this modeled RX
-     input. The 110.89 fF in `20261123T211634Z` included a tristated TX at the
-     same pad. DR-0018's 108.92 fF also predates the #398 receiver. The 100 fF
-     far-end load in T-12 is the supported channel load, including RX, pad and
-     ESD. The 200 fF device fallback would require a new channel timing run. Package and
-     layout parasitics are unmeasured. The 100 fF limit remains the acceptance
-     threshold in the DC bench. The operator's q314 estimate of 26–34 fF for a
-     larger secondary diode would bring the 55.80 fF schematic baseline to
-     about 82–90 fF before parasitics. The resized pad still needs a measurement.
-     Channel timing at 200 fF and a comparable total pin capacitance for a named
-     AIB part remain open.
+   - **T-24 binds at the 100 fF target for this cell; the 200 fF fallback is not activated
+     here (EE-key F1, 2026-12-03).** The operator-selected fallback column is not exercised:
+     the implemented data RX pad measures 41.91, 46.43 and **55.80 fF** (45-corner maxima at
+     0, VDDIO/2 and VDDIO; `ff/1.080V/125C` at full bias binds) in
+     `sim/dc-static/records/20261203T200536Z/`. That leaves 44.20 fF below the 100 fF
+     target before layout and package parasitics. The operator's q314 estimate of 26-34 fF
+     for a larger secondary diode would bring the schematic baseline to about 82-90 fF,
+     still under 100 fF, so no larger budget is derived or claimed. The 110.89 fF in
+     `20261123T211634Z` included a tristated TX at the same pad; DR-0018's 108.92 fF
+     predates the #398 receiver. T-12 defines 100 fF as the **total** far-end load (RX, pad
+     and ESD). A 200 fF allowance would need an independent timing justification and a
+     new channel run; none exists. Package and layout parasitics are unmeasured.
+   - **Channel deck counts receiver capacitance once (EE-key F2).** `tb_ch_spread.cir`
+     previously left the channel model's 100 fF `cfar` in parallel with the explicit
+     receiver and ESD, loading the pin with both. It now sets `cfar=0` (`ch_cfar`), so the
+     explicit RX/ESD is the far-end load. Existing channel-eye records were taken with the
+     old deck and are append-only; they are not evidence for the total-load claim. The
+     T-16 re-run at the corrected load (45 PVT corners x 4 channel R/C spreads) is **not
+     yet recorded**, so T-16 stays unverified.
    - **T-25's `SIM` leg** is answered by the transient below; its verdict is recorded in
      the Result section and the T-22/T-24 columns above are unaffected by it. T-25's
      CDM-voltage half stays unmeasurable (no ESD tester access; `MEAS` is not planned)
@@ -310,3 +314,16 @@ carries a newer operator ruling (2026-11-23, round `20261121-r19`, q314), option
 decision record; it is not part of this one. Round 3 changed wording only (the PSP103
 avalanche statement, the LVS re-run statement, T-22/T-23 stated as design intent): no bound,
 record or result was edited.
+
+## Review round 2 (EE-key, 2026-12-03, head 5851de156)
+
+- **F1 (T-24 binding)**: *Fixed.* T-24 binds at 100 fF; the 200 fF fallback is not
+  activated (Decision 2, T-24 bullet).
+- **F2 (RX capacitance counted twice)**: *Fixed in the deck* (`sim/channel-eye/tb_ch_spread.cir`,
+  `cfar=0`; test updated). The timing re-run at the corrected load is **still open**; T-16
+  remains unverified.
+- **F3 (benches unregistered)**: *Fixed.* `signoff/attest/item9-analog.inventory.json` registers
+  the T-24 dc-static bench and the T-25 ESD transient with per-bench cold-start commands
+  and the ngspice-47 / klt pins their records carry. The committed
+  `item9-analog.json` envelope has **not** been regenerated and still reflects the
+  smoke-only inventory.
