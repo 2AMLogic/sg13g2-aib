@@ -372,7 +372,7 @@ Three qualifications travel with these readings.
   RX sits behind a unity-gain source. They are the declared-load timing of each cell. The
   mismatch records use the physical receiver load (`ch_device_load=1`).
 - **T-01 at two spread corners on the DR-0034 cell.** `t01_dout_edges_a` reads 65.0 against
-  63.5-64.5 at `mos_ss`, 1.08 V, 27 C, `kr` 0.8 with `kc` 0.8 and 1.2, so that record's
+  63.5-64.5 at `mos_ss`, 1.08 V, 27 C, `kc` 0.8 with `kr` 0.8 and 1.2, so that record's
   `klt` exit code is 3 and T-01 fails as it ran. A single-corner replay of the staged deck
   (`sim/README.md`, channel-eye) finds no extra edge: at that corner the receiver output's
   falling edge crosses mid-rail 0.71 ns after the RX pin has fallen (a rising edge, 0.19 ns),

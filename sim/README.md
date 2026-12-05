@@ -705,8 +705,8 @@ what the skew mismatch decks measure (`ch_device_load=1`, `sim/mc/README.md`). N
   binding eye height 0.539 V (90 mV floor), T-26's binding energy 0.707 pJ/bit simulated
   (1 pJ ceiling). T-01 is 64.0 edges and T-09 has no dwell.
 - **DR-0034 cell, R/C spread:** `klt` exit 3. **T-01 fails at 2 of 180 corners**
-  (`t01_dout_edges_a` = 65.0 against 63.5-64.5, at `mos_ss`, 1.08 V, 27 C, `kr` 0.8 with
-  `kc` 0.8 and 1.2); the other five rows pass at all four spread corners, and T-01's other
+  (`t01_dout_edges_a` = 65.0 against 63.5-64.5, at `mos_ss`, 1.08 V, 27 C, `kc` 0.8 with
+  `kr` 0.8 and 1.2); the other five rows pass at all four spread corners, and T-01's other
   358 measurements pass. T-16's worst margin is 23.0 ps, at `kr` 0.8 / `kc` 1.2
   (`mos_ss`/27 C `t16_df_cf_long` = 493.0 ps against the 470 ps floor); per pair
   23.9 / 24.0 / 23.0 / 23.7 ps for `(kc, kr)` = (0.8, 0.8), (0.8, 1.2), (1.2, 0.8), (1.2, 1.2).

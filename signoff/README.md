@@ -43,7 +43,8 @@ digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.jso
 manifest binds both by hash. `6.analog` cites the `klt yield` reports under
 `sim/mc/records/` with `rows`, and `spec_rows."6.analog"` declares all six STAT rows. T-10 passes.
 T-13/T-14 await #136, and T-15/T-16 pass on the promoted pad in the #435 records
-(`sim/mc/records/20261205T092659Z-*`, not yet cited; their negative controls no longer
+(`sim/mc/records/20261205T101615Z-t15/` and `-t16/` at `415582ef`, not yet cited; the
+`20261205T092659Z-*` set is the DR-0031-cell baseline, pinned to `3cb704eb`; their negative controls no longer
 detect). The earlier antenna-diode skew campaigns remain in the archive. In this campaign, **T-19 is the recorded failure** (the adopted receiver's
 slow asymmetric output edge widens the capture aperture past the 150 ps row at the
 low-supply ss/sf corners; `sim/mc/records/20261123T094302Z-t19/`, #190 tracks the
