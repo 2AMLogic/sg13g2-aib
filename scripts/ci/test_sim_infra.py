@@ -395,5 +395,42 @@ class ClkPairStructureTests(unittest.TestCase):
             (self.TB, "Xlcb  txpcb rxpcb 0 link", "Xlcb  txpcb rxpc 0 link")]), 1)
 
 
+class TxSkewPadWiringTests(unittest.TestCase):
+    """The top-level T-13/T-14 TX skew benches drive aib_pad_esd's PAD pin (the TX cells'
+    pad), never PADI, which sits behind XResd (DR-0031)."""
+
+    BENCHES = ("tb_t13", "tb_t13_ctl", "tb_t14", "tb_t14_ctl")
+    # TX output pad port positions in the instance node list
+    TX_PADS = {"aib_tx_data": (4,), "aib_tx_clk": (5, 6)}
+
+    @staticmethod
+    def instances(text):
+        for line in text.splitlines():
+            tok = line.split()
+            if tok and tok[0][0] in "Xx" and not line.startswith("*"):
+                yield tok[1:-1], tok[-1]
+
+    def wiring(self, text):
+        inst = list(self.instances(text))
+        pad = {n[0] for n, m in inst if m == "aib_pad_esd"}
+        padi = {n[1] for n, m in inst if m == "aib_pad_esd"}
+        tx = [n[i] for n, m in inst for i in self.TX_PADS.get(m, ())]
+        return tx, pad, padi
+
+    def test_tx_outputs_drive_the_pad_pin(self):
+        for name in self.BENCHES:
+            tx, pad, padi = self.wiring((REPO / "sim/mc" / (name + ".cir")).read_text())
+            self.assertTrue(tx, name)
+            for node in tx:
+                self.assertIn(node, pad, "%s: TX output %s is not an aib_pad_esd PAD pin" % (name, node))
+                self.assertNotIn(node, padi, "%s: TX output %s drives PADI" % (name, node))
+
+    def test_padi_wiring_is_detected(self):
+        text = (REPO / "sim/mc/tb_t13.cir").read_text().replace("0 pada vdd_atx 0 aib_tx_data", "0 padi_a vdd_atx 0 aib_tx_data")
+        tx, pad, padi = self.wiring(text)
+        self.assertIn("padi_a", tx)
+        self.assertNotIn("padi_a", pad)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

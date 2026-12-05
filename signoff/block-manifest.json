@@ -139,11 +139,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:1f0da599b3eb1bcf17ee4e88861a718a81d7f258528346c3147711541e464f80"
+      "content_hash": "sha256:ab5de5adab203938f310c9baafa62b80ebbddf687a8b764e819dcf2992065bf1"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:1f0da599b3eb1bcf17ee4e88861a718a81d7f258528346c3147711541e464f80"
+      "content_hash": "sha256:ab5de5adab203938f310c9baafa62b80ebbddf687a8b764e819dcf2992065bf1"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -260,11 +260,11 @@
       },
       {
         "id": "T-13",
-        "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded 2 µm XResd pad. #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
+        "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded Nov 12 pad (4.5 µm dpantenna, 2 µm XResd, TX driving PADI; the current cell has diodevdd_2kv and 1 µm XResd, TX driving PAD, DR-0031). #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
       },
       {
         "id": "T-14",
-        "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded 2 µm XResd pad. #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
+        "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded Nov 12 pad (4.5 µm dpantenna, 2 µm XResd, TX driving PADI; the current cell has diodevdd_2kv and 1 µm XResd, TX driving PAD, DR-0031). #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
       },
       {
         "id": "T-15",

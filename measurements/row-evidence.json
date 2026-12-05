@@ -647,7 +647,7 @@
         "corner": "45 corners (pooled, dio_tt at ss and ff)",
         "scope": "Historical unloaded TX pair",
         "basis": "pre-layout TX pad simulation, klt yield verdict",
-        "note": "All 900 draws on the November 12 pad cell were within ±40 ps. Both lane supplies moved together. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive."
+        "note": "All 900 draws on the November 12 pad cell (netlist 78e22362: 4.5 um dpantenna, 2 um XResd, TX driving PADI; rerun on the current pad in #447) were within ±40 ps. Both lane supplies moved together. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive."
       },
       {
         "record": "sim/mc/records/20261112T080126Z-t13/yield.json",
@@ -668,7 +668,7 @@
         "corner": "45 corners (pooled, dio_tt at ss and ff)",
         "scope": "Historical unloaded TX pair",
         "basis": "pre-layout TX pad simulation, klt yield verdict",
-        "note": "All 900 draws on the November 12 pad cell were within ±20 ps. Both lane supplies moved together. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive."
+        "note": "All 900 draws on the November 12 pad cell (netlist 78e22362: 4.5 um dpantenna, 2 um XResd, TX driving PADI; rerun on the current pad in #447) were within ±20 ps. Both lane supplies moved together. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive."
       },
       {
         "record": "sim/mc/records/20261112T080126Z-t14/yield.json",

@@ -462,7 +462,7 @@ T-19 has a committed `klt yield` record whose verdict is `fail` (the #398 adopti
 recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`), so the
 envelope is `status: fail` and the aggregate says so -- T-19 and T-25 fail among the 30 rows; T-10 now
 passes on the adopted cell (`sim/mc/records/20261123T092848Z-t10/`), the failure this
-item used to carry. The current T-13 to T-16 rows are unmeasured; the historical November 12 TX records (T-13, T-14) fail the pooled gate and the report displays them as historical readings without current grade. Their historical passes come from the #398 antenna-diode re-runs
+item used to carry. The current T-13 to T-16 rows are unmeasured; the historical November 12 TX records (T-13, T-14) fail the pooled gate and the report displays them as historical readings without current grade. The historical passes of T-15 and T-16 come from the #398 antenna-diode re-runs
 (`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the
 2026-11-10 failing ones. No spec target, limit or comparator was changed, and no record
 under `sim/*/records/` was touched, to produce it. The `met` reading it replaced was an artefact of those

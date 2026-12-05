@@ -29,7 +29,9 @@ import gen_common  # noqa: E402  (write_or_check)
 # The graded STAT rows (sim/mc/README.md). T-10 passes on the #398 adoption record
 # (the supply-referenced cell landed from the #386 study); T-15 / T-16 are the #398
 # re-runs on the split cells. T-19 is out of scope. T-13 / T-14 are the 2026-11-12 TX-output
-# records (#136), pre-layout and on the pad cell that predates the XResd change.
+# records (#136), pre-layout and on the pad cell that predates the XResd change and DR-0031
+# (4.5 um dpantenna, 2 um XResd, TX driving PADI). T-15 / T-16 are historical on the superseded
+# dpantenna pad (#435).
 RECORDS = [
     ("T-10 receiver threshold", "records/20261123T092848Z-t10"),
     ("T-13 TX data-to-data skew (historical unloaded pair)", "records/20261112T080126Z-t13"),
@@ -65,7 +67,7 @@ record's own pooled `monte_carlo` block and `failed` count, and every per-corner
 sigma against its `by_corner` entry; a mismatch fails the script.
 
 T-13 and T-14 are the 2026-11-12 pre-layout TX-output records (#136), on the pad cell that
-predates the XResd change. Their archived nominal and control requests used `dio_tt` at ss and
+predates the XResd change and DR-0031 (`dpantenna`, 2 µm `XResd`, TX driving `PADI`). Their archived nominal and control requests used `dio_tt` at ss and
 ff (18 of 45 corners). The current top-level `sim/mc/request_t13{,_ctl}.json` and
 `request_t14{,_ctl}.json` use the PVT-FULL `dio_ss` and `dio_ff` sections there.
 
@@ -73,6 +75,9 @@ Each table gives the corner's sigma-to-spec point estimate and its one-sided 95%
 under independent normal mismatch draws at that corner. The bound is pointwise across limits
 and corners. DR-0019 describes the noncentral-t calculation and leaves the population for
 closure open. The historical pooled gate failures for T-13 and T-14 remain recorded.
+
+T-15 and T-16 are historical on the superseded `dpantenna` pad (#435) and are graded
+`not-yet-measured` in the characterization report.
 
 T-10, T-15 and T-16 are the 2026-11-23 records of the #398 receive split (the data
 lanes on the adopted supply-referenced receiver, the clock legs on the committed

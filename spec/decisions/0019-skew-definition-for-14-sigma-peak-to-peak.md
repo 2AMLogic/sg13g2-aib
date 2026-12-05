@@ -92,7 +92,8 @@ physical coverage remain open. [PLL per-corner limits](https://github.com/2AMLog
 ## Evidence and open gaps
 
 - The November 12 TX records retain their pooled FAILs. They used one unloaded
-  pair on the old `aib_pad_esd` cell (`XResd` length 2 µm, now 1 µm). The channel
+  pair on the old `aib_pad_esd` cell (netlist `78e22362`: `dpantenna` primary diode, `XResd` length 2 µm, TX driving `PADI`;
+  now `diodevdd_2kv`, 1 µm and TX driving `PAD`, DR-0031). The channel
   input loads the near-side pad: the nominal ladder alone presents 0.03 pF
   directly at its input and 0.6 pF of distributed line capacitance in total.
   Both archived nominal and control requests use `dio_tt` at ss and ff (18 of
@@ -100,9 +101,12 @@ physical coverage remain open. [PLL per-corner limits](https://github.com/2AMLog
   `request_t14{,_ctl}.json` use `dio_ss` and `dio_ff` there. The archived
   requests identify the bundle behind the scores. These unloaded-pair runs
   swept the lane supplies together and varied MOS mismatch.
+  The archived decks wire TX to `PADI`; the current top-level benches drive `PAD`.
   Independent lane supply offsets, passive mismatch, channel-loaded current-pad
   skew and the TC 20-wire array remain open. [Current-pad reruns (#447)](https://github.com/2AMLogic/sg13g2-aib/issues/447)
-- The November 23 RX simulations use the split cells and the modeled channel.
+- The November 23 RX simulations use the split cells and the modeled channel. They ran on the
+  superseded `dpantenna` pad (netlist `4de31ffa`), are historical (#435) and are graded
+  `not-yet-measured` in `measurements/characterization-report.md`.
   T-15 clears seven on both readings. T-16 clears the pooled gate and falls
   below seven at `sf/1.080V/27C`, even on the corner point estimate. These are
   simulated results for the exercised pair. The characterization report keeps

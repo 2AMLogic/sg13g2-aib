@@ -13,7 +13,7 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
 The November 12 TX records for T-13 and T-14 are unloaded pre-layout pairs that fail the pooled 7-sigma gate
-on the pad cell that predates the XResd change in `e47bb80`; the current cell's TX skew is unmeasured and
+on the pad cell that predates the XResd change in `e47bb80` and DR-0031 (`dpantenna` primary diode, 2 µm `XResd`, TX driving `PADI`); the current cell's TX skew is unmeasured and
 [#447](https://github.com/2AMLogic/sg13g2-aib/issues/447) tracks both reruns. DR-0019 leaves the pooled-vs-per-corner
 closure rule provisional. The manifest declares all six rows under `spec_rows."6.analog"`; the four skew rows
 T-13 to T-16 are declared `gap`s, and T-19 is the one current recorded failure (#190 tracks the output-stage work).
@@ -160,6 +160,8 @@ The current top-level `request_t13{,_ctl}.json` and `request_t14{,_ctl}.json` us
 PVT-FULL `dio_ss` and `dio_ff` sections there. Use the requests in each record for the
 historical bundle. The block supplies moved in lockstep, with nominal seeds 4413 / 4418
 and control seeds 4414 / 4419.
+The archived decks also wire the TX outputs to `aib_pad_esd`'s `PADI` (behind `XResd`) on pad netlist `78e22362`; the current top-level
+`tb_t13*.cir` / `tb_t14*.cir` drive `PAD` directly on the DR-0031 pad, as the other TX benches do.
 The 20 draws at each corner give 900 samples per row. The zero-failure Clopper–Pearson
 yield half-width requires 183 pooled samples. DR-0019 gives the separate uncertainty
 on per-corner sigma distance and the basis for sizing a future per-corner campaign. Negative control: an extra 2 pF on one pad (`tb_t13_ctl.cir`,
@@ -171,7 +173,7 @@ sigma 6.2 ps, sigma-to-spec 6.08 (lower bound 5.79) against 7, worst draw 18.3 p
 sigma-to-spec 5.75 (lower bound 5.48) against 7, worst 14.4 ps. Distributions are not normal; pooled grid as for T-10.
 The November 12 records cover one unloaded TX-pad pair. The nominal channel ladder would
 place 0.03 pF directly at the near-side pin, with 0.6 pF distributed across the line.
-Issue #447 tracks loaded current-pad reruns. CH closure needs the declared load and DDR edge and lane coverage.
+Issue #447 reruns these unloaded benches on the current pad; channel-loaded CH coverage is separate. CH closure needs the declared load and DDR edge and lane coverage.
 TC on-die array skew requires the separate array shmoo.
 
 ## T-19 (receiver capture window, BOTH)

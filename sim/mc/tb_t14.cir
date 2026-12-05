@@ -3,6 +3,7 @@
 * Subject: aib_tx_data (data lane) and aib_tx_clk (clock pair), each pad through aib_pad_esd, measured at
 * the pad nodes (near-side output, no channel, no receiver). aib_tx_clk.spice carries its own copy of
 * aib_tx_data, so only it is included. One supply per block, lockstep.
+* The TX outputs drive the aib_pad_esd PAD pins directly (DR-0031 wiring); PADI is left on unused padi_* nodes.
 .include ../../design/aib_tx_clk.spice
 .include ../../design/aib_pad_esd.spice
 Vdd_atx vdd_atx 0 DC 1.2
@@ -14,10 +15,10 @@ Bda da 0 V = v(pa)*v(vdd_atx)
 Bdcp dcp 0 V = v(pc)*v(vdd_ctx)
 Bdcn dcn 0 V = v(pcb)*v(vdd_ctx)
 * OE high (driving), weak pull-up gate PUN high (off), pull-down gate PD low (off).
-Xa da vdd_atx vdd_atx 0 txia vdd_atx 0 aib_tx_data
-Xesda pada txia vdd_atx 0 aib_pad_esd
-Xc dcp dcn vdd_ctx vdd_ctx 0 txic txicb vdd_ctx 0 aib_tx_clk
-Xesdc padc txic vdd_ctx 0 aib_pad_esd
-Xesdcb padcb txicb vdd_ctx 0 aib_pad_esd
+Xa da vdd_atx vdd_atx 0 pada vdd_atx 0 aib_tx_data
+Xesda pada padi_a vdd_atx 0 aib_pad_esd
+Xc dcp dcn vdd_ctx vdd_ctx 0 padc padcb vdd_ctx 0 aib_tx_clk
+Xesdc padc padi_c vdd_ctx 0 aib_pad_esd
+Xesdcb padcb padi_cb vdd_ctx 0 aib_pad_esd
 Bdsa dsa 0 V = v(pada) - 0.5*v(vdd_atx)
 Bcs csig 0 V = v(padc) - v(padcb)
