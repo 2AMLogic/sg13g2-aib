@@ -124,6 +124,11 @@
           "spice": ".meas tran xresd_pos_crest_a FIND i(v.xpad.v_xresd) AT=1.2n"
         },
         {
+          "name": "xdp2_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xdp2_pos_crest_a FIND i(v.xpad.v_xdp2) AT=1.2n"
+        },
+        {
           "name": "xmn2_pos_crest_a",
           "unit": "A",
           "spice": ".meas tran xmn2_pos_crest_a FIND i(v.xpad.v_xmn2) AT=1.2n"
@@ -219,6 +224,11 @@
           "name": "xresd_neg_crest_a",
           "unit": "A",
           "spice": ".meas tran xresd_neg_crest_a FIND i(v.xpad.v_xresd) AT=51.2n"
+        },
+        {
+          "name": "xdp2_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xdp2_neg_crest_a FIND i(v.xpad.v_xdp2) AT=51.2n"
         },
         {
           "name": "xmn2_neg_crest_a",
@@ -330,6 +340,11 @@
           "spice": ".meas tran xresd_pos_crest_a FIND i(v.xpad.v_xresd) AT=1.2n"
         },
         {
+          "name": "xdp2_pos_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xdp2_pos_crest_a FIND i(v.xpad.v_xdp2) AT=1.2n"
+        },
+        {
           "name": "xmn2_pos_crest_a",
           "unit": "A",
           "spice": ".meas tran xmn2_pos_crest_a FIND i(v.xpad.v_xmn2) AT=1.2n"
@@ -425,6 +440,11 @@
           "name": "xresd_neg_crest_a",
           "unit": "A",
           "spice": ".meas tran xresd_neg_crest_a FIND i(v.xpad.v_xresd) AT=51.2n"
+        },
+        {
+          "name": "xdp2_neg_crest_a",
+          "unit": "A",
+          "spice": ".meas tran xdp2_neg_crest_a FIND i(v.xpad.v_xdp2) AT=51.2n"
         },
         {
           "name": "xmn2_neg_crest_a",
