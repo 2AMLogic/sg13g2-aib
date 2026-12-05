@@ -160,7 +160,7 @@ screen in both supply states. T-25 remains open for the q314 secondary-clamp rev
 Seven gaps await measurements on the promoted pad in #435. The earlier antenna-diode
 channel-eye record covered T-01, T-09, T-15, T-16, T-18 and T-26, and the clock-path
 record covered T-17. Item 8 retains their historical readings. T-20, T-21 and T-29
-remain open in #194, #195 and #176.
+remain open in #194, #195 and #446.
 **T-12 is covered, not a gap** ([DR-0029](../spec/decisions/0029-t12-conformance-leg.md),
 proposed; #384): the channel model is a declared input (DR-0005), so the row is cited from
 the conformance record `sim/channel-model/records/20261121T000100Z/report.json`, which grades
@@ -357,7 +357,7 @@ The citation is deliberate: it is a true `klt pex` report about this layout, and
 naming it leads a reader to the reports, where `no_evidence` would have hidden that the
 extraction exists. `spec_rows."7.analog"` declares all 18 rows as gaps with the reason — the
 seven rows covered by item 5 and its eleven gaps. The promoted-pad reruns are tracked in #435.
-The other item 5 gaps are T-20 (#194), T-21 (#195) and T-29 (#176). T-25 is carried forward as a post-layout gap (#196); T-12 stays
+The other item 5 gaps are T-20 (#194), T-21 (#195) and T-29 (#446). T-25 is carried forward as a post-layout gap (#196); T-12 stays
 a declared gap here (DR-0029 keeps it: item 7 has no extracted T-12 measurement; the
 channel-R/C spread campaign that closed #193 and the T-05 campaign the closed #192
 recorded are complete). Today's grader does not

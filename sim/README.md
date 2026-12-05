@@ -202,7 +202,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
 | T-24 | data RX schematic only, clock-pin sweep and total extracted pin load pending | #196 |
-| T-29 | no loopback mux exists in `design/`, so L1/L2 cannot be exercised; also a TC row | #176 |
+| T-29 | TC records leave per-group enable and received-bit checks open on the current cells | #446 |
 
 `SIM-MC` rows (T-10, T-13, T-14, T-19) belong to item 6, not here.
 
@@ -265,15 +265,27 @@ wires; **simulated**, the record says so), and the single-instance halves of T-1
 (opposite-polarity edges on A/B) and T-16 (data edge to center-aligned clock edge, nominal
 0.5 UI). The array and Monte Carlo halves of T-14/T-15/T-16 are #44's.
 
-Two separate requests keep the claims apart: `request_ch_1g.json` is **CH-3MM-RC**
+Three separate requests keep the claims apart: `request_ch_1g.json` is **CH-3MM-RC**
 (`spec/channel/channel_rc.cir`, nominal kr = kc = 1); `request_tc_1g.json` is the **L2
 wire-bond loopback** of `spec/test-configuration.md` (2 nH per wire, 0.5 pF per pin,
-declared). TC grades only T-09 (expected to fail there; recorded, not relaxed); its T-01 and
-T-26 are report-only, and T-15/T-16/T-18 are not observable in L2 and are not requested.
+declared); `request_l1_1g.json` is the **L1 on-die loopback** (DR-0033), an RC route
+emulating the model's R and C with its inductance removed per DR-0009 "Limits"
+(`tb_l1.cir`: `chan_rlc` at `l_mm = 0`). L2 grades only T-09 (expected to fail there;
+recorded, not relaxed); its T-01 and T-26 are report-only. L1 grades T-09 and reports T-26 and its T-01 edge
+counts. `test-configuration.md` marks T-01 `yes: error-free at the rate` for L1, but a DOUT edge
+count cannot show that: a complemented PRBS stream keeps all 64 edges per period. The L1 T-01 pass
+therefore waits for a sampled expected-bit comparison that shows inverted data fails (#446). T-15/T-16/T-18 are not
+observable in either loopback and are not requested. L1 adds a third corner axis
+(`corners.params`): the route's −20 %, nominal and +20 % R and C points, zipped so R and C
+move together, so its grid is 135 corners against the other two requests' 45. The request declares `remote.hosts = 20`, so `klt sim --dry-run` plans 20 jobs of at most 7
+units (3480 s of the 3600 s fleet ceiling), the shape `run_channel_eye.sh l1` submits. Its one
+remaining dry-run warning, that the client cannot verify `corners.params` support before launch,
+is a tool-side limit of an unpublished runner image identity, not a request defect. Both
+loopbacks are **TC** and neither is ever cited for a CH row.
 `gen_channel_eye.py` writes `prbs7_stim.inc` and the requests (`--check` for staleness);
 the 75 CH measurements are generated, not hand-written.
 
-A third request, `request_ch_spread_1g.json`, is the **same CH claim at the declared
+A fourth request, `request_ch_spread_1g.json`, is the **same CH claim at the declared
 +-20 % channel R/C spread** that T-12's grid column asks for (#193): PVT-FULL once at each
 of the four (kr, kc) pairs in {0.8, 1.2}, so 45 x 4 = 180 units. It comes out of the same
 `request("ch")` builder with only the netlist and an added `corners.params` axis changed,
@@ -297,6 +309,7 @@ cd sim/channel-eye && klt sim request_ch_1g.json --dry-run   # 45 corners
 sim/channel-eye/run_channel_eye.sh ch                 # batch fleet; writes records/<UTC>-ch/
 sim/channel-eye/run_channel_eye.sh ch-spread          # the +-20 % R/C spread, 180 units (T-12)
 sim/channel-eye/run_channel_eye.sh tc                 # procedure: "Record harness" above
+sim/channel-eye/run_channel_eye.sh l1                 # 135 corners (PVT-FULL x 3 R/C points)
 ```
 
 Corners: the 45-unit PVT-FULL grid of `sim/pvt_full.py` (`mos_{tt,ss,ff,sf,fs}` x VDDIO
@@ -641,6 +654,37 @@ client, so both are pinned in `gen_channel_eye.py` (ceiling undocumented:
 `2AMLogic/klayout-tools#4675`; the ceiling treats a job's units as serial although the runner
 runs them concurrently: `#5544`).
 
+**L1 record (#176, DR-0033): `channel-eye/records/20261130T195241Z-l1/`** — the record of the **L1 on-die loopback**, run on the
+`tb_l1.cir` it archives, with the 4.5 µm `dpantenna` `aib_pad_esd.spice` (`4de31ffa`) and a
+`tb_body.inc` with `Xtx` on `txi` behind `XResd` (`def72463`). It is **historical,
+supporting evidence only**: `DR-0031` (`2be70f1`, `diodevdd_2kv`) and `2707563` (`Xtx` on `txp`) came after it, and
+the current-cell rerun is open in #446 / #435. It supersedes
+`20261113T105218Z-l1`, which was run before the bench gained its `aib_rx_inv` include and
+before `e47bb80` / `4b73f7c` (kept, append-only, not cited). It and the L2 record
+(`20261110T083756Z-tc`, which predates both changes) provide supporting evidence for T-29.
+Both runs held TX enables high. T-29's per-group and received-sequence checks are open (#446).
+Scope is TC. The 135 simulated corners cover PVT-FULL x the route's −20 %, nominal and +20 % R and C points (`corners.params`
+zips `kr_l1`/`kc_l1`, so R and C move together), 20 batch jobs of 7 units, `klt sim` exit 0,
+135/135 corners `pass`. T-01 is not graded in L1 (the November 30 record's `rows.json` still carries the
+`pass` it was given under the earlier request, kept append-only and not cited as a T-01 pass):
+`dout` edge count 64.0 on both data lanes at every corner is supporting only, because an edge
+count does not detect wrong bits. T-09 passes 2160/2160 (worst over/undershoot 0.0074 x VOS against the
+0.25 bound, zero dwell above the level — L1 loads the pin far less than L2's bond wire
+does). T-26 is **report-only** in L1 per `spec/test-configuration.md` and is
+**simulated**: 0.346 pJ/bit (`mos_ss`/−40 C/0.8) to 0.800 pJ/bit (`mos_ff`/125 C/1.2),
+rising monotonically with the route's C, which cross-checks that the R/C axis took effect.
+T-15/T-16/T-18 are not observable in L1 and are not requested. No bound was changed and
+nothing under `design/` or `spec/` was edited to produce it.
+
+*Declared gaps* (also in the record's `README.md`): the TopMetal2 route is **not in
+`layout/`**, so the ±20 % band is the declared emulation tolerance of
+`test-configuration.md`, not an extracted R/C — the `klt extract` / `klt pex` check is owed
+and filed as #182; the route's inductance is not reproduced (`l_mm = 0`, DR-0009 "Limits");
+and the archived run's `tb_l1.cir` kept the model's default `cfar = 0.1 pF` on top of the
+real cells' pin capacitance. The live `tb_l1.cir` now sets `cfar=0` (as `sim/harness/channel_link.inc`
+does for `tb_ch.cir` with the real cells), so that run's pin load is not the one a rerun gets. The RTL input named `l1` is the digital
+select, not this configuration (#181).
+
 ## clock-path
 
 `sim/clock-path/` is the PVT-FULL clock-path family of the T1 item 5 (analog) campaign
@@ -650,7 +694,7 @@ distortion at the TX output, |DCD| <= 3 %, ideal 50 % input so only the TX clock
 contributes), T-04 (clk/clkb crossing at the RX pins and outputs; report-only, since
 `spec/target-spec.md` gives no numeric crossing bound) and T-02 (SIM half: data edge versus
 both clock edges at the RX; report-only, T-19/T-20 are not graded here). All rows are CH claims.
-T-21 and T-29 are declared gaps (no DLL-side model, no loopback mux in `design/`).
+T-21 and T-29 are gaps in this clock-path bench, which exercises the modeled channel.
 
 ```bash
 python3 -I sim/clock-path/gen_clock_path.py --check   # generated files fresh?
@@ -683,8 +727,8 @@ and `design/` and `spec/` are untouched.
   antenna-diode pad — the two measure different nodes. Whether the T-20 margin still closes is a T-19/T-20
   budget question, filed as #177; this record relaxes no bound.
 - **T-21 and T-29 are declared gaps**, not claimed: T-21 needs a DLL-side model this repo does not
-  build (scope discipline), and no loopback mux exists in the five `design/` cells for T-29 (which
-  is a TC row besides). Follow-ups: #175 (T-21), #176 (T-29).
+  build (scope discipline). T-29 requires a TC loopback test with per-group enable and observation.
+  Follow-ups: #175 (T-21), #446 (T-29).
 
 See the record's `README.md` for the per-corner numbers and the decomposition.
 

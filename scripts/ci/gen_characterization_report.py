@@ -63,6 +63,7 @@ def check_map_covers_manifest(evidence, mapping, historical):
     """
     missing = [f"{row} from {d}/" for d, row in manifest_citations(evidence)
                if not any(posixpath.dirname(e["record"]) == d and e["record"] not in historical
+                          and not e.get("supporting_only")
                           for e in mapping.get(row, []))]
     if missing:
         sys.exit(f"{MANIFEST} cites row evidence under {'/'.join(CITED)} that {MAP} does not grade; "
@@ -100,7 +101,9 @@ def row_table(root, rows, mapping, historical, gaps):
             out.append(f"| {rid} | {name} | — | — | — | {NYM} | — |")
             continue
         results = [evaluate(root, e) for e in evs]
-        current = [passed for e, (_, _, passed) in zip(evs, results) if e["record"] not in historical]
+        # Historical and supporting-only entries are shown, never graded.
+        current = [passed for e, (_, _, passed) in zip(evs, results)
+                   if e["record"] not in historical and not e.get("supporting_only")]
         status = NYM
         if not all(current):
             status = "fail"
@@ -110,7 +113,8 @@ def row_table(root, rows, mapping, historical, gaps):
         readings = []
         for e, (got, want, _) in zip(evs, results):
             label = "Historical " if e["record"] in historical else ""
-            readings.append(f"{label}{e['basis']}: {got} (needs {e['op']} {want})")
+            need = "supporting only" if e.get("supporting_only") else f"needs {e['op']} {want}"
+            readings.append(f"{label}{e['basis']}: {got} ({need})")
         meas = "<br>".join(readings)
         corner = "<br>".join(dict.fromkeys(e["corner"] for e in evs))
         scope = "<br>".join(dict.fromkeys(e["scope"] for e in evs))

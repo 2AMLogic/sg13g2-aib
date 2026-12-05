@@ -112,7 +112,7 @@
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
-          "content_hash": "sha256:61bd5b77ddf08093c8b8481fa7372e02a3ed8d16633e09084f275194213331e2"
+          "content_hash": "sha256:062b1b78d9bc0968d539f7c35954d61793320ff5f8a24c07c863b30f21ba828f"
         }
       }
     },
@@ -139,11 +139,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:50045a3ea033cb9e497af181e3cc66138ae1fed264da25d6ce0797193259ac02"
+      "content_hash": "sha256:19e3216f3d50f311d2f49ac71e4adc0bbb5322325feea533098331d4df5e75b0"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:50045a3ea033cb9e497af181e3cc66138ae1fed264da25d6ce0797193259ac02"
+      "content_hash": "sha256:19e3216f3d50f311d2f49ac71e4adc0bbb5322325feea533098331d4df5e75b0"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -251,7 +251,7 @@
       },
       {
         "id": "T-29",
-        "gap": "no loopback mux exists in design/, so L1/L2 cannot be exercised; also a TC row. Tracked in #176"
+        "gap": "current-cell TC evidence for independent group enables and the received bit sequence through L1 and L2 is pending (#446)"
       }
     ],
     "6.analog": [
@@ -349,7 +349,7 @@
       },
       {
         "id": "T-29",
-        "gap": "carried forward from 5.analog, not re-measured post-layout: no loopback mux exists in design/, so L1/L2 cannot be exercised; also a TC row. Tracked in #176"
+        "gap": "carried forward from 5.analog: per-group TC loopback verification is pending (#446), as is extraction of the L1 route (#182)"
       }
     ]
   },

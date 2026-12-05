@@ -473,6 +473,42 @@ class CharacterizationReportTests(unittest.TestCase):
             for line in unmapped:
                 self.assertIn("not-yet-measured", line)
 
+    def test_supporting_results_do_not_grade_the_row(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.populate(root)
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            # T-06 passes. Cite its numbers for a second row as historical context.
+            graded = evidence["rows"]["T-06"]
+            supporting = [dict(e, supporting_only=True) for e in graded]
+            evidence["rows"]["T-29"] = supporting
+            # Even a missed historical bound cannot change a current measured verdict.
+            graded.append(dict(supporting[0], op="==", value="fail"))
+            # Replacing T-29 drops the records only it cited; the generator rejects a
+            # historical record no entry cites.
+            cited = {e["record"] for entries in evidence["rows"].values() for e in entries}
+            evidence["historical_records"] = [r for r in evidence["historical_records"] if r in cited]
+            p.write_text(json.dumps(evidence))
+            result = run(GEN, "--root", root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            lines = (root / "measurements/characterization-report.md").read_text().splitlines()
+            partial = next(line for line in lines if line.startswith("| T-29 |"))
+            self.assertIn("| not-yet-measured |", partial)
+            self.assertIn(supporting[0]["record"], partial)
+            self.assertIn("| pass |", next(line for line in lines if line.startswith("| T-06 |")))
+
+    def test_supporting_only_citation_cannot_cover_manifest(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            for entry in evidence["rows"]["T-06"]:
+                entry["supporting_only"] = True
+            p.write_text(json.dumps(evidence))
+        result = self.scenario(edit)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not grade", result.stderr)
+
     def test_historical_reading_is_displayed_without_pass_credit(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
