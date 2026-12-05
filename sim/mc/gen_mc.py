@@ -161,7 +161,7 @@ ROWS["t16"] = {
 # change one anchored substitution (`gen_common.seed`), so an edit to `lane_deg` or to a
 # control bench that is not carried here fails --check (the tb_t10_ctl pattern, #202): the
 # sizing record stays a sweep of the bench the controls run. Which point the controls were
-# sized at is sim/mc/README.md, "The negative controls on the direct-drive bench".
+# sized at is sim/mc/README.md, "The negative controls on the promoted pad".
 SIZING_ROWS = ("t15", "t16")
 DEG_CAP = "Cdeg  rxp 0 1.5p"
 SIZING_CAPS = ("Cxi   rxi 0 {cdeg_rxi}", "Cxp   rxp 0 {cpad_rxp}")
