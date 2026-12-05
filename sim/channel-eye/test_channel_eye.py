@@ -160,17 +160,31 @@ class GeneratorTests(unittest.TestCase):
         # and the timeout must still leave real margin over the measured per-corner cost
         self.assertGreater(gen.SPREAD_TIMEOUT_S, 10 * 22)
 
-    def test_the_spread_bench_only_lifts_kr_kc_to_top_level(self):
-        """`corners.params` can target a top-level `.param` only, so the bench needs that
-        form; everything else must be the nominal bench, which the records cite."""
-        ch = [l for l in (HERE / "tb_ch.cir").read_text().splitlines() if not l.startswith("*")]
-        sp = [l for l in (HERE / "tb_ch_spread.cir").read_text().splitlines() if not l.startswith("*")]
-        self.assertIn(".param ch_kr=1 ch_kc=1", sp)
-        self.assertIn("Xch txp rxp gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc}", sp)
-        # same cards otherwise: the .param line added, the Xch line parameterised
-        self.assertEqual([l for l in sp if l != ".param ch_kr=1 ch_kc=1"
-                          and not l.startswith("Xch ")],
-                         [l for l in ch if not l.startswith("Xch ")])
+    def test_nominal_and_spread_use_the_same_declared_rx_load(self):
+        def cards(path):
+            return [line for line in path.read_text().splitlines()
+                    if line and not line.startswith("*")]
+
+        nominal = cards(HERE / "tb_ch.cir")
+        self.assertEqual(nominal, cards(HERE / "tb_ch_spread.cir"))
+        for deck in (nominal, cards(HERE.parent / "clock-path/tb_clock_path.cir")):
+            self.assertIn(".param ch_kr=1 ch_kc=1 ch_device_load=0", deck)
+            self.assertIn(".include ../harness/channel_link.inc", deck)
+        link = cards(HERE.parent / "harness/channel_link.inc")
+        self.assertEqual(link[1:-1], [
+            ".if (ch_device_load)",
+            "Xch txp rxp gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc} cfar=0",
+            ".else",
+            "Xch txp far gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc} cfar=100f",
+            "Epin rxp gnd far gnd 1",
+            ".endif",
+        ])
+
+    def test_both_tx_drivers_drive_the_channel_side_of_the_esd(self):
+        body = (HERE / "tb_body.inc").read_text().splitlines()
+        self.assertEqual(body.count("Xtx   din vtx vtx 0 txp vtx 0 aib_tx_data"), 2)
+        self.assertEqual(body.count("Xesdt txp txi vtx 0 aib_pad_esd"), 2)
+        self.assertEqual(body.count("Xlnk  txp rxp 0 link"), 2)
 
     def test_skew_edges_pair_the_expected_polarity(self):
         t15, t16 = gen.skew_pairs()

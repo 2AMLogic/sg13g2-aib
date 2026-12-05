@@ -2,16 +2,16 @@
 
 `characterization-report.md` is the T1 item 8 aggregate: one row for each of
 T-01..T-30 of `spec/target-spec.md` (measured value, binding corner, status,
-record link) and a digital Fmax / area / power table. Rows with no recorded
+record link) and a digital Fmax / area / power table. Rows with no current
 value read `not-yet-measured`; that is a gap, not a pass. Read the header of the
 report before reading item 8 `met` as anything more than "the aggregate exists
 and no recorded row fails".
 
-Item 8 does not read `met` today. T-10 has a committed
-`klt yield` record whose verdict is `fail` (T-15 and T-16 pass on their 2026-11-20 re-run), so the envelope is `status: fail` and
-`8.analog` / `8.digital` read `unmet` / `check_failed`. That is the report
-following the records; no spec target, limit or comparator was changed and no
-record was touched to produce it.
+Item 8 grades `unmet` / `check_failed` in both partitions. The recorded
+failures are the T-19 receiver capture window and the T-25 positive-pulse
+isolation screen. The map lists superseded record paths in `historical_records`.
+The report displays their readings and excludes them from current row grades.
+Issue #435 tracks the channel, clock, mismatch and geometry measurements.
 
 Do not edit the report. It is generated from committed records and
 `row-evidence.json` (row id to record, field, corner, comparator). When a record
@@ -40,9 +40,9 @@ forgetting it here is a hard error rather than a row that quietly reads
 - Cite the record directory the manifest cites. A sibling digest in it
   (`rows.json`, `yield.json`) is fine and usually easier to grade than the raw
   `klt sim` envelope, but a *superseded* run in a different directory is not.
-- Grade a row from **every** record the manifest cites for it. T-15 and T-16 are
-  cited under both `5.analog` (PVT) and `6.analog` (Monte Carlo); a row with one
-  failing record is a failing row, and the passing record does not stand in for it.
+- Grade a row from every current record the manifest cites for it. A failing
+  PVT or mismatch result fails the row. A historical record cannot satisfy a
+  manifest citation.
 
 Grading only a `fail` count is not enough where a record can also report a row
 without limits (`verdict: reported`, as the clock-path record does for T-02 and

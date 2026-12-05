@@ -40,8 +40,8 @@ JOB_FIELDS = {"batch_job_id", "batch_job_ids", "runner_klt_version"}
 FAMILIES = ("channel-eye", "clock-path", "redundancy-mux")
 
 
-def committed_records():
-    for family in FAMILIES:
+def committed_records(families=FAMILIES):
+    for family in families:
         for p in sorted((SIM / family).glob("records/*/record.json")):
             if (p.parent / "report.json.gz").is_file() and (p.parent / "rows.json").is_file():
                 yield p.parent
@@ -101,7 +101,7 @@ class ReplayTests(unittest.TestCase):
         No minimum count is asserted: the copies go away when that grader bug is fixed, and a
         record with no `report.json` excludes nothing, so there is nothing to check there.
         """
-        for rec in committed_records():
+        for rec in committed_records((*FAMILIES, "dc-static", "esd-transient")):
             copy = rec / "report.json"
             if not copy.is_file():
                 continue

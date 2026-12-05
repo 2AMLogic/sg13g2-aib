@@ -133,6 +133,10 @@ def check(root):
         errs.append("tb: RX clk and clkb pins are the same net")
     if cko == ckbo or {cko, ckbo} & SUPPLY:
         errs.append("tb: RX outputs must be two distinct signal nets")
+    line_inputs = {nodes[0] for _, nodes, model in inst if model == "link"}
+    esd_pads = {nodes[0] for _, nodes, model in inst if model == "aib_pad_esd"}
+    if not {txc, txcb} <= (line_inputs & esd_pads):
+        errs.append("tb: both clock drivers must drive the channel and ESD PAD directly")
     # Channel edges: only the pad-ESD and link cells carry a net across; the TX and RX
     # cells are excluded so the two legs cannot short through them.
     edges = [(i[1][0], i[1][1]) for i in inst

@@ -7,15 +7,15 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 |---|---|---|
 | T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
 | T-13, T-14 TX skew | not done | #136 |
-| T-15 RX data-to-data skew (CH) | **recorded, passes** | `records/20261123T093311Z-t15/` (the #398 re-run on the split cells; supersedes `20261120T202400Z-t15/`) |
-| T-16 RX data-to-clock skew (CH) | **recorded, passes** | `records/20261123T093311Z-t16/` (the #398 re-run on the split cells; supersedes `20261120T202400Z-t16/`) |
+| T-15 RX data-to-data skew (CH) | unmeasured on promoted pad (#435), historical antenna-diode pass | `records/20261123T093311Z-t15/` (the #398 re-run on the split cells; supersedes `20261120T202400Z-t15/`) |
+| T-16 RX data-to-clock skew (CH) | unmeasured on promoted pad (#435), historical antenna-diode pass | `records/20261123T093311Z-t16/` (the #398 re-run on the split cells; supersedes `20261120T202400Z-t16/`) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
-The manifest declares all six under `spec_rows."6.analog"`; the two open rows (T-13, T-14) are declared
+The manifest declares all six under `spec_rows."6.analog"`; the four open rows (T-13 to T-16) are declared
 `gap`s, and since the #398 adoption T-19 is the one recorded failure (the adopted cell's slow
 asymmetric output edge widens the capture aperture past the 150 ps row at the low-supply ss/sf
 corners; #190 tracks the output-stage work), so item 6 / analog reads on that failure plus the
-declared gap set — T-10, T-15 and T-16 pass.
+declared gap set. T-10 passes.
 
 ## Method
 
@@ -114,7 +114,7 @@ controls are detected again. One of the T-16 nominal shards was lost to an S3 up
 first submit (300 units, `lost_shard`) and was recovered with `klt sim --resume`; the collected
 report carries all 1800 draws.
 
-**Results (2026-11-20 re-run, #385): both pass the 7-sigma gate** on the current cells (`main`
+**Results (2026-11-20 re-run, #385): both pass the 7-sigma gate** on the earlier antenna-diode cells (`main`
 at `7a7c5b9`, after the TX predriver NOR widening of `89d803b` / #164 and the `aib_pad_esd`
 `XResd` `l=1u` shortening of `e47bb80` / #332, the two resizes aimed at this quantity). Pooled over the grid, T-15 has mean -1.8 ps and sigma 5.4 ps (sigma-to-spec 10.8,
 lower confidence bound 10.3 against 7; no draw outside +-60 ps, worst -20.7 ps); T-16 has mean
@@ -122,7 +122,7 @@ lower confidence bound 10.3 against 7; no draw outside +-60 ps, worst -20.7 ps);
 worst -15.1 ps). The 2026-11-10 means (+31.9 / +16.6 ps) moved to the means above, but the two runs
 also differ in other inputs: the SS and FF diode sections changed from `dio_tt` to `dio_ss` and
 `dio_ff` in all four requests, and the ngspice engine moved from 46 to 47. The comparison shows
-the current cells pass under the current setup; it does not isolate how much of the improvement
+the earlier antenna-diode cells passed in that setup; it does not isolate how much of the improvement
 came from the resizes. The distributions are still skewed and the normality test
 still rejects, so the empirical tail is the quantity to read: it is empty. `klt yield` pools
 the 45 corners as for T-10; the per-corner reading is in [per_corner.md](per_corner.md): T-15's
