@@ -6,14 +6,14 @@
     "release_tag": "v0.3.0"
   },
   "row": "T-15",
-  "design_commit": "main @ e45007e: the DR-0031 promoted pad (PR #374), XDp1 = diodevdd_2kv; design/aib_pad_esd.spice sha256 3cb704eb07544c97702c141626fe54285850dfc17a7ca20932c3bc24c6609489",
+  "design_commit": "main @ e45007e: the DR-0031 promoted pad (PR #374); XDp1 = diodevdd_2kv, XDp2 = the 2u x 2u dpantenna; design/aib_pad_esd.spice sha256 3cb704eb07544c97702c141626fe54285850dfc17a7ca20932c3bc24c6609489",
   "klt_version": "0.9.0 (signoff/KLT_VERSION; uvx throwaway environment; fleet runner 0.9.0, ngspice 47 on c7i.4xlarge spot)",
   "claim_scope": "CH only (declared channel model spec/channel/channel_rc.cir, CH-3MM-RC nominal, ch_device_load=1: the receiver and ESD are attached directly with zero added capacitance); the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here",
   "skew_definition": "signed difference, limits +-bound, target_sigma 7 each side (sim/mc/README.md, Assumptions for ratification)",
   "pad_netlist": {
     "path": "design/aib_pad_esd.spice",
     "sha256": "3cb704eb07544c97702c141626fe54285850dfc17a7ca20932c3bc24c6609489",
-    "note": "every report's environment.netlist_closure names design/aib_pad_esd.spice at this sha256 (the promoted diodevdd_2kv pad of DR-0031); nominal and negative control alike"
+    "note": "every report's environment.netlist_closure names design/aib_pad_esd.spice at this sha256; nominal and negative control alike"
   },
   "requests": {
     "nominal": "request_t15.json",
@@ -57,7 +57,7 @@
     "target_ci_halfwidth": 0.01,
     "observed_ci_halfwidth": 0.0020451832587852214,
     "method": "clopper-pearson-zero-failures",
-    "basis": "re-run of the 2026-11-23 campaign (#398) at its recorded sample counts on the DR-0031 promoted pad; the zero-failure method's requirement (183) is far below the recorded count"
+    "basis": "re-run of the 2026-11-23 campaign (#398) at its recorded sample counts on the #435 cell; the zero-failure method's requirement (183) is far below the recorded count"
   },
   "result": {
     "status": "pass",
@@ -66,7 +66,7 @@
     "sigma": 5.4693741249213295,
     "min": -15.3364,
     "max": 14.90522,
-    "tail": "worst draw -15.3 ps against the -60 limit; 0 draws outside +-60 ps",
+    "tail": "worst draw -15.3 ps against the -60 ps limit; 0 draws outside +-60 ps",
     "empirical_yield": 1.0,
     "empirical_yield_ci": {
       "low": 0.9959096334824296
@@ -81,5 +81,5 @@
     "negative_control": "not_detected",
     "negative_control_basis": "the degraded lane's 900 draws read empirical yield 1.0000 (CI low 0.9959; 0 draws outside the limits, mean 22.5 ps) against the nominal's 1.0000 (CI low 0.9959): klt yield reports the two as not statistically distinguishable, so the seeded degradation is not detected in this run"
   },
-  "note": "T-15 PASSES the 7-sigma gate on the promoted diodevdd_2kv pad: pooled over the 45-corner grid mean 1.0 ps, sigma 5.5 ps, sigma-to-spec 10.8 with lower bound 10.3 against 7; no draw outside +-60 ps, worst -15.3 ps (binding corner ff/1.080V/27C). The negative control is NOT DETECTED in this run: its 900 draws shift to mean 22.5 ps (sigma 8.8 ps, range 2.6 to 51.5 ps) but 0 of 900 fall outside +-60 ps, so its empirical yield (1.0000) is not distinguishable from the nominal's. On the antenna-diode pad the same control read mean +64.3 ps with 663 of 900 draws outside (record 20261123T093311Z-t15, detected). That is a bench effect, not a pad effect: a single-corner 2x2x2 probe over (pad diode, TX connection, channel fixture) at mos_tt / 1.20 V / 27 C moves the control to 19-25 ps only when the TX drives PAD directly, the connection PR #374 gave the bench to match the implemented aib_io_tx; the pad diode and the channel fixture move it by under 5 ps (sim/mc/README.md, 'The negative controls on the promoted pad'). The 500 fF was sized behind XResd for a TX that drove the inner node through a second XResd, and with the direct-drive TX the same defect no longer clears +-60 ps. The nominal row's pass does not rest on the control, but the campaign's evidence that this bench would see a defect of that size is gone with this bench. Reported as run; neither the limit nor the control was changed here (the control's re-sizing is tracked in #493)."
+  "note": "T-15 PASSES the 7-sigma gate on this cell: pooled over the 45-corner grid mean 1.0 ps, sigma 5.5 ps, sigma-to-spec 10.8 with lower bound 10.3 against 7; no draw outside +-60 ps, worst -15.3 ps (binding corner ff/1.080V/27C). The negative control is NOT DETECTED in this run: its 900 draws shift to mean 22.5 ps (sigma 8.8 ps, range 2.6 to 51.5 ps) and 0 of 900 fall outside +-60 ps, an empirical yield of 1.0000 that is not distinguishable from the nominal's. On the antenna-diode pad the same control read +64.3 ps with 663 of 900 draws outside (record 20261123T093311Z-t15, detected). That is a bench effect, not a pad effect: a single-corner 2x2x2 probe over (pad diode, TX connection, channel fixture) at mos_tt / 1.20 V / 27 C moves the control to 19-25 ps only when the TX drives PAD directly, the connection PR #374 gave the bench to match the implemented aib_io_tx; the pad diode and the channel fixture move it by under 7 ps (sim/mc/README.md, 'The negative controls on the promoted pad'). The 500 fF was sized behind XResd for a TX that drove the inner node through a second XResd, and with the direct-drive TX the same defect no longer clears +-60 ps. The nominal row's pass does not rest on the control, but the campaign's evidence that this bench would see a defect of that size is gone with this bench. Reported as run; neither the limit nor the control was changed here (the control's re-sizing is tracked in #493)."
 }

@@ -350,37 +350,47 @@ record or result was edited.
 
 ## Promoted-pad requalification (#435, 2026-12-05)
 
-Five new `klt sim` records on the promoted pad: `design/aib_pad_esd.spice` at `3cb704eb...`
-(`XDp1` = `diodevdd_2kv`), which every report's `environment.netlist_closure` names. All ran
-on the batch fleet (`klt` 0.9.0, `--wait-for-capacity 600`). Records are append-only; the
-antenna-diode records stay as they were. No spec row, limit or bench value changed.
+The five legs this record leaves open were run twice. The DR-0031-cell runs were on the batch
+fleet when PR #492 (DR-0034) landed, so the same requests were re-run on the current cell.
+Ten new `klt sim` records, all on the batch fleet (`klt` 0.9.0, `--wait-for-capacity 600`),
+each report's `environment.netlist_closure` naming `design/aib_pad_esd.spice` at the cell it
+ran on. Records are append-only; the antenna-diode records stay as they were. No spec row,
+limit or bench value changed. The DR-0034-cell records are the ones that bind the tree.
 
-| Leg | Record | Result |
+| Leg | DR-0034 cell (`415582ef`, current) | DR-0031 cell (`3cb704eb`) |
 |---|---|---|
-| channel-eye, nominal channel (T-01, T-09, T-15, T-16, T-18, T-26) | `sim/channel-eye/records/20261205T091425Z-ch/` | All six rows pass at 45/45 corners. T-16's binding point is 505.6 ps, 24.4 ps inside the 530 ps ceiling. |
-| channel-eye, PVT-FULL × channel R/C spread (T-16; K02 was only screened) | `sim/channel-eye/records/20261205T092241Z-ch-spread/` | All six rows pass at 180/180 corners. T-16's worst margin is 23.4 ps, at `kr` 0.8 / `kc` 1.2. |
-| clock-path (T-17) | `sim/clock-path/records/20261205T092241Z/` | T-17 passes at 45/45 corners; worst case -0.457 % against the ±3 % bound. |
-| T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T092659Z-t15/` | Passes the 7-sigma gate (sigma-to-spec 10.8, lower bound 10.3). Negative control `not_detected`. |
-| T-16 RX data-to-clock skew, mismatch Monte Carlo | `sim/mc/records/20261205T092659Z-t16/` | Passes the 7-sigma gate (sigma-to-spec 8.0, lower bound 7.7). Negative control `not_detected`. |
+| channel-eye, nominal channel (T-01, T-09, T-15, T-16, T-18, T-26) | `sim/channel-eye/records/20261205T101615Z-ch/`: all six rows pass at 45/45 corners | `sim/channel-eye/records/20261205T091425Z-ch/`: all six rows pass at 45/45 corners |
+| channel-eye, PVT-FULL × channel R/C spread (T-16; K02 was only screened) | `sim/channel-eye/records/20261205T101615Z-ch-spread/`: five rows pass at 180/180 corners; T-01 fails at 2 of 180 (below). T-16's worst margin is 23.0 ps | `sim/channel-eye/records/20261205T092241Z-ch-spread/`: all six rows pass at 180/180 corners. T-16's worst margin is 23.4 ps |
+| clock-path (T-17) | `sim/clock-path/records/20261205T101615Z/`: T-17 passes at 45/45 corners, worst -0.414 % against the ±3 % bound | `sim/clock-path/records/20261205T092241Z/`: T-17 passes at 45/45 corners, worst -0.457 % |
+| T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t15/`: passes the 7-sigma gate (sigma-to-spec 10.4, lower bound 9.9). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t15/`: passes (10.8, lower bound 10.3). Negative control `not_detected` |
+| T-16 RX data-to-clock skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t16/`: passes the 7-sigma gate (7.7, lower bound 7.4). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t16/`: passes (8.0, lower bound 7.7). Negative control `not_detected` |
 
-Two qualifications travel with these readings.
+Three qualifications travel with these readings.
 
 - **Fixture.** The channel-eye and clock-path records use the declared-load fixture of
   Decision 2: the TX drives PAD directly, the far pin sees the declared 100 fF total, and the
-  RX sits behind a unity-gain source. They are the declared-load timing of the promoted
-  assembly. The mismatch records use the physical receiver load (`ch_device_load=1`).
+  RX sits behind a unity-gain source. They are the declared-load timing of each cell. The
+  mismatch records use the physical receiver load (`ch_device_load=1`).
+- **T-01 at two spread corners on the DR-0034 cell.** `t01_dout_edges_a` reads 65.0 against
+  63.5-64.5 at `mos_ss`, 1.08 V, 27 C, `kr` 0.8 with `kc` 0.8 and 1.2, so that record's
+  `klt` exit code is 3 and T-01 fails as it ran. A single-corner replay of the staged deck
+  (`sim/README.md`, channel-eye) finds no extra edge: at that corner the receiver output's
+  falling edge crosses mid-rail 0.71 ns after the RX pin has fallen (a rising edge, 0.19 ns),
+  so the last warm-up fall reaches mid-rail at both ends of the cyclic T-01 window and is
+  counted twice. The limit is not changed. The window's boundary sensitivity is #494; the
+  slow asymmetric fall is #190's.
 - **Negative controls.** Both mismatch controls seed an extra 500 fF behind `XResd` at the
-  degraded lane's receiver input, and on the committed bench neither clears its row's limit.
-  `klt yield` reports `not_detected`: T-15 at mean +22.5 ps with 0 of 900 draws outside ±60 ps,
-  T-16 at mean -17.2 ps with 4 of 900 outside ±30 ps. The antenna-diode records read +64.3 ps
-  and -65.5 ps with 663 and 900 draws outside. A single-corner factorial
-  (`sim/mc/README.md`, "The negative controls on the promoted pad") attributes the shrink to
-  the direct-drive TX connection PR #374 gave the bench, not to the pad diode: the defect was
-  sized for a TX that drove through a second `XResd`. The rows' passes stand on their own
-  distributions. The controls' failure to detect is recorded as run and is open (#493).
+  degraded lane's receiver input, and on the committed bench neither clears its row's limit,
+  on either cell. `klt yield` reports `not_detected` four times. DR-0034 cell: T-15 at mean
+  +22.3 ps with 0 of 900 draws outside ±60 ps, T-16 at mean -15.6 ps with 2 of 900 outside
+  ±30 ps. DR-0031 cell: +22.5 ps with 0 of 900, -17.2 ps with 4 of 900. The antenna-diode
+  records read +64.3 ps and -65.5 ps with 663 and 900 draws outside. A single-corner
+  factorial (`sim/mc/README.md`, "The negative controls on the promoted pad") attributes the
+  shrink to the direct-drive TX connection PR #374 gave the bench, not to either pad diode:
+  the defect was sized for a TX that drove through a second `XResd`. The rows' passes stand
+  on their own distributions. The controls' failure to detect is recorded as run and is open
+  (#493).
 
 Still open after these records: their citation in `signoff/block-manifest.json` (items 5 and 6
 keep the declared gaps until then); the LVS extractor alignment and redraw; and the T-12
-(0.1 pF) vs T-24 (100 fF) reconciliation, which needs its own decision record. A later pad
-change (DR-0034, `XDp2`) moves the netlist hash again; these records describe the cell at
-`3cb704eb` and nothing later.
+(0.1 pF) vs T-24 (100 fF) reconciliation, which needs its own decision record.
