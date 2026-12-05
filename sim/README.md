@@ -156,15 +156,16 @@ record; N = 8 function is covered by `verification/klt/datapath_n8.json`.
 
 ## Item 5 / analog: the declared row set
 
-The three cited families cover seven of the 18 declared analog SIM rows. Item 5
-reads `unmet` / `check_failed` because T-25 fails its isolation screen. Eleven
-declared gaps remain. Each record gives its backend and corner grid.
+The four cited records cover eight of the 18 declared analog SIM rows. Item 5
+reads `unmet` / `partial_coverage`: no cited row fails, and ten declared gaps keep the item
+unmet. Each record gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
-| dc-static | `dc-static/records/20261203T200536Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
+| dc-static | `dc-static/records/20261205T073331Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
-| esd-transient (data RX) | `esd-transient/records/20261203T175539Z/report.json` | T-25 |
+| esd-transient (data RX) | `esd-transient/records/20261205T073253Z/report.json` | T-25 |
+| channel-eye (CH, spread, physical receiver load) | `channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json` | T-16 |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
 derives their coverage from the envelope and catches a wrong `rows` entry. **The dc-static
@@ -186,7 +187,7 @@ mix a modeled-channel claim with a test-configuration one. `spec/test-configurat
 those apart.
 
 **Declared gaps.** A gap keeps item 5 / analog `unmet`; it is not a deferral of the row.
-Seven gaps need reruns on the promoted pad. The table also lists the T-24 pin-capacitance gap and three
+Six gaps need reruns on the promoted pad. The table also lists the T-24 pin-capacitance gap and three
 rows awaiting their original measurements. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
 `sim/channel-model/` (below) covers it. T-02, T-04 and T-05 are no longer declared: DR-0026 removes the T-02/T-04 `SIM`
 legs and DR-0028 removes T-05's (no bound exists in the specification for any of the three),
@@ -197,11 +198,11 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 
 | row | why no envelope covers it | issue |
 |---|---|---|
-| T-01, T-09, T-15, T-16, T-18, T-26 | channel-eye results use the earlier antenna-diode pad | #435 |
+| T-01, T-09, T-15, T-18, T-26 | channel-eye results use the earlier antenna-diode pad. T-16 left this row's list: its single-instance `SIM` leg is re-cited from the DR-0034 grid (`channel-eye/records/20261205T075053Z-t16-xdp2-grid/`); its `SIM-MC` leg is item 6's gap | #435 |
 | T-17 | clock-path results use the earlier antenna-diode pad | #435 |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
-| T-24 | data RX schematic only, clock-pin sweep and total extracted pin load pending | #196 |
+| T-24 | data RX schematic only (86.57 fF worst case with the DR-0034 secondary clamp), clock-pin sweep and total extracted pin load pending | #196 |
 | T-29 | no loopback mux exists in `design/`, so L1/L2 cannot be exercised; also a TC row | #176 |
 
 `SIM-MC` rows (T-10, T-13, T-14, T-19) belong to item 6, not here.
@@ -641,6 +642,40 @@ client, so both are pinned in `gen_channel_eye.py` (ceiling undocumented:
 `2AMLogic/klayout-tools#4675`; the ceiling treats a job's units as serial although the runner
 runs them concurrently: `#5544`).
 
+**T-16 re-check with the conducting secondary clamp (DR-0034, issue #196, ruling q314):** the
+#251 sizing study named `XResd` the T-25-relevant element, so replacing the secondary diode
+`XDp2` with `diodevdd_2kv` re-opens this row. Three records, all on the committed bench
+(`tb_ch_spread.cir`: the implemented TX, `aib_rx_data` data lanes, `aib_rx_inv` clock lanes)
+and the #251 corner conventions, through three `run_channel_eye.sh` kinds and two requests out
+of the one `request("ch")` builder (`gen_channel_eye.py`, `t16_requests`):
+
+- `channel-eye/records/20261205T072713Z-t16-xdp2-base-screen/` — the **baseline**: the #251
+  screen corners (`mos_ss`, `mos_fs`; 1.08 V; −40/125 °C; `kr = kc = 1.2`) in both receiver
+  deck modes, on the cell as it was before `XDp2` changed (`design/aib_pad_esd.spice` at
+  `06541ba`, pinned in its closure). 8 units, all six rows pass. T-16's worst margin is
+  25.14 ps with the declared load (`ch_device_load=0`) and 25.41 ps with the physical one.
+- `channel-eye/records/20261205T075310Z-t16-xdp2-screen/` — the same screen on the DR-0034
+  cell: 24.57 / 24.27 ps. **The change costs 0.57 ps and 1.14 ps of margin**: every
+  falling-data edge arrives earlier and every rising-data edge later, by at most 0.58 ps and
+  1.14 ps per edge.
+- `channel-eye/records/20261205T075053Z-t16-xdp2-grid/` — the **grid of record**: the #251
+  finalist grid (PVT-FULL × the four `(kr, kc)` pairs, 180 units) in the physical receiver
+  connection (`ch_device_load=1`, the T-15/T-16 mismatch benches' mode). klt exit 0,
+  180/180, all 1440 T-16 measurements inside 470-530 ps. The eight edges span 493.42-505.87 ps
+  and the **worst margin is 23.42 ps** against the 30 ps (0.03 UI) target — binding
+  `mos_ss`/1.32 V/27 °C, `kr` 0.8 / `kc` 1.2, `t16_df_cf_long` — and 53.42 ps from the 60 ps
+  fallback edge. Per pair: 24.13 / 23.42 / 24.32 / 23.74 ps (`record.json` →
+  `param_groups`). This is T-16's single-instance `SIM` leg over the modeled channel, CH only.
+  It is cited for T-16 and for nothing else, although T-01, T-09, T-15, T-18 and T-26 pass in
+  the same run (those rows stay #435's to cite). The declared-load deck was screened, not swept.
+
+The grid was run on the new cell only, so its 23.42 ps is its own margin and the screen pair is
+what measures the change. Both fleet submits were refused capacity for their last shards
+(`batch_no_capacity`; the harness writes no record for a partial grid);
+`CHANNEL_EYE_WORK=... CHANNEL_EYE_RESUME=1` relaunched the same batch jobs and both records
+were written whole. See
+[`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
+
 ## clock-path
 
 `sim/clock-path/` is the PVT-FULL clock-path family of the T1 item 5 (analog) campaign
@@ -905,8 +940,18 @@ Historical re-run on the #408 pad cell: `dc-static/records/20261123T001034Z/` (b
 `klt-sim-ac6b06b68783`, same `request.json`, written by the entry point against the
 post-`e47bb80` cells): 45/45 corners pass, 810/810 measurements pass — no verdict moved; only
 T-24's extracted capacitance shifted (worst 84.2 / 96.4 / 90.3 -> 83.9 / 96.4 / 90.0 fF at
-pad 0 / VDDIO/2 / VDDIO). The current manifest cites `dc-static/records/20261203T200536Z/`.
-It measures 55.80 fF worst on the implemented data receiver with the DR-0031 primary diode.
+pad 0 / VDDIO/2 / VDDIO). Record `20261203T200536Z` measured
+55.80 fF worst on the implemented data receiver with the DR-0031 primary diode.
+
+**DR-0034 re-check (issue #196, ruling q314):** record
+`dc-static/records/20261205T073331Z/` (batch job `klt-sim-c71b9f3e51e9`,
+`run_dc_static.sh nominal`), the same request on the cell with the conducting secondary clamp
+`XDp2 = diodevdd_2kv`: 45/45 corners, 810/810 measurements pass, no verdict moved. T-24's
+data RX schematic capacitance is 62.23 / 69.95 / 86.57 fF at pad 0 / VDDIO/2 / VDDIO, an
+increment of 20.3 / 23.5 / 30.8 fF over `20261203T200536Z` and 13.43 fF inside the 100 fF
+target at the binding corner. The current manifest cites this record. It is the schematic
+estimate, not the row's total: DR-0031's first-order sum with the pad landing is about
+109 fF, and the extracted load is still open.
 
 The four records above were built by hand. The next run goes through
 `sim/dc-static/run_dc_static.sh nominal|2kv|esd-diode` on the shared procedure ("Record
@@ -935,3 +980,10 @@ edited after it. Signed branch currents are sampled at 1.2 ns and 51.2 ns. Three
 credits (the pad diode's forward I-V at the powered and unpowered rail, XMn1's drain-body
 junction in the negative-pulse direction). Simulated; no MEAS exists and no CDM level is
 claimed from a transient. See `sim/esd-transient/README.md` and DR-0031.
+
+**DR-0034 re-run (issue #196, ruling q314):** the same bench on the cell with the conducting
+secondary clamp `XDp2 = diodevdd_2kv`, record `esd-transient/records/20261205T073253Z/`
+(klt exit 0, 16/16 graded measurements pass). The receiver-isolation screen passes: peak PADI
+is 2.338 V powered and 1.138 V unpowered against 3.5 V (6.346 V and 5.146 V in
+`records/20261203T175539Z/` on the antenna diode), and `XDp2` carries 23.40 mA at each crest.
+The current manifest cites this record. See `sim/esd-transient/README.md` and DR-0034.

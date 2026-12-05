@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the channel-eye stimulus include and the two `klt sim` requests.
+"""Generate the channel-eye stimulus include and the `klt sim` requests.
 
 Stdlib only. Usage (from anywhere):
   python3 -I sim/channel-eye/gen_channel_eye.py          # write the generated files
   python3 -I sim/channel-eye/gen_channel_eye.py --check  # exit 1 if they are stale
 
 Generated: prbs7_stim.inc, request_ch_1g.json, request_ch_spread_1g.json,
-request_tc_1g.json.
+request_tc_1g.json, request_t16_xdp2_screen.json, request_t16_xdp2_grid.json.
 
 Timing: UI 1000 ps (1 Gb/s DDR, 500 MHz forwarded clock). The stimulus is the cyclic
 PRBS-7 sequence (x^7 + x^6 + 1) with the last WARM bits prepended, so the waveform is
@@ -247,11 +247,57 @@ def spread_request():
     return r
 
 
+# --- DR-0034 (issue #196): the T-16 re-check with the conducting secondary clamp ---------
+# Corner and request conventions of the #251 sizing study
+# (records/20261118T220000Z-t16-sizing/README.md): a screen at its four corners over the
+# declared +20 % channel R/C corner to size a change on all eight T-16 edges, then its
+# finalist's validation grid, PVT-FULL once per (kr, kc) pair, for the margin of record.
+# The screen runs in both receiver deck modes (sim/harness/channel_link.inc):
+# ch_device_load=0 is the declared 100 fF linear far-end load with the receiver sensing a
+# copy of the pin, 1 is the physical RX and ESD attached -- the mode the T-15/T-16 mismatch
+# benches use, and the only one in which a device behind XResd loads the line. The grid of
+# record is the physical connection.
+T16_SCREEN_PVT = dict(only=("ss", "fs"), supply_v=[1.08], temperature_c=[-40, 125])
+T16_SCREEN_SPREAD = (1.2, 1.2)
+T16_SCREEN_LOADS = (0, 1)
+T16_GRID_LOAD = 1
+
+
+def t16_request(pvt: dict, rows: list) -> dict:
+    """`request("ch")` on tb_ch_spread.cir with a zipped (kr, kc, device-load) parameter axis.
+
+    The same `request("ch")` builder as the nominal and spread requests, so the
+    measurements, limits, stimulus and analysis cannot drift. `corners.params` zips its
+    lists by index: each (kr, kc, ch_device_load) triple in `rows` is one parameter row
+    applied to the whole PVT grid `pvt` selects (`pvt_full.corners` keyword arguments; the
+    full 45-corner grid when empty).
+    """
+    r = request("ch")
+    r["netlist"] = "tb_ch_spread.cir"
+    r["corners"] = dict(pvt_full.corners(SUPPLIES, **pvt),
+                        params={"ch_kr": [kr for kr, _, _ in rows],
+                                "ch_kc": [kc for _, kc, _ in rows],
+                                "ch_device_load": [load for _, _, load in rows]})
+    r["options"] = dict(r["options"], timeout_s=SPREAD_TIMEOUT_S)
+    return r
+
+
+def t16_requests() -> dict:
+    kr, kc = T16_SCREEN_SPREAD
+    return {
+        "request_t16_xdp2_screen.json": t16_request(
+            T16_SCREEN_PVT, [(kr, kc, load) for load in T16_SCREEN_LOADS]),
+        "request_t16_xdp2_grid.json": t16_request(
+            {}, [(kr, kc, T16_GRID_LOAD) for kr, kc in CH_SPREAD]),
+    }
+
+
 def outputs():
     o = {"prbs7_stim.inc": stim_include()}
     for k in ("ch", "tc"):
         o[f"request_{k}_1g.json"] = json.dumps(request(k), indent=2) + "\n"
     o["request_ch_spread_1g.json"] = json.dumps(spread_request(), indent=2) + "\n"
+    o.update({name: json.dumps(req, indent=2) + "\n" for name, req in t16_requests().items()})
     return o
 
 

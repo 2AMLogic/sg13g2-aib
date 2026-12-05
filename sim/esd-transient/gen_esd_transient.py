@@ -27,9 +27,15 @@ Signed voltage extrema, XResd current extrema, the XMn2 drain junction current a
 the signed branch currents at the two pulse crests are report-only. The pad-node
 sum includes XDp1, XMn1 and XResd. XMclamp is measured separately at the rail.
 
+DR-0034 (issue #196, ruling q314): XDp2 is the conducting secondary clamp, the same
+diodevdd_2kv card and size as XDp1, so it carries its own series ammeter and its current
+at each crest is reported (`xdp2_<polarity>_crest_a`): the claim of that change is that
+the secondary stage conducts, and the record has to show the current in it.
+
 The three mc_ steps carry no `spec_row`: they are the model check (the conduction models
 the transient credits, measured at the sizes the committed netlist uses), reported, not
-graded. The `pad_late_*_v` measurements feed the derived recovery ratios and grade nothing
+graded. Since DR-0034 the two diode sweeps cover both pad diodes, which are one card at
+one size. The `pad_late_*_v` measurements feed the derived recovery ratios and grade nothing
 themselves (no spec_row, and no `t25_` prefix for the runner's row map); each derived
 ratio carries T-25 and its bound.
 """
@@ -179,9 +185,11 @@ def request() -> dict:
 
 
 # Device, zero-based terminal index, and expected net. The sense-source polarity
-# is positive into that terminal. XMclamp is on VDDIO, downstream of XDp1.
+# is positive into that terminal. XMclamp is on VDDIO, downstream of XDp1. XDp2 is the
+# secondary clamp at PADI (DR-0034), on the protected side of XResd.
 SENSE_PINS = {"xdp1": (1, "PAD"), "xmn1": (0, "PAD"),
-              "xmclamp": (0, "VDDIO"), "xresd": (0, "PAD"), "xmn2": (3, "VSS")}
+              "xmclamp": (0, "VDDIO"), "xresd": (0, "PAD"), "xdp2": (1, "PADI"),
+              "xmn2": (3, "VSS")}
 
 
 def sensed_pad() -> str:
