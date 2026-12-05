@@ -7,9 +7,12 @@
 * kr_l1 / kc_l1 are the +-20 % emulation band of the route, swept as a corner axis by
 * request_l1_1g.json (corners.params). They are the route's own build tolerance, not the
 * channel-model process spread of DR-0005.
-* cfar keeps the model's default 0.1 pF far-end term, exactly as tb_ch.cir does, so the
-* two benches load the receiver side the same way; the real cells add their own pin
-* capacitance on top in both.
+* cfar = 0: the real RX and ESD cells are the far-end load, so the receiver pin carries
+* the capacitance T-24 specifies and not that plus the model's default 0.1 pF
+* (test-configuration.md, "L1"). tb_ch.cir reaches the same end through
+* sim/harness/channel_link.inc (cfar=0 with the real cells connected, or cfar=100f
+* behind an isolating buffer). The archived 20261130T195241Z-l1 run predates this
+* line and carried the default cfar = 0.1 pF on top of the cells (its README).
 * This is NOT the channel: no claim made from this netlist is a CH claim. L1 is the test
 * configuration, and the on-die route does not exist in layout/ yet (see the record README).
 .include ../../spec/channel/channel_rc.cir
@@ -19,6 +22,6 @@
 .include ../../design/aib_pad_esd.spice
 .param kr_l1=1 kc_l1=1
 .subckt link txp rxp gnd
-Xrt txp rxp gnd chan_rlc len_mm=3 l_mm=0 kr=kr_l1 kc=kc_l1
+Xrt txp rxp gnd chan_rlc len_mm=3 l_mm=0 kr=kr_l1 kc=kc_l1 cfar=0
 .ends link
 .include tb_body.inc

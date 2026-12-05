@@ -485,6 +485,10 @@ class CharacterizationReportTests(unittest.TestCase):
             evidence["rows"]["T-29"] = supporting
             # Even a missed historical bound cannot change a current measured verdict.
             graded.append(dict(supporting[0], op="==", value="fail"))
+            # Replacing T-29 drops the records only it cited; the generator rejects a
+            # historical record no entry cites.
+            cited = {e["record"] for entries in evidence["rows"].values() for e in entries}
+            evidence["historical_records"] = [r for r in evidence["historical_records"] if r in cited]
             p.write_text(json.dumps(evidence))
             result = run(GEN, "--root", root)
             self.assertEqual(result.returncode, 0, result.stderr)

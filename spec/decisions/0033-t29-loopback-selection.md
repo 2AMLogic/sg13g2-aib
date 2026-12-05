@@ -22,7 +22,7 @@ Two things therefore need deciding:
 ## Evidence
 
 The original checks used `main` at `70b7d23` on 2026-11-13. The T-24 comparison below
-also uses the 2026-11-23 characterization.
+also uses the 2026-11-23 and 2026-12-03 characterizations (DR-0031 adopted `diodevdd_2kv` between them).
 
 - **The cell port lists in #176 are correct.** `git grep -n "^.subckt" -- design/*.spice`:
   `aib_tx_data DIN OE PUN PD PAD VDDIO VSS`, `aib_rx_data PAD DOUT VDDIO VSS`,
@@ -58,10 +58,19 @@ also uses the 2026-11-23 characterization.
   and `N_WIRES = 20` in `sim/channel-eye/gen_channel_eye.py`), N = 8 the fallback.
 - **The L1 route does not exist in layout.**
   `grep -n -i "topmetal2\|TM2\|loopback" layout/gen_io_column.py` returns nothing.
-- **The current T-24 margin depends on pad bias.** Across 45 pre-layout simulation
-  corners, the worst pin capacitance at VDDIO is 92.42 fF, leaving the smallest margin
-  to the 100 fF limit, 7.58 fF. At VDDIO/2 the margin is 15.56 fF (84.44 fF pin
-  capacitance), and at 0 V it is 19.09 fF (80.91 fF).
+- **The current T-24 margin depends on pad bias.** DR-0031
+  ([DR-0031](0031-adopt-diodevdd-2kv-and-t25-transient.md)) adopted `diodevdd_2kv` at
+  `XDp1`. On the current data receiver schematic the pin capacitance is 41.91 / 46.43 /
+  55.80 fF at 0 / VDDIO/2 / VDDIO, worst of 45 pre-layout corners, so the margin to the
+  100 fF limit is 58.09 / 53.57 / 44.20 fF. That margin still has to cover the pad
+  landing, the secondary clamp, routing and the clock pins, which the record does not
+  include (DR-0031). The composite tristated TX plus RX pin measured earlier on the same
+  diode reached 91.84 / 97.57 / 110.89 fF (a -10.89 fF margin at VDDIO).
+  [December 3 dc-static record](../../sim/dc-static/records/20261203T200536Z/report.json) ·
+  [November 23 composite-pin record](../../sim/dc-static/records/20261123T211634Z/report.json)
+- **The pre-DR-0031 T-24 numbers are historical.** The 2026-11-23 record
+  `sim/dc-static/records/20261123T091724Z` used the 4.5 µm × 4.5 µm `dpantenna` primary diode: worst pin capacitance 92.42 fF at
+  VDDIO (7.58 fF margin), 84.44 fF at VDDIO/2 (15.56 fF) and 80.91 fF at 0 V (19.09 fF).
   [November 23 dc-static record](../../sim/dc-static/records/20261123T091724Z/report.json)
 - **The historical diode comparison used VDDIO/2.** The November 8 cell with a
   4.5 µm × 4.5 µm `dpantenna` at `XDp1` reached 96.42 fF at that bias, leaving
@@ -132,7 +141,7 @@ Two consequences, stated plainly because they are easy to get wrong:
      (`l1_round_trip_ddr`, `l1_round_trip_sdr`, `l1_ignores_rx_wire`), recorded in
      `signoff/attest/item5-digital/fv_datapath_n20.json`. This is the `l1 = 1` digital
      path; it contains no I/O cell.
-   - `SIM` leg, L1: `sim/channel-eye/tb_l1.cir` and its 135-corner record `sim/channel-eye/records/20261130T195241Z-l1/` (run on the committed bench and the current `aib_pad_esd` / `aib_rx_data`; it supersedes `20261113T105218Z-l1`) — PVT-FULL ×
+   - `SIM` leg, L1: `sim/channel-eye/tb_l1.cir` and its 135-corner record `sim/channel-eye/records/20261130T195241Z-l1/` (**historical, supporting only**: run on the superseded 4.5 µm `dpantenna` pad cell (`aib_pad_esd.spice` `4de31ffa`) and the `tb_body.inc` that connected `Xtx` to `txi` behind `XResd` (`def72463`), before `DR-0031` (`2be70f1`) and `2707563`; current-cell reruns are open in #446 / #435; it supersedes `20261113T105218Z-l1`) — PVT-FULL ×
      the route's −20 %, nominal and +20 % R/C points, through the real
      `aib_tx_data` / `aib_pad_esd` / `aib_rx_data` cells.
    - `SIM` leg, L2: the existing `sim/channel-eye/records/20261110T083756Z-tc/`. This is
@@ -153,7 +162,7 @@ Two consequences, stated plainly because they are easy to get wrong:
   or a new cell revision). DR-0009 and `test-configuration.md` define L1 by its
   on-die route and L2 by its wire bonds. Both paths use the existing I/O cells.
   A pin-side mux would add transistor and routing capacitance at the node T-24 limits.
-  The current simulation leaves only 7.58 fF there at VDDIO. Determining whether a
+  The historical `dpantenna` cells left only 7.58 fF there at VDDIO; the `diodevdd_2kv` data receiver leaves 44.20 fF before pad landing, clamp, routing and clock pins, and the composite TX+RX pin 110.89 fF exceeds the limit (DR-0031). Determining whether a
   particular mux fits would require characterizing its load at each pad bias. It would
   also take area in the 55 µm-pitch cell and require new PVT-FULL, LVS and DRC checks.
 - **Declaring the `SIM` half of T-29 a permanent gap.** Rejected: that would read as a
@@ -185,18 +194,19 @@ Two consequences, stated plainly because they are easy to get wrong:
   flight is much longer than the 5 ps RC, so L sets the ringing. **The L1 T-09 pass
   therefore bounds no ringing mechanism**; it bounds the RC-only excursion. The T-09
   entry carries this caveat in `row-evidence.json`.
-- **The far-end term is the model's.** `tb_l1.cir` keeps the channel model's default
-  `cfar = 0.1 pF`, as `tb_ch.cir` does, on top of the real cells' own pin capacitance.
-  Both benches therefore load the receiver side the same way, and both over-count the pin
-  load by that term.
+- **The far-end term in the archived run is the model's.** The run's `tb_l1.cir` keeps the channel model's default
+  `cfar = 0.1 pF`, on top of the real cells' own pin capacitance, as the archived
+  `20261130T195241Z-l1` run did, so that run over-counts the pin load by that term.
+  The live `tb_l1.cir` now sets `cfar=0`, as `sim/harness/channel_link.inc` does when
+  `tb_ch.cir` connects the real cells, so a #446 rerun does not double-count it.
 - **No RTL control drives the per-group enable.** Decision 2 resolves "selectable" onto
   `OE`, but `grep -i '\boe\b' rtl/` returns nothing, while T-28's verification leg
   includes `RTL` (control). This record flags the missing L2 control and, equally, this
   one. It is filed as #484; #446 is the test and #181 the `l1` rename.
 - **Per-group enable and observation remain unverified.** The L1 and L2 runs held
   all TX enables high. L1 counted edges and checked pin excursions. L2 checked pin
-  excursions. The L1 record is current with the pad resistor and data receiver; the archived
-  L2 record predates both and the TX predriver change. Even under the interpretation proposed here, T-29 needs
+  excursions. The L1 record is historical: it postdates the pad resistor and data receiver changes but predates `DR-0031` and the `Xtx` connection fix; the archived
+  L2 record predates all of them and the TX predriver change. Even under the interpretation proposed here, T-29 needs
   a current-cell test that enables two groups in turn, compares the received bits on each
   active path to the transmitted sequence, and verifies the other group stays disabled (#446).
 - **No silicon.** T-29 is TC-scoped: it is what a part *could* show. Every number cited
@@ -215,7 +225,7 @@ Two consequences, stated plainly because they are easy to get wrong:
   record because it is a generated signoff input, not design.
 - The TopMetal2 L1 route in `layout/` and its `klt extract` / `klt pex` R/C check are
   owed by this record and filed as **#182**.
-- If a later decision adopts an in-cell mux after all, T-24 (DR-0017, DR-0018), T-22/T-23
+- If a later decision adopts an in-cell mux after all, T-24 (DR-0017, DR-0018, DR-0031), T-22/T-23
   and the LVS references move with it, and the L1 record here would be superseded rather
   than amended.
 

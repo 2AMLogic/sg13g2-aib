@@ -285,7 +285,7 @@ loopbacks are **TC** and neither is ever cited for a CH row.
 `gen_channel_eye.py` writes `prbs7_stim.inc` and the requests (`--check` for staleness);
 the 75 CH measurements are generated, not hand-written.
 
-A third request, `request_ch_spread_1g.json`, is the **same CH claim at the declared
+A fourth request, `request_ch_spread_1g.json`, is the **same CH claim at the declared
 +-20 % channel R/C spread** that T-12's grid column asks for (#193): PVT-FULL once at each
 of the four (kr, kc) pairs in {0.8, 1.2}, so 45 x 4 = 180 units. It comes out of the same
 `request("ch")` builder with only the netlist and an added `corners.params` axis changed,
@@ -655,7 +655,10 @@ client, so both are pinned in `gen_channel_eye.py` (ceiling undocumented:
 runs them concurrently: `#5544`).
 
 **L1 record (#176, DR-0033): `channel-eye/records/20261130T195241Z-l1/`** — the record of the **L1 on-die loopback**, run on the
-committed `tb_l1.cir` and the current pad and data receiver. It supersedes
+`tb_l1.cir` it archives, with the 4.5 µm `dpantenna` `aib_pad_esd.spice` (`4de31ffa`) and a
+`tb_body.inc` with `Xtx` on `txi` behind `XResd` (`def72463`). It is **historical,
+supporting evidence only**: `DR-0031` (`2be70f1`, `diodevdd_2kv`) and `2707563` (`Xtx` on `txp`) came after it, and
+the current-cell rerun is open in #446 / #435. It supersedes
 `20261113T105218Z-l1`, which was run before the bench gained its `aib_rx_inv` include and
 before `e47bb80` / `4b73f7c` (kept, append-only, not cited). It and the L2 record
 (`20261110T083756Z-tc`, which predates both changes) provide supporting evidence for T-29.
@@ -677,8 +680,9 @@ nothing under `design/` or `spec/` was edited to produce it.
 `layout/`**, so the ±20 % band is the declared emulation tolerance of
 `test-configuration.md`, not an extracted R/C — the `klt extract` / `klt pex` check is owed
 and filed as #182; the route's inductance is not reproduced (`l_mm = 0`, DR-0009 "Limits");
-and `tb_l1.cir` keeps the model's `cfar = 0.1 pF` far-end term on top of the real cells'
-pin capacitance, exactly as `tb_ch.cir` does. The RTL input named `l1` is the digital
+and the archived run's `tb_l1.cir` kept the model's default `cfar = 0.1 pF` on top of the
+real cells' pin capacitance. The live `tb_l1.cir` now sets `cfar=0` (as `sim/harness/channel_link.inc`
+does for `tb_ch.cir` with the real cells), so that run's pin load is not the one a rerun gets. The RTL input named `l1` is the digital
 select, not this configuration (#181).
 
 ## clock-path
