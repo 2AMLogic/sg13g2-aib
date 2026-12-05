@@ -14,37 +14,38 @@ the signoff record.
 
 ## Where it stands
 
-**T1 signoff record: 16 of 22 rows `met`, 1 `not_applicable`, 5 `unmet`.**
+**T1 signoff record: 14 of 22 rows `met`, 1 `not_applicable`, 7 `unmet`.**
 
-Items 1 to 4 (design sources, layout, DRC, LVS) and 9 to 11 (testbenches,
-hygiene, power delivery) read `met` in both partitions, as do `5.digital` and
-`7.digital`; `6.digital` is `not_applicable`. The unmet rows are `5.analog`,
+Items 1 to 3 (design sources, layout, DRC), `4.digital`, and 9 to 11 (testbenches,
+hygiene, power delivery; `11.analog` excepted) read `met`, as do `5.digital` and
+`7.digital`; `6.digital` is `not_applicable`. `4.analog` and `11.analog` read
+`unmet`: the column LVS against the DR-0031 pad-diode reference is a `mismatch`
+(48 additional reference cards). Issue #435 covers the layout redraw and physical
+extraction of the promoted diode. The other unmet rows are `5.analog`,
 `6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
 `signoff/README.md`):
 
-- **Item 5 / analog.** Of 18 declared rows, fourteen are cited and pass over
-  PVT-FULL: T-01, T-06 to T-09, T-11, T-12, T-15 to T-18, T-24, T-26,
-  T-28. T-12 is cited from the channel-model conformance record
-  (`sim/channel-model/`, #384; DR-0029, proposed) and covers the netlist
-  against its declared table, not the table against silicon. The four
-  declared gaps keep the item `unmet` / `partial_coverage`: T-20, T-21, T-25,
-  T-29 as open work (#194, #195, #196, #176). DR-0026 removed T-02 and T-04, and DR-0028 removes T-05: the
-  operator ruled on 2026-11-18 that the ungraded SIM leg leaves the row set,
-  its measured load and delay staying reported inputs to T-20 and T-13.
-- **Item 6 / analog.** T-15, T-16 (2026-11-20 re-run, #385) and T-19 pass their
-  sigma gates (`sim/mc/README.md`); T-10 is recorded and fails (#386 tracks its
-  re-run on the current cells); T-13 and T-14 have no campaign on `main` (#136).
+- **Item 5 / analog.** Six rows pass (T-06, T-07, T-08, T-11, T-12 and T-28).
+  T-25 fails the data RX isolation screen. T-24 has passing data RX schematic
+  readings and awaits clock-pin and extracted-load results. Seven other gaps
+  await channel-eye and clock-path reruns on the promoted pad (#435). T-20,
+  T-21 and T-29 remain open in #194, #195 and #176. T-12 verifies the channel
+  netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
+  removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
+  delay measurements remain inputs to T-20 and T-13.
+- **Item 6 / analog.** T-10 passes and T-19 fails on the #398 data receiver.
+  T-13 and T-14 await a first campaign (#136). T-15 and T-16 await mismatch
+  runs on the promoted assembly (#435).
 - **Item 7 / analog.** The four I/O cells extract cleanly, but nothing is
   graded: `klt pex` cannot yet simulate an sg13g2 extraction
   ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).
   No spec row has been measured post-layout.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  19 pass, 1 fails (T-10) and 10 are `not-yet-measured`.
+  9 pass, 2 fail (T-19 and T-25) and 19 are `not-yet-measured`.
 
-On the README's maturity ladder: I/O cells simulated across PVT, channel
-simulated end to end over CH-3MM-RC (with the ±20 % R/C spread run of #252),
-I/O column drawn with DRC and LVS `met`. Post-layout re-verification is the
-first rung not reached.
+On the README's maturity ladder: I/O cells simulated across PVT, earlier pad
+simulated end to end over CH-3MM-RC (including the ±20 % R/C spread run of #252),
+I/O column drawn with DRC `met`. Analog column LVS awaits the #435 redraw and verified diode extraction.
 
 ## Now
 

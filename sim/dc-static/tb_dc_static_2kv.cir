@@ -4,9 +4,8 @@
 * included from design/, never copied. The sub-benches share the VDDIO supply
 * source Vddio, which the request's corners.supply_v alters per corner.
 *
-* Pin assembly used here (the I/O-cell assembly itself is a separate issue):
-* the driver and the primary ESD stage sit on the external pad node PAD, the
-* receiver sits behind the ESD series resistor on PADI.
+* tb_pin.cir models separate TX and RX pads, as in layout/lvs/gen_reference.py.
+* Only the data RX assembly (ESD and receiver) loads the T-24 AC source.
 Vddio vddio 0 dc 1.2
 .include ../../design/aib_tx_data.spice
 .include ../../design/aib_rx_data.spice

@@ -371,11 +371,17 @@ class ClkPairStructureTests(unittest.TestCase):
 
     TB = FILES[2]
 
+    def test_clock_driver_on_the_esd_protected_node_fails(self):
+        self.assertEqual(self.check(self.TB, "0 txpc txpcb vdd_tx 0 aib_tx_clk",
+                                    "0 txpc padi_cb vdd_tx 0 aib_tx_clk"), 1)
+
     def test_subckt_local_nets_do_not_bridge_a_cut_clkb_leg(self):
         # The testbench's `link` subckt has formal ports txp/rxp. Name the clkb leg's channel
         # nets the same and cut that leg: a parser that returns the subckt-local Xch would
         # add a txp-rxp edge and bridge the cut, a false pass.
         self.assertEqual(self.check(edits=[
+            (self.TB, ".include ../harness/channel_link.inc",
+             ".subckt link txp rxp gnd\nXch txp rxp gnd chan_rlc\n.ends link"),
             (self.TB, "txpcb", "txp"), (self.TB, "rxpcb", "rxp"),
             (self.TB, "Xlcb  txp rxp 0 link", "Xlcb  txp nc 0 link")]), 1)
 

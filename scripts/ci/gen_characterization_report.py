@@ -47,14 +47,13 @@ def spec_rows(root):
     return rows
 
 
-def manifest_citations(root):
+def manifest_citations(evidence):
     """(record directory, row) pairs the manifest cites as analog per-row evidence."""
-    man = load(root, MANIFEST)["evidence"]
     return sorted({(posixpath.dirname(e["file"]), row)
-                   for key in CITED for e in man.get(key, []) for row in e.get("rows", [])})
+                   for key in CITED for e in evidence.get(key, []) for row in e.get("rows", [])})
 
 
-def check_map_covers_manifest(root, mapping):
+def check_map_covers_manifest(evidence, mapping, historical):
     """Every (record, row) the manifest cites for signoff must be graded by the map.
 
     The manifest is the list of which rows have a record; MAP says how each is graded. An
@@ -62,8 +61,9 @@ def check_map_covers_manifest(root, mapping):
     klt sim envelope), so compare record directories, not file paths. Without this the map
     silently omits a cited record and its row reads not-yet-measured (issue #230).
     """
-    missing = [f"{row} from {d}/" for d, row in manifest_citations(root)
-               if not any(posixpath.dirname(e["record"]) == d for e in mapping.get(row, []))]
+    missing = [f"{row} from {d}/" for d, row in manifest_citations(evidence)
+               if not any(posixpath.dirname(e["record"]) == d and e["record"] not in historical
+                          for e in mapping.get(row, []))]
     if missing:
         sys.exit(f"{MANIFEST} cites row evidence under {'/'.join(CITED)} that {MAP} does not grade; "
                  f"add an entry citing a file in that record: {', '.join(missing)}")
@@ -90,9 +90,9 @@ def link(rel):
     return f"[`{rel}`](../{rel})"
 
 
-def row_table(root, rows, mapping, provisional):
+def row_table(root, rows, mapping, historical, gaps):
     out = ["| ID | Parameter | Measured | Binding corner | Scope | Status | Record |", "|---|---|---|---|---|---|---|"]
-    counts = {"pass": 0, "fail": 0, "provisional pass": 0, "provisional fail": 0, NYM: 0}
+    counts = {"pass": 0, "fail": 0, NYM: 0}
     for rid, name in rows:
         evs = mapping.get(rid, [])
         if not evs:
@@ -100,19 +100,22 @@ def row_table(root, rows, mapping, provisional):
             out.append(f"| {rid} | {name} | — | — | — | {NYM} | — |")
             continue
         results = [evaluate(root, e) for e in evs]
-        recorded = "pass" if all(r[2] for r in results) else "fail"
-        meas = "<br>".join(f"{e['basis']}: {g} (needs {e['op']} {w})" for e, (g, w, _) in zip(evs, results))
+        current = [passed for e, (_, _, passed) in zip(evs, results) if e["record"] not in historical]
+        status = NYM
+        if not all(current):
+            status = "fail"
+        elif current and rid not in gaps:
+            status = "pass"
+        counts[status] += 1
+        readings = []
+        for e, (got, want, _) in zip(evs, results):
+            label = "Historical " if e["record"] in historical else ""
+            readings.append(f"{label}{e['basis']}: {got} (needs {e['op']} {want})")
+        meas = "<br>".join(readings)
         corner = "<br>".join(dict.fromkeys(e["corner"] for e in evs))
         scope = "<br>".join(dict.fromkeys(e["scope"] for e in evs))
         recs = "<br>".join(dict.fromkeys(link(e["record"]) for e in evs))
         notes = " ".join(dict.fromkeys(e["note"] for e in evs if e.get("note")))
-        if rid in provisional:
-            counts[f"provisional {recorded}"] += 1
-            notes = f"{notes} {provisional[rid]}".strip()
-            status = f"provisional (recorded {recorded})"
-        else:
-            counts[recorded] += 1
-            status = recorded
         out.append(f"| {rid} | {name} | {meas}<br>_{notes}_ | {corner} | {scope} | {status} | {recs} |")
     return out, counts
 
@@ -135,15 +138,17 @@ def build_report(root):
         sys.exit(f"expected 30 spec rows T-01..T-30, found {len(rows)}")
     evidence = load(root, MAP)
     mapping = evidence["rows"]
-    provisional = evidence.get("provisional_rows", {})
+    historical = set(evidence.get("historical_records", []))
     unknown = sorted(set(mapping) - {r for r, _ in rows})
     if unknown:
         sys.exit(f"{MAP} names rows not in the spec: {unknown}")
-    for row, reason in provisional.items():
-        if not mapping.get(row) or not isinstance(reason, str) or not reason.strip():
-            sys.exit(f"{MAP}: provisional row {row} needs cited evidence and a reason")
-    check_map_covers_manifest(root, mapping)
-    table, counts = row_table(root, rows, mapping, provisional)
+    unused = historical - {e["record"] for entries in mapping.values() for e in entries}
+    if unused:
+        sys.exit(f"{MAP} lists historical records without a matching entry: {sorted(unused)}")
+    manifest = load(root, MANIFEST)
+    check_map_covers_manifest(manifest["evidence"], mapping, historical)
+    gaps = {row["id"] for key in CITED for row in manifest["spec_rows"][key] if row.get("gap")}
+    table, counts = row_table(root, rows, mapping, historical, gaps)
     dig, area = digital_table(root)
     text = "\n".join([
         "# Characterization report (T1 item 8)",
@@ -151,12 +156,13 @@ def build_report(root):
         "Generated by `scripts/ci/gen_characterization_report.py` from the committed records; do not edit by hand.",
         f"Row-to-record map: {link(MAP)}. Spec: {link(SPEC)}.",
         "",
-        f"Of 30 rows, {counts['pass']} pass, {counts['fail']} fail, {len(provisional)} are provisional "
-        f"({counts['provisional pass']} with passing records and {counts['provisional fail']} with failing records), "
-        f"and {counts[NYM]} are `{NYM}`. A failing record keeps item 8 unmet even when the row disposition is provisional.",
+        f"For the current design, {counts['pass']} of 30 rows pass, {counts['fail']} fail, and "
+        f"{counts[NYM]} are `{NYM}`. Historical readings identify the earlier pad or layout and "
+        "contribute only to the comparison. A declared item 5 or 6 analog gap keeps a row open even "
+        "when its available readings pass. Any failing current reading fails the row and the aggregate.",
         "",
-        "CH is the modeled die-to-die channel. TC is the test configuration (loopback, wire bond). "
-        "An unloaded TX pair measures only the pad bench.",
+        "Scope labels follow the spec: CH is the modeled die-to-die channel, TC is the test configuration "
+        "(loopback, wire bond). A value that exists only for TC is labelled TC.",
         "",
         "## Per-row results (T-01..T-30)",
         "",
@@ -181,14 +187,12 @@ def build_envelope(text, counts):
     env = {
         "schema_version": 1,
         "kind": "generic",
-        "status": "fail" if counts["fail"] or counts["provisional fail"] else "pass",
+        "status": "fail" if counts["fail"] else "pass",
         "t1_item": 8,
         "summary": (f"T1 item 8 (Characterization report): {counts['pass']} pass, {counts['fail']} fail, "
-                    f"{counts['provisional pass']} provisional with passing records, "
-                    f"{counts['provisional fail']} provisional with failing records, {counts[NYM]} {NYM} of 30 spec rows"),
+                    f"{counts[NYM]} {NYM} of 30 spec rows; status pass means no current row fails"),
         "source": REPORT,
         "metrics": {"rows_total": 30, "rows_pass": counts["pass"], "rows_fail": counts["fail"],
-                    "rows_provisional_pass": counts["provisional pass"], "rows_provisional_fail": counts["provisional fail"],
                     "rows_not_yet_measured": counts[NYM]},
         "provenance": {"klt_version": None, "input": {"path": {"path": REPORT, "scope": "repo"}, "content_hash": digest}},
     }

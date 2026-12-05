@@ -3,13 +3,15 @@
 `block-manifest.json` declares the block (`sg13g2-aib`, `mixed-signal`) and the
 evidence it cites. `block-manifest.signoff.json` is the committed verdict of
 record: the output of `klt signoff --manifest` for that manifest. Of the 22 T1
-rows (11 items x analog and digital partitions), item 1 (both partitions), `2.analog`, `2.digital`, `3.analog`, `3.digital`, `4.analog`, `4.digital`, `5.digital`, `7.digital`, `11.analog`, `11.digital` and items 9
+rows (11 items x analog and digital partitions), item 1 (both partitions), `2.analog`, `2.digital`, `3.analog`, `3.digital`, `4.digital`, `5.digital`, `7.digital`, `11.digital` and items 9
 and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1 / digital attestation", "Attest item 1 (analog)",
-"Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
-and `5.analog` `unmet` / `partial_coverage` (see "Item 5 / analog evidence");
+"Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `4.analog` reads `unmet` / `check_failed` and `11.analog` `unmet` / `lvs_did_not_pass` (see "Item 4 (LVS)": the column LVS against the DR-0031 reference is a `mismatch`); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
+and `5.analog` `unmet` / `check_failed` (see "Item 5 / analog evidence" — the T-25 transient
+record fails its DR-0031 isolation bound);
 `7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the cited `klt pex`
 runs extracted the cells and graded nothing, which is not the same as a spec row failing);
-`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — T-19 fails and two provisional rows retain historical TX failures, so the aggregate's envelope is `status: fail`; that is the report following the records,
+`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — two recorded rows
+fail (T-19 on the #398 receiver and T-25 on the DR-0031 data RX pad), so the aggregate's envelope is `status: fail`; that is the report following the records,
 not a spec target being missed by the report);
 every other row reads
 `unmet` / `no_evidence`, which is the honest state until evidence is cited. Evidence paths resolve
@@ -39,12 +41,15 @@ hand-edit the record.
 derives `item6/digital-spec.json` (a ratified JSON row list for the five deterministic
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `6.analog` cites the `klt yield` reports under
-`sim/mc/records/` with `rows`, and `spec_rows."6"` declares all six STAT rows; rows
-with incomplete current coverage carry a gap. The superseded, unloaded TX records fail
-the pooled gate for T-13 and T-14. Their current-pad gaps name #447. T-15 and T-16
-pass the pooled gate on the modeled channel. DR-0019 leaves all four skew row
-dispositions provisional. T-10 passes on the #398 receiver and T-19 fails on that
-cell at low supply. #190 tracks the output-stage work.
+`sim/mc/records/` with `rows`, and `spec_rows."6.analog"` declares all six STAT rows; rows
+with incomplete current coverage carry a gap. T-13 and T-14 have only the superseded, unloaded
+November 12 TX records, which fail the pooled gate on the earlier 2 µm XResd pad; they are listed
+as historical, so the current-pad gaps (#447) hold the rows open. T-15 and T-16 await mismatch runs
+on the promoted pad in #435. DR-0019 leaves the skew closure rule provisional. T-10 passes. In this
+campaign **T-19 is the recorded failure** (the adopted receiver's slow asymmetric output edge widens
+the capture aperture past the 150 ps row at the low-supply ss/sf corners;
+`sim/mc/records/20261123T094302Z-t19/`, #190 tracks the output-stage work), so analog stays `unmet`
+on that failure, not on T-10.
 
 ## Item 1 / digital attestation
 
@@ -126,9 +131,10 @@ records stay. Re-check with `klt drc --check <report>`.
 `4.digital` cites the `klt lvs` report `layout/lvs/digital.report.json` directly (an `lvs`-kind
 check: `status: match` and `power_connectivity.status` not `mismatch`; here both are `match`).
 `4.analog` cites `layout/lvs/aib_io_column.report.json`, one `klt lvs` of the whole analog stream
-(top `aib_io_column`, 48 I/O units, 3360 devices) against a generated reference; it is `status: match`
-and reads `met`. Item 4 takes one report per partition (2AMLogic/klayout-tools#4354), so the four
-per-cell reports (all `match`, issue #70) are not cited; they localise, the column report is the claim.
+(top `aib_io_column`, 48 I/O units). Its `mismatch` gives `4.analog` the grade
+`unmet` / `check_failed`. Each of the four per-cell requests also returns `mismatch`
+on the promoted reference. The archived per-cell matches used the earlier antenna-diode
+references. Item 4 takes one report per partition (2AMLogic/klayout-tools#4354).
 `power_connectivity` is `unchecked` there, because the `subckt-call` reference carries its own power pins
 and they take part in the ordinary compare. Details, the
 two layout differences behind the earlier mismatch, and the commands are in
@@ -136,17 +142,28 @@ two layout differences behind the earlier mismatch, and the commands are in
 current directory, so `--check` runs from `layout/lvs/`; the grader runs from the repo root and
 re-hashes the same files. Re-run after any change to `layout/pnr/` or `design/`, then regenerate the record.
 
+The column rerun counts 4540 drawn and 4588 reference devices. The GDS still
+contains the antenna diode. Each DR-0031 reference represents `diodevdd_2kv`
+with two simulation-model placeholder cards. Independently, the pinned klt deck
+extracts zero devices from the PDK diode cell, which the PDK LVS rule models as
+one three-terminal device. Issue #435 covers the redraw and the work to align
+the extractor and reference with that device. A passing comparison of the shipped primitive and its
+three terminals is the positive control for LVS of the redrawn cells and column.
+
 ## Item 5 / analog evidence
 
-`5.analog` cites four `klt sim` reports as a list, each naming the `rows` it covers, and
-`spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, 14 covered and
-4 declared gaps. The item reads **`unmet` / `partial_coverage`** with `failed_rows: []` and
-`uncovered_rows: []`: every cited envelope passes and every covered row is genuinely covered,
-but declared gaps remain.
+`5.analog` cites three `klt sim` reports as a list, each naming the `rows` it covers, and
+`spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, seven covered and
+eleven declared gaps. The item reads **`unmet` / `check_failed`** with
+`failed_rows: ["T-25"]` and `uncovered_rows: []`. The simulated data RX pad
+passes the 100 fF screen at all 45 corners. T-24 awaits clock-pin sweeps
+and extraction of the landing and routing. Its 0.5 A positive pulse exceeds the 3.5 V PADI
+screen in both supply states. T-25 remains open for the q314 secondary-clamp revision.
 
-Four of those gaps are **pending** — a measurement not yet made, which closes when the work is
-done; progress toward T1 is tracked in #3, not here. Those four are T-20, T-21, T-25 and T-29,
-tracked in #194, #195, #196 and #176; closing them is what lets the item read `met`.
+Seven gaps await measurements on the promoted pad in #435. The earlier antenna-diode
+channel-eye record covered T-01, T-09, T-15, T-16, T-18 and T-26, and the clock-path
+record covered T-17. Item 8 retains their historical readings. T-20, T-21 and T-29
+remain open in #194, #195 and #176.
 **T-12 is covered, not a gap** ([DR-0029](../spec/decisions/0029-t12-conformance-leg.md),
 proposed; #384): the channel model is a declared input (DR-0005), so the row is cited from
 the conformance record `sim/channel-model/records/20261121T000100Z/report.json`, which grades
@@ -164,30 +181,27 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 
 | envelope | rows | result |
 |---|---|---|
-| `sim/dc-static/records/20261123T091724Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 | 45/45 corners pass (#398 re-run on the adopted cell; T-11 unchanged, T-24 76.3-92.4 fF as the study measured) |
-| `sim/channel-eye/records/20261123T093440Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 | 45/45 corners pass (CH, simulated; #398 re-run on the split; T-16 binding margin unchanged, T-26 energy per bit 0.387-0.741 pJ, +9.4-22.3 % per corner from the standing divider/tail current) |
-| `sim/clock-path/records/20261123T091724Z/report.json` | T-17 | 45/45 corners pass (CH; #398 re-run on the split; T-17 still inside +/-3 %; the t02 separations the two-edge disposition reads are in its `report_only_ranges`) |
+| `sim/dc-static/records/20261203T200536Z/report.json` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners. The record also supplies partial T-24 evidence. Data RX schematic maxima are 41.91 / 46.43 / 55.80 fF at 0 / half / full VDDIO. Full bias at FF, 1.08 V, 125 °C binds. |
 | `sim/channel-model/records/20261121T000100Z/report.json` | T-12 | 675/675 corners pass (CH, simulated; netlist vs declared table) |
+| `sim/esd-transient/records/20261203T175539Z/report.json` | T-25 | **Fails** the 3.5 V isolation bound. On the positive pulse, data RX peak PADI is 6.346 V powered and 5.146 V unpowered. |
 
 The declared row set is every row in `spec/target-spec.md` whose verification column has a
 plain `SIM` leg and that is not owned by item 5 / digital or item 6 (`SIM-MC`: T-10, T-13,
 T-14, T-19). **Re-derive it from the spec table** when a row changes — see `sim/README.md`
-("Item 5 / analog: the declared row set") for the 5 gaps and their issues.
+("Item 5 / analog: the declared row set") for the eleven gaps and their issues.
 
 ### Two citation rules this item depends on
 
 Both were verified on 2026-11-13 against the pinned grader (0.9.0) with scratch copies of the
 manifest; nothing in the checkout was written.
 
-- **Only the CH channel-eye record is cited, not the TC one.** `sim/channel-eye/records/20261110T083756Z-tc/`
-  carries the same row ids from the test configuration (bond-pad loaded loopback). Citing both
-  would mix a modeled-die-to-die-channel claim with a test-configuration one under one item.
-  `spec/test-configuration.md` keeps the two apart, so item 5 carries the CH claim only. This is
-  a reading of that document, not a grader rule.
+- **Future channel-eye coverage uses the CH configuration.** The TC record
+  (`sim/channel-eye/records/20261110T083756Z-tc/`) uses the bond-pad loaded
+  loopback described in `spec/test-configuration.md`. Its results are historical.
 - **A `.json.gz` citation grades `unmet` / `unreadable_evidence`.** The channel-eye and
   clock-path records hold `report.json.gz`; a decompressed `report.json` was added beside each
   (byte-identical content, no re-run — the `.gz` is untouched, so the `sim/` append-only check
-  passes) and that is what is cited. Filed upstream as `2AMLogic/klayout-tools#5452`. If a later
+  passes). The earlier manifest cited those decompressed reports. Filed upstream as `2AMLogic/klayout-tools#5452`. If a later
   pin fixes it, the citations can move back to the `.gz` and the copies be dropped.
 
 ### The declared row set is load-bearing, not decorative
@@ -214,7 +228,7 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
 - `detail.row_sources` is what tells the two apart: `derived` where the grader matched the row
   against the envelope's own measurement names, `asserted` where it did not. **An `asserted`
   entry means "the grader did not check this row — verify it by hand", not "checked and
-  covered".** Under `5.analog` the six `asserted` rows are exactly the dc-static ones, and they
+  covered".** Under `5.analog` the five `asserted` rows are exactly the dc-static ones, and they
   are covered on this manifest's word rather than the grader's check. Each was read against
   `sim/dc-static/records/20261123T091724Z/report.json` by hand (repeated on the #408 re-run and the #398 re-run; the
   first read was against `20261112T001207Z`); all have bounded, passing
@@ -226,7 +240,6 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
   | T-07 | `lk_{0,5,10}.t07_t28_ipin_a` | `max` 1 uA |
   | T-08 | `drv_ld.t08_rout_{up,dn}_ohm` | 40-80 ohm |
   | T-11 | `t11_hyst_mv` | `max` 60 mV |
-  | T-24 | `cap_{0,5,10}.t24_cpin_ff` | `max` 100 fF |
   | T-28 | `pu_on.t28_rpu_ohm`, `pd_on.t28_rpd_ohm`, `lk_*.t07_t28_ipin_a` | 10-20 kohm |
 
   Re-check this table by hand whenever a dc-static row's `rows` entry changes: the grader will
@@ -346,8 +359,8 @@ a backend) and #5494 (one `--top` per run cannot express a link testbench, which
 The citation is deliberate: it is a true `klt pex` report about this layout, and `check_failed`
 naming it leads a reader to the reports, where `no_evidence` would have hidden that the
 extraction exists. `spec_rows."7.analog"` declares all 18 rows as gaps with the reason — the
-14 rows `5.analog` grades plus its 4 carried-forward gaps, with the trackers the manifest
-declares: T-20 (#194), T-21 (#195), T-25 (#196), T-29 (#176); T-12 stays
+seven rows covered by item 5 and its eleven gaps. The promoted-pad reruns are tracked in #435.
+The other item 5 gaps are T-20 (#194), T-21 (#195) and T-29 (#176). T-25 is carried forward as a post-layout gap (#196); T-12 stays
 a declared gap here (DR-0029 keeps it: item 7 has no extracted T-12 measurement; the
 channel-R/C spread campaign that closed #193 and the T-05 campaign the closed #192
 recorded are complete). Today's grader does not
@@ -428,7 +441,7 @@ records named in `measurements/row-evidence.json`, and the STA / place-and-route
 reports. `attest/item8.json` is a bare `generic` envelope (`t1_item: 8`) whose
 `provenance.input.content_hash` is the report's sha256; the manifest cites the
 same envelope and hash under `8.analog` and `8.digital`. `status: pass` means no
-recorded row fails. Rows without a record read `not-yet-measured` in the report;
+recorded row fails. Rows without a current record read `not-yet-measured` in the report;
 `met` does not say they pass. The script also checks (`--check`, run in CI) that
 the report, envelope and manifest hash agree. Regenerate after any change to a
 cited record or the mapping, then re-cite the hash and regenerate the record.
@@ -444,11 +457,16 @@ how 13 rows — three of them recorded failures — read `not-yet-measured` here
 while already being cited for item 5 and item 6 (issue #230). The map may still
 carry extra entries the manifest does not cite; the check is one-directional.
 
-Item 8 reads `unmet` / `check_failed`. T-19 fails on the #398 receiver and the
-November 12 records fail the pooled TX skew gate. The `provisional_rows` entries
-in the map explain why the aggregate reports T-13 through T-16 separately from
-closed dispositions. Each of those rows still displays its recorded grade, and
-a failing record still fails the item 8 envelope.
+**Item 8 currently reads `unmet` / `check_failed`, and that is the honest state.**
+T-19 has a committed `klt yield` record whose verdict is `fail` (the #398 adoption's
+recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`), so the
+envelope is `status: fail` and the aggregate says so -- T-19 and T-25 fail among the 30 rows; T-10 now
+passes on the adopted cell (`sim/mc/records/20261123T092848Z-t10/`), the failure this
+item used to carry. The current T-13 to T-16 rows are unmeasured; the historical November 12 TX records (T-13, T-14) fail the pooled gate and the report displays them as historical readings without current grade. Their historical passes come from the #398 antenna-diode re-runs
+(`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the
+2026-11-10 failing ones. No spec target, limit or comparator was changed, and no record
+under `sim/*/records/` was touched, to produce it. The `met` reading it replaced was an artefact of those
+records never being read.
 
 ## Item 9 attestation
 
@@ -467,11 +485,21 @@ done
 ```
 
 Then update the two `content_hash` values in the manifest and regenerate the
-record. The analog cold start (`run_smoke.sh`) writes a new
-`sim/pdk-smoke/records/<UTC>/` on every run: delete the untracked directory
-before committing. The digital cold start calls `/usr/bin/python3` by absolute
-path because `uvx` puts its own `python3`, without cocotb, first on `PATH`.
-Both cold starts are `local_only`, so CI skips them under `--check`.
+record. The analog inventory runs the PDK smoke test, the 45-corner
+DC request on the local-parallel backend, and the single-corner ESD transient.
+The DC replay uses the same request and backend as the cited schematic run,
+through `sim/dc-static/cold_start.sh`.
+Both analog cold starts judge whether the analyses ran, not the electrical
+verdict: `sim/harness/check_report_complete.py` reads the `klt sim` report and
+requires every corner, step and declared measurement to have run and carry a
+value. A measured limit violation (klt exit 3, including the failed T-25
+isolation screen) passes the cold start and fails its row in item 5. An aborted
+analysis (an unknown subcircuit, a missing include, klt exit 4) fails it; the ESD
+runner then writes no record. The smoke and ESD runners
+write timestamped records. Retain a fresh smoke record when the simulator pin
+changes so CI can verify the version. The digital cold start uses
+`/usr/bin/python3` to find cocotb. CI carries the recorded `local_only`
+command outcomes during `--check` and verifies the file hashes.
 
 Inventories cover only the benches that exist today; extend them (and re-attest)
 as new benches land.
@@ -567,7 +595,7 @@ makes the CI `--check` exit 3 (`drifted`).
 ## Item 11 (power delivery)
 
 `11.analog` cites `layout/erc/io_cells.erc-report.json` plus item 4's analog LVS report and
-reads `met`. `11.digital` cites `layout/erc/aib_channel_dir.erc-report.json`, the digital LVS report
+reads `unmet` / `lvs_did_not_pass` while that LVS report is a `mismatch` (see "Item 4 (LVS)"). `11.digital` cites `layout/erc/aib_channel_dir.erc-report.json`, the digital LVS report
 and the P&R response (`layout/pnr/request.report.json`), and reads `met` (klt 0.9.0). The
 standard-cell library ships no tapcell or endcap master, so the routed result has `power.pdn: true`,
 `power.tapcell_master: null` and no tapcells; klt 0.9.0 (`2AMLogic/klayout-tools#4199`, fixed by
@@ -592,7 +620,7 @@ rebuilt with `klt signoff --attest 2` (see issue 120), which populates `klayout_
 `signoff/attest/` envelopes not named here were not regenerated; they still record the klt that
 produced them — except `item9-digital.json`, which issue #217 regenerated under 0.9.0 when
 the local cocotb runner (since removed, #245) changed, so it now records `klt_version: 0.9.0`. A `--check` of a
-0.8.0-produced envelope under the 0.9.0 pin passes (`item9-analog.json` still does), so
+0.8.0-produced envelope under the 0.9.0 pin passes, so
 `klt_version` is recorded provenance here, not something the re-attest compares.
 
 ## What CI does not check

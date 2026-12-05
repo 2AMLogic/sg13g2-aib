@@ -3,8 +3,7 @@
 * sub-bench: the drawn cell already contains the pad/ESD structure, so no
 * separate aib_pad_esd is instantiated (that is the merge this leg exists for).
 * Stimulus is sim/dc-static/tb_drive.cir and tb_pin.cir, rewired onto that cell;
-* the receiver tb_pin.cir hangs on the same node is not on a drawn TX pad and is
-* measured on the RX leg instead (layout/pex/README.md, "Row split").
+* the RX input is measured on the separate RX leg (layout/pex/README.md).
 Vddio vddio 0 dc 1.2
 .include "aib_io_tx.dut.spice"
 
