@@ -776,11 +776,11 @@
         "declared_gaps": [
           {
             "id": "T-13",
-            "gap": "no campaign yet; tracked in #136"
+            "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded Nov 12 pad (4.5 \u00b5m dpantenna, 2 \u00b5m XResd, TX driving PADI; the current cell has diodevdd_2kv and 1 \u00b5m XResd, TX driving PAD, DR-0031, and a conducting diodevdd_2kv secondary clamp on PADI, DR-0034). #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
           },
           {
             "id": "T-14",
-            "gap": "no campaign yet; tracked in #136"
+            "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded Nov 12 pad (4.5 \u00b5m dpantenna, 2 \u00b5m XResd, TX driving PADI; the current cell has diodevdd_2kv and 1 \u00b5m XResd, TX driving PAD, DR-0031, and a conducting diodevdd_2kv secondary clamp on PADI, DR-0034). #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
           },
           {
             "id": "T-15",
@@ -815,7 +815,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:305542b0f92867bf559c1aebe1f7492447808c46d4cd7a1f5424517d8817c327",
+          "content_hash": "sha256:e6325ea726f5bfdf4bff6fcd5d24442505520dbcfacb0792d9f96c5e3647a87c",
           "status": "ratified",
           "row_count": 5
         },

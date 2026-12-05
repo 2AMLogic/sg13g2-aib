@@ -41,12 +41,15 @@ hand-edit the record.
 derives `item6/digital-spec.json` (a ratified JSON row list for the five deterministic
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `6.analog` cites the `klt yield` reports under
-`sim/mc/records/` with `rows`, and `spec_rows."6.analog"` declares all six STAT rows. T-10 passes.
-T-13/T-14 await #136, and T-15/T-16 await mismatch runs on the promoted pad
-in #435. The earlier antenna-diode skew campaigns remain in the archive. In this campaign, **T-19 is the recorded failure** (the adopted receiver's
-slow asymmetric output edge widens the capture aperture past the 150 ps row at the
-low-supply ss/sf corners; `sim/mc/records/20261123T094302Z-t19/`, #190 tracks the
-output-stage work), so analog stays `unmet` — on that failure, not on T-10.
+`sim/mc/records/` with `rows`, and `spec_rows."6.analog"` declares all six STAT rows; rows
+with incomplete current coverage carry a gap. T-13 and T-14 have only the superseded, unloaded
+November 12 TX records, which fail the pooled gate on the earlier 2 µm XResd pad; they are listed
+as historical, so the current-pad gaps (#447) hold the rows open. T-15 and T-16 await mismatch runs
+on the promoted pad in #435. DR-0019 leaves the skew closure rule provisional. T-10 passes. In this
+campaign **T-19 is the recorded failure** (the adopted receiver's slow asymmetric output edge widens
+the capture aperture past the 150 ps row at the low-supply ss/sf corners;
+`sim/mc/records/20261123T094302Z-t19/`, #190 tracks the output-stage work), so analog stays `unmet`
+on that failure, not on T-10.
 
 ## Item 1 / digital attestation
 
@@ -472,8 +475,8 @@ envelope is `status: fail` and the aggregate says so -- T-19 alone fails among t
 (10 pass, 19 are `not-yet-measured`); T-10 passes on the adopted cell
 (`sim/mc/records/20261123T092848Z-t10/`) and T-25 passes on the DR-0034 cell
 (`sim/esd-transient/records/20261205T073253Z/`), the two failures this item used to carry.
-The current T-15 row is unmeasured, and the current T-16 row carries its single-instance `SIM`
-reading only (DR-0034); item 6 keeps both rows declared gaps. Their historical passes come from the #398 antenna-diode re-runs
+The current T-13 to T-15 rows are unmeasured, and the current T-16 row carries its single-instance `SIM`
+reading only (DR-0034); item 6 keeps T-15 and T-16 declared gaps. The historical November 12 TX records (T-13, T-14) fail the pooled gate and the report displays them as historical readings without current grade. The historical passes of T-15 and T-16 come from the #398 antenna-diode re-runs
 (`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the
 2026-11-10 failing ones. No spec target, limit or comparator was changed, and no record
 under `sim/*/records/` was touched, to produce it. The `met` reading it replaced was an artefact of those
