@@ -67,6 +67,16 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
   `aib_tx_data` / `aib_rx_inv` instances, not `aib_tx_clk` / `aib_rx_clk`
   (`tb_body.inc` and `tb_l1.cir` explain why).
 
+## Request drift (added after the run; the results above are unchanged)
+
+This record's `request.json` carries T-01 limits (63.5-64.5 edges per PRBS-7 period), which
+is why T-01 is "Graded: yes / pass" above. The committed `request_l1_1g.json` no longer does
+(`d7bb6b3`: an edge count cannot show correct reception), so re-running it **reports** T-01
+and does not grade it; `sim/README.md` says the same. The T-01 pass here is therefore not
+reproduced by the committed request and is not cited (DR-0019). The committed request also
+now declares `remote.hosts = 20` (one job per 7-unit shard, as `run_channel_eye.sh l1`
+submitted this run) where this `request.json` does not.
+
 ## Files
 
 | File | What |
@@ -74,6 +84,6 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
 | `record.json` | the summary `run_channel_eye.sh` wrote: corner count, per-row verdicts, binding corners, PDK pin |
 | `rows.json` | `channel_eye_post.py`'s per-row roll-up of `report.json.gz` |
 | `report.json.gz` | the full `klt sim` report, 135 corners x 22 measurements |
-| `request.json` | the request as submitted (a copy of `request_l1_1g.json`) |
+| `request.json` | the request as submitted. **Not** a copy of today's `request_l1_1g.json`: see "Request drift" below |
 | `tb_l1.cir`, `tb_body.inc`, `prbs7_stim.inc` | the netlist and includes as run |
 | `klt.stderr` | the run's stderr, with the fleet bucket redacted; the batch job ids are here |

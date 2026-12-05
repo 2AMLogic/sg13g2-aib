@@ -280,7 +280,10 @@ count cannot show that: a complemented PRBS stream keeps all 64 edges per period
 therefore waits for a sampled expected-bit comparison that shows inverted data fails (#446). T-15/T-16/T-18 are not
 observable in either loopback and are not requested. L1 adds a third corner axis
 (`corners.params`): the route's −20 %, nominal and +20 % R and C points, zipped so R and C
-move together, so its grid is 135 corners against the other two requests' 45. Both
+move together, so its grid is 135 corners against the other two requests' 45. The request declares `remote.hosts = 20`, so `klt sim --dry-run` plans 20 jobs of at most 7
+units (3480 s of the 3600 s fleet ceiling), the shape `run_channel_eye.sh l1` submits. Its one
+remaining dry-run warning, that the client cannot verify `corners.params` support before launch,
+is a tool-side limit of an unpublished runner image identity, not a request defect. Both
 loopbacks are **TC** and neither is ever cited for a CH row.
 `gen_channel_eye.py` writes `prbs7_stim.inc` and the requests (`--check` for staleness);
 the 75 CH measurements are generated, not hand-written.

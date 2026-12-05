@@ -40,6 +40,8 @@ PINS = {"a": "rxa", "b": "rxb", "c": "rxc", "cb": "rxcb"}
 # "L1"); kr_l1 / kc_l1 sweep that emulation band as a third corner axis. This is the
 # route's build tolerance, not the channel-model process spread of DR-0005.
 L1_RC = [0.8, 1.0, 1.2]
+L1_UNITS = 45 * len(L1_RC)   # PVT-FULL x the route's R/C points = 135
+L1_UNITS_PER_JOB = 7         # floor((3600 - 120) / 480); run_channel_eye.sh l1 passes the same 7
 # Which spec rows each request GRADES (emits `limits` for). CH grades every row it
 # measures. A loopback request grades only what spec/test-configuration.md marks `yes`
 # for that loopback among the rows this bench measures:
@@ -240,6 +242,18 @@ def corners(kind):
 
 
 def request(kind):
+    r = _request(kind)
+    if kind == "l1":
+        # Declare the sharding in the request itself: 135 units x 480 s + 120 s is 64920 s,
+        # far over the fleet's 3600 s whole-job ceiling, so `klt sim --dry-run` on an
+        # unsharded request plans one job and warns. One job per shard of at most
+        # L1_UNITS_PER_JOB (7) units is what run_channel_eye.sh l1 submits via
+        # --max-units-per-job 7; ceil(135 / 7) = 20 jobs.
+        r["remote"] = {"hosts": -(-L1_UNITS // L1_UNITS_PER_JOB)}
+    return r
+
+
+def _request(kind):
     return {
         "engine": "ngspice",
         "models": {"pdk": "ihp-sg13g2", "lib": pvt_full.LIB_MOS},

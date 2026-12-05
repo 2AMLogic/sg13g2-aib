@@ -323,5 +323,8 @@
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
     ],
     "timeout_s": 480
+  },
+  "remote": {
+    "hosts": 20
   }
 }

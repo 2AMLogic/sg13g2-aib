@@ -102,9 +102,12 @@ Two consequences, stated plainly because they are easy to get wrong:
    is fixed when the die is routed and the part is bonded. Per group, "selectable" is:
    whether that group is in loopback at all (its `OE`, and which group you drive and
    read), at the granularity of one `aib_datapath` instance. The reason is the
-   pin node. A group can offer both paths only if both sit on the same pin, which needs
-   an analog select at that node, and that is the in-cell mux rejected below. Without
-   it, each group's pins serve one path, so "both selectable per wire group" cannot mean
+   pin node. A group can offer both paths on **one** pin only through an analog select at that
+   node, which is the in-cell mux rejected below. Both paths can instead be built on
+   **separate** pins, with duplicated pads and cells per path, so the strict reading is
+   buildable; it is declined here on cost (pad count, T-22/T-23 area, and about 90 fF of
+   extra load if a pad pair shares one driver), not on impossibility. Without either, each
+   group's pins serve one path, so "both selectable per wire group" is read as not meaning
    "every group can be switched between them at run time". `test-configuration.md`'s T-03
    row (L1 "the subset the seat holds", L2 "the pads the package allows") bounds each
    setup's wire count by a different constraint. It is consistent with this reading but
@@ -156,12 +159,14 @@ Two consequences, stated plainly because they are easy to get wrong:
 - **Declaring the `SIM` half of T-29 a permanent gap.** Rejected: that would read as a
   relaxation of a ratified row when both loopbacks are simulable as configurations of the
   committed cells — L2 already was, and L1 is by this record's testbench.
-- **A per-group runtime switch between L1 and L2** (both paths present on one pin, with
-  an analog select choosing between them). Rejected: the two paths would otherwise sit in
-  parallel on the same pin, so the select has to be analog and lands on the pin node,
-  which is the mux above. It is also not what the ratified definitions ask for (previous
-  section). If a future operator decision does insist on the strict reading, the row's
-  own **fallback is already "L1 only"** — so even then no target text needs changing.
+- **A per-group runtime switch between L1 and L2.** Two ways to build it. (a) Both paths
+  on one pin with an analog select: that select lands on the pin node, which is the mux
+  above. (b) Duplicate pads and I/O cells per path, each path on its own pin: buildable,
+  so the strict reading is not impossible. Rejected on cost: roughly double the pad count
+  and I/O-cell area (T-22/T-23), and if the two pads share a driver, about 90 fF more TX
+  load. It is also not what the ratified definitions ask for (previous section). If a
+  future operator decision does insist on the strict reading, the row's own **fallback is
+  already "L1 only"**, so even then no target text needs changing.
 - **Leaving it to #54.** #54 is the clock-path family; it recorded that the mux is absent
   and that T-29 was not claimable from that family, and decided nothing.
 
