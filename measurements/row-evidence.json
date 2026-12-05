@@ -601,7 +601,7 @@
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: PRBS-7 round trip with the datapath's loopback select on",
-        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables. Which loopback (L1 or L2) a group offers is fixed by routing and bonding, not switched at run time (DR-0019).",
+        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables. Which loopback (L1 or L2) a group offers is fixed by routing and bonding, not switched at run time (DR-0033).",
         "supporting_only": true
       },
       {
@@ -612,7 +612,7 @@
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: a decoy on rx_wire corrupts the round trip with the select off and not with it on",
-        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables. Which loopback (L1 or L2) a group offers is fixed by routing and bonding, not switched at run time (DR-0019).",
+        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables. Which loopback (L1 or L2) a group offers is fixed by routing and bonding, not switched at run time (DR-0033).",
         "supporting_only": true
       },
       {
@@ -623,7 +623,7 @@
         "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
         "scope": "TC",
         "basis": "L1 simulation on the current cells, failing T-09 pin-excursion checks out of 2160",
-        "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. Bounds no ringing mechanism: the L1 bench sets l_mm = 0, so the link is a pure RC ladder that cannot overshoot, and the channel's ringing is set by L (DR-0019 F3). Declared R/C tolerance; extracted R/C pending (#182). Run on the committed tb_l1.cir (same SHA-256) after e47bb80 and 4b73f7c; supersedes 20261113T105218Z-l1.",
+        "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. Bounds no ringing mechanism: the L1 bench sets l_mm = 0, so the link is a pure RC ladder that cannot overshoot, and the channel's ringing is set by L (DR-0033, "What is not shown"). Declared R/C tolerance; extracted R/C pending (#182). Run on the committed tb_l1.cir (same SHA-256) after e47bb80 and 4b73f7c; supersedes 20261113T105218Z-l1.",
         "supporting_only": true
       },
       {

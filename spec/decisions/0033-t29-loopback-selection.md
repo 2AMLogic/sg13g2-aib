@@ -1,4 +1,4 @@
-# DR-0019: what "selectable per wire group" means for T-29, and no loopback mux in the I/O cell
+# DR-0033: what "selectable per wire group" means for T-29, and no loopback mux in the I/O cell
 
 **Status**: proposed; ratified by the merge of the pull request that carries it
 (DR-0001, issue #2).

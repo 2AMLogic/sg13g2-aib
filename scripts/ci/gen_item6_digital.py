@@ -56,7 +56,7 @@ DIGITAL = {
              "dependence. The RTL has no L2 control input, and `l1` is the digital select "
              "only, not the L1 electrical path: which loopback a wire group offers is set by "
              "its on-die route and its bonding, not by an RTL state, and the analog half of "
-             "each loopback is separate SIM evidence outside this partition (DR-0019)."),
+             "each loopback is separate SIM evidence outside this partition (DR-0033)."),
 }
 
 

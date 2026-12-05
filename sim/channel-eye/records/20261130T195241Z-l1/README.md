@@ -4,7 +4,7 @@ The `SIM` leg of **T-29** for loopback **L1**. It supersedes `20261113T105218Z-l
 `tb_l1.cir` lacked the `aib_rx_inv` include the committed bench has and which was run before
 `e47bb80` (pad resistor) and `4b73f7c` (data receiver); that record is kept, append-only, and
 no longer cited. This one was run on the committed bench: `tb_l1.cir` here and in
-`sim/channel-eye/` have the same SHA-256. Decision record: [DR-0019](../../../../spec/decisions/0019-t29-loopback-selection.md).
+`sim/channel-eye/` have the same SHA-256. Decision record: [DR-0033](../../../../spec/decisions/0033-t29-loopback-selection.md).
 Issue #176. Written by `sim/channel-eye/run_channel_eye.sh l1`; append-only, do not edit.
 
 **Scope: TC (test configuration). Nothing here is a CH claim.** `record.json`'s
@@ -60,7 +60,7 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
   capacitance. Both benches therefore over-count the receiver-side load by that term.
 - **`l1 = 1` in the RTL is not this.** `rtl/aib_datapath.v`'s `l1` input is a digital
   select with no I/O cell in the path. Exercising the configuration recorded here needs
-  `l1 = 0` (DR-0019); the port name is filed as **#181**.
+  `l1 = 0` (DR-0033); the port name is filed as **#181**.
 - **No silicon.** T-29 is TC-scoped: what a part could show. Every number here is
   simulated.
 - **Not the clock cells.** As in every bench in this family, the clk/clkb lanes are two
@@ -73,7 +73,7 @@ This record's `request.json` carries T-01 limits (63.5-64.5 edges per PRBS-7 per
 is why T-01 is "Graded: yes / pass" above. The committed `request_l1_1g.json` no longer does
 (`d7bb6b3`: an edge count cannot show correct reception), so re-running it **reports** T-01
 and does not grade it; `sim/README.md` says the same. The T-01 pass here is therefore not
-reproduced by the committed request and is not cited (DR-0019). The committed request also
+reproduced by the committed request and is not cited (DR-0033). The committed request also
 now declares `remote.hosts = 20` (one job per 7-unit shard, as `run_channel_eye.sh l1`
 submitted this run) where this `request.json` does not.
 

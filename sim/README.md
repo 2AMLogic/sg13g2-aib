@@ -271,7 +271,7 @@ wires; **simulated**, the record says so), and the single-instance halves of T-1
 Three separate requests keep the claims apart: `request_ch_1g.json` is **CH-3MM-RC**
 (`spec/channel/channel_rc.cir`, nominal kr = kc = 1); `request_tc_1g.json` is the **L2
 wire-bond loopback** of `spec/test-configuration.md` (2 nH per wire, 0.5 pF per pin,
-declared); `request_l1_1g.json` is the **L1 on-die loopback** (DR-0019), an RC route
+declared); `request_l1_1g.json` is the **L1 on-die loopback** (DR-0033), an RC route
 emulating the model's R and C with its inductance removed per DR-0009 "Limits"
 (`tb_l1.cir`: `chan_rlc` at `l_mm = 0`). L2 grades only T-09 (expected to fail there;
 recorded, not relaxed); its T-01 and T-26 are report-only. L1 grades T-09 and reports T-26 and its T-01 edge
@@ -655,7 +655,7 @@ client, so both are pinned in `gen_channel_eye.py` (ceiling undocumented:
 `2AMLogic/klayout-tools#4675`; the ceiling treats a job's units as serial although the runner
 runs them concurrently: `#5544`).
 
-**L1 record (#176, DR-0019): `channel-eye/records/20261130T195241Z-l1/`** — the record of the **L1 on-die loopback**, run on the
+**L1 record (#176, DR-0033): `channel-eye/records/20261130T195241Z-l1/`** — the record of the **L1 on-die loopback**, run on the
 committed `tb_l1.cir` and the current pad and data receiver. It supersedes
 `20261113T105218Z-l1`, which was run before the bench gained its `aib_rx_inv` include and
 before `e47bb80` / `4b73f7c` (kept, append-only, not cited). It and the L2 record

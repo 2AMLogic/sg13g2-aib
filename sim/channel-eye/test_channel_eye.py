@@ -216,6 +216,11 @@ class PostTests(unittest.TestCase):
         self.assertEqual(post.short_corner("mos_tt/vdd_atx=1.200_vdd_arx=1.200V/-40C"),
                          "mos_tt/mixed/-40C")
 
+    def test_short_ids_keep_their_params_segment(self):
+        """A corner_id of two or fewer PVT segments must not lose its `params:` segment."""
+        self.assertEqual(post.short_corner("mos_tt/27C/params:kr=0.8,kc=0.8"), "mos_tt/27C/kr=0.8,kc=0.8")
+        self.assertEqual(post.short_corner("mos_tt/params:kr=0.8"), "mos_tt/kr=0.8")
+
     def test_ungraded_row_is_reported_not_passed(self):
         r = report((("1.200", 27), [meas("a", "T-01", "pass", 64.0, None)]))
         self.assertEqual(post.summarise(r)["T-01"]["verdict"], "reported")

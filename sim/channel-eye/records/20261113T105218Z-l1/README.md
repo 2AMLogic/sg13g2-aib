@@ -1,7 +1,7 @@
 # L1 on-die loopback, PVT-FULL x the route's +-20 % R/C (135 corners)
 
 The `SIM` leg of **T-29** for loopback **L1**, and the first record of the L1 electrical
-configuration. Decision record: [DR-0019](../../../../spec/decisions/0019-t29-loopback-selection.md).
+configuration. Decision record: [DR-0033](../../../../spec/decisions/0033-t29-loopback-selection.md).
 Issue #176. Written by `sim/channel-eye/run_channel_eye.sh l1`; append-only, do not edit.
 
 **Scope: TC (test configuration). Nothing here is a CH claim.** `record.json`'s
@@ -57,7 +57,7 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
   capacitance. Both benches therefore over-count the receiver-side load by that term.
 - **`l1 = 1` in the RTL is not this.** `rtl/aib_datapath.v`'s `l1` input is a digital
   select with no I/O cell in the path. Exercising the configuration recorded here needs
-  `l1 = 0` (DR-0019); the port name is filed as **#181**.
+  `l1 = 0` (DR-0033); the port name is filed as **#181**.
 - **No silicon.** T-29 is TC-scoped: what a part could show. Every number here is
   simulated.
 - **Not the clock cells.** As in every bench in this family, the clk/clkb lanes are two
