@@ -1,0 +1,296 @@
+{
+  "record": "mc-ctl-sizing",
+  "utc_stamp": "20261205T103000Z",
+  "kind": "simulated, pre-layout",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "rows": [
+    "T-15",
+    "T-16"
+  ],
+  "purpose": "Negative-control sizing sweep of the T-15 / T-16 RX-input skew Monte Carlo rows (DR-0035, issue #493): where the seeded degradation of the direct-drive TX bench has to sit, and how large it has to be for both controls to clear their row's limit by a stated margin. Not a graded record and not design evidence: the degraded lane is bench apparatus.",
+  "why": "The 2026-11 controls seeded 500 fF at the receiver input node rxi, behind XResd. PR #374 (DR-0031) connected the implemented aib_tx_data to PAD directly, and on that bench the committed controls read not_detected (issue #493: T-15 0 of 900 and T-16 4 of 900 degraded draws outside the limit).",
+  "sizing_corner": "mos_tt, 1.20 V on every rail, 27 C, no Monte Carlo; corners.params zips two capacitors of the degraded lane over 13 rows",
+  "design_commit": "main at 12f028b: the DR-0031 / DR-0034 pad (XDp1 and XDp2 = diodevdd_2kv, design/aib_pad_esd.spice sha256 415582ef), the implemented aib_tx_data driving PAD directly (667c5313), data lanes on aib_rx_data (7863828c), the clock pair on aib_rx_inv (8cd42264)",
+  "klt_version": "0.9.0 (signoff/KLT_VERSION; uvx throwaway environment)",
+  "claim_scope": "CH only (declared channel model spec/channel/channel_rc.cir, CH-3MM-RC nominal, physical receiver load ch_device_load=1); one PVT corner, so this sizes the controls and measures no row",
+  "requests": {
+    "T-15": "request_t15_ctl_sizing.json",
+    "T-16": "request_t16_ctl_sizing.json"
+  },
+  "decks": {
+    "T-15": "tb_t15_ctl_sizing.cir",
+    "T-16": "tb_t16_ctl_sizing.cir",
+    "control_lane_derived_from": "edge_lane_deg.inc",
+    "healthy_lane": "edge_lane.inc"
+  },
+  "reports": {
+    "T-15": "report_t15_ctl_sizing.json.gz",
+    "T-16": "report_t16_ctl_sizing.json.gz"
+  },
+  "parameters": {
+    "cdeg_rxi": "extra capacitance at the receiver input node rxi, behind XResd (the node the 2026-11 controls seeded, 500 fF)",
+    "cpad_rxp": "extra capacitance at the receiver pad node rxp, the node both benches measure"
+  },
+  "sweep": {
+    "T-15": {
+      "limit_ps": 60,
+      "healthy_lane_ps": 2.585887,
+      "points": [
+        {
+          "value_ps": 2.585887,
+          "status": "pass",
+          "margin_ps": 57.414113,
+          "shift_ps": 0.0,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": 21.39897,
+          "status": "pass",
+          "margin_ps": 38.60103,
+          "shift_ps": 18.8131,
+          "cdeg_rxi_pf": 0.5,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": 26.38938,
+          "status": "pass",
+          "margin_ps": 33.61062,
+          "shift_ps": 23.8035,
+          "cdeg_rxi_pf": 1.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": 30.2155,
+          "status": "pass",
+          "margin_ps": 29.7845,
+          "shift_ps": 27.6296,
+          "cdeg_rxi_pf": 2.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": 32.74376,
+          "status": "pass",
+          "margin_ps": 27.25624,
+          "shift_ps": 30.1579,
+          "cdeg_rxi_pf": 4.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": 34.24968,
+          "status": "pass",
+          "margin_ps": 25.750320000000002,
+          "shift_ps": 31.6638,
+          "cdeg_rxi_pf": 8.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": 23.61342,
+          "status": "pass",
+          "margin_ps": 36.386579999999995,
+          "shift_ps": 21.0275,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 0.25
+        },
+        {
+          "value_ps": 45.78551,
+          "status": "pass",
+          "margin_ps": 14.214489999999998,
+          "shift_ps": 43.1996,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 0.5
+        },
+        {
+          "value_ps": 88.48574,
+          "status": "fail",
+          "margin_ps": -28.485740000000007,
+          "shift_ps": 85.8999,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 1.0
+        },
+        {
+          "value_ps": 126.8047,
+          "status": "fail",
+          "margin_ps": -66.8047,
+          "shift_ps": 124.2188,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 1.5
+        },
+        {
+          "value_ps": 165.0758,
+          "status": "fail",
+          "margin_ps": -105.07579999999999,
+          "shift_ps": 162.4899,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 2.0
+        },
+        {
+          "value_ps": 245.229,
+          "status": "fail",
+          "margin_ps": -185.229,
+          "shift_ps": 242.6431,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 3.0
+        },
+        {
+          "value_ps": 323.4882,
+          "status": "fail",
+          "margin_ps": -263.4882,
+          "shift_ps": 320.9023,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 4.0
+        }
+      ]
+    },
+    "T-16": {
+      "limit_ps": 30,
+      "healthy_lane_ps": 1.1888,
+      "points": [
+        {
+          "value_ps": 1.1888,
+          "status": "pass",
+          "margin_ps": 28.8112,
+          "shift_ps": 0.0,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": -15.0593,
+          "status": "pass",
+          "margin_ps": 14.9407,
+          "shift_ps": -16.2481,
+          "cdeg_rxi_pf": 0.5,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": -19.217,
+          "status": "pass",
+          "margin_ps": 10.783000000000001,
+          "shift_ps": -20.4058,
+          "cdeg_rxi_pf": 1.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": -22.2764,
+          "status": "pass",
+          "margin_ps": 7.723600000000001,
+          "shift_ps": -23.4652,
+          "cdeg_rxi_pf": 2.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": -24.2161,
+          "status": "pass",
+          "margin_ps": 5.783899999999999,
+          "shift_ps": -25.4049,
+          "cdeg_rxi_pf": 4.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": -25.3155,
+          "status": "pass",
+          "margin_ps": 4.6845,
+          "shift_ps": -26.5043,
+          "cdeg_rxi_pf": 8.0,
+          "cpad_rxp_pf": 0.0
+        },
+        {
+          "value_ps": -16.7145,
+          "status": "pass",
+          "margin_ps": 13.285499999999999,
+          "shift_ps": -17.9033,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 0.25
+        },
+        {
+          "value_ps": -35.1825,
+          "status": "fail",
+          "margin_ps": -5.182499999999997,
+          "shift_ps": -36.3713,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 0.5
+        },
+        {
+          "value_ps": -72.0882,
+          "status": "fail",
+          "margin_ps": -42.0882,
+          "shift_ps": -73.277,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 1.0
+        },
+        {
+          "value_ps": -107.254,
+          "status": "fail",
+          "margin_ps": -77.254,
+          "shift_ps": -108.4428,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 1.5
+        },
+        {
+          "value_ps": -141.063,
+          "status": "fail",
+          "margin_ps": -111.06299999999999,
+          "shift_ps": -142.2518,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 2.0
+        },
+        {
+          "value_ps": -208.903,
+          "status": "fail",
+          "margin_ps": -178.903,
+          "shift_ps": -210.0918,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 3.0
+        },
+        {
+          "value_ps": -276.967,
+          "status": "fail",
+          "margin_ps": -246.96699999999998,
+          "shift_ps": -278.1558,
+          "cdeg_rxi_pf": 0.0,
+          "cpad_rxp_pf": 4.0
+        }
+      ]
+    }
+  },
+  "reading": [
+    "cdeg_rxi: the shift converges instead of growing. T-15 reads +18.8, +23.8, +27.6, +30.2, +31.7 ps and T-16 -16.2, -20.4, -23.5, -25.4, -26.5 ps for 0.5, 1, 2, 4 and 8 pF. 16x the 2026-11 size stays inside the T-15 limit (+-60 ps) and inside T-16's (+-30 ps): no size of that defect detects on this bench.",
+    "cpad_rxp: the shift is close to linear in the capacitance (T-15 80 ps/pF at 4 pF, T-16 -70 ps/pF). 0.5 pF is inside both limits with a margin a Monte Carlo spread crosses; 1 pF clears T-15 by 1.43x and T-16 by 2.44x.",
+    "The benches time the mid-rail crossing of the RX pad node. A capacitor behind XResd (about 165 ohm) loads that node only through the resistor, and with the TX on PAD the pad is driven at a few tens of ohms, so the pad sees a smaller and smaller share of a growing capacitor; a capacitor on the pad node loads it directly. The sweep shows the behaviour; the resistances are a first-order reading of it, not a measurement."
+  ],
+  "decision": {
+    "defect": "Cdeg  rxp 0 1.5p in lane_deg (sim/mc/edge_lane_deg.inc): an extra 1.5 pF at the degraded lane's receiver pad node, 2.5x the channel's own 0.6 pF (0.20 pF/mm over 3 mm)",
+    "rule": "the smallest sweep point at which both rows clear their limit by at least 2x at the sizing corner",
+    "T-15": {
+      "shift_ps": 124.2188,
+      "limit_ps": 60,
+      "ratio": 2.07
+    },
+    "T-16": {
+      "shift_ps": -108.4428,
+      "limit_ps": 30,
+      "ratio": 3.61
+    }
+  },
+  "applied_in": {
+    "T-15": "records/20261205T103200Z-t15/",
+    "T-16": "records/20261205T103200Z-t16/"
+  },
+  "klt_exit_code": {
+    "T-15": 3,
+    "T-16": 3
+  },
+  "klt_exit_code_note": "3 = a declared limit failed, which is the point of a control sweep: the rows that clear a limit are the detected ones",
+  "batch_job_ids": {
+    "T-15": [
+      "klt-sim-1899b96ec670"
+    ],
+    "T-16": [
+      "klt-sim-65cdba018697"
+    ]
+  },
+  "runner_klt_version": "0.9.0",
+  "not_shown": "the smallest defect the bench detects (0.25 pF steps were not run below the 2x point); any corner other than mos_tt / 1.20 V / 27 C (the applied controls carry the 45-corner spread); the TX-skew rows T-13 / T-14, whose control seeds the TX pad node (#136, #447)."
+}

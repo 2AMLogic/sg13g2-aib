@@ -3,7 +3,9 @@
 
 Stdlib only. `python3 -I sim/mc/gen_mc.py [--check]` writes (or checks) one
 `request_<row>.json` and `request_<row>_ctl.json` per campaign in sim/mc/, plus the
-T-10 control bench `tb_t10_ctl.cir` (see `tb_t10_ctl`). The 45-corner PVT-FULL grid comes
+T-10 control bench `tb_t10_ctl.cir` (see `tb_t10_ctl`) and the T-15 / T-16 negative-control
+sizing sweep (`tb_t1{5,6}_ctl_sizing.cir`, `request_t1{5,6}_ctl_sizing.json`; see
+`sizing_deck`). The 45-corner PVT-FULL grid comes
 from `sim/pvt_full.py` (the repo's one encoding of spec/target-spec.md), on the PDK's
 `mos_<corner>_mismatch` sections so
 per-instance mismatch is live.
@@ -31,25 +33,40 @@ def corners(supplies=("vddio",)) -> dict:
 ROWS = {}
 
 
+def envelope(netlist: str, corners_block: dict, steps: list, top: list, mc,
+             timeout_s: int = 10) -> dict:
+    """One `klt sim` request: the batch-fleet envelope every campaign shares.
+
+    `mc` is the `monte_carlo` block, or None for a request with no Monte Carlo (the
+    single-corner sizing sweep), which then carries no `monte_carlo` key at all.
+    """
+    return {
+        "engine": "ngspice",
+        "netlist": netlist,
+        "models": {"pdk": "ihp-sg13g2", "lib": LIBM},
+        "corners": corners_block,
+        **({"monte_carlo": mc} if mc else {}),
+        "analysis_steps": steps,
+        "measurements": top,
+        "options": {"stage_model_inputs": True, "fail_on_diagnostic": ["nonconvergence"],
+                    "timeout_s": timeout_s, "keep_artifacts": False,
+                    "osdi_preload": pvt_full.osdi_preload()},
+        "backend": "batch",
+        "batch": {"capacity_wait_s": 1800},
+    }
+
+
 def request(row: str, ctl: bool) -> dict:
     spec = ROWS[row]
     steps = spec.get("ctl_steps") if ctl else None
     if steps is None:
         steps = spec["steps"]
-    return {
-        "engine": "ngspice",
-        "netlist": spec["ctl_netlist"] if ctl else spec["netlist"],
-        "models": {"pdk": "ihp-sg13g2", "lib": LIBM},
-        "corners": corners(spec.get("supplies", ("vddio",))),
-        "monte_carlo": {"n": spec["n_ctl" if ctl else "n"], "seed": spec["seed_ctl" if ctl else "seed"], "vary": "mismatch"},
-        "analysis_steps": steps,
-        "measurements": spec["top"],
-        "options": {"stage_model_inputs": True, "fail_on_diagnostic": ["nonconvergence"],
-                    "timeout_s": spec.get("timeout_s", 10), "keep_artifacts": False,
-                    "osdi_preload": pvt_full.osdi_preload()},
-        "backend": "batch",
-        "batch": {"capacity_wait_s": 1800},
-    }
+    return envelope(
+        spec["ctl_netlist"] if ctl else spec["netlist"],
+        corners(spec.get("supplies", ("vddio",))),
+        steps, spec["top"],
+        {"n": spec["n_ctl" if ctl else "n"], "seed": spec["seed_ctl" if ctl else "seed"], "vary": "mismatch"},
+        spec.get("timeout_s", 10))
 
 
 ROWS["t10"] = {
@@ -132,6 +149,68 @@ ROWS["t16"] = {
 }
 
 
+# --- T-15 / T-16 negative-control sizing sweep (#493, DR-0035) --------------------------
+# The two skew controls seed one extra capacitor in `lane_deg` (edge_lane_deg.inc). Its node
+# and size come from a sweep, not a guess: `tb_t1{5,6}_ctl_sizing.cir` is the control bench
+# with that capacitor on two parameters, and the two sizing requests sweep them at one PVT
+# corner (mos_tt, 1.20 V, 27 C, no Monte Carlo) through `corners.params`:
+#   cdeg_rxi   extra capacitance at the receiver input node rxi, behind XResd -- the node the
+#              2026-11-10 controls seeded (500 fF)
+#   cpad_rxp   extra capacitance at the receiver pad node rxp, the node both benches measure
+# (0, 0) is the healthy lane. The sweep decks are derived from the control decks, each
+# change one anchored substitution (`gen_common.seed`), so an edit to `lane_deg` or to a
+# control bench that is not carried here fails --check (the tb_t10_ctl pattern, #202): the
+# sizing record stays a sweep of the bench the controls run. Which point the controls were
+# sized at is sim/mc/README.md, "The negative controls on the direct-drive bench".
+SIZING_ROWS = ("t15", "t16")
+DEG_CAP = "Cdeg  rxp 0 1.5p"
+SIZING_CAPS = ("Cxi   rxi 0 {cdeg_rxi}", "Cxp   rxp 0 {cpad_rxp}")
+# (cdeg_rxi, cpad_rxp) in pF: the healthy lane, the old node at 1x to 16x its 2026-11 size,
+# then the measured node.
+SIZING_PF = ((0, 0), (0.5, 0), (1, 0), (2, 0), (4, 0), (8, 0),
+             (0, 0.25), (0, 0.5), (0, 1), (0, 1.5), (0, 2), (0, 3), (0, 4))
+SIZING_HEADER = """{subject}
+* NEGATIVE-CONTROL SIZING SWEEP (not design evidence, not a graded record): {ctl} with the
+* degraded lane's seeded capacitor (`{cap}` in edge_lane_deg.inc) on two parameters, swept by
+* corners.params at one corner:
+*   cdeg_rxi  extra capacitance at the receiver input node rxi, behind XResd (the node the
+*             2026-11-10 control seeded, 500 fF)
+*   cpad_rxp  extra capacitance at the receiver pad node rxp, the node the bench measures
+* (cdeg_rxi, cpad_rxp) = (0, 0) is the healthy lane. Generated by gen_mc.py; do not edit."""
+
+
+def sizing_deck(row: str) -> str:
+    """`tb_<row>_ctl.cir` with `lane_deg` inlined and its seeded capacitor on two parameters."""
+    what = f"tb_{row}_ctl_sizing.cir"
+    ctl = ROWS[row]["ctl_netlist"]
+    lane = "\n".join(line for line in (HERE / "edge_lane_deg.inc").read_text().splitlines()
+                     if not line.startswith("*"))           # the control lane's own header
+    lane = gen_common.seed(lane, ".include edge_lane.inc\n", "", what)
+    lane = gen_common.seed(lane, ".subckt lane_deg ", ".subckt lane_deg_sizing ", what)
+    lane = gen_common.seed(lane, ".ends lane_deg", ".ends lane_deg_sizing", what)
+    lane = gen_common.seed(lane, DEG_CAP, "\n".join(SIZING_CAPS), what)
+    lines = (HERE / ctl).read_text().splitlines()
+    head = 0
+    while head < len(lines) and lines[head].startswith("*"):
+        head += 1                                     # the control header; the sweep has its own
+    subject = lines[0].split("; NEGATIVE CONTROL")[0].replace(ctl, what, 1)
+    deck = SIZING_HEADER.format(subject=subject, ctl=ctl, cap=DEG_CAP) + "\n" \
+        + gen_common.seed("\n".join(lines[head:]), ".include edge_lane_deg.inc",
+                          ".include edge_lane.inc\n.param cdeg_rxi=0 cpad_rxp=0", what)
+    deck = gen_common.seed(deck, " lane_deg\n", " lane_deg_sizing\n", what)
+    return deck + "\n" + lane + "\n"
+
+
+def sizing_request(row: str) -> dict:
+    """The control bench at one PVT corner, `corners.params` over the two seeded nodes."""
+    spec = ROWS[row]
+    block = pvt_full.corners(spec["supplies"], style="explicit", only=("tt",),
+                             supply_v=[1.2], temperature_c=[27])
+    block["params"] = {name: [v * 1e-12 if v else 0 for v in values]
+                       for name, values in zip(("cdeg_rxi", "cpad_rxp"), zip(*SIZING_PF))}
+    return envelope(f"tb_{row}_ctl_sizing.cir", block, spec["steps"], spec["top"], None)
+
+
 # T-19 receiver capture window (#138): swept-offset single transient, see capture_window/gen_t19.py.
 # One-sided aperture limit (a width; the row has no lower bound) with target_sigma 7, the one-sided
 # reading of the 14 sigma peak-to-peak used for the other STAT rows (README, Assumptions).
@@ -158,6 +237,9 @@ def outputs() -> dict:
             p = HERE / ROWS[row].get("dir", ".") / f"request_{row}{'_ctl' if ctl else ''}.json"
             out[p] = json.dumps(request(row, ctl), indent=2) + "\n"
     out[HERE / "tb_t10_ctl.cir"] = tb_t10_ctl()
+    for row in SIZING_ROWS:
+        out[HERE / f"tb_{row}_ctl_sizing.cir"] = sizing_deck(row)
+        out[HERE / f"request_{row}_ctl_sizing.json"] = json.dumps(sizing_request(row), indent=2) + "\n"
     return out
 
 
