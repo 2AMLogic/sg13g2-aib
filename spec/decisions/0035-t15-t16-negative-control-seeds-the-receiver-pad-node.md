@@ -1,0 +1,125 @@
+# DR-0035: the T-15 / T-16 negative controls seed the receiver pad node (1.5 pF)
+
+**Status**: proposed; ratified by the merge of the pull request that carries it (DR-0001,
+issue #493). No operator ruling is involved: the seeded defect of a negative control is bench
+apparatus, not a spec row, and this record changes no limit, target or nominal row. The
+builder does not ratify it.
+**Numbering**: DR-0035. Checked at build time against `origin/main` @ `12f028b` and the open
+pull requests: `0019` is held by #168, `0021` by the branch for #177, `0032` by #485 and
+`0033` by #188. Evidence written under this number keeps it if the record is renumbered
+(DR-0031's rule).
+**Rows**: T-15, T-16 (their `SIM-MC` negative controls only). **Amends**: the seeded defect of
+the controls `415a6f2` introduced, which DR-0031's direct-drive bench left undetecting. No
+spec row or limit changes.
+
+## Context
+
+The T-15 / T-16 Monte Carlo campaigns grade a signed skew with `target_sigma` 7 each side and
+prove the bench can fail by running a negative control beside the nominal: a copy of the lane
+with a seeded degradation, joined by `klt yield-samples` and graded by `klt yield`, whose
+`detected` verdict needs the control's yield interval to separate from the nominal's. Since
+`415a6f2` (2026-11-10) that degradation has been an extra 500 fF at `rxi`, the receiver input
+node behind `XResd`. It detected on every campaign through 2026-11-23: +64.3 ps on T-15 with
+663 of 900 draws outside, -65.5 ps on T-16 with 900 of 900.
+
+PR #374 (DR-0031) gave the benches the implemented `aib_tx_data`, which drives PAD directly
+instead of through a second `XResd`. On that bench the same control no longer detects. The
+#435 re-run as reported in issue #493 (records `20261205T092659Z-t15` / `-t16`, on the
+`3cb704eb` pad, not on `main`) read a control mean of +22.5 ps with 0 of 900 draws outside on
+T-15 and -17.2 ps with 4 of 900 on T-16, both `not_detected`, while the nominal rows passed. A
+control that does not detect cannot show the bench is sensitive to the degradation it is meant
+to catch.
+
+Both benches time the mid-rail crossing of the RX pad node `rxp`. A capacitor at `rxi` loads
+that node only through `XResd` (about 165 Ω), and with the TX on PAD the pad is driven at a
+few tens of ohms, so the pad sees a smaller and smaller share of a growing capacitor. A
+capacitor on `rxp` loads the measured node directly.
+
+## Decision
+
+1. **The seeded defect of both controls is an extra 1.5 pF at the degraded lane's receiver
+   pad node**: `Cdeg rxp 0 1.5p` in `lane_deg` (`sim/mc/edge_lane_deg.inc`). That is 2.5x the
+   channel's own 0.6 pF (0.20 pF/mm over 3 mm). The node is the one both benches measure, so
+   the control is a lane-to-lane asymmetry of the quantity the rows grade.
+2. **The size comes from a sweep, fixed before the campaign.** The rule: the smallest sweep
+   point at which both rows clear their limit by at least 2x at the sizing corner (mos_tt,
+   1.20 V on every rail, 27 °C, no Monte Carlo). The sweep is
+   `sim/mc/records/20261205T103000Z-ctl-sizing/` (batch jobs `klt-sim-1899b96ec670`,
+   `klt-sim-65cdba018697`; klt 0.9.0, 0 errored units):
+
+   | seeded node | extra capacitance | T-15 shift (limit ±60 ps) | T-16 shift (limit ±30 ps) |
+   |---|---:|---:|---:|
+   | `rxp` (adopted) | 0.25 pF | +21.0 ps | -17.9 ps |
+   | `rxp` | 0.5 pF | +43.2 ps (0.72x) | -36.4 ps (1.21x) |
+   | `rxp` | 1 pF | +85.9 ps (1.43x) | -73.3 ps (2.44x) |
+   | `rxp` | **1.5 pF** | **+124.2 ps (2.07x)** | **-108.4 ps (3.61x)** |
+   | `rxp` | 2 pF | +162.5 ps (2.71x) | -142.3 ps (4.74x) |
+   | `rxp` | 4 pF | +320.9 ps (5.35x) | -278.2 ps (9.27x) |
+   | `rxi` (the 2026-11 node) | 0.5 pF | +18.8 ps | -16.2 ps |
+   | `rxi` | 2 pF | +27.6 ps | -23.5 ps |
+   | `rxi` | 8 pF | +31.7 ps | -26.5 ps |
+
+   Shift is the degraded lane's value minus the healthy lane at the same corner (+2.6 ps on
+   T-15, +1.2 ps on T-16).
+3. **The sweep is part of the bench.** `gen_mc.py` derives `tb_t15_ctl_sizing.cir` and
+   `tb_t16_ctl_sizing.cir` from the two control decks and `edge_lane_deg.inc`, each change one
+   anchored substitution, and writes the two sizing requests. An edit to the control lane or a
+   control bench that is not carried into the sweep fails `gen_mc.py --check` in CI, so the
+   committed sweep stays a sweep of the bench the controls run (the `tb_t10_ctl` pattern,
+   #202).
+
+**Rejected:**
+
+- *A larger capacitor at `rxi`.* Its shift converges instead of growing: +31.7 ps on T-15 at
+  8 pF, 16x the 2026-11 size and still inside the limit. No size of that defect detects on
+  this bench, which is why the node changed and not just the value.
+- *A weaker driver on the degraded lane.* That is a TX-side defect, which the T-13 / T-14 rows
+  measure at the TX pad; seeding it here would make an RX-input row fail for a TX reason.
+- *Moving the measurement to `rxi`.* It would redefine the nominal rows, which are not this
+  decision's to change.
+
+**Not changed:** the nominal benches, the limits, the seeds, the counts, the `target_sigma`
+convention and the 2026-11 records, which stay as append-only evidence.
+
+## Result
+
+Both campaigns were re-run on the batch fleet at the committed seeds and counts (T-15: 20
+draws x 45 corners, seeds 4415 / 4416; T-16: 40 and 20 draws x 45 corners, seeds 4420 /
+4421), on `main` at `12f028b`: the DR-0034 pad (`aib_pad_esd.spice` `415582ef`, `XDp1` and
+`XDp2` = `diodevdd_2kv`), the implemented TX on PAD, 0 errored draws in all four reports,
+runner klt 0.9.0.
+
+| | T-15 (`records/20261205T103200Z-t15/`) | T-16 (`records/20261205T103200Z-t16/`) |
+|---|---|---|
+| Nominal | **pass**: mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower bound 9.88 against 7); 0 of 900 draws outside ±60 ps, worst +17.0 ps | **pass**: mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower bound 7.43 against 7); 0 of 1800 draws outside ±30 ps, worst +13.3 ps |
+| Control | **detected**: 900 of 900 draws outside ±60 ps; mean +134.1 ps, sigma 26.0 ps, range +81.8 to +212.4 ps | **detected**: 900 of 900 draws outside ±30 ps; mean -109.0 ps, sigma 17.8 ps, range -164.8 to -72.9 ps |
+| Least-shifted control corner | `ff/1.320V/-40C`, mean +85.3 ps (1.42x) | `ff/1.320V/-40C`, mean -78.6 ps (2.62x) |
+| Most-shifted control corner | `ss/1.080V/125C`, mean +202.7 ps | `ss/1.080V/125C`, mean -150.6 ps |
+| Batch jobs | `klt-sim-115634f82117`, `-e3550ade212a`, `-f0c417e165ae`; control `-2f93890d6e44`, `-7a7efc12421e`, `-fe039301f8e1` | `klt-sim-02b89437717a`, `-498a7513d0f6`, `-56e324f8b763`, `-57cf9a73483a`, `-6a8c7315e7d0`, `-7e31c0f24bf3`; control `-5d6a150b4af2`, `-e00f3235b74d`, `-f94984e82be3` |
+
+The margin holds over the grid: every control draw at every corner is outside its limit, and
+the corner that shifts least still clears it by 1.42x (T-15) and 2.62x (T-16) on its mean.
+
+Against the 2026-11-23 records (antenna-diode pad, TX behind a second `XResd`: T-15 mean
+-1.3 ps / sigma 5.4 ps, T-16 -0.3 ps / 3.4 ps) the nominal means are unchanged and T-16's
+sigma-to-spec lower bound moved from 8.38 to 7.43. Four inputs changed at once between the
+two campaigns (the pad diode, `XResd`, the TX connection and `XDp2`), so the comparison cannot
+say which moved it. The gate is still met and nothing was tuned.
+
+**T-13 / T-14 do not share the exposure** (issue #493, item 3). Their controls (#136, PR #168)
+seed 2 pF on the measured TX pad node itself, with no resistor between the seeded node and the
+timed one. A single-corner probe of their direct-drive decks (PR #168 head `ed250dc`, mos_tt,
+1.20 V, 27 °C, local, unrecorded) reads +159.0 ps on T-13 (3.97x the ±40 ps limit) and -146.5 ps
+on T-14 (7.33x the ±20 ps limit). Their November records were run with the TX on PADI and
+shift about 450 to 540 ps; the control stays well past its limits on the current wiring, so
+no change is carried into #136 or #447 beyond this reading.
+
+## What is not shown
+
+- The smallest defect either bench detects: the sweep stops at the 2x point and runs no step
+  between 1 pF and 1.5 pF.
+- Any behaviour of the real receiver input node beyond the sweep: `rxi` is where the
+  receiver's own loading sits, and this record says only that a pad-node bench cannot time a
+  defect hidden behind `XResd`.
+- The channel R/C spread (the campaigns run the nominal channel only, as before) and any
+  post-layout leg.

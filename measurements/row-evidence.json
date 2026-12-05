@@ -348,6 +348,46 @@
         "op": ">=",
         "value_field": "measurements[name=t15_skew_ps].limits.min",
         "basis": "simulated pre-layout, worst draw of lane-to-lane skew at the RX input, ps"
+      },
+      {
+        "record": "sim/mc/records/20261205T103200Z-t15/yield.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
+        "scope": "CH",
+        "basis": "simulated pre-layout Monte Carlo, klt yield verdict for t15_skew_ps over all limits",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp1 and XDp2 = diodevdd_2kv), the implemented TX on PAD (DR-0031 wiring), the adopted supply-referenced receiver on the data lanes, physical receiver connection (ch_device_load 1). T-15 passes the 7-sigma gate on this cell: pooled mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower confidence bound 9.88) against 7; 0 of 900 draws outside +-60 ps, worst draw +17.0 ps. Negative control detected (DR-0035): an extra 1.5 pF at the degraded lane's receiver pad node puts 900 of 900 control draws outside the limit; the 500 fF behind XResd that the 2026-11 controls seeded no longer detects on this bench (issue #493). CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to +17.0 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed."
+      },
+      {
+        "record": "sim/mc/records/20261205T103200Z-t15/yield.json",
+        "field": "measurements[name=t15_skew_ps].capability.sigma_to_spec",
+        "op": ">=",
+        "value_field": "measurements[name=t15_skew_ps].limits.target_sigma",
+        "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
+        "scope": "CH",
+        "basis": "simulated pre-layout, klt yield sigma-to-spec for lane-to-lane skew at the RX input, ps",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp1 and XDp2 = diodevdd_2kv), the implemented TX on PAD (DR-0031 wiring), the adopted supply-referenced receiver on the data lanes, physical receiver connection (ch_device_load 1). T-15 passes the 7-sigma gate on this cell: pooled mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower confidence bound 9.88) against 7; 0 of 900 draws outside +-60 ps, worst draw +17.0 ps. Negative control detected (DR-0035): an extra 1.5 pF at the degraded lane's receiver pad node puts 900 of 900 control draws outside the limit; the 500 fF behind XResd that the 2026-11 controls seeded no longer detects on this bench (issue #493). CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to +17.0 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed."
+      },
+      {
+        "record": "sim/mc/records/20261205T103200Z-t15/yield.json",
+        "field": "measurements[name=t15_skew_ps].distribution.max",
+        "op": "<=",
+        "value_field": "measurements[name=t15_skew_ps].limits.max",
+        "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
+        "scope": "CH",
+        "basis": "simulated pre-layout, worst draw of lane-to-lane skew at the RX input, ps",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp1 and XDp2 = diodevdd_2kv), the implemented TX on PAD (DR-0031 wiring), the adopted supply-referenced receiver on the data lanes, physical receiver connection (ch_device_load 1). T-15 passes the 7-sigma gate on this cell: pooled mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower confidence bound 9.88) against 7; 0 of 900 draws outside +-60 ps, worst draw +17.0 ps. Negative control detected (DR-0035): an extra 1.5 pF at the degraded lane's receiver pad node puts 900 of 900 control draws outside the limit; the 500 fF behind XResd that the 2026-11 controls seeded no longer detects on this bench (issue #493). CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to +17.0 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed."
+      },
+      {
+        "record": "sim/mc/records/20261205T103200Z-t15/yield.json",
+        "field": "measurements[name=t15_skew_ps].distribution.min",
+        "op": ">=",
+        "value_field": "measurements[name=t15_skew_ps].limits.min",
+        "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
+        "scope": "CH",
+        "basis": "simulated pre-layout, worst draw of lane-to-lane skew at the RX input, ps",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp1 and XDp2 = diodevdd_2kv), the implemented TX on PAD (DR-0031 wiring), the adopted supply-referenced receiver on the data lanes, physical receiver connection (ch_device_load 1). T-15 passes the 7-sigma gate on this cell: pooled mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower confidence bound 9.88) against 7; 0 of 900 draws outside +-60 ps, worst draw +17.0 ps. Negative control detected (DR-0035): an extra 1.5 pF at the degraded lane's receiver pad node puts 900 of 900 control draws outside the limit; the 500 fF behind XResd that the 2026-11 controls seeded no longer detects on this bench (issue #493). CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to +17.0 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed."
       }
     ],
     "T-16": [
@@ -440,6 +480,46 @@
         "scope": "CH",
         "basis": "simulated, margin of the binding T-16 edge t16_df_cf_long to the 470-530 ps (0.03 UI) window at its worst unit, s",
         "note": "Simulated, not measured. DR-0034 cell (XDp2 = diodevdd_2kv), physical receiver connection (ch_device_load 1), the implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes, cells included from design/. CH only (declared channel model CH-3MM-RC); no TC value. This is the single-instance SIM leg at the declared +-20 % channel R/C spread; the SIM-MC leg on this cell is #435's, so item 6 keeps T-16 a declared gap. The eight edges span 493.42-505.87 ps. The worst margin is 23.42 ps of the 30 ps (0.03 UI) target and 53.42 ps from the 60 ps (0.06 UI) fallback edge, at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long. The XDp2 change itself cost at most 1.14 ps of margin at the #251 screen corners against the pre-change cell (sim/channel-eye/records/20261205T072713Z-t16-xdp2-base-screen and .../20261205T075310Z-t16-xdp2-screen). The declared-load deck was screened, not swept. A row fails if any record the manifest cites for it fails."
+      },
+      {
+        "record": "sim/mc/records/20261205T103200Z-t16/yield.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
+        "scope": "CH",
+        "basis": "simulated pre-layout Monte Carlo, klt yield verdict for t16_dev_from_half_ui_ps over all limits",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp1 and XDp2 = diodevdd_2kv), the implemented TX on PAD (DR-0031 wiring), the adopted supply-referenced receiver on the data lanes, physical receiver connection (ch_device_load 1). T-16 passes the 7-sigma gate on this cell: pooled mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower confidence bound 7.43) against 7; 0 of 1800 draws outside +-30 ps, worst draw +13.3 ps. Negative control detected (DR-0035): an extra 1.5 pF at the degraded lane's receiver pad node puts 900 of 900 control draws outside the limit; the 500 fF behind XResd that the 2026-11 controls seeded no longer detects on this bench (issue #493). CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution reads consistent with normal (Anderson-Darling), and the empirical tail is the quantity read; it is empty out to +13.3 ps. This measurement is at the RX pins, not the receiver outputs; the receiver-output two-edge disposition is recorded in design/README.md from the clock-path record. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed."
+      },
+      {
+        "record": "sim/mc/records/20261205T103200Z-t16/yield.json",
+        "field": "measurements[name=t16_dev_from_half_ui_ps].capability.sigma_to_spec",
+        "op": ">=",
+        "value_field": "measurements[name=t16_dev_from_half_ui_ps].limits.target_sigma",
+        "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
+        "scope": "CH",
+        "basis": "simulated pre-layout, klt yield sigma-to-spec for data-to-clock deviation from half a UI at the RX input, ps",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp1 and XDp2 = diodevdd_2kv), the implemented TX on PAD (DR-0031 wiring), the adopted supply-referenced receiver on the data lanes, physical receiver connection (ch_device_load 1). T-16 passes the 7-sigma gate on this cell: pooled mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower confidence bound 7.43) against 7; 0 of 1800 draws outside +-30 ps, worst draw +13.3 ps. Negative control detected (DR-0035): an extra 1.5 pF at the degraded lane's receiver pad node puts 900 of 900 control draws outside the limit; the 500 fF behind XResd that the 2026-11 controls seeded no longer detects on this bench (issue #493). CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution reads consistent with normal (Anderson-Darling), and the empirical tail is the quantity read; it is empty out to +13.3 ps. This measurement is at the RX pins, not the receiver outputs; the receiver-output two-edge disposition is recorded in design/README.md from the clock-path record. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed."
+      },
+      {
+        "record": "sim/mc/records/20261205T103200Z-t16/yield.json",
+        "field": "measurements[name=t16_dev_from_half_ui_ps].distribution.max",
+        "op": "<=",
+        "value_field": "measurements[name=t16_dev_from_half_ui_ps].limits.max",
+        "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
+        "scope": "CH",
+        "basis": "simulated pre-layout, worst draw of data-to-clock deviation from half a UI at the RX input, ps",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp1 and XDp2 = diodevdd_2kv), the implemented TX on PAD (DR-0031 wiring), the adopted supply-referenced receiver on the data lanes, physical receiver connection (ch_device_load 1). T-16 passes the 7-sigma gate on this cell: pooled mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower confidence bound 7.43) against 7; 0 of 1800 draws outside +-30 ps, worst draw +13.3 ps. Negative control detected (DR-0035): an extra 1.5 pF at the degraded lane's receiver pad node puts 900 of 900 control draws outside the limit; the 500 fF behind XResd that the 2026-11 controls seeded no longer detects on this bench (issue #493). CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution reads consistent with normal (Anderson-Darling), and the empirical tail is the quantity read; it is empty out to +13.3 ps. This measurement is at the RX pins, not the receiver outputs; the receiver-output two-edge disposition is recorded in design/README.md from the clock-path record. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed."
+      },
+      {
+        "record": "sim/mc/records/20261205T103200Z-t16/yield.json",
+        "field": "measurements[name=t16_dev_from_half_ui_ps].distribution.min",
+        "op": ">=",
+        "value_field": "measurements[name=t16_dev_from_half_ui_ps].limits.min",
+        "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
+        "scope": "CH",
+        "basis": "simulated pre-layout, worst draw of data-to-clock deviation from half a UI at the RX input, ps",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp1 and XDp2 = diodevdd_2kv), the implemented TX on PAD (DR-0031 wiring), the adopted supply-referenced receiver on the data lanes, physical receiver connection (ch_device_load 1). T-16 passes the 7-sigma gate on this cell: pooled mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower confidence bound 7.43) against 7; 0 of 1800 draws outside +-30 ps, worst draw +13.3 ps. Negative control detected (DR-0035): an extra 1.5 pF at the degraded lane's receiver pad node puts 900 of 900 control draws outside the limit; the 500 fF behind XResd that the 2026-11 controls seeded no longer detects on this bench (issue #493). CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution reads consistent with normal (Anderson-Darling), and the empirical tail is the quantity read; it is empty out to +13.3 ps. This measurement is at the RX pins, not the receiver outputs; the receiver-output two-edge disposition is recorded in design/README.md from the clock-path record. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed."
       }
     ],
     "T-17": [

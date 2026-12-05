@@ -41,9 +41,12 @@ hand-edit the record.
 derives `item6/digital-spec.json` (a ratified JSON row list for the five deterministic
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `6.analog` cites the `klt yield` reports under
-`sim/mc/records/` with `rows`, and `spec_rows."6.analog"` declares all six STAT rows. T-10 passes.
-T-13/T-14 await #136, and T-15/T-16 await mismatch runs on the promoted pad
-in #435. The earlier antenna-diode skew campaigns remain in the archive. In this campaign, **T-19 is the recorded failure** (the adopted receiver's
+`sim/mc/records/` with `rows`, and `spec_rows."6.analog"` declares all six STAT rows. T-10,
+T-15 and T-16 pass: T-15 / T-16 from `sim/mc/records/20261205T103200Z-t15/` and `-t16/`, the
+mismatch runs on the DR-0034 pad with the implemented TX on PAD, whose controls seed 1.5 pF at
+the degraded lane's receiver pad node and detect on both rows (DR-0035; the 500 fF behind
+`XResd` that the 2026-11 controls seeded no longer detects on that bench, #493).
+T-13/T-14 await #136. The earlier antenna-diode skew campaigns remain in the archive. In this campaign, **T-19 is the recorded failure** (the adopted receiver's
 slow asymmetric output edge widens the capture aperture past the 150 ps row at the
 low-supply ss/sf corners; `sim/mc/records/20261123T094302Z-t19/`, #190 tracks the
 output-stage work), so analog stays `unmet` — on that failure, not on T-10.
@@ -469,11 +472,14 @@ carry extra entries the manifest does not cite; the check is one-directional.
 T-19 has a committed `klt yield` record whose verdict is `fail` (the #398 adoption's
 recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`), so the
 envelope is `status: fail` and the aggregate says so -- T-19 alone fails among the 30 rows
-(10 pass, 19 are `not-yet-measured`); T-10 passes on the adopted cell
-(`sim/mc/records/20261123T092848Z-t10/`) and T-25 passes on the DR-0034 cell
-(`sim/esd-transient/records/20261205T073253Z/`), the two failures this item used to carry.
-The current T-15 row is unmeasured, and the current T-16 row carries its single-instance `SIM`
-reading only (DR-0034); item 6 keeps both rows declared gaps. Their historical passes come from the #398 antenna-diode re-runs
+(11 pass, 18 are `not-yet-measured`); T-10 passes on the adopted cell
+(`sim/mc/records/20261123T092848Z-t10/`), T-15 and T-16 pass their mismatch runs on the
+DR-0034 pad (`sim/mc/records/20261205T103200Z-t{15,16}/`, DR-0035) and T-25 passes on the DR-0034 cell
+(`sim/esd-transient/records/20261205T073253Z/`), the failures this item used to carry.
+The current T-16 row passes (its single-instance `SIM` leg from DR-0034, its `SIM-MC` leg
+from the record above). The current T-15 row carries its `SIM-MC` pass and stays open here as
+a declared item 5 gap until the channel-eye rerun (#435). The historical passes of both rows
+come from the #398 antenna-diode re-runs
 (`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the
 2026-11-10 failing ones. No spec target, limit or comparator was changed, and no record
 under `sim/*/records/` was touched, to produce it. The `met` reading it replaced was an artefact of those

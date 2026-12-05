@@ -29,11 +29,12 @@ receiver-isolation screen with the conducting secondary clamp, T-16's single-ins
 leg passes at the channel R/C spread, and the data RX schematic passes its 100 fF screen at
 86.57 fF. T-24 awaits the clock-pin sweep and extraction of the total pin load.
 Six gaps await the channel and clock reruns in #435, alongside T-20, T-21 and T-29.
-For `6.analog`, T-10 passes and T-19 fails. T-13/T-14 await their first campaign,
-and T-15/T-16 await mismatch runs on the promoted pad.
+For `6.analog`, T-10, T-15 and T-16 pass and T-19 fails; the T-15/T-16 mismatch
+runs on the promoted pad carry detecting controls (DR-0035). T-13/T-14 await
+their first campaign.
 `7.analog` `check_failed` — four cited `klt pex` runs extracted
 the I/O cells and graded nothing; `8.analog` and `8.digital` `check_failed` —
-the item-8 aggregate envelopes read `fail` (9 pass, 2 fail, 19
+the item-8 aggregate envelopes read `fail` (11 pass, 1 fail, 18
 not-yet-measured, of 30 spec rows). No spec row has been measured post-layout;
 every number here is simulated. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
@@ -112,7 +113,7 @@ Analog column LVS reports a mismatch. The redraw and diode extraction are tracke
 `unmet`. These include `4.analog` and `11.analog` on the LVS result,
 `5.analog` on its ten declared gaps, none a failing row (eight of 18 rows covered,
 DR-0034), `6.analog` on the failed T-19
-capture-window measurement (T-10 passes and four rows have gaps), `7.analog` four cited `klt pex` runs that extracted
+capture-window measurement (T-10, T-15 and T-16 pass and two rows have gaps), `7.analog` four cited `klt pex` runs that extracted
 the I/O cells and graded nothing, `8.analog`/`8.digital` aggregate envelopes
 reading `fail`. No spec row has been measured post-layout; every number is
 simulated.**
