@@ -1,12 +1,14 @@
 # L1 on-die loopback, PVT-FULL x the route's +-20 % R/C (135 corners)
 
-The `SIM` leg of **T-29** for loopback **L1**, and the first record of the L1 electrical
-configuration. Decision record: [DR-0033](../../../../spec/decisions/0033-t29-loopback-selection.md).
+An early run of the `SIM` leg of **T-29** for loopback **L1**. **It is superseded by
+`20261130T195241Z-l1` and cited by nothing**: its `tb_l1.cir` lacked the `aib_rx_inv`
+include the committed bench has, and it ran before `e47bb80` (pad resistor), `4b73f7c`
+(data receiver) and DR-0031 / `2be70f1`. The record is kept, append-only, as history; it
+is not a result on the current cells. Decision record: [DR-0033](../../../../spec/decisions/0033-t29-loopback-selection.md).
 Issue #176. Written by `sim/channel-eye/run_channel_eye.sh l1`; append-only, do not edit.
 
 **Scope: TC (test configuration). Nothing here is a CH claim.** `record.json`'s
-`claim_scope` says so, and `measurements/row-evidence.json` scopes every entry citing
-this record `TC`.
+`claim_scope` says so.
 
 ## What was simulated
 
@@ -52,9 +54,10 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
   show that a route as drawn lands inside it.
 - **The route's inductance is not reproduced** (`l_mm = 0`, DR-0009 "Limits"). A real
   TopMetal2 line has inductance; this bench does not model it.
-- **The far-end term is the model's.** `tb_l1.cir` keeps `chan_rlc`'s default
-  `cfar = 0.1 pF`, exactly as `tb_ch.cir` does, on top of the real cells' own pin
-  capacitance. Both benches therefore over-count the receiver-side load by that term.
+- **The far-end term is the model's.** This run's `tb_l1.cir` keeps `chan_rlc`'s default
+  `cfar = 0.1 pF` on top of the real cells' own pin capacitance, so it over-counts the
+  receiver-side load by that term. Today's `tb_ch.cir` does not do this
+  (`sim/harness/channel_link.inc`), and the live `tb_l1.cir` now sets `cfar=0`.
 - **`l1 = 1` in the RTL is not this.** `rtl/aib_datapath.v`'s `l1` input is a digital
   select with no I/O cell in the path. Exercising the configuration recorded here needs
   `l1 = 0` (DR-0033); the port name is filed as **#181**.
@@ -64,6 +67,22 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
   `aib_tx_data` / `aib_rx_data` instances, not `aib_tx_clk` / `aib_rx_clk`
   (`tb_body.inc` explains why).
 
+## Drift since the run (added after the run; the results above are unchanged)
+
+The cells and bench moved on `main` after this run: `design/aib_pad_esd.spice` adopted
+`diodevdd_2kv` (DR-0031, `2be70f1`), `sim/channel-eye/tb_body.inc` connects `Xtx` to `txp`
+directly (`2707563`), and `tb_l1.cir` sets `cfar=0`. Nothing here is a current-cell result.
+
+### Request drift
+
+This record's `request.json` carries T-01 limits (63.5-64.5 edges per PRBS-7 period),
+which is why T-01 is "Graded: yes / pass" above. The committed `request_l1_1g.json` no
+longer does (`d7bb6b3`: an edge count cannot show correct reception), so re-running it
+**reports** T-01 and does not grade it. The T-01 pass here is not reproduced by the
+committed request and is not cited (DR-0033). This `request.json` also carries a
+`batch.runner_version_check` block the committed request lacks, and lacks the committed
+request's `remote.hosts = 20`.
+
 ## Files
 
 | File | What |
@@ -71,6 +90,6 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
 | `record.json` | the summary `run_channel_eye.sh` wrote: corner count, per-row verdicts, binding corners, PDK pin |
 | `rows.json` | `channel_eye_post.py`'s per-row roll-up of `report.json.gz` |
 | `report.json.gz` | the full `klt sim` report, 135 corners x 22 measurements |
-| `request.json` | the request as submitted (a copy of `request_l1_1g.json`) |
+| `request.json` | the request as submitted. **Not** a copy of today's `request_l1_1g.json`: see "Request drift" below |
 | `tb_l1.cir`, `tb_body.inc`, `prbs7_stim.inc` | the netlist and includes as run |
 | `klt.stderr` | the run's stderr, with the fleet bucket redacted; the batch job ids are here |
