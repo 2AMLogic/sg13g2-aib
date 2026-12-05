@@ -138,8 +138,90 @@ adds to. The re-check below starts from 55.80 fF.
 
 ## Result
 
-_Written by the runs; see the pull request that carries this record. The decision above,
-including every bound, was committed before the first run._
+All three records below are **simulated** and were produced after the Decision above was
+committed: that commit is the first on the branch that carries this record and predates every
+record this section cites (the commit list is in the pull request). No bound in the Decision
+was edited afterwards. **No row fails its bound.**
+
+### T-25 passes its receiver-isolation bound (`sim/esd-transient/records/20261205T073253Z/`)
+
+The DR-0031 bench on the new cell, same pulse, same bounds, klt exit 0, 16 graded
+measurements and none failing, zero simulator diagnostics.
+
+| Measurement | Powered | Unpowered | Bound | Verdict |
+|---|---:|---:|---:|---|
+| PADI maximum, positive pulse | **+2.338 V** | **+1.138 V** | magnitude ≤ 3.5 V | **pass** |
+| PADI minimum, negative pulse | −1.009 V | −1.009 V | magnitude ≤ 3.5 V | pass |
+| PAD maximum, positive pulse | +6.191 V | +4.992 V | magnitude ≤ 7.0 V | pass |
+| PAD minimum, negative pulse | −1.721 V | −1.722 V | magnitude ≤ 3.0 V | pass |
+| Protected-branch peak, positive / negative | 36.885 / 10.417 mA | 29.978 / 10.414 mA | ≤ 50 mA | pass |
+| PAD recovery ratio, positive / negative | 0.3059 / 0.1776 | 0.1390 / 0.1814 | ≤ 0.40 | pass |
+
+PADI's positive peak was 6.346 V powered and 5.146 V unpowered; it is now 1.16 V and
+2.36 V inside the screen. **The clamp conducts:** `XDp2` carries 23.401 mA powered and
+23.403 mA unpowered at the crest, `XResd` 23.413 / 23.414 mA, and `XDp1` 476.4 mA instead
+of 499.5 mA; the three PAD-terminal currents still sum to the applied 500 mA. That is why
+the positive PAD peak fell by 0.19 V in both supply states. §2's bracket (22-25 mA, 2.34-2.70 V
+powered, 1.14-1.50 V unpowered) held: the run sits at its diffusion-knee edge. The model
+check did not move (6.39 V, 5.19 V, −1.73 V at 0.5 A).
+
+### T-24's schematic estimate passes the 100 fF target (`sim/dc-static/records/20261205T073331Z/`)
+
+45 corners on the batch fleet. All 135 T-24 measurements pass; T-06, T-07, T-08, T-11 and
+T-28 are unchanged to the digit.
+
+| Pad bias | Before (fF) | After (fF) | Increment | Margin to 100 fF |
+|---|---:|---:|---:|---:|
+| 0 | 41.91 | 62.23 | +20.3 | 37.77 |
+| VDDIO/2 | 46.43 | 69.95 | +23.5 | 30.05 |
+| VDDIO | 55.80 | **86.57** | +30.8 | **13.43** |
+
+The maximum binds at ff / 1.08 V / 125 °C at full bias, as before. The increment is the
+DR-0018 extraction of this device (22.8 / 26.3 / 34.0 fF) less the removed 2 µm antenna
+diode (about 3.6 fF on its card): the measured cost of the ruling's "26-34 fF", net.
+
+**This is not the row's total, and the total does not close on this arithmetic.** Repeating
+DR-0031's first-order sum with the measured number: 86.57 fF + about 22.3 fF for the pad
+landing's bottom plate alone is **about 108.9 fF** before fringe, routing and package, over
+the 100 fF target and inside the 200 fF fallback. The total remains unmeasured (T-24's
+standing gap: no pad model exists, no extraction, no clock-pin sweep) and no column is
+moved here. The lever, if #435's extraction confirms it, is in §2: about 0.75 fF per unit of
+`DEV_A` at VDDIO/2, against the 0.80 V of PADI margin.
+
+### T-16 holds the 0.03 UI target (`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`)
+
+The grid of record: PVT-FULL at each of the four (kr, kc) pairs, 180 units, physical
+receiver connection. klt exit 0, 180 of 180 corners, all 1440 T-16 measurements pass. The
+eight edges span **493.422-505.870 ps**; the worst margin is **23.42 ps against the 30 ps
+target** (53.42 ps against the 60 ps fallback edge), at `mos_ss` / 1.32 V / 27 °C,
+kr = 0.8, kc = 1.2, `t16_df_cf_long`. Per pair:
+
+| (kr, kc) | Worst margin | Binding unit and edge |
+|---|---:|---|
+| 0.8 / 0.8 | 24.13 ps | `mos_ff` / 1.08 V / −40 °C, `t16_df_cr_short` |
+| 0.8 / 1.2 | **23.42 ps** | `mos_ss` / 1.32 V / 27 °C, `t16_df_cf_long` |
+| 1.2 / 0.8 | 24.32 ps | `mos_ff` / 1.08 V / −40 °C, `t16_df_cr_short` |
+| 1.2 / 1.2 | 23.74 ps | `mos_ss` / 1.32 V / 125 °C, `t16_df_cf_long` |
+
+**The change itself, measured against its alternative.** The screen pair, the same deck,
+fleet image and corner list with only `XDp2` different:
+
+| Screen corner set | Worst margin, before | after | Cost of the new `XDp2` |
+|---|---:|---:|---:|
+| Declared load (`ch_device_load=0`) | 25.14 ps | 24.57 ps | 0.57 ps |
+| Physical load (`ch_device_load=1`) | 25.41 ps | 24.27 ps | 1.14 ps |
+
+Every falling-data edge arrives earlier and every rising-data edge later: by 0.12-0.58 ps
+per edge with the declared load and 0.20-1.14 ps with the physical one. The mechanism is
+the capacitance `XDp2` adds at PADI behind `XResd`, seen by two different receivers
+(`aib_rx_data` on the data lanes, `aib_rx_inv` on the clock lanes). The grid was run on the
+new cell only, so 23.42 ps is its own margin, not a difference; the cost is the screen's
+1.14 ps. For context, the historical #251 finalist (antenna-diode pad, earlier receiver,
+the #251 deck) recorded 19.92 ps.
+
+What this closes is T-16's single-instance `SIM` leg over the modeled channel, at the
+spread, on this cell. It is CH only. The `SIM-MC` leg on the promoted assembly is still
+#435's, as are the declared-load grid and the other channel rows.
 
 ## What is not shown
 
