@@ -1,4 +1,4 @@
-"""Per-group output enable at the group's pins (T-28, data-driver release; DR-0031).
+"""Per-group output enable at the group's pins (T-28, data-driver release; DR-0032).
 
 Two aib_wire_group instances share a clock and take one `oe` each. A group
 that is on sends PRBS-7 through its pins, a zero-delay wire and back into its

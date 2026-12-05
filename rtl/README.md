@@ -109,7 +109,7 @@ post-route run; the `tx_d0`/`tx_d1` -> `tx_remap` -> input-register path is time
 at zero input delay in `signoff/README.md`, "The `tx_d0`/`tx_d1` input path (DR-0024 point 3)".
 No RTL file changed for that re-synthesis.
 
-## aib_wire_group.v: one wire group at its pins, with the per-group output enable (T-28, DR-0031)
+## aib_wire_group.v: one wire group at its pins, with the per-group output enable (T-28, DR-0032)
 
 `aib_wire_group #(N)` is one wire group — the granularity T-29's "per wire group" selects
 at, which is one `aib_datapath` instance — together with the enable of the group's TX

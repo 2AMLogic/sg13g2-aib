@@ -1,5 +1,5 @@
 // One wire group at its pins: an aib_datapath instance and the enable of the
-// group's TX cells (T-28, DR-0031). `oe` is the per-group output enable: with
+// group's TX cells (T-28, DR-0032). `oe` is the per-group output enable: with
 // oe = 1 the group's TX pins follow the serializer, with oe = 0 they are
 // released. The release is the aib_tx_data cell's output stage, gated by its
 // OE pin (design/aib_tx_data.spice); tx_pin stands in for that stage's enable

@@ -1,4 +1,4 @@
-# DR-0031: the per-group output enable is an input at the wire group's pins, not a register
+# DR-0032: the per-group output enable is an input at the wire group's pins, not a register
 
 **Status**: proposed; ratified by the merge of the pull request that carries it (DR-0001).
 **Rows**: T-28, partial `RTL` (control) coverage: data-driver release only. T-29 is the row whose "per wire group" resolves

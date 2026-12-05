@@ -41,7 +41,7 @@ PATH instead of fetching the pin); the CI `rtl` job installs the pinned klt with
   and quarter-cycle `rx_clk`, plus `tb_top.v`'s per-wire fault injection (`fmask`,
   `fmode`) between `tx_wire` and `rx_wire`. This is the mux function in the test
   configuration (zero-delay wire, ideal `rx_clk`), not repair on a real channel.
-- `test_wire_group.py`: T-28's data-driver release, partial `RTL` (control) coverage (DR-0031). Two `aib_wire_group` instances
+- `test_wire_group.py`: T-28's data-driver release, partial `RTL` (control) coverage (DR-0032). Two `aib_wire_group` instances
   alternate their per-group `oe`; the released group's pins read `z` at every sample and on
   every change while its data inputs keep toggling, and the enabled group's PRBS-7 round trip
   crosses its own pins bit-exactly (`dig_loop` = 0). Both buses are also read while reset is asserted with both enables low, and `rx_follows_pins` feeds each group's RX pins a known pattern different from its TX data and checks the recovered words follow it. The pins stand in for the `aib_tx_data` output
@@ -70,4 +70,4 @@ Three more, also `check_local.sh rtl` only: `wire_group.json` (T-28's data-drive
 3 tests) and its two negative controls, `neg_wire_group_tied_oe.json` (`INJECT_TIED_OE`:
 group b's enable tied to group a's) and `neg_wire_group_no_release.json`
 (`INJECT_NO_RELEASE`: the pins ignore `oe`), each of which must exit 3. They have no
-item 5 envelope: `aib_wire_group` is not in the committed netlist (DR-0031).
+item 5 envelope: `aib_wire_group` is not in the committed netlist (DR-0032).
