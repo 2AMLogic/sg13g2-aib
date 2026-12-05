@@ -4,12 +4,13 @@ I/O cell and I/O column stream for T1 item 2 (layout, analog partition). Rows: T
 (55 um pitch), T-23 (area per wire), DR-0007 (pitch, pad), DR-0010 (column and skew
 matching).
 
-**Status of this stream: it exists, regenerates, and passes structural checks. It is not
-extraction evidence, and its LVS against the item 1 netlists is `match` for the digital partition and for the four analog cells**
-([`lvs/`](lvs/README.md), #40, #70). DRC is recorded in [`records/`](#drc-records); parasitic
-extraction of the four drawn I/O cells is in [`pex/`](pex/README.md) (T1 item 7, analog), where
-the extraction itself is clean but the extracted netlist cannot be simulated on this PDK, so
-`7.analog` stays `unmet`.
+The committed stream regenerates and passes structural checks. Digital LVS matches.
+The four analog cells and the whole column mismatch against the DR-0031 references.
+The archived per-cell matches used the antenna-diode references. [LVS results](lvs/README.md)
+
+The DRC records cover the drawn stream. Parasitic extraction ran on the four drawn
+I/O cells. The extracted netlist fails to load in simulation, so `7.analog` stays
+`unmet`. [DRC records](#drc-records) · [PEX results](pex/README.md)
 
 The digital partition's routed stream (`klt place-and-route` of the synthesized data path) is
 in [`pnr/`](pnr/README.md).
@@ -262,8 +263,8 @@ Clean is not full signoff: the curated deck does not model the pad (`Pad.*`) or 
 (`LU.*`) rules and has no ESD rules, so the pad opening and ESD structure are checked only by
 the generic base-layer rules. Check a report with `klt drc --check <report>`.
 
-LVS (#40, #70, [`lvs/`](lvs/README.md)): the digital partition, all four analog cells and the whole
-analog column (`4.analog`) match against their item 1 netlists. The first analog run mismatched (the extracted `PADI` net was the `VSS` net, and
+Before DR-0031, all four analog cells and the column matched the
+antenna-diode references. The first analog run mismatched (the extracted `PADI` net was the `VSS` net, and
 twelve `ng = 2` devices were drawn at the netlist total `w` per finger); #70 fixed the generator and
 re-ran. DRC was re-run on the regenerated stream: [`records/20261027T072103Z`](#drc-records).
 

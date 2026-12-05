@@ -8,9 +8,10 @@ about post-layout behaviour.
 
 ## Status: `7.analog` is `unmet`. The extracted netlist cannot be simulated.
 
-**Extraction works. The measurement does not.** `klt pex` extracts all four drawn I/O cells
-cleanly, and the schematic leg of both benches here runs and reproduces item 5's committed
-numbers. The **extracted** leg has never produced a single `delta[]` row: every corner of
+The archived PEX runs extracted all four drawn I/O cells with the antenna diode.
+Today's schematic DUTs use the DR-0031 primary diode. Their port order follows
+the current LVS reference. The archived per-cell LVS matches and schematic-leg
+measurements predate that change. The **extracted** leg has never produced a single `delta[]` row: every corner of
 every leg dies in ngspice before any analysis starts, because the extracted netlist writes the
 pad/ESD antenna diode as a card the SG13G2 PDK has no model for. That is a defect in the tool,
 not in this design or these benches, and there is no caller-side way around it (defect 2
@@ -40,16 +41,17 @@ spec row's post-layout value.** Nothing in `spec/` is relaxed and no cell is cha
 | T-01, T-09, T-15, T-16, T-18, T-26 | `channel-eye` | **not measured** | defect 2, and no bench yet (see "One extracted top per run") |
 | T-17 | `clock-path` | **not measured** | same |
 
-Item 5's four declared gaps (`T-20`, `T-21`, `T-25`, `T-29`) are carried
-forward unchanged, with the same trackers: T-20 (#194), T-21 (#195),
-T-25 (#196), T-29 (#176). T-12 is no longer an item 5 gap (DR-0029, proposed): the
+Item 5 has a partial T-24 data-pin sweep and a failing T-25 schematic screen.
+Item 7 still needs extracted receiver-pin capacitance and a post-layout protection
+result. T-20 (#194), T-21 (#195) and T-29 (#176) retain their declared gaps.
+T-12 is no longer an item 5 gap (DR-0029, proposed): the
 channel-model conformance record `sim/channel-model/` covers it pre-layout, and item 7
 keeps its own T-12 declaration, since no extracted T-12 measurement exists.
 `T-02`, `T-04` and `T-05` left the declared set: DR-0026 ruled the first two
 carry no `SIM` leg and DR-0028 removes T-05's (the T-05 measurement campaign the
 closed #192 recorded is complete; its numbers feed T-20 and T-13 as reported inputs).
 Nothing here measures them and nothing here closes them. Item 7 declares all 18 of its rows
-as gaps: the 14 rows item 5 grades plus these four carried forward.
+as gaps. Item 5 grades seven of those rows and declares eleven gaps.
 
 ## The two defects
 
@@ -209,28 +211,26 @@ the second reason the two link families carry no bench here yet: with defect 2 b
 extracted leg, there is nothing to validate a link bench against, and committing an unexercised
 one would be scaffolding presented as work. They stay declared gaps.
 
-## Row split: the item 5 pin is not a pin this layout draws
+## Row split across the TX and RX pads
 
-`sim/dc-static/tb_pin.cir` models **one bidirectional pin** — pad/ESD, driver and receiver all
-on the same node. No drawn cell is that. The column draws 24 TX pads (`aib_io_tx`: pad/ESD +
-driver) and 24 RX pads (`aib_io_rx`: pad/ESD + receiver), each unidirectional, as an AIB-class
-channel is. Post-layout the pin rows are therefore measured on the two pins that exist:
+The column draws 24 TX pads (`aib_io_tx`, ESD plus driver) and 24 RX pads
+(`aib_io_rx`, ESD plus receiver). The item 5 schematic uses separate TX and RX
+pads. Each PEX leg can probe only its own extracted top.
 
 | Leg (`--top`) | Rows | Steps |
 |---|---|---|
 | `aib_io_tx` | T-06, T-08 (drive levels, output resistance), T-07 (pin leakage), T-28 (weak pulls), T-24 (pad capacitance at the TX pin) | `drv_nl`, `drv_ld`, `lk_{0,5,10}`, `pu_on`, `pd_on`, `cap_{0,5,10}` |
 | `aib_io_rx` | T-07 (pin leakage), T-11 (receiver hysteresis), T-24 (pad capacitance at the RX pin) | `lk_{0,5,10}`, `cap_{0,5,10}`, `rx_up`, `rx_dn` |
 
-`spec/target-spec.md` binds T-24 "at the receiver pin", so the `aib_io_rx` leg is its binding
-one. T-28 is TX-only: the receiver cell has no weak pulls, so the two pull steps are dropped
+`aib_io_rx` is the data-pin leg of T-24. The clock RX pins also need their own
+capacitance sweep. T-28 is TX-only: the receiver cell has no weak pulls, so the two pull steps are dropped
 from that leg rather than reported from a default state under a T-28 name
-(`gen_pex_benches.py`, `MEASUREMENT_NEEDS`). This is a change of **measurement point**, never
-of limit: every limit is imported unchanged from `sim/dc-static/gen_dc_static.py`, so the spec
+(`gen_pex_benches.py`, `MEASUREMENT_NEEDS`). Each PEX leg uses the same limits as `sim/dc-static/gen_dc_static.py`, so the spec
 bound stays the only threshold and no delta tolerance is invented.
 
 ### What the split already shows pre-layout (schematic leg, verified)
 
-The schematic leg of both generated benches runs. At `tt / 1.200 V / 27 C` it reproduces item
+The following comparison predates the DR-0031 diode adoption and RX pad correction. At `tt / 1.200 V / 27 C` it reproduces item
 5's committed record (`sim/dc-static/records/20261112T001207Z/report.json`) **exactly** for
 every row whose circuit the merge does not change — T-06 (`8.559169e-08` V droop,
 `1.446819e-07` V VOL), T-08 (`56.26209` / `52.69882` Ω), T-28 (`13340.54` / `13047.72` Ω) — which
@@ -244,7 +244,7 @@ Where it differs, it differs for a stated reason:
 | `t07_t28_ipin_a` (`lk_0`) | 2.63e-9 A | 2.59e-9 A | 4.80e-11 A |
 | `t11_hyst_mv` | 0.00096 mV | — | 0.00084 mV |
 
-Item 5's combined pin carries **one** ESD structure shared by a driver and a receiver; the two
+The historical item 5 bench carried **one** ESD structure shared by a driver and a receiver; the two
 drawn pads carry one each, which is why TX + RX exceeds the combined figure. **This is not a
 post-layout result and is not cited as evidence** — it is the pre-layout value of the same
 circuit at the pins the layout actually draws, and it says that T-24's pre-layout margin at the
@@ -257,7 +257,7 @@ question defect 2 prevents answering.
 | File | What |
 |---|---|
 | `gen_pex_benches.py` | writes everything in `benches/`; `--check` fails on a stale file |
-| `benches/<top>.dut.spice` | the simulatable assembly of one drawn cell: a `.subckt` with the pin list and order of `layout/lvs/<top>.ref.spice`, calling the item 1 cells, whose text is inlined verbatim from `design/`. One self-contained file, so the bench has exactly one `.include` |
+| `benches/<top>.dut.spice` | the schematic assembly for one I/O cell: a `.subckt` with the pin list and order of `layout/lvs/<top>.ref.spice`, calling the item 1 cells, whose text is inlined verbatim from `design/`. One self-contained file, so the bench has exactly one `.include` |
 | `benches/tb_dc_static_<top>.cir` | the bench body: that single `.include`, the supply, and this leg's stimulus |
 | `benches/request_dc_static_<top>.json` | the `klt sim` request; corner grid, steps, measurement names and limits imported from `sim/dc-static/gen_dc_static.py`, never restated |
 | `benches/extraction.json` | layout, deck, PDK, `--label-layer` roles and the per-top `--pins` list, in one machine-readable place both the script and the record read |
@@ -310,7 +310,7 @@ ran.
 
 `--extract-only` reports carry `status: "not_checked"` and exit 4 by contract: they graded
 nothing, which is a result, not a failure. Extracted device counts cross-check against the LVS
-run that matched these cells — `aib_io_tx` 138, `aib_io_rx` 42, `aib_io_tx_clk` 276 (= 2 x 138),
+run on the antenna-diode references for that stream — `aib_io_tx` 138, `aib_io_rx` 42, `aib_io_tx_clk` 276 (= 2 x 138),
 `aib_io_rx_clk` 84 (= 2 x 42), and 24 x 138 + 24 x 42 = 4320, the figure
 `layout/lvs/README.md` records for the whole column.
 
