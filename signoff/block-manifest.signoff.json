@@ -39,13 +39,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:f64d6d1b5cb515f05622ed40bdeb18f9a3b3fdc02ab7274ba42babb57a32e6c9",
+        "content_hash": "sha256:9a28c67cbcea579dbc78baa9b47aa3536f1abc286a078e17fa73a2622fcd0ec5",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:f64d6d1b5cb515f05622ed40bdeb18f9a3b3fdc02ab7274ba42babb57a32e6c9",
+          "content_hash": "sha256:9a28c67cbcea579dbc78baa9b47aa3536f1abc286a078e17fa73a2622fcd0ec5",
           "input_verified": true,
           "members": [
             {
@@ -53,7 +53,7 @@
                 "path": "design/aib_pad_esd.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:2b1c672d625e3a37b79bee272d27708b88f6b2b9fd5ab6d544133278118a1924",
+              "content_hash": "sha256:59f47f424535b388d6a79b867203c29e1e56b5c2100ad53e27b8edfe801ecc1e",
               "status": "verified"
             },
             {
@@ -61,7 +61,7 @@
                 "path": "design/aib_pad_esd.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:3cb704eb07544c97702c141626fe54285850dfc17a7ca20932c3bc24c6609489",
+              "content_hash": "sha256:415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f",
               "status": "verified"
             },
             {
@@ -522,12 +522,12 @@
         "Both require the spec table itself to be ratified \u2014 verdicts against a draft spec are provisional by construction."
       ],
       "status": "unmet",
-      "reason": "check_failed",
+      "reason": "partial_coverage",
       "graded_by_build": true,
       "citation": null,
       "citations_graded": [
         {
-          "citation": "sim/dc-static/records/20261203T200536Z/report.json",
+          "citation": "sim/dc-static/records/20261205T073331Z/report.json",
           "rows": [
             "T-06",
             "T-07",
@@ -547,28 +547,24 @@
           "reason": null
         },
         {
-          "citation": "sim/esd-transient/records/20261203T175539Z/report.json",
+          "citation": "sim/esd-transient/records/20261205T073253Z/report.json",
           "rows": [
             "T-25"
           ],
-          "status": "unmet",
-          "reason": "check_failed"
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "rows": [
+            "T-16"
+          ],
+          "status": "met",
+          "reason": null
         }
       ],
       "detail": {
-        "critical_metric_blockers": [
-          {
-            "metric": "sim__corner__failed_count",
-            "value": 1,
-            "higher_is_better": false
-          }
-        ],
-        "failed_citations": [
-          "sim/esd-transient/records/20261203T175539Z/report.json"
-        ],
-        "failed_rows": [
-          "T-25"
-        ],
+        "failed_rows": [],
         "uncovered_rows": [],
         "declared_gaps": [
           {
@@ -581,10 +577,6 @@
           },
           {
             "id": "T-15",
-            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
-          },
-          {
-            "id": "T-16",
             "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
           },
           {
@@ -605,7 +597,7 @@
           },
           {
             "id": "T-24",
-            "gap": "Only the data RX schematic was swept. The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing."
+            "gap": "Only the data RX schematic was swept (86.57 fF worst case with the DR-0034 secondary clamp, sim/dc-static/records/20261205T073331Z). The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is about 109 fF."
           },
           {
             "id": "T-26",
@@ -623,6 +615,8 @@
           "T-08": "asserted",
           "T-11": "asserted",
           "T-12": "derived",
+          "T-16": "derived",
+          "T-25": "derived",
           "T-28": "asserted"
         }
       }
@@ -968,7 +962,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:27bff8fda545a34c60fb6eca50a083570a0c31f9ae6bf59a4b7c98a8b9efdd3a",
+        "content_hash": "sha256:c86055534ad3de53459f55c2f2683dc06bc3655163c143f71670a69f8ea11da1",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -977,7 +971,7 @@
             "path": "signoff/attest/item9-analog.inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:27bff8fda545a34c60fb6eca50a083570a0c31f9ae6bf59a4b7c98a8b9efdd3a",
+          "content_hash": "sha256:c86055534ad3de53459f55c2f2683dc06bc3655163c143f71670a69f8ea11da1",
           "input_verified": true,
           "summary": "T1 item 9 (Testbenches shipped): 19/19 attestation checks passed (klt signoff --attest)",
           "source": "signoff/attest/item9-analog.inventory.json",

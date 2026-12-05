@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "DR-0031 testbenches. The PDK smoke test checks model loading. The DC cold start replays all 45 corners of the cited T-24 schematic run on the local-parallel backend and fails if any analysis did not run. The local T-25 transient records the receiver-isolation failure and fails if the analysis did not run. A measured limit violation passes both cold starts and fails its electrical row.",
+  "description": "DR-0031 and DR-0034 testbenches. The PDK smoke test checks model loading. The DC cold start replays all 45 corners of the cited T-24 schematic run on the local-parallel backend and fails if any analysis did not run. The local T-25 transient records the 0.5 A discharge on the cited cell (the DR-0034 secondary clamp) and fails if the analysis did not run. A measured limit violation passes both cold starts and fails its electrical row.",
   "testbenches": [
     "sim/pdk-smoke/tb_pdk_smoke.cir.in",
     "sim/pdk-smoke/run_smoke.sh",
