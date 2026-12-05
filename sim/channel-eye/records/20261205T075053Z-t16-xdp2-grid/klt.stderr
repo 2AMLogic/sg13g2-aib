@@ -1,0 +1,36 @@
+klt sim: notice: splitting 180 units into 23 batch jobs of at most 8 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt sim: batch job klt-sim-177ee8b5113f: done
+klt sim: batch job klt-sim-e87abd62a933: done
+klt sim: shards 21/23 launched, 1 launching, 1 pending, 21 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-0cde0528ea1f: done
+klt sim: batch job klt-sim-4dd3cc77efea: done
+klt sim: batch job klt-sim-d1015a577261: done
+klt sim: batch job klt-sim-dc4554898966: done
+klt sim: batch job klt-sim-46bfeaedbef5: done
+klt sim: batch job klt-sim-5fa668030a9a: done
+klt sim: batch job klt-sim-bd2a5e2035f4: done
+klt sim: batch job klt-sim-2ce40eb02920: done
+klt sim: batch job klt-sim-0a745650585e: done
+klt sim: batch job klt-sim-9778d3329457: done
+klt sim: batch job klt-sim-8c258ad4598e: done
+klt sim: batch job klt-sim-f775f3538680: done
+klt sim: batch job klt-sim-32695dd35400: done
+klt sim: batch job klt-sim-fdc63c79d059: done
+klt sim: batch job klt-sim-4f5fdddfc752: done
+klt sim: batch job klt-sim-c19e40e9cc30: done
+klt sim: batch job klt-sim-52041c3fac0e: done
+klt sim: batch job klt-sim-df1b69f583e7: done
+klt sim: batch job klt-sim-a95ff5513a52: done
+klt sim: waiting for capacity: 2 of 23 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 2 of 23 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-7c2754b94482 had been submitted but never launched; launched it
+klt sim: batch job klt-sim-7c2754b94482 state=no status.json yet elapsed=1s
+klt sim: shards 23/23 launched, 0 launching, 0 pending, 21 collected; launch rate 9.7/min, ETA 0m
+klt sim: batch job klt-sim-c534f90d7777 had been submitted but never launched; launched it
+klt sim: batch job klt-sim-c534f90d7777 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-7c2754b94482: running
+klt sim: batch job klt-sim-7c2754b94482 state=running elapsed=31s
+klt sim: batch job klt-sim-c534f90d7777: running
+klt sim: batch job klt-sim-c534f90d7777 state=running elapsed=31s
+klt sim: batch job klt-sim-7c2754b94482: done
+klt sim: batch job klt-sim-c534f90d7777: done

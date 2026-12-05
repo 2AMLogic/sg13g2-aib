@@ -3,7 +3,7 @@
 An AIB Gen1-class die-to-die parallel I/O channel on IHP SG13G2, built to a
 ratified spec with every claim traced to a recorded result.
 
-Status as of 2026-11-15, `main` @ `432a578`.
+Status as of 2026-12-05, `main` @ `06541ba`.
 
 The verdict of record is [`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)
 (grader pinned at 0.9.0 in `signoff/KLT_VERSION`); the per-row table is
@@ -25,11 +25,15 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
 `6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
 `signoff/README.md`):
 
-- **Item 5 / analog.** Six rows pass (T-06, T-07, T-08, T-11, T-12 and T-28).
-  T-25 fails the data RX isolation screen. T-24 has passing data RX schematic
-  readings and awaits clock-pin and extracted-load results. Seven other gaps
-  await channel-eye and clock-path reruns on the promoted pad (#435). T-20,
-  T-21 and T-29 remain open in #194, #195 and #176. T-12 verifies the channel
+- **Item 5 / analog.** Eight rows are covered and none fails (T-06, T-07,
+  T-08, T-11, T-12, T-16, T-25 and T-28); the item reads `partial_coverage`
+  on its ten declared gaps. DR-0034 gave the pad a conducting secondary clamp:
+  T-25's 0.5 A transient passes its receiver-isolation screen, and T-16's
+  single-instance SIM leg passes at the channel R/C spread. T-24 has passing
+  data RX schematic readings (86.57 fF worst case) and awaits clock-pin and
+  extracted-load results. Six other gaps await channel-eye and clock-path
+  reruns on the promoted pad (#435). T-20, T-21 and T-29 remain open in #194,
+  #195 and #176. T-12 verifies the channel
   netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
   delay measurements remain inputs to T-20 and T-13.
@@ -41,7 +45,7 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).
   No spec row has been measured post-layout.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  9 pass, 2 fail (T-19 and T-25) and 19 are `not-yet-measured`.
+  10 pass, 1 fails (T-19) and 19 are `not-yet-measured`.
 
 On the README's maturity ladder: I/O cells simulated across PVT, earlier pad
 simulated end to end over CH-3MM-RC (including the ±20 % R/C spread run of #252),
@@ -111,9 +115,10 @@ Waiting on a maintainer decision:
 - **#107** rewrites the T-05 shift redundancy and conflicts with `main`; a
   triage note on #29 says a later merged change may have superseded it.
 - **Spec questions**: T-21 placement-error allocation (#9); the T-21 SIM
-  half, which this repo cannot close without designing a DLL (#195); the
-  T-24/T-25 pad-diode trade that gates the ESD transient (#196); T-12's disposition
-  (DR-0029, proposed) awaits ratification.
+  half, which this repo cannot close without designing a DLL (#195); T-12's disposition
+  (DR-0029, proposed) awaits ratification. The T-24/T-25 pad-diode trade that
+  once gated the ESD transient was ruled (q210, q314) and is carried by the
+  proposed DR-0031 and DR-0034 (#196).
 - **Proposed removals** awaiting a decision: #213, #220, #241, #245, #261,
   #285. New `loom:hermit` proposals land between stamps; the live set is the
   tracker's open `loom:operator` queue, not this list.
@@ -121,8 +126,8 @@ Waiting on a maintainer decision:
 Waiting on an upstream tool fix: klayout-tools#5491, for item 7 / analog
 (#226).
 
-Item 5 / analog stays `unmet` with four declared gaps. The spec questions
-above hold T-21 and T-25. Items 6 and 8 cannot read `met` while
+Item 5 / analog stays `unmet` on its ten declared gaps. The spec questions
+above hold T-21. Items 6 and 8 cannot read `met` while
 T-10 fails and T-13 / T-14 have no campaign; the spec is not relaxed for that.
 
 ## Not planned
