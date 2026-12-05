@@ -259,9 +259,9 @@ gzip -dc sim/clock-path/records/20261123T001348Z/report.json.gz \
 campaign (#42, #53): PRBS-7 at 1 Gb/s through four lanes (data A, its complement B, and the
 clk/clkb forwarded-clock pair), each `aib_tx_data` -> `aib_pad_esd` -> link ->
 `aib_pad_esd` -> `aib_rx_data` (`.include`d from `design/`, never copied). Rows:
-T-01 (bit transfer: DOUT edge count over one PRBS period), T-18 (best 0.40 UI window of
-the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot peak and dwell, four RX
-pins), T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
+T-01 (bit transfer: DOUT edge count over the lag-safe window inside one PRBS period, #494),
+T-18 (best 0.40 UI window of the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot
+peak and dwell, four RX pins), T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
 wires; **simulated**, the record says so), and the single-instance halves of T-15
 (opposite-polarity edges on A/B) and T-16 (data edge to center-aligned clock edge, nominal
 0.5 UI). The array and Monte Carlo halves of T-14/T-15/T-16 are #44's.
@@ -675,6 +675,36 @@ what measures the change. Both fleet submits were refused capacity for their las
 `CHANNEL_EYE_WORK=... CHANNEL_EYE_RESUME=1` relaunched the same batch jobs and both records
 were written whole. See
 [`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
+
+**T-01 count window (#494):** T-01 counted the DOUT mid-rail crossings inside one PRBS period
+aligned to the launched edges, [14, 141) ns, and the receiver output lags a launched edge by
+0.26-1.17 ns depending on corner and polarity. Where that lag is one UI — `mos_ss`/1.08 V/27 °C,
+`kr` 0.8 — a fall crosses on both boundaries at once and the #435 spread run of the DR-0034 cell
+read 65 on lane A; a start-only guard, [15, 141), reads 63 on lane A and 64 on lane B at that
+corner and 62 on lane A at −40 °C. `edge_lag_window()` in `gen_channel_eye.py` now places both
+boundaries on bit edges no crossing can reach for any lag up to 1.5 ns (invariant to any lag
+under 2 UI) and reads the expected count off the pattern: window [16, 135) ns, **57 edges of
+the pattern's 64**, limit 56.5-57.5. No limit was widened and no `spec/` row changed. Three
+records on the committed cell (`design/aib_pad_esd.spice` at `415582ef`), through
+`run_channel_eye.sh`:
+
+- `channel-eye/records/20261205T111232Z-ch-spread/` — the ±20 % spread, 180 units in 23 jobs,
+  `klt` exit 0. **All six rows pass at all four spread corners, and T-01 reads 57.0 on both
+  lanes at all 180 units**, including the two that read 65 (`mos_ss`/1.08 V/27 °C at `kr` 0.8
+  with `kc` 0.8 and 1.2). The probes that sized the window (two single units and a 24-unit
+  fleet probe, all unrecorded) are in that record's `README.md`.
+- `channel-eye/records/20261205T112338Z-ch/` — the nominal channel, 45 corners in 45 jobs of
+  1 unit, `klt` exit 0: all six rows pass 45/45, T-01 at 57.0 on both lanes. It carries a
+  decompressed `report.json` beside the `.gz`, for whoever cites it.
+- `channel-eye/records/20261205T113137Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
+  exit 3. T-01 is report-only there and reads 57.0 on both lanes at 45/45. **T-09 fails at
+  `mos_ff`/−40 °C**: 8 measurements, overshoot 26.8-26.9 % against 25 % and dwell 0.96 ns
+  against 0.4 ns on all four pins. That is what `spec/test-configuration.md` states for L2
+  ("expected to fail; reported"); the earlier TC record `20261110T083756Z-tc` passed it on the pre-#398
+  bench. Recorded as-is; the T-01 change does not touch T-09, and the result is not #494's.
+
+No record is re-cited here: citing the channel-eye rows on this cell is #435's step. Not
+established: the crossing lag at the `mos_tt`, `mos_sf` and `mos_fs` corners (all count 57).
 
 ## clock-path
 
