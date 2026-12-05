@@ -42,8 +42,9 @@ derives `item6/digital-spec.json` (a ratified JSON row list for the five determi
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `6.analog` cites the `klt yield` reports under
 `sim/mc/records/` with `rows`, and `spec_rows."6.analog"` declares all six STAT rows. T-10 passes.
-T-13/T-14 await #136, and T-15/T-16 await mismatch runs on the promoted pad
-in #435. The earlier antenna-diode skew campaigns remain in the archive. In this campaign, **T-19 is the recorded failure** (the adopted receiver's
+T-13/T-14 await #136, and T-15/T-16 pass on the promoted pad in the #435 records
+(`sim/mc/records/20261205T092659Z-*`, not yet cited; their negative controls no longer
+detect). The earlier antenna-diode skew campaigns remain in the archive. In this campaign, **T-19 is the recorded failure** (the adopted receiver's
 slow asymmetric output edge widens the capture aperture past the 150 ps row at the
 low-supply ss/sf corners; `sim/mc/records/20261123T094302Z-t19/`, #190 tracks the
 output-stage work), so analog stays `unmet` — on that failure, not on T-10.
@@ -157,7 +158,8 @@ passes the 100 fF screen at all 45 corners. T-24 awaits clock-pin sweeps
 and extraction of the landing and routing. Its 0.5 A positive pulse exceeds the 3.5 V PADI
 screen in both supply states. T-25 remains open for the q314 secondary-clamp revision.
 
-Seven gaps await measurements on the promoted pad in #435. The earlier antenna-diode
+Seven gaps await signoff citation of the promoted-pad reruns (#435 records; DR-0031,
+"Promoted-pad requalification"). The earlier antenna-diode
 channel-eye record covered T-01, T-09, T-15, T-16, T-18 and T-26, and the clock-path
 record covered T-17. Item 8 retains their historical readings. T-20, T-21 and T-29
 remain open in #194, #195 and #176.

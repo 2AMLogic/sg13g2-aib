@@ -1,0 +1,206 @@
+{
+  "record": "clock-path",
+  "utc_stamp": "20261205T092241Z",
+  "kind": "simulated",
+  "claim_scope": "CH (modeled channel CH-3MM-RC, nominal); stimulus is an ideal 50 % complementary 500 MHz clock",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "klt_exit_code": 0,
+  "corners": 45,
+  "rows": {
+    "T-02": {
+      "verdict": "reported",
+      "pass": 180,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    },
+    "T-04": {
+      "verdict": "reported",
+      "pass": 225,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    },
+    "T-17": {
+      "verdict": "pass",
+      "pass": 270,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_sf/mixed/-40C",
+        "measurement": "t17_dcd_c",
+        "value": -0.00457419,
+        "why": "smallest margin"
+      }
+    }
+  },
+  "report_only_ranges": {
+    "t02_cf_dr": {
+      "spec_row": "T-02",
+      "min": [
+        5.10926e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        6.0612e-10,
+        "mos_fs/vdd_rx=1.080_vdd_tx=1.080V/125C"
+      ]
+    },
+    "t02_cr_df": {
+      "spec_row": "T-02",
+      "min": [
+        6.18547e-10,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        1.20235e-09,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ]
+    },
+    "t02_df_cf": {
+      "spec_row": "T-02",
+      "min": [
+        -2.15333e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        3.6978e-10,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ]
+    },
+    "t02_dr_cr": {
+      "spec_row": "T-02",
+      "min": [
+        4.00588e-10,
+        "mos_fs/vdd_rx=1.080_vdd_tx=1.080V/125C"
+      ],
+      "max": [
+        5.02055e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ]
+    },
+    "t04_latency_s": {
+      "spec_row": "T-04",
+      "min": [
+        1.744e-10,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        3.95095e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ]
+    },
+    "t04_xlevel_out_f_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.346852,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        -0.0593409,
+        "mos_fs/vdd_rx=1.320_vdd_tx=1.320V/27C"
+      ]
+    },
+    "t04_xlevel_out_r_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.346855,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        -0.059341,
+        "mos_fs/vdd_rx=1.320_vdd_tx=1.320V/27C"
+      ]
+    },
+    "t04_xlevel_pin_f_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.0466811,
+        "mos_ff/vdd_rx=1.200_vdd_tx=1.200V/-40C"
+      ],
+      "max": [
+        0.0319472,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C"
+      ]
+    },
+    "t04_xlevel_pin_r_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.0466812,
+        "mos_ff/vdd_rx=1.200_vdd_tx=1.200V/-40C"
+      ],
+      "max": [
+        0.0319472,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C"
+      ]
+    },
+    "t17_hi_c": {
+      "spec_row": "T-17",
+      "min": [
+        9.90852e-10,
+        "mos_sf/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        1.00555e-09,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C"
+      ]
+    },
+    "t17_hi_cb": {
+      "spec_row": "T-17",
+      "min": [
+        9.90852e-10,
+        "mos_sf/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        1.00555e-09,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C"
+      ]
+    },
+    "t17_per_c": {
+      "spec_row": "T-17",
+      "min": [
+        2e-09,
+        "mos_ff/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        2e-09,
+        "mos_tt/vdd_rx=1.320_vdd_tx=1.320V/27C"
+      ]
+    },
+    "t17_per_cb": {
+      "spec_row": "T-17",
+      "min": [
+        2e-09,
+        "mos_ff/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        2e-09,
+        "mos_tt/vdd_rx=1.320_vdd_tx=1.320V/27C"
+      ]
+    }
+  },
+  "t04_bound": "none: spec/target-spec.md T-04 states no numeric crossing bound; crossing level and latency are reported",
+  "t02_bound": "none: SIM half reports data-to-clock edge times; the capture aperture (T-19) and margin (T-20) are not graded here",
+  "batch_job_ids": [
+    "klt-sim-7a6c91c3c97e",
+    "klt-sim-cbb2345ad4f2",
+    "klt-sim-3e09f127e75d",
+    "klt-sim-2208490e7e2a",
+    "klt-sim-7fed4499f055",
+    "klt-sim-f20d863ebf74",
+    "klt-sim-d665b702ceca",
+    "klt-sim-11d2bb6d519e",
+    "klt-sim-88ae0bae2b24",
+    "klt-sim-4c988daaa7c0",
+    "klt-sim-1f66d51779c7",
+    "klt-sim-9f8746a18e6b",
+    "klt-sim-c10452b95f51",
+    "klt-sim-6b88ca85d91c",
+    "klt-sim-e91c6df7238b"
+  ],
+  "runner_klt_version": [
+    "0.9.0"
+  ]
+}

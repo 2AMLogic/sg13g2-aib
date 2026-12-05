@@ -28,13 +28,14 @@ sys.path.insert(0, str(HERE.parent))
 import gen_common  # noqa: E402  (write_or_check)
 
 # The graded STAT rows (sim/mc/README.md). T-10 passes on the #398 adoption record
-# (the supply-referenced cell landed from the #386 study); T-15 / T-16 are the #398
-# re-runs on the split cells. T-19 passes and is out of scope; T-13 / T-14 have no record
-# on main (#136).
+# (the supply-referenced cell landed from the #386 study). T-15 / T-16 are the #435
+# re-runs on the promoted diodevdd_2kv pad (DR-0031), which supersede the #398 split
+# records 20261123T093311Z-t15 / -t16 on the antenna-diode pad. T-19 passes and is out
+# of scope; T-13 / T-14 have no record on main (#136).
 RECORDS = [
     ("T-10 receiver threshold", "records/20261123T092848Z-t10"),
-    ("T-15 RX data-to-data skew (CH)", "records/20261123T093311Z-t15"),
-    ("T-16 RX data-to-clock skew (CH)", "records/20261123T093311Z-t16"),
+    ("T-15 RX data-to-data skew (CH)", "records/20261205T092659Z-t15"),
+    ("T-16 RX data-to-clock skew (CH)", "records/20261205T092659Z-t16"),
 ]
 
 # The record's own pooled and per-corner figures reproduce bit-for-bit from the
@@ -62,13 +63,15 @@ inferred from sample order. The generator cross-checks each table's totals again
 record's own pooled `monte_carlo` block and `failed` count, and every per-corner mean and
 sigma against its `by_corner` entry; a mismatch fails the script.
 
-T-10, T-15 and T-16 are the 2026-11-23 records of the #398 receive split (the data
-lanes on the adopted supply-referenced receiver, the clock legs on the committed
-inverter): T-10 passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner, and
-the T-15 / T-16 rows are unchanged by the adoption (their 2026-11-20 #385 predecessors,
-on the pre-split cell, read within a fraction of a sigma of these). All three tables say
-where the binding corner sits. The failing 2026-11-08 T-10 record stays committed as
-append-only evidence of the pre-adoption cell.
+T-10 is the 2026-11-23 record of the #398 receive split (the supply-referenced
+receiver): it passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner.
+T-15 and T-16 are the 2026-12-05 re-runs on the promoted `diodevdd_2kv` pad (DR-0031;
+`design/aib_pad_esd.spice` at `3cb704eb`): both pass the 7-sigma gate with no
+out-of-limit draw on any corner, and both negative controls (an extra 500 fF at the
+degraded lane's receiver input) read `not_detected` in these records (`sim/mc/README.md`).
+The 2026-11-23 T-15 / T-16 records on the antenna-diode pad stay committed as
+append-only evidence, as does the failing 2026-11-08 T-10 record. All three tables say
+where the binding corner sits.
 
 """
 

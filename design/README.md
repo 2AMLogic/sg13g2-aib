@@ -120,7 +120,9 @@ this split; the landed re-run reproduces it (below).
 
 **Recorded results on the #398 receiver split.** The channel, clock-path and RX skew
 simulations below used the antenna-diode pad. The DR-0031 data RX now peaks at 55.80 fF on T-24.
-The channel, clock and skew measurements on the promoted assembly await #435.
+The channel, clock and skew measurements on the promoted assembly are the #435 records
+(`sim/channel-eye/records/20261205T091425Z-ch/`, `sim/clock-path/records/20261205T092241Z/`,
+`sim/mc/records/20261205T092659Z-*`; DR-0031, "Promoted-pad requalification").
 
 | Quantity | Result | Record |
 |---|---|---|
