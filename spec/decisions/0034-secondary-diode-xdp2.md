@@ -221,7 +221,8 @@ the #251 deck) recorded 19.92 ps.
 
 What this closes is T-16's single-instance `SIM` leg over the modeled channel, at the
 spread, on this cell. It is CH only. The `SIM-MC` leg on the promoted assembly is still
-#435's, as are the declared-load grid and the other channel rows.
+#435's, as are the declared-load grid and the other channel rows. They were recorded on
+2026-12-05: the #435 records listed under DR-0031, "Promoted-pad requalification".
 
 ## What is not shown
 
@@ -244,5 +245,7 @@ spread, on this cell. It is CH only. The `SIM-MC` leg on the promoted assembly i
   are not re-run here (#435).
 - **T-24 is the schematic estimate** on the data RX pad only: no pad landing, routing,
   package, or clock-pin sweep. T-12's 100 fF is the *total* far-end load.
-- **T-16 is the `SIM` leg, single instance, CH only.** No mismatch (`SIM-MC`) run on this
-  cell, no TC value, and no declared-load grid: `ch_device_load=0` is screened, not swept.
+- **T-16 is the `SIM` leg, single instance, CH only.** No TC value. The mismatch
+  (`SIM-MC`) runs and the declared-load grid on this cell are the #435 records (DR-0031,
+  "Promoted-pad requalification"); the declared-load spread record reads a T-01
+  window-boundary double count at two corners (#494).

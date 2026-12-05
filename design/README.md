@@ -100,8 +100,9 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
 
 Known open points: T-24's total pin load (the schematic estimate is 86.57 fF; DR-0031's
 first-order sum with the pad landing is about 109 fF, and no extraction or clock-pin sweep
-exists) and T-16's mismatch leg on this cell (DR-0034; #435). DR-0017 states the original
-T-24/T-25 trade. The forwarded-clock alignment (DLL) is out of scope.
+exists) and the T-15 / T-16 negative controls, which no longer detect on the committed
+bench (#493); both skew rows pass on this cell (#435 records, below). DR-0017 states the
+original T-24/T-25 trade. The forwarded-clock alignment (DLL) is out of scope.
 
 ## Receive split (#398): the data lanes take the supply-referenced receiver
 
@@ -127,7 +128,9 @@ this split; the landed re-run reproduces it (below).
 
 **Recorded results on the #398 receiver split.** The channel, clock-path and RX skew
 simulations below used the antenna-diode pad. The DR-0031 data RX now peaks at 55.80 fF on T-24.
-The channel, clock and skew measurements on the promoted assembly await #435.
+The channel, clock and skew measurements on the current cell are the #435 records
+(`sim/channel-eye/records/20261205T101615Z-ch/`, `sim/clock-path/records/20261205T101615Z/`,
+`sim/mc/records/20261205T101615Z-*`; DR-0031, "Promoted-pad requalification").
 
 | Quantity | Result | Record |
 |---|---|---|

@@ -42,8 +42,10 @@ derives `item6/digital-spec.json` (a ratified JSON row list for the five determi
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `6.analog` cites the `klt yield` reports under
 `sim/mc/records/` with `rows`, and `spec_rows."6.analog"` declares all six STAT rows. T-10 passes.
-T-13/T-14 await #136, and T-15/T-16 await mismatch runs on the promoted pad
-in #435. The earlier antenna-diode skew campaigns remain in the archive. In this campaign, **T-19 is the recorded failure** (the adopted receiver's
+T-13/T-14 await #136, and T-15/T-16 pass on the promoted pad in the #435 records
+(`sim/mc/records/20261205T101615Z-t15/` and `-t16/` at `415582ef`, not yet cited; the
+`20261205T092659Z-*` set is the DR-0031-cell baseline, pinned to `3cb704eb`; their negative controls no longer
+detect). The earlier antenna-diode skew campaigns remain in the archive. In this campaign, **T-19 is the recorded failure** (the adopted receiver's
 slow asymmetric output edge widens the capture aperture past the 150 ps row at the
 low-supply ss/sf corners; `sim/mc/records/20261123T094302Z-t19/`, #190 tracks the
 output-stage work), so analog stays `unmet` — on that failure, not on T-10.
@@ -165,7 +167,8 @@ in both supply states with the conducting secondary clamp ([DR-0034](../spec/dec
 proposed; the q314 ruling): peak PADI is 2.338 V powered and 1.138 V unpowered, against
 6.346 V and 5.146 V on the antenna diode (`sim/esd-transient/records/20261203T175539Z/`).
 
-Six gaps await measurements on the promoted pad in #435. The earlier antenna-diode
+Six gaps await signoff citation of the promoted-pad reruns (#435 records; DR-0031,
+"Promoted-pad requalification"). The earlier antenna-diode
 channel-eye record covered T-01, T-09, T-15, T-16, T-18 and T-26, and the clock-path
 record covered T-17; T-16 alone is re-cited, from the DR-0034 grid (its single-instance
 `SIM` leg at the channel R/C spread, physical receiver connection). Item 8 retains the
