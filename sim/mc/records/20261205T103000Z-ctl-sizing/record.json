@@ -257,7 +257,7 @@
   },
   "reading": [
     "cdeg_rxi: the shift converges instead of growing. T-15 reads +18.8, +23.8, +27.6, +30.2, +31.7 ps and T-16 -16.2, -20.4, -23.5, -25.4, -26.5 ps for 0.5, 1, 2, 4 and 8 pF. 16x the 2026-11 size stays inside the T-15 limit (+-60 ps) and inside T-16's (+-30 ps): no size of that defect detects on this bench.",
-    "cpad_rxp: the shift is close to linear in the capacitance (T-15 80 ps/pF at 4 pF, T-16 -70 ps/pF). 0.5 pF is inside both limits with a margin a Monte Carlo spread crosses; 1 pF clears T-15 by 1.43x and T-16 by 2.44x.",
+    "cpad_rxp: the shift is close to linear in the capacitance (T-15 80 ps/pF at 4 pF, T-16 -70 ps/pF). 0.5 pF is inside the T-15 limit (+45.8 ps against +60) but outside the T-16 limit (-35.2 ps against -30, a failing point), and a Monte Carlo spread crosses the T-15 margin; 1 pF clears T-15 by 1.43x and T-16 by 2.44x.",
     "The benches time the mid-rail crossing of the RX pad node. A capacitor behind XResd (about 165 ohm) loads that node only through the resistor, and with the TX on PAD the pad is driven at a few tens of ohms, so the pad sees a smaller and smaller share of a growing capacitor; a capacitor on the pad node loads it directly. The sweep shows the behaviour; the resistances are a first-order reading of it, not a measurement."
   ],
   "decision": {

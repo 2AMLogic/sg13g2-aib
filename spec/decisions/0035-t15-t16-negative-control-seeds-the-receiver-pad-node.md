@@ -55,7 +55,7 @@ capacitor on `rxp` loads the measured node directly.
    | `rxp` | **1.5 pF** | **+124.2 ps (2.07x)** | **-108.4 ps (3.61x)** |
    | `rxp` | 2 pF | +162.5 ps (2.71x) | -142.3 ps (4.74x) |
    | `rxp` | 4 pF | +320.9 ps (5.35x) | -278.2 ps (9.27x) |
-   | `rxi` (the 2026-11 node) | 0.5 pF | +18.8 ps | -16.3 ps |
+   | `rxi` (the 2026-11 node) | 0.5 pF | +18.8 ps | -16.2 ps |
    | `rxi` | 2 pF | +27.6 ps | -23.5 ps |
    | `rxi` | 8 pF | +31.7 ps | -26.5 ps |
 
@@ -91,7 +91,7 @@ runner klt 0.9.0.
 
 | | T-15 (`records/20261205T103200Z-t15/`) | T-16 (`records/20261205T103200Z-t16/`) |
 |---|---|---|
-| Nominal | **pass**: mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower bound 9.88 against 7); 0 of 900 draws outside ±60 ps, worst -14.8 ps | **pass**: mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower bound 7.43 against 7); 0 of 1800 draws outside ±30 ps, worst -11.1 ps |
+| Nominal | **pass**: mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower bound 9.88 against 7); 0 of 900 draws outside ±60 ps, worst +17.0 ps | **pass**: mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower bound 7.43 against 7); 0 of 1800 draws outside ±30 ps, worst +13.3 ps |
 | Control | **detected**: 900 of 900 draws outside ±60 ps; mean +134.1 ps, sigma 26.0 ps, range +81.8 to +212.4 ps | **detected**: 900 of 900 draws outside ±30 ps; mean -109.0 ps, sigma 17.8 ps, range -164.8 to -72.9 ps |
 | Least-shifted control corner | `ff/1.320V/-40C`, mean +85.3 ps (1.42x) | `ff/1.320V/-40C`, mean -78.6 ps (2.62x) |
 | Most-shifted control corner | `ss/1.080V/125C`, mean +202.7 ps | `ss/1.080V/125C`, mean -150.6 ps |

@@ -49,7 +49,7 @@
     "sigma": 5.594221161104704,
     "min": -14.7598,
     "max": 17.04858,
-    "tail": "worst draw -14.8 ps against the -60 limit; zero draws outside +-60 ps",
+    "tail": "worst draw +17.0 ps against the +60 limit; zero draws outside +-60 ps",
     "empirical_yield": 1.0,
     "empirical_yield_ci": {
       "low": 0.9959096334824296,
@@ -108,5 +108,5 @@
   "runner_klt_version": [
     "0.9.0"
   ],
-  "note": "T-15 PASSES the 7-sigma gate on the DR-0034 pad with the implemented TX on PAD: pooled over the 45-corner grid mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 with lower bound 9.88 against 7; no draw outside +-60 ps, worst -14.8 ps. The negative control detects (DR-0035): the seeded 1.5 pF at the degraded lane's receiver pad node puts all 900 of 900 control draws outside +-60 ps (mean +134.1 ps, sigma 26.0 ps, range +81.8 to +212.4 ps); the least-shifted corner, ff/1.320V/-40C, still clears the limit by 1.42x on its mean. It replaces the 500 fF at rxi that the 2026-11 controls seeded and that no longer detects on this bench (issue #493). Supersedes 20261123T093311Z-t15 (antenna-diode pad, TX behind a second XResd), which stays untouched as append-only evidence; per-corner reading in sim/mc/per_corner.md. The limits, the seeds, the counts and the sigma convention are unchanged; nothing was tuned."
+  "note": "T-15 PASSES the 7-sigma gate on the DR-0034 pad with the implemented TX on PAD: pooled over the 45-corner grid mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 with lower bound 9.88 against 7; no draw outside +-60 ps, worst +17.0 ps. The negative control detects (DR-0035): the seeded 1.5 pF at the degraded lane's receiver pad node puts all 900 of 900 control draws outside +-60 ps (mean +134.1 ps, sigma 26.0 ps, range +81.8 to +212.4 ps); the least-shifted corner, ff/1.320V/-40C, still clears the limit by 1.42x on its mean. It replaces the 500 fF at rxi that the 2026-11 controls seeded and that no longer detects on this bench (issue #493). Supersedes 20261123T093311Z-t15 (antenna-diode pad, TX behind a second XResd), which stays untouched as append-only evidence; per-corner reading in sim/mc/per_corner.md. The limits, the seeds, the counts and the sigma convention are unchanged; nothing was tuned."
 }

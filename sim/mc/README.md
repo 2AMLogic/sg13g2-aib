@@ -152,8 +152,8 @@ margin; the two-edge DDR disposition at the receiver outputs is recorded in
 pass the 7-sigma gate on the DR-0034 pad with the implemented TX on PAD, and both controls
 detect.** At the committed counts and seeds, 0 errored draws in all four reports, T-15 reads
 mean +2.0 ps / sigma 5.6 ps (sigma-to-spec 10.37, lower bound 9.88; 0 of 900 draws outside
-+-60 ps, worst -14.8 ps) and T-16 mean +1.2 ps / sigma 3.7 ps (sigma-to-spec 7.69, lower
-bound 7.43; 0 of 1800 draws outside +-30 ps, worst -11.1 ps). The nominal means are unchanged
++-60 ps, worst +17.0 ps) and T-16 mean +1.2 ps / sigma 3.7 ps (sigma-to-spec 7.69, lower
+bound 7.43; 0 of 1800 draws outside +-30 ps, worst +13.3 ps). The nominal means are unchanged
 against 2026-11-23; T-16's lower bound moved from 8.38 to 7.43 while four inputs changed at
 once (the pad diode, `XResd`, the TX connection and `XDp2`), so the comparison cannot say
 which moved it. The gate is met and nothing was tuned. The 2026-11 records stay untouched
@@ -173,7 +173,7 @@ of the bench the controls run):
 
 | seeded node | extra capacitance | T-15 shift | T-16 shift |
 |---|---:|---:|---:|
-| `rxi` (2026-11 defect) | 0.5 pF | +18.8 ps | -16.3 ps |
+| `rxi` (2026-11 defect) | 0.5 pF | +18.8 ps | -16.2 ps |
 | `rxi` | 8 pF | +31.7 ps | -26.5 ps |
 | `rxp` (adopted) | 0.5 pF | +43.2 ps (0.72x) | -36.4 ps (1.21x) |
 | `rxp` | 1 pF | +85.9 ps (1.43x) | -73.3 ps (2.44x) |
