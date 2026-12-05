@@ -120,6 +120,49 @@ class GeneratorTests(unittest.TestCase):
         # and the timeout must still leave real margin over the measured per-corner cost
         self.assertGreater(gen.SPREAD_TIMEOUT_S, 10 * 22)
 
+    def test_t16_recheck_requests_follow_the_251_conventions(self):
+        """DR-0034 (issue #196): the T-16 re-check is the CH request with only its corners,
+        its parameter axis, its netlist and its timeout changed, so no measurement or limit
+        can drift from the row's graded window. Screen: the #251 study's four corners
+        (mos_ss, mos_fs; 1.08 V; -40 and 125 C) at kr = kc = 1.2 in both receiver deck
+        modes. Grid: PVT-FULL once per (kr, kc) pair in the physical receiver connection."""
+        ch = json.loads((HERE / "request_ch_1g.json").read_text())
+        screen = json.loads((HERE / "request_t16_xdp2_screen.json").read_text())
+        grid = json.loads((HERE / "request_t16_xdp2_grid.json").read_text())
+
+        def units(r):
+            c = r["corners"]
+            pvt = len(c["process"]) * len(next(iter(c["supply_v"].values()))) * len(c["temperature_c"])
+            return pvt, pvt * len(c["params"]["ch_kr"])
+
+        for r, want in ((screen, 8), (grid, 180)):
+            self.assertEqual(r["netlist"], "tb_ch_spread.cir")
+            self.assertEqual(r["measurements"], ch["measurements"])
+            self.assertEqual(r["analysis"], ch["analysis"])
+            self.assertEqual(r["options"]["timeout_s"], gen.SPREAD_TIMEOUT_S)
+            p, u = units(r)
+            # zipped by index: every parameter list names the same number of rows
+            self.assertEqual(len({len(v) for v in r["corners"]["params"].values()}), 1)
+            self.assertEqual(u, want)
+            self.assertEqual(u // p, len(r["corners"]["params"]["ch_kr"]))
+        # the screen is the sizing study's four corners, not a PVT-FULL grid
+        self.assertEqual(units(screen)[0], 4)
+        self.assertEqual([p["name"] for p in screen["corners"]["process"]], ["mos_ss", "mos_fs"])
+        self.assertEqual(next(iter(screen["corners"]["supply_v"].values())), [1.08])
+        self.assertEqual(screen["corners"]["temperature_c"], [-40, 125])
+        self.assertEqual(screen["corners"]["params"],
+                         {"ch_kr": [1.2, 1.2], "ch_kc": [1.2, 1.2], "ch_device_load": [0, 1]})
+        # the grid is the study's finalist validation grid, in the physical receiver connection
+        self.assertEqual(units(grid)[0], 45)
+        c = grid["corners"]
+        self.assertEqual(sorted(zip(c["params"]["ch_kr"], c["params"]["ch_kc"])),
+                         [(0.8, 0.8), (0.8, 1.2), (1.2, 0.8), (1.2, 1.2)])
+        self.assertEqual(c["params"]["ch_device_load"], [1, 1, 1, 1])
+        # both come out of the one PVT-FULL table: full bundles, on-grid values
+        import pvt_full
+        for r in (screen, grid):
+            self.assertEqual(pvt_full.check_corners(r["corners"], "t16"), [])
+
     def test_nominal_and_spread_use_the_same_declared_rx_load(self):
         def cards(path):
             return [line for line in path.read_text().splitlines()
