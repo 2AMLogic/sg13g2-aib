@@ -2,6 +2,20 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+## Entries
+
+### 2026-12-04
+
+- **PR #483**: test(layout): enforce exact record counts in the PEX self-test
+- **Issue #482** (closed): Use one directory glob to check the PEX runner’s one-record contract
+- **PR #481**: test(layout): drop the redundant sleep in the pex runner self-test
+- **Issue #480** (closed): Remove the redundant timestamp wait from the PEX runner self-test
+
+### 2026-12-03
+
+- **PR #478**: test(layout): skip archived records in the pex self-test fixture
+- **Issue #476** (closed): Skip archived PEX records when staging the runner self-test
+
 ### 2026-12-02
 
 - **PR #473**: chore(sim): remove the closed rx-threshold-study scaffolding and its CI coupling
