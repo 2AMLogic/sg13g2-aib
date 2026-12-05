@@ -10,7 +10,8 @@ V_xmclamp VDDIO sense_xmclamp 0
 XMclamp sense_xmclamp VSS VSS VSS sg13_lv_nmos w=40u l=0.35u ng=20 m=1
 V_xresd PAD sense_xresd 0
 XResd sense_xresd PADI VSS rppd w=2u l=1u m=1 b=0
-XDp2 PADI VDDIO dpantenna l=2u w=2u
+V_xdp2 PADI sense_xdp2 0
+XDp2 VDDIO sense_xdp2 VSS diodevdd_2kv m=1
 V_xmn2 VSS sense_xmn2 0
 XMn2 PADI VSS VSS sense_xmn2 sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 .ends

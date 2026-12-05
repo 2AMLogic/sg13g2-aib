@@ -3,7 +3,7 @@
 * Pin order from layout/lvs/aib_io_rx.ref.spice. The archived LVS match
 * used the earlier antenna-diode reference (see layout/lvs/README.md).
 * Built from the item 1 netlists, whose text is inlined verbatim below:
-*   design/aib_pad_esd.spice sha256:3cb704eb07544c97702c141626fe54285850dfc17a7ca20932c3bc24c6609489
+*   design/aib_pad_esd.spice sha256:415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f
 *   design/aib_rx_data.spice sha256:7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774
 .subckt aib_io_rx DOUT PAD VDDIO VSS
 Xesd PAD PADI VDDIO VSS aib_pad_esd
@@ -16,7 +16,7 @@ XDp1 VDDIO PAD VSS diodevdd_2kv m=1
 XMn1 PAD VSS VSS VSS sg13_lv_nmos w=20u l=0.13u ng=10 m=1
 XMclamp VDDIO VSS VSS VSS sg13_lv_nmos w=40u l=0.35u ng=20 m=1
 XResd PAD PADI VSS rppd w=2u l=1u m=1 b=0
-XDp2 PADI VDDIO dpantenna l=2u w=2u
+XDp2 VDDIO PADI VSS diodevdd_2kv m=1
 XMn2 PADI VSS VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 .ends
 ** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}

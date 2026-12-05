@@ -1,6 +1,6 @@
-* T-25 SIM leg (issue #196, DR-0031): the 0.5 A ESD discharge transient on the committed
-* aib_pad_esd netlist (XDp1 = diodevdd_2kv). Circuit body only (klt sim owns the .control
-* block). Both pulse polarities fire in one transient window per supply state -- Ipos
+* T-25 SIM leg (issue #196, DR-0031; re-run for DR-0034): the 0.5 A ESD discharge
+* transient on the committed aib_pad_esd netlist (XDp1 and XDp2 = diodevdd_2kv). Circuit
+* body only (klt sim owns the .control block). Both pulse polarities fire in one transient window per supply state -- Ipos
 * injects into PAD at t = 1 ns, Ineg draws out of PAD at t = 51 ns -- and the request's two
 * tran steps alter Vddio between powered (1.2 V) and unpowered (0 V, the discharge case);
 * the measurement windows never overlap a pulse from the other polarity.
@@ -11,9 +11,10 @@
 *   Xpadi -- Vmeas_padi holds PADI at 0 V for the original 50 mA current screen.
 *            The series XResd probe on Xpad measures current in the implemented branch.
 * Xpad uses the aib_io_rx assembly: the ESD network at PAD and the data receiver
-* at PADI. Ideal ammeters in series with existing terminals report signed
-* currents on this stressed copy. The generated pad_sensed.inc derives its devices
-* and sizes from design/aib_pad_esd.spice.
+* at PADI. Ideal ammeters in series with existing terminals (XDp1, XMn1 and XResd at PAD,
+* XMclamp at VDDIO, XDp2 at PADI, XMn2's bulk at VSS) report signed currents on this
+* stressed copy. The generated pad_sensed.inc derives its devices and sizes from
+* design/aib_pad_esd.spice.
 * The three mc_ steps characterise the conduction models the transient credits, at the
 * sizes the committed netlist uses, with the same PDK library cards (no design copy):
 *   mc_dio_fwd       diodevdd_2kv anode swept, cathode on the powered 1.2 V rail

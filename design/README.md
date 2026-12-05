@@ -73,12 +73,17 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   than the rise. With the balanced predriver, the earlier pad passed T-16 at 45/45 corners.
 - `aib_pad_esd`: `XDp1` is the PDK pad diode `diodevdd_2kv` (`sg13g2_esd.lib`, shipped
   `DEV_A=35`; was the 4.5u x 4.5u `dpantenna`), adopted by DR-0031 (issue #196, operator
-  ruling q210). The T-24 total pin-load target is 100 fF. The
-  pre-layout data RX (ESD and receiver) measures 55.80 fF worst at full bias, FF, 1.08 V, 125 °C
-  (`sim/dc-static/records/20261203T200536Z/`), passing the 100 fF target across
-  PVT-FULL. On the same pad, the positive 0.5 A T-25 pulse drives PADI to
-  6.346 V powered and 5.146 V unpowered against 3.5 V. The operator assigned
-  the secondary clamp revision to q314. `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
+  ruling q210). `XDp2`, the secondary clamp at PADI, is the same PDK pad diode (was the
+  2u x 2u `dpantenna`), adopted by DR-0034 (issue #196, operator ruling q314). The T-24 total
+  pin-load target is 100 fF. The pre-layout data RX (ESD and receiver) measures
+  62.23 / 69.95 / 86.57 fF worst case at 0 / half / full VDDIO, binding at full bias, FF,
+  1.08 V, 125 °C (`sim/dc-static/records/20261205T073331Z/`): inside the 100 fF target across
+  PVT-FULL as the schematic estimate, 20.3 / 23.5 / 30.8 fF of it the secondary clamp. On the
+  same pad, the positive 0.5 A T-25 pulse takes PADI to 2.338 V powered and 1.138 V unpowered
+  against 3.5 V, with 23.4 mA in `XDp2` (`sim/esd-transient/records/20261205T073253Z/`);
+  it took 6.346 V and 5.146 V on the antenna diode. T-16's single-instance SIM leg keeps
+  23.42 ps of margin at the channel R/C spread on this cell
+  (`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`). `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
   predates it). Layout is stale against this cell (#435).
 - `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). On the earlier antenna-diode pad, the channel-bench T-16 margin at the
   declared kr = kc = 1.2 corner was 1.331 ps; with this change the worst margin over PVT-FULL x the four
@@ -93,8 +98,10 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   resistor size by comparing the generator table against this netlist on every push
   (`python3 -I layout/gen_io_column.py --check`).
 
-Known open point: T-25's SIM leg fails (DR-0031); DR-0017 states the original trade and
-what would reverse it. The forwarded-clock alignment (DLL) is out of scope.
+Known open points: T-24's total pin load (the schematic estimate is 86.57 fF; DR-0031's
+first-order sum with the pad landing is about 109 fF, and no extraction or clock-pin sweep
+exists) and T-16's mismatch leg on this cell (DR-0034; #435). DR-0017 states the original
+T-24/T-25 trade. The forwarded-clock alignment (DLL) is out of scope.
 
 ## Receive split (#398): the data lanes take the supply-referenced receiver
 

@@ -6,12 +6,12 @@ record: the output of `klt signoff --manifest` for that manifest. Of the 22 T1
 rows (11 items x analog and digital partitions), item 1 (both partitions), `2.analog`, `2.digital`, `3.analog`, `3.digital`, `4.digital`, `5.digital`, `7.digital`, `11.digital` and items 9
 and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1 / digital attestation", "Attest item 1 (analog)",
 "Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `4.analog` reads `unmet` / `check_failed` and `11.analog` `unmet` / `lvs_did_not_pass` (see "Item 4 (LVS)": the column LVS against the DR-0031 reference is a `mismatch`); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
-and `5.analog` `unmet` / `check_failed` (see "Item 5 / analog evidence" — the T-25 transient
-record fails its DR-0031 isolation bound);
+and `5.analog` `unmet` / `partial_coverage` (see "Item 5 / analog evidence" — no cited
+row fails, ten declared gaps remain);
 `7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the cited `klt pex`
 runs extracted the cells and graded nothing, which is not the same as a spec row failing);
-`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — two recorded rows
-fail (T-19 on the #398 receiver and T-25 on the DR-0031 data RX pad), so the aggregate's envelope is `status: fail`; that is the report following the records,
+`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — one recorded row
+fails (T-19 on the #398 receiver), so the aggregate's envelope is `status: fail`; that is the report following the records,
 not a spec target being missed by the report);
 every other row reads
 `unmet` / `no_evidence`, which is the honest state until evidence is cited. Evidence paths resolve
@@ -147,22 +147,31 @@ extracts zero devices from the PDK diode cell, which the PDK LVS rule models as
 one three-terminal device. Issue #435 covers the redraw and the work to align
 the extractor and reference with that device. A passing comparison of the shipped primitive and its
 three terminals is the positive control for LVS of the redrawn cells and column.
+DR-0034 (#196) made the secondary diode `Dp2` the same PDK subcircuit, and the references
+were regenerated for it: each I/O unit carries one more placeholder card than the cited
+reports compared. The LVS reports were not re-run for that change (out of scope there; the
+verdict is a `mismatch` on either reference), so the cited counts describe the DR-0031
+references.
 
 ## Item 5 / analog evidence
 
-`5.analog` cites three `klt sim` reports as a list, each naming the `rows` it covers, and
-`spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, seven covered and
-eleven declared gaps. The item reads **`unmet` / `check_failed`** with
-`failed_rows: ["T-25"]` and `uncovered_rows: []`. The simulated data RX pad
-passes the 100 fF screen at all 45 corners. T-24 awaits clock-pin sweeps
-and extraction of the landing and routing. Its 0.5 A positive pulse exceeds the 3.5 V PADI
-screen in both supply states. T-25 remains open for the q314 secondary-clamp revision.
+`5.analog` cites four `klt sim` reports as a list, each naming the `rows` it covers, and
+`spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, eight covered and
+ten declared gaps. The item reads **`unmet` / `partial_coverage`** with
+`failed_rows: []` and `uncovered_rows: []`: every cited row passes and the gaps keep it
+unmet. The simulated data RX pad passes the 100 fF screen at all 45 corners (86.57 fF worst
+case with the DR-0034 secondary clamp). T-24 awaits clock-pin sweeps
+and extraction of the landing and routing. T-25's 0.5 A pulse now passes the 3.5 V PADI screen
+in both supply states with the conducting secondary clamp ([DR-0034](../spec/decisions/0034-secondary-diode-xdp2.md),
+proposed; the q314 ruling): peak PADI is 2.338 V powered and 1.138 V unpowered, against
+6.346 V and 5.146 V on the antenna diode (`sim/esd-transient/records/20261203T175539Z/`).
 
-Seven gaps await signoff citation of the promoted-pad reruns (#435 records; DR-0031,
+Six gaps await signoff citation of the promoted-pad reruns (#435 records; DR-0031,
 "Promoted-pad requalification"). The earlier antenna-diode
 channel-eye record covered T-01, T-09, T-15, T-16, T-18 and T-26, and the clock-path
-record covered T-17. Item 8 retains their historical readings. T-20, T-21 and T-29
-remain open in #194, #195 and #176.
+record covered T-17; T-16 alone is re-cited, from the DR-0034 grid (its single-instance
+`SIM` leg at the channel R/C spread, physical receiver connection). Item 8 retains the
+historical readings. T-20, T-21 and T-29 remain open in #194, #195 and #176.
 **T-12 is covered, not a gap** ([DR-0029](../spec/decisions/0029-t12-conformance-leg.md),
 proposed; #384): the channel model is a declared input (DR-0005), so the row is cited from
 the conformance record `sim/channel-model/records/20261121T000100Z/report.json`, which grades
@@ -180,14 +189,15 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 
 | envelope | rows | result |
 |---|---|---|
-| `sim/dc-static/records/20261203T200536Z/report.json` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners. The record also supplies partial T-24 evidence. Data RX schematic maxima are 41.91 / 46.43 / 55.80 fF at 0 / half / full VDDIO. Full bias at FF, 1.08 V, 125 °C binds. |
+| `sim/dc-static/records/20261205T073331Z/report.json` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners. The record also supplies partial T-24 evidence. Data RX schematic maxima are 62.23 / 69.95 / 86.57 fF at 0 / half / full VDDIO with the DR-0034 secondary clamp (41.91 / 46.43 / 55.80 fF before it). Full bias at FF, 1.08 V, 125 °C binds. |
 | `sim/channel-model/records/20261121T000100Z/report.json` | T-12 | 675/675 corners pass (CH, simulated; netlist vs declared table) |
-| `sim/esd-transient/records/20261203T175539Z/report.json` | T-25 | **Fails** the 3.5 V isolation bound. On the positive pulse, data RX peak PADI is 6.346 V powered and 5.146 V unpowered. |
+| `sim/esd-transient/records/20261205T073253Z/report.json` | T-25 | Passes the 3.5 V isolation bound. On the positive pulse, data RX peak PADI is 2.338 V powered and 1.138 V unpowered; the secondary clamp carries 23.40 mA. All 16 graded measurements pass. |
+| `sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json` | T-16 | Passes. 180/180 units (PVT-FULL x the four (kr, kc) pairs, physical receiver connection), 1440/1440 T-16 measurements inside 470-530 ps; worst margin 23.42 ps. The single-instance `SIM` leg only. |
 
 The declared row set is every row in `spec/target-spec.md` whose verification column has a
 plain `SIM` leg and that is not owned by item 5 / digital or item 6 (`SIM-MC`: T-10, T-13,
 T-14, T-19). **Re-derive it from the spec table** when a row changes — see `sim/README.md`
-("Item 5 / analog: the declared row set") for the eleven gaps and their issues.
+("Item 5 / analog: the declared row set") for the ten gaps and their issues.
 
 ### Two citation rules this item depends on
 
@@ -229,7 +239,8 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
   entry means "the grader did not check this row — verify it by hand", not "checked and
   covered".** Under `5.analog` the five `asserted` rows are exactly the dc-static ones, and they
   are covered on this manifest's word rather than the grader's check. Each was read against
-  `sim/dc-static/records/20261123T091724Z/report.json` by hand (repeated on the #408 re-run and the #398 re-run; the
+  `sim/dc-static/records/20261123T091724Z/report.json` by hand (repeated on the #408 re-run, the #398 re-run and the DR-0034 re-run,
+  `20261205T073331Z`: worst 0.0751 V, 0.842 µA, 42.86-75.10 ohm, 0.0017 mV and 11.57-15.30 kohm; the
   first read was against `20261112T001207Z`); all have bounded, passing
   measurements over the envelope's 45/45 corners:
 
@@ -358,7 +369,7 @@ a backend) and #5494 (one `--top` per run cannot express a link testbench, which
 The citation is deliberate: it is a true `klt pex` report about this layout, and `check_failed`
 naming it leads a reader to the reports, where `no_evidence` would have hidden that the
 extraction exists. `spec_rows."7.analog"` declares all 18 rows as gaps with the reason — the
-seven rows covered by item 5 and its eleven gaps. The promoted-pad reruns are tracked in #435.
+eight rows covered by item 5 and its ten gaps. The promoted-pad reruns are tracked in #435.
 The other item 5 gaps are T-20 (#194), T-21 (#195) and T-29 (#176). T-25 is carried forward as a post-layout gap (#196); T-12 stays
 a declared gap here (DR-0029 keeps it: item 7 has no extracted T-12 measurement; the
 channel-R/C spread campaign that closed #193 and the T-05 campaign the closed #192
@@ -459,9 +470,12 @@ carry extra entries the manifest does not cite; the check is one-directional.
 **Item 8 currently reads `unmet` / `check_failed`, and that is the honest state.**
 T-19 has a committed `klt yield` record whose verdict is `fail` (the #398 adoption's
 recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`), so the
-envelope is `status: fail` and the aggregate says so -- T-19 and T-25 fail among the 30 rows; T-10 now
-passes on the adopted cell (`sim/mc/records/20261123T092848Z-t10/`), the failure this
-item used to carry. The current T-15 and T-16 rows are unmeasured. Their historical passes come from the #398 antenna-diode re-runs
+envelope is `status: fail` and the aggregate says so -- T-19 alone fails among the 30 rows
+(10 pass, 19 are `not-yet-measured`); T-10 passes on the adopted cell
+(`sim/mc/records/20261123T092848Z-t10/`) and T-25 passes on the DR-0034 cell
+(`sim/esd-transient/records/20261205T073253Z/`), the two failures this item used to carry.
+The current T-15 row is unmeasured, and the current T-16 row carries its single-instance `SIM`
+reading only (DR-0034); item 6 keeps both rows declared gaps. Their historical passes come from the #398 antenna-diode re-runs
 (`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the
 2026-11-10 failing ones. No spec target, limit or comparator was changed, and no record
 under `sim/*/records/` was touched, to produce it. The `met` reading it replaced was an artefact of those
@@ -491,8 +505,8 @@ through `sim/dc-static/cold_start.sh`.
 Both analog cold starts judge whether the analyses ran, not the electrical
 verdict: `sim/harness/check_report_complete.py` reads the `klt sim` report and
 requires every corner, step and declared measurement to have run and carry a
-value. A measured limit violation (klt exit 3, including the failed T-25
-isolation screen) passes the cold start and fails its row in item 5. An aborted
+value. A measured limit violation (klt exit 3; the DR-0031 T-25
+record was such a case) passes the cold start and fails its row in item 5. An aborted
 analysis (an unknown subcircuit, a missing include, klt exit 4) fails it; the ESD
 runner then writes no record. The smoke and ESD runners
 write timestamped records. Retain a fresh smoke record when the simulator pin
