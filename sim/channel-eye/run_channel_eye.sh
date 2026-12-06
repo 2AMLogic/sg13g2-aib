@@ -38,7 +38,7 @@ case "${kind}" in
     units="$(packed)" ;;
   tc) req=request_tc_1g.json ; claim="TC (L2 wire-bond loopback, declared values)" ;;
   l1) req=request_l1_1g.json
-    claim="TC (L1 on-die loopback: RC model at three paired R/C settings, without route inductance per DR-0009; T-09 peaks and cumulative times reported only)"
+    claim="TC (L1 on-die loopback: RC model at three paired R/C settings, without route inductance per DR-0009; T-09 peaks and longest single excursions reported only)"
     # l1 declares timeout_s 480, so the fleet allows floor((3600 - 120) / 480) = 7 units per job:
     # that keeps its 135-corner grid to 20 submits instead of 135 (one submit costs about 45 s).
     units=7 ;;

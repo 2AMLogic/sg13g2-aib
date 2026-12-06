@@ -17,8 +17,8 @@ the row it grades. On the current cells, the nominal CH run (`20261205T112338Z-c
 and spread run (`20261205T111232Z-ch-spread`, 180 corners) measured maximum pin excursions
 of 0.01895548 and 0.02096615 × VOS respectively, both below 0.25. The maximum cumulative
 time beyond threshold was 0 s in each run. Formal CH citation belongs to #435. Physical
-TC L1 coverage is open. TC L2 exceeds the peak limit at 0.2692231 × VOS, and its longest
-single excursion remains unmeasured (#501).
+TC L1 coverage is open. TC L2 exceeds the peak limit at 0.2692231 × VOS, while its longest
+single excursion passes the 400 ps limit (28-30 ps; `20261206T080342Z-tc`, #501).
 T-29 cites that run as context and still requires a received-bit comparison (#446).
 Issue #176. Builds on [DR-0009](0009-test-configuration-and-loopbacks.md), which defines
 L1 and L2 and is not changed here.
@@ -181,14 +181,23 @@ Two consequences, stated plainly because they are easy to get wrong:
    keeps the L1-routed and L2-bonded pins disjoint, and `test-configuration.md` T-03 bounds
    each setup's wire count separately ("the subset the seat holds", "the pads the package
    allows"). A single build can therefore route some existing TX/RX pairs on die (L1) and
-   bond the others through the package (L2) with **no extra pad and no extra cell**:
+   bond the others through the package (L2) with **no extra pad and no extra cell for data** (clock coverage is the exception, below):
    each pair is one TX and one RX cell either way, and only the route or bond differs.
    - *Coverage.* Wires routed L1 are not bonded, so each mode covers fewer wires than
      a whole-channel build: L1 covers the routed subset and L2 the bonded subset, and the
      two sum to the 22 outbound / 22 inbound wires. The split of the 20 data wires and
-     the clock pair between modes is not designed here (#182). The clock lanes need
-     a pair on each side to exercise forwarded-clock loopback in both modes, which the
-     split must reserve; clock-lane loopback remains outside the evidence regardless.
+     the clock pair between modes is not designed here (#182).
+   - *Clock coverage.* T-04 supplies one CLK/CLKB pair per direction, and the column
+     generator places that pair once, among 20 data and two spare slots. With disjoint
+     fixed routes the pair takes one path only: routed through L1, L2 data has no clock
+     returned through the bonds; bonded for L2, L1 data has no clock returned through the
+     on-die route. A shared sampling clock can still test the data on both paths, but
+     forwarded-clock behavior is covered only on the path the clock actually takes.
+     Covering it on both paths needs a second pair, which the existing pinout does not
+     provide: that is extra or reassigned pins (the coverage that costs is for #182 to
+     account), not something the split gives for free. Clock-lane loopback
+     also remains outside the evidence regardless (the L1 bench's clock lanes use
+     `aib_rx_inv` and `aib_tx_data`, not the clock cells).
    - *OE.* The outbound group is the unit that shares an OE. Enabling the subsets
      independently needs one OE per subset (at least two, plus the clock pair if it is
      split), where the whole-channel build needs one per group. The RTL does not yet
@@ -287,7 +296,8 @@ Two consequences, stated plainly because they are easy to get wrong:
   applies to a shared driver and cannot estimate the load of two independent drivers.
   A **split assignment** (some pairs L1-routed, the others L2-bonded, disjoint, no extra
   pad or cell) is a third, cheaper option that gives both paths on different wires and
-  gives up only same-wire isolation; it is priced in "Split assignment" above and left to
+  gives up same-wire isolation and, because the one clock pair takes one path, forwarded-clock
+  coverage on the other path (and, under a disjoint split, data width per mode); it is priced in "Split assignment" above and left to
   the operator and #182, not declined. Declining the same-wire reading narrows T-29's "both selectable per wire group" as stated
   in Decision 2. If ratification rejects that narrowing, the alternatives are building the
   duplicated pad sets or invoking T-29's ratified **"L1 only" fallback** through a separate
@@ -335,7 +345,7 @@ Two consequences, stated plainly because they are easy to get wrong:
   This verifies independent fixture controls and each fixed path. It cannot demonstrate
   switching paths or isolating package faults on the *same wire*. A split-assignment
   build exercises both paths on one die on different wires, with the same checks applied
-  per subset; it too gives up same-wire isolation.
+  per subset; it too gives up same-wire isolation, and its one clock pair is covered on one path only (see "Split assignment").
 
   Both archived benches held the TX enables high. The November 30 L1 run used
   superseded cells. The December 5 L2 run measured pin excursions on current cells.

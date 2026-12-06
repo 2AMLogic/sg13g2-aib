@@ -47,8 +47,8 @@ PINS = {"a": "rxa", "b": "rxb", "c": "rxc", "cb": "rxcb"}
 L1_RC = [0.8, 1.0, 1.2]
 L1_UNITS = 45 * len(L1_RC)   # PVT-FULL x the three R/C pairs
 L1_UNITS_PER_JOB = 7         # floor((3600 - 120) / 480); run_channel_eye.sh l1 uses the same cap
-# L1 reports all measurements. Its RC model omits route inductance, and the T-09
-# integrals accumulate every excursion in the window (#501).
+# L1 reports all measurements. Its RC model omits route inductance, so its T-09 peaks and
+# longest single excursions (t09_longest_*, #501) carry no physical-route grade.
 GRADED = {
     "ch": {"T-01", "T-09", "T-15", "T-16", "T-18", "T-26"},
     "tc": {"T-09"},

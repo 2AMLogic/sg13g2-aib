@@ -275,8 +275,9 @@ declared); `request_l1_1g.json` is the **L1 on-die loopback** (DR-0033), an RC r
 emulating the model's R and C with its inductance removed per DR-0009 "Limits"
 (`tb_l1.cir`: `chan_rlc` at `l_mm = 0`). L2 grades only T-09 (expected to fail there;
 recorded, not relaxed); its T-01 and T-26 are report-only. L1 reports the T-09 peak excursions on A, B, C and CB
-and the cumulative time each polarity spends beyond its threshold across the 127 ns window.
-The RC model omits route inductance, and #501 tracks the longest individual excursion.
+and the longest single excursion each polarity makes beyond its threshold within the 127 ns window
+(`t09_longest_*`, #501; eight readings, one per pin and polarity).
+The RC model omits route inductance.
 These observations carry no physical-route T-09 grade. L1 also reports T-26 energy and
 T-01 edge counts. Its received-bit comparison is open in #446. T-15/T-16/T-18 are not
 observable in either loopback and are not requested. L1 adds a third corner axis

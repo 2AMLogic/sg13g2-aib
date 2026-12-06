@@ -10,6 +10,7 @@ simulation.
   python3 -I scripts/ci/gen_characterization_report.py --check    # exit 1 on any diff
 """
 import argparse
+import gzip
 import json
 import operator
 import posixpath
@@ -34,6 +35,9 @@ NYM = "not-yet-measured"
 
 
 def load(root, rel):
+    if rel.endswith(".gz"):
+        with gzip.open(root / rel, "rt") as f:
+            return json.load(f)
     return json.loads((root / rel).read_text())
 
 
@@ -80,6 +84,20 @@ def pick(obj, path):
     return obj
 
 
+def aggregate(rec, spec):
+    """Maximum of every per-corner measurement whose name starts with spec["name_prefix"].
+
+    Reads a klt report's corners[].measurements[] directly, for a check whose per-row digest
+    (rows.json) does not separate the limits a row is graded on. The reading must cover every
+    corner: a short list would otherwise pass silently.
+    """
+    values = [m["value"] for c in rec["corners"] for m in c["measurements"]
+              if m["name"].startswith(spec["name_prefix"])]
+    if len(values) != spec["count"]:
+        sys.exit(f"aggregate {spec['name_prefix']}*: found {len(values)} readings, expected {spec['count']}")
+    return max(values)
+
+
 def check_supporting_citations(mapping, historical):
     """A supporting citation can repeat a graded check, or display a raw observation."""
     graded = [(row, e) for row, entries in mapping.items() for e in entries
@@ -105,7 +123,7 @@ def check_supporting_citations(mapping, historical):
 
 def evaluate(root, ev):
     rec = load(root, ev["record"])
-    got = pick(rec, ev["field"])
+    got = aggregate(rec, ev["aggregate"]) if "aggregate" in ev else pick(rec, ev["field"])
     if ev.get("supporting_only") and "op" not in ev:
         return got, None, None
     want = pick(rec, ev["value_field"]) if "value_field" in ev else ev["value"]

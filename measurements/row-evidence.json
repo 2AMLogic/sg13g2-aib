@@ -293,6 +293,19 @@
         "setup": "L2",
         "criterion": "peak",
         "note": "Current DR-0034 pad and direct-drive TX. Four of 720 checks failed on peak overshoot: A/B 0.2675502, C 0.2692231, CB 0.2678272 × VOS against 0.25. Four more accumulated time over 127 ns and exceeded 0.4 ns in total. Those totals cannot grade single-excursion duration (#501). Current-cell L1 fixture evidence remains open in #446."
+      },
+      {
+        "record": "sim/channel-eye/records/20261206T080342Z-tc/report.json.gz",
+        "field": "corners[].measurements[t09_longest_*]",
+        "aggregate": {"name_prefix": "t09_longest_", "count": 360},
+        "op": "<=",
+        "value": 4e-10,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "TC",
+        "basis": "simulated L2 wire-bond loop, longest single excursion beyond threshold over all 360 t09_longest_* readings, s",
+        "setup": "L2",
+        "criterion": "single-excursion duration",
+        "note": "Duration grade from 20261206T080342Z-tc (grades the longest individual excursion per #501; its seven netlist hashes match this head): all 360 readings pass the 400 ps limit; the longest are 28 ps on A/B and 30 ps on C/CB. The same run still fails four peak checks (maximum 0.2692231 × VOS against 0.25), so the L2 peak fails while its duration passes. The cumulative-time values quoted above belong to the December 5 run only."
       }
     ],
     "T-10": [
