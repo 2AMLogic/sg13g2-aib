@@ -4,6 +4,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-06
+
+- **Issue #499** (closed): sim/channel-eye: CH requests still grade T-01 on DOUT edge count after DR-0033 declared it non-probative
+- **PR #502**: fix(sim): grade channel-eye T-01 on sampled bits, report the DOUT edge count
+
 ### 2026-12-05
 
 - **Issue #494** (closed): sim/channel-eye: T-01 edge count double-counts a boundary fall at the slow-fall corner (65 on the DR-0034 cell)
