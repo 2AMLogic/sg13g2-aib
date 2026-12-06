@@ -56,13 +56,17 @@ L2 evidence below also use the 2026-11-23, 2026-12-03 and 2026-12-05 characteriz
   On the current DR-0034 cells (`design/aib_pad_esd.spice` `415582ef`) and the direct-drive
   `tb_body.inc` (`00f413a5`, where `Xtx` connects to `txp` directly), the 45-corner record
   `sim/channel-eye/records/20261205T113137Z-tc/` (`klt` exit 3) **fails T-09 at
-  `mos_ff`/1.32 V/−40 °C** on all four pins (`8` of `720` T-09 measurements fail: peak overshoot
-  `0.2692 × VOS` on `c`, `0.2678 × VOS` on `cb`, `0.2676 × VOS` on `a`/`b` against `0.25 × VOS`;
-  undershoot reaches `0.2346 × VOS` on `a`; dwell above `0.25 × VOS` is `0.96 ns` on `a`/`b`
-  and `1.89–1.92 ns` on `c`/`cb` against `0.4 ns`). That confirms `test-configuration.md`'s
+  `mos_ff`/1.32 V/−40 °C** on all four pins (`8` of `720` T-09 checks fail: four peak overshoot
+  failures — `0.2692 × VOS` on `c`, `0.2678 × VOS` on `cb`, `0.2676 × VOS` on `a`/`b` against
+  `0.25 × VOS`, with undershoot reaching `0.2346 × VOS` on `a` — and four cumulative-time checks
+  integrating a threshold indicator across the 127 ns window `[14, 141) ns`, totaling `0.96 ns`
+  on `a`/`b` and `1.89–1.92 ns` on `c`/`cb` against the `0.4 ns` check limit; the longest single
+  excursion defined by AIB 1.2 Table 18 / Figure 46 is unmeasured in this record). The four peak
+  failures independently establish the overshoot failure and confirm `test-configuration.md`'s
   prediction (`Q ≈ 2`, tens-of-percent overshoot, expected to violate T-09). Earlier archived
-  L2 records (`20261108T221445Z-tc`, `20261110T083756Z-tc`) had reported only `0.0058 × VOS`
-  (`0` fails) because their pre-`2707563` `tb_body.inc` (`468ad582`) wired `Xtx` to `txi`
+  L2 records reported only `0.0077 × VOS` (`20261108T221445Z-tc`, exact `0.007697`) and
+  `0.0058 × VOS` (`20261110T083756Z-tc`, exact `0.005812`; both `0` fails)
+  because their pre-`2707563` `tb_body.inc` (`468ad582`) wired `Xtx` to `txi`
   *behind* `XResd` (the ESD isolation resistor in `aib_pad_esd.spice`), putting series
   resistance ahead of the bond wire and overdamping the 4 nH / 0.5 pF LC loop well below
   `Q = 1`. Neither record was previously referenced by T-29.
@@ -178,10 +182,12 @@ Two consequences, stated plainly because they are easy to get wrong:
    - `SIM` leg, L2: the current-cell, direct-drive record `sim/channel-eye/records/20261205T113137Z-tc/`
      (**supporting only, scope TC**: DR-0034 pad `415582ef`, `tb_body.inc` `00f413a5` with
      `Xtx` driving `txp` directly, 45 corners, `klt` exit 3). T-09 **fails at
-     `mos_ff`/1.32 V/−40 °C** on all four pins (`8` of `720` T-09 checks fail: peak overshoot
-     `0.2692 × VOS` on `c`, `0.2678` on `cb`, `0.2676` on `a`/`b`; dwell up to `1.92 ns`),
-     matching `test-configuration.md`'s prediction ("Q ≈ 2, tens of percent, expected to fail;
-     reported"). As `test-configuration.md` states, that overshoot is a property of the
+     `mos_ff`/1.32 V/−40 °C** on all four pins (`8` of `720` T-09 checks fail: four peak
+     overshoot failures — `0.2692 × VOS` on `c`, `0.2678` on `cb`, `0.2676` on `a`/`b` against
+     `0.25 × VOS` — and four cumulative-time checks integrating the 127 ns window, totaling
+     `0.96 ns` on `a`/`b` and `1.89–1.92 ns` on `c`/`cb`; the longest single excursion is
+     unmeasured in this record), matching `test-configuration.md`'s prediction ("Q ≈ 2, tens of
+     percent, expected to fail; reported"). As `test-configuration.md` states, that overshoot is a property of the
      wire-bond configuration, not a reason to relax T-09 or change the cell. The earlier
      `20261110T083756Z-tc` record is superseded for T-29 (still retained as a historical
      entry under T-09 until #435 re-cites T-09): its `0.0058 × VOS` (`0` fails)

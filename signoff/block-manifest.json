@@ -146,11 +146,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:3726dceaeed9eaeacccee947feb64927a5e10fd3579e597bc7cbda6823959f38"
+      "content_hash": "sha256:b9af8440e21877c9bf863fff40af6c7359227617796aa117c372de182b623611"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:3726dceaeed9eaeacccee947feb64927a5e10fd3579e597bc7cbda6823959f38"
+      "content_hash": "sha256:b9af8440e21877c9bf863fff40af6c7359227617796aa117c372de182b623611"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",

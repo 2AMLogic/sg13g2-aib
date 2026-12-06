@@ -711,8 +711,10 @@ records on the committed cell (`design/aib_pad_esd.spice` at `415582ef`), throug
   decompressed `report.json` beside the `.gz`, for whoever cites it.
 - `channel-eye/records/20261205T113137Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
   exit 3. T-01 is report-only there and reads 57.0 on both lanes at 45/45. **T-09 fails at
-  `mos_ff`/−40 °C**: 8 measurements, overshoot 26.8-26.9 % against 25 % and dwell 0.96 ns
-  against 0.4 ns on all four pins. That is what `spec/test-configuration.md` states for L2
+  `mos_ff`/−40 °C**: 8 checks on all four pins — four peak overshoot failures (26.8–26.9 %
+  against 25 %) and four cumulative-time checks integrating the 127 ns window (0.96 ns on
+  `a`/`b`, 1.89–1.92 ns on `c`/`cb`; the longest single excursion is unmeasured in this
+  record). The peak failures match what `spec/test-configuration.md` states for L2
   ("expected to fail; reported"); the earlier TC record `20261110T083756Z-tc` passed it on the pre-#398
   bench. Recorded as-is; the T-01 change does not touch T-09, and the result is not #494's.
 
