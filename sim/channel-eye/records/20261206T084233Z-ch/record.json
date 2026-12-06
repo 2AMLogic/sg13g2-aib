@@ -1,0 +1,137 @@
+{
+  "record": "channel-eye",
+  "utc_stamp": "20261206T084233Z",
+  "kind": "simulated",
+  "family": "ch",
+  "claim_scope": "CH (modeled channel CH-3MM-RC)",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "klt_exit_code": 0,
+  "corners": 45,
+  "rows": {
+    "T-01": {
+      "verdict": "pass",
+      "pass": 90,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_tt/mixed/-40C",
+        "measurement": "t01_dout_edges_a",
+        "value": 57.0,
+        "why": "smallest margin"
+      }
+    },
+    "T-09": {
+      "verdict": "pass",
+      "pass": 720,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_tt/mixed/-40C",
+        "measurement": "t09_longest_over_a",
+        "value": 0.0,
+        "why": "smallest margin"
+      }
+    },
+    "T-15": {
+      "verdict": "pass",
+      "pass": 180,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/mixed/125C",
+        "measurement": "t15_af_br_long",
+        "value": -9.69566e-12,
+        "why": "smallest margin"
+      }
+    },
+    "T-16": {
+      "verdict": "pass",
+      "pass": 360,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/mixed/125C",
+        "measurement": "t16_df_cf_long",
+        "value": 4.94631e-10,
+        "why": "smallest margin"
+      }
+    },
+    "T-18": {
+      "verdict": "pass",
+      "pass": 1845,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/mixed/125C",
+        "measurement": "t18_eye_height_ok_v",
+        "value": 0.5389535,
+        "why": "smallest margin"
+      }
+    },
+    "T-26": {
+      "verdict": "pass",
+      "pass": 180,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ff/mixed/125C",
+        "measurement": "t26_energy_per_bit_simulated_j",
+        "value": 7.071e-13,
+        "why": "smallest margin"
+      }
+    }
+  },
+  "energy_label": "T-26 energy per bit is SIMULATED; no measurement exists",
+  "batch_job_ids": [
+    "klt-sim-e56a67f8cc19",
+    "klt-sim-00724d733608",
+    "klt-sim-aed1b4bd1b8d",
+    "klt-sim-62cacb7da690",
+    "klt-sim-01c02413aa14",
+    "klt-sim-2e9c4a0f1818",
+    "klt-sim-0f4a38b27016",
+    "klt-sim-c2dfdba907c4",
+    "klt-sim-f240c3f127d3",
+    "klt-sim-b9497ae4869c",
+    "klt-sim-ba006719e29a",
+    "klt-sim-08f8caa53fef",
+    "klt-sim-1e497e6c36d5",
+    "klt-sim-fb72d0754abb",
+    "klt-sim-a88dee69cb9a",
+    "klt-sim-dad620a8e829",
+    "klt-sim-a4d040b94050",
+    "klt-sim-8b9859cc0bd1",
+    "klt-sim-6cb821ec6207",
+    "klt-sim-d0bb72a06e43",
+    "klt-sim-9f98ab914631",
+    "klt-sim-2ac0e3444426",
+    "klt-sim-7a9c4ef12073",
+    "klt-sim-acd71dba5b6f",
+    "klt-sim-655012e32af9",
+    "klt-sim-0845f7f1c7c2",
+    "klt-sim-50b85135068c",
+    "klt-sim-2293f6d1dd28",
+    "klt-sim-f49d24eacc13",
+    "klt-sim-7ef6948ac770",
+    "klt-sim-a7f02928d6a5",
+    "klt-sim-5fb61f3bd1cd",
+    "klt-sim-329a042eaef8",
+    "klt-sim-aac621fbae11",
+    "klt-sim-fcb3881fef77",
+    "klt-sim-0984288a60ca",
+    "klt-sim-a1e0cb982539",
+    "klt-sim-b948f6c25505",
+    "klt-sim-55a9a0fa6604",
+    "klt-sim-a9786f2aea70",
+    "klt-sim-8fc5159b5589",
+    "klt-sim-922a770a6ac3",
+    "klt-sim-0762060c8336",
+    "klt-sim-7c87083bb11e",
+    "klt-sim-28c1266c473b"
+  ],
+  "runner_klt_version": [
+    "0.9.0"
+  ]
+}
