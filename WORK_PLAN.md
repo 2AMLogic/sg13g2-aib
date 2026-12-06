@@ -6,7 +6,7 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T09:03:10Z (snapshot; compare against live labels)_
+_Generated: 2026-12-06T12:46:05Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -50,20 +50,19 @@ Issues currently being built (`loom:building`).
 - **#435**: Re-run channel-eye, clock-path and Monte Carlo records on the promoted diodevdd_2kv pad netlist (DR-0030 follow-up)
 - **#484**: rtl: no per-group output-enable control for T-28 / T-29 (OE absent from rtl/)
 - **#493**: sim/mc: the T-15/T-16 negative controls no longer detect on the direct-drive TX bench
-- **#501**: Measure the longest individual T-09 excursion in channel-eye simulations
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#188**: feat(spec,sim): decide T-29 loopback selection and add the L1 on-die SIM record
-- **#503**: fix(sim): grade T-09 on the longest excursion, not the sum of all of them
+_None._
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
 - **#168**: feat(sim): record T-13/T-14 TX skew Monte Carlo and ratify skew definition (DR-0019) — closes #136
+- **#188**: feat(spec,sim): decide T-29 loopback selection and add the L1 on-die SIM record — closes #176
 - **#485**: feat(rtl): add the per-group output enable at the wire group's pins — closes #484 *(held: champion ratification hold)*
 - **#495**: fix(sim): seed the T-15/T-16 negative controls at the receiver pad node (DR-0035) — closes #493 *(held: champion ratification hold)*
 - **#496**: sim: record channel-eye, clock-path and skew MC runs on promoted pads — closes #435, #494 *(held: champion ratification hold)*
@@ -87,7 +86,7 @@ Issues carrying `loom:curated`.
 - **#467**: rtl/aib_channel_dir.v:8 header comment is stale after the #247 re-synthesis (fold into the next re-synthesis) *(curated)* *(held)*
 - **#484**: rtl: no per-group output-enable control for T-28 / T-29 (OE absent from rtl/) *(curated)*
 - **#493**: sim/mc: the T-15/T-16 negative controls no longer detect on the direct-drive TX bench *(curated)*
-- **#501**: Measure the longest individual T-09 excursion in channel-eye simulations *(curated)*
+- **#501**: Measure the longest individual T-09 excursion in channel-eye simulations *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -107,10 +106,10 @@ _None._
 | Very important | 0 |
 | Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 7 |
+| In Progress (`loom:building`) | 6 |
 | Held, no other bucket | 9 |
-| PRs awaiting review | 2 |
-| Approved PRs awaiting merge | 4 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 5 |
 | Curated | 16 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |

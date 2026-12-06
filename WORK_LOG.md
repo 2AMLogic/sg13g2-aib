@@ -6,6 +6,7 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-06
 
+- **PR #503**: fix(sim): grade T-09 on the longest excursion, not the sum of all of them
 - **Issue #499** (closed): sim/channel-eye: CH requests still grade T-01 on DOUT edge count after DR-0033 declared it non-probative
 - **PR #502**: fix(sim): grade channel-eye T-01 on sampled bits, report the DOUT edge count
 
