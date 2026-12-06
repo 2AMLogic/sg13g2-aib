@@ -131,15 +131,17 @@ nothing else about the cell: it is not the cell, and it carries no leakage or
 pull-strength claim (T-28's `SIM` leg, `sim/dc-static/`). The serializer output `tx_wire`
 is the cells' `DIN` and stays two-state, so the `dig_loop = 1` digital loopback, which samples
 `tx_wire` ahead of the pins, does not pass through the pins and does not depend on `oe`.
-An integration using the drawn I/O column wires `oe` to its single `OE` net. Driving
+The integration top routes `oe` directly to the column's single `OE` net alongside
+the 22 data and spare wires of `aib_channel_dir`, which provides the T-05 remaps. Driving
 it low releases the 20 data drivers, both spares and both forwarded-clock drivers
 (CLK and CLKB) together. No committed netlist joins the digital block to the I/O cells yet.
 
 **Scope of the evidence.** The bench (`verification/test_wire_group.py`, request
-`verification/klt/wire_group.json`) is partial T-28 coverage, the data-driver release only: two groups
-alternate `oe`, and the released group's pins read `z` at every sample and on every
-change while its serializer keeps running. The wrapper models the data pins only.
-Clock-driver release and weak-pull selection (`PUN`/`PD`) remain outside the RTL bench.
+`verification/klt/wire_group.json`) shows that the datapath serializer keeps running
+with `oe = 0` and that its receiver recovers external data with `dig_loop = 0`.
+When two groups alternate `oe`, the observed `z` comes from the wrapper's model of
+strong data-driver release (T-28's “tristate only” fallback). The integrated OE
+source, clock drivers and weak-pull selection (#487) still need control evidence.
 
 `INJECT_NO_RELEASE` (negative control): `tx_pin` follows `tx_wire` regardless of `oe`.
 With `INJECT_TIED_OE` the bench ties group b's enable to group a's. Each must fail the

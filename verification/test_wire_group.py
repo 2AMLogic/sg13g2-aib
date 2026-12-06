@@ -1,16 +1,15 @@
-"""Per-group output enable at the group's pins (T-28, data-driver release; DR-0032).
+"""Per-group enable in the TX data-pin model (T-28 tristate fallback, DR-0032).
 
 Two aib_wire_group instances share a clock and take one `oe` each. A group
 that is on sends PRBS-7 through its pins, a zero-delay wire and back into its
 own RX slices (dig_loop = 0, so the path crosses the pins); the other group's pins
 stay released (every bit `z`) at every sample and on every change while its
 data inputs keep toggling and its serializer keeps running. Then the two
-swap. Both buses also read `z` throughout reset, with both enables low. A
+swap. Both buses also read `z` at three samples during reset with both enables low. A
 third test feeds each group's RX pins a known pattern that is not its own TX
-data (dig_loop = 0) and checks the recovered words follow it. The pins stand
-in for the aib_tx_data output stage's enable: this is partial T-28 coverage
-(data-driver release only; the clock cells' release and the weak-pull
-selection are untested), not the cell's leakage or pull strength (`SIM` leg).
+data (dig_loop = 0) and checks the recovered words follow it. The design RTL
+under test is the datapath. The bench supplies oe and the receive clock, and
+the wrapper models the strong data drivers. Weak pulls are outside the model.
 """
 
 import cocotb
@@ -104,7 +103,7 @@ async def window(dut, enabled):
             for g in enabled:
                 got[g].append((port(dut, "rx_q0", g).value, port(dut, "rx_q1", g).value))
     for m in monitors:
-        m.kill()
+        m.cancel()
     return sent, got, pin_seen, din_seen
 
 

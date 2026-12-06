@@ -6,6 +6,19 @@ What the shuttle part can actually exercise, and which rows of
 run: a shuttle die is packaged by wire bond. Two loopbacks stand in for it, and
 neither is the channel. Decision: [DR-0009](decisions/0009-test-configuration-and-loopbacks.md).
 
+## Wire-group integration requirements
+
+For T-28 the integration must drive each column's shared `OE` to a known 0
+at power-up and hold it low throughout reset, until the group is explicitly
+enabled. Verify this at the column input with the integration's actual OE
+source. The wire-group bench supplies that low as stimulus.
+
+For either T-29 loopback on the drawn column, disabling a group releases all
+20 data drivers, both spares and both forwarded-clock drivers together.
+A released group therefore supplies no CLK/CLKB for sampling returned data.
+The wire-group RTL bench supplies its own receive clock.
+See [DR-0032](decisions/0032-per-group-output-enable.md).
+
 ## The two loopbacks
 
 ### L1: on-die loopback

@@ -16,13 +16,15 @@ second reader of the request schema.
     env -u PDK_ROOT $K functional-verification verification/klt/channel_dir.json -o <dir>        # exit 0
     env -u PDK_ROOT $K functional-verification verification/klt/neg_channel_dir_shift_edge.json -o <dir>  # exit 3
     env -u PDK_ROOT $K functional-verification verification/klt/wire_group.json -o <dir>                # exit 0
+    env -u PDK_ROOT $K functional-verification verification/klt/wire_group_n8.json -o <dir>             # exit 0
+    env -u PDK_ROOT $K functional-verification verification/klt/wire_group_n22.json -o <dir>            # exit 0
     env -u PDK_ROOT $K functional-verification verification/klt/neg_wire_group_tied_oe.json -o <dir>     # exit 3
     env -u PDK_ROOT $K functional-verification verification/klt/neg_wire_group_no_release.json -o <dir>  # exit 3
 
 Exit codes: 0 all tests passed, 3 the suite ran and a test failed, 1 the bench did
 not build. A negative control must require exactly 3: a request that does not
 build exits 1, so it can never satisfy a control without the bench running.
-`scripts/ci/check_local.sh rtl` runs all ten this way (`KLT=klt` to use a klt on
+`scripts/ci/check_local.sh rtl` runs all twelve this way (`KLT=klt` to use a klt on
 PATH instead of fetching the pin); the CI `rtl` job installs the pinned klt with the extra.
 
 - `test_shift_redundancy.py`: T-05 `RTL` row, all 40 single-fault cases (20 positions x 2 channel directions) plus no-fault, with a TX bit-to-wire bijection check per position.
@@ -41,11 +43,14 @@ PATH instead of fetching the pin); the CI `rtl` job installs the pinned klt with
   and quarter-cycle `rx_clk`, plus `tb_top.v`'s per-wire fault injection (`fmask`,
   `fmode`) between `tx_wire` and `rx_wire`. This is the mux function in the test
   configuration (zero-delay wire, ideal `rx_clk`), not repair on a real channel.
-- `test_wire_group.py`: T-28's data-driver release, partial `RTL` (control) coverage (DR-0032). Two `aib_wire_group` instances
-  alternate their per-group `oe`; the released group's pins read `z` at every sample and on
-  every change while its data inputs keep toggling, and the enabled group's PRBS-7 round trip
-  crosses its own pins bit-exactly (`dig_loop` = 0). Both buses are also read while reset is asserted with both enables low, and `rx_follows_pins` feeds each group's RX pins a known pattern different from its TX data and checks the recovered words follow it. The pins stand in for the `aib_tx_data` output
-  stage's enable: the control only, not the cell's leakage or pull strength.
+- `test_wire_group.py` (DR-0032) alternates the enables on two behavioral models of
+  the TX data drivers. The released group's modeled pins read `z` while its datapath
+  serializer keeps running. The enabled group's PRBS-7 stream returns bit-exactly.
+  During reset the bench supplies both enables low and samples both modeled buses.
+  In `rx_follows_pins`, the datapath receivers recover distinct external patterns
+  with `dig_loop = 0` and both enables low. Only the strong data drivers' tristate
+  behavior is modeled for T-28. The integrated OE source and pull selection (#487)
+  still require verification.
 - `tb_wire_group.v`: bench top for two `aib_wire_group` instances; per group a zero-delay wire
   from `tx_pin` back to `rx_pin` and the quarter-cycle `rx_clk`; one `oe` per group.
 
@@ -66,8 +71,10 @@ envelope and `klt/run_evidence.py` does not list them, because the wrapper is no
 the committed netlist: `design/` is re-synthesized in #247, which is where their
 envelopes belong.
 
-Three more, also `check_local.sh rtl` only: `wire_group.json` (T-28's data-driver release,
-3 tests) and its two negative controls, `neg_wire_group_tied_oe.json` (`INJECT_TIED_OE`:
+The three `wire_group` requests run the same three tests at N = 20, 8 and 22.
+N = 22 exercises the pin model at the width of the data and spare wires. The
+`channel_dir` bench covers the remaps. The two N = 20 negative controls are
+`neg_wire_group_tied_oe.json` (`INJECT_TIED_OE`:
 group b's enable tied to group a's) and `neg_wire_group_no_release.json`
-(`INJECT_NO_RELEASE`: the pins ignore `oe`), each of which must exit 3. They have no
+(`INJECT_NO_RELEASE`: the pins ignore `oe`). Both must exit 3. These five CI requests have no
 item 5 envelope: `aib_wire_group` is not in the committed netlist (DR-0032).

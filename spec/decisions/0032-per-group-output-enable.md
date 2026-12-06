@@ -1,8 +1,11 @@
 # DR-0032: the per-group output enable is an input at the wire group's pins, not a register
 
 **Status**: proposed; ratified by the merge of the pull request that carries it (DR-0001).
-**Rows**: T-28, partial `RTL` (control) coverage: data-driver release only. T-29 is the row whose "per wire group" resolves
-onto this control. **Amends**: nothing. **No spec row, target, fallback, verification or
+**Rows**: T-28. The bench models data-pin release for the “tristate only” fallback.
+On the design RTL it shows that the serializer keeps running with `oe = 0` and that
+`rx_follows_pins` recovers external data with `dig_loop = 0`. Verification of the
+integrated output-enable and pull controls remains open. T-29 supplies the per-group
+granularity. **Amends**: nothing. **No spec row, target, fallback, verification or
 scope cell changes.**
 Filed from #484, the finding F4 of the EE ratification key on #188.
 
@@ -45,37 +48,54 @@ What exists on `main` @ `b748ba5` (2026-12-04):
    `aib_channel_dir`). `oe` = 1, the group's TX pins
    follow the serializer; `oe` = 0, they are released. This is the granularity DR-0019
    resolves T-29 onto and the granularity the drawn column has.
-2. **It lives on `aib_wire_group` (`rtl/aib_wire_group.v`), the module for one wire group
-   at its pins**: the `aib_datapath #(N)` instance plus the enable of the group's TX
-   cells. The five synthesized RTL files are byte-identical; `aib_channel_dir` stays the
-   netlist top and the committed netlist stays fresh.
+2. **`aib_wire_group` models the port at a group's pins.** It instantiates
+   `aib_datapath #(N)` directly. At integration the enclosing top must route a separate
+   `oe` input to the TX column alongside the 22 wires from `aib_channel_dir`.
+   That synthesized block contains the T-05 remaps. Instantiating the demonstration
+   wrapper in its place would omit them.
 3. **The release is modelled where the hardware has it.** `tx_pin = oe ? tx_wire : z`.
    The serializer output `tx_wire` is the cells' `DIN` and stays two-state, as it does in
-   the cell. The `dig_loop = 1` digital loopback samples `tx_wire` ahead of the pins and so does
-   not depend on `oe`; the pins are in the path only with `dig_loop = 0`. The wrapper
-   exposes the select as `dig_loop` (#181's name for it) and maps it to the datapath's
+   the cell. By inspection of `aib_datapath.v`, the `dig_loop = 1` digital loopback
+   samples `tx_wire` ahead of the pins, independently of `oe`. All wire-group tests
+   exercise `dig_loop = 0`. The wrapper exposes the select as `dig_loop` (#181's
+   name for it) and maps it to the datapath's
    unchanged `l1` port, so the five hash-pinned sources stay intact.
 4. **The integration connects each group's `oe` to its column's shared `OE`.** A low
    level releases all 24 TX drivers together, including the 20 data drivers, the two spares
    and both forwarded-clock drivers (CLK and CLKB). The integration must supply a known low
-   at power-up and throughout reset. No committed netlist joins these blocks yet.
+   at power-up and throughout reset, as required by the
+   [wire-group integration requirements](../test-configuration.md#wire-group-integration-requirements).
+   No committed netlist joins these blocks yet.
 5. **The caller controls release during reset.** `rst_n` resets the datapath. The wrapper
    uses `oe` directly, so asserting reset with `oe = 1` still enables the drivers. The
    bench supplies `oe = 0` to both groups and checks each data bus three times during
    reset in `start()`. The `both_released` test keeps both enables low after reset.
-6. **Tristate enable only.** Standby with a weak pull-down would also require `PUN = 1`
-   (pull-up off) and `PD = 1` (pull-down on) at the TX cell. The bench models strong-driver
-   release only. The pull settings at reset still need an integration-level check.
+6. **Select at most one weak pull, and only while the strong driver is released.**
+   With `OE = 0`, the legal cell inputs `(PUN, PD)` are `(0, 0)` for pull-up,
+   `(1, 1)` for pull-down and `(1, 0)` for neither. With `OE = 1`, use `(1, 0)`.
+   Forbid `(0, 1)` in all states. In `design/aib_tx_data.spice` that combination
+   connects VDDIO to VSS through both pull resistors. On an otherwise undriven pad
+   they form a divider near the RX reference, nominally VDDIO/2.
+   The SG13G2 cell gates each pull directly from its input, so the integration must
+   enforce this rule. It follows [sky130-io-ring GF.3](https://github.com/2AMLogic/sky130-io-ring/blob/053b0e9/spec/io-ring.md).
+   The DC bench measures each pull separately. #487 owns the selection logic, its
+   reset setting, and RTL checks of these rules at the column's shared pull inputs.
+   For the released standby option in AIB 1.2 §3.1.1, the pad also needs the weak
+   pull-down. Within an enabled group, an unused data lane can instead drive low
+   by sending zero on both serializer phases (§§2.1.9, 3.1.1).
 
 ## Evidence
 
 The bench `verification/test_wire_group.py` through `verification/klt/wire_group.json`
-(pinned klt 0.9.0, Icarus; an RTL functional result, not a simulation of the cell): two
+(pinned klt 0.9.0, Icarus) exercises two
 `aib_wire_group #(20)` instances with one `oe` each, `dig_loop = 0`, and a zero-delay wire from
 each group's `tx_pin` back to its own `rx_pin`. A third test, `rx_follows_pins`, feeds each
 group's `rx_pin` a known PRBS-7 pattern, phased differently from the group's own TX data,
 and requires the recovered words to follow it at a single lag, so a receive path that does
-not come from `rx_pin` fails.
+not come from `rx_pin` fails. The `z` observations below are outputs of the unsynthesized
+wrapper's conditional assignment at N = 20. The same tests run at N = 8 and N = 22
+via `wire_group_n8.json` and `wire_group_n22.json`. The bench supplies both enables.
+The integrated OE driver and the physical pad voltage require separate verification.
 
 | Window | Enabled group | Released group |
 |---|---|---|
@@ -85,7 +105,8 @@ not come from `rx_pin` fails.
 | after reset | neither | `a` and `b`: every pin `z` at all 396 readings each, 128 values each |
 | `rx_follows_pins` | neither (`rx_pin` fed from outside, `dig_loop = 0`) | both groups' recovered words follow the pin pattern, not their own TX data |
 
-During the traffic windows the bench also records every pin change. All three tests
+After the enables settle for 1 ns, the bench also records each pin change during
+the traffic windows. All three tests
 pass with independent enables (exit 0). Both negative controls exit 3.
 
 - With `INJECT_TIED_OE`, group b follows group a's enable and drives on all 1,181
@@ -120,32 +141,36 @@ pass with independent enables (exit 0). Both negative controls exit 3.
 
 - **Not the cell.** `tx_pin`'s `z` stands for a released `aib_tx_data` output stage. The
   cell's leakage and pull strength are T-28's `SIM` leg
-  (`sim/dc-static/records/20261123T091724Z/`), and the weak pulls' control is undecided.
+  (`sim/dc-static/records/20261123T091724Z/`). The pin model omits both weak pulls.
 - **Not the clock lane.** The drawn column exposes one `OE`, shared by all 24 TX inverter
   connections (`rg -c '^Mt[0-9]+tx_Mi1p_f0 \S+ OE ' layout/lvs/aib_io_column.ref.spice`),
   and both `aib_tx_clk` drivers use that same `OE` (`design/aib_tx_clk.spice` lines 4 and 5).
   This constrains T-29 loopback on the drawn column. Releasing a group's data drivers
   also stops it driving CLK and CLKB. Independent clock drive would require a separate
-  clock enable net in the column. The RTL bench verifies data-driver release only.
+  clock enable net in the column. The RTL bench models only the strong data drivers.
   Clock release and weak-pull selection remain untested here.
 - **Not an integration.** No netlist joins `aib_channel_dir` to the I/O cells.
   `aib_wire_group` is not synthesized, and `scripts/ci/check_design_sources.py` does not
-  list it.
+  list it. The drawn TX column holds one group. Demonstrating the bench's
+  two-group independence in hardware requires two separately wired column enables.
 - **Not the electrical test.** #446 enables two groups through the real cells and compares
   received bits. This record gives that test its control and its name and cites nothing
   electrical.
 - **Not T-29.** That "selectable per wire group" means a per-group enable is DR-0019's
   proposal (#188, open when this was written). This record takes the granularity from it
   and depends on nothing else in it; T-29's own evidence is unchanged.
-- **Not cited.** `signoff/block-manifest.json` and `measurements/row-evidence.json` do not
-  cite this bench for T-28. That is item 8 bookkeeping with its own hash re-citations.
+- **Signoff.** T-28's full control leg still needs evidence for the integrated
+  enables and for pull selection (#487). Neither `signoff/block-manifest.json`
+  nor `measurements/row-evidence.json` cites this behavioral model as that evidence.
+  The counts above are reproducible CI results. There is no committed item 5
+  digital verification envelope for these requests.
 
 ## Consequences
 
 - New: `rtl/aib_wire_group.v`, `verification/tb_wire_group.v`,
-  `verification/test_wire_group.py`, and the requests `verification/klt/wire_group.json`,
-  `neg_wire_group_tied_oe.json` and `neg_wire_group_no_release.json`.
-- `scripts/ci/check_local.sh rtl` runs the bench (3 tests, all passing) and both negative
+  `verification/test_wire_group.py`, and the three width requests and two negative
+  controls in `verification/klt/`.
+- `scripts/ci/check_local.sh rtl` runs the bench (3 tests at each width) and both negative
   controls (exit 3 each); `scripts/ci/test_ci_guards.py` exempts the bench module as it
   does the other three.
 - No file of the committed netlist changes, and no envelope, manifest pin or record is
@@ -153,6 +178,4 @@ pass with independent enables (exit 0). Both negative controls exit 3.
 - `aib_wire_group` already exposes `dig_loop` (#181's name), so that rename reaches only the
   datapath's internal `l1` port.
 - The integration must connect the digital block to the I/O cells and verify that it
-  drives the shared `OE` low from power-up through reset (points 4–5). The RTL control
-  for `PUN`/`PD` is tracked in #487. The item 8 citation of this bench for T-28 also
-  remains open.
+  drives the shared `OE` low from power-up through reset (points 4–5).
