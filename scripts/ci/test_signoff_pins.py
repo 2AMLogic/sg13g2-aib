@@ -502,6 +502,16 @@ class CharacterizationReportTests(unittest.TestCase):
             self.assertIn("TC L2: not-yet-measured", status)
             self.assertEqual(counts["not-yet-measured"], 1)
 
+            # A current observation can be reported while its formal citation is pending.
+            checks[0]["supporting_only"] = True
+            del checks[0]["op"], checks[0]["value"]
+            status, counts = report({"L1.json"})
+            self.assertIn("CH: measured (awaiting grading citation)", status)
+            self.assertIn("TC L1: not-yet-measured", status)
+            self.assertEqual(counts["fail"], 1)
+            status, counts = report({"L1.json", "L2.json"})
+            self.assertEqual(counts["not-yet-measured"], 1)
+
     def test_supporting_results_do_not_grade_the_row(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)

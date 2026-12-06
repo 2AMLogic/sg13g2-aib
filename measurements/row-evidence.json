@@ -190,7 +190,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-09 (overshoot / undershoot level and dwell at the RX pin, both polarities)",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t09_dwell_over_a = 0.0 (no dwell above the level). This CH record superseded the 20261110T082948Z-ch and 20261111T235838Z-ch runs (both describe the pre-e47bb80 pad cell)."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t09_dwell_over_a = 0.0 (no dwell above the level). This CH record superseded the 20261110T082948Z-ch and 20261111T235838Z-ch runs (both describe the pre-e47bb80 pad cell)."
       },
       {
         "record": "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -200,7 +200,25 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-09 corner-measurements of 720",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t09_dwell_over_a = 0.0 (no dwell above the level). This CH record superseded the 20261110T082948Z-ch and 20261111T235838Z-ch runs (both describe the pre-e47bb80 pad cell)."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t09_dwell_over_a = 0.0 (no dwell above the level). This CH record superseded the 20261110T082948Z-ch and 20261111T235838Z-ch runs (both describe the pre-e47bb80 pad cell)."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "field": "rows.T-09.fail",
+        "corner": "PVT-FULL, 45 nominal-channel corners",
+        "scope": "CH",
+        "basis": "simulated nominal CH checks outside the archived T-09 limits",
+        "supporting_only": true,
+        "note": "On the DR-0034 pad, 20261205T112338Z-ch had a maximum excursion of 0.01895548 × VOS (undershoot on C) against the 0.25 peak limit. Maximum cumulative time beyond threshold was 0 s."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json",
+        "field": "rows.T-09.fail",
+        "corner": "PVT-FULL × four R/C pairs, 180 channel-spread corners",
+        "scope": "CH",
+        "basis": "simulated spread CH checks outside the archived T-09 limits",
+        "supporting_only": true,
+        "note": "On the DR-0034 pad, 20261205T111232Z-ch-spread had a maximum excursion of 0.02096615 × VOS (undershoot on CB) against the 0.25 peak limit. Maximum cumulative time beyond threshold was 0 s. Formal CH grading of both records awaits citation in #435."
       },
       {
         "record": "sim/channel-eye/records/20261110T083756Z-tc/rows.json",
@@ -229,7 +247,7 @@
         "field": "rows.T-09.verdict",
         "op": "==",
         "value": "pass",
-        "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
+        "corner": "PVT-FULL at three paired R/C settings (0.8/0.8, 1/1, 1.2/1.2), 135 corners",
         "scope": "TC",
         "basis": "simulated L1 on-die RC loop T-09 verdict",
         "note": "Archived L1 bench with the superseded pad, TX behind XResd and cfar=0.1 pF. The RC-only model excludes inductive ringing. A current-cell L1 run is open in #446.",
@@ -240,7 +258,7 @@
         "field": "rows.T-09.fail",
         "op": "==",
         "value": 0,
-        "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
+        "corner": "PVT-FULL at three paired R/C settings (0.8/0.8, 1/1, 1.2/1.2), 135 corners",
         "scope": "TC",
         "basis": "simulated L1 on-die RC loop, failing T-09 checks of 2160",
         "note": "Archived L1 bench with the superseded pad, TX behind XResd and cfar=0.1 pF. The RC-only model excludes inductive ringing. A current-cell L1 run is open in #446.",
@@ -274,7 +292,7 @@
         "basis": "simulated L2 binding peak overshoot on pin C, fraction of VOS",
         "setup": "L2",
         "criterion": "peak",
-        "note": "Current DR-0034 pad and direct-drive TX. Four of 720 checks failed on peak overshoot: A/B 0.2675502, C 0.2692231, CB 0.2678272 × VOS against 0.25. Four more accumulated time over 127 ns and exceeded 0.4 ns in total. Those totals cannot grade single-excursion duration (#501). Current CH and L1 measurements are open in #435 and #446."
+        "note": "Current DR-0034 pad and direct-drive TX. Four of 720 checks failed on peak overshoot: A/B 0.2675502, C 0.2692231, CB 0.2678272 × VOS against 0.25. Four more accumulated time over 127 ns and exceeded 0.4 ns in total. Those totals cannot grade single-excursion duration (#501). Current-cell L1 fixture evidence remains open in #446."
       }
     ],
     "T-10": [
@@ -749,7 +767,7 @@
       {
         "record": "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
         "field": "rows.T-09.fail",
-        "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
+        "corner": "PVT-FULL at three paired R/C settings (0.8/0.8, 1/1, 1.2/1.2), 135 corners",
         "scope": "TC",
         "basis": "archived L1 simulation on the 4.5 um dpantenna cells (netlist 4de31ffa), failing T-09 pin-excursion checks out of 2160",
         "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. Bounds no ringing mechanism: the L1 bench sets l_mm = 0, so the link is a pure RC ladder that cannot overshoot, and the channel's ringing is set by L (DR-0033, \"What is not shown\"). Declared R/C tolerance; extracted R/C pending (#182). Historical: the run used the 4.5 um dpantenna aib_pad_esd.spice (4de31ffa), a tb_body.inc with Xtx on txi behind XResd (def72463, adding ~165 ohm in series with TX) and the default cfar = 0.1 pF on top of the cells, all before DR-0031 (2be70f1), DR-0034 (69334dd) and 2707563; current-cell reruns are open in #446 / #435. Run after e47bb80 and 4b73f7c; supersedes 20261113T105218Z-l1.",

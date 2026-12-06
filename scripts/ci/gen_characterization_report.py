@@ -125,12 +125,15 @@ def grade(checks, incomplete=False):
 def t09_setup_status(current):
     """T-09 requires both limits in each of the three electrical setups."""
     setups = {"CH": [], "L1": [], "L2": []}
+    measured = set()
     criteria = ("peak", "single-excursion duration")
     for entry, passed in current:
         setup = entry.get("setup", entry["scope"])
         if setup not in setups or entry["scope"] != ("CH" if setup == "CH" else "TC"):
             sys.exit(f"{MAP}: T-09 needs CH, TC L1 or TC L2 for {entry['record']}")
-        setups[setup].append((entry.get("criterion"), passed))
+        measured.add(setup)
+        if not entry.get("supporting_only"):
+            setups[setup].append((entry.get("criterion"), passed))
 
     details = []
     complete = True
@@ -144,6 +147,8 @@ def t09_setup_status(current):
         detail = f"{label}: {status}"
         if checks:
             detail += " (" + ", ".join(f"{name}: {result}" for name, result in grades.items()) + ")"
+        elif setup in measured:
+            detail = f"{label}: measured (awaiting grading citation)"
         details.append(detail)
     return details, complete
 
@@ -156,9 +161,10 @@ def row_table(root, rows, mapping, historical, gaps):
         results = [evaluate(root, e) for e in evs]
         # Historical and supporting-only entries are shown, never graded.
         current = [(e, passed) for e, (_, _, passed) in zip(evs, results)
-                   if e["record"] not in historical and not e.get("supporting_only")]
+                   if e["record"] not in historical]
         details, complete = t09_setup_status(current) if rid == "T-09" else ([], True)
-        status = grade([passed for _, passed in current], incomplete=rid in gaps or not complete)
+        graded = [passed for e, passed in current if not e.get("supporting_only")]
+        status = grade(graded, incomplete=rid in gaps or not complete)
         counts[status] += 1
         status_cell = "<br>".join([status, *details])
         if not evs:

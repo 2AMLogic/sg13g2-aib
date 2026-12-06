@@ -150,144 +150,96 @@
       "unit": "ratio",
       "spec_row": "T-09",
       "expr": "(vecmax(v(rxa))-vecmax(v(vdd_arx)))/vecmax(v(vdd_arx))",
-      "limits": {
-        "max": 0.25
-      },
       "name": "t09_over_a"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
       "expr": "(0-vecmin(v(rxa)))/vecmax(v(vdd_arx))",
-      "limits": {
-        "max": 0.25
-      },
       "name": "t09_under_a"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
       "spice": ".meas tran t09_dwell_over_a INTEG par('u(v(rxa)-1.25*v(vdd_arx))') FROM=14n TO=141n",
-      "limits": {
-        "max": 4e-10
-      },
       "name": "t09_dwell_over_a"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
       "spice": ".meas tran t09_dwell_under_a INTEG par('u(-0.25*v(vdd_arx)-v(rxa))') FROM=14n TO=141n",
-      "limits": {
-        "max": 4e-10
-      },
       "name": "t09_dwell_under_a"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
       "expr": "(vecmax(v(rxb))-vecmax(v(vdd_brx)))/vecmax(v(vdd_brx))",
-      "limits": {
-        "max": 0.25
-      },
       "name": "t09_over_b"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
       "expr": "(0-vecmin(v(rxb)))/vecmax(v(vdd_brx))",
-      "limits": {
-        "max": 0.25
-      },
       "name": "t09_under_b"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
       "spice": ".meas tran t09_dwell_over_b INTEG par('u(v(rxb)-1.25*v(vdd_brx))') FROM=14n TO=141n",
-      "limits": {
-        "max": 4e-10
-      },
       "name": "t09_dwell_over_b"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
       "spice": ".meas tran t09_dwell_under_b INTEG par('u(-0.25*v(vdd_brx)-v(rxb))') FROM=14n TO=141n",
-      "limits": {
-        "max": 4e-10
-      },
       "name": "t09_dwell_under_b"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
       "expr": "(vecmax(v(rxc))-vecmax(v(vdd_crx)))/vecmax(v(vdd_crx))",
-      "limits": {
-        "max": 0.25
-      },
       "name": "t09_over_c"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
       "expr": "(0-vecmin(v(rxc)))/vecmax(v(vdd_crx))",
-      "limits": {
-        "max": 0.25
-      },
       "name": "t09_under_c"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
       "spice": ".meas tran t09_dwell_over_c INTEG par('u(v(rxc)-1.25*v(vdd_crx))') FROM=14n TO=141n",
-      "limits": {
-        "max": 4e-10
-      },
       "name": "t09_dwell_over_c"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
       "spice": ".meas tran t09_dwell_under_c INTEG par('u(-0.25*v(vdd_crx)-v(rxc))') FROM=14n TO=141n",
-      "limits": {
-        "max": 4e-10
-      },
       "name": "t09_dwell_under_c"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
       "expr": "(vecmax(v(rxcb))-vecmax(v(vdd_crx)))/vecmax(v(vdd_crx))",
-      "limits": {
-        "max": 0.25
-      },
       "name": "t09_over_cb"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
       "expr": "(0-vecmin(v(rxcb)))/vecmax(v(vdd_crx))",
-      "limits": {
-        "max": 0.25
-      },
       "name": "t09_under_cb"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
       "spice": ".meas tran t09_dwell_over_cb INTEG par('u(v(rxcb)-1.25*v(vdd_crx))') FROM=14n TO=141n",
-      "limits": {
-        "max": 4e-10
-      },
       "name": "t09_dwell_over_cb"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
       "spice": ".meas tran t09_dwell_under_cb INTEG par('u(-0.25*v(vdd_crx)-v(rxcb))') FROM=14n TO=141n",
-      "limits": {
-        "max": 4e-10
-      },
       "name": "t09_dwell_under_cb"
     },
     {

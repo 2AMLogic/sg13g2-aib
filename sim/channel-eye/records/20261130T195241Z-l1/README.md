@@ -1,4 +1,4 @@
-# L1 on-die loopback, PVT-FULL x the route's +-20 % R/C (135 corners)
+# L1 on-die loopback, PVT-FULL at three paired R/C settings (135 corners)
 
 The `SIM` leg of **T-29** for loopback **L1**. It supersedes `20261113T105218Z-l1`, whose
 `tb_l1.cir` lacked the `aib_rx_inv` include the committed bench has and which was run before
@@ -26,9 +26,8 @@ L1 **on-die route**: the channel model's RC ladder (`spec/channel/channel_rc.cir
 and with the route's R and C scaled by `kr_l1` / `kc_l1`.
 
 Grid: 135 corners = PVT-FULL (5 `mos_*` x 1.08/1.20/1.32 V x -40/27/125 C) x **three R/C
-points**, `kr_l1 = kc_l1 =` 0.8, 1.0, 1.2 — the ±20 % band `spec/test-configuration.md`
-allows the route to land in. R and C are zipped (they move together), so the band is three
-corners per PVT point, never folded into nominal. `klt sim --backend batch`, 20 jobs of 7
+pairs**. Each of (0.8, 0.8), (1.0, 1.0) and (1.2, 1.2) for (`kr_l1`, `kc_l1`)
+was simulated at all 45 PVT points. `klt sim --backend batch`, 20 jobs of 7
 units; `klt.stderr` carries the job ids.
 
 ## Results (135/135 corners, `klt sim` exit 0, every corner `pass`)
@@ -52,12 +51,10 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
 ## Declared gaps — read before citing this record
 
 - **The route does not exist in layout.** `layout/gen_io_column.py` has no TopMetal2
-  loopback route, so the ±20 % band swept here is the *declared* emulation tolerance, not
-  an extracted one. `test-configuration.md` requires the band to be confirmed by
-  `klt extract` / `klt pex` on the real route (with an added explicit capacitor if the
-  route's own C is short of the model's). That check is owed and filed as **#182**. This
-  record shows the L1 configuration behaves across the admissible band; it does **not**
-  show that a route as drawn lands inside it.
+  loopback route. The specification bounds R and C independently within ±20 %.
+  This run sampled only the three pairs above. Mixed pairs such as (0.8, 1.2)
+  remain untested. #182 tracks extraction of the drawn route's R and C,
+  including an added capacitor if the route alone falls short of the target C.
 - **The route's inductance is not reproduced** (`l_mm = 0`, DR-0009 "Limits"). A real
   TopMetal2 line has inductance; this bench does not model it.
 - **The far-end term is the model's.** This run's `tb_l1.cir` keeps `chan_rlc`'s default
@@ -92,6 +89,10 @@ and does not grade it; `sim/README.md` says the same. The T-01 pass here is ther
 reproduced by the committed request and is not cited (DR-0033). The committed request also
 now declares `remote.hosts = 20` (one job per 7-unit shard, as `run_channel_eye.sh l1`
 submitted this run) where this `request.json` does not.
+
+The archived T-09 limits applied to peak excursion and cumulative time over 127 ns.
+The live L1 request reports both as RC-model observations. Physical-route ringing and
+the longest individual excursion require additional evidence (#501).
 
 ## Files
 

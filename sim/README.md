@@ -198,7 +198,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 
 | row | why no envelope covers it | issue |
 |---|---|---|
-| T-01, T-09, T-15, T-18, T-26 | channel-eye results use the earlier antenna-diode pad. T-16 left this row's list: its single-instance `SIM` leg is re-cited from the DR-0034 grid (`channel-eye/records/20261205T075053Z-t16-xdp2-grid/`); its `SIM-MC` leg is item 6's gap | #435 |
+| T-01, T-09, T-15, T-18, T-26 | the item 5 citations use the earlier antenna-diode pad. The December 5 nominal and spread channel records include current-pad T-09 measurements awaiting citation. T-16 left this row's list: its single-instance `SIM` leg is re-cited from the DR-0034 grid (`channel-eye/records/20261205T075053Z-t16-xdp2-grid/`); its `SIM-MC` leg is item 6's gap | #435 |
 | T-17 | clock-path results use the earlier antenna-diode pad | #435 |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
@@ -259,7 +259,8 @@ gzip -dc sim/clock-path/records/20261123T001348Z/report.json.gz \
 campaign (#42, #53): PRBS-7 at 1 Gb/s through four lanes (data A, its complement B, and the
 clk/clkb forwarded-clock pair), each `aib_tx_data` -> `aib_pad_esd` -> link ->
 `aib_pad_esd` -> `aib_rx_data` (`.include`d from `design/`, never copied). Rows:
-T-01 (bit transfer: DOUT edge count over the lag-safe window inside one PRBS period, #494),
+T-01 (bit transfer: each lane's sampled DOUT against its own launched stream over one PRBS
+period at a searched sampling phase, #499; the DOUT edge count of #494 is a diagnostic),
 T-18 (best 0.40 UI window of the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot
 peak and dwell, four RX pins), T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
 wires; **simulated**, the record says so), and the single-instance halves of T-15
@@ -272,10 +273,11 @@ wire-bond loopback** of `spec/test-configuration.md` (2 nH per wire, 0.5 pF per 
 declared); `request_l1_1g.json` is the **L1 on-die loopback** (DR-0033), an RC route
 emulating the model's R and C with its inductance removed per DR-0009 "Limits"
 (`tb_l1.cir`: `chan_rlc` at `l_mm = 0`). L2 grades only T-09 (expected to fail there;
-recorded, not relaxed); its T-01 and T-26 are report-only. L1 grades T-09 and reports T-26 and its T-01 edge
-counts. `test-configuration.md` marks T-01 `yes: error-free at the rate` for L1, but a DOUT edge
-count cannot show that: a complemented PRBS stream keeps all 64 edges per period. The L1 T-01 pass
-therefore waits for a sampled expected-bit comparison that shows inverted data fails (#446). T-15/T-16/T-18 are not
+recorded, not relaxed); its T-01 and T-26 are report-only. L1 reports the T-09 peak excursions on A, B, C and CB
+and the cumulative time each polarity spends beyond its threshold across the 127 ns window.
+The RC model omits route inductance, and #501 tracks the longest individual excursion.
+These observations carry no physical-route T-09 grade. L1 also reports T-26 energy and
+T-01 edge counts. Its received-bit comparison is open in #446. T-15/T-16/T-18 are not
 observable in either loopback and are not requested. L1 adds a third corner axis
 (`corners.params`): the route's −20 %, nominal and +20 % R and C points, zipped so R and C
 move together, so its grid is 135 corners against the other two requests' 45. The request declares `remote.hosts = 20`, so `klt sim --dry-run` plans 20 jobs of at most 7
@@ -284,7 +286,7 @@ remaining dry-run warning, that the client cannot verify `corners.params` suppor
 is a tool-side limit of an unpublished runner image identity, not a request defect. Both
 loopbacks are **TC** and neither is ever cited for a CH row.
 `gen_channel_eye.py` writes `prbs7_stim.inc` and the requests (`--check` for staleness);
-the 75 CH measurements are generated, not hand-written.
+the 98 CH measurements are generated, not hand-written.
 
 A fourth request, `request_ch_spread_1g.json`, is the **same CH claim at the declared
 +-20 % channel R/C spread** that T-12's grid column asks for (#193): PVT-FULL once at each
@@ -718,8 +720,55 @@ records on the committed cell (`design/aib_pad_esd.spice` at `415582ef`), throug
   ("expected to fail; reported"); the earlier TC record `20261110T083756Z-tc` passed it on the pre-#398
   bench. Recorded as-is; the T-01 change does not touch T-09, and the result is not #494's.
 
-No record is re-cited here: citing the channel-eye rows on this cell is #435's step. Not
-established: the crossing lag at the `mos_tt`, `mos_sf` and `mos_fs` corners (all count 57).
+Formal CH citation belongs to #435. The T-09 report includes the December 5 CH measurements
+as supporting observations and grades the December 5 L2 peak failure. The crossing lag remains
+unmeasured at the `mos_tt`, `mos_sf` and `mos_fs` corners (all count 57).
+
+**T-01 grade: sampled bits (#499, DR-0033):** the edge count cannot show error-free
+reception -- lane B launches the complement of lane A and the same 57 edges -- so no request
+grades on it any more: `t01_dout_edges_{a,b}` are report-only in all six requests, and the
+two records above are T-01 **supporting evidence only** (their `pass` rests on the counts).
+The CH requests grade T-01 on the bits instead (`gen_channel_eye.py`, `t01_bit_compare()`):
+each lane's DOUT is read once per UI of [14, 141) ns, at the first solver sample at or after
+i UI + 1 ns + S for a sampling phase S, and compared with the bit that lane launched for
+that UI. The expected bit is read off `expa`/`expb`, the lane's launched stream delayed by
+1 ns, which the CH requests carry as a `stimulus` block (klt appends each signal to every
+corner deck as a PWL source): it comes from the pattern and the sampling clock alone, never
+from DOUT, and no netlist of a committed record's closure changes. The latency is one UI
+because the DOUT crossing lags its launch by 0.26-1.17 ns, past the UI at the slow corners;
+S is searched over one UI at the eye's 50 ps step, the sampling-alignment search a
+forwarded-clock receiver does. The grade passes when one phase reads all 127 period bits of
+both lanes correctly. Because [14, 141) ns is the simulated time, the bits read are 13-139:
+one period, rotated by one bit (bit 13 is the period's last bit, carried by the cyclic
+prefix). Measurements: `t01_bit_err_ph00..19` (bits misread per phase, both lanes),
+`t01_bit_errors` (the smallest of them, limit <= 0), `t01_open_phases` (report-only, the DOUT
+sampling eye's width in phases) and `t01_samples_compared` (limit 2540 +/- 0.5: one sample per
+UI and phase, so a phase that selected nothing cannot read zero errors vacuously). A phase is
+open once every crossing into a bit has landed and none leaving it has, so the grade holds for
+any lag under 2 UI whose rise-to-fall difference leaves an eye at least one step wide; at the
+narrowest probed corner (rise 0.44, fall 1.15 ns) that eye is 0.29 ns.
+
+Checked without a record: `test_channel_eye.py` models the expressions on ideal DOUTs over
+the #494 lag table and seven solver grids (correct reception passes; either lane inverted
+fails with all 127 bits misread while the count still reads 57; a shut eye or a lane 2 UI
+behind fails), and the generated expressions were evaluated by ngspice 47.1 on a synthetic
+deck and then on this deck as single local units through `klt sim --backend local` (one
+corner per request, about 32 s each):
+
+| unit | `t01_bit_errors` | open phases | edges A / B | `klt` exit |
+|---|---|---|---|---|
+| `mos_ss` / 1.08 V / 27 °C | 0 | 10 | 57 / 57 | 0 |
+| the same, lane A's reference inverted | **127** | 0 | 57 / 57 | 3 |
+| `mos_ss` / 1.08 V / −40 °C | 0 | 6 | 57 / 57 | 0 |
+| the same, lane A's reference inverted | **127** | 0 | 57 / 57 | 3 |
+
+**No record exercises the grade.** Cite a current T-01 pass only from a run of these
+requests at the required corners (PVT-FULL, plus the spread for T-12); until then the row
+stays `not-yet-measured`, and `test_channel_eye.py` refuses a current `row-evidence.json`
+citation of a record whose T-01 carries no `t01_bit_errors`. Not probed: the DOUT lag at the
+`mos_tt`, `mos_sf` and `mos_fs` corners and in the physical receiver connection
+(`ch_device_load` 1, the T-16 grid's deck). The L2 loopback keeps the report-only count: it
+declares no latency.
 
 **L1 record (#176, DR-0033): `channel-eye/records/20261130T195241Z-l1/`** — the record of the **L1 on-die loopback**, run on the
 `tb_l1.cir` it archives, with the 4.5 µm `dpantenna` `aib_pad_esd.spice` (`4de31ffa`) and a
@@ -735,9 +784,9 @@ zips `kr_l1`/`kc_l1`, so R and C move together), 20 batch jobs of 7 units, `klt 
 135/135 corners `pass`. T-01 is not graded in L1 (the November 30 record's `rows.json` still carries the
 `pass` it was given under the earlier request, kept append-only and not cited as a T-01 pass):
 `dout` edge count 64.0 on both data lanes at every corner is supporting only, because an edge
-count does not detect wrong bits (removing or replacing CH's edge-count T-01 grading is filed as #499). T-09 passes 2160/2160 (worst over/undershoot 0.0074 x VOS against the
-0.25 bound, zero dwell above the level — L1 loads the pin far less than L2's bond wire
-does). T-26 is **report-only** in L1 per `spec/test-configuration.md` and is
+count does not detect wrong bits. The archived request passed 2160/2160 T-09 checks on its
+RC model. Its worst pin excursion was 0.0074 × VOS and its maximum cumulative time above
+threshold was zero. The live L1 request reports both quantities without limits. T-26 is **report-only** in L1 per `spec/test-configuration.md` and is
 **simulated**: 0.346 pJ/bit (`mos_ss`/−40 C/0.8) to 0.800 pJ/bit (`mos_ff`/125 C/1.2),
 rising monotonically with the route's C, which cross-checks that the R/C axis took effect.
 T-15/T-16/T-18 are not observable in L1 and are not requested. No bound was changed and

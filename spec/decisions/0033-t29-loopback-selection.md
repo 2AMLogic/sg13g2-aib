@@ -13,8 +13,12 @@ buildable dual-pad implementation on cost. That narrowing takes effect only upon
 ratification of this record (DR-0001).
 The report also introduces `supporting_only` for observations that help explain another
 row. A limit-bearing check cited this way must also appear with its limit and scope under
-the row it grades. On current cells T-09 has no CH or TC L1 measurement. TC L2
-exceeds the peak limit, and its single-excursion duration is still unmeasured.
+the row it grades. On the current cells, the nominal CH run (`20261205T112338Z-ch`, 45 corners)
+and spread run (`20261205T111232Z-ch-spread`, 180 corners) measured maximum pin excursions
+of 0.01895548 and 0.02096615 × VOS respectively, both below 0.25. The maximum cumulative
+time beyond threshold was 0 s in each run. Formal CH citation belongs to #435. Physical
+TC L1 coverage is open. TC L2 exceeds the peak limit at 0.2692231 × VOS, and its longest
+single excursion remains unmeasured (#501).
 T-29 cites that run as context and still requires a received-bit comparison (#446).
 Issue #176. Builds on [DR-0009](0009-test-configuration-and-loopbacks.md), which defines
 L1 and L2 and is not changed here.
@@ -221,11 +225,8 @@ Two consequences, stated plainly because they are easy to get wrong:
      `0.0058 × VOS` (zero failures) came from the overdamped pre-`2707563` wiring.
    The L1 and L2 records' T-01 edge counts are not cited: a complemented PRBS keeps every
    edge, so an edge count cannot show that bits were received correctly, and neither loopback
-   request grades it (`d7bb6b3`). The CH requests (`request_ch_1g.json`,
-   `request_ch_spread_1g.json`, and the DR-0034 T-16 requests) still grade `t01_dout_edges_{a,b}`
-   on `main` (updated to the lag-safe 57-edge window in #494); dropping or replacing CH's
-   edge-count T-01 grading so #435 does not cite a pass on that metric is filed as **#499**
-   rather than changed in this T-29 record. All T-29 entries are supporting results at **TC**
+   request grades it (`d7bb6b3`). The live CH requests grade sampled DOUT against the launched bits (#499).
+   All T-29 entries are supporting results at **TC**
    scope, and T-29 remains `not-yet-measured` (#446).
 4. **No table cell in `spec/target-spec.md` is edited**, and no numeric limit in any other
    row changes. T-29 retains both L1 and L2 in its Target cell, `L1 only` as its Fallback,
@@ -263,8 +264,9 @@ Two consequences, stated plainly because they are easy to get wrong:
 ## What is not shown
 
 - **The L1 route is not in layout.** `layout/gen_io_column.py` has no TopMetal2 loopback
-  route, so the ±20 % R and C band the testbench sweeps is a *declared* emulation
-  tolerance, not an extracted one. `test-configuration.md` requires the band to be
+  route. The bench samples three paired R/C settings (0.8/0.8, 1/1, 1.2/1.2).
+  Resistance and capacitance each have their own ±20 % emulation tolerance, so mixed
+  settings such as 0.8/1.2 remain untested. `test-configuration.md` requires the band to be
   confirmed by `klt extract` / `klt pex` on the real route, with an added explicit
   capacitor if the route alone is short of the model's C. That check is owed and is filed as **#182**,
   not done here.
@@ -273,9 +275,9 @@ Two consequences, stated plainly because they are easy to get wrong:
   `l_mm = 0` the link is a pure RC ladder, which cannot overshoot. At the channel model's
   L, Z0 = sqrt(L/C) is about 50 ohm. Damping also depends on the 16.5 ohm route
   resistance and driver impedance (T-08 target 40–80 ohm). A claim about ringing on
-  a fabricated route needs its parasitic inductance and those terminations. **The L1 T-09 pass
-  therefore bounds no ringing mechanism**; it bounds the RC-only excursion. The T-09
-  entry carries this caveat in `row-evidence.json`.
+  a fabricated route needs its parasitic inductance and those terminations. The historical L1 readings describe excursions on the RC bench.
+  The live L1 request reports the peaks and cumulative times for each pin and polarity.
+  A physical-route T-09 grade requires the route parasitics and a per-excursion duration.
 - **The far-end term in the archived run is the model's.** The run's `tb_l1.cir` keeps the channel model's default
   `cfar = 0.1 pF`, on top of the real cells' own pin capacitance, as the archived
   `20261130T195241Z-l1` run did, so that run over-counts the pin load by that term.
@@ -321,12 +323,8 @@ Two consequences, stated plainly because they are easy to get wrong:
   record because it is a generated signoff input, not design.
 - The TopMetal2 L1 route in `layout/` and its `klt extract` / `klt pex` R/C check are
   owed by this record and filed as **#182**.
-- `sim/channel-eye/gen_channel_eye.py`'s CH requests (`request_ch_1g.json`,
-  `request_ch_spread_1g.json`, and the DR-0034 T-16 requests) still grade `T-01` using
-  `t01_dout_edges_{a,b}` even though this record declares an edge count non-probative of
-  correct bit reception; resolving CH's T-01 grading before or alongside #435 is filed as
-  **#499**. T-01 specifies a far-end eye meeting T-14 at the target rate for CH.
-  For received-bit correctness, #446 compares sampled DOUT with the transmitted bits.
+- #499 implemented the sampled-bit T-01 grade in the CH requests. Both loopbacks
+  report the edge count. #446 covers received-bit correctness in the L1 and L2 fixtures.
 - If a later decision adopts an in-cell mux after all, T-24 (DR-0017, DR-0018, DR-0031, DR-0034), T-22/T-23
   and the LVS references move with it, and the L1 record here would be superseded rather
   than amended.
@@ -335,6 +333,6 @@ Two consequences, stated plainly because they are easy to get wrong:
 
 The archived T-09 bench integrates time above threshold across the measurement
 window. Issue #501 tracks measuring the longest contiguous excursion per pin.
-The `corners.params` axis of `klt sim` carried the route's ±20 % R/C band
+The `corners.params` axis of `klt sim` carried the three paired R/C settings
 directly (`alterparam` + `reset`), and `klt sim` rejects a `corners.params` name that no
 top-level `.param` declares, so a silently-ignored sweep is not a risk here.

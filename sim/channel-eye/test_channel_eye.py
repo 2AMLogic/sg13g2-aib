@@ -5,6 +5,7 @@ Run: python3 -I sim/channel-eye/test_channel_eye.py
 """
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -72,22 +73,19 @@ class GeneratorTests(unittest.TestCase):
         graded = {m["spec_row"] for m in tc["measurements"] if "limits" in m}
         self.assertEqual(graded, {"T-09"})
 
-    def test_l1_request_is_the_on_die_loopback_and_grades_only_t09(self):
+    def test_l1_request_reports_rc_observations_without_grading_the_route(self):
         l1 = json.loads((HERE / "request_l1_1g.json").read_text())
         self.assertEqual(l1["netlist"], "tb_l1.cir")
         rows = {m["spec_row"] for m in l1["measurements"]}
         # test-configuration.md: L1 cannot observe an eye (T-18) or RX-input skew (T-15/T-16)
         self.assertFalse({"T-15", "T-16", "T-18"} & rows)
-        # T-09 is graded. T-01 is `yes: error-free at the rate` for L1, but the bench only counts
-        # DOUT edges, which a complemented stream preserves, so the edge counts are report-only
-        # until a sampled received-bit comparison exists (#446). T-26 is report-only there too.
-        self.assertEqual({m["spec_row"] for m in l1["measurements"] if "limits" in m}, {"T-09"})
-        t01 = [m for m in l1["measurements"] if m["spec_row"] == "T-01"]
-        self.assertEqual(len(t01), 2)
-        self.assertTrue(all("limits" not in m for m in t01))
-        self.assertIn("T-26", rows)
+        self.assertEqual(rows, {"T-01", "T-09", "T-26"})
+        self.assertFalse(any("limits" in m for m in l1["measurements"]))
+        t09 = {m["name"] for m in l1["measurements"] if m["spec_row"] == "T-09"}
+        self.assertEqual(t09, {f"t09_{metric}_{lane}" for lane in ("a", "b", "c", "cb")
+                               for metric in ("over", "under", "dwell_over", "dwell_under")})
 
-    def test_l1_sweeps_the_route_rc_band_as_separate_corners(self):
+    def test_l1_sweeps_three_paired_route_rc_settings(self):
         l1 = json.loads((HERE / "request_l1_1g.json").read_text())
         c = l1["corners"]
         # +-20 % of CH-3MM-RC R and C, zipped so R and C move together: 3 points, not 9
@@ -244,9 +242,10 @@ class GeneratorTests(unittest.TestCase):
 class T01WindowTests(unittest.TestCase):
     """#494: T-01 counts DOUT edges where no crossing can straddle a window boundary.
 
-    An edge launched at bit i crosses DOUT mid-rail at i UI + lag. With the window the
-    records were run with, the full period [14, 141) ns, a fall lag of 1.00 ns puts one
-    crossing on each boundary and the count reads 65 on lane A.
+    The count is a diagnostic since #499 (`T01BitCompareTests` carry the grade). An edge
+    launched at bit i crosses DOUT mid-rail at i UI + lag. With the window the records were
+    run with, the full period [14, 141) ns, a fall lag of 1.00 ns puts one crossing on each
+    boundary and the count reads 65 on lane A.
     """
 
     # (rise lag, fall lag), launch to DOUT mid-rail crossing, ns. The probed corners span
@@ -285,15 +284,15 @@ class T01WindowTests(unittest.TestCase):
         # the widest lag-safe window is shorter than the period and sits inside it
         self.assertGreater(start, gen.T0_NS)
         self.assertLess(end, gen.T1_NS)
-        for name in ("request_ch_1g.json", "request_ch_spread_1g.json", "request_tc_1g.json", "request_l1_1g.json"):
+        for name in ("request_ch_1g.json", "request_ch_spread_1g.json", "request_tc_1g.json",
+                     "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json", "request_l1_1g.json"):
             t01 = [m for m in json.loads((HERE / name).read_text())["measurements"] if m["spec_row"] == "T-01"]
-            self.assertEqual([m["name"] for m in t01], ["t01_dout_edges_a", "t01_dout_edges_b"])
-            for m in t01:
+            edges = [m for m in t01 if m["name"].startswith("t01_dout_edges_")]
+            self.assertEqual([m["name"] for m in edges], ["t01_dout_edges_a", "t01_dout_edges_b"])
+            for m in edges:
                 self.assertIn(f"(time[1,length(time)-1] ge {start:g}e-9)*(time[1,length(time)-1] lt {end:g}e-9)",
                               m["expr"])
-                self.assertEqual(m.get("limits"),
-                                 None if name in ("request_tc_1g.json", "request_l1_1g.json")
-                                 else {"min": n - 0.5, "max": n + 0.5})
+                self.assertNotIn("limits", m, name)  # a diagnostic since #499: a complement keeps the count
 
     def test_the_count_holds_on_both_lanes_for_every_lag_and_sample_grid(self):
         start, end, n = gen.edge_lag_window()
@@ -329,6 +328,201 @@ class T01WindowTests(unittest.TestCase):
                 gen.edge_lag_window()
         finally:
             gen.T01_LAG_MAX_NS = bound
+
+
+class T01BitCompareTests(unittest.TestCase):
+    """#499 (DR-0033): T-01 is graded on sampled bits; the edge count is a diagnostic.
+
+    Lane B launches the complement of lane A, so both lanes launch the same 57 edges and a
+    count cannot tell a received stream from an inverted one. The grade reads each lane's
+    DOUT once per UI of [T0, T1), at a sampling phase, against that lane's own launched
+    stream delayed by T01_LATENCY_NS -- the CH requests' `stimulus` reference -- and passes
+    when one phase of `gen.t01_phases()` reads every bit of the period correctly on both
+    lanes. `errors()` below is what one per-phase expression reads, on an ideal DOUT.
+    """
+
+    CH_REQUESTS = ("request_ch_1g.json", "request_ch_spread_1g.json",
+                   "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json")
+    # launch-to-DOUT-mid-rail lag (rise, fall), ns: the corners probed for #494
+    # (records/20261205T111232Z-ch-spread/README.md) and the fastest rise it measured
+    LAGS = ((0.47, 1.00), (0.44, 1.15), (0.52, 0.88), (0.26, 0.30))
+    GRIDS = T01WindowTests.GRIDS
+    EDGE_ONLY = ("sim/channel-eye/records/20261205T112338Z-ch", "sim/channel-eye/records/20261205T111232Z-ch-spread")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.a = gen.stream()
+        cls.b = [1 - v for v in cls.a]
+
+    @staticmethod
+    def dout(bits, rise, fall):
+        """[(t ns, level)]: the mid-rail crossings of an ideal DOUT carrying `bits`."""
+        out, level = [], bits[0]
+        for i in range(1, len(bits)):
+            if bits[i] != level:
+                out.append((i * gen.UI_PS / 1000 + (rise if bits[i] else fall), bits[i]))
+                level = bits[i]
+        return out
+
+    @staticmethod
+    def errors(crossings, reference, phase_ps, step_ps, offset_ps):
+        """(bits misread, bits sampled) for one lane at one phase: the sample of bit i is the
+        first solver sample at or after i UI + latency + phase, inside [T0, T1); the reference
+        holds reference[i] in that slot; DOUT is the level of its last crossing."""
+        ui, latency = gen.UI_PS / 1000, gen.T01_LATENCY_NS
+        err = samples = 0
+        for i, bit in enumerate(reference):
+            t = i * ui + latency + phase_ps / 1000
+            ts = (offset_ps + step_ps * math.ceil((t * 1000 - offset_ps) / step_ps - 1e-9)) / 1000
+            if not gen.T0_NS <= ts < gen.T1_NS:
+                continue
+            samples += 1
+            err += next((lv for tc, lv in reversed(crossings) if tc <= ts), 1 - crossings[0][1]) != bit
+        return err, samples
+
+    def per_lane(self, dout_a, dout_b, rise, fall):
+        """{(step, offset): [(lane A errors, lane B errors) at each phase]} over every grid.
+
+        The DOUTs carry `dout_a`/`dout_b` -- a lane's launched stream, or its complement --
+        and each is read against that lane's own launched stream, the reference.
+        """
+        out = {}
+        for step, offset in self.GRIDS:
+            ca, cb = self.dout(dout_a, rise, fall), self.dout(dout_b, rise, fall)
+            lanes = []
+            for s in gen.t01_phases():
+                (ea, na), (eb, nb) = self.errors(ca, self.a, s, step, offset), self.errors(cb, self.b, s, step, offset)
+                self.assertEqual((na, nb), (gen.PERIOD, gen.PERIOD), (s, step, offset))
+                lanes.append((ea, eb))
+            out[step, offset] = lanes
+        return out
+
+    @staticmethod
+    def grade(per_lane):
+        """What `t01_bit_errors` reads: the smallest errors of both lanes over the phases."""
+        return min(ea + eb for ea, eb in per_lane)
+
+    def test_correct_reception_on_both_lanes_passes_at_every_probed_lag(self):
+        for rise, fall in self.LAGS:
+            for grid, lanes in self.per_lane(self.a, self.b, rise, fall).items():
+                self.assertEqual(self.grade(lanes), 0, (rise, fall, grid))
+
+    def test_the_open_phases_are_the_dout_eye(self):
+        """A phase S is open once every crossing into a bit has landed and none leaving it
+        has: lag_max <= latency + S < 1 UI + lag_min. At the narrowest probed corner (0.44,
+        1.15) that is a 0.29 ns window, and the grid finds it."""
+        rise, fall = self.LAGS[1]
+        for (step, offset), lanes in self.per_lane(self.a, self.b, rise, fall).items():
+            for s, (ea, eb) in zip(gen.t01_phases(), lanes):
+                t, slack = gen.T01_LATENCY_NS + s / 1000, step / 1000
+                if max(rise, fall) <= t and t + slack < 1 + min(rise, fall):
+                    self.assertEqual((ea, eb), (0, 0), (s, step, offset))
+                if t + slack <= max(rise, fall) or t >= 1 + min(rise, fall):
+                    self.assertGreater(ea + eb, 0, (s, step, offset))
+
+    def test_either_lane_inverted_fails_while_the_edge_count_stays_at_57(self):
+        """The grade DR-0033 asked for: the complement of a stream keeps every edge, so the
+        count reads 57 on the inverted lane, yet at every phase where both lanes read
+        correctly the inverted lane misreads all 127 bits, and the grade fails."""
+        rise, fall = self.LAGS[0]
+        start, end, n = gen.edge_lag_window()
+        launched = {"a": self.a, "b": self.b}
+        correct = self.per_lane(self.a, self.b, rise, fall)
+        for lane in ("a", "b"):
+            inverted = [1 - v for v in launched[lane]]
+            douts = dict(launched, **{lane: inverted})
+            k = 0 if lane == "a" else 1
+            for grid, lanes in self.per_lane(douts["a"], douts["b"], rise, fall).items():
+                open_ = [i for i, (ea, eb) in enumerate(correct[grid]) if ea + eb == 0]
+                self.assertTrue(open_, grid)
+                self.assertEqual([lanes[i][k] for i in open_], [gen.PERIOD] * len(open_), (lane, grid))
+                self.assertGreater(self.grade(lanes), 0, (lane, grid))
+                self.assertEqual(T01WindowTests.counted(inverted, start, end, rise, fall, *grid), n)
+
+    def test_a_shut_eye_or_a_lane_two_ui_behind_fails(self):
+        """Not vacuous: rise-to-fall over one UI leaves no phase a bit is held through, and a
+        lane a whole two UI behind shows the previous bit at every phase."""
+        for rise, fall in ((0.30, 1.35), (2.0, 2.0)):
+            for grid, lanes in self.per_lane(self.a, self.b, rise, fall).items():
+                self.assertGreater(self.grade(lanes), 0, (rise, fall, grid))
+
+    def test_the_sampled_bits_are_one_period(self):
+        """One sample per UI of [T0, T1), a UI behind the reference: bits 13-139, the period
+        rotated by one bit (bit 13 is its last bit, carried by the cyclic prefix)."""
+        first, last = int(gen.T0_NS - gen.T01_LATENCY_NS), int(gen.T1_NS - gen.T01_LATENCY_NS)
+        self.assertEqual((last - first, gen.T1_NS - gen.T0_NS), (gen.PERIOD, gen.PERIOD))
+        p = gen.prbs7()
+        self.assertEqual(self.a[first:last], p[-1:] + p[:-1])
+
+    def test_every_ch_request_grades_t01_on_the_bit_comparison_and_reports_the_edges(self):
+        phases = gen.t01_phases()
+        names = [f"t01_bit_err_ph{k:02d}" for k in range(len(phases))]
+        want = gen.PERIOD * len(phases)
+        window = (f"(time[1,length(time)-1] ge {gen.T0_NS}e-9)*(time[1,length(time)-1] lt {gen.T1_NS}e-9)")
+        for name in self.CH_REQUESTS:
+            req = json.loads((HERE / name).read_text())
+            t01 = {m["name"]: m for m in req["measurements"] if m["spec_row"] == "T-01"}
+            self.assertEqual(sorted(n for n in t01 if "limits" in t01[n]),
+                             ["t01_bit_errors", "t01_samples_compared"], name)
+            self.assertEqual(t01["t01_bit_errors"]["limits"], {"max": 0})
+            self.assertEqual(t01["t01_samples_compared"]["limits"], {"min": want - 0.5, "max": want + 0.5})
+            self.assertEqual([n for n in t01 if n.startswith("t01_bit_err_ph")], names)
+            for k, (nm, s) in enumerate(zip(names, phases)):
+                e = t01[nm]["expr"]
+                gate = f"(((time*1e12)%1000)[1,length(time)-1] ge {s:g})*(((time*1e12)%1000)[0,length(time)-2] lt {s:g})"
+                for part in (gate, window, "v(douta)", "v(vdd_arx)", "v(expa)", "v(doutb)", "v(vdd_brx)", "v(expb)"):
+                    self.assertIn(part, e, (name, nm, part))
+                self.assertNotIn("limits", t01[nm])
+                other = phases[(k + 1) % len(phases)]
+                self.assertNotIn(f"[1,length(time)-1] ge {other:g})", e)
+            for nm in names:  # the grade is over every phase, and only over them
+                self.assertIn(nm, t01["t01_bit_errors"]["expr"])
+                self.assertIn(nm, t01["t01_open_phases"]["expr"])
+            self.assertEqual(set(re.findall(r"t01_\w+", t01["t01_bit_errors"]["expr"])), set(names))
+            self.assertNotIn("limits", t01["t01_open_phases"])
+            self.assertNotIn("limits", t01["t01_dout_edges_a"])
+            self.assertNotIn("limits", t01["t01_dout_edges_b"])
+            self.assertEqual(req["stimulus"], gen.t01_reference())
+        tc = json.loads((HERE / "request_tc_1g.json").read_text())
+        self.assertNotIn("stimulus", tc)  # L2 has no channel latency to declare; T-01 stays report-only there
+        self.assertFalse([m for m in tc["measurements"] if m["name"].startswith("t01_bit")])
+
+    def test_the_reference_is_each_lane_s_stream_delayed_by_the_latency(self):
+        signals = gen.t01_reference()["signals"]
+        self.assertEqual([(s["source"], s["node"], s["initial"]) for s in signals],
+                         [("Vexpa", "expa", self.a[0]), ("Vexpb", "expb", self.b[0])])
+        latency_ps = gen.T01_LATENCY_NS * 1e3
+        for s, bits in zip(signals, (self.a, self.b)):
+            edges = [i for i in range(1, gen.NBITS) if bits[i] != bits[i - 1] and i * gen.UI_PS + latency_ps < gen.END_PS]
+            self.assertEqual([round(e["t_s"] * 1e12, 6) for e in s["events"]], [i * gen.UI_PS + latency_ps for i in edges])
+            self.assertEqual([e["level"] for e in s["events"]], [bits[i] for i in edges])
+            # klt refuses an edge at or after the transient stop time
+            self.assertTrue(all(0 < e["t_s"] < gen.T1_NS * 1e-9 for e in s["events"]))
+            self.assertLess(s["rise_s"] * 1e12 + 5, gen.t01_phases()[0])  # settled before the first sample (5 ps step)
+
+            def level_at(t_s):
+                held = [e["level"] for e in s["events"] if e["t_s"] + s["rise_s"] <= t_s]
+                return held[-1] if held else s["initial"]
+            for i in range(int(gen.T0_NS - gen.T01_LATENCY_NS), int(gen.T1_NS - gen.T01_LATENCY_NS)):
+                for ph in gen.t01_phases():
+                    self.assertEqual(level_at((i * gen.UI_PS + latency_ps + ph) * 1e-12), bits[i], (s["node"], i, ph))
+
+    def test_no_current_t01_evidence_is_an_edge_only_record(self):
+        """The evidence map may cite a current T-01 pass only from a record that grades the
+        bit comparison. The archived edge-only records on the current cell still read T-01
+        `pass` on the two counts, so they are not cited; the row stays not-yet-measured."""
+        root, rows = HERE.parent.parent, "rows.json"
+        evidence = json.loads((root / "measurements/row-evidence.json").read_text())
+        historical = set(evidence["historical_records"])
+
+        def t01_measurements(record):
+            path = root / record
+            return json.loads((path if path.name == rows else path.parent / rows).read_text())["rows"]["T-01"]["measurements"]
+        for entry in evidence["rows"]["T-01"]:
+            if entry["record"] not in historical:
+                self.assertIn("t01_bit_errors", t01_measurements(entry["record"]), entry["record"])
+        for record in self.EDGE_ONLY:  # the guard has teeth
+            self.assertNotIn("t01_bit_errors", t01_measurements(f"{record}/{rows}"))
 
 
 class PostTests(unittest.TestCase):

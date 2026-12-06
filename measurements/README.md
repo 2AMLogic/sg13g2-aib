@@ -13,8 +13,8 @@ L2 wire-bond setup. The T-09 status cell breaks out CH, TC L1 and TC L2. Each
 setup needs current evidence for both peak and single-excursion duration.
 Use `scope: "CH"` for the channel and `scope: "TC"` with `setup` set to `L1`
 or `L2` for the loopbacks. Tag a check of either limit with `criterion` set
-to `peak` or `single-excursion duration`. The December 5 L2 run contributes
-a binding peak. Its cumulative time above threshold cannot grade a single
+to `peak` or `single-excursion duration`. The December 5 nominal and spread CH runs supply current measurements awaiting
+formal citation in #435. The December 5 L2 run contributes a binding peak. Its cumulative time above threshold cannot grade a single
 excursion (#501). The map lists superseded record paths in `historical_records`.
 The report displays their readings and excludes them from current row grades.
 Issue #435 tracks the channel, clock, mismatch and geometry measurements.

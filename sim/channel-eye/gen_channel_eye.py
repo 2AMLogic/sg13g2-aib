@@ -14,8 +14,10 @@ PRBS-7 sequence (x^7 + x^6 + 1) with the last WARM bits prepended, so the wavefo
 periodic from t = 0 and every measurement window of 127 UI sees each 7-bit pattern once.
 Data bit i occupies [i UI, (i+1) UI) with a TR-long ramp starting at i UI; the clock
 toggles at (i + 0.5) UI (center aligned), so the nominal data-to-clock offset is UI/2.
-T-01 is the exception: it counts receiver output edges, which lag the launched ones, in
-the shorter window `edge_lag_window()` derives from the pattern.
+T-01 counts receiver output edges, which lag the launched ones, in the shorter window
+`edge_lag_window()` derives from the pattern -- as a diagnostic only: its grade is the
+sampled bit comparison of `t01_bit_compare()`, against a reference the CH requests carry
+as `stimulus` (`t01_reference()`).
 """
 import json
 import sys
@@ -39,28 +41,16 @@ EYE_H_V = 0.09            # +-90 mV (T-18)
 SUPPLIES = ["vdd_atx", "vdd_arx", "vdd_btx", "vdd_brx", "vdd_ctx", "vdd_crx"]
 RX = {"a": "vdd_arx", "b": "vdd_brx", "c": "vdd_crx", "cb": "vdd_crx"}
 PINS = {"a": "rxa", "b": "rxb", "c": "rxc", "cb": "rxcb"}
-# L1's on-die route emulates CH-3MM-RC's R and C to within +-20 % (test-configuration.md,
-# "L1"); kr_l1 / kc_l1 sweep that emulation band as a third corner axis. This is the
-# route's build tolerance, not the channel-model process spread of DR-0005.
+# L1 samples three paired R/C settings within the route's independent +-20 % tolerances.
 L1_RC = [0.8, 1.0, 1.2]
-L1_UNITS = 45 * len(L1_RC)   # PVT-FULL x the route's R/C points = 135
-L1_UNITS_PER_JOB = 7         # floor((3600 - 120) / 480); run_channel_eye.sh l1 passes the same 7
-# Which spec rows each request GRADES (emits `limits` for). CH currently grades every row it
-# measures (removing or replacing CH's DOUT edge-count grading of T-01 is filed as #499).
-# A loopback request grades only what spec/test-configuration.md marks `yes`
-# for that loopback among the rows this bench measures:
-#   L2 (tc) -> T-09 only (the matrix reports T-01 there: "report (loaded channel)");
-#   L1      -> T-09 ("yes"). The matrix also marks T-01 `yes: error-free at the rate` for L1,
-#              but this bench counts DOUT edges, and a complemented PRBS stream keeps every
-#              edge, so the count cannot show the received bits are right. L1's edge counts
-#              are reported (no limits) and the L1 T-01 pass waits for a sampled received-bit
-#              comparison (#446).
-# T-26 is report-only in both loopbacks (the matrix says "not measured" for each), and
-# T-15 / T-16 / T-18 are not observable in either and are not emitted at all.
+L1_UNITS = 45 * len(L1_RC)   # PVT-FULL x the three R/C pairs
+L1_UNITS_PER_JOB = 7         # floor((3600 - 120) / 480); run_channel_eye.sh l1 uses the same cap
+# L1 reports all measurements. Its RC model omits route inductance, and the T-09
+# integrals accumulate every excursion in the window (#501).
 GRADED = {
     "ch": {"T-01", "T-09", "T-15", "T-16", "T-18", "T-26"},
     "tc": {"T-09"},
-    "l1": {"T-09"},
+    "l1": set(),
 }
 # T-12: the declared +-20 % channel R/C spread, as the zipped (kr, kc) axis of one request.
 # `corners.params` is zipped by index, not crossed, so the four combinations are spelled out.
@@ -93,6 +83,26 @@ SPREAD_UNITS_PER_JOB = (FLEET_JOB_CEILING_S - FLEET_JOB_OVERHEAD_S) // SPREAD_TI
 T01_LAG_MIN_NS = 0.05
 T01_LAG_MAX_NS = 1.5      # 0.33 ns above the slowest lag probed; the derived window holds to any lag under 2 UI
 T01_MARGIN_NS = 0.025     # five solver steps of the tran card's 5 ps maximum, either side
+# T-01's grade (#499, DR-0033). An edge count cannot show error-free reception: lane B
+# launches the complement of lane A and the same 57 edges. T-01 is graded on the bits.
+# Each lane's DOUT is read once per UI of the period window [T0, T1), at the first solver
+# sample at or after i UI + T01_LATENCY_NS + S for a sampling phase S, and compared with
+# the bit that lane launched for that UI. The expected bit is read off `expa`/`expb`: the
+# lane's launched stream delayed by T01_LATENCY_NS, which the CH requests carry as
+# `stimulus` (klt appends each signal to every corner deck as a PWL source), so it comes
+# from the pattern and the sampling clock alone, never from DOUT; and no netlist of a
+# committed record's closure changes. The latency is one UI because a DOUT crossing lags
+# its launched edge by 0.26-1.17 ns over the probed corners (above), past the UI at the slow
+# ones. S is then searched over one UI on the eye's EYE_STEP_PS grid -- a forwarded-clock
+# receiver's sampling-alignment search -- and T-01 passes when one phase reads all 127
+# period bits of both lanes correctly: an open DOUT sampling eye, for any lag under 2 UI
+# whose rise-to-fall difference is under one UI. A fixed phase could not: the eye sits
+# half a UI plus the mean lag after the bit edge, which moves with corner, while the
+# narrowest probed eye is 0.29 ns wide (rise 0.44, fall 1.15 ns). A phase that selected no
+# sample would read zero errors vacuously, so `t01_samples_compared` counts the samples:
+# one per UI and phase, PERIOD x len(t01_phases()).
+T01_LATENCY_NS = 1.0
+T01_REF_TR_PS = 10        # reference edge: clear of the first phase less a solver step (5 ps)
 
 
 def prbs7():
@@ -209,22 +219,94 @@ def meas(name, **kw):
     return kw
 
 
+def t01_phases():
+    """The sampling phases (ps) of T-01's bit comparison: the centre of every EYE_STEP_PS step of one UI."""
+    return [(k + 0.5) * EYE_STEP_PS for k in range(UI_PS // EYE_STEP_PS)]
+
+
+def t01_reference():
+    """The CH requests' `stimulus` block: each data lane's launched stream, delayed by T01_LATENCY_NS.
+
+    One PWL source per data lane (`Vexpa`/`Vexpb` on `expa`/`expb`, 0/1 levels, lane B the
+    complement of lane A), an event at i UI + latency for every bit i the lane's stream
+    changes at. An edge the transient cannot observe (at or after T1) is left out: klt
+    refuses it. Nothing in the DUT loads these nodes. A sample of bit i is taken at
+    i UI + latency + S, S a phase of `t01_phases()`, and reads `exp` in the slot that holds
+    bit i; the window [T0, T1) therefore samples bits T0 - latency to T1 - latency, one
+    period, since T1 - T0 is PERIOD UIs.
+    """
+    b = stream()
+    latency_ps = T01_LATENCY_NS * 1e3
+    tr = T01_REF_TR_PS * 1e-12
+    signals = []
+    for lane, bits in (("a", b), ("b", [1 - v for v in b])):
+        events = [{"t_s": (i * UI_PS + latency_ps) * 1e-12, "level": bits[i]}
+                  for i in range(1, NBITS) if bits[i] != bits[i - 1] and i * UI_PS + latency_ps < END_PS]
+        signals.append({"source": f"Vexp{lane}", "node": f"exp{lane}", "initial": bits[0],
+                        "rise_s": tr, "fall_s": tr, "events": events})
+    return {"signals": signals}
+
+
+def _min_tree(names):
+    """`min(a, b)` over every name, as a balanced tree: the smallest of them as one expression.
+
+    Balanced because ngspice's nested `min` costs 2^depth: a left-nested chain of these 20
+    names ran past 60 s and then died (`tvprintf failed`), depth 12 took 1 s, this depth-5
+    tree 0.01 s (ngspice 47.1). The T-18 search chains its max through separate measurements
+    instead; one scalar here keeps the per-unit report smaller.
+    """
+    while len(names) > 1:
+        names = [f"min({names[k]}, {names[k + 1]})" if k + 1 < len(names) else names[k]
+                 for k in range(0, len(names), 2)]
+    return names[0]
+
+
+def t01_bit_compare():
+    """T-01's grade (#499): each lane's sampled DOUT against its own launched stream, per sampling phase.
+
+    `t01_bit_err_ph<k>`: bits of the period that phase k misreads, lanes A and B summed, over
+    the samples `t01_phases()` places. `t01_bit_errors`: the smallest of them, graded at zero.
+    `t01_open_phases`: how many phases misread nothing, the DOUT sampling eye's width in
+    EYE_STEP_PS steps (report-only, like the T-18 windows). `t01_samples_compared`: the
+    samples the phases selected, graded at exactly one per UI and phase.
+    """
+    n = "length(time)"
+    ph = f"((time*1e12)%{UI_PS})"
+    win = f"(time[1,{n}-1] ge {T0_NS}e-9)*(time[1,{n}-1] lt {T1_NS}e-9)"
+    wrong = "+".join(f"abs((v(dout{lane})-0.5*v({rx}) gt 0)[1,{n}-1]-v(exp{lane})[1,{n}-1])"
+                     for lane, rx in (("a", "vdd_arx"), ("b", "vdd_brx")))
+    m, sels, names = [], [], []
+    for k, s in enumerate(t01_phases()):
+        sel = f"({ph}[1,{n}-1] ge {s:g})*({ph}[0,{n}-2] lt {s:g})"
+        names.append(f"t01_bit_err_ph{k:02d}")
+        sels.append(sel)
+        m.append(meas(names[-1], spec_row="T-01", unit="count", expr=f"mean(({wrong})*{sel}*{win})*({n}-1)"))
+    best = _min_tree(names)
+    want = PERIOD * len(names)
+    m.append(meas("t01_bit_errors", spec_row="T-01", unit="count", expr=best, limits={"max": 0}))
+    m.append(meas("t01_open_phases", spec_row="T-01", unit="count",
+                  expr="(" + "+".join(f"({name} lt 0.5)" for name in names) + ")"))
+    m.append(meas("t01_samples_compared", spec_row="T-01", unit="count",
+                  expr=f"mean(({'+'.join(sels)})*{win})*({n}-1)",
+                  limits={"min": want - 0.5, "max": want + 0.5}))
+    return m
+
+
 def measurements(kind):
     ch = kind == "ch"
     graded = GRADED[kind]
     m = []
     lim = lambda row, **k: {"limits": k} if row in graded else {}
-    start, end, n_edges = edge_lag_window()
-    # T-01 edge count: graded for CH only (see #499 for removing or replacing CH's edge-count
-    # grading). In L2 and L1 it is supporting data: an edge count is blind to inverted or
-    # otherwise wrong bits, so it is never a pass of "error-free".
+    start, end, _ = edge_lag_window()
     for lane, rx in (("a", "vdd_arx"), ("b", "vdd_brx")):
         x = f"(v(dout{lane})-0.5*v({rx}) gt 0)"
         n = "length(time)"
         gate = f"(time[1,{n}-1] ge {start:g}e-9)*(time[1,{n}-1] lt {end:g}e-9)"
+        # report-only in every request (#499): the count is a diagnostic, the grade is the bit comparison
         m.append(meas(f"t01_dout_edges_{lane}", spec_row="T-01", unit="count",
-                      expr=f"mean(abs({x}[1,{n}-1]-{x}[0,{n}-2])*{gate})*({n}-1)",
-                      **lim("T-01", min=n_edges - 0.5, max=n_edges + 0.5)))
+                      expr=f"mean(abs({x}[1,{n}-1]-{x}[0,{n}-2])*{gate})*({n}-1)"))
+    if ch:  # T-01's grade; the reference is the request's `stimulus` block
+        m += t01_bit_compare()
     if ch:  # T-18 is CH only (test-configuration.md: L2 and L1 cannot observe an eye)
         wins = list(range(0, UI_PS, EYE_STEP_PS))
         for k, s in enumerate(wins):
@@ -281,19 +363,7 @@ def corners(kind):
 
 
 def request(kind):
-    r = _request(kind)
-    if kind == "l1":
-        # Declare the sharding in the request itself: 135 units x 480 s + 120 s is 64920 s,
-        # far over the fleet's 3600 s whole-job ceiling, so `klt sim --dry-run` on an
-        # unsharded request plans one job and warns. One job per shard of at most
-        # L1_UNITS_PER_JOB (7) units is what run_channel_eye.sh l1 submits via
-        # --max-units-per-job 7; ceil(135 / 7) = 20 jobs.
-        r["remote"] = {"hosts": -(-L1_UNITS // L1_UNITS_PER_JOB)}
-    return r
-
-
-def _request(kind):
-    return {
+    r = {
         "engine": "ngspice",
         "models": {"pdk": "ihp-sg13g2", "lib": pvt_full.LIB_MOS},
         "netlist": f"tb_{kind}.cir",
@@ -310,6 +380,12 @@ def _request(kind):
         "options": {"osdi_preload": pvt_full.osdi_preload(),
                     "timeout_s": 480 if kind == "l1" else 2400},
     }
+    if kind == "ch":  # T-01's reference (#499): klt appends it to every corner deck
+        r["stimulus"] = t01_reference()
+    elif kind == "l1":
+        # Split 135 units into 20 jobs to fit the fleet's per-job ceiling.
+        r["remote"] = {"hosts": -(-L1_UNITS // L1_UNITS_PER_JOB)}
+    return r
 
 
 def spread_request():
