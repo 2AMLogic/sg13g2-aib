@@ -704,18 +704,18 @@
         "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
         "scope": "TC",
         "basis": "archived L1 simulation on the 4.5 um dpantenna cells (netlist 4de31ffa), failing T-09 pin-excursion checks out of 2160",
-        "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. Bounds no ringing mechanism: the L1 bench sets l_mm = 0, so the link is a pure RC ladder that cannot overshoot, and the channel's ringing is set by L (DR-0033, \"What is not shown\"). Declared R/C tolerance; extracted R/C pending (#182). Historical: the run used the 4.5 um dpantenna aib_pad_esd.spice (4de31ffa), a tb_body.inc with Xtx on txi behind XResd (def72463) and the default cfar = 0.1 pF on top of the cells, all before DR-0031 (2be70f1) and 2707563; current-cell reruns are open in #446 / #435. Run after e47bb80 and 4b73f7c; supersedes 20261113T105218Z-l1.",
+        "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. Bounds no ringing mechanism: the L1 bench sets l_mm = 0, so the link is a pure RC ladder that cannot overshoot, and the channel's ringing is set by L (DR-0033, \"What is not shown\"). Declared R/C tolerance; extracted R/C pending (#182). Historical: the run used the 4.5 um dpantenna aib_pad_esd.spice (4de31ffa), a tb_body.inc with Xtx on txi behind XResd (def72463, adding ~165 ohm in series with TX) and the default cfar = 0.1 pF on top of the cells, all before DR-0031 (2be70f1), DR-0034 (69334dd) and 2707563; current-cell reruns are open in #446 / #435. Run after e47bb80 and 4b73f7c; supersedes 20261113T105218Z-l1.",
         "supporting_only": true
       },
       {
-        "record": "sim/channel-eye/records/20261110T083756Z-tc/rows.json",
+        "record": "sim/channel-eye/records/20261205T113137Z-tc/rows.json",
         "field": "rows.T-09.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "TC",
-        "basis": "L2 wire-bond simulation (archived, report-only, stale), failing T-09 pin-excursion checks",
-        "note": "Report-only and stale. test-configuration.md marks T-09 in L2 'expected to fail; reported', so fail == 0 here is no pass. The record predates 89d803b, e47bb80, 4b73f7c, DR-0031 (2be70f1) and 2707563 and assumes 2 nH per wire and 0.5 pF per pin. T-29 remains open until a current-cell test enables two groups in turn, checks the expected bits on each active electrical path, and verifies that the other group stays disabled (#446).",
+        "basis": "L2 wire-bond simulation on the current DR-0034 cells (netlist 415582ef, direct-drive tb_body.inc 00f413a5), failing T-09 pin-excursion checks out of 720",
+        "note": "Supporting only, scope TC (declared L2 package assumptions: 2 nH per bond wire, 0.5 pF per pin). T-09 fails at mos_ff/1.32 V/-40 C on all four pins (8/720 checks: peak overshoot 0.2692 x VOS on c, 0.2678 on cb, 0.2676 on a/b against 0.25 x VOS; dwell 0.96-1.92 ns against 0.4 ns), confirming spec/test-configuration.md's prediction (Q ~ 2, expected to fail; reported). This failure is a property of the wire-bond configuration, not a reason to relax T-09 or change the cell. Supersedes 20261110T083756Z-tc, whose 0.0058 x VOS (0 fails) resulted from pre-2707563 tb_body.inc wiring Xtx behind XResd and overdamping the loop. T-29 remains open until a current-cell test enables two groups in turn, checks the expected bits on each active electrical path, and verifies that the other group stays disabled (#446).",
         "supporting_only": true
       }
     ]

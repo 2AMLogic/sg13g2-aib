@@ -6,7 +6,8 @@ The `SIM` leg of **T-29** for loopback **L1**. It supersedes `20261113T105218Z-l
 no longer cited. This one was run on the bench archived here; the live `sim/channel-eye/tb_l1.cir` has since
 moved on (`cfar=0`) and is no longer byte-identical. **The record is historical,
 supporting evidence only**: it ran on the 4.5 µm `dpantenna` `design/aib_pad_esd.spice`
-(`4de31ffa`; `main` now has `diodevdd_2kv`, `3cb704eb`, DR-0031 / `2be70f1`) and a
+(`4de31ffa`; `main` adopted `diodevdd_2kv` at `XDp1` in DR-0031 / `2be70f1` and at `XDp2` in
+DR-0034 / `69334dd`, now `415582ef`) and a
 `tb_body.inc` with `Xtx` on `txi` behind `XResd` (`def72463`; `main` now drives `txp`,
 `00f413a5`, `2707563`). The rerun on the current cells is open in #446 / #435. Decision record: [DR-0033](../../../../spec/decisions/0033-t29-loopback-selection.md).
 Issue #176. Written by `sim/channel-eye/run_channel_eye.sh l1`; append-only, do not edit.
@@ -75,15 +76,18 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
 ## Drift since the run (added after the run; the results above are unchanged)
 
 The cells and bench moved on `main` after this run: `design/aib_pad_esd.spice` adopted
-`diodevdd_2kv` (DR-0031, `2be70f1`), `sim/channel-eye/tb_body.inc` connects `Xtx` to
+`diodevdd_2kv` at `XDp1` (DR-0031, `2be70f1`) and `XDp2` (DR-0034, `69334dd`),
+`sim/channel-eye/tb_body.inc` connects `Xtx` to
 `txp` directly (`2707563`), and `tb_l1.cir` sets `cfar=0`. Nothing here is a current-cell
 result, and the T-09 / T-26 numbers are not carried to the present cells.
 
 ### Request drift
 
-This record's `request.json` carries T-01 limits (63.5-64.5 edges per PRBS-7 period), which
-is why T-01 is "Graded: yes / pass" above. The committed `request_l1_1g.json` no longer does
-(`d7bb6b3`: an edge count cannot show correct reception), so re-running it **reports** T-01
+This record's `request.json` carries T-01 limits (63.5-64.5 edges over the full period
+`[14, 141) ns`), which
+is why T-01 is "Graded: yes / pass" above. The committed `request_l1_1g.json` no longer grades
+T-01 (`d7bb6b3`: an edge count cannot show correct reception) and counts in the lag-safe
+window `[16, 135) ns` (#494), so re-running it **reports** T-01
 and does not grade it; `sim/README.md` says the same. The T-01 pass here is therefore not
 reproduced by the committed request and is not cited (DR-0033). The committed request also
 now declares `remote.hosts = 20` (one job per 7-unit shard, as `run_channel_eye.sh l1`

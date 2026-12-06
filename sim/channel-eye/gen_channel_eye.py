@@ -45,8 +45,9 @@ PINS = {"a": "rxa", "b": "rxb", "c": "rxc", "cb": "rxcb"}
 L1_RC = [0.8, 1.0, 1.2]
 L1_UNITS = 45 * len(L1_RC)   # PVT-FULL x the route's R/C points = 135
 L1_UNITS_PER_JOB = 7         # floor((3600 - 120) / 480); run_channel_eye.sh l1 passes the same 7
-# Which spec rows each request GRADES (emits `limits` for). CH grades every row it
-# measures. A loopback request grades only what spec/test-configuration.md marks `yes`
+# Which spec rows each request GRADES (emits `limits` for). CH currently grades every row it
+# measures (removing or replacing CH's DOUT edge-count grading of T-01 is filed as #499).
+# A loopback request grades only what spec/test-configuration.md marks `yes`
 # for that loopback among the rows this bench measures:
 #   L2 (tc) -> T-09 only (the matrix reports T-01 there: "report (loaded channel)");
 #   L1      -> T-09 ("yes"). The matrix also marks T-01 `yes: error-free at the rate` for L1,

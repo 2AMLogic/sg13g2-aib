@@ -3,7 +3,7 @@
 An early run of the `SIM` leg of **T-29** for loopback **L1**. **It is superseded by
 `20261130T195241Z-l1` and cited by nothing**: its `tb_l1.cir` lacked the `aib_rx_inv`
 include the committed bench has, and it ran before `e47bb80` (pad resistor), `4b73f7c`
-(data receiver) and DR-0031 / `2be70f1`. The record is kept, append-only, as history; it
+(data receiver), DR-0031 / `2be70f1` and DR-0034 / `69334dd`. The record is kept, append-only, as history; it
 is not a result on the current cells. Decision record: [DR-0033](../../../../spec/decisions/0033-t29-loopback-selection.md).
 Issue #176. Written by `sim/channel-eye/run_channel_eye.sh l1`; append-only, do not edit.
 
@@ -70,14 +70,17 @@ observation" of RX-input skew and "no (error count, not eye)" for the far-end ey
 ## Drift since the run (added after the run; the results above are unchanged)
 
 The cells and bench moved on `main` after this run: `design/aib_pad_esd.spice` adopted
-`diodevdd_2kv` (DR-0031, `2be70f1`), `sim/channel-eye/tb_body.inc` connects `Xtx` to `txp`
+`diodevdd_2kv` at `XDp1` (DR-0031, `2be70f1`) and `XDp2` (DR-0034, `69334dd`),
+`sim/channel-eye/tb_body.inc` connects `Xtx` to `txp`
 directly (`2707563`), and `tb_l1.cir` sets `cfar=0`. Nothing here is a current-cell result.
 
 ### Request drift
 
-This record's `request.json` carries T-01 limits (63.5-64.5 edges per PRBS-7 period),
+This record's `request.json` carries T-01 limits (63.5-64.5 edges over the full period
+`[14, 141) ns`),
 which is why T-01 is "Graded: yes / pass" above. The committed `request_l1_1g.json` no
-longer does (`d7bb6b3`: an edge count cannot show correct reception), so re-running it
+longer grades T-01 (`d7bb6b3`: an edge count cannot show correct reception) and counts in
+the lag-safe window `[16, 135) ns` (#494), so re-running it
 **reports** T-01 and does not grade it. The T-01 pass here is not reproduced by the
 committed request and is not cited (DR-0033). This `request.json` also carries a
 `batch.runner_version_check` block the committed request lacks, and lacks the committed
@@ -90,6 +93,6 @@ request's `remote.hosts = 20`.
 | `record.json` | the summary `run_channel_eye.sh` wrote: corner count, per-row verdicts, binding corners, PDK pin |
 | `rows.json` | `channel_eye_post.py`'s per-row roll-up of `report.json.gz` |
 | `report.json.gz` | the full `klt sim` report, 135 corners x 22 measurements |
-| `request.json` | the request as submitted. **Not** a copy of today's `request_l1_1g.json`: see "Request drift" below |
+| `request.json` | the request as submitted. **Not** a copy of today's `request_l1_1g.json`: see "Request drift" above |
 | `tb_l1.cir`, `tb_body.inc`, `prbs7_stim.inc` | the netlist and includes as run |
 | `klt.stderr` | the run's stderr, with the fleet bucket redacted; the batch job ids are here |

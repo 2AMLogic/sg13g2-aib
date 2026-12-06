@@ -285,14 +285,15 @@ class T01WindowTests(unittest.TestCase):
         # the widest lag-safe window is shorter than the period and sits inside it
         self.assertGreater(start, gen.T0_NS)
         self.assertLess(end, gen.T1_NS)
-        for name in ("request_ch_1g.json", "request_ch_spread_1g.json", "request_tc_1g.json"):
+        for name in ("request_ch_1g.json", "request_ch_spread_1g.json", "request_tc_1g.json", "request_l1_1g.json"):
             t01 = [m for m in json.loads((HERE / name).read_text())["measurements"] if m["spec_row"] == "T-01"]
             self.assertEqual([m["name"] for m in t01], ["t01_dout_edges_a", "t01_dout_edges_b"])
             for m in t01:
                 self.assertIn(f"(time[1,length(time)-1] ge {start:g}e-9)*(time[1,length(time)-1] lt {end:g}e-9)",
                               m["expr"])
                 self.assertEqual(m.get("limits"),
-                                 None if name == "request_tc_1g.json" else {"min": n - 0.5, "max": n + 0.5})
+                                 None if name in ("request_tc_1g.json", "request_l1_1g.json")
+                                 else {"min": n - 0.5, "max": n + 0.5})
 
     def test_the_count_holds_on_both_lanes_for_every_lag_and_sample_grid(self):
         start, end, n = gen.edge_lag_window()
