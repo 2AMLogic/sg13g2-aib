@@ -146,11 +146,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:b9af8440e21877c9bf863fff40af6c7359227617796aa117c372de182b623611"
+      "content_hash": "sha256:57c3a01c88d424fd299e9149d871d8eeafee9be5f068492be9de8aeeacdb9dc1"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:b9af8440e21877c9bf863fff40af6c7359227617796aa117c372de182b623611"
+      "content_hash": "sha256:57c3a01c88d424fd299e9149d871d8eeafee9be5f068492be9de8aeeacdb9dc1"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -210,7 +210,7 @@
       },
       {
         "id": "T-09",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261205T113137Z-tc) exceeds the peak limit at four pins. The historical TC pass used an overdamped bench."
       },
       {
         "id": "T-11"

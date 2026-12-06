@@ -210,7 +210,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "TC",
         "basis": "simulated, per-row verdict for T-09 on the L2 wire-bond loopback (reported separately from CH)",
-        "note": "Simulated, not measured. TC result only, not a CH claim. The spec expects TC to possibly fail the CH limit; here it did not."
+        "note": "Pre-2707563, Xtx drove through XResd and overdamped the wire-bond loop. The 0.0058 × VOS peak and zero failures describe that historical bench."
       },
       {
         "record": "sim/channel-eye/records/20261110T083756Z-tc/rows.json",
@@ -220,7 +220,47 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "TC",
         "basis": "simulated, failing T-09 measurements, L2 wire-bond loopback (reported separately from CH)",
-        "note": "Simulated, not measured. TC result only, not a CH claim. The spec expects TC to possibly fail the CH limit; here it did not."
+        "note": "Pre-2707563, Xtx drove through XResd and overdamped the wire-bond loop. The 0.0058 × VOS peak and zero failures describe that historical bench."
+      },
+      {
+        "record": "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
+        "field": "rows.T-09.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
+        "scope": "TC",
+        "basis": "simulated L1 on-die RC loop T-09 verdict",
+        "note": "Archived L1 bench with the superseded pad, TX behind XResd and cfar=0.1 pF. The RC-only model excludes inductive ringing. A current-cell L1 run is open in #446."
+      },
+      {
+        "record": "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
+        "field": "rows.T-09.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
+        "scope": "TC",
+        "basis": "simulated L1 on-die RC loop, failing T-09 checks of 2160",
+        "note": "Archived L1 bench with the superseded pad, TX behind XResd and cfar=0.1 pF. The RC-only model excludes inductive ringing. A current-cell L1 run is open in #446."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T113137Z-tc/rows.json",
+        "field": "rows.T-09.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, binding mos_ff/1.32 V/-40 C",
+        "scope": "TC",
+        "basis": "simulated L2 wire-bond loop T-09 verdict",
+        "note": "Current DR-0034 pad and direct-drive TX. Four peaks (0.2676–0.2692 × VOS) exceed 0.25 × VOS. Four cumulative-time checks also exceed 0.4 ns across the 127 ns window. The longest single excursion is unmeasured (#501). This expected failure applies to L2 only. Current CH evidence for this row is tracked in #435."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T113137Z-tc/rows.json",
+        "field": "rows.T-09.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, binding mos_ff/1.32 V/-40 C",
+        "scope": "TC",
+        "basis": "simulated L2 wire-bond loop, failing T-09 checks of 720",
+        "note": "Current DR-0034 pad and direct-drive TX. Four peaks (0.2676–0.2692 × VOS) exceed 0.25 × VOS. Four cumulative-time checks also exceed 0.4 ns across the 127 ns window. The longest single excursion is unmeasured (#501). This expected failure applies to L2 only. Current CH evidence for this row is tracked in #435."
       }
     ],
     "T-10": [
@@ -677,8 +717,6 @@
       {
         "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
         "field": "tests[name=l1_round_trip_ddr].status",
-        "op": "==",
-        "value": "passed",
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: PRBS-7 round trip with the datapath's loopback select on",
@@ -688,8 +726,6 @@
       {
         "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
         "field": "tests[name=l1_ignores_rx_wire].status",
-        "op": "==",
-        "value": "passed",
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: a decoy on rx_wire corrupts the round trip with the select off and not with it on",

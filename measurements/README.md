@@ -8,8 +8,8 @@ report before reading item 8 `met` as anything more than "the aggregate exists
 and no recorded row fails".
 
 Item 8 grades `unmet` / `check_failed` in both partitions. The recorded
-failures are the T-19 receiver capture window and the T-25 positive-pulse
-isolation screen. The map lists superseded record paths in `historical_records`.
+failures are the T-19 receiver capture window and T-09 peak overshoot in the
+L2 wire-bond setup. The T-09 channel measurement is tracked separately in #435. The map lists superseded record paths in `historical_records`.
 The report displays their readings and excludes them from current row grades.
 Issue #435 tracks the channel, clock, mismatch and geometry measurements.
 
@@ -17,7 +17,9 @@ Do not edit the report. It is generated from committed records and
 `row-evidence.json` (row id to record, field, corner, comparator). When a record
 for a row lands, add an entry there. Use `"supporting_only": true` for a result
 that provides context without testing the row's target. The report displays its
-value and source. Only grading entries contribute to pass or fail, so a row with
+value and source. A raw observation needs only its field. A supporting entry
+that cites a limit must have a grading entry with the same record, field,
+scope and comparator on the row it grades. Only grading entries contribute to pass or fail, so a row with
 supporting entries alone stays `not-yet-measured`. Regenerate from the repo root:
 
 ```bash

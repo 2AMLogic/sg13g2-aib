@@ -573,7 +573,7 @@
           },
           {
             "id": "T-09",
-            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+            "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261205T113137Z-tc) exceeds the peak limit at four pins. The historical TC pass used an overdamped bench."
           },
           {
             "id": "T-15",

@@ -41,8 +41,8 @@ position 19 (bit 19 stays on the faulty wire).
 `aib_datapath #(N)` instantiates N `aib_tx_slice` + `aib_rx_slice` pairs, one per
 wire (N = 20 default, 8 fallback, T-03). The design follows AIB 1.2 sections
 2.1.3.1-2.1.3.2 (DDR data exchange) and 2.1.7 Table 9 (latency); no text is copied
-and no conformance is claimed. The spare wires of T-05 are `shift_redundancy.v`'s
-and are not in this module.
+and no conformance is claimed. The T-05 remaps in `shift_redundancy.v` add two spares per direction.
+The wrapper instantiates this datapath at N = 22 to carry all 22 physical lanes.
 
 | Port | Meaning |
 |---|---|
@@ -66,9 +66,11 @@ and nothing more: `l1` is the digital select, enumerated in both states by
   records provide supporting evidence. Per-group enable and received-bit checks are open (#446).
 - **There is no L2 control input, and none is owed.** Which loopback a wire group offers
   is set by its on-die route and its bonding, not by an RTL state (DR-0033).
-- **Selection granularity is the wire group.** `sdr` and `l1` are one per
-  `aib_datapath` instance, and one instance is one direction's N wires sharing a
-  forwarded clock (T-03) — which is the granularity T-29's "per wire group" asks for.
+- **Electrical selection is per outbound wire group.** The `aib_channel_dir` wrapper has
+  22 outbound wires on `clk` and 22 inbound wires on `rx_clk` (20 data plus two spares
+  per direction). The proposed `OE` tristates the source group's TX drivers. The paired
+  inbound group receives the returned bits. The datapath's `sdr` and `l1` controls
+  apply across its TX and RX slices respectively. Group `OE` remains open in #484.
 
 ### Cycle accounting (T-27)
 

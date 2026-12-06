@@ -483,12 +483,10 @@ class CharacterizationReportTests(unittest.TestCase):
             graded = evidence["rows"]["T-06"]
             supporting = [dict(e, supporting_only=True) for e in graded]
             evidence["rows"]["T-29"] = supporting
-            # Even a missed historical bound cannot change a current measured verdict.
-            graded.append(dict(supporting[0], op="==", value="fail"))
-            # Replacing T-29 drops the records only it cited; the generator rejects a
-            # historical record no entry cites.
-            cited = {e["record"] for entries in evidence["rows"].values() for e in entries}
-            evidence["historical_records"] = [r for r in evidence["historical_records"] if r in cited]
+            # Borrow a failing L2 check. T-09 owns it, so T-06 still passes.
+            l2 = next(e for e in evidence["rows"]["T-09"]
+                      if "20261205T113137Z-tc" in e["record"] and e["field"] == "rows.T-09.fail")
+            graded.append(dict(l2, supporting_only=True))
             p.write_text(json.dumps(evidence))
             result = run(GEN, "--root", root)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -508,6 +506,20 @@ class CharacterizationReportTests(unittest.TestCase):
         result = self.scenario(edit)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("does not grade", result.stderr)
+
+    def test_supporting_limit_requires_the_same_check_on_its_own_row(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            row = evidence["rows"]["T-09"]
+            check = next(e for e in row if "20261205T113137Z-tc" in e["record"]
+                         and e["field"] == "rows.T-09.fail")
+            evidence["rows"]["T-01"].append(dict(check))
+            check["value"] = 8
+            p.write_text(json.dumps(evidence))
+        result = self.scenario(edit)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("cite the same check and scope under T-09", result.stderr)
 
     def test_historical_reading_is_displayed_without_pass_credit(self):
         with tempfile.TemporaryDirectory() as t:

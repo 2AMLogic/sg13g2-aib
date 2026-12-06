@@ -80,9 +80,32 @@ def pick(obj, path):
     return obj
 
 
+def check_supporting_citations(mapping):
+    """A supporting citation can repeat a graded check, or display a raw observation."""
+    graded = [(row, e) for row, entries in mapping.items() for e in entries
+              if not e.get("supporting_only")]
+    for row, entries in mapping.items():
+        for entry in entries:
+            if not entry.get("supporting_only"):
+                continue
+            owner = re.match(r"^rows\.(T-\d+)\.", entry["field"])
+            if not owner and "op" not in entry:
+                continue  # Descriptive observation, e.g. the status of a digital bypass test.
+            keys = ("record", "field", "scope")
+            if "op" in entry:
+                keys += ("op", "value", "value_field")
+            if not any((not owner or source == owner[1]) and
+                       all(peer.get(k) == entry.get(k) for k in keys) for source, peer in graded):
+                source = owner[1] if owner else "the row it grades"
+                sys.exit(f"{row} cites {entry['field']} from {entry['record']} as supporting only; "
+                         f"cite the same check and scope under {source}")
+
+
 def evaluate(root, ev):
     rec = load(root, ev["record"])
     got = pick(rec, ev["field"])
+    if ev.get("supporting_only") and "op" not in ev:
+        return got, None, None
     want = pick(rec, ev["value_field"]) if "value_field" in ev else ev["value"]
     return got, want, OPS[ev["op"]](got, want)
 
@@ -151,6 +174,7 @@ def build_report(root):
         sys.exit(f"{MAP} lists historical records without a matching entry: {sorted(unused)}")
     manifest = load(root, MANIFEST)
     check_map_covers_manifest(manifest["evidence"], mapping, historical)
+    check_supporting_citations(mapping)
     gaps = {row["id"] for key in CITED for row in manifest["spec_rows"][key] if row.get("gap")}
     table, counts = row_table(root, rows, mapping, historical, gaps)
     dig, area = digital_table(root)
