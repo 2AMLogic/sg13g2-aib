@@ -101,12 +101,11 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      the Result section and the T-22/T-24 columns above are unaffected by it. T-25's
      CDM-voltage half stays unmeasurable (no ESD tester access; `MEAS` is not planned)
      and no CDM level is claimed from a transient.
-   - **T-16 is measured on the promoted assembly as of 2026-12-05 (#435)**; the records
-     and their qualifications are under "Promoted-pad requalification" below. The 180-corner
-     #251 validation used S07. The #435 runs cover PVT-FULL × channel R/C spread and the
-     mismatch runs using the implemented TX, data RX and clock RX, and all pass their
-     bounds: on the declared-load fixture for the spread leg, on the physical receiver
-     load for the mismatch leg.
+   - **T-16 on the promoted assembly.** The declared-load `SIM` run passes across 180
+     PVT × channel R/C corners. On the physical receiver load, the `SIM-MC` run clears
+     the pooled 7-sigma gate, but the seeded control is `not_detected`. Item 6 therefore
+     remains unmet for T-16. See "Promoted-pad requalification" below for both pad cells.
+     The earlier 180-corner #251 validation used S07.
 3. **Model check, with its stated test.** The transient below credits two conduction
    models and no others:
    - `diodevdd_2kv` (`sg13g2_esd.lib`): a ngspice level-1 diode with `rs = 289.6/35 ≈
@@ -295,10 +294,10 @@ T-24 and T-16 rechecks to the next increment. Its data RX schematic capacitance 
   redrawn GDS. #435's revised scope excluded it and left the decomposition to the operator.
   The current device counts and reproduction commands are in the
   [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
-- Channel-eye, clock-path and RX skew mismatch were rerun on the DR-0031 assembly (#435):
-  the records are listed under "Promoted-pad requalification". Still open on them: their
-  citation in `signoff/block-manifest.json`, which keeps the declared gaps until then, and
-  the T-15 / T-16 negative controls, which no longer detect on the committed bench (#493).
+- The current channel-eye (#498) and clock-path (#435) records await item 5 citation.
+  The RX skew mismatch records from #435 cannot close item 6 because their controls missed
+  the seeded degradation. #493 tracks the measured-node control. See "Promoted-pad
+  requalification" for the records on both cells.
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.
 - The nominal dc-static run includes `design/aib_pad_esd.spice`. The original
@@ -350,47 +349,41 @@ record or result was edited.
 
 ## Promoted-pad requalification (#435, 2026-12-05)
 
-The five legs this record leaves open were run twice. The DR-0031-cell runs were on the batch
-fleet when PR #492 (DR-0034) landed, so the same requests were re-run on the current cell.
-Ten new `klt sim` records, all on the batch fleet (`klt` 0.9.0, `--wait-for-capacity 600`),
-each report's `environment.netlist_closure` naming `design/aib_pad_esd.spice` at the cell it
-ran on. Records are append-only; the antenna-diode records stay as they were. No spec row,
-limit or bench value changed. The DR-0034-cell records are the ones that bind the tree.
+The five #435 legs ran first on the DR-0031 pad and again on the DR-0034 pad after #492.
+Each batch report pins its pad in `environment.netlist_closure`. For the current pad, the
+table cites the channel-eye reruns with the corrected T-01 window (#498). The DR-0031
+channel-eye records use the original window. The clock and mismatch rows report the
+original #435 campaigns on both cells.
 
 | Leg | DR-0034 cell (`415582ef`, current) | DR-0031 cell (`3cb704eb`) |
 |---|---|---|
-| channel-eye, nominal channel (T-01, T-09, T-15, T-16, T-18, T-26) | `sim/channel-eye/records/20261205T101615Z-ch/`: all six rows pass at 45/45 corners | `sim/channel-eye/records/20261205T091425Z-ch/`: all six rows pass at 45/45 corners |
-| channel-eye, PVT-FULL × channel R/C spread (T-16; K02 was only screened) | `sim/channel-eye/records/20261205T101615Z-ch-spread/`: five rows pass at 180/180 corners; T-01 fails at 2 of 180 (below). T-16's worst margin is 23.0 ps | `sim/channel-eye/records/20261205T092241Z-ch-spread/`: all six rows pass at 180/180 corners. T-16's worst margin is 23.4 ps |
+| channel-eye, nominal channel (T-01, T-09, T-15, T-16, T-18, T-26) | `sim/channel-eye/records/20261205T112338Z-ch/`: all six rows pass at 45/45 corners, T-01 = 57.0 on both lanes | `sim/channel-eye/records/20261205T091425Z-ch/`: all six rows pass at 45/45 corners |
+| channel-eye, PVT-FULL × channel R/C spread (T-16; K02 was only screened) | `sim/channel-eye/records/20261205T111232Z-ch-spread/`: all six rows pass at 180/180 corners, T-01 = 57.0 on both lanes. T-16's worst margin is 23.0 ps | `sim/channel-eye/records/20261205T092241Z-ch-spread/`: all six rows pass at 180/180 corners. T-16's worst margin is 23.4 ps |
 | clock-path (T-17) | `sim/clock-path/records/20261205T101615Z/`: T-17 passes at 45/45 corners, worst -0.414 % against the ±3 % bound | `sim/clock-path/records/20261205T092241Z/`: T-17 passes at 45/45 corners, worst -0.457 % |
-| T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t15/`: passes the 7-sigma gate (sigma-to-spec 10.4, lower bound 9.9). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t15/`: passes (10.8, lower bound 10.3). Negative control `not_detected` |
-| T-16 RX data-to-clock skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t16/`: passes the 7-sigma gate (7.7, lower bound 7.4). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t16/`: passes (8.0, lower bound 7.7). Negative control `not_detected` |
-
-Three qualifications travel with these readings.
+| T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t15/`: pooled sigma-to-spec 10.4 (lower bound 9.9). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t15/`: pooled sigma-to-spec 10.8 (lower bound 10.3). Negative control `not_detected` |
+| T-16 RX data-to-clock skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t16/`: pooled sigma-to-spec 7.7 (lower bound 7.4). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t16/`: pooled sigma-to-spec 8.0 (lower bound 7.7). Negative control `not_detected` |
 
 - **Fixture.** The channel-eye and clock-path records use the declared-load fixture of
   Decision 2: the TX drives PAD directly, the far pin sees the declared 100 fF total, and the
   RX sits behind a unity-gain source. They are the declared-load timing of each cell. The
   mismatch records use the physical receiver load (`ch_device_load=1`).
-- **T-01 at two spread corners on the DR-0034 cell.** `t01_dout_edges_a` reads 65.0 against
-  63.5-64.5 at `mos_ss`, 1.08 V, 27 C, `kc` 0.8 with `kr` 0.8 and 1.2, so that record's
-  `klt` exit code is 3 and T-01 fails as it ran. A single-corner replay of the staged deck
-  (`sim/README.md`, channel-eye) finds no extra edge: at that corner the receiver output's
-  falling edge crosses mid-rail 0.71 ns after the RX pin has fallen (a rising edge, 0.19 ns),
-  so the last warm-up fall reaches mid-rail at both ends of the cyclic T-01 window and is
-  counted twice. The limit is not changed. The window's boundary sensitivity is #494; the
-  slow asymmetric fall is #190's.
-- **Negative controls.** Both mismatch controls seed an extra 500 fF behind `XResd` at the
-  degraded lane's receiver input, and on the committed bench neither clears its row's limit,
-  on either cell. `klt yield` reports `not_detected` four times. DR-0034 cell: T-15 at mean
-  +22.3 ps with 0 of 900 draws outside ±60 ps, T-16 at mean -15.6 ps with 2 of 900 outside
-  ±30 ps. DR-0031 cell: +22.5 ps with 0 of 900, -17.2 ps with 4 of 900. The antenna-diode
-  records read +64.3 ps and -65.5 ps with 663 and 900 draws outside. A single-corner
-  factorial (`sim/mc/README.md`, "The negative controls on the promoted pad") attributes the
-  shrink to the direct-drive TX connection PR #374 gave the bench, not to either pad diode:
-  the defect was sized for a TX that drove through a second `XResd`. The rows' passes stand
-  on their own distributions. The controls' failure to detect is recorded as run and is open
-  (#493).
+- **T-01 window (#494, resolved by #498).** The earlier DR-0034 records
+  `20261205T101615Z-ch/` and `20261205T101615Z-ch-spread/` used [14, 141) ns and
+  63.5–64.5 edges. Lane A counted 65 at two spread corners (`mos_ss`, 1.08 V, 27 °C,
+  `kc` 0.8 with `kr` 0.8 or 1.2), giving the spread run exit 3. The corrected window
+  [16, 135) ns contains 57 pattern transitions, with limits 56.5–57.5. Both corrected
+  records in the table exit 0 at the same 1 Gb/s rate.
+- **Mismatch controls and item 6.** Both campaigns seed 500 fF at the receiver input
+  behind `XResd`, while the benches time the RX pad node. On DR-0034, the T-15 control
+  mean is +22.3 ps with 0/900 draws outside ±60 ps. For T-16 it is −15.6 ps with 2/900
+  outside ±30 ps. The corresponding DR-0031 counts are 0/900 and 4/900. All four
+  controls report `not_detected`, so citing these yield reports would grade item 6
+  `unmet` / `negative_control_not_detected`. The nominal gate uses the lower bound on
+  pooled sigma-to-spec. On DR-0034, two T-16 corners fall below seven individually, and
+  the T-15 pooled sample fails the normality test. The empirical yield and per-corner
+  values are in [the mismatch results](../../sim/mc/README.md#t-15-t-16-rx-input-skew-ch).
+  #493 tracks the control at the measured node.
 
-Still open after these records: their citation in `signoff/block-manifest.json` (items 5 and 6
-keep the declared gaps until then); the LVS extractor alignment and redraw; and the T-12
-(0.1 pF) vs T-24 (100 fF) reconciliation, which needs its own decision record.
+The corrected channel-eye and clock-path records await item 5 citation. Item 6 requires
+a detecting control. The LVS extractor alignment and redraw remain open, as does the T-12
+(0.1 pF) and T-24 (100 fF) reconciliation, which needs its own decision record.

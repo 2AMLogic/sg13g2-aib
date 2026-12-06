@@ -32,15 +32,15 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   single-instance SIM leg passes at the channel R/C spread. T-24 has passing
   data RX schematic readings (86.57 fF worst case) and awaits clock-pin and
   extracted-load results. Six other gaps await signoff citation of the
-  channel-eye and clock-path reruns on the promoted pad (#435 records).
+  corrected channel-eye (#498) and clock-path (#435) reruns on the promoted pad.
   T-20, T-21 and T-29 remain open in #194, #195 and #176. T-12 verifies the channel
   netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
   delay measurements remain inputs to T-20 and T-13.
 - **Item 6 / analog.** T-10 passes and T-19 fails on the #398 data receiver.
-  T-13 and T-14 await a first campaign (#136). T-15 and T-16 pass on the promoted
-  assembly in the #435 records and await citation; their negative controls no
-  longer detect (`sim/mc/README.md`).
+  T-13 and T-14 await a first campaign (#136). The #435 T-15 and T-16 campaigns
+  pass their pooled nominal gates. Both controls missed the seeded degradation, so these
+  reports cannot close item 6. #493 tracks the receiver-pad control.
 - **Item 7 / analog.** The four I/O cells extract cleanly, but nothing is
   graded: `klt pex` cannot yet simulate an sg13g2 extraction
   ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).

@@ -19,10 +19,10 @@ sigma against its `by_corner` entry; a mismatch fails the script.
 T-10 is the 2026-11-23 record of the #398 receive split (the supply-referenced
 receiver): it passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner.
 T-15 and T-16 are the 2026-12-05 re-runs on the DR-0034 cell (`XDp1` and `XDp2` =
-`diodevdd_2kv`, `design/aib_pad_esd.spice` at `415582ef`; #435): both pass the 7-sigma
-gate with no out-of-limit draw on any corner, and both negative controls (an extra 500 fF
-at the degraded lane's receiver input) read `not_detected` in these records
-(`sim/mc/README.md`). The same runs on the DR-0031 cell (`3cb704eb`, records
+`diodevdd_2kv`, `design/aib_pad_esd.spice` at `415582ef`; #435): both pass the pooled
+nominal gate with zero out-of-limit draws. For T-16, two individual corner estimates are
+below seven (6.20 at ss/1.080V/-40C and 6.60 at sf/1.080V/27C). Both controls report
+`not_detected`, leaving item 6 unmet for these records (see `sim/mc/README.md`). The same runs on the DR-0031 cell (`3cb704eb`, records
 `20261205T092659Z`), the 2026-11-23 records on the antenna-diode pad and the failing
 2026-11-08 T-10 record stay committed as append-only evidence. All three tables say
 where the binding corner sits.

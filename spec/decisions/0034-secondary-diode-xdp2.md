@@ -219,10 +219,11 @@ new cell only, so 23.42 ps is its own margin, not a difference; the cost is the 
 1.14 ps. For context, the historical #251 finalist (antenna-diode pad, earlier receiver,
 the #251 deck) recorded 19.92 ps.
 
-What this closes is T-16's single-instance `SIM` leg over the modeled channel, at the
-spread, on this cell. It is CH only. The `SIM-MC` leg on the promoted assembly is still
-#435's, as are the declared-load grid and the other channel rows. They were recorded on
-2026-12-05: the #435 records listed under DR-0031, "Promoted-pad requalification".
+The physical-load spread grid closes T-16's single-instance `SIM` leg over the modeled
+channel. On the same pad, the declared-load run `sim/channel-eye/records/20261205T111232Z-ch-spread/`
+passes at 180/180 corners with a 23.0 ps worst T-16 margin. The #435 mismatch runs pass
+their pooled nominal gates, but both controls missed the seeded degradation. Item 6
+therefore remains unmet for those records.
 
 ## What is not shown
 
@@ -245,7 +246,8 @@ spread, on this cell. It is CH only. The `SIM-MC` leg on the promoted assembly i
   are not re-run here (#435).
 - **T-24 is the schematic estimate** on the data RX pad only: no pad landing, routing,
   package, or clock-pin sweep. T-12's 100 fF is the *total* far-end load.
-- **T-16 is the `SIM` leg, single instance, CH only.** No TC value. The mismatch
-  (`SIM-MC`) runs and the declared-load grid on this cell are the #435 records (DR-0031,
-  "Promoted-pad requalification"); the declared-load spread record reads a T-01
-  window-boundary double count at two corners (#494).
+- **T-16 scope.** The single-instance result covers CH. The mismatch (`SIM-MC`) records
+  and their control results are listed in DR-0031, "Promoted-pad requalification".
+  #498 resolved the earlier T-01 boundary count on this cell. The corrected declared-load
+  runs (`20261205T112338Z-ch/` and `20261205T111232Z-ch-spread/`) read 57.0 on both lanes
+  throughout their nominal and spread grids.

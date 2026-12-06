@@ -7,8 +7,8 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 |---|---|---|
 | T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
 | T-13, T-14 TX skew | not done | #136 |
-| T-15 RX data-to-data skew (CH) | **recorded, passes** on the current (DR-0034) cell; negative control `not_detected` | `records/20261205T101615Z-t15/` (the #435 re-run on the DR-0034 cell; the same campaign on the DR-0031 cell is `20261205T092659Z-t15/`, which supersedes `20261123T093311Z-t15/`, the #398 re-run on the split cells, itself superseding `20261120T202400Z-t15/`) |
-| T-16 RX data-to-clock skew (CH) | **recorded, passes** on the current (DR-0034) cell; negative control `not_detected` | `records/20261205T101615Z-t16/` (the #435 re-run on the DR-0034 cell; the same campaign on the DR-0031 cell is `20261205T092659Z-t16/`, which supersedes `20261123T093311Z-t16/`, the #398 re-run on the split cells, itself superseding `20261120T202400Z-t16/`) |
+| T-15 RX data-to-data skew (CH) | DR-0034 pooled nominal gate passes. Item 6 remains unmet (control `not_detected`). | `records/20261205T101615Z-t15/` (the #435 re-run on the DR-0034 cell; the same campaign on the DR-0031 cell is `20261205T092659Z-t15/`, which supersedes `20261123T093311Z-t15/`, the #398 re-run on the split cells, itself superseding `20261120T202400Z-t15/`) |
+| T-16 RX data-to-clock skew (CH) | DR-0034 pooled nominal gate passes. Item 6 remains unmet (control `not_detected`). | `records/20261205T101615Z-t16/` (the #435 re-run on the DR-0034 cell; the same campaign on the DR-0031 cell is `20261205T092659Z-t16/`, which supersedes `20261123T093311Z-t16/`, the #398 re-run on the split cells, itself superseding `20261120T202400Z-t16/`) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
 The manifest declares all six under `spec_rows."6.analog"`; the four open rows (T-13 to T-16) are declared
@@ -107,7 +107,7 @@ N from the `klt yield` sample-size verdict of a 20-draw pilot (confidence 0.95, 
 0.01): T-15 needs 170 (900 recorded, the pilot run itself); T-16 needs 1318 (`required_n` in `record.json` and `yield.json`), so 40 draws per corner
 (1800) were run (verdict sufficient, observed half-width 0.0088). Negative control: an extra 500 fF
 at the degraded lane's receiver input (`edge_lane_deg.inc`, not design evidence), 900 samples each,
-detected for both rows. Both rows ran on the batch fleet (`--backend batch --wait-for-capacity 600`).
+detected for both rows on the original bench. Both rows ran on the batch fleet (`--backend batch --wait-for-capacity 600`).
 The 2026-11-20 re-run (#385) kept these counts and seeds; its zero-failure verdict
 (`clopper-pearson-zero-failures`) asks 183 on both rows, far below what is recorded, and both
 controls are detected again. One of the T-16 nominal shards was lost to an S3 upload failure on
@@ -144,9 +144,9 @@ t16-mixed leg predicted for the split. The RX-pin T-16 value is not the receiver
 margin; the two-edge DDR disposition at the receiver outputs is recorded in
 `design/README.md` from the clock-path record.
 
-**2026-12-05 re-run (#435): both rows pass the 7-sigma gate on the DR-0034 cell, and both
-negative controls read `not_detected`.** Records `records/20261205T101615Z-t15/` and
-`...-t16/`, the committed requests at the #398 counts and seeds (unchanged since), on the
+**2026-12-05 re-run (#435).** Both pooled nominal gates pass on the DR-0034 cell. The
+controls read `not_detected`, so item 6 remains unmet for both rows. Records `records/20261205T101615Z-t15/` and
+`...-t16/`, the committed requests at the #398 counts and seeds, on the
 current cell `design/aib_pad_esd.spice` at `415582ef` (`XDp1` and `XDp2` = `diodevdd_2kv`,
 DR-0034): every report's `environment.netlist_closure` names that hash. The same campaign
 was first run on the DR-0031 cell (`3cb704eb`, `XDp2` = `dpantenna`), records
@@ -162,11 +162,21 @@ fleet. Both campaigns ran on the batch fleet (`--backend batch --wait-for-capaci
 | DR-0031 cell, T-15 | mean +1.0 ps, sigma 5.5 ps | 10.8 (10.3) | -15.3 ps | mean +22.5 ps, 0 of 900 outside +-60 ps, `not_detected` |
 | DR-0031 cell, T-16 | mean +0.8 ps, sigma 3.6 ps | 8.0 (7.7) | +12.3 ps | mean -17.2 ps, 4 of 900 outside +-30 ps, `not_detected` |
 
-No nominal draw is outside +-60 ps / +-30 ps on either cell. The conducting secondary clamp
-costs T-16 sigma-to-spec about 0.3 (lower bound 7.7 -> 7.4), the thinnest of the four
-records; the limits are not relaxed. The binding corners are `ss/1.200V/125C` (T-15) and
-`ss/1.080V/27C` (T-16) on the DR-0034 cell. The 2026-11-23 records stay untouched as
-append-only evidence; the per-corner reading is in [per_corner.md](per_corner.md).
+The 7-sigma gate uses the lower confidence bound of the pooled estimate across 45 corners.
+Every nominal draw on both cells lies within its row's limits. For T-16, the two corners
+below seven individually are the same on both cells. Their point estimates use the distance
+from the corner mean to the nearer ±30 ps limit, divided by that corner's sample sigma.
+
+| T-16 cell | Pooled sigma-to-spec (lower bound) | ss / 1.08 V / −40 °C | sf / 1.08 V / 27 °C | Corners below seven |
+|---|---|---:|---:|---:|
+| DR-0034 | 7.69 (7.43) | 6.20 | 6.60 | 2/45 |
+| DR-0031 | 8.01 (7.75) | 6.49 | 6.64 | 2/45 |
+
+For DR-0034 T-15, the pooled sample rejects normality (Anderson–Darling A²* = 0.9012,
+critical value 0.787). The 10.4 sigma-to-spec is indicative. All 900 nominal draws meet
+±60 ps, giving an empirical yield of at least 99.5910% at 95% confidence (Clopper–Pearson).
+The margin-ranked worst draws on DR-0034 occur at `ss/1.200V/125C` (T-15) and
+`ss/1.080V/27C` (T-16). [Per-corner means and sigmas](per_corner.md)
 
 ### The negative controls on the promoted pad
 
@@ -179,10 +189,14 @@ ps, range -35.3 to -2.2 ps) with **4 of 900** outside. `klt yield` reports all f
 distinguishable from its nominal's. In the #398 records the same controls read +64.3 ps with
 663 of 900 outside and -65.5 ps with 900 of 900 outside.
 
-The cause is the bench, not the pad. Between the two campaigns PR #374 changed three inputs, so
-the full 2x2x2 factorial over them was run as a local single-corner probe (unrecorded scratch
-decks: `mos_tt`, 1.20 V, 27 C, no Monte Carlo, `klt` 0.9.0; nothing under `design/`, `spec/`
-or `records/` was changed):
+The control bench places `Cdeg` on `rxi`, behind the pad's `XResd`. T-15 times the
+degraded lane B at `rxb` and T-16 times lane A at `rxa`. Both are the pad-side `rxp`
+terminal. The series resistor isolates the seed from the timed node, which the TX drives
+through the channel. #493 tracks the new seed at `rxp` in PR #495.
+
+A local single-corner probe varied the three inputs changed by #374 (`mos_tt`, 1.20 V,
+27 °C, no Monte Carlo, `klt` 0.9.0). Its decks and waveforms were unrecorded, so attribution
+of the change to a particular factor is provisional.
 
 | factor | old (the #398 records) | new (`e45007e`, the DR-0031 cell) |
 |---|---|---|
@@ -203,17 +217,9 @@ Skew at that corner in ps (T-15: B's fall minus A's rise; T-16: data-to-clock mi
 | new | PAD | old | +24.3 | -16.6 | +6.1 | -0.5 |
 | new | PAD | new | +18.2 | -16.9 | +0.4 | +0.5 |
 
-Measured: the control's shift drops from 60-68 ps to 12-25 ps **only** when the TX drives PAD
-directly (a 35-56 ps change); the pad diode moves it by at most 6.8 ps and the fixture by at
-most 6.2 ps. The DR-0034 records above, where `XDp2` is `diodevdd_2kv`, read the same way. The nominal skew stays inside -5.1..+6.1 ps in all eight configurations. So the
-500 fF was sized behind `XResd` for a TX that itself drove through a second `XResd`; with the
-direct-drive TX the same defect no longer clears either row's limit. The rows' passes do not
-rest on the control, but the campaign no longer shows that these benches would see a defect of
-that size. Re-sizing the control (a larger `Cdeg`, or a different seeded defect) is a bench
-decision that is not made here: neither the limit nor the control was changed for these records
-(tracked in #493).
-Not established: the smallest defect the direct-drive bench detects, and whether the T-13/T-14
-benches (#136) share the exposure.
+In that probe the control shift fell from 60–68 ps to 12–25 ps with direct PAD drive.
+The committed yield reports establish the missed controls on both cells. Citing any of
+those four reports would grade item 6 `unmet` / `negative_control_not_detected`.
 
 ## T-19 (receiver capture window, BOTH)
 

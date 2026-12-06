@@ -678,9 +678,10 @@ what measures the change. Both fleet submits were refused capacity for their las
 were written whole. See
 [`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
 
-**Current DR-0034 channel-eye records (#498, closing #494).** T-01 previously counted the DOUT mid-rail crossings inside one PRBS period
-aligned to the launched edges, [14, 141) ns, and the receiver output lags a launched edge by
-0.26-1.17 ns depending on corner and polarity. Where that lag is one UI — `mos_ss`/1.08 V/27 °C,
+**Current DR-0034 channel-eye records (#498, closing #494).** T-01 previously counted
+DOUT mid-rail crossings inside one PRBS period aligned to the launched edges, [14, 141) ns.
+Unrecorded probes estimated a receiver-output lag of 0.26–1.17 ns, depending on corner
+and polarity. Where that lag is one UI — `mos_ss`/1.08 V/27 °C,
 `kc` 0.8 — a fall crosses on both boundaries at once and the #435 spread run of the DR-0034 cell
 read 65 on lane A; a start-only guard, [15, 141), reads 63 on lane A and 64 on lane B at that
 corner and 62 on lane A at −40 °C. `edge_lag_window()` in `gen_channel_eye.py` now places both
@@ -705,7 +706,7 @@ records on the committed cell (`design/aib_pad_esd.spice` at `415582ef`), throug
   ("expected to fail; reported"); the earlier TC record `20261110T083756Z-tc` passed it on the pre-#398
   bench. Recorded as-is; the T-01 change does not touch T-09, and the result is not #494's.
 
-The channel-eye rows still await signoff citation. All three records count 57 on both lanes
+The six item 5 gaps still await signoff citation. The three corrected records count 57 on both lanes
 at the `mos_tt`, `mos_sf` and `mos_fs` corners. The crossing lag at those corners was not measured.
 
 **Earlier DR-0031 and DR-0034 channel-eye runs (#435).** The four records below used the
@@ -714,7 +715,9 @@ nominal and spread records above supply the current T-01 evidence. All four earl
 are pre-layout simulations on CH-3MM-RC with the declared-load fixture (`ch_device_load=0`,
 100 fF total at the far pin), including every T-26 energy value below. The TX drives PAD
 directly and a unity-gain source copies the far-pin voltage to the RX/ESD. The batch reports
-(`klt` 0.9.0) pin `design/aib_pad_esd.spice` in `environment.netlist_closure`.
+(`klt` 0.9.0) pin `design/aib_pad_esd.spice` in `environment.netlist_closure`. The
+T-09, T-15, T-16, T-17 and T-18 limits use AIB 1.2 at revision `096a970`.
+[Specification revision and source](../spec/README.md)
 
 | Cell | Nominal channel, `request_ch_1g.json` (45 corners) | R/C spread, `request_ch_spread_1g.json` (180 corners) |
 |---|---|---|
