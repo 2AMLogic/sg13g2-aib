@@ -24,11 +24,11 @@ PATH instead of fetching the pin); the CI `rtl` job installs the pinned klt with
 
 - `test_shift_redundancy.py`: T-05 `RTL` row, all 40 single-fault cases (20 positions x 2 channel directions) plus no-fault, with a TX bit-to-wire bijection check per position.
 - `tb_top.v`: bench top with fault injection (X, stuck-0, stuck-1) on the wires.
-- `test_datapath.py`: T-02, T-27, T-29 `RTL` rows. PRBS-7 round trips in DDR, SDR and with
-  the datapath's `l1` loopback select on (with a decoy on `rx_wire`), mode switch, and the
-  TX/RX cycle-accounting tests. The `l1` path is the **digital** select only and is not the
-  L1 electrical path of `spec/test-configuration.md` (DR-0033). The electrical benches
-  in `sim/channel-eye/` hold TX enables high. Per-group checks remain open (#446).
+- `test_datapath.py` checks T-02 modes and T-27 cycle counts. Its PRBS-7 round trips
+  and decoy on `rx_wire` provide supporting evidence for the internal digital bypass.
+  Both electrical paths use `l1 = 0` to sample the RX cell. The T-29 RTL check for
+  independent group OE is open in #484. Issue #446 checks released pads and received
+  bits on separate L1 and L2 fixtures under the proposed DR-0033 interpretation.
 - `tb_datapath.v`: bench top; zero-delay wire, `rx_clk` = `clk` delayed a quarter cycle.
 - `test_channel_dir.py`: T-05 through the 22-wire datapath (DR-0024 points 1 and 4). The
   no-fault round trips in DDR, SDR and L1; every repair position 0..19 x the three fault
@@ -45,7 +45,7 @@ PATH instead of fetching the pin); the CI `rtl` job installs the pinned klt with
 ## `klt functional-verification` requests (`klt/`)
 
 The same benches through the pinned `klt` (T1 item 5, digital): `shift_redundancy.json`
-(T-05, 41 tests), `datapath_n20.json` and `datapath_n8.json` (T-02, T-03, T-27, T-29),
+(T-05, 41 tests), `datapath_n20.json` and `datapath_n8.json` (T-02, T-03, T-27 and supporting T-29 bypass evidence),
 and the negative controls `neg_shift_edge.json` and `neg_extra_stage.json`, which must
 exit 3. `klt/run_evidence.py` runs all of them plus the STA and writes the envelopes
 to `signoff/attest/item5-digital/` (see `signoff/README.md`). The klt verdict comes

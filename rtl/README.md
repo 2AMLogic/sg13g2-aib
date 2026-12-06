@@ -36,7 +36,7 @@ front of the TX input register is timed there, post-route.
 `INJECT_BUG_SHIFT_EDGE` (negative control): TX skips the shift at
 position 19 (bit 19 stays on the faulty wire).
 
-## aib_datapath.v: T-02 DDR/SDR serializer, deserializer, T-29 loopback select, T-27 latency
+## aib_datapath.v: T-02 DDR/SDR serializer, deserializer, digital bypass, T-27 latency
 
 `aib_datapath #(N)` instantiates N `aib_tx_slice` + `aib_rx_slice` pairs, one per
 wire (N = 20 default, 8 fallback, T-03). The design follows AIB 1.2 sections
@@ -55,22 +55,18 @@ The wrapper instantiates this datapath at N = 22 to carry all 22 physical lanes.
 | `tx_wire`, `rx_wire` | the N wires out and in |
 | `rx_q0`, `rx_q1` | the received word, `q0` the first bit; in SDR `q1` repeats `q0` and carries no data |
 
-**Scope of the T-29 evidence (DR-0033).** This module carries the **`RTL` leg** of T-29
-and nothing more: `l1` is the digital select, enumerated in both states by
-`verification/test_datapath.py` (`l1_round_trip_ddr`, `l1_round_trip_sdr`,
-`l1_ignores_rx_wire`). Three things follow, and the first two are easy to get wrong:
+**T-29 supporting evidence (DR-0033).** `l1_round_trip_ddr`, `l1_round_trip_sdr`
+and `l1_ignores_rx_wire` exercise the RX source mux and the serializer/deserializer.
+At `l1 = 1` the RX samples its own `tx_wire`. Both electrical fixtures use
+`l1 = 0` to sample the real RX cell on `rx_wire`. Tying the group OE high
+would leave these digital bypass tests green.
 
-- **`l1 = 1` is not the spec's L1.** The spec's L1 is a TopMetal2 route between two real
-  I/O cells (`spec/test-configuration.md`, DR-0009); exercising it needs `l1 = 0`, so that
-  the RX slices sample `rx_wire`, the real RX cell's output. The L1 and L2 electrical
-  records provide supporting evidence. Per-group enable and received-bit checks are open (#446).
-- **There is no L2 control input, and none is owed.** Which loopback a wire group offers
-  is set by its on-die route and its bonding, not by an RTL state (DR-0033).
-- **Electrical selection is per outbound wire group.** The `aib_channel_dir` wrapper has
-  22 outbound wires on `clk` and 22 inbound wires on `rx_clk` (20 data plus two spares
-  per direction). The proposed `OE` tristates the source group's TX drivers. The paired
-  inbound group receives the returned bits. The datapath's `sdr` and `l1` controls
-  apply across its TX and RX slices respectively. Group `OE` remains open in #484.
+The `aib_channel_dir` wrapper has 22 outbound wires on `clk` and 22 inbound wires
+on `rx_clk` (20 data plus two spares per direction). Under the proposed DR-0033
+interpretation, each build gives the outbound group one fixed turnaround. The
+paired inbound group receives the returned bits. The RTL check for independent
+control of the outbound OE is open in #484. Issue #446 checks pad release and
+received bits on separate L1 and L2 fixtures.
 
 ### Cycle accounting (T-27)
 

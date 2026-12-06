@@ -9,7 +9,13 @@ and no recorded row fails".
 
 Item 8 grades `unmet` / `check_failed` in both partitions. The recorded
 failures are the T-19 receiver capture window and T-09 peak overshoot in the
-L2 wire-bond setup. The T-09 channel measurement is tracked separately in #435. The map lists superseded record paths in `historical_records`.
+L2 wire-bond setup. The T-09 status cell breaks out CH, TC L1 and TC L2. Each
+setup needs current evidence for both peak and single-excursion duration.
+Use `scope: "CH"` for the channel and `scope: "TC"` with `setup` set to `L1`
+or `L2` for the loopbacks. Tag a check of either limit with `criterion` set
+to `peak` or `single-excursion duration`. The December 5 L2 run contributes
+a binding peak. Its cumulative time above threshold cannot grade a single
+excursion (#501). The map lists superseded record paths in `historical_records`.
 The report displays their readings and excludes them from current row grades.
 Issue #435 tracks the channel, clock, mismatch and geometry measurements.
 
@@ -17,10 +23,10 @@ Do not edit the report. It is generated from committed records and
 `row-evidence.json` (row id to record, field, corner, comparator). When a record
 for a row lands, add an entry there. Use `"supporting_only": true` for a result
 that provides context without testing the row's target. The report displays its
-value and source. A raw observation needs only its field. A supporting entry
-that cites a limit must have a grading entry with the same record, field,
-scope and comparator on the row it grades. Only grading entries contribute to pass or fail, so a row with
-supporting entries alone stays `not-yet-measured`. Regenerate from the repo root:
+value and source. A historical supporting citation displays its raw observation.
+A supporting entry that cites a limit must match a current grading entry by
+record, field, scope and comparator. A row with supporting entries alone stays
+`not-yet-measured`. Regenerate from the repo root:
 
 ```bash
 python3 -I scripts/ci/gen_characterization_report.py           # rewrites the report and signoff/attest/item8.json

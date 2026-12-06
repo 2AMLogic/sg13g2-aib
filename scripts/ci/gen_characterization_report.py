@@ -80,7 +80,7 @@ def pick(obj, path):
     return obj
 
 
-def check_supporting_citations(mapping):
+def check_supporting_citations(mapping, historical):
     """A supporting citation can repeat a graded check, or display a raw observation."""
     graded = [(row, e) for row, entries in mapping.items() for e in entries
               if not e.get("supporting_only")]
@@ -89,10 +89,12 @@ def check_supporting_citations(mapping):
             if not entry.get("supporting_only"):
                 continue
             owner = re.match(r"^rows\.(T-\d+)\.", entry["field"])
-            if not owner and "op" not in entry:
-                continue  # Descriptive observation, e.g. the status of a digital bypass test.
+            if "op" not in entry and (not owner or owner[1] == row):
+                continue  # Raw observation on its own row, or an ungraded digital test.
             keys = ("record", "field", "scope")
             if "op" in entry:
+                if entry["record"] in historical:
+                    sys.exit(f"{row} cites a historical limit as supporting evidence; display the raw observation")
                 keys += ("op", "value", "value_field")
             if not any((not owner or source == owner[1]) and
                        all(peer.get(k) == entry.get(k) for k in keys) for source, peer in graded):
@@ -114,25 +116,54 @@ def link(rel):
     return f"[`{rel}`](../{rel})"
 
 
+def grade(checks, incomplete=False):
+    if False in checks:
+        return "fail"
+    return "pass" if checks and not incomplete else NYM
+
+
+def t09_setup_status(current):
+    """T-09 requires both limits in each of the three electrical setups."""
+    setups = {"CH": [], "L1": [], "L2": []}
+    criteria = ("peak", "single-excursion duration")
+    for entry, passed in current:
+        setup = entry.get("setup", entry["scope"])
+        if setup not in setups or entry["scope"] != ("CH" if setup == "CH" else "TC"):
+            sys.exit(f"{MAP}: T-09 needs CH, TC L1 or TC L2 for {entry['record']}")
+        setups[setup].append((entry.get("criterion"), passed))
+
+    details = []
+    complete = True
+    for setup, checks in setups.items():
+        grades = {name: grade([ok for criterion, ok in checks if criterion == name])
+                  for name in criteria}
+        missing = NYM in grades.values()
+        complete = complete and not missing
+        status = grade([ok for _, ok in checks], incomplete=missing)
+        label = setup if setup == "CH" else f"TC {setup}"
+        detail = f"{label}: {status}"
+        if checks:
+            detail += " (" + ", ".join(f"{name}: {result}" for name, result in grades.items()) + ")"
+        details.append(detail)
+    return details, complete
+
+
 def row_table(root, rows, mapping, historical, gaps):
     out = ["| ID | Parameter | Measured | Binding corner | Scope | Status | Record |", "|---|---|---|---|---|---|---|"]
     counts = {"pass": 0, "fail": 0, NYM: 0}
     for rid, name in rows:
         evs = mapping.get(rid, [])
-        if not evs:
-            counts[NYM] += 1
-            out.append(f"| {rid} | {name} | — | — | — | {NYM} | — |")
-            continue
         results = [evaluate(root, e) for e in evs]
         # Historical and supporting-only entries are shown, never graded.
-        current = [passed for e, (_, _, passed) in zip(evs, results)
+        current = [(e, passed) for e, (_, _, passed) in zip(evs, results)
                    if e["record"] not in historical and not e.get("supporting_only")]
-        status = NYM
-        if not all(current):
-            status = "fail"
-        elif current and rid not in gaps:
-            status = "pass"
+        details, complete = t09_setup_status(current) if rid == "T-09" else ([], True)
+        status = grade([passed for _, passed in current], incomplete=rid in gaps or not complete)
         counts[status] += 1
+        status_cell = "<br>".join([status, *details])
+        if not evs:
+            out.append(f"| {rid} | {name} | — | — | — | {status_cell} | — |")
+            continue
         readings = []
         for e, (got, want, _) in zip(evs, results):
             label = "Historical " if e["record"] in historical else ""
@@ -143,7 +174,7 @@ def row_table(root, rows, mapping, historical, gaps):
         scope = "<br>".join(dict.fromkeys(e["scope"] for e in evs))
         recs = "<br>".join(dict.fromkeys(link(e["record"]) for e in evs))
         notes = " ".join(dict.fromkeys(e["note"] for e in evs if e.get("note")))
-        out.append(f"| {rid} | {name} | {meas}<br>_{notes}_ | {corner} | {scope} | {status} | {recs} |")
+        out.append(f"| {rid} | {name} | {meas}<br>_{notes}_ | {corner} | {scope} | {status_cell} | {recs} |")
     return out, counts
 
 
@@ -174,7 +205,7 @@ def build_report(root):
         sys.exit(f"{MAP} lists historical records without a matching entry: {sorted(unused)}")
     manifest = load(root, MANIFEST)
     check_map_covers_manifest(manifest["evidence"], mapping, historical)
-    check_supporting_citations(mapping)
+    check_supporting_citations(mapping, historical)
     gaps = {row["id"] for key in CITED for row in manifest["spec_rows"][key] if row.get("gap")}
     table, counts = row_table(root, rows, mapping, historical, gaps)
     dig, area = digital_table(root)

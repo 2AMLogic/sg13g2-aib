@@ -821,7 +821,7 @@
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
-          "content_hash": "sha256:062b1b78d9bc0968d539f7c35954d61793320ff5f8a24c07c863b30f21ba828f",
+          "content_hash": "sha256:bfba577f8337ea5c9b5033acdb5deaaab1de933fdd11e35412dc3e8b76de8478",
           "rows": [
             {
               "id": "T-02",
@@ -846,7 +846,7 @@
             {
               "id": "T-29",
               "class": "mode-function",
-              "reason": "The digital half of the row is the datapath's loopback select: the one control input `l1` of rtl/aib_datapath.v, enumerated in both states and simulated per state. It is a fixed routing of enumerated signals, with no variation dependence. The RTL has no L2 control input, and `l1` is the digital select only, not the L1 electrical path: which loopback a wire group offers is set by its on-die route and its bonding, not by an RTL state, and the analog half of each loopback is separate SIM evidence outside this partition (DR-0033)."
+              "reason": "The digital controls are deterministic logic. The RTL tests exercise the RX source mux and serializer/deserializer and support the digital bypass only. Both electrical fixtures sample rx_wire with l1 = 0. A tied-high group OE would pass the bypass tests. The T-29 RTL check for independent group OE is open in #484. Issue #446 covers pad release and received bits on each fixed electrical path under the proposed DR-0033 interpretation."
             }
           ]
         }

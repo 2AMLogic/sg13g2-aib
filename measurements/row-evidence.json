@@ -210,7 +210,8 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "TC",
         "basis": "simulated, per-row verdict for T-09 on the L2 wire-bond loopback (reported separately from CH)",
-        "note": "Pre-2707563, Xtx drove through XResd and overdamped the wire-bond loop. The 0.0058 × VOS peak and zero failures describe that historical bench."
+        "note": "Pre-2707563, Xtx drove through XResd and overdamped the wire-bond loop. The 0.0058 × VOS peak and zero failures describe that historical bench.",
+        "setup": "L2"
       },
       {
         "record": "sim/channel-eye/records/20261110T083756Z-tc/rows.json",
@@ -220,7 +221,8 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "TC",
         "basis": "simulated, failing T-09 measurements, L2 wire-bond loopback (reported separately from CH)",
-        "note": "Pre-2707563, Xtx drove through XResd and overdamped the wire-bond loop. The 0.0058 × VOS peak and zero failures describe that historical bench."
+        "note": "Pre-2707563, Xtx drove through XResd and overdamped the wire-bond loop. The 0.0058 × VOS peak and zero failures describe that historical bench.",
+        "setup": "L2"
       },
       {
         "record": "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
@@ -230,7 +232,8 @@
         "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
         "scope": "TC",
         "basis": "simulated L1 on-die RC loop T-09 verdict",
-        "note": "Archived L1 bench with the superseded pad, TX behind XResd and cfar=0.1 pF. The RC-only model excludes inductive ringing. A current-cell L1 run is open in #446."
+        "note": "Archived L1 bench with the superseded pad, TX behind XResd and cfar=0.1 pF. The RC-only model excludes inductive ringing. A current-cell L1 run is open in #446.",
+        "setup": "L1"
       },
       {
         "record": "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
@@ -240,27 +243,38 @@
         "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
         "scope": "TC",
         "basis": "simulated L1 on-die RC loop, failing T-09 checks of 2160",
-        "note": "Archived L1 bench with the superseded pad, TX behind XResd and cfar=0.1 pF. The RC-only model excludes inductive ringing. A current-cell L1 run is open in #446."
+        "note": "Archived L1 bench with the superseded pad, TX behind XResd and cfar=0.1 pF. The RC-only model excludes inductive ringing. A current-cell L1 run is open in #446.",
+        "setup": "L1"
       },
       {
         "record": "sim/channel-eye/records/20261205T113137Z-tc/rows.json",
         "field": "rows.T-09.verdict",
-        "op": "==",
-        "value": "pass",
         "corner": "PVT-FULL, binding mos_ff/1.32 V/-40 C",
         "scope": "TC",
         "basis": "simulated L2 wire-bond loop T-09 verdict",
-        "note": "Current DR-0034 pad and direct-drive TX. Four peaks (0.2676–0.2692 × VOS) exceed 0.25 × VOS. Four cumulative-time checks also exceed 0.4 ns across the 127 ns window. The longest single excursion is unmeasured (#501). This expected failure applies to L2 only. Current CH evidence for this row is tracked in #435."
+        "setup": "L2",
+        "supporting_only": true
       },
       {
         "record": "sim/channel-eye/records/20261205T113137Z-tc/rows.json",
         "field": "rows.T-09.fail",
-        "op": "==",
-        "value": 0,
         "corner": "PVT-FULL, binding mos_ff/1.32 V/-40 C",
         "scope": "TC",
         "basis": "simulated L2 wire-bond loop, failing T-09 checks of 720",
-        "note": "Current DR-0034 pad and direct-drive TX. Four peaks (0.2676–0.2692 × VOS) exceed 0.25 × VOS. Four cumulative-time checks also exceed 0.4 ns across the 127 ns window. The longest single excursion is unmeasured (#501). This expected failure applies to L2 only. Current CH evidence for this row is tracked in #435."
+        "setup": "L2",
+        "supporting_only": true
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T113137Z-tc/rows.json",
+        "field": "rows.T-09.binding.value",
+        "op": "<=",
+        "value": 0.25,
+        "corner": "PVT-FULL, binding mos_ff/1.32 V/-40 C",
+        "scope": "TC",
+        "basis": "simulated L2 binding peak overshoot on pin C, fraction of VOS",
+        "setup": "L2",
+        "criterion": "peak",
+        "note": "Current DR-0034 pad and direct-drive TX. Four of 720 checks failed on peak overshoot: A/B 0.2675502, C 0.2692231, CB 0.2678272 × VOS against 0.25. Four more accumulated time over 127 ns and exceeded 0.4 ns in total. Those totals cannot grade single-excursion duration (#501). Current CH and L1 measurements are open in #435 and #446."
       }
     ],
     "T-10": [
@@ -720,7 +734,7 @@
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: PRBS-7 round trip with the datapath's loopback select on",
-        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables. Which loopback (L1 or L2) a group offers is fixed by routing and bonding, not switched at run time (DR-0033).",
+        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at l1 = 0. Independent group OE remains an open RTL check (#484).",
         "supporting_only": true
       },
       {
@@ -729,14 +743,12 @@
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: a decoy on rx_wire corrupts the round trip with the select off and not with it on",
-        "note": "These RTL tests exercise the digital bypass inside aib_datapath. Neither test drives the electrical group enables. Which loopback (L1 or L2) a group offers is fixed by routing and bonding, not switched at run time (DR-0033).",
+        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at l1 = 0. Independent group OE remains an open RTL check (#484).",
         "supporting_only": true
       },
       {
         "record": "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
         "field": "rows.T-09.fail",
-        "op": "==",
-        "value": 0,
         "corner": "PVT-FULL x the route's -20/nominal/+20 % R/C, 135 corners",
         "scope": "TC",
         "basis": "archived L1 simulation on the 4.5 um dpantenna cells (netlist 4de31ffa), failing T-09 pin-excursion checks out of 2160",
@@ -745,13 +757,13 @@
       },
       {
         "record": "sim/channel-eye/records/20261205T113137Z-tc/rows.json",
-        "field": "rows.T-09.fail",
-        "op": "==",
-        "value": 0,
+        "field": "rows.T-09.binding.value",
+        "op": "<=",
+        "value": 0.25,
         "corner": "PVT-FULL, 45 corners",
         "scope": "TC",
-        "basis": "L2 wire-bond simulation on the current DR-0034 cells (netlist 415582ef, direct-drive tb_body.inc 00f413a5), failing T-09 pin-excursion checks out of 720",
-        "note": "Supporting only, scope TC (declared L2 package assumptions: 2 nH per bond wire, 0.5 pF per pin). T-09 fails at mos_ff/1.32 V/-40 C on all four pins (8/720 checks: four peak failures — 0.2692 x VOS on c, 0.2678 on cb, 0.2676 on a/b against 0.25 x VOS — and four cumulative-time checks totaling 0.96 ns on a/b and 1.89-1.92 ns on c/cb across the 127 ns window; the longest single excursion is unmeasured in this record). The peak failures confirm spec/test-configuration.md's prediction (Q ~ 2, expected to fail; reported). This failure is a property of the wire-bond configuration, not a reason to relax T-09 or change the cell. Supersedes 20261110T083756Z-tc, whose 0.0058 x VOS (0 fails) resulted from pre-2707563 tb_body.inc wiring Xtx behind XResd and overdamping the loop. T-29 remains open until a current-cell test enables two groups in turn, checks the expected bits on each active electrical path, and verifies that the other group stays disabled (#446).",
+        "basis": "current DR-0034 L2 wire-bond simulation, binding pin C peak overshoot as a fraction of VOS",
+        "note": "Supporting only, scope TC (declared L2 package assumptions: 2 nH per bond wire, 0.5 pF per pin). T-09 fails at mos_ff/1.32 V/-40 C on all four pins (8/720 checks: four peak failures — 0.2692 x VOS on c, 0.2678 on cb, 0.2676 on a/b against 0.25 x VOS — and four cumulative-time checks totaling 0.96 ns on a/b and 1.89-1.92 ns on c/cb across the 127 ns window; the longest single excursion is unmeasured in this record). The peak failures confirm spec/test-configuration.md's prediction (Q ~ 2, expected to fail; reported). This failure is a property of the wire-bond configuration, not a reason to relax T-09 or change the cell. Supersedes 20261110T083756Z-tc, whose 0.0058 x VOS (0 fails) resulted from pre-2707563 tb_body.inc wiring Xtx behind XResd and overdamping the loop. Under proposed DR-0033, #446 needs two separate current-cell channel fixtures, each with its own TX source and paired RX inputs. A has a fixed L1 route and B has fixed L2 bonds. Alternate their independent OEs and compare active DOUT with the known sequence. With OE low, PUN high and PD low, verify an external weak bias holds the inactive pad as DIN toggles. This tests one mode per fixture and gives up same-wire package fault isolation. T-29 awaits ratification and these checks.",
         "supporting_only": true
       }
     ]
