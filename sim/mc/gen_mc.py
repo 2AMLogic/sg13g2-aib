@@ -3,7 +3,8 @@
 
 Stdlib only. `python3 -I sim/mc/gen_mc.py [--check]` writes (or checks) one
 `request_<row>.json` and `request_<row>_ctl.json` per campaign in sim/mc/, plus the
-T-10 control bench `tb_t10_ctl.cir` (see `tb_t10_ctl`). The 45-corner PVT-FULL grid comes
+T-10 control bench `tb_t10_ctl.cir` (see `tb_t10_ctl`) and the T-15 / T-16 control benches
+`tb_t1{5,6}_ctl.cir` (see `lane_ctl`). The 45-corner PVT-FULL grid comes
 from `sim/pvt_full.py` (the repo's one encoding of spec/target-spec.md), on the PDK's
 `mos_<corner>_mismatch` sections so
 per-instance mismatch is live.
@@ -104,6 +105,35 @@ def tb_t10_ctl() -> str:
     return T10_CTL_HEADER + gen_common.seed("\n".join(lines[head:]), T10_INCLUDE, cell, what) + "\n"
 
 
+# T-15 and T-16 negative control benches. Each is the nominal bench with `edge_lane_deg.inc`
+# in place of `edge_lane.inc` and one lane instance switched to `lane_deg`, the seeded
+# degradation the control exists to detect. Derived from the nominal bench (#506) rather than
+# kept as a second hand-edited copy, as through 2707563, which made one fixture edit in all
+# four decks: a later edit that reached the nominal and missed the control would move the
+# yield comparison by something other than the seeded defect, with nothing stale to say so.
+# Everything else is copied verbatim, so the control follows the nominal bench.
+LANE_CTL_INCLUDE = (".include edge_lane.inc", ".include edge_lane_deg.inc")
+# row -> (the defect as the control's header names it, the lane instance switched to `lane_deg`)
+LANE_CTL = {
+    "t15": ("lane B receiver degraded", "Xb db doutb rxb vdd_btx vdd_brx"),
+    "t16": ("data-lane receiver degraded", "Xa da douta rxa vdd_atx vdd_arx"),
+}
+
+
+def lane_ctl(row: str) -> str:
+    """The nominal bench of `row` as its negative control: the header's first line renamed
+    to the control and suffixed with the defect, `edge_lane_deg.inc` included in place of
+    `edge_lane.inc`, and the one lane instance switched to `lane_deg`. The rest is copied
+    verbatim, so the control follows the nominal bench."""
+    spec = ROWS[row]
+    what = spec["ctl_netlist"]
+    defect, lane = LANE_CTL[row]
+    first, _, rest = (HERE / spec["netlist"]).read_text().partition("\n")
+    head = gen_common.seed(first, f"* {spec['netlist']} -- ", f"* {what} -- ", what)
+    text = gen_common.seed(f"{head}; NEGATIVE CONTROL: {defect}\n{rest}", *LANE_CTL_INCLUDE, what)
+    return gen_common.seed(text, f"{lane} lane\n", f"{lane} lane_deg\n", what)
+
+
 EDGE_SUPPLIES = ("vdd_atx", "vdd_arx", "vdd_btx", "vdd_brx", "vdd_ctx", "vdd_crx")
 
 
@@ -158,6 +188,8 @@ def outputs() -> dict:
             p = HERE / ROWS[row].get("dir", ".") / f"request_{row}{'_ctl' if ctl else ''}.json"
             out[p] = json.dumps(request(row, ctl), indent=2) + "\n"
     out[HERE / "tb_t10_ctl.cir"] = tb_t10_ctl()
+    for row in LANE_CTL:
+        out[HERE / ROWS[row]["ctl_netlist"]] = lane_ctl(row)
     return out
 
 
