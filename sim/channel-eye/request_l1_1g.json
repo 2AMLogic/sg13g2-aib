@@ -137,13 +137,13 @@
     {
       "spec_row": "T-01",
       "unit": "count",
-      "expr": "mean(abs((v(douta)-0.5*v(vdd_arx) gt 0)[1,length(time)-1]-(v(douta)-0.5*v(vdd_arx) gt 0)[0,length(time)-2])*(time[1,length(time)-1] ge 14e-9)*(time[1,length(time)-1] lt 141e-9))*(length(time)-1)",
+      "expr": "mean(abs((v(douta)-0.5*v(vdd_arx) gt 0)[1,length(time)-1]-(v(douta)-0.5*v(vdd_arx) gt 0)[0,length(time)-2])*(time[1,length(time)-1] ge 16e-9)*(time[1,length(time)-1] lt 135e-9))*(length(time)-1)",
       "name": "t01_dout_edges_a"
     },
     {
       "spec_row": "T-01",
       "unit": "count",
-      "expr": "mean(abs((v(doutb)-0.5*v(vdd_brx) gt 0)[1,length(time)-1]-(v(doutb)-0.5*v(vdd_brx) gt 0)[0,length(time)-2])*(time[1,length(time)-1] ge 14e-9)*(time[1,length(time)-1] lt 141e-9))*(length(time)-1)",
+      "expr": "mean(abs((v(doutb)-0.5*v(vdd_brx) gt 0)[1,length(time)-1]-(v(doutb)-0.5*v(vdd_brx) gt 0)[0,length(time)-2])*(time[1,length(time)-1] ge 16e-9)*(time[1,length(time)-1] lt 135e-9))*(length(time)-1)",
       "name": "t01_dout_edges_b"
     },
     {

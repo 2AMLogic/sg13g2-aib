@@ -23,10 +23,12 @@ whole-column LVS re-run against the DR-0031 reference reads `mismatch` (4540 dra
 devices against 4588 referenced). The GDS retains the antenna diode. The reference
 uses two simulation-model cards for `diodevdd_2kv`, and the pinned deck extracts zero
 devices from the PDK primitive. Issue #435 covers the redraw and LVS support.
-`5.analog` reads `check_failed` because T-25 fails the data RX isolation screen. Three simulation
-records cover seven of the 18 declared rows. The data RX schematic passes its
-100 fF screen. T-24 awaits the clock-pin sweep and extraction of the total pin load.
-Seven gaps await the channel and clock reruns in #435, alongside T-20, T-21 and T-29.
+`5.analog` reads `partial_coverage`: no cited row fails, and four simulation
+records cover eight of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
+receiver-isolation screen with the conducting secondary clamp, T-16's single-instance SIM
+leg passes at the channel R/C spread, and the data RX schematic passes its 100 fF screen at
+86.57 fF. T-24 awaits the clock-pin sweep and extraction of the total pin load.
+Six gaps await the channel and clock reruns in #435, alongside T-20, T-21 and T-29.
 For `6.analog`, T-10 passes and T-19 fails. T-13/T-14 await their first campaign,
 and T-15/T-16 await mismatch runs on the promoted pad.
 `7.analog` `check_failed` — four cited `klt pex` runs extracted
@@ -108,7 +110,8 @@ verification, PDK/synthesis smoke, analog I/O cells and a structurally checked
 I/O column stream — graded in the signoff record above. Column DRC passes within the deck's coverage.
 Analog column LVS reports a mismatch. The redraw and diode extraction are tracked in #435. Seven T1 rows read
 `unmet`. These include `4.analog` and `11.analog` on the LVS result,
-`5.analog` on the failed T-25 RX screen (seven of 18 rows covered), `6.analog` on the failed T-19
+`5.analog` on its ten declared gaps, none a failing row (eight of 18 rows covered,
+DR-0034), `6.analog` on the failed T-19
 capture-window measurement (T-10 passes and four rows have gaps), `7.analog` four cited `klt pex` runs that extracted
 the I/O cells and graded nothing, `8.analog`/`8.digital` aggregate envelopes
 reading `fail`. No spec row has been measured post-layout; every number is

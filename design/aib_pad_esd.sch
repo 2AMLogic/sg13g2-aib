@@ -1,14 +1,15 @@
 v {xschem version=3.4.7 file_version=1.3
 * aib_pad_esd -- pad protection structure for one AIB-class I/O pin.
-* Primary pair + rail clamp at PAD: Dp1 to VDDIO is the PDK pad diode diodevdd_2kv
-* (sg13g2_esd.lib), adopted from the dpantenna antenna-diode by DR-0031 (issue #196,
-* operator ruling q210). T-24 binds at 100 fF in DR-0031; Mn1 to VSS is a grounded-gate NMOS used
-* as its drain-junction diode, see sim/README.md. Series resistor
-* to the core node PADI, small secondary diode pair at PADI (Dp2 to VDDIO; Mn2 to VSS, a
-* grounded-gate NMOS used as its drain-junction diode, see sim/README.md). Thin-oxide
-* devices only (T-06). DR-0018 measured 108.9 fF on the earlier receiver. The DR-0031
-* data RX peaks at 55.80 fF against the 100 fF target. Channel timing at the 200 fF device
-* fallback awaits requalification. The T-25 0.5 A transient is in sim/esd-transient/.
+* Primary stage at PAD: Dp1 to VDDIO is the PDK pad diode diodevdd_2kv
+* (sg13g2_esd.lib, shipped DEV_A=35), adopted from the dpantenna antenna-diode by DR-0031
+* (issue #196, operator ruling q210). Mn1 to VSS is a grounded-gate NMOS used as its
+* drain-junction diode; Mclamp is the grounded-gate NMOS rail clamp, see sim/README.md.
+* Series resistor Resd to the core node PADI. Secondary stage at PADI: Dp2 to VDDIO is the
+* same PDK pad diode diodevdd_2kv, which replaces the 2 um dpantenna antenna diode by DR-0034
+* (issue #196, operator ruling q314) so that a positive ESD pulse is clamped at PADI; Mn2 to
+* VSS is a grounded-gate NMOS used as its drain-junction diode. Thin-oxide devices only
+* (T-06). T-24 binds at 100 fF: the schematic estimate is in sim/dc-static/, the T-25 0.5 A
+* transient in sim/esd-transient/ and the T-16 re-check in sim/channel-eye/.
 }
 G {}
 K {}
@@ -32,9 +33,10 @@ C {lab_pin.sym} 660 200 0 0 {name=l8 lab=VSS}
 C {sg13g2_pr/rppd.sym} 860 200 0 0 {name=Resd model=rppd w=2u l=1u b=0 m=1 body=VSS spiceprefix=X}
 C {lab_pin.sym} 860 170 0 0 {name=l9 lab=PAD}
 C {lab_pin.sym} 860 230 0 0 {name=l10 lab=PADI}
-C {sg13g2_pr/dpantenna.sym} 1080 200 0 0 {name=Dp2 model=dpantenna l=2u w=2u spiceprefix=X}
+C {sg13g2_pr/diodevdd_2kv.sym} 1080 200 0 0 {name=Dp2 model=diodevdd_2kv m=1 spiceprefix=X}
 C {lab_pin.sym} 1080 230 0 0 {name=l11 lab=PADI}
 C {lab_pin.sym} 1080 170 0 0 {name=l12 lab=VDDIO}
+C {lab_pin.sym} 1050 200 0 0 {name=l20 lab=VSS}
 C {sg13g2_pr/sg13_lv_nmos.sym} 1300 200 0 0 {name=Mn2 model=sg13_lv_nmos w=1u l=0.13u ng=1 m=1}
 C {lab_pin.sym} 1320 170 0 0 {name=l13 lab=PADI}
 C {lab_pin.sym} 1280 200 0 0 {name=l14 lab=VSS}

@@ -12,7 +12,7 @@
     },
     "1.analog": {
       "file": "signoff/attest/item1-analog.json",
-      "content_hash": "sha256:f64d6d1b5cb515f05622ed40bdeb18f9a3b3fdc02ab7274ba42babb57a32e6c9"
+      "content_hash": "sha256:9a28c67cbcea579dbc78baa9b47aa3536f1abc286a078e17fa73a2622fcd0ec5"
     },
     "2.analog": {
       "file": "signoff/attest/item2-analog.json",
@@ -40,7 +40,7 @@
     },
     "5.analog": [
       {
-        "file": "sim/dc-static/records/20261203T200536Z/report.json",
+        "file": "sim/dc-static/records/20261205T073331Z/report.json",
         "content_hash": "sha256:562f94c06f733d7879c45e1bf8bd3530e69f4d5cf1857a86cdbe34ed61e05548",
         "rows": [
           "T-06",
@@ -58,10 +58,17 @@
         ]
       },
       {
-        "file": "sim/esd-transient/records/20261203T175539Z/report.json",
-        "content_hash": "sha256:cd5e9fbf982fe201e7b36a825fad39e5568b173c27c91c06a2cc6b80267953d1",
+        "file": "sim/esd-transient/records/20261205T073253Z/report.json",
+        "content_hash": "sha256:c0c9c0b0e02b5786b7cdae4504fc7f9b263a77aa4fec07819e0333e119065cde",
         "rows": [
           "T-25"
+        ]
+      },
+      {
+        "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+        "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
+        "rows": [
+          "T-16"
         ]
       }
     ],
@@ -139,15 +146,15 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:19e3216f3d50f311d2f49ac71e4adc0bbb5322325feea533098331d4df5e75b0"
+      "content_hash": "sha256:04eb01dd83461fb561a5104a3d2e660ae2d81a581b57857e9fba238924ac8b03"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:19e3216f3d50f311d2f49ac71e4adc0bbb5322325feea533098331d4df5e75b0"
+      "content_hash": "sha256:04eb01dd83461fb561a5104a3d2e660ae2d81a581b57857e9fba238924ac8b03"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
-      "content_hash": "sha256:27bff8fda545a34c60fb6eca50a083570a0c31f9ae6bf59a4b7c98a8b9efdd3a"
+      "content_hash": "sha256:c86055534ad3de53459f55c2f2683dc06bc3655163c143f71670a69f8ea11da1"
     },
     "9.digital": {
       "file": "signoff/attest/item9-digital.json",
@@ -216,8 +223,7 @@
         "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
-        "id": "T-16",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "id": "T-16"
       },
       {
         "id": "T-17",
@@ -237,7 +243,7 @@
       },
       {
         "id": "T-24",
-        "gap": "Only the data RX schematic was swept. The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing."
+        "gap": "Only the data RX schematic was swept (86.57 fF worst case with the DR-0034 secondary clamp, sim/dc-static/records/20261205T073331Z). The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is about 109 fF."
       },
       {
         "id": "T-25"

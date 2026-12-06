@@ -10,21 +10,29 @@ table (`sim/pvt_full.py`) rather than restating it; CI checks both that the comm
 requests reproduce (`gen_dc_static.py --check`) and that every committed `sim/` request
 agrees with the table (`scripts/ci/check_corner_bundles.py`).
 
-**Current item 5 record.** `records/20261203T200536Z/` covers all 45 corners on
-the promoted diode. The data RX pad (`aib_pad_esd` and `aib_rx_data`) measures
-41.91 / 46.43 / 55.80 fF worst case at 0 / half / full VDDIO. All 135 T-24
-measurements pass the 100 fF target. The full-bias maximum is at FF, 1.08 V,
-125 °C. T-07 grades both pads at each bias. Peak leakage across the grid is
-0.842 µA on TX and 0.171 µA on RX, within the 1 µA screen in all 270 readings.
-T-28 grades the TX leakage and weak pulls. Five DC-static rows earn item 5 credit.
-T-24 awaits the clock-pin bias and PVT sweep and extraction of the total receiver-pin load.
-The earlier `20261203T172806Z` record graded only TX leakage for T-07. The 20261123T211634Z record measured
-110.89 fF on a composite ESD + TX + RX pin. Earlier records below describe the
-assemblies and grades at the time of their runs.
+**Current item 5 record.** `records/20261205T073331Z/` covers all 45 corners on
+the DR-0034 cell: the DR-0031 primary diode with the conducting secondary clamp
+(`XDp2` = `diodevdd_2kv`). The data RX pad (`aib_pad_esd` and `aib_rx_data`) measures
+62.23 / 69.95 / **86.57 fF** worst case at 0 / half / full VDDIO. All 135 T-24
+measurements pass the 100 fF target; the full-bias margin is 13.43 fF, and the maximum
+is at FF, 1.08 V, 125 °C. Against the previous record (`20261203T200536Z`, the antenna
+diode at PADI: 41.91 / 46.43 / 55.80 fF) the secondary clamp adds 20.3 / 23.5 / 30.8 fF,
+which is the DR-0018 extraction of the device less the removed antenna diode. That is the
+schematic estimate, not T-24's total: DR-0031's first-order arithmetic adds about 22.3 fF
+for the pad landing alone, which puts the total near 109 fF before fringe, routing and
+package, so the row stays open on the extracted load. T-07 grades both pads at each bias.
+Peak leakage across the grid is 0.842 µA on TX and 0.171 µA on RX, within the 1 µA screen
+in all 270 readings. T-28 grades the TX leakage and weak pulls. T-06, T-08, T-11 and
+T-28 are unchanged to the digit. Five DC-static rows earn item 5 credit. The earlier
+`20261203T172806Z` record graded only TX leakage for
+T-07. The 20261123T211634Z record measured 110.89 fF on a composite ESD + TX + RX pin.
+Earlier records below describe the assemblies and grades at the time of their runs.
 
-The cited run used ngspice 47, PDK v0.3.0 and klt 0.9.0. From this directory with
-the pinned tool and models installed and `PDK_ROOT` set, run `klt sim request.json --backend local-parallel --max-workers 3`. The explicit backend override is
-recorded in `report.json`. The fleet submission profile was unavailable on this host.
+The cited run used the batch fleet (job `klt-sim-c71b9f3e51e9`), PDK v0.3.0 and klt 0.9.0,
+through `run_dc_static.sh nominal`. The previous record,
+`20261203T200536Z`, used ngspice 47 and klt 0.9.0 with
+`klt sim request.json --backend local-parallel --max-workers 3` because the fleet
+submission profile was unavailable on that host.
 
 - `records/20261108T002904Z/` (batch `klt-sim-abe0ec2c5d05`): the first-cut cells. T-07, T-11,
   T-28 pass; T-06 (1 mA load), T-08, T-24 fail (issue #130). Untouched.

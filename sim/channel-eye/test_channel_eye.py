@@ -4,6 +4,7 @@
 Run: python3 -I sim/channel-eye/test_channel_eye.py
 """
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -160,6 +161,49 @@ class GeneratorTests(unittest.TestCase):
         # and the timeout must still leave real margin over the measured per-corner cost
         self.assertGreater(gen.SPREAD_TIMEOUT_S, 10 * 22)
 
+    def test_t16_recheck_requests_follow_the_251_conventions(self):
+        """DR-0034 (issue #196): the T-16 re-check is the CH request with only its corners,
+        its parameter axis, its netlist and its timeout changed, so no measurement or limit
+        can drift from the row's graded window. Screen: the #251 study's four corners
+        (mos_ss, mos_fs; 1.08 V; -40 and 125 C) at kr = kc = 1.2 in both receiver deck
+        modes. Grid: PVT-FULL once per (kr, kc) pair in the physical receiver connection."""
+        ch = json.loads((HERE / "request_ch_1g.json").read_text())
+        screen = json.loads((HERE / "request_t16_xdp2_screen.json").read_text())
+        grid = json.loads((HERE / "request_t16_xdp2_grid.json").read_text())
+
+        def units(r):
+            c = r["corners"]
+            pvt = len(c["process"]) * len(next(iter(c["supply_v"].values()))) * len(c["temperature_c"])
+            return pvt, pvt * len(c["params"]["ch_kr"])
+
+        for r, want in ((screen, 8), (grid, 180)):
+            self.assertEqual(r["netlist"], "tb_ch_spread.cir")
+            self.assertEqual(r["measurements"], ch["measurements"])
+            self.assertEqual(r["analysis"], ch["analysis"])
+            self.assertEqual(r["options"]["timeout_s"], gen.SPREAD_TIMEOUT_S)
+            p, u = units(r)
+            # zipped by index: every parameter list names the same number of rows
+            self.assertEqual(len({len(v) for v in r["corners"]["params"].values()}), 1)
+            self.assertEqual(u, want)
+            self.assertEqual(u // p, len(r["corners"]["params"]["ch_kr"]))
+        # the screen is the sizing study's four corners, not a PVT-FULL grid
+        self.assertEqual(units(screen)[0], 4)
+        self.assertEqual([p["name"] for p in screen["corners"]["process"]], ["mos_ss", "mos_fs"])
+        self.assertEqual(next(iter(screen["corners"]["supply_v"].values())), [1.08])
+        self.assertEqual(screen["corners"]["temperature_c"], [-40, 125])
+        self.assertEqual(screen["corners"]["params"],
+                         {"ch_kr": [1.2, 1.2], "ch_kc": [1.2, 1.2], "ch_device_load": [0, 1]})
+        # the grid is the study's finalist validation grid, in the physical receiver connection
+        self.assertEqual(units(grid)[0], 45)
+        c = grid["corners"]
+        self.assertEqual(sorted(zip(c["params"]["ch_kr"], c["params"]["ch_kc"])),
+                         [(0.8, 0.8), (0.8, 1.2), (1.2, 0.8), (1.2, 1.2)])
+        self.assertEqual(c["params"]["ch_device_load"], [1, 1, 1, 1])
+        # both come out of the one PVT-FULL table: full bundles, on-grid values
+        import pvt_full
+        for r in (screen, grid):
+            self.assertEqual(pvt_full.check_corners(r["corners"], "t16"), [])
+
     def test_nominal_and_spread_use_the_same_declared_rx_load(self):
         def cards(path):
             return [line for line in path.read_text().splitlines()
@@ -195,6 +239,95 @@ class GeneratorTests(unittest.TestCase):
         # plus the card rendered from it (#388).
         self.assertTrue(all("TRIG v(dsa)" in e["card"] for e in t16))
         self.assertTrue(all({"i", "pol", "n", "cpol", "cn"} <= e.keys() for e in t16))
+
+
+class T01WindowTests(unittest.TestCase):
+    """#494: T-01 counts DOUT edges where no crossing can straddle a window boundary.
+
+    An edge launched at bit i crosses DOUT mid-rail at i UI + lag. With the window the
+    records were run with, the full period [14, 141) ns, a fall lag of 1.00 ns puts one
+    crossing on each boundary and the count reads 65 on lane A.
+    """
+
+    # (rise lag, fall lag), launch to DOUT mid-rail crossing, ns. The probed corners span
+    # 0.26-1.17 ns, and the slow fall sits on 1 UI at mos_ss / 1.08 V / 27 C, kr = kc = 0.8.
+    # A pair is swept only while the two lags stay less than a UI apart, which is what keeps
+    # the crossings of a one-UI pulse in order.
+    LAGS = tuple((rise, fall) for rise in (0.05, 0.26, 0.5, 0.88, 0.99, 0.9975, 1.0, 1.0025, 1.01, 1.17, 1.3, 1.5)
+                 for fall in (0.05, 0.26, 0.5, 0.88, 0.99, 0.9975, 1.0, 1.0025, 1.01, 1.17, 1.3, 1.5)
+                 if abs(rise - fall) < 0.95)
+    # (sample step ps, offset ps): the tran card caps the step at 5 ps and the solver's grid
+    # is not commensurate with a UI
+    GRIDS = ((2.5, 0.0), (2.5, 1.0), (2.5, 2.0), (3.0, 0.0), (3.0, 2.0), (5.0, 0.0), (5.0, 2.0))
+
+    @classmethod
+    def setUpClass(cls):
+        cls.a = gen.stream()
+        cls.b = [1 - v for v in cls.a]   # lane B carries the complement
+
+    @staticmethod
+    def counted(bits, start, end, rise, fall, step_ps, offset_ps):
+        """What the T-01 expression reads: a crossing is seen at the first sample at or after
+        it, and counted when that sample lies in [start, end)."""
+        seen = lambda c: (offset_ps + step_ps * math.ceil((1000 * c - offset_ps) / step_ps - 1e-9)) / 1000
+        return sum(1 for i, pol, _ in gen.transitions(bits)
+                   if start <= seen(i + (rise if pol == "rise" else fall)) < end)
+
+    def readings(self, bits, start, end):
+        """Every count [start, end) can read over the lag sweep and the sample grids."""
+        return {self.counted(bits, start, end, rise, fall, step, offset)
+                for rise, fall in self.LAGS for step, offset in self.GRIDS}
+
+    def test_the_expected_count_is_the_stream_s_edge_count_inside_the_window(self):
+        start, end, n = gen.edge_lag_window()
+        inside = [i for i, _, _ in gen.transitions(self.a) if start <= i * gen.UI_PS / 1000 < end]
+        self.assertEqual(n, len(inside))
+        # the widest lag-safe window is shorter than the period and sits inside it
+        self.assertGreater(start, gen.T0_NS)
+        self.assertLess(end, gen.T1_NS)
+        for name in ("request_ch_1g.json", "request_ch_spread_1g.json", "request_tc_1g.json"):
+            t01 = [m for m in json.loads((HERE / name).read_text())["measurements"] if m["spec_row"] == "T-01"]
+            self.assertEqual([m["name"] for m in t01], ["t01_dout_edges_a", "t01_dout_edges_b"])
+            for m in t01:
+                self.assertIn(f"(time[1,length(time)-1] ge {start:g}e-9)*(time[1,length(time)-1] lt {end:g}e-9)",
+                              m["expr"])
+                self.assertEqual(m.get("limits"),
+                                 None if name == "request_tc_1g.json" else {"min": n - 0.5, "max": n + 0.5})
+
+    def test_the_count_holds_on_both_lanes_for_every_lag_and_sample_grid(self):
+        start, end, n = gen.edge_lag_window()
+        self.assertEqual(self.readings(self.a, start, end), {n})
+        self.assertEqual(self.readings(self.b, start, end), {n})
+
+    def test_the_full_period_window_was_not_lag_invariant(self):
+        """The defect: the same netlist reads 63, 64 or 65 with a fall lag of one UI. The
+        #435 spread run read 65 on lane A and 64 on lane B, whose rise never lags a UI."""
+        for bits in (self.a, self.b):
+            self.assertLessEqual({63, 64, 65}, self.readings(bits, gen.T0_NS, gen.T1_NS))
+
+    def test_no_wider_window_on_bit_edges_is_lag_invariant(self):
+        """Both boundaries bind: moving either one back toward the full period lets a
+        crossing land on it. A start guard alone, [16, 141), leaves the fall launched at bit
+        140 on the end boundary; an end guard alone, [14, 135), the fall launched at bit 13
+        on the start boundary."""
+        start, end, _ = gen.edge_lag_window()
+        ui = gen.UI_PS / 1000
+        wider = [(k * ui, end) for k in range(gen.WARM, int(start / ui))] + \
+                [(start, k * ui) for k in range(int(end / ui) + 1, gen.NBITS + 1)]
+        self.assertIn((start, gen.T1_NS), wider)
+        self.assertIn((gen.T0_NS, end), wider)
+        for a, b in wider:
+            for bits in (self.a, self.b):
+                self.assertGreater(len(self.readings(bits, a, b)), 1, (a, b))
+
+    def test_a_lag_bound_no_bit_edge_clears_is_refused(self):
+        bound = gen.T01_LAG_MAX_NS
+        gen.T01_LAG_MAX_NS = 8.0   # longer than the pattern's longest run
+        try:
+            with self.assertRaises(ValueError):
+                gen.edge_lag_window()
+        finally:
+            gen.T01_LAG_MAX_NS = bound
 
 
 class PostTests(unittest.TestCase):
