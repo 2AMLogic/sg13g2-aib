@@ -17,6 +17,8 @@ T-01 counts receiver output edges, which lag the launched ones, in the shorter w
 `edge_lag_window()` derives from the pattern -- as a diagnostic only: its grade is the
 sampled bit comparison of `t01_bit_compare()`, against a reference the CH requests carry
 as `stimulus` (`t01_reference()`).
+T-09 bounds each excursion above / below the pin level separately, so the longest one is
+counted on the uniform grid `analysis.linearize` resamples the plot onto.
 """
 import json
 import sys
@@ -91,6 +93,51 @@ T01_MARGIN_NS = 0.025     # five solver steps of the tran card's 5 ps maximum, e
 # one per UI and phase, PERIOD x len(t01_phases()).
 T01_LATENCY_NS = 1.0
 T01_REF_TR_PS = 10        # reference edge: clear of the first phase less a solver step (5 ps)
+
+# T-09 (#501). AIB 1.2 sec. 4.2 Table 18 bounds each excursion: at most TOD = 0.4 ns above
+# VOA = 0.25 x VOS. The bench summed them instead (`.meas ... INTEG u(v(pin) - 1.25 v(rx))`
+# over the window): two 0.25 ns excursions read 0.5 ns against the 0.4 ns limit, and the L2
+# record 20261205T113137Z-tc failed at 0.96-1.92 ns with the longest excursion unknown.
+# A sum is a linear functional of the waveform and a run length is not; ngspice vectors have
+# no gather and no running extremum, so the run is counted on a uniform grid instead.
+# `analysis.linearize` resamples the plot at the tran card's output step (TRAN_STEP_PS); the
+# window-gated indicator is then one 0/1 sample per step, and sortorder() lists the zero
+# samples in index order. Every run of ones lies between two consecutive zeros -- the samples
+# outside the window are zeros too, so an excursion already open at a window edge is cut
+# there -- and the longest run is the largest gap between consecutive zero indices, less one
+# sample. One scalar per pin and polarity, in seconds, against the same limit as before.
+# The other expressions keep the solver's own points: linearize makes the resampled copy the
+# current plot, and its linear interpolation lowers an RX peak by about 1 % and moves the T-18
+# windows (measured at mos_tt / 1.20 V / 27 C on the DR-0034 cell), so they read the original
+# plot through its name, the way klt's own decks read `noise1.<vector>`.
+T09_VOA = 0.25            # the peak limit, and the level (x the RX supply) the duration counts from
+T09_TOD_S = 0.4e-9        # the duration limit, per excursion
+T09_EDGE_TOL_S = 1e-15    # far below one sample: settles a sample that lands on a window edge
+TRAN_STEP_PS = 2          # the tran card's output step, the grid linearize resamples onto
+NATIVE_PLOT = "tran1"     # the solver's own points, once linearize has made its copy current
+
+
+def native(vector):
+    """`vector` as read from the solver's own plot rather than the linearized copy."""
+    return f"{NATIVE_PLOT}.{vector}"
+
+
+def t09_longest_expr(pin, rx, over):
+    """Seconds the pin spends in its longest excursion beyond the T-09 level inside the window.
+
+    Read on the linearized current plot, where `time` is uniform at TRAN_STEP_PS. With n
+    samples and the gated indicator ind, `key = ind*(1 + t_end) + time` sorts every zero
+    below every one and keeps both blocks in index order, so the first z entries of
+    `sortorder(key)` are the indices of the zeros in order (z = n minus the number of
+    ones). The run between two consecutive zeros is their index gap less one.
+    """
+    s = f"(v({pin})-{1 + T09_VOA:g}*v({rx}))" if over else f"(-{T09_VOA:g}*v({rx})-v({pin}))"
+    ind = (f"({s} gt 0)*(time ge {T0_NS}e-9-{T09_EDGE_TOL_S:g})*(time lt {T1_NS}e-9-{T09_EDGE_TOL_S:g})")
+    n = "length(time)"
+    key = f"({ind}*(1+time[{n}-1])+time)"
+    zeros = f"floor({n}-{n}*mean({ind})+0.5)"
+    so = f"sortorder({key})"
+    return f"(vecmax({so}[1,{zeros}-1]-{so}[0,{zeros}-2])-1)*{TRAN_STEP_PS}e-12"
 
 
 def prbs7():
@@ -196,10 +243,11 @@ def skew_pairs():
 
 
 def window_gate(s):
-    ph = "((time*1e12)%1000)"
+    t = native("time")
+    ph = f"(({t}*1e12)%1000)"
     e = s + EYE_WIN_PS
     phase = f"({ph} ge {s})*({ph} lt {e})" if e <= UI_PS else f"(({ph} ge {s})+({ph} lt {e - UI_PS}))"
-    return f"(time ge {T0_NS}e-9)*(time lt {T1_NS}e-9)*{phase}"
+    return f"({t} ge {T0_NS}e-9)*({t} lt {T1_NS}e-9)*{phase}"
 
 
 def meas(name, **kw):
@@ -258,10 +306,11 @@ def t01_bit_compare():
     EYE_STEP_PS steps (report-only, like the T-18 windows). `t01_samples_compared`: the
     samples the phases selected, graded at exactly one per UI and phase.
     """
-    n = "length(time)"
-    ph = f"((time*1e12)%{UI_PS})"
-    win = f"(time[1,{n}-1] ge {T0_NS}e-9)*(time[1,{n}-1] lt {T1_NS}e-9)"
-    wrong = "+".join(f"abs((v(dout{lane})-0.5*v({rx}) gt 0)[1,{n}-1]-v(exp{lane})[1,{n}-1])"
+    n = f"length({native('time')})"
+    t = native("time")
+    ph = f"(({t}*1e12)%{UI_PS})"
+    win = f"({t}[1,{n}-1] ge {T0_NS}e-9)*({t}[1,{n}-1] lt {T1_NS}e-9)"
+    wrong = "+".join(f"abs(({native(f'v(dout{lane})')}-0.5*{native(f'v({rx})')} gt 0)[1,{n}-1]-{native(f'v(exp{lane})')}[1,{n}-1])"
                      for lane, rx in (("a", "vdd_arx"), ("b", "vdd_brx")))
     m, sels, names = [], [], []
     for k, s in enumerate(t01_phases()):
@@ -286,9 +335,10 @@ def measurements(kind):
     lim = lambda **k: {"limits": k} if ch else {}
     start, end, _ = edge_lag_window()
     for lane, rx in (("a", "vdd_arx"), ("b", "vdd_brx")):
-        x = f"(v(dout{lane})-0.5*v({rx}) gt 0)"
-        n = "length(time)"
-        gate = f"(time[1,{n}-1] ge {start:g}e-9)*(time[1,{n}-1] lt {end:g}e-9)"
+        x = f"({native(f'v(dout{lane})')}-0.5*{native(f'v({rx})')} gt 0)"
+        n = f"length({native('time')})"
+        t = f"{native('time')}[1,{n}-1]"
+        gate = f"({t} ge {start:g}e-9)*({t} lt {end:g}e-9)"
         # report-only in every request (#499): the count is a diagnostic, the grade is the bit comparison
         m.append(meas(f"t01_dout_edges_{lane}", spec_row="T-01", unit="count",
                       expr=f"mean(abs({x}[1,{n}-1]-{x}[0,{n}-2])*{gate})*({n}-1)"))
@@ -296,9 +346,10 @@ def measurements(kind):
         m += t01_bit_compare()
     if ch:  # T-18 is CH only (test-configuration.md: L2 and L1 cannot observe an eye)
         wins = list(range(0, UI_PS, EYE_STEP_PS))
+        eye = f"abs({native('v(rxa)')}-0.5*{native('v(vdd_arx)')})"
         for k, s in enumerate(wins):
             m.append(meas(f"eye_win_{k:02d}", unit="V", spec_row="T-18",
-                          expr=f"vecmin(abs(v(rxa)-0.5*v(vdd_arx))+10*(1-{window_gate(s)}))"))
+                          expr=f"vecmin({eye}+10*(1-{window_gate(s)}))"))
         for k in range(1, len(wins)):
             prev = "eye_win_00" if k == 1 else f"eye_mx_{k - 1:02d}"
             nm = "eye_h_best_v" if k == len(wins) - 1 else f"eye_mx_{k:02d}"
@@ -310,15 +361,14 @@ def measurements(kind):
                       limits={"min": EYE_H_V}))
     for lane, pin in PINS.items():
         rx = RX[lane]
-        top, vd = f"vecmax(v({pin}))", f"vecmax(v({rx}))"
+        top, vd = f"vecmax({native(f'v({pin})')})", f"vecmax({native(f'v({rx})')})"
         m.append(meas(f"t09_over_{lane}", unit="ratio", spec_row="T-09", expr=f"({top}-{vd})/{vd}",
-                      **({"limits": {"max": 0.25}})))
-        m.append(meas(f"t09_under_{lane}", unit="ratio", spec_row="T-09", expr=f"(0-vecmin(v({pin})))/{vd}",
-                      **({"limits": {"max": 0.25}})))
-        for tag, sign in (("over", f"v({pin})-1.25*v({rx})"), ("under", f"-0.25*v({rx})-v({pin})")):
-            m.append(meas(f"t09_dwell_{tag}_{lane}", unit="s", spec_row="T-09",
-                          spice=f".meas tran t09_dwell_{tag}_{lane} INTEG par('u({sign})') FROM={T0_NS}n TO={T1_NS}n",
-                          limits={"max": 0.4e-9}))
+                      limits={"max": T09_VOA}))
+        m.append(meas(f"t09_under_{lane}", unit="ratio", spec_row="T-09", expr=f"(0-vecmin({native(f'v({pin})')}))/{vd}",
+                      limits={"max": T09_VOA}))
+        for tag, over in (("over", True), ("under", False)):
+            m.append(meas(f"t09_longest_{tag}_{lane}", unit="s", spec_row="T-09",
+                          expr=t09_longest_expr(pin, rx, over), limits={"max": T09_TOD_S}))
     p = lambda a: f"v({a})*i({a})"
     e = (f"-({p('vdd_atx')}+{p('vdd_arx')}+({p('vdd_ctx')}+{p('vdd_crx')})/{N_WIRES})/{PERIOD}")
     m.append(meas("t26_energy_per_bit_simulated_j", unit="J", spec_row="T-26",
@@ -346,7 +396,7 @@ def request(kind):
         "netlist": f"tb_{kind}.cir",
         "backend": "batch",
         "corners": pvt_full.corners(SUPPLIES),
-        "analysis": {"kind": "tran", "args": f"2p {T1_NS}n 0 5p"},
+        "analysis": {"kind": "tran", "args": f"{TRAN_STEP_PS}p {T1_NS}n 0 5p", "linearize": True},
         "measurements": measurements(kind),
         # measured ~8 s of ngspice per ns of stimulus at mos_tt/1.2 V/27 C: ~1100 s per corner
         "options": {"osdi_preload": pvt_full.osdi_preload(),

@@ -262,7 +262,8 @@ clk/clkb forwarded-clock pair), each `aib_tx_data` -> `aib_pad_esd` -> link ->
 T-01 (bit transfer: each lane's sampled DOUT against its own launched stream over one PRBS
 period at a searched sampling phase, #499; the DOUT edge count of #494 is a diagnostic),
 T-18 (best 0.40 UI window of the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot
-peak and dwell, four RX pins), T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
+peak, and the longest single excursion beyond 0.25 x VOS per pin, both polarities; four RX pins; #501),
+T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
 wires; **simulated**, the record says so), and the single-instance halves of T-15
 (opposite-polarity edges on A/B) and T-16 (data edge to center-aligned clock edge, nominal
 0.5 UI). The array and Monte Carlo halves of T-14/T-15/T-16 are #44's.
@@ -699,10 +700,52 @@ records on the committed cell (`design/aib_pad_esd.spice` at `415582ef`), throug
   decompressed `report.json` beside the `.gz`, for whoever cites it.
 - `channel-eye/records/20261205T113137Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
   exit 3. T-01 is report-only there and reads 57.0 on both lanes at 45/45. **T-09 fails at
-  `mos_ff`/−40 °C**: 8 measurements, overshoot 26.8-26.9 % against 25 % and dwell 0.96 ns
+  `mos_ff`/−40 °C**: 8 measurements, overshoot 26.8-26.9 % against 25 % and cumulative
+  dwell (`t09_dwell_*`, the integral of every excursion, retired by #501) 0.96 ns
   against 0.4 ns on all four pins. That is what `spec/test-configuration.md` states for L2
   ("expected to fail; reported"); the earlier TC record `20261110T083756Z-tc` passed it on the pre-#398
   bench. Recorded as-is; the T-01 change does not touch T-09, and the result is not #494's.
+
+**T-09 duration grade (#501):** T-09 bounds each excursion (AIB 1.2 §4.2 Table 18: at most
+0.4 ns above 0.25 × VOS), but the bench summed them: `.meas ... INTEG` of the threshold
+indicator over the window, so two 0.25 ns excursions read 0.5 ns. `measurements(kind)` now
+emits `t09_longest_{over,under}_{lane}` in place of `t09_dwell_*`: `analysis.linearize`
+resamples the plot at the 2 ps tran step and an `expr` counts the longest run of gated
+samples (the largest index gap between consecutive zero samples, less one), in seconds,
+against the same 0.4 ns limit. ngspice vectors have no gather and no running extremum, so
+no closed form exists on the solver's own points, and one `.meas TRIG/TARG` per excursion
+needs a fixed card count; the tool gap is `2AMLogic/klayout-tools#9115`. Every other
+expression keeps the solver's own points by reading the original plot (`tran1.`), because
+the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
+
+- `channel-eye/records/20261206T084233Z-ch/` — the nominal channel, 45 corners, `klt` exit 0:
+  all six rows pass 45/45 and `t09_longest_*` reads 0 on all four pins and both polarities
+  at every corner, as the retired cumulative integral did. **Every other measurement is
+  bit-identical to `20261205T112338Z-ch`**: 2295 expression values and 720 `.meas` values,
+  across two runs that mixed c7i, m7i and m6i fleet instances, so reading the original
+  plot did keep them on the solver's own points. Peak memory per corner is about 601 MB
+  against 196 MB (the resampled copy of `save all`); the runtime is unchanged (median 25.0 s
+  against 26.5 s). It ran before #499 merged, so it grades T-01 on the edge counts
+  (`t01_dout_edges_a` / `_b`), not the bit comparison: it is not the record the
+  "No record exercises the grade" paragraph below asks for.
+- `channel-eye/records/20261206T080342Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
+  exit 3. **The longest excursion is 28 ps on rxa and rxb and 30 ps on rxc and rxcb**, at
+  `mos_ff`/1.32 V/−40 °C, where the cumulative integral read 0.96-1.92 ns: the duration
+  limit passes at 45/45 corners and no undershoot excursion exists at any corner. **T-09
+  still fails there, on the four overshoot peaks alone** (26.75-26.92 % against 25 %), as
+  `spec/test-configuration.md` expects for L2. Of the other measurements, 448 expression
+  values and the 180 `.meas` values match `20261205T113137Z-tc` bit for bit; `t09_under_a`
+  and `t09_under_cb` at `mos_ss`/1.20 V/−40 °C differ in the last one or two digits
+  (relative 3e-7 and 7e-7), a difference the CH run above does not show. Peak memory per
+  corner is about 498 MB against 165 MB.
+- A local single-corner probe (unrecorded, klt 0.9.0 `--backend local`): at `mos_tt`/1.20 V/
+  27 °C on CH all 67 pre-existing expression and `.meas` values are bit-identical with and
+  without the change and `t09_longest_*` reads 0 on all four pins; the `mos_ff`/1.32 V/−40 °C
+  TC corner reads 28/28/30/30 ps.
+- `test_channel_eye.py`: two 0.25 ns excursions pass at 0.25 ns where their sum (0.5 ns)
+  fails, one 0.50 ns excursion fails, and an excursion open at either window edge counts its
+  overlap; the count is checked against its definition on random patterns, and through
+  ngspice on a synthetic deck where one is installed.
 
 No record is re-cited here: citing the channel-eye rows on this cell is #435's step. Not
 established: the crossing lag at the `mos_tt`, `mos_sf` and `mos_fs` corners (all count 57).
