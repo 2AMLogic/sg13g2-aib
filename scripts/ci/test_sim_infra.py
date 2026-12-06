@@ -370,18 +370,49 @@ class LaneControlBenchTests(unittest.TestCase):
                         self.assertIn(f"{lane} lane_deg\n", ctl)
 
     def test_a_moved_anchor_stops_the_generator_naming_the_control(self):
-        # The include gone, the degraded instance present twice, the nominal header renamed:
-        # each is an edit the control cannot follow by guessing, so it fails generation.
-        lane, include = "Xb db doutb rxb vdd_btx vdd_brx lane\n", ".include edge_lane.inc\n"
-        for edit, n in (((include, ""), 0), ((lane, lane * 2), 2),
-                        (("* tb_t15.cir -- ", "* tb_t15_bench.cir -- "), 0)):
-            with self.subTest(old=edit[0]), tempfile.TemporaryDirectory() as t:
-                here = self.scratch(Path(t), t15=(edit,))
+        # Missing, duplicated, commented-out, extended-filename, or displaced-prefix anchors:
+        # each is an edit the control cannot follow by guessing, so it fails generation for
+        # both rows and names the control filename.
+        include = ".include edge_lane.inc\n"
+        for row in self.mc.LANE_CTL:
+            netlist = self.mc.ROWS[row]["netlist"]
+            ctl_name = self.mc.ROWS[row]["ctl_netlist"]
+            _, lane = self.mc.LANE_CTL[row]
+            card = f"{lane} lane\n"
+            inst, _, rest = card.partition(" ")
+            cases = (
+                ("missing include", (include, ""), 0),
+                ("commented include", (include, f"* {include}"), 0),
+                ("extended include filename", (include, ".include edge_lane.inc.v2\n"), 0),
+                ("duplicate instance", (card, card * 2), 2),
+                ("commented instance with shifted active card",
+                 (card, f"* {card}{inst}  {rest}"), 0),
+                ("renamed header", (f"* {netlist} -- ", f"* {netlist[:-4]}_bench.cir -- "), 0),
+                ("displaced header prefix",
+                 (f"* {netlist} -- ", f"* previously * {netlist} -- "), 0),
+            )
+            for label, edit, n in cases:
+                with self.subTest(row=row, case=label), tempfile.TemporaryDirectory() as t:
+                    here = self.scratch(Path(t), **{row: (edit,)})
+                    with mock.patch.object(self.mc, "HERE", here):
+                        with self.assertRaises(SystemExit) as cm:
+                            self.mc.lane_ctl(row)
+                    self.assertIn(ctl_name, str(cm.exception))
+                    self.assertIn(f"matched {n} times", str(cm.exception))
+
+    def test_commented_instance_leaves_comment_untouched_and_degrades_active_card(self):
+        for row in self.mc.LANE_CTL:
+            _, lane = self.mc.LANE_CTL[row]
+            card = f"{lane} lane\n"
+            with self.subTest(row=row), tempfile.TemporaryDirectory() as t:
+                here = self.scratch(Path(t), **{row: ((card, f"* {card}{card}"),)})
                 with mock.patch.object(self.mc, "HERE", here):
-                    with self.assertRaises(SystemExit) as cm:
-                        self.mc.lane_ctl("t15")
-                self.assertIn("tb_t15_ctl.cir", str(cm.exception))
-                self.assertIn(f"matched {n} times", str(cm.exception))
+                    ctl = self.mc.lane_ctl(row)
+                lines = ctl.splitlines()
+                self.assertIn(f"* {lane} lane", lines)
+                self.assertIn(f"{lane} lane_deg", lines)
+                self.assertNotIn(f"* {lane} lane_deg", lines)
+                self.assertNotIn(f"{lane} lane", lines)
 
 
 class ClkPairStructureTests(unittest.TestCase):

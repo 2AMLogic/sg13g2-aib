@@ -120,6 +120,16 @@ LANE_CTL = {
 }
 
 
+def _seed_card(lines: list[str], old: str, new: str, what: str) -> list[str]:
+    """`lines` with the single complete SPICE card `old` replaced by `new`, failing if it
+    matches != 1 time so a commented-out card or an extended token/filename cannot satisfy
+    the anchor."""
+    n = lines.count(old)
+    if n != 1:
+        raise SystemExit(f"{what}: anchor {old!r} matched {n} times in its source, expected 1")
+    return [new if line == old else line for line in lines]
+
+
 def lane_ctl(row: str) -> str:
     """The nominal bench of `row` as its negative control: the header's first line renamed
     to the control and suffixed with the defect, `edge_lane_deg.inc` included in place of
@@ -128,10 +138,14 @@ def lane_ctl(row: str) -> str:
     spec = ROWS[row]
     what = spec["ctl_netlist"]
     defect, lane = LANE_CTL[row]
-    first, _, rest = (HERE / spec["netlist"]).read_text().partition("\n")
-    head = gen_common.seed(first, f"* {spec['netlist']} -- ", f"* {what} -- ", what)
-    text = gen_common.seed(f"{head}; NEGATIVE CONTROL: {defect}\n{rest}", *LANE_CTL_INCLUDE, what)
-    return gen_common.seed(text, f"{lane} lane\n", f"{lane} lane_deg\n", what)
+    lines = (HERE / spec["netlist"]).read_text().splitlines()
+    prefix = f"* {spec['netlist']} -- "
+    if not lines or not lines[0].startswith(prefix):
+        raise SystemExit(f"{what}: anchor {prefix!r} matched 0 times at start of first line, expected 1")
+    head = f"* {what} -- {lines[0].removeprefix(prefix)}; NEGATIVE CONTROL: {defect}"
+    body = _seed_card(lines[1:], *LANE_CTL_INCLUDE, what)
+    body = _seed_card(body, f"{lane} lane", f"{lane} lane_deg", what)
+    return "\n".join([head, *body]) + "\n"
 
 
 EDGE_SUPPLIES = ("vdd_atx", "vdd_arx", "vdd_btx", "vdd_brx", "vdd_ctx", "vdd_crx")
