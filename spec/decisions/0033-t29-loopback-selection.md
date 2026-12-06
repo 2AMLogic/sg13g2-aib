@@ -150,14 +150,18 @@ Two consequences, stated plainly because they are easy to get wrong:
    A group can offer both paths on **one** pin only through an analog
    select at that node, which is the in-cell mux rejected below. Both paths can instead be
    built on **separate** pins, with duplicated pads and cells per path, so the strict reading
-   ("every group can choose L1 or L2") is buildable. The drawn data cell already uses the
-   full target pitch (55 µm) and area (5,500 µm²). Two such cells side by side would consume
-   110 µm of column and 11,000 µm² per duplicated wire. Each physical cell would retain its
-   own pitch and area. T-23 budgets area per data wire. At 11,000 µm² per duplicated
-   data wire the strict reading exceeds the 5,500 µm² target and fits the 14,400 µm²
-   fallback. Twenty duplicated data wires occupy 2.2 mm of column before spares and
-   clocks. The proposal declines that footprint and the extra pads on cost.
-   [Layout measurements](../../layout/stats/t22-t23.json)
+   ("every group can choose L1 or L2") is buildable. The historical drawn data cell used the
+   full target pitch (55 µm) and area (5,500 µm²); those dimensions come from the
+   antenna-diode layout and **are not a current measurement**: the `diodevdd_2kv` redraw
+   and its fresh measurement are open (#435), and the generated T-22 and T-23 rows read
+   `not-yet-measured`. *If* the current cell keeps the old dimensions, two such cells side by
+   side would consume 110 µm of column and 11,000 µm² per duplicated wire, which would exceed
+   the 5,500 µm² T-23 target and fit the 14,400 µm² fallback, and twenty duplicated data
+   wires would occupy 2.2 mm of column before spares and clocks. Those figures are
+   **estimates conditional on the old dimensions**; whether the duplication fits on the
+   current layout is **unverified** until #435 measures it. The proposal declines the
+   footprint and the extra pads on cost, with that cost unestablished.
+   [Historical layout measurements](../../layout/stats/t22-t23.json)
 
    Declining that cost narrows the ratified phrase "both selectable per wire group". `test-configuration.md`'s
    T-03 row (L1 "the subset the seat holds", L2 "the pads the package allows") bounds each
@@ -168,16 +172,41 @@ Two consequences, stated plainly because they are easy to get wrong:
    alternatives are building separate L1 and L2 pad sets or invoking T-29's ratified "L1 only"
    fallback through a separate spec-change decision record.
 
-   **One build can exercise one electrical turnaround.** An L1 build routes the
-   outbound TX pins to the paired inbound RX pins on die. An L2 build leaves out
-   that route and bonds its TX and RX pads through the package. The inbound pins are
-   receivers. A single channel has only one independently driven source, and its OE
-   enables or releases the same pins. The shuttle assignment is still open (#182).
-   The tester gives up the other electrical mode on that part. After an L2 failure,
-   the tester cannot repeat L1 on the same physical pins to isolate a package fault
-   from an I/O-cell fault. A passing L1 on a separate fixture tests different cells.
-   L1 exercises the die's TX, route and RX. L2 also exercises the package bonds.
-   The result localizes a bad sequence to the active chain as a whole.
+   **A whole-channel build gives one electrical turnaround; a split assignment gives both
+   on different wires.** If every outbound pin of a build is routed L1, or every one is
+   bonded L2, the tester has one electrical mode on that part. After an L2 failure it cannot
+   repeat L1 on the same pins to separate a package fault from an I/O-cell fault.
+
+   **Split assignment (priced here, chosen by the operator under #182).** Decision 2 already
+   keeps the L1-routed and L2-bonded pins disjoint, and `test-configuration.md` T-03 bounds
+   each setup's wire count separately ("the subset the seat holds", "the pads the package
+   allows"). A single build can therefore route some existing TX/RX pairs on die (L1) and
+   bond the others through the package (L2) with **no extra pad and no extra cell**:
+   each pair is one TX and one RX cell either way, and only the route or bond differs.
+   - *Coverage.* Wires routed L1 are not bonded, so each mode covers fewer wires than
+     a whole-channel build: L1 covers the routed subset and L2 the bonded subset, and the
+     two sum to the 22 outbound / 22 inbound wires. The split of the 20 data wires and
+     the clock pair between modes is not designed here (#182). The clock lanes need
+     a pair on each side to exercise forwarded-clock loopback in both modes, which the
+     split must reserve; clock-lane loopback remains outside the evidence regardless.
+   - *OE.* The outbound group is the unit that shares an OE. Enabling the subsets
+     independently needs one OE per subset (at least two, plus the clock pair if it is
+     split), where the whole-channel build needs one per group. The RTL does not yet
+     expose group OE at all (#484), so the added cost is extra enable bits and routing at
+     the wrapper, not a cell change. Tying the subset OEs together would drive the
+     bonded pins whenever the on-die ones drive, and is the case #446 must fail.
+   - *What it gives.* Both electrical paths are exercised on one die, on different wires,
+     so a die-wide fault (supply, array skew, a cell defect common to the column) shows in
+     both and a package-only fault shows in L2 alone.
+   - *What it gives up.* Same-wire fault isolation: an L2 failure on a bonded wire cannot
+     be re-tested through L1 on that wire, and a wire's I/O cell is only compared with
+     other wires' cells. It also shrinks each mode's wire coverage.
+   - *Not ruled out by a design constraint found here.* No constraint in the cells,
+     pad ring or RTL excludes it; it is open for the operator and #182. This record
+     therefore does not read "one build, one electrical turnaround" as a limit of
+     the design, only of a whole-channel assignment.
+   The strict reading, with both paths on **the same wire**, remains the
+   duplicated-pad option above, with its unestablished cost.
 
    OCP BoW describes intra-slice loopback using the TX tristate switches at the bumps.
    That provides a precedent for keeping the bump load low. AMD's serial JESD204 PHY
@@ -248,13 +277,18 @@ Two consequences, stated plainly because they are easy to get wrong:
   also take area in the 55 µm-pitch cell and require new PVT-FULL, LVS and DRC checks.
 - **Declaring the `SIM` half of T-29 a permanent gap.** Rejected: that would read as a
   relaxation of a ratified row when both loopbacks are simulable as configurations of the
-  committed cells — L2 already was, and L1 is by this record's testbench.
+  committed cells — L2 already was, and L1 is simulable by the committed `tb_l1.cir`
+  (`0360240f`), which `records/20261206T110132Z-l1-nominal/` shows running at one nominal
+  corner (supporting only; the PVT-FULL L1 rerun on current cells is open in #446).
 - **A per-group runtime switch between L1 and L2.** Two ways to build it. (a) Both paths
   on one pin with an analog select: that select lands on the pin node, which is the mux
   above. (b) Duplicate pads and I/O cells per path, each path on its own pin: buildable,
-  with the two-cell footprint quantified above. The historical composite-pin capacitance
+  with the two-cell footprint estimated above (conditional on the old cell dimensions, #435). The historical composite-pin capacitance
   applies to a shared driver and cannot estimate the load of two independent drivers.
-  Declining this buildable reading narrows T-29's "both selectable per wire group" as stated
+  A **split assignment** (some pairs L1-routed, the others L2-bonded, disjoint, no extra
+  pad or cell) is a third, cheaper option that gives both paths on different wires and
+  gives up only same-wire isolation; it is priced in "Split assignment" above and left to
+  the operator and #182, not declined. Declining the same-wire reading narrows T-29's "both selectable per wire group" as stated
   in Decision 2. If ratification rejects that narrowing, the alternatives are building the
   duplicated pad sets or invoking T-29's ratified **"L1 only" fallback** through a separate
   spec-change decision record.
@@ -286,7 +320,8 @@ Two consequences, stated plainly because they are easy to get wrong:
 - **The outbound group still needs RTL output-enable control (#484).** The TX cell has
   an `OE` pin. The wrapper exposes repair controls and the datapath exposes `sdr` and
   `l1`. Issue #484 must verify that each outbound group's OE follows its own control.
-- **The #446 test needs two separate single-channel fixtures under Decision 2.**
+- **The #446 test needs two separate single-channel fixtures under Decision 2, or one
+  split-assignment fixture if the operator chooses it (#182).**
   Instantiate one source group A with its own TX and RX cells and the fixed L1 RC route.
   Instantiate a second source group B with separate TX and RX cells and the L2 bond
   network. These two simulated channel instances supply the two independent OEs.
@@ -298,7 +333,9 @@ Two consequences, stated plainly because they are easy to get wrong:
   (`design/aib_tx_data.spice`, `sim/dc-static/tb_pin.cir`). Tying the OEs together
   must fail isolation. Complementing the expected bits must fail the sequence check.
   This verifies independent fixture controls and each fixed path. It cannot demonstrate
-  switching paths or isolating package faults on the same wires of a single build.
+  switching paths or isolating package faults on the *same wire*. A split-assignment
+  build exercises both paths on one die on different wires, with the same checks applied
+  per subset; it too gives up same-wire isolation.
 
   Both archived benches held the TX enables high. The November 30 L1 run used
   superseded cells. The December 5 L2 run measured pin excursions on current cells.

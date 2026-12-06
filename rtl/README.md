@@ -66,7 +66,9 @@ on `rx_clk` (20 data plus two spares per direction). Under the proposed DR-0033
 interpretation, each build gives the outbound group one fixed turnaround. The
 paired inbound group receives the returned bits. The RTL check for independent
 control of the outbound OE is open in #484. Issue #446 checks pad release and
-received bits on separate L1 and L2 fixtures.
+received bits on separate L1 and L2 fixtures, or per subset if the shuttle assigns some
+pairs L1 and others L2 (split assignment, #182; DR-0033). Either way a wire is
+exercised in one mode only; same-wire fault isolation is not provided.
 
 ### Cycle accounting (T-27)
 
