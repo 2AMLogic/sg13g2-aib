@@ -259,7 +259,8 @@ gzip -dc sim/clock-path/records/20261123T001348Z/report.json.gz \
 campaign (#42, #53): PRBS-7 at 1 Gb/s through four lanes (data A, its complement B, and the
 clk/clkb forwarded-clock pair), each `aib_tx_data` -> `aib_pad_esd` -> link ->
 `aib_pad_esd` -> `aib_rx_data` (`.include`d from `design/`, never copied). Rows:
-T-01 (bit transfer: DOUT edge count over the lag-safe window inside one PRBS period, #494),
+T-01 (bit transfer: each lane's sampled DOUT against its own launched stream over one PRBS
+period at a searched sampling phase, #499; the DOUT edge count of #494 is a diagnostic),
 T-18 (best 0.40 UI window of the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot
 peak, and the longest single excursion beyond 0.25 x VOS per pin, both polarities; four RX pins; #501),
 T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
@@ -273,7 +274,7 @@ wire-bond loopback** of `spec/test-configuration.md` (2 nH per wire, 0.5 pF per 
 declared). TC grades only T-09 (expected to fail there; recorded, not relaxed); its T-01 and
 T-26 are report-only, and T-15/T-16/T-18 are not observable in L2 and are not requested.
 `gen_channel_eye.py` writes `prbs7_stim.inc` and the requests (`--check` for staleness);
-the 75 CH measurements are generated, not hand-written.
+the 98 CH measurements are generated, not hand-written.
 
 A third request, `request_ch_spread_1g.json`, is the **same CH claim at the declared
 +-20 % channel R/C spread** that T-12's grid column asks for (#193): PVT-FULL once at each
@@ -724,7 +725,9 @@ the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
   across two runs that mixed c7i, m7i and m6i fleet instances, so reading the original
   plot did keep them on the solver's own points. Peak memory per corner is about 601 MB
   against 196 MB (the resampled copy of `save all`); the runtime is unchanged (median 25.0 s
-  against 26.5 s).
+  against 26.5 s). It ran before #499 merged, so it grades T-01 on the edge counts
+  (`t01_dout_edges_a` / `_b`), not the bit comparison: it is not the record the
+  "No record exercises the grade" paragraph below asks for.
 - `channel-eye/records/20261206T080342Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
   exit 3. **The longest excursion is 28 ps on rxa and rxb and 30 ps on rxc and rxcb**, at
   `mos_ff`/1.32 V/−40 °C, where the cumulative integral read 0.96-1.92 ns: the duration
@@ -746,6 +749,52 @@ the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
 
 No record is re-cited here: citing the channel-eye rows on this cell is #435's step. Not
 established: the crossing lag at the `mos_tt`, `mos_sf` and `mos_fs` corners (all count 57).
+
+**T-01 grade: sampled bits (#499, DR-0033):** the edge count cannot show error-free
+reception -- lane B launches the complement of lane A and the same 57 edges -- so no request
+grades on it any more: `t01_dout_edges_{a,b}` are report-only in all five requests, and the
+two records above are T-01 **supporting evidence only** (their `pass` rests on the counts).
+The CH requests grade T-01 on the bits instead (`gen_channel_eye.py`, `t01_bit_compare()`):
+each lane's DOUT is read once per UI of [14, 141) ns, at the first solver sample at or after
+i UI + 1 ns + S for a sampling phase S, and compared with the bit that lane launched for
+that UI. The expected bit is read off `expa`/`expb`, the lane's launched stream delayed by
+1 ns, which the CH requests carry as a `stimulus` block (klt appends each signal to every
+corner deck as a PWL source): it comes from the pattern and the sampling clock alone, never
+from DOUT, and no netlist of a committed record's closure changes. The latency is one UI
+because the DOUT crossing lags its launch by 0.26-1.17 ns, past the UI at the slow corners;
+S is searched over one UI at the eye's 50 ps step, the sampling-alignment search a
+forwarded-clock receiver does. The grade passes when one phase reads all 127 period bits of
+both lanes correctly. Because [14, 141) ns is the simulated time, the bits read are 13-139:
+one period, rotated by one bit (bit 13 is the period's last bit, carried by the cyclic
+prefix). Measurements: `t01_bit_err_ph00..19` (bits misread per phase, both lanes),
+`t01_bit_errors` (the smallest of them, limit <= 0), `t01_open_phases` (report-only, the DOUT
+sampling eye's width in phases) and `t01_samples_compared` (limit 2540 +/- 0.5: one sample per
+UI and phase, so a phase that selected nothing cannot read zero errors vacuously). A phase is
+open once every crossing into a bit has landed and none leaving it has, so the grade holds for
+any lag under 2 UI whose rise-to-fall difference leaves an eye at least one step wide; at the
+narrowest probed corner (rise 0.44, fall 1.15 ns) that eye is 0.29 ns.
+
+Checked without a record: `test_channel_eye.py` models the expressions on ideal DOUTs over
+the #494 lag table and seven solver grids (correct reception passes; either lane inverted
+fails with all 127 bits misread while the count still reads 57; a shut eye or a lane 2 UI
+behind fails), and the generated expressions were evaluated by ngspice 47.1 on a synthetic
+deck and then on this deck as single local units through `klt sim --backend local` (one
+corner per request, about 32 s each):
+
+| unit | `t01_bit_errors` | open phases | edges A / B | `klt` exit |
+|---|---|---|---|---|
+| `mos_ss` / 1.08 V / 27 °C | 0 | 10 | 57 / 57 | 0 |
+| the same, lane A's reference inverted | **127** | 0 | 57 / 57 | 3 |
+| `mos_ss` / 1.08 V / −40 °C | 0 | 6 | 57 / 57 | 0 |
+| the same, lane A's reference inverted | **127** | 0 | 57 / 57 | 3 |
+
+**No record exercises the grade.** Cite a current T-01 pass only from a run of these
+requests at the required corners (PVT-FULL, plus the spread for T-12); until then the row
+stays `not-yet-measured`, and `test_channel_eye.py` refuses a current `row-evidence.json`
+citation of a record whose T-01 carries no `t01_bit_errors`. Not probed: the DOUT lag at the
+`mos_tt`, `mos_sf` and `mos_fs` corners and in the physical receiver connection
+(`ch_device_load` 1, the T-16 grid's deck). The L2 loopback keeps the report-only count: it
+declares no latency.
 
 ## clock-path
 

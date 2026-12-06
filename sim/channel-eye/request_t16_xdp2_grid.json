@@ -147,21 +147,158 @@
       "spec_row": "T-01",
       "unit": "count",
       "expr": "mean(abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-(tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[0,length(tran1.time)-2])*(tran1.time[1,length(tran1.time)-1] ge 16e-9)*(tran1.time[1,length(tran1.time)-1] lt 135e-9))*(length(tran1.time)-1)",
-      "limits": {
-        "min": 56.5,
-        "max": 57.5
-      },
       "name": "t01_dout_edges_a"
     },
     {
       "spec_row": "T-01",
       "unit": "count",
       "expr": "mean(abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-(tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[0,length(tran1.time)-2])*(tran1.time[1,length(tran1.time)-1] ge 16e-9)*(tran1.time[1,length(tran1.time)-1] lt 135e-9))*(length(tran1.time)-1)",
-      "limits": {
-        "min": 56.5,
-        "max": 57.5
-      },
       "name": "t01_dout_edges_b"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 25)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 25)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph00"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 75)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 75)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph01"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 125)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 125)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph02"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 175)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 175)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph03"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 225)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 225)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph04"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 275)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 275)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph05"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 325)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 325)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph06"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 375)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 375)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph07"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 425)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 425)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph08"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 475)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 475)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph09"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 525)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 525)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph10"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 575)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 575)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph11"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 625)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 625)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph12"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 675)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 675)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph13"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 725)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 725)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph14"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 775)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 775)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph15"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 825)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 825)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph16"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 875)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 875)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph17"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 925)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 925)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph18"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean((abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-tran1.v(expa)[1,length(tran1.time)-1])+abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-tran1.v(expb)[1,length(tran1.time)-1]))*(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 975)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 975)*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "name": "t01_bit_err_ph19"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "min(min(min(min(min(t01_bit_err_ph00, t01_bit_err_ph01), min(t01_bit_err_ph02, t01_bit_err_ph03)), min(min(t01_bit_err_ph04, t01_bit_err_ph05), min(t01_bit_err_ph06, t01_bit_err_ph07))), min(min(min(t01_bit_err_ph08, t01_bit_err_ph09), min(t01_bit_err_ph10, t01_bit_err_ph11)), min(min(t01_bit_err_ph12, t01_bit_err_ph13), min(t01_bit_err_ph14, t01_bit_err_ph15)))), min(min(t01_bit_err_ph16, t01_bit_err_ph17), min(t01_bit_err_ph18, t01_bit_err_ph19)))",
+      "limits": {
+        "max": 0
+      },
+      "name": "t01_bit_errors"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "((t01_bit_err_ph00 lt 0.5)+(t01_bit_err_ph01 lt 0.5)+(t01_bit_err_ph02 lt 0.5)+(t01_bit_err_ph03 lt 0.5)+(t01_bit_err_ph04 lt 0.5)+(t01_bit_err_ph05 lt 0.5)+(t01_bit_err_ph06 lt 0.5)+(t01_bit_err_ph07 lt 0.5)+(t01_bit_err_ph08 lt 0.5)+(t01_bit_err_ph09 lt 0.5)+(t01_bit_err_ph10 lt 0.5)+(t01_bit_err_ph11 lt 0.5)+(t01_bit_err_ph12 lt 0.5)+(t01_bit_err_ph13 lt 0.5)+(t01_bit_err_ph14 lt 0.5)+(t01_bit_err_ph15 lt 0.5)+(t01_bit_err_ph16 lt 0.5)+(t01_bit_err_ph17 lt 0.5)+(t01_bit_err_ph18 lt 0.5)+(t01_bit_err_ph19 lt 0.5))",
+      "name": "t01_open_phases"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean(((((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 25)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 25)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 75)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 75)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 125)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 125)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 175)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 175)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 225)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 225)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 275)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 275)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 325)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 325)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 375)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 375)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 425)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 425)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 475)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 475)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 525)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 525)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 575)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 575)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 625)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 625)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 675)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 675)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 725)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 725)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 775)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 775)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 825)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 825)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 875)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 875)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 925)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 925)+(((tran1.time*1e12)%1000)[1,length(tran1.time)-1] ge 975)*(((tran1.time*1e12)%1000)[0,length(tran1.time)-2] lt 975))*(tran1.time[1,length(tran1.time)-1] ge 14e-9)*(tran1.time[1,length(tran1.time)-1] lt 141e-9))*(length(tran1.time)-1)",
+      "limits": {
+        "min": 2539.5,
+        "max": 2540.5
+      },
+      "name": "t01_samples_compared"
     },
     {
       "unit": "V",
@@ -715,5 +852,603 @@
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
     ],
     "timeout_s": 400
+  },
+  "stimulus": {
+    "signals": [
+      {
+        "source": "Vexpa",
+        "node": "expa",
+        "initial": 1,
+        "rise_s": 1e-11,
+        "fall_s": 1e-11,
+        "events": [
+          {
+            "t_s": 3e-09,
+            "level": 0
+          },
+          {
+            "t_s": 5e-09,
+            "level": 1
+          },
+          {
+            "t_s": 7e-09,
+            "level": 0
+          },
+          {
+            "t_s": 9e-09,
+            "level": 1
+          },
+          {
+            "t_s": 1e-08,
+            "level": 0
+          },
+          {
+            "t_s": 1.1e-08,
+            "level": 1
+          },
+          {
+            "t_s": 1.2e-08,
+            "level": 0
+          },
+          {
+            "t_s": 1.2999999999999999e-08,
+            "level": 1
+          },
+          {
+            "t_s": 1.4e-08,
+            "level": 0
+          },
+          {
+            "t_s": 1.5e-08,
+            "level": 1
+          },
+          {
+            "t_s": 2.2e-08,
+            "level": 0
+          },
+          {
+            "t_s": 2.8e-08,
+            "level": 1
+          },
+          {
+            "t_s": 2.8999999999999998e-08,
+            "level": 0
+          },
+          {
+            "t_s": 3.4e-08,
+            "level": 1
+          },
+          {
+            "t_s": 3.6e-08,
+            "level": 0
+          },
+          {
+            "t_s": 4e-08,
+            "level": 1
+          },
+          {
+            "t_s": 4.0999999999999997e-08,
+            "level": 0
+          },
+          {
+            "t_s": 4.2e-08,
+            "level": 1
+          },
+          {
+            "t_s": 4.3e-08,
+            "level": 0
+          },
+          {
+            "t_s": 4.6e-08,
+            "level": 1
+          },
+          {
+            "t_s": 5e-08,
+            "level": 0
+          },
+          {
+            "t_s": 5.1999999999999996e-08,
+            "level": 1
+          },
+          {
+            "t_s": 5.3e-08,
+            "level": 0
+          },
+          {
+            "t_s": 5.6e-08,
+            "level": 1
+          },
+          {
+            "t_s": 5.7e-08,
+            "level": 0
+          },
+          {
+            "t_s": 5.7999999999999997e-08,
+            "level": 1
+          },
+          {
+            "t_s": 6e-08,
+            "level": 0
+          },
+          {
+            "t_s": 6.2e-08,
+            "level": 1
+          },
+          {
+            "t_s": 6.5e-08,
+            "level": 0
+          },
+          {
+            "t_s": 6.6e-08,
+            "level": 1
+          },
+          {
+            "t_s": 6.7e-08,
+            "level": 0
+          },
+          {
+            "t_s": 6.8e-08,
+            "level": 1
+          },
+          {
+            "t_s": 6.9e-08,
+            "level": 0
+          },
+          {
+            "t_s": 7.1e-08,
+            "level": 1
+          },
+          {
+            "t_s": 7.599999999999999e-08,
+            "level": 0
+          },
+          {
+            "t_s": 7.7e-08,
+            "level": 1
+          },
+          {
+            "t_s": 7.8e-08,
+            "level": 0
+          },
+          {
+            "t_s": 8.199999999999999e-08,
+            "level": 1
+          },
+          {
+            "t_s": 8.5e-08,
+            "level": 0
+          },
+          {
+            "t_s": 8.8e-08,
+            "level": 1
+          },
+          {
+            "t_s": 8.9e-08,
+            "level": 0
+          },
+          {
+            "t_s": 9.1e-08,
+            "level": 1
+          },
+          {
+            "t_s": 9.2e-08,
+            "level": 0
+          },
+          {
+            "t_s": 9.4e-08,
+            "level": 1
+          },
+          {
+            "t_s": 9.6e-08,
+            "level": 0
+          },
+          {
+            "t_s": 9.7e-08,
+            "level": 1
+          },
+          {
+            "t_s": 9.9e-08,
+            "level": 0
+          },
+          {
+            "t_s": 1e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.01e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.02e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.0399999999999999e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.05e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.09e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.0999999999999999e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.12e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.15e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.17e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.18e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.19e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.2099999999999998e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.22e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.23e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.26e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.2699999999999999e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.3e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.32e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.34e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.36e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.37e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.38e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.39e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.4e-07,
+            "level": 1
+          }
+        ]
+      },
+      {
+        "source": "Vexpb",
+        "node": "expb",
+        "initial": 0,
+        "rise_s": 1e-11,
+        "fall_s": 1e-11,
+        "events": [
+          {
+            "t_s": 3e-09,
+            "level": 1
+          },
+          {
+            "t_s": 5e-09,
+            "level": 0
+          },
+          {
+            "t_s": 7e-09,
+            "level": 1
+          },
+          {
+            "t_s": 9e-09,
+            "level": 0
+          },
+          {
+            "t_s": 1e-08,
+            "level": 1
+          },
+          {
+            "t_s": 1.1e-08,
+            "level": 0
+          },
+          {
+            "t_s": 1.2e-08,
+            "level": 1
+          },
+          {
+            "t_s": 1.2999999999999999e-08,
+            "level": 0
+          },
+          {
+            "t_s": 1.4e-08,
+            "level": 1
+          },
+          {
+            "t_s": 1.5e-08,
+            "level": 0
+          },
+          {
+            "t_s": 2.2e-08,
+            "level": 1
+          },
+          {
+            "t_s": 2.8e-08,
+            "level": 0
+          },
+          {
+            "t_s": 2.8999999999999998e-08,
+            "level": 1
+          },
+          {
+            "t_s": 3.4e-08,
+            "level": 0
+          },
+          {
+            "t_s": 3.6e-08,
+            "level": 1
+          },
+          {
+            "t_s": 4e-08,
+            "level": 0
+          },
+          {
+            "t_s": 4.0999999999999997e-08,
+            "level": 1
+          },
+          {
+            "t_s": 4.2e-08,
+            "level": 0
+          },
+          {
+            "t_s": 4.3e-08,
+            "level": 1
+          },
+          {
+            "t_s": 4.6e-08,
+            "level": 0
+          },
+          {
+            "t_s": 5e-08,
+            "level": 1
+          },
+          {
+            "t_s": 5.1999999999999996e-08,
+            "level": 0
+          },
+          {
+            "t_s": 5.3e-08,
+            "level": 1
+          },
+          {
+            "t_s": 5.6e-08,
+            "level": 0
+          },
+          {
+            "t_s": 5.7e-08,
+            "level": 1
+          },
+          {
+            "t_s": 5.7999999999999997e-08,
+            "level": 0
+          },
+          {
+            "t_s": 6e-08,
+            "level": 1
+          },
+          {
+            "t_s": 6.2e-08,
+            "level": 0
+          },
+          {
+            "t_s": 6.5e-08,
+            "level": 1
+          },
+          {
+            "t_s": 6.6e-08,
+            "level": 0
+          },
+          {
+            "t_s": 6.7e-08,
+            "level": 1
+          },
+          {
+            "t_s": 6.8e-08,
+            "level": 0
+          },
+          {
+            "t_s": 6.9e-08,
+            "level": 1
+          },
+          {
+            "t_s": 7.1e-08,
+            "level": 0
+          },
+          {
+            "t_s": 7.599999999999999e-08,
+            "level": 1
+          },
+          {
+            "t_s": 7.7e-08,
+            "level": 0
+          },
+          {
+            "t_s": 7.8e-08,
+            "level": 1
+          },
+          {
+            "t_s": 8.199999999999999e-08,
+            "level": 0
+          },
+          {
+            "t_s": 8.5e-08,
+            "level": 1
+          },
+          {
+            "t_s": 8.8e-08,
+            "level": 0
+          },
+          {
+            "t_s": 8.9e-08,
+            "level": 1
+          },
+          {
+            "t_s": 9.1e-08,
+            "level": 0
+          },
+          {
+            "t_s": 9.2e-08,
+            "level": 1
+          },
+          {
+            "t_s": 9.4e-08,
+            "level": 0
+          },
+          {
+            "t_s": 9.6e-08,
+            "level": 1
+          },
+          {
+            "t_s": 9.7e-08,
+            "level": 0
+          },
+          {
+            "t_s": 9.9e-08,
+            "level": 1
+          },
+          {
+            "t_s": 1e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.01e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.02e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.0399999999999999e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.05e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.09e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.0999999999999999e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.12e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.15e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.17e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.18e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.19e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.2099999999999998e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.22e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.23e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.26e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.2699999999999999e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.3e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.32e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.34e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.36e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.37e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.38e-07,
+            "level": 0
+          },
+          {
+            "t_s": 1.39e-07,
+            "level": 1
+          },
+          {
+            "t_s": 1.4e-07,
+            "level": 0
+          }
+        ]
+      }
+    ]
   }
 }
