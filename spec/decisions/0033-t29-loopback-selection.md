@@ -278,7 +278,7 @@ Two consequences, stated plainly because they are easy to get wrong:
 - **Declaring the `SIM` half of T-29 a permanent gap.** Rejected: that would read as a
   relaxation of a ratified row when both loopbacks are simulable as configurations of the
   committed cells — L2 already was, and L1 is simulable by the committed `tb_l1.cir`
-  (`0360240f`), which `records/20261206T110132Z-l1-nominal/` shows running at one nominal
+  (`0360240f`), which `records/20261206T110413Z-l1-nominal/` shows running at one nominal
   corner (supporting only; the PVT-FULL L1 rerun on current cells is open in #446).
 - **A per-group runtime switch between L1 and L2.** Two ways to build it. (a) Both paths
   on one pin with an analog select: that select lands on the pin node, which is the mux
@@ -310,7 +310,7 @@ Two consequences, stated plainly because they are easy to get wrong:
   L, Z0 = sqrt(L/C) is about 50 ohm. Damping also depends on the 16.5 ohm route
   resistance and driver impedance (T-08 target 40–80 ohm). A claim about ringing on
   a fabricated route needs its parasitic inductance and those terminations. The historical L1 readings describe excursions on the RC bench.
-  The live L1 request reports the peaks and cumulative times for each pin and polarity.
+  The live L1 request reports the peaks and the longest single excursion (#501) for each pin and polarity.
   A physical-route T-09 grade requires the route parasitics and a per-excursion duration.
 - **The far-end term in the archived run is the model's.** The run's `tb_l1.cir` keeps the channel model's default
   `cfar = 0.1 pF`, on top of the real cells' own pin capacitance, as the archived
@@ -349,8 +349,10 @@ Two consequences, stated plainly because they are easy to get wrong:
 
 ## Effects on other work
 
-- #501 tracks grading the longest individual T-09 excursion. The archived cumulative-time
-  checks cannot determine the per-excursion duration.
+- #501 (merged as #503) grades the longest individual T-09 excursion. The archived
+  cumulative-time checks cited above predate it and cannot determine the per-excursion
+  duration; `records/20261206T080342Z-tc/` measures it for L2 (28-30 ps at the failing
+  corner), and the L1 request now emits `t09_longest_*`.
 
 - `rtl/aib_datapath.v`'s port named `l1` denotes the digital select, not the spec's L1,
   and the module has no L2 control. Renaming the port and documenting the absence of an

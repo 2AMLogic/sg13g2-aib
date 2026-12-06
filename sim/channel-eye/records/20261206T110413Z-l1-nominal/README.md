@@ -13,8 +13,9 @@ PVT, on a physical route, or at independent R/C settings.
 
 `klt sim` 0.9.0 (`signoff/KLT_VERSION`), `--backend local` (a single corner, so it stays
 on this host), ngspice 47, IHP SG13G2 PDK `v0.3.0`. `request.json` is
-`sim/channel-eye/request_l1_1g.json` reduced to one corner, with `backend` set to `local`
-and `remote` removed: process `mos_tt`, every supply 1.20 V, 27 °C, `kr_l1 = kc_l1 = 1`.
+`sim/channel-eye/request_l1_1g.json` (with the #501 `t09_longest_*` measurements and
+`analysis.linearize`) reduced to one corner, with `backend` set to `local` and `remote`
+removed: process `mos_tt`, every supply 1.20 V, 27 °C, `kr_l1 = kc_l1 = 1`.
 This record was assembled by hand with `sim/channel-eye/channel_eye_post.py` and
 `sim/harness/write_record.py`, not by `run_channel_eye.sh`, which is batch-only.
 
@@ -30,7 +31,7 @@ Netlist pins (sha256, first 8 hex): `tb_l1.cir` `0360240f`, `tb_body.inc` `00f41
 |---|---|
 | Largest pin excursion, `t09_under_a` / `t09_under_b` | 0.008856029 x VOS |
 | Other peaks (x VOS) | over a 0.007182072, b 0.006964634, c 0.006894126, cb 0.007193088; under c 0.008827024, cb 0.008827024 |
-| Cumulative time outside threshold (`t09_dwell_*`, all 8) | 0 s |
+| Longest single excursion outside threshold (`t09_longest_*`, all 8) | 0 s |
 | `t01_dout_edges_a`, `_b` | 57.0 (not cited: an edge count does not show bits were received correctly, `d7bb6b3`) |
 | `t26_energy_per_bit_simulated_j` | 0.508 pJ/bit, **simulated** |
 
@@ -38,7 +39,6 @@ Netlist pins (sha256, first 8 hex): `tb_l1.cir` `0360240f`, `tb_body.inc` `00f41
 
 - The route is the RC ladder with `l_mm = 0`, so it cannot ring; a physical-route T-09 grade
   needs its parasitics (#182).
-- The cumulative time is not a per-excursion duration.
 - One R/C pair and one PVT point only; the mixed R/C settings and the other 44 PVT points
   are untested here. The 135-corner rerun on current cells remains open in #446.
 - Sampled-bit correctness is not graded; the live L1 request has no grading limits.

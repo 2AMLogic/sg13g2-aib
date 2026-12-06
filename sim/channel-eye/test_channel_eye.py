@@ -2,10 +2,15 @@
 """Self-tests for the channel-eye generator and post-processor (no PDK, no fleet).
 
 Run: python3 -I sim/channel-eye/test_channel_eye.py
+
+One test runs the generated T-09 expression through ngspice on a synthetic deck; it skips
+when no ngspice is installed (CI has none).
 """
 import json
 import math
+import random
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -83,7 +88,7 @@ class GeneratorTests(unittest.TestCase):
         self.assertFalse(any("limits" in m for m in l1["measurements"]))
         t09 = {m["name"] for m in l1["measurements"] if m["spec_row"] == "T-09"}
         self.assertEqual(t09, {f"t09_{metric}_{lane}" for lane in ("a", "b", "c", "cb")
-                               for metric in ("over", "under", "dwell_over", "dwell_under")})
+                               for metric in ("over", "under", "longest_over", "longest_under")})
 
     def test_l1_sweeps_three_paired_route_rc_settings(self):
         l1 = json.loads((HERE / "request_l1_1g.json").read_text())
@@ -290,7 +295,8 @@ class T01WindowTests(unittest.TestCase):
             edges = [m for m in t01 if m["name"].startswith("t01_dout_edges_")]
             self.assertEqual([m["name"] for m in edges], ["t01_dout_edges_a", "t01_dout_edges_b"])
             for m in edges:
-                self.assertIn(f"(time[1,length(time)-1] ge {start:g}e-9)*(time[1,length(time)-1] lt {end:g}e-9)",
+                t = "tran1.time"
+                self.assertIn(f"({t}[1,length({t})-1] ge {start:g}e-9)*({t}[1,length({t})-1] lt {end:g}e-9)",
                               m["expr"])
                 self.assertNotIn("limits", m, name)  # a diagnostic since #499: a complement keeps the count
 
@@ -328,6 +334,204 @@ class T01WindowTests(unittest.TestCase):
                 gen.edge_lag_window()
         finally:
             gen.T01_LAG_MAX_NS = bound
+
+
+class T09LongestExcursionTests(unittest.TestCase):
+    """#501: T-09 bounds each excursion, not the sum of all of them.
+
+    AIB 1.2 sec. 4.2 Table 18: at most 0.4 ns above 0.25 x VOS, per excursion. The bench
+    summed them (`.meas ... INTEG` over the window), so two 0.25 ns excursions read 0.5 ns
+    against the limit. The longest excursion is now counted on the 2 ps grid `linearize`
+    makes: `t09_longest_expr` sorts the zero samples into index order, and the longest run
+    of ones is the largest gap between consecutive zeros, less one sample.
+    """
+
+    DT_S = gen.TRAN_STEP_PS * 1e-12
+    REQUESTS = ("request_ch_1g.json", "request_ch_spread_1g.json", "request_tc_1g.json",
+                "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json")
+
+    @staticmethod
+    def indicator(excursions):
+        """1 at each window sample that lies inside an excursion [(a, b) ns, ...].
+
+        The window is [T0_NS, T1_NS) on the linearized grid, one sample per TRAN_STEP_PS.
+        """
+        return [int(any(a * 1000 <= t < b * 1000 for a, b in excursions))
+                for t in range(gen.T0_NS * 1000, gen.T1_NS * 1000, gen.TRAN_STEP_PS)]
+
+    @classmethod
+    def by_scan(cls, bits):
+        """The definition: the longest run of consecutive one samples, in seconds."""
+        best = run = 0
+        for b in bits:
+            run = run + 1 if b else 0
+            best = max(best, run)
+        return best * cls.DT_S
+
+    @classmethod
+    def as_expression(cls, bits):
+        """What `t09_longest_expr` computes, step by step on the same samples.
+
+        The whole plot is the warm-up zeros, the window, then the zero at the window's end
+        (the sample at T1 is outside the window). The key lifts every one above every zero
+        and keeps both blocks in index order, so the sorted order lists the zeros first.
+        """
+        ind = [0] * (gen.T0_NS * 1000 // gen.TRAN_STEP_PS) + bits + [0]
+        t = [i * cls.DT_S for i in range(len(ind))]
+        order = sorted(range(len(ind)), key=lambda i: ind[i] * (1 + t[-1]) + t[i])
+        zeros = math.floor(len(ind) - len(ind) * (sum(ind) / len(ind)) + 0.5)
+        return (max(order[k + 1] - order[k] for k in range(zeros - 1)) - 1) * cls.DT_S
+
+    @classmethod
+    def cumulative(cls, bits):
+        """The retired `.meas ... INTEG` on the same grid: the trapezoid under the indicator."""
+        return sum(bits) * cls.DT_S
+
+    def assertDuration(self, got, want, msg=None):
+        self.assertAlmostEqual(got, want, delta=1e-18, msg=msg)
+
+    def passes(self, seconds):
+        return seconds <= gen.T09_TOD_S
+
+    def test_two_separated_excursions_pass_where_their_sum_failed(self):
+        bits = self.indicator([(15.0, 15.25), (16.0, 16.25)])
+        self.assertDuration(self.by_scan(bits), 0.25e-9)
+        self.assertDuration(self.as_expression(bits), 0.25e-9)
+        self.assertTrue(self.passes(self.by_scan(bits)))
+        # the defect: the sum of two sub-limit excursions against the per-excursion limit
+        self.assertDuration(self.cumulative(bits), 0.5e-9)
+        self.assertFalse(self.passes(self.cumulative(bits)))
+
+    def test_one_over_limit_excursion_fails(self):
+        bits = self.indicator([(15.0, 15.5)])
+        self.assertDuration(self.by_scan(bits), 0.5e-9)
+        self.assertDuration(self.as_expression(bits), 0.5e-9)
+        self.assertFalse(self.passes(self.by_scan(bits)))
+
+    def test_an_excursion_open_at_the_window_start_counts_its_overlap(self):
+        bits = self.indicator([(13.9, 14.1)])
+        self.assertDuration(self.by_scan(bits), 0.1e-9)
+        self.assertDuration(self.as_expression(bits), 0.1e-9)
+
+    def test_an_excursion_open_at_the_window_end_counts_its_overlap(self):
+        bits = self.indicator([(140.8, 141.5)])
+        self.assertDuration(self.by_scan(bits), 0.2e-9)
+        self.assertDuration(self.as_expression(bits), 0.2e-9)
+
+    def test_no_excursion_is_zero_and_the_whole_window_is_127_ns(self):
+        self.assertDuration(self.by_scan(self.indicator([])), 0.0)
+        self.assertDuration(self.as_expression(self.indicator([])), 0.0)
+        whole = self.indicator([(gen.T0_NS, gen.T1_NS)])
+        self.assertDuration(self.by_scan(whole), 127e-9)
+        self.assertDuration(self.as_expression(whole), 127e-9)
+
+    def test_one_sample_is_the_resolution(self):
+        self.assertDuration(self.by_scan(self.indicator([(15.0, 15.002)])), 2e-12)
+        self.assertDuration(self.as_expression(self.indicator([(15.0, 15.002)])), 2e-12)
+
+    def test_the_longest_is_found_wherever_it_sits(self):
+        # first, middle and last of a train, with the others shorter
+        for train in ([(30.0, 30.45), (20.0, 20.1), (40.0, 40.2)],
+                      [(20.0, 20.1), (30.0, 30.45), (40.0, 40.2)],
+                      [(20.0, 20.1), (40.0, 40.2), (140.0, 140.45)]):
+            bits = self.indicator(train)
+            self.assertDuration(self.by_scan(bits), 0.45e-9, train)
+            self.assertDuration(self.as_expression(bits), 0.45e-9, train)
+            self.assertFalse(self.passes(self.by_scan(bits)), train)
+
+    def test_the_count_agrees_with_the_scan_on_random_patterns(self):
+        """Excursions off the grid, adjacent, and one sample wide, at several densities."""
+        rng = random.Random(501)
+        for density in (0.02, 0.2, 0.5, 0.9):
+            for _ in range(25):
+                bits = [int(rng.random() < density) for _ in range(3000)]
+                self.assertDuration(self.as_expression(bits), self.by_scan(bits), density)
+
+    def test_every_request_grades_the_longest_excursion_at_the_t09_limit(self):
+        pins = {"a": "rxa", "b": "rxb", "c": "rxc", "cb": "rxcb"}
+        longest = {}
+        for name in self.REQUESTS:
+            r = json.loads((HERE / name).read_text())
+            t09 = {m["name"]: m for m in r["measurements"] if m["spec_row"] == "T-09"}
+            self.assertFalse(any("dwell" in n for n in t09), name)   # the cumulative sum is gone
+            for lane, pin in pins.items():
+                for tag, over in (("over", True), ("under", False)):
+                    m = t09[f"t09_longest_{tag}_{lane}"]
+                    self.assertEqual((m["unit"], m["limits"], m.get("spice")), ("s", {"max": 0.4e-9}, None))
+                    self.assertEqual(m["expr"], gen.t09_longest_expr(pin, gen.RX[lane], over))
+                    longest[f"{name}:{tag}:{lane}"] = m["expr"]
+            self.assertEqual(len(t09), 16, name)   # four pins: a peak and a longest, both polarities
+            # the expression counts on the grid the analysis resamples to
+            self.assertIs(r["analysis"]["linearize"], True, name)
+            self.assertTrue(r["analysis"]["args"].startswith(f"{gen.TRAN_STEP_PS}p "), name)
+        self.assertEqual(len(set(longest.values())), 8)   # four pins, two polarities: one expression each
+
+    def test_the_expression_reads_the_level_inside_the_window_on_the_linearized_plot(self):
+        for pin, rx in (("rxa", "vdd_arx"), ("rxc", "vdd_crx")):
+            over = gen.t09_longest_expr(pin, rx, True)
+            under = gen.t09_longest_expr(pin, rx, False)
+            self.assertIn(f"((v({pin})-1.25*v({rx})) gt 0)", over)
+            self.assertIn(f"((-0.25*v({rx})-v({pin})) gt 0)", under)
+            for e in (over, under):
+                # the sample at T0 is inside, the one at T1 outside
+                self.assertIn(f"(time ge {gen.T0_NS}e-9-{gen.T09_EDGE_TOL_S:g})", e)
+                self.assertIn(f"(time lt {gen.T1_NS}e-9-{gen.T09_EDGE_TOL_S:g})", e)
+                self.assertTrue(e.endswith(f"*{gen.TRAN_STEP_PS}e-12"))
+                self.assertNotIn(gen.NATIVE_PLOT, e)
+                self.assertIn("sortorder(", e)
+
+    def test_every_other_expression_keeps_the_solver_own_points(self):
+        """`linearize` makes its resampled copy the current plot, and that copy moves the
+        T-18 windows and lowers the RX peaks: every expression that predates #501 must read
+        the solver's own plot through its name, or its numbers change."""
+        for name in self.REQUESTS:
+            r = json.loads((HERE / name).read_text())
+            for m in r["measurements"]:
+                if "expr" not in m or m["name"].startswith("t09_longest_"):
+                    continue
+                bare = re.findall(r"(?<![\w.])(v\([^()]*\)|i\([^()]*\)|time)\b", m["expr"])
+                self.assertEqual(bare, [], (m["name"], m["expr"]))
+
+    @unittest.skipUnless(shutil.which("ngspice"), "no ngspice installed (CI has none)")
+    def test_ngspice_reads_the_longest_excursion_from_the_expression(self):
+        """The rendered expression, on the real engine: a 1.0 V supply, so a 1.5 V pulse is
+        0.25 above 1.25 V and a -0.5 V pulse 0.25 below -0.25 V."""
+        cases = {   # node: (level V, excursions)
+            "sep": (1.5, [(15.0, 15.25), (16.0, 16.25)]),
+            "one": (1.5, [(15.0, 15.5)]),
+            "head": (1.5, [(13.9, 14.1)]),
+            "tail": (1.5, [(140.8, 141.5)]),
+            "off": (1.5, [(15.001, 15.252), (16.003, 16.251), (17.0, 17.2)]),
+            "low": (-0.5, [(15.0, 15.25), (16.0, 16.25)]),
+            "nil": (1.5, []),
+        }
+        lines = ["* T-09 longest-excursion expression on synthetic pins", "Vdd vdd_arx 0 dc 1.0"]
+        for node, (level, excursions) in cases.items():
+            pts, t0 = [], 0.0
+            for a, b in excursions:   # 1 ps ramps that complete on the nominal edge
+                pts += [(t0, 0.0), (a - 1e-3, 0.0), (a, level), (b - 1e-3, level), (b, 0.0)]
+                t0 = b
+            pts.append((float(gen.T1_NS), 0.0))
+            pwl, last = [], -1.0
+            for t, v in pts:   # strictly increasing times only: ngspice drops the rest
+                if t > last:
+                    pwl += [f"{t * 1e-9:.17g}", f"{v}"]
+                    last = t
+            lines += [f"V{node} {node} 0 dc 0 pwl({' '.join(pwl)})", f"R{node} {node} 0 1k"]
+        lines += [".control", f"tran {gen.TRAN_STEP_PS}p {gen.T1_NS}n 0 5p", "linearize"]
+        for node, (level, _) in cases.items():
+            lines += [f"let l_{node} = {gen.t09_longest_expr(node, 'vdd_arx', level > 0)}", f"print l_{node}"]
+        lines += ["quit", ".endc", ".end"]
+        with tempfile.TemporaryDirectory() as d:
+            deck = Path(d) / "t09.cir"
+            deck.write_text("\n".join(lines) + "\n")
+            run = subprocess.run(["ngspice", "-b", str(deck)], capture_output=True, text=True)
+        got = {m.group(1): float(m.group(2))
+               for m in re.finditer(r"^l_(\w+) = (\S+)", run.stdout + run.stderr, re.M)}
+        self.assertEqual(set(got), set(cases), run.stderr[-2000:])
+        for node, (level, excursions) in cases.items():
+            with self.subTest(pin=node):
+                self.assertAlmostEqual(got[node], self.by_scan(self.indicator(excursions)), delta=1e-15)
 
 
 class T01BitCompareTests(unittest.TestCase):
@@ -458,7 +662,8 @@ class T01BitCompareTests(unittest.TestCase):
         phases = gen.t01_phases()
         names = [f"t01_bit_err_ph{k:02d}" for k in range(len(phases))]
         want = gen.PERIOD * len(phases)
-        window = (f"(time[1,length(time)-1] ge {gen.T0_NS}e-9)*(time[1,length(time)-1] lt {gen.T1_NS}e-9)")
+        t = "tran1.time"
+        window = f"({t}[1,length({t})-1] ge {gen.T0_NS}e-9)*({t}[1,length({t})-1] lt {gen.T1_NS}e-9)"
         for name in self.CH_REQUESTS:
             req = json.loads((HERE / name).read_text())
             t01 = {m["name"]: m for m in req["measurements"] if m["spec_row"] == "T-01"}
@@ -469,12 +674,12 @@ class T01BitCompareTests(unittest.TestCase):
             self.assertEqual([n for n in t01 if n.startswith("t01_bit_err_ph")], names)
             for k, (nm, s) in enumerate(zip(names, phases)):
                 e = t01[nm]["expr"]
-                gate = f"(((time*1e12)%1000)[1,length(time)-1] ge {s:g})*(((time*1e12)%1000)[0,length(time)-2] lt {s:g})"
-                for part in (gate, window, "v(douta)", "v(vdd_arx)", "v(expa)", "v(doutb)", "v(vdd_brx)", "v(expb)"):
+                gate = f"((({t}*1e12)%1000)[1,length({t})-1] ge {s:g})*((({t}*1e12)%1000)[0,length({t})-2] lt {s:g})"
+                for part in (gate, window, *(f"tran1.v({v})" for v in ("douta", "vdd_arx", "expa", "doutb", "vdd_brx", "expb"))):
                     self.assertIn(part, e, (name, nm, part))
                 self.assertNotIn("limits", t01[nm])
                 other = phases[(k + 1) % len(phases)]
-                self.assertNotIn(f"[1,length(time)-1] ge {other:g})", e)
+                self.assertNotIn(f"[1,length({t})-1] ge {other:g})", e)
             for nm in names:  # the grade is over every phase, and only over them
                 self.assertIn(nm, t01["t01_bit_errors"]["expr"])
                 self.assertIn(nm, t01["t01_open_phases"]["expr"])

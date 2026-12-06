@@ -1,6 +1,6 @@
 {
   "record": "channel-eye",
-  "utc_stamp": "20261206T110132Z",
+  "utc_stamp": "20261206T110413Z",
   "kind": "simulated",
   "family": "l1",
   "claim_scope": "TC (L1 on-die loopback, ONE nominal corner only: mos_tt, 1.20 V, 27 C, kr_l1 = kc_l1 = 1; shows the committed bench tb_l1.cir runs; no PVT-FULL, no route inductance; supporting only, never a CH claim)",
