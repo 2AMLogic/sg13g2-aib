@@ -4,6 +4,16 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-05
+
+- **Issue #336** (closed): sim: PDK sg13g2_io cell transient does not converge, so T-16 with the cell is unmeasured
+- **Issue #196** (closed): T-25 SIM leg: the 0.5 A ESD transient is blocked on the T-24/T-25 device trade (DR-0017, DR-0018)
+- **PR #492**: feat(design,sim): conducting XDp2 clamp; re-check T-25, T-24, T-16
+- **Issue #490** (closed): Make sim/mc/edge_lane_deg.inc include edge_lane.inc instead of copying its lanes
+- **PR #491**: refactor(sim): include edge_lane.inc from edge_lane_deg.inc
+- **Issue #459** (closed): docs: sync README.md 5.analog and item-8 summary clauses after DR-0031 (PR #374)
+- **PR #374**: feat(design,sim): adopt diodevdd_2kv as the primary pad diode (DR-0031) and record the failing 0.5 A T-25 transient
+
 ### 2026-12-04
 
 - **PR #483**: test(layout): enforce exact record counts in the PEX self-test

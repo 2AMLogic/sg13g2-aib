@@ -187,9 +187,8 @@ mix a modeled-channel claim with a test-configuration one. `spec/test-configurat
 those apart.
 
 **Declared gaps.** A gap keeps item 5 / analog `unmet`; it is not a deferral of the row.
-Six gaps await signoff citation of the reruns on the current cell: the records exist (#435;
-"Re-run on the DR-0031 and DR-0034 pads" under channel-eye and clock-path below, and the skew
-Monte Carlo under `sim/mc/README.md`), but the manifest still declares the gaps. The table also lists the T-24 pin-capacitance gap and three
+Six gaps await signoff citation of the reruns on the current cell: the channel-eye (#498) and clock-path (#435)
+records are listed below. The table also lists the T-24 pin-capacitance gap and three
 rows awaiting their original measurements. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
 `sim/channel-model/` (below) covers it. T-02, T-04 and T-05 are no longer declared: DR-0026 removes the T-02/T-04 `SIM`
 legs and DR-0028 removes T-05's (no bound exists in the specification for any of the three),
@@ -200,7 +199,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 
 | row | why no envelope covers it | issue |
 |---|---|---|
-| T-01, T-09, T-15, T-18, T-26 | manifest still declares the gap; the reruns on the current cell are the #435 channel-eye records (below), awaiting citation. T-01 reads 65.0 at 2 of 180 spread corners there, a window-boundary double count (#494). T-16 left this row's list: its single-instance `SIM` leg is re-cited from the DR-0034 grid (`channel-eye/records/20261205T075053Z-t16-xdp2-grid/`); its `SIM-MC` leg is item 6's gap | #435 |
+| T-01, T-09, T-15, T-18, T-26 | The corrected DR-0034 records (`channel-eye/records/20261205T112338Z-ch/` and `20261205T111232Z-ch-spread/`) await citation. T-01 reads 57.0 on both lanes at 45/45 nominal and 180/180 spread corners. T-16 left this row's list: its single-instance `SIM` leg is re-cited from the DR-0034 grid (`channel-eye/records/20261205T075053Z-t16-xdp2-grid/`); its `SIM-MC` leg is item 6's gap | #435 |
 | T-17 | manifest still declares the gap; the rerun on the current cell is `clock-path/records/20261205T101615Z/` (below), awaiting citation | #435 |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
@@ -234,10 +233,9 @@ margin in the design, with the 470-530 ps window and the declared +20 % channel-
 ([`channel-eye/records/20261118T220000Z-t16-sizing/README.md`](channel-eye/records/20261118T220000Z-t16-sizing/README.md)).
 
 The spread record documents the earlier pad and the earlier channel fixture. The current
-cell's spread run is `channel-eye/records/20261205T101615Z-ch-spread/` (channel-eye, below).
-Probed
-with the pinned grader (klt 0.9.0, a scratch copy of the manifest, nothing committed): citing
-it with `rows: ["T-12"]` grades item 5 `unmet` / `invalid_evidence` ("a member names a row
+cell's spread run is `channel-eye/records/20261205T111232Z-ch-spread/` (channel-eye, below).
+In a scratch copy of the manifest with the pinned grader (klt 0.9.0), citing the earlier
+record with `rows: ["T-12"]` grades item 5 `unmet` / `invalid_evidence` ("a member names a row
 that is undeclared or a declared gap") while T-12 is a declared gap, and `unmet` /
 `partial_coverage` with `uncovered_rows: ["T-12"]` once it is not — because coverage is
 derived from the `spec_row` tags the report carries, and no measurement carries T-12. The earlier
@@ -263,9 +261,9 @@ gzip -dc sim/clock-path/records/20261123T001348Z/report.json.gz \
 campaign (#42, #53): PRBS-7 at 1 Gb/s through four lanes (data A, its complement B, and the
 clk/clkb forwarded-clock pair), each `aib_tx_data` -> `aib_pad_esd` -> link ->
 `aib_pad_esd` -> `aib_rx_data` (`.include`d from `design/`, never copied). Rows:
-T-01 (bit transfer: DOUT edge count over one PRBS period), T-18 (best 0.40 UI window of
-the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot peak and dwell, four RX
-pins), T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
+T-01 (bit transfer: DOUT edge count over the lag-safe window inside one PRBS period, #494),
+T-18 (best 0.40 UI window of the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot
+peak and dwell, four RX pins), T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
 wires; **simulated**, the record says so), and the single-instance halves of T-15
 (opposite-polarity edges on A/B) and T-16 (data edge to center-aligned clock edge, nominal
 0.5 UI). The array and Monte Carlo halves of T-14/T-15/T-16 are #44's.
@@ -680,23 +678,47 @@ what measures the change. Both fleet submits were refused capacity for their las
 were written whole. See
 [`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
 
-**Re-run on the DR-0031 and DR-0034 pads (#435):** four records, the same two requests run
-twice. The DR-0031-cell pair was on the fleet when PR #492 (DR-0034) landed, so both requests
-were re-run on the current cell; the DR-0034-cell records are the ones that bind the tree. All
-four are simulated, CH-3MM-RC, batch backend, `klt` 0.9.0, and each report's
-`environment.netlist_closure` names `design/aib_pad_esd.spice` at the cell it ran on
-(`3cb704eb...` for DR-0031, `XDp2` = `dpantenna`; `415582ef...` for DR-0034, `XDp2` =
-`diodevdd_2kv`). They ran on the declared-load fixture PR #374 gave these decks
-(`ch_device_load=0`: the line ends in the declared 100 fF total at the far pin and a
-unity-gain source copies the far-pin voltage to the explicit RX/ESD, so its current adds no
-second load; the TX drives PAD directly, so the TX-side pad devices do load the driven pad).
-They are the declared-load timing of each cell, not its physical receiver loading: that is
-what the skew mismatch decks measure (`ch_device_load=1`, `sim/mc/README.md`). No `design/`,
-`spec/` or bench value changed, and no record needed `--resume`.
+**Current DR-0034 channel-eye records (#498, closing #494).** T-01 previously counted the DOUT mid-rail crossings inside one PRBS period
+aligned to the launched edges, [14, 141) ns, and the receiver output lags a launched edge by
+0.26-1.17 ns depending on corner and polarity. Where that lag is one UI — `mos_ss`/1.08 V/27 °C,
+`kc` 0.8 — a fall crosses on both boundaries at once and the #435 spread run of the DR-0034 cell
+read 65 on lane A; a start-only guard, [15, 141), reads 63 on lane A and 64 on lane B at that
+corner and 62 on lane A at −40 °C. `edge_lag_window()` in `gen_channel_eye.py` now places both
+boundaries on bit edges no crossing can reach for any lag up to 1.5 ns (invariant to any lag
+under 2 UI) and reads the expected count off the pattern: window [16, 135) ns, **57 edges of
+the pattern's 64**, limit 56.5-57.5. No limit was widened and no `spec/` row changed. Three
+records on the committed cell (`design/aib_pad_esd.spice` at `415582ef`), through
+`run_channel_eye.sh`:
+
+- `channel-eye/records/20261205T111232Z-ch-spread/` — the ±20 % spread, 180 units in 23 jobs,
+  `klt` exit 0. **All six rows pass at all four spread corners, and T-01 reads 57.0 on both
+  lanes at all 180 units**, including the two that read 65 (`mos_ss`/1.08 V/27 °C at `kc` 0.8
+  with `kr` 0.8 and 1.2). The probes that sized the window (two single units and a 24-unit
+  fleet probe, all unrecorded) are in that record's `README.md`.
+- `channel-eye/records/20261205T112338Z-ch/` — the nominal channel, 45 corners in 45 jobs of
+  1 unit, `klt` exit 0: all six rows pass 45/45, T-01 at 57.0 on both lanes. It carries a
+  decompressed `report.json` beside the `.gz`, for whoever cites it.
+- `channel-eye/records/20261205T113137Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
+  exit 3. T-01 is report-only there and reads 57.0 on both lanes at 45/45. **T-09 fails at
+  `mos_ff`/−40 °C**: 8 measurements, overshoot 26.8-26.9 % against 25 % and dwell 0.96 ns
+  against 0.4 ns on all four pins. That is what `spec/test-configuration.md` states for L2
+  ("expected to fail; reported"); the earlier TC record `20261110T083756Z-tc` passed it on the pre-#398
+  bench. Recorded as-is; the T-01 change does not touch T-09, and the result is not #494's.
+
+The channel-eye rows still await signoff citation. All three records count 57 on both lanes
+at the `mos_tt`, `mos_sf` and `mos_fs` corners. The crossing lag at those corners was not measured.
+
+**Earlier DR-0031 and DR-0034 channel-eye runs (#435).** The four records below used the
+[14, 141) ns T-01 window. They preserve the comparison across the pad change. The corrected
+nominal and spread records above supply the current T-01 evidence. All four earlier runs
+are pre-layout simulations on CH-3MM-RC with the declared-load fixture (`ch_device_load=0`,
+100 fF total at the far pin), including every T-26 energy value below. The TX drives PAD
+directly and a unity-gain source copies the far-pin voltage to the RX/ESD. The batch reports
+(`klt` 0.9.0) pin `design/aib_pad_esd.spice` in `environment.netlist_closure`.
 
 | Cell | Nominal channel, `request_ch_1g.json` (45 corners) | R/C spread, `request_ch_spread_1g.json` (180 corners) |
 |---|---|---|
-| DR-0034, `415582ef` (current) | `channel-eye/records/20261205T101615Z-ch/` | `channel-eye/records/20261205T101615Z-ch-spread/` |
+| DR-0034, `415582ef` | `channel-eye/records/20261205T101615Z-ch/` | `channel-eye/records/20261205T101615Z-ch-spread/` |
 | DR-0031, `3cb704eb` | `channel-eye/records/20261205T091425Z-ch/` | `channel-eye/records/20261205T092241Z-ch-spread/` |
 
 - **DR-0034 cell, nominal channel:** `klt` exit 0, all six rows pass at 45/45 corners. The
@@ -711,13 +733,7 @@ what the skew mismatch decks measure (`ch_device_load=1`, `sim/mc/README.md`). N
   (`mos_ss`/27 C `t16_df_cf_long` = 493.0 ps against the 470 ps floor); per pair
   23.9 / 24.0 / 23.0 / 23.7 ps for `(kc, kr)` = (0.8, 0.8), (0.8, 1.2), (1.2, 0.8), (1.2, 1.2).
   T-26 rises with `kc`, 0.646 -> 0.769 pJ/bit simulated. T-18's eye height is 538.4-538.9 mV
-  at every pair. **The T-01 miss is a window-boundary double count, not an extra edge**
-  (#494): at that corner the receiver output's falling edge crosses mid-rail 0.71 ns after
-  the RX pin has fallen (a rising edge, 0.19 ns), so the last warm-up fall reaches mid-rail
-  at 14.000 ns, the first sample of the T-01 window, and again at the last sample, 141.000
-  ns, the same phase of the cyclic stimulus; the gated difference klt evaluates counts that
-  one fall at both ends. A local replay of the staged deck shows the waveform carries 64
-  edges. The limit is not changed and the record stands as it ran.
+  at every pair.
 - **DR-0031 cell, nominal channel:** `klt` exit 0, all six rows pass at 45/45 corners with
   the same per-row measurement counts as the antenna-diode record `20261123T093440Z-ch`. The
   T-16 window spans 495.1-505.6 ps; its binding point is `mos_ff`/-40 C `t16_df_cr_short` =
