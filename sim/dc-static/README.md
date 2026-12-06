@@ -10,11 +10,29 @@ table (`sim/pvt_full.py`) rather than restating it; CI checks both that the comm
 requests reproduce (`gen_dc_static.py --check`) and that every committed `sim/` request
 agrees with the table (`scripts/ci/check_corner_bundles.py`).
 
-**Status: recorded, five records (append-only).** The two below are the item 5 pair; see
-"ESD pad diode against T-24" for `20261110T084631Z`, "Batch run history" for the #142
-re-check `20261112T001207Z` and the #408 re-run `20261123T001034Z`, which is the record the
-manifest cites (the #142 one predates `e47bb80` and its closure names `aib_pad_esd.spice` at
-`78e22362...`).
+**Current item 5 record.** `records/20261205T073331Z/` covers all 45 corners on
+the DR-0034 cell: the DR-0031 primary diode with the conducting secondary clamp
+(`XDp2` = `diodevdd_2kv`). The data RX pad (`aib_pad_esd` and `aib_rx_data`) measures
+62.23 / 69.95 / **86.57 fF** worst case at 0 / half / full VDDIO. All 135 T-24
+measurements pass the 100 fF target; the full-bias margin is 13.43 fF, and the maximum
+is at FF, 1.08 V, 125 °C. Against the previous record (`20261203T200536Z`, the antenna
+diode at PADI: 41.91 / 46.43 / 55.80 fF) the secondary clamp adds 20.3 / 23.5 / 30.8 fF,
+which is the DR-0018 extraction of the device less the removed antenna diode. That is the
+schematic estimate, not T-24's total: DR-0031's first-order arithmetic adds about 22.3 fF
+for the pad landing alone, which puts the total near 109 fF before fringe, routing and
+package, so the row stays open on the extracted load. T-07 grades both pads at each bias.
+Peak leakage across the grid is 0.842 µA on TX and 0.171 µA on RX, within the 1 µA screen
+in all 270 readings. T-28 grades the TX leakage and weak pulls. T-06, T-08, T-11 and
+T-28 are unchanged to the digit. Five DC-static rows earn item 5 credit. The earlier
+`20261203T172806Z` record graded only TX leakage for
+T-07. The 20261123T211634Z record measured 110.89 fF on a composite ESD + TX + RX pin.
+Earlier records below describe the assemblies and grades at the time of their runs.
+
+The cited run used the batch fleet (job `klt-sim-c71b9f3e51e9`), PDK v0.3.0 and klt 0.9.0,
+through `run_dc_static.sh nominal`. The previous record,
+`20261203T200536Z`, used ngspice 47 and klt 0.9.0 with
+`klt sim request.json --backend local-parallel --max-workers 3` because the fleet
+submission profile was unavailable on that host.
 
 - `records/20261108T002904Z/` (batch `klt-sim-abe0ec2c5d05`): the first-cut cells. T-07, T-11,
   T-28 pass; T-06 (1 mA load), T-08, T-24 fail (issue #130). Untouched.
@@ -96,7 +114,8 @@ not relaxed. Names are `<step>.<measurement>` in the report.
 |---|---|---|---|
 | T-06 | `drv_nl`, `drv_ld` | `t06_voh_droop_v` (VDDIO - V(pad), driving high), `t06_vol_v` | <= 0.1 V, unloaded and at 1 mA |
 | T-08 | `drv_ld` | `t08_rout_up_ohm`, `t08_rout_dn_ohm` (chord resistance at 1 mA) | 40-80 ohm |
-| T-07, T-28 | `lk_0`, `lk_5`, `lk_10` | `t07_t28_ipin_a`: pin current, driver tristated, pulls off, pad at 0, VDDIO/2, VDDIO | <= 1 uA |
+| T-07 | `lk_0`, `lk_5`, `lk_10` | `t07_rx_ipin_a` measured at the RX pad at 0, VDDIO/2, VDDIO | <= 1 uA |
+| T-07, T-28 | `lk_0`, `lk_5`, `lk_10` | `t07_t28_ipin_a`: TX pin current, driver tristated, pulls off, pad at 0, VDDIO/2, VDDIO | <= 1 uA |
 | T-28 | `pu_on`, `pd_on` | `t28_rpu_ohm`, `t28_rpd_ohm` at VDDIO/2 | 10-20 kohm |
 | T-24 | `cap_0`, `cap_5`, `cap_10` | `t24_cpin_ff`: imaginary admittance / (2 pi 500 MHz) at pad = 0, VDDIO/2, VDDIO | <= 100 fF |
 | T-11 | `rx_up`, `rx_dn` + derived | `t11_hyst_mv` = abs(up trip - down trip) | <= 60 mV |
@@ -110,15 +129,13 @@ Test conditions chosen here, not given by the spec (flagged for ratification):
   T-07's structural half is the netlists: the only resistors on `PAD` are the weak
   pulls (`XRpu`, `XRpd`, each behind a gated switch) and the ESD series resistor,
   which leads to the receiver gates.
-- **T-24 is an extracted-capacitance estimate** from the model small-signal admittance at
-  500 MHz, labelled as such. The PDK `bondpad` is an empty placeholder, so no bond pad
-  is in it; post-layout PEX is out of scope. It covers the whole pin: ESD, tristated
-  driver drains and receiver.
+- **T-24 data RX schematic estimate.** The AC stimulus measures small-signal admittance
+  at 500 MHz on the data RX pad with its ESD and receiver input. The PDK `bondpad` is an
+  empty placeholder. Layout extraction supplies the missing landing and routing capacitance.
 - **T-11** is a structural check: a DC sweep of a memoryless inverter pair cannot show
   hysteresis unless the cell has positive feedback, which is what this detects.
 
-Pin assembly: driver and primary ESD stage on `PAD`, receiver behind the ESD series
-resistor on `PADI`. The assembly itself is another issue.
+The RX pad has the receiver behind the ESD series resistor on `PADI`. The TX pad has the driver on `PAD`. The two pads have independent current probes.
 
 Scope: every row here is `BOTH` (channel and test configuration); no channel model is used.
 

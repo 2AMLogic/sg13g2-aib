@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Generate the channel-eye stimulus include and the two `klt sim` requests.
+"""Generate the channel-eye stimulus include and the `klt sim` requests.
 
 Stdlib only. Usage (from anywhere):
   python3 -I sim/channel-eye/gen_channel_eye.py          # write the generated files
   python3 -I sim/channel-eye/gen_channel_eye.py --check  # exit 1 if they are stale
 
 Generated: prbs7_stim.inc, request_ch_1g.json, request_ch_spread_1g.json,
-request_tc_1g.json.
+request_tc_1g.json, request_t16_xdp2_screen.json, request_t16_xdp2_grid.json.
 
 Timing: UI 1000 ps (1 Gb/s DDR, 500 MHz forwarded clock). The stimulus is the cyclic
 PRBS-7 sequence (x^7 + x^6 + 1) with the last WARM bits prepended, so the waveform is
 periodic from t = 0 and every measurement window of 127 UI sees each 7-bit pattern once.
 Data bit i occupies [i UI, (i+1) UI) with a TR-long ramp starting at i UI; the clock
 toggles at (i + 0.5) UI (center aligned), so the nominal data-to-clock offset is UI/2.
+T-01 is the exception: it counts receiver output edges, which lag the launched ones, in
+the shorter window `edge_lag_window()` derives from the pattern.
 """
 import json
 import sys
@@ -53,6 +55,20 @@ FLEET_JOB_CEILING_S = 3600
 FLEET_JOB_OVERHEAD_S = 120
 SPREAD_TIMEOUT_S = 400                                  # ~18x the measured ~22 s per corner
 SPREAD_UNITS_PER_JOB = (FLEET_JOB_CEILING_S - FLEET_JOB_OVERHEAD_S) // SPREAD_TIMEOUT_S
+# T-01 (#494). The DOUT crossing of an edge launched at bit i lands at i UI + lag, and the
+# lag (channel, then receiver) depends on corner and polarity: 0.26 ns for the fastest rise,
+# 1.17 ns for the slowest fall over 24 probed corners (mos_ss and mos_ff, 1.08 and 1.32 V,
+# -40/27/125 C, kr = kc 0.8 and 1.2). A count window bounded by bit edges reads 63, 64 or 65
+# with the netlist unchanged once a crossing lands within a timestep of a boundary. The full
+# period [T0, T1) does that at mos_ss / 1.08 V / 27 C, kr = kc = 0.8, where the fall lag is
+# 1.00 ns: the fall launched at bit 13 crosses at 14.000 ns and the same phase again at
+# 141.000 ns (#435's spread record read 65 on lane A). T-01 therefore counts in the window
+# `edge_lag_window()` derives, whose boundaries no crossing can reach, against the edges the
+# pattern launches inside it. The lag range is a property of the channel and the cells in ns:
+# a UI_PS change moves the bit edges under it and the window follows.
+T01_LAG_MIN_NS = 0.05
+T01_LAG_MAX_NS = 1.5      # 0.33 ns above the slowest lag probed; the derived window holds to any lag under 2 UI
+T01_MARGIN_NS = 0.025     # five solver steps of the tran card's 5 ps maximum, either side
 
 
 def prbs7():
@@ -80,6 +96,27 @@ def transitions(bits):
         else:
             run += 1
     return out
+
+
+def edge_lag_window(bits=None):
+    """(start ns, end ns, count): where T-01 counts DOUT edges, and how many the pattern launches there.
+
+    The window is the widest inside [T0, T1] whose boundaries are bit edges no crossing can
+    reach: an edge launched at e crosses in [e + T01_LAG_MIN_NS, e + T01_LAG_MAX_NS], and a
+    boundary must sit T01_MARGIN_NS clear of that whole interval for every edge, so that each
+    edge is counted or missed the same way whatever the corner. Lane B launches the
+    complement edge for edge, so one window and one count serve both lanes.
+    """
+    bits = stream() if bits is None else bits
+    edges = [i * UI_PS / 1000 for i in range(1, len(bits)) if bits[i] != bits[i - 1]]
+    safe = lambda k: all(e + T01_LAG_MAX_NS <= k - T01_MARGIN_NS or e + T01_LAG_MIN_NS >= k + T01_MARGIN_NS
+                         for e in edges)
+    clear = [k for k in (b * UI_PS / 1000 for b in range(WARM, NBITS + 1)) if safe(k)]
+    if len(clear) < 2:
+        raise ValueError("T-01: fewer than two bit edges are clear of every crossing; "
+                         "lower T01_LAG_MAX_NS or lengthen the pattern's runs")
+    start, end = clear[0], clear[-1]
+    return start, end, sum(1 for e in edges if start <= e < end)
 
 
 def stim_include():
@@ -152,12 +189,11 @@ def measurements(kind):
     ch = kind == "ch"
     m = []
     lim = lambda **k: {"limits": k} if ch else {}
-    pr = prbs7()
-    n_edges = sum(1 for i in range(PERIOD) if pr[i] != pr[i - 1])  # cyclic transitions per period
+    start, end, n_edges = edge_lag_window()
     for lane, rx in (("a", "vdd_arx"), ("b", "vdd_brx")):
         x = f"(v(dout{lane})-0.5*v({rx}) gt 0)"
         n = "length(time)"
-        gate = f"(time[1,{n}-1] ge {T0_NS}e-9)*(time[1,{n}-1] lt {T1_NS}e-9)"
+        gate = f"(time[1,{n}-1] ge {start:g}e-9)*(time[1,{n}-1] lt {end:g}e-9)"
         m.append(meas(f"t01_dout_edges_{lane}", spec_row="T-01", unit="count",
                       expr=f"mean(abs({x}[1,{n}-1]-{x}[0,{n}-2])*{gate})*({n}-1)",
                       **lim(min=n_edges - 0.5, max=n_edges + 0.5)))
@@ -247,11 +283,57 @@ def spread_request():
     return r
 
 
+# --- DR-0034 (issue #196): the T-16 re-check with the conducting secondary clamp ---------
+# Corner and request conventions of the #251 sizing study
+# (records/20261118T220000Z-t16-sizing/README.md): a screen at its four corners over the
+# declared +20 % channel R/C corner to size a change on all eight T-16 edges, then its
+# finalist's validation grid, PVT-FULL once per (kr, kc) pair, for the margin of record.
+# The screen runs in both receiver deck modes (sim/harness/channel_link.inc):
+# ch_device_load=0 is the declared 100 fF linear far-end load with the receiver sensing a
+# copy of the pin, 1 is the physical RX and ESD attached -- the mode the T-15/T-16 mismatch
+# benches use, and the only one in which a device behind XResd loads the line. The grid of
+# record is the physical connection.
+T16_SCREEN_PVT = dict(only=("ss", "fs"), supply_v=[1.08], temperature_c=[-40, 125])
+T16_SCREEN_SPREAD = (1.2, 1.2)
+T16_SCREEN_LOADS = (0, 1)
+T16_GRID_LOAD = 1
+
+
+def t16_request(pvt: dict, rows: list) -> dict:
+    """`request("ch")` on tb_ch_spread.cir with a zipped (kr, kc, device-load) parameter axis.
+
+    The same `request("ch")` builder as the nominal and spread requests, so the
+    measurements, limits, stimulus and analysis cannot drift. `corners.params` zips its
+    lists by index: each (kr, kc, ch_device_load) triple in `rows` is one parameter row
+    applied to the whole PVT grid `pvt` selects (`pvt_full.corners` keyword arguments; the
+    full 45-corner grid when empty).
+    """
+    r = request("ch")
+    r["netlist"] = "tb_ch_spread.cir"
+    r["corners"] = dict(pvt_full.corners(SUPPLIES, **pvt),
+                        params={"ch_kr": [kr for kr, _, _ in rows],
+                                "ch_kc": [kc for _, kc, _ in rows],
+                                "ch_device_load": [load for _, _, load in rows]})
+    r["options"] = dict(r["options"], timeout_s=SPREAD_TIMEOUT_S)
+    return r
+
+
+def t16_requests() -> dict:
+    kr, kc = T16_SCREEN_SPREAD
+    return {
+        "request_t16_xdp2_screen.json": t16_request(
+            T16_SCREEN_PVT, [(kr, kc, load) for load in T16_SCREEN_LOADS]),
+        "request_t16_xdp2_grid.json": t16_request(
+            {}, [(kr, kc, T16_GRID_LOAD) for kr, kc in CH_SPREAD]),
+    }
+
+
 def outputs():
     o = {"prbs7_stim.inc": stim_include()}
     for k in ("ch", "tc"):
         o[f"request_{k}_1g.json"] = json.dumps(request(k), indent=2) + "\n"
     o["request_ch_spread_1g.json"] = json.dumps(spread_request(), indent=2) + "\n"
+    o.update({name: json.dumps(req, indent=2) + "\n" for name, req in t16_requests().items()})
     return o
 
 

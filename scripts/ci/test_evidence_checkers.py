@@ -464,14 +464,14 @@ class RecordNotIgnoredTests(unittest.TestCase):
 class ReadmeStatusTests(unittest.TestCase):
     """The README's met-count sentence must match the committed signoff record.
 
-    One anchored sentence — "16 of 22 T1 signoff rows read `met`" — checked
+    One anchored sentence — "14 of 22 T1 signoff rows read `met`" — checked
     against t1_met_count / t1_item_count; absent, wrong, or stated twice fail.
     The anchor is the T1/signoff wording, so the item-8 aggregate ("16 pass,
     3 fail, 11 not-yet-measured of 30 spec rows") and the characterization
     report's "16 of 30 rows" cannot satisfy or collide with it (#270).
     """
 
-    MET_SENTENCE = "16 of 22 T1 signoff rows read `met`"
+    MET_SENTENCE = "14 of 22 T1 signoff rows read `met`"
 
     def check(self, mutate=None):
         with tempfile.TemporaryDirectory() as t:
@@ -494,13 +494,13 @@ class ReadmeStatusTests(unittest.TestCase):
     def test_wrong_met_count_fails(self):
         def edit(r):
             p = r / "README.md"
-            p.write_text(p.read_text().replace("16 of 22", "15 of 22"))
+            p.write_text(p.read_text().replace("14 of 22", "15 of 22"))
         self.assertNotEqual(self.check(edit), 0)
 
     def test_wrong_denominator_fails(self):
         def edit(r):
             p = r / "README.md"
-            p.write_text(p.read_text().replace("16 of 22", "16 of 21"))
+            p.write_text(p.read_text().replace("14 of 22", "14 of 21"))
         self.assertNotEqual(self.check(edit), 0)
 
     def test_sentence_absent_fails(self):

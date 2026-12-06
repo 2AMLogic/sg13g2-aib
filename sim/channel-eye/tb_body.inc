@@ -17,7 +17,7 @@
 * One data lane. OE tied high (driving), weak pull-up gate PUN high (off), pull-down gate PD low (off).
 * DOUT carries a declared 5 fF load (an RTL flop input; no PDK or layout value behind it).
 .subckt lane din dout rxp vtx vrx
-Xtx   din vtx vtx 0 txi vtx 0 aib_tx_data
+Xtx   din vtx vtx 0 txp vtx 0 aib_tx_data
 Xesdt txp txi vtx 0 aib_pad_esd
 Xlnk  txp rxp 0 link
 Xesdr rxp rxi vrx 0 aib_pad_esd
@@ -27,7 +27,7 @@ Cdout dout 0 5f
 
 * The same lane with the committed inverter receiver (the clock leg's cell, #398).
 .subckt lane_clk din dout rxp vtx vrx
-Xtx   din vtx vtx 0 txi vtx 0 aib_tx_data
+Xtx   din vtx vtx 0 txp vtx 0 aib_tx_data
 Xesdt txp txi vtx 0 aib_pad_esd
 Xlnk  txp rxp 0 link
 Xesdr rxp rxi vrx 0 aib_pad_esd

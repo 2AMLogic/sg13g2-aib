@@ -473,6 +473,63 @@ class CharacterizationReportTests(unittest.TestCase):
             for line in unmapped:
                 self.assertIn("not-yet-measured", line)
 
+    def test_historical_reading_is_displayed_without_pass_credit(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.populate(root)
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            record = evidence["rows"]["T-05"][0]["record"]
+            evidence["historical_records"].append(record)
+            p.write_text(json.dumps(evidence))
+            envelope = root / "signoff/attest/item8.json"
+            before = json.loads(envelope.read_text())["metrics"]
+            self.assertEqual(run(GEN, "--root", root).returncode, 0)
+            after = json.loads(envelope.read_text())["metrics"]
+            self.assertEqual(after["rows_pass"], before["rows_pass"] - 1)
+            self.assertEqual(after["rows_not_yet_measured"], before["rows_not_yet_measured"] + 1)
+            lines = (root / "measurements/characterization-report.md").read_text().splitlines()
+            row = next(line for line in lines if line.startswith("| T-05 |"))
+            self.assertIn("Historical RTL simulation", row)
+            self.assertIn("| not-yet-measured |", row)
+            self.assertIn(record, row)
+
+    def test_historical_record_cannot_satisfy_manifest_citation(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            evidence["historical_records"].append(evidence["rows"]["T-06"][0]["record"])
+            p.write_text(json.dumps(evidence))
+        out = self.scenario(edit)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("does not grade", out.stderr)
+
+    def test_partial_row_keeps_its_readings_and_still_reports_a_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.populate(root)
+            manifest = root / "signoff/block-manifest.json"
+            data = json.loads(manifest.read_text())
+            row = next(r for r in data["spec_rows"]["5.analog"] if r["id"] == "T-06")
+            row["gap"] = "One required measurement is outstanding"
+            manifest.write_text(json.dumps(data))
+
+            def report_row():
+                result = run(GEN, "--root", root)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = (root / "measurements/characterization-report.md").read_text()
+                return next(line for line in report.splitlines() if line.startswith("| T-06 |"))
+
+            partial = report_row()
+            self.assertIn("| not-yet-measured |", partial)
+            self.assertIn("simulated DC", partial)
+
+            mapping = root / "measurements/row-evidence.json"
+            evidence = json.loads(mapping.read_text())
+            evidence["rows"]["T-06"][0]["value"] = 1  # the measured margin is under 0.1 V
+            mapping.write_text(json.dumps(evidence))
+            self.assertIn("| fail |", report_row())
+
     def test_manifest_cited_row_missing_from_map_fails(self):
         """A row the manifest cites as evidence must be graded, not silently not-yet-measured."""
         def drop(r):

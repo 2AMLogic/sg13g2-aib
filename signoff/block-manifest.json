@@ -12,7 +12,7 @@
     },
     "1.analog": {
       "file": "signoff/attest/item1-analog.json",
-      "content_hash": "sha256:e36ef92bbb40837511bd358c85773406853355297c830983cee314921bc8e589"
+      "content_hash": "sha256:9a28c67cbcea579dbc78baa9b47aa3536f1abc286a078e17fa73a2622fcd0ec5"
     },
     "2.analog": {
       "file": "signoff/attest/item2-analog.json",
@@ -40,34 +40,14 @@
     },
     "5.analog": [
       {
-        "file": "sim/dc-static/records/20261123T091724Z/report.json",
-        "content_hash": "sha256:ab9af08cbac23b437fc6e8fd5c8cf7e2cac508008802c7b3dcc4fe3c12f4b634",
+        "file": "sim/dc-static/records/20261205T073331Z/report.json",
+        "content_hash": "sha256:562f94c06f733d7879c45e1bf8bd3530e69f4d5cf1857a86cdbe34ed61e05548",
         "rows": [
           "T-06",
           "T-07",
           "T-08",
           "T-11",
-          "T-24",
           "T-28"
-        ]
-      },
-      {
-        "file": "sim/channel-eye/records/20261123T093440Z-ch/report.json",
-        "content_hash": "sha256:ea9fdd160c303863293109db99ac0f38cdf219d061eb482b50f922f1caad4419",
-        "rows": [
-          "T-01",
-          "T-09",
-          "T-15",
-          "T-16",
-          "T-18",
-          "T-26"
-        ]
-      },
-      {
-        "file": "sim/clock-path/records/20261123T091724Z/report.json",
-        "content_hash": "sha256:3ea39be918568f7118f3a06071aff9c8a793a905fc4ad3ae944dc68e76c7f4ac",
-        "rows": [
-          "T-17"
         ]
       },
       {
@@ -75,6 +55,20 @@
         "content_hash": "sha256:9e0f4dbb4e1ad2d677521c97b3359f25784cbdaf996bdf957fa9e859be4305ce",
         "rows": [
           "T-12"
+        ]
+      },
+      {
+        "file": "sim/esd-transient/records/20261205T073253Z/report.json",
+        "content_hash": "sha256:c0c9c0b0e02b5786b7cdae4504fc7f9b263a77aa4fec07819e0333e119065cde",
+        "rows": [
+          "T-25"
+        ]
+      },
+      {
+        "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+        "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
+        "rows": [
+          "T-16"
         ]
       }
     ],
@@ -107,20 +101,6 @@
         "content_hash": "sha256:72d4f4361996be2dc3a99ed1788e176e4fc553ab60e791177b602a694a90a5d0",
         "rows": [
           "T-10"
-        ]
-      },
-      {
-        "file": "sim/mc/records/20261123T093311Z-t15/yield.json",
-        "content_hash": "sha256:c0a80949ababde677eb17d299e8e163643eaaa60b28d089b4708536794c0c402",
-        "rows": [
-          "T-15"
-        ]
-      },
-      {
-        "file": "sim/mc/records/20261123T093311Z-t16/yield.json",
-        "content_hash": "sha256:6ad0a490f7dd718509cd50343a8b1ea284c29e4fcbd2bc71b47a97472b7b886f",
-        "rows": [
-          "T-16"
         ]
       },
       {
@@ -166,15 +146,15 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:d22a8c2fdded40674809536b3dd5a813e17d79871c8d4c9857690212a06a3346"
+      "content_hash": "sha256:2a14999ba72cd35ea395db5a2dad32e3e891e5f6b5182161ed12e00601e95807"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:d22a8c2fdded40674809536b3dd5a813e17d79871c8d4c9857690212a06a3346"
+      "content_hash": "sha256:2a14999ba72cd35ea395db5a2dad32e3e891e5f6b5182161ed12e00601e95807"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
-      "content_hash": "sha256:3766a60bd41e0c417f6ab956c6ccc3456967c62313f937f73849e06b08dc6227"
+      "content_hash": "sha256:c86055534ad3de53459f55c2f2683dc06bc3655163c143f71670a69f8ea11da1"
     },
     "9.digital": {
       "file": "signoff/attest/item9-digital.json",
@@ -216,7 +196,8 @@
   "spec_rows": {
     "5.analog": [
       {
-        "id": "T-01"
+        "id": "T-01",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
         "id": "T-06"
@@ -228,7 +209,8 @@
         "id": "T-08"
       },
       {
-        "id": "T-09"
+        "id": "T-09",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
         "id": "T-11"
@@ -237,16 +219,19 @@
         "id": "T-12"
       },
       {
-        "id": "T-15"
+        "id": "T-15",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
         "id": "T-16"
       },
       {
-        "id": "T-17"
+        "id": "T-17",
+        "gap": "The clock-path record used the earlier antenna-diode pad. The DR-0031 assembly needs a new clock-path run. Tracked in #435"
       },
       {
-        "id": "T-18"
+        "id": "T-18",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
         "id": "T-20",
@@ -257,14 +242,15 @@
         "gap": "SIM half of the dll-interface contract; this repo does not design a DLL (CLAUDE.md, DR-0020). #175 delivered the sibling comparison only. Tracked in #195"
       },
       {
-        "id": "T-24"
+        "id": "T-24",
+        "gap": "Only the data RX schematic was swept (86.57 fF worst case with the DR-0034 secondary clamp, sim/dc-static/records/20261205T073331Z). The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is about 109 fF."
       },
       {
-        "id": "T-25",
-        "gap": "0.5 A diode/clamp transient not run; blocked on the T-24/T-25 device trade (DR-0017, DR-0018). Grid is n/a for this row. Tracked in #196"
+        "id": "T-25"
       },
       {
-        "id": "T-26"
+        "id": "T-26",
+        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
         "id": "T-28"
@@ -287,10 +273,12 @@
         "gap": "no campaign yet; tracked in #136"
       },
       {
-        "id": "T-15"
+        "id": "T-15",
+        "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
       },
       {
-        "id": "T-16"
+        "id": "T-16",
+        "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
       },
       {
         "id": "T-19"
@@ -355,7 +343,7 @@
       },
       {
         "id": "T-25",
-        "gap": "carried forward from 5.analog, not re-measured post-layout: 0.5 A diode/clamp transient not run; blocked on the T-24/T-25 device trade (DR-0017, DR-0018). Grid is n/a for this row. Tracked in #196"
+        "gap": "carried forward from 5.analog, not re-measured post-layout: the 0.5 A transient ran on the schematic netlist (data RX pad, DR-0031) and failed its receiver-isolation bound (sim/esd-transient/records/20261203T175539Z, returned to the operator); no post-layout T-25 exists. Grid is n/a for this row. Tracked in #196"
       },
       {
         "id": "T-26",

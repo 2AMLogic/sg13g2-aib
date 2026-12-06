@@ -201,6 +201,10 @@ CANDIDATE_GLOBS = ("gen_*.py", "check_*.py", "test_*.py", "test_*.sh")
 # table stays for coverage that lives in a specific non-freshness suite, like
 # the T-19 bench below.
 COVERED = {
+    "sim/harness/check_report_complete.py": (
+        "sim/harness/test_check_report_complete.py",
+        "checks committed DC and ESD reports and distinguishes measured failures from incomplete analyses",
+    ),
     "sim/mc/capture_window/gen_t19.py": (
         "sim/mc/capture_window/test_t19.py",
         "test_generated_files_are_fresh compares both T-19 netlists, the same comparison --check makes",

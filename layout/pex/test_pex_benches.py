@@ -115,17 +115,23 @@ def main() -> int:
         # (README defect 1), so the field is load-bearing, not decoration.
         check(f"{top}: osdi_preload declared", bool(req["options"].get("osdi_preload")))
 
-    # 12. The rows each leg claims are rows item 5 grades, and between them the
-    #     two legs name every dc-static row -- so the split moved the measurement
-    #     point without dropping a row.
+    # 12. The split must preserve every DC measurement, including partial evidence
+    #     such as data-pin capacitance while the clock-pin sweep is outstanding.
     manifest = json.loads((ROOT / "signoff/block-manifest.json").read_text())
-    graded = {r for e in manifest["evidence"]["5.analog"]
-              if "dc-static" in e["file"] for r in e["rows"]}
+    dc_reports = [e for e in manifest["evidence"]["5.analog"] if "dc-static" in e["file"]]
+    measured = set()
+    for report in dc_reports:
+        digest = (ROOT / report["file"]).with_name("rows.json")
+        measured.update(json.loads(digest.read_text())["rows"])
+    graded = {row for report in dc_reports for row in report["rows"]}
+    gaps = {row["id"] for row in manifest["spec_rows"]["5.analog"] if row.get("gap")}
     claimed = {r for leg in g.LEGS.values() for r in leg["rows"]}
-    check("rows claimed are rows 5.analog grades on dc-static",
-          claimed <= graded, f"not graded there: {sorted(claimed - graded)}")
-    check("every dc-static row is claimed by some leg",
-          graded <= claimed, f"dropped: {sorted(graded - claimed)}")
+    check("PEX legs cover exactly the rows measured by dc-static", claimed == measured,
+          f"missing: {sorted(measured - claimed)}, extra: {sorted(claimed - measured)}")
+    check("every credited dc-static row is measured", graded <= measured,
+          f"missing: {sorted(graded - measured)}")
+    check("uncounted dc-static measurements have a declared item 5 gap", measured - graded <= gaps,
+          f"missing gaps: {sorted(measured - graded - gaps)}")
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0
