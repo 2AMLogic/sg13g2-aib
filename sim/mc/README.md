@@ -189,7 +189,7 @@ of the bench the controls run):
 
 Shift is against the healthy lane at the same corner; the ratio is to the row's limit (+-60 ps
 / +-30 ps). At `rxi` the shift converges instead of growing: 16x the 2026-11 size is still
-inside both limits, so no size of that defect detects on this bench. At `rxp` it grows with
+inside both limits at the sizing corner, so no size up to 8 pF detects there (no other corner was swept at `rxi`). At `rxp` it grows with
 the capacitance. **1.5 pF is the smallest sweep point at which both rows clear their limit by
 at least 2x at the sizing corner**, and the margin holds over the grid: every control draw at
 every corner is outside its limit (T-15 control mean +134.1 ps, range +81.8 to +212.4 ps;

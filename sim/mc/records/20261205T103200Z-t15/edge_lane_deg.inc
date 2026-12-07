@@ -6,7 +6,7 @@
 * sim/mc/records/20261205T103000Z-ctl-sizing/ (mos_tt, 1.20 V, 27 C): +124 ps on T-15 (2.07x the
 * +-60 ps limit) and -108 ps on T-16 (3.61x the +-30 ps limit). The 2026-11 control seeded 500 fF
 * at rxi, behind XResd; on this bench that node saturates near 32 ps (8 pF is still inside the T-15
-* limit), so no size of it detects, and the defect moved to the node the benches measure.
+* limit); the sweep stops at 8 pF at that corner, and the defect moved to the node the benches measure.
 .include edge_lane.inc
 .subckt lane_deg din dout rxp vtx vrx
 Xtx   din vtx vtx 0 txp vtx 0 aib_tx_data

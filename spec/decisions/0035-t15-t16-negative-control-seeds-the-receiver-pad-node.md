@@ -78,8 +78,9 @@ capacitor on `rxp` loads the measured node directly.
 **Rejected:**
 
 - *A larger capacitor at `rxi`.* Its shift converges instead of growing: +31.7 ps on T-15 at
-  8 pF, 16x the 2026-11 size and still inside the limit. No size of that defect detects on
-  this bench, which is why the node changed and not just the value.
+  8 pF, 16x the 2026-11 size and still inside the limit. At the sizing corner no size up to
+  8 pF detects (no other corner was swept at `rxi`), which is why the node changed and not just
+  the value.
 - *A weaker driver on the degraded lane.* That is a TX-side defect, which the T-13 / T-14 rows
   measure at the TX pad; seeding it here would make an RX-input row fail for a TX reason.
 - *Moving the measurement to `rxi`.* It would redefine the nominal rows, which are not this
@@ -126,7 +127,7 @@ no change is carried into #136 or #447 beyond this reading.
 - The smallest defect either bench detects: the sweep stops at the 2x point and runs no step
   between 1 pF and 1.5 pF.
 - Any behaviour of the real receiver input node beyond the sweep: `rxi` is where the
-  receiver's own loading sits, and this record says only that a pad-node bench cannot time a
-  defect hidden behind `XResd`.
+  receiver's own loading sits, and this record says only that, at the sizing corner and up to
+  8 pF, an `rxi` capacitor behind `XResd` did not detect.
 - The channel R/C spread (the campaigns run the nominal channel only, as before) and any
   post-layout leg.
