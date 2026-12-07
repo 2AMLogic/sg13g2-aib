@@ -103,12 +103,16 @@ What exists on `main` @ `b748ba5` (2026-12-04):
    (`design/aib_rx_data.spice`, lines 3-9). On a loopback connection to the active
    receiver with no external drive or bias, the receiver input is then floating and the
    result is undefined. The DC record measures receiver thresholds, not this node. So:
-   `(1, 0)` with `OE = 0` is permitted only on a net that an external driver or bias
-   defines. Whenever the receiver must see valid data from a released pad, the integration
-   must select a pull. This deliberately diverges from sibling GF.2 only in permitting
-   the no-pull state at all; the integration, not the cell, owns the restriction. The
-   floating-input case is not verified here; it is assigned to #487's selection logic
-   and its checks, and to the electrical test (#446).
+   `(1, 0)` with `OE = 0` is permitted while an external driver or bias guarantees the
+   level the receiver needs, including an externally driven receiver whose pad is set
+   above or below the threshold. The integration must select a pull when the pad would
+   otherwise float and the receiver needs a defined idle level. The standby pull-down
+   rule below is unchanged. Sibling [sky130-io-ring GF.2](https://github.com/2AMLogic/sky130-io-ring/blob/053b0e9/spec/io-ring.md)
+   specifies an input enable that holds the core-side input at a defined level; the SG13G2
+   receiver is always enabled and has no such gate, so the integration, not the cell, owns
+   the defined-idle-level obligation. GF.3 is the precedent for pull mutual exclusion
+   only. The floating-input case is not verified here; it is assigned to #487's selection
+   logic and its checks, and to the electrical test (#446).
    For the released standby option in AIB 1.2 §3.1.1, the pad also needs the weak
    pull-down. Within an enabled group, an unused data lane can instead drive low
    by sending zero on both serializer phases (§§2.1.9, 3.1.1).
