@@ -16,6 +16,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_characterization_report import row_table  # noqa: E402
 import manifest_pins  # noqa: E402  (the one manifest pin definition, #283)
 from _checker_test_helpers import HERE, REPO, run  # noqa: E402
 
@@ -472,6 +473,103 @@ class CharacterizationReportTests(unittest.TestCase):
             self.assertTrue(unmapped, "expected at least one spec row with no map entry")
             for line in unmapped:
                 self.assertIn("not-yet-measured", line)
+
+    def test_t09_historical_ch_and_l1_do_not_inherit_current_l2_peak_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            checks = []
+            for setup, peak in [("CH", 0.01), ("L1", 0.0074), ("L2", 0.2692231)]:
+                record = f"{setup}.json"
+                (root / record).write_text(json.dumps({"peak": peak}))
+                checks.append(dict(record=record, field="peak", op="<=", value=0.25,
+                                   scope="CH" if setup == "CH" else "TC", setup=setup,
+                                   criterion="peak", corner="fast", basis="peak / VOS"))
+
+            def report(historical):
+                table, counts = row_table(root, [("T-09", "Pin excursions")],
+                                          {"T-09": checks}, historical, set())
+                return table[-1].split("|")[6].strip().split("<br>"), counts
+
+            status, counts = report({"CH.json", "L1.json"})
+            self.assertEqual(status, ["fail", "CH: not-yet-measured", "TC L1: not-yet-measured",
+                                      "TC L2: fail (peak: fail, single-excursion duration: not-yet-measured)"])
+            self.assertEqual(counts["fail"], 1)
+
+            # With the L2 failure superseded, a current CH peak alone cannot pass T-09.
+            status, counts = report({"L1.json", "L2.json"})
+            self.assertEqual(status[0], "not-yet-measured")
+            self.assertIn("CH: not-yet-measured (peak: pass, single-excursion duration: not-yet-measured)", status)
+            self.assertIn("TC L2: not-yet-measured", status)
+            self.assertEqual(counts["not-yet-measured"], 1)
+
+            # A current observation can be reported while its formal citation is pending.
+            checks[0]["supporting_only"] = True
+            del checks[0]["op"], checks[0]["value"]
+            status, counts = report({"L1.json"})
+            self.assertIn("CH: measured (awaiting grading citation)", status)
+            self.assertIn("TC L1: not-yet-measured", status)
+            self.assertEqual(counts["fail"], 1)
+            status, counts = report({"L1.json", "L2.json"})
+            self.assertEqual(counts["not-yet-measured"], 1)
+
+    def test_supporting_results_do_not_grade_the_row(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.populate(root)
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            # T-06 passes. Cite its numbers for a second row as historical context.
+            graded = evidence["rows"]["T-06"]
+            supporting = [dict(e, supporting_only=True) for e in graded]
+            evidence["rows"]["T-29"] = supporting
+            # Borrow a failing L2 check. T-09 owns it, so T-06 still passes.
+            l2 = next(e for e in evidence["rows"]["T-09"]
+                      if "20261206T080342Z-tc" in e["record"] and e["field"] == "rows.T-09.binding.value")
+            graded.append(dict(l2, supporting_only=True))
+            p.write_text(json.dumps(evidence))
+            result = run(GEN, "--root", root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            lines = (root / "measurements/characterization-report.md").read_text().splitlines()
+            partial = next(line for line in lines if line.startswith("| T-29 |"))
+            self.assertIn("| not-yet-measured |", partial)
+            self.assertIn(supporting[0]["record"], partial)
+            self.assertIn("| pass |", next(line for line in lines if line.startswith("| T-06 |")))
+
+    def test_supporting_only_citation_cannot_cover_manifest(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            for entry in evidence["rows"]["T-06"]:
+                entry["supporting_only"] = True
+            p.write_text(json.dumps(evidence))
+        result = self.scenario(edit)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not grade", result.stderr)
+
+    def test_historical_supporting_observation_cannot_borrow_a_limit(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            l1 = next(e for e in evidence["rows"]["T-29"] if "20261130T195241Z-l1" in e["record"])
+            l1.update(op="==", value=0)
+            p.write_text(json.dumps(evidence))
+        result = self.scenario(edit)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("historical limit", result.stderr)
+
+    def test_supporting_limit_requires_the_same_check_on_its_own_row(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            row = evidence["rows"]["T-09"]
+            check = next(e for e in row if "20261206T080342Z-tc" in e["record"]
+                         and e["field"] == "rows.T-09.binding.value")
+            evidence["rows"]["T-01"].append(dict(check))
+            check["value"] = 0.30
+            p.write_text(json.dumps(evidence))
+        result = self.scenario(edit)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("cite the same check and scope under T-09", result.stderr)
 
     def test_historical_reading_is_displayed_without_pass_credit(self):
         with tempfile.TemporaryDirectory() as t:

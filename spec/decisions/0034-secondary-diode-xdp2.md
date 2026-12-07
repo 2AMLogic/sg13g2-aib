@@ -219,13 +219,20 @@ new cell only, so 23.42 ps is its own margin, not a difference; the cost is the 
 1.14 ps. For context, the historical #251 finalist (antenna-diode pad, earlier receiver,
 the #251 deck) recorded 19.92 ps.
 
-The physical-load spread grid closes T-16's single-instance `SIM` leg over the modeled
-channel. Caveat for every record cited here: the declared-load fixture sets 100 fF
-(`cfar=100f`), while DR-0031's pin-plus-landing estimate is about 109 fF, so the T-16
+The physical-load spread grid is the record this section is titled for,
+`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/` (`ch_device_load=1`, 180/180
+units, worst T-16 margin 23.42 ps). It closes T-16's single-instance `SIM` leg over the
+modeled channel. The declared-load records are a different fixture
+(`ch_device_load=0`, `cfar=100f`): `sim/channel-eye/records/20261205T111232Z-ch-spread/`
+and `20261205T112338Z-ch/`. Caveat for those declared-load records: the fixture sets
+100 fF, while DR-0031's pin-plus-landing estimate is about 109 fF, so their T-16
 23.0 ps, T-17 -0.414 %, T-18 and T-26 values are not conservative against the current
-load estimate. The pooled T-16 mismatch gate is not a per-corner 7-sigma result: the
-binding corner is 6.20 sigma (ss/1.080 V/-40 C, sigma 4.240 ps vs pooled 3.743 ps). On the same pad, the declared-load run `sim/channel-eye/records/20261205T111232Z-ch-spread/`
-passes at 180/180 corners with a 23.0 ps worst T-16 margin. The #435 mismatch runs pass
+load estimate; the 23.42 ps physical-load grid is not subject to that caveat. The pooled
+T-16 mismatch gate is not a per-corner 7-sigma result: the binding corner is 6.20 sigma
+(ss/1.080 V/-40 C, sigma 4.240 ps vs pooled 3.743 ps).
+On the declared-load pad, the `20261205T111232Z-ch-spread` run passes at 180/180 corners
+with a 23.0 ps worst T-16 margin.
+The #435 mismatch runs pass
 their pooled nominal gates, but both controls missed the seeded degradation. Item 6
 therefore remains unmet for those records.
 

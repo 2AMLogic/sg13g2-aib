@@ -5,6 +5,7 @@
 #   sim/channel-eye/run_channel_eye.sh ch-spread  # CH-3MM-RC at the declared +-20 % channel R/C
 #                                             # spread, 45 corners x 4 (kr, kc) pairs = 180 units (T-12)
 #   sim/channel-eye/run_channel_eye.sh tc      # L2 wire-bond loopback, 45 corners (test configuration; never a CH claim)
+#   sim/channel-eye/run_channel_eye.sh l1      # L1 on-die loopback, 135 corners (PVT-FULL x three paired R/C settings; TC, never a CH claim)
 #   sim/channel-eye/run_channel_eye.sh t16-xdp2-base-screen  # DR-0034 T-16 re-check: the #251 screen corners
 #                                             # on the cell BEFORE XDp2 changes, both receiver deck modes (8 units)
 #   sim/channel-eye/run_channel_eye.sh t16-xdp2-screen      # the same screen on the cell with the new XDp2 (8 units)
@@ -24,7 +25,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-kind="${1:?usage: run_channel_eye.sh ch|ch-spread|tc|t16-xdp2-base-screen|t16-xdp2-screen|t16-xdp2-grid}"
+kind="${1:?usage: run_channel_eye.sh ch|ch-spread|tc|l1|t16-xdp2-base-screen|t16-xdp2-screen|t16-xdp2-grid}"
 shift
 units=1   # one unit per job: with timeout_s 2400 the fleet rejects more (sim/README.md)
 packed() { python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import gen_channel_eye as g; print(g.SPREAD_UNITS_PER_JOB)' "${HERE}"; }
@@ -36,6 +37,11 @@ case "${kind}" in
     # to keep units x timeout_s under the fleet's per-job ceiling (gen_channel_eye.py).
     units="$(packed)" ;;
   tc) req=request_tc_1g.json ; claim="TC (L2 wire-bond loopback, declared values)" ;;
+  l1) req=request_l1_1g.json
+    claim="TC (L1 on-die loopback: RC model at three paired R/C settings, without route inductance per DR-0009; T-09 peaks and longest single excursions reported only)"
+    # l1 declares timeout_s 480, so the fleet allows floor((3600 - 120) / 480) = 7 units per job:
+    # that keeps its 135-corner grid to 20 submits instead of 135 (one submit costs about 45 s).
+    units=7 ;;
   # DR-0034 (issue #196): the T-16 re-check with the conducting secondary clamp XDp2, on the
   # #251 sizing study's corner conventions (gen_channel_eye.py, t16_requests). Three records:
   # the BASELINE screen on the committed cell before XDp2 changes, so the change is measured

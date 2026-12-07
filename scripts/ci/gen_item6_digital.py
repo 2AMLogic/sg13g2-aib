@@ -50,9 +50,12 @@ DIGITAL = {
              "RX output register, 1.5 cycles each way); analog delays are excluded by the "
              "row itself."),
     "T-29": ("mode-function",
-             "Loopback modes L1 and L2 are selected by control inputs of the RTL; each mode "
-             "is a fixed routing of enumerated signals, simulated per mode, with no variation "
-             "dependence."),
+             "The digital controls are deterministic logic. The RTL tests exercise the RX "
+             "source mux and serializer/deserializer and support the digital bypass only. "
+             "Both electrical fixtures sample rx_wire with l1 = 0. A tied-high group OE "
+             "would pass the bypass tests. The T-29 RTL check for independent group OE "
+             "is open in #484. Issue #446 covers pad release and received bits on each "
+             "fixed electrical path under the proposed DR-0033 interpretation."),
 }
 
 
