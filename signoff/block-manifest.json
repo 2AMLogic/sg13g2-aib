@@ -111,13 +111,6 @@
         ]
       },
       {
-        "file": "sim/mc/records/20261205T103200Z-t16/yield.json",
-        "content_hash": "sha256:ba45d1ef05bee7c1a9450d0817a1196e9ae833cd78148334c438a117100cf9eb",
-        "rows": [
-          "T-16"
-        ]
-      },
-      {
         "file": "sim/mc/records/20261123T094302Z-t19/yield.json",
         "content_hash": "sha256:4a678b113f73b82298f94c173ecbf9f721fe7b7b6efb84b14962e5412573956f",
         "rows": [
@@ -160,11 +153,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:fefba5b9c10bd8e3ca47240ce053b40a0678ba51c370e369be51774fe5e52d72"
+      "content_hash": "sha256:cd378c6fce68873e54b51c2bebc73c63cb06116cc9b1fd9e6be15cf685856691"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:fefba5b9c10bd8e3ca47240ce053b40a0678ba51c370e369be51774fe5e52d72"
+      "content_hash": "sha256:cd378c6fce68873e54b51c2bebc73c63cb06116cc9b1fd9e6be15cf685856691"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -290,7 +283,8 @@
         "id": "T-15"
       },
       {
-        "id": "T-16"
+        "id": "T-16",
+        "gap": "Per-corner 7-sigma mismatch gate unmet at ss/1.080V/-40C and sf/1.080V/27C; see sim/mc/per_corner.md and DR-0035."
       },
       {
         "id": "T-19"

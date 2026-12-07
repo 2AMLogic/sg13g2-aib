@@ -765,14 +765,6 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261205T103200Z-t16/yield.json",
-          "rows": [
-            "T-16"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
           "citation": "sim/mc/records/20261123T094302Z-t19/yield.json",
           "rows": [
             "T-19"
@@ -797,13 +789,16 @@
           {
             "id": "T-14",
             "gap": "no campaign yet; tracked in #136"
+          },
+          {
+            "id": "T-16",
+            "gap": "Per-corner 7-sigma mismatch gate unmet at ss/1.080V/-40C and sf/1.080V/27C; see sim/mc/per_corner.md and DR-0035."
           }
         ],
         "unratified_rows": [],
         "row_sources": {
           "T-10": "asserted",
-          "T-15": "asserted",
-          "T-16": "asserted"
+          "T-15": "asserted"
         }
       }
     },

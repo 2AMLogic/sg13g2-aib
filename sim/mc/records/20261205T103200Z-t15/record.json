@@ -61,10 +61,17 @@
       "high": 10.849036611205413
     },
     "target_sigma": 7.0,
-    "sigma_target_gate": "lower_bound 9.88 >= 7: met",
+    "pooled_status": "pass",
+    "pooled_sigma_target_gate": "lower_bound 9.88 >= 7: met",
     "normality": "rejected",
     "negative_control": "detected",
-    "negative_control_basis": "every degraded draw fails: control yield 0.0 of 900 (control seed 4416), against nominal 1.0; the least-shifted control corner is ff/1.320V/-40C at mean +85.3 ps"
+    "negative_control_basis": "every degraded draw fails: control yield 0.0 of 900 (control seed 4416), against nominal 1.0; the least-shifted control corner is ff/1.320V/-40C at mean +85.3 ps",
+    "scope": "PVT-FULL. Means, sigma and sigma-to-spec statistics are pooled. The per-corner gate determines the status.",
+    "per_corner": {
+      "binding_corner": "ss/1.080V/125C",
+      "min_margin_ps": 19.834001909626245,
+      "corners_below_target": []
+    }
   },
   "negative_control_sizing": {
     "defect": "an extra 1.5 pF at the degraded lane's receiver pad node rxp (Cdeg in edge_lane_deg.inc lane_deg), 2.5x the channel's own 0.6 pF",
@@ -108,5 +115,5 @@
   "runner_klt_version": [
     "0.9.0"
   ],
-  "note": "T-15 PASSES the 7-sigma gate on the DR-0034 pad with the implemented TX on PAD: pooled over the 45-corner grid mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 with lower bound 9.88 against 7; no draw outside +-60 ps, worst +17.0 ps. The negative control detects (DR-0035): the seeded 1.5 pF at the degraded lane's receiver pad node puts all 900 of 900 control draws outside +-60 ps (mean +134.1 ps, sigma 26.0 ps, range +81.8 to +212.4 ps); the least-shifted corner, ff/1.320V/-40C, still clears the limit by 1.42x on its mean. It replaces the 500 fF at rxi that the 2026-11 controls seeded and that no longer detects on this bench (issue #493). Supersedes 20261123T093311Z-t15 (antenna-diode pad, TX behind a second XResd), which stays untouched as append-only evidence; per-corner reading in sim/mc/per_corner.md. The limits, the seeds, the counts and the sigma convention are unchanged; nothing was tuned."
+  "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load. All 45 corners meet the 7-sigma window (DR-0035); the smallest margin is +19.83 ps at ss/1.080V/125C. The pooled sigma-to-spec is 10.37 (lower bound 9.88), a diagnostic summary. Zero of 900 nominal draws lie outside +-60 ps; the binding draw is +17.0 ps. The negative control detects (DR-0035): the seeded 1.5 pF at the degraded lane's receiver pad node puts all 900 of 900 control draws outside +-60 ps (mean +134.1 ps, sigma 26.0 ps, range +81.8 to +212.4 ps); the least-shifted corner, ff/1.320V/-40C, still clears the limit by 1.42x on its mean. It replaces the 500 fF at rxi that the 2026-11 controls seeded and that no longer detects on this bench (issue #493). Supersedes 20261123T093311Z-t15 (antenna-diode pad, TX behind a second XResd), which stays untouched as append-only evidence; per-corner reading in sim/mc/per_corner.md. The limits, the seeds, the counts and the sigma convention are unchanged; nothing was tuned."
 }

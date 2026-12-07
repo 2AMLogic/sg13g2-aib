@@ -8,14 +8,13 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 | T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
 | T-13, T-14 TX skew | not done | #136 |
 | T-15 RX data-to-data skew (CH) | **recorded, passes** | `records/20261205T103200Z-t15/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261123T093311Z-t15/`, which stays as append-only evidence) |
-| T-16 RX data-to-clock skew (CH) | **recorded, passes** | `records/20261205T103200Z-t16/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261123T093311Z-t16/`, which stays as append-only evidence) |
+| T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet at two corners** | `records/20261205T103200Z-t16/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261123T093311Z-t16/`, which stays as append-only evidence) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
-The manifest declares all six under `spec_rows."6.analog"`; the two unmeasured rows (T-13, T-14) are
-declared `gap`s, and since the #398 adoption T-19 is the one recorded failure (the adopted cell's slow
-asymmetric output edge widens the capture aperture past the 150 ps row at the low-supply ss/sf
-corners; #190 tracks the output-stage work), so item 6 / analog reads on that failure plus the
-declared gap set. T-10, T-15 and T-16 pass.
+Item `6.analog` declares gaps for T-13 and T-14 (awaiting campaigns) and for T-16
+(two corners miss the mismatch gate). T-10 and T-15 pass. T-19 fails because the adopted
+cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
+ss/sf corners. Issue #190 tracks the output stage.
 
 ## Method
 
@@ -43,9 +42,9 @@ throwaway `uvx` environment.
 
 Each committed `report.json.gz` holds one entry per corner and draw. `gen_per_corner.py` reads
 the T-10 record and the current T-15 / T-16 records and regenerates [`per_corner.md`](per_corner.md) -- per corner, the
-draw count, mean, sample sigma (n-1, as `klt`), margin-ranked worst draw and draws outside the
-row's limits, with the pooled totals cross-checked against the record (`--check` in CI;
-`klt yield` itself pools the corners and cannot answer this).
+draw count, mean, sample sigma (n-1, as `klt`), margin-ranked worst draw, draws outside the
+row's limits, and nominal sigma-window margin. CI cross-checks the reported statistics and
+the T-15/T-16 item 6 grades against the per-corner draws.
 
 ## T-10
 
@@ -148,16 +147,17 @@ margin; the two-edge DDR disposition at the receiver outputs is recorded in
 
 ### The negative controls on the promoted pad
 
-**2026-12-05 re-run (#493, DR-0035, `records/20261205T103200Z-t15/`, `...-t16/`): both rows
-pass the 7-sigma gate on the DR-0034 pad with the implemented TX on PAD, and both controls
-detect.** At the committed counts and seeds, 0 errored draws in all four reports, T-15 reads
-mean +2.0 ps / sigma 5.6 ps (sigma-to-spec 10.37, lower bound 9.88; 0 of 900 draws outside
-+-60 ps, worst +17.0 ps) and T-16 mean +1.2 ps / sigma 3.7 ps (sigma-to-spec 7.69, lower
-bound 7.43; 0 of 1800 draws outside +-30 ps, worst +13.3 ps). The nominal means are unchanged
-against 2026-11-23; T-16's lower bound moved from 8.38 to 7.43 while four inputs changed at
-once (the pad diode, `XResd`, the TX connection and `XDp2`), so the comparison cannot say
-which moved it. The gate is met and nothing was tuned. The 2026-11 records stay untouched
-(append-only); this re-run supersedes them for the current cell.
+**2026-12-05 re-run (#493, DR-0035, `records/20261205T103200Z-t15/`, `...-t16/`): T-15
+meets the per-corner 7σ gate, T-16 misses it at two corners, and both controls
+detect.** On the DR-0034 pad with the implemented TX on PAD, all four reports have zero
+errored draws. T-15's smallest 7σ margin is +19.83 ps at `ss/1.080V/125C`.
+T-16's upper window edge reaches +33.37 ps at `ss/1.080V/-40C` and +31.82 ps at
+`sf/1.080V/27C`, outside ±30 ps. See [the per-corner tables](per_corner.md).
+All 900 T-15 and 1800 T-16 nominal draws are within their limits. The worst
+observed draws are +17.0 ps and +13.3 ps. The pooled sigma-to-spec estimates
+are 10.37 (lower bound 9.88) and 7.69 (lower bound 7.43). T-16's pooled lower
+bound was 8.38 on 2026-11-23. The pad diode, `XResd`, TX connection and `XDp2`
+all changed between the two campaigns.
 
 **The control's seeded defect is now an extra 1.5 pF at the degraded lane's receiver pad
 node** (`rxp`; `Cdeg` in `edge_lane_deg.inc`), 2.5x the channel's own 0.6 pF. Through
@@ -245,8 +245,9 @@ append-only evidence; nothing was tuned.
 
 ## Assumptions for ratification (not in the spec)
 
-- The skew and capture rows (open, #136 to #138) read "14 sigma peak-to-peak" as a signed
-  lane-to-lane difference with limits +-bound and `target_sigma` 7.
+- The TX skew campaigns (#136) interpret "14 sigma peak-to-peak" as a signed
+  lane-to-lane difference with limits +-bound and `target_sigma` 7. For RX skew,
+  the per-corner rule is in [DR-0035](../../spec/decisions/0035-t15-t16-negative-control-seeds-the-receiver-pad-node.md).
 - T-19 (#138) is a one-sided width limit (150 ps) graded at `target_sigma` 7, the one-sided reading of the same
   14 sigma peak-to-peak; the negedge flop (same cell, inverted clock) is not run as a second measurement and
   no posedge/negedge difference was estimated; setup and hold are quantised to the 10 ps sweep step

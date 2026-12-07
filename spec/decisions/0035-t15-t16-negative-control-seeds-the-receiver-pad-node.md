@@ -1,16 +1,12 @@
 # DR-0035: the T-15 / T-16 negative controls seed the receiver pad node (1.5 pF)
 
-**Status**: proposed; ratified by the merge of the pull request that carries it (DR-0001,
-issue #493). No operator ruling is involved: the seeded defect of a negative control is bench
-apparatus, not a spec row, and this record changes no limit, target or nominal row. The
-builder does not ratify it.
+**Status**: proposed, for ratification by the merge of PR #495 (DR-0001, issue #493).
 **Numbering**: DR-0035. Checked at build time against `origin/main` @ `12f028b` and the open
 pull requests: `0019` is held by #168, `0021` by the branch for #177, `0032` by #485 and
 `0033` by #188. Evidence written under this number keeps it if the record is renumbered
 (DR-0031's rule).
-**Rows**: T-15, T-16 (their `SIM-MC` negative controls only). **Amends**: the seeded defect of
-the controls `415a6f2` introduced, which DR-0031's direct-drive bench left undetecting. No
-spec row or limit changes.
+**Rows**: T-15, T-16 (`SIM-MC`). **Amends**: the seeded defect introduced in `415a6f2`
+and spells out how DR-0013's statistical convention applies to these PVT-FULL rows.
 
 ## Context
 
@@ -67,6 +63,17 @@ capacitor on `rxp` loads the measured node directly.
    control bench that is not carried into the sweep fails `gen_mc.py --check` in CI, so the
    committed sweep stays a sweep of the bench the controls run (the `tb_t10_ctl` pattern,
    #202).
+4. **Apply the 7σ mismatch gate at every PVT-FULL corner.** For each corner, estimate
+   its mean µ and sample standard deviation s (n−1) from that corner's nominal draws.
+   The smaller of (µ − 7s) − lower limit and upper limit − (µ + 7s) is the window
+   margin. Every corner needs a margin of at least zero. The smallest margin identifies
+   the binding statistical corner. Report the observed draw extrema and control detection
+   alongside the grade. The limits are ±60 ps for T-15 and ±30 ps for T-16 at 1 Gb/s.
+   This follows the T-10 precedent of applying its own 3σ gate per corner.
+   A pooled distribution mixes changes in the PVT means with local mismatch, so its
+   capability score and confidence interval are diagnostic. The corner windows are
+   sample estimates. The observed draw counts and the pooled confidence interval each
+   describe their own sample and scope.
 
 **Rejected:**
 
@@ -78,9 +85,6 @@ capacitor on `rxp` loads the measured node directly.
 - *Moving the measurement to `rxi`.* It would redefine the nominal rows, which are not this
   decision's to change.
 
-**Not changed:** the nominal benches, the limits, the seeds, the counts, the `target_sigma`
-convention and the 2026-11 records, which stay as append-only evidence.
-
 ## Result
 
 Both campaigns were re-run on the batch fleet at the committed seeds and counts (T-15: 20
@@ -91,7 +95,9 @@ runner klt 0.9.0.
 
 | | T-15 (`records/20261205T103200Z-t15/`) | T-16 (`records/20261205T103200Z-t16/`) |
 |---|---|---|
-| Nominal | **pass**: mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower bound 9.88 against 7); 0 of 900 draws outside ±60 ps, worst +17.0 ps | **pass**: mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower bound 7.43 against 7); 0 of 1800 draws outside ±30 ps, worst +13.3 ps |
+| Nominal draws | 0 of 900 outside ±60 ps, worst +17.0 ps | 0 of 1800 outside ±30 ps, worst +13.3 ps |
+| Per-corner 7σ gate | **pass**, 45 of 45 corners. Binding corner `ss/1.080V/125C`, upper edge +40.17 ps, margin +19.83 ps | **unmet**, 43 of 45 corners. Binding corner `ss/1.080V/-40C`, upper edge +33.37 ps, margin −3.37 ps (6.20σ to spec). At `sf/1.080V/27C` the window is [−31.46, +31.82] ps, margin −1.82 ps (6.60σ) |
+| Pooled diagnostics | mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower bound 9.88) | mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower bound 7.43) |
 | Control | **detected**: 900 of 900 draws outside ±60 ps; mean +134.1 ps, sigma 26.0 ps, range +81.8 to +212.4 ps | **detected**: 900 of 900 draws outside ±30 ps; mean -109.0 ps, sigma 17.8 ps, range -164.8 to -72.9 ps |
 | Least-shifted control corner | `ff/1.320V/-40C`, mean +85.3 ps (1.42x) | `ff/1.320V/-40C`, mean -78.6 ps (2.62x) |
 | Most-shifted control corner | `ss/1.080V/125C`, mean +202.7 ps | `ss/1.080V/125C`, mean -150.6 ps |
@@ -104,7 +110,8 @@ Against the 2026-11-23 records (antenna-diode pad, TX behind a second `XResd`: T
 -1.3 ps / sigma 5.4 ps, T-16 -0.3 ps / 3.4 ps) the nominal means are unchanged and T-16's
 sigma-to-spec lower bound moved from 8.38 to 7.43. Four inputs changed at once between the
 two campaigns (the pad diode, `XResd`, the TX connection and `XDp2`), so the comparison cannot
-say which moved it. The gate is still met and nothing was tuned.
+say which moved it. The T-16 SIM-MC signoff gap records the two corners that miss the
+7σ gate. See [the generated per-corner results](../../sim/mc/per_corner.md).
 
 **T-13 / T-14 do not share the exposure** (issue #493, item 3). Their controls (#136, PR #168)
 seed 2 pF on the measured TX pad node itself, with no resistor between the seeded node and the
