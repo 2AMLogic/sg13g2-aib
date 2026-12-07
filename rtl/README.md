@@ -36,13 +36,13 @@ front of the TX input register is timed there, post-route.
 `INJECT_BUG_SHIFT_EDGE` (negative control): TX skips the shift at
 position 19 (bit 19 stays on the faulty wire).
 
-## aib_datapath.v: T-02 DDR/SDR serializer, deserializer, T-29 L1 select, T-27 latency
+## aib_datapath.v: T-02 DDR/SDR serializer, deserializer, digital bypass, T-27 latency
 
 `aib_datapath #(N)` instantiates N `aib_tx_slice` + `aib_rx_slice` pairs, one per
 wire (N = 20 default, 8 fallback, T-03). The design follows AIB 1.2 sections
 2.1.3.1-2.1.3.2 (DDR data exchange) and 2.1.7 Table 9 (latency); no text is copied
-and no conformance is claimed. The spare wires of T-05 are `shift_redundancy.v`'s
-and are not in this module.
+and no conformance is claimed. The T-05 remaps in `shift_redundancy.v` add two spares per direction.
+The wrapper instantiates this datapath at N = 22 to carry all 22 physical lanes.
 
 | Port | Meaning |
 |---|---|
@@ -50,10 +50,23 @@ and are not in this module.
 | `rx_clk` | RX forwarded clock, already centred in the data eye (the DLL's job; the bench uses `clk` delayed a quarter cycle) |
 | `rst_n` | asynchronous active-low reset of every register |
 | `sdr` | 0 = DDR, 1 = SDR test mode (TX side): `tx_d0` is held for the whole cycle and `tx_d1` is ignored |
-| `l1` | 1 = L1 on-die loopback: each RX slice samples its own `tx_wire` instead of `rx_wire` (`spec/test-configuration.md`, "L1"). The digital select only; the TopMetal2 route is layout work |
+| `l1` | 1 = **digital** loopback: each RX slice samples its own `tx_wire` instead of `rx_wire`. The select function only — this path contains no I/O cell, pad or route, so it is **not** the L1 electrical path of `spec/test-configuration.md` (DR-0033); the port name predates that record |
 | `tx_d0`, `tx_d1` | the two bits per wire per cycle; `d0` goes out first |
 | `tx_wire`, `rx_wire` | the N wires out and in |
 | `rx_q0`, `rx_q1` | the received word, `q0` the first bit; in SDR `q1` repeats `q0` and carries no data |
+
+**T-29 supporting evidence (DR-0033).** `l1_round_trip_ddr`, `l1_round_trip_sdr`
+and `l1_ignores_rx_wire` exercise the RX source mux and the serializer/deserializer.
+At `l1 = 1` the RX samples its own `tx_wire`. Both electrical fixtures use
+`l1 = 0` to sample the real RX cell on `rx_wire`. Tying the group OE high
+would leave these digital bypass tests green.
+
+The `aib_channel_dir` wrapper has 22 outbound wires on `clk` and 22 inbound wires
+on `rx_clk` (20 data plus two spares per direction). DR-0033 describes fixed-path test fixtures
+where a paired inbound group receives bits from the enabled outbound group. The RTL
+check for independent group OE is open in #484. Issue #446 checks pad release and
+received bits on both electrical paths. The T-29 target still calls for both paths to
+be selectable per group.
 
 ### Cycle accounting (T-27)
 

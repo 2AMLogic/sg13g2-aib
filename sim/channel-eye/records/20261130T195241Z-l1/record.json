@@ -1,0 +1,181 @@
+{
+  "record": "channel-eye",
+  "utc_stamp": "20261130T195241Z",
+  "kind": "simulated",
+  "family": "l1",
+  "claim_scope": "TC (L1 on-die loopback: declared RC route emulating CH-3MM-RC R and C within +-20 %, no route inductance per DR-0009; not extracted from layout)",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "klt_exit_code": 0,
+  "corners": 135,
+  "rows": {
+    "T-01": {
+      "verdict": "pass",
+      "pass": 270,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_tt/mixed/-40C/kc_l1=0.8,kr_l1=0.8",
+        "measurement": "t01_dout_edges_a",
+        "value": 64.0,
+        "why": "smallest margin"
+      }
+    },
+    "T-09": {
+      "verdict": "pass",
+      "pass": 2160,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_tt/mixed/-40C/kc_l1=0.8,kr_l1=0.8",
+        "measurement": "t09_dwell_over_a",
+        "value": 0.0,
+        "why": "smallest margin"
+      }
+    },
+    "T-26": {
+      "verdict": "reported",
+      "pass": 540,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    }
+  },
+  "param_groups": {
+    "kc_l1=0.8,kr_l1=0.8": {
+      "corners": 45,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "pass": 90,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/mixed/-40C/kc_l1=0.8,kr_l1=0.8",
+            "measurement": "t01_dout_edges_a",
+            "value": 64.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "pass": 720,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/mixed/-40C/kc_l1=0.8,kr_l1=0.8",
+            "measurement": "t09_dwell_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "reported",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        }
+      }
+    },
+    "kc_l1=1,kr_l1=1": {
+      "corners": 45,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "pass": 90,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/mixed/-40C/kc_l1=1,kr_l1=1",
+            "measurement": "t01_dout_edges_a",
+            "value": 64.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "pass": 720,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/mixed/-40C/kc_l1=1,kr_l1=1",
+            "measurement": "t09_dwell_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "reported",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        }
+      }
+    },
+    "kc_l1=1.2,kr_l1=1.2": {
+      "corners": 45,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "pass": 90,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/mixed/-40C/kc_l1=1.2,kr_l1=1.2",
+            "measurement": "t01_dout_edges_a",
+            "value": 64.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "pass": 720,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/mixed/-40C/kc_l1=1.2,kr_l1=1.2",
+            "measurement": "t09_dwell_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "reported",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        }
+      }
+    }
+  },
+  "energy_label": "T-26 energy per bit is SIMULATED; no measurement exists",
+  "batch_job_ids": [
+    "klt-sim-b8252d018aa7",
+    "klt-sim-c37637ce2e13",
+    "klt-sim-b0c6cfbe5a21",
+    "klt-sim-710c71141af9",
+    "klt-sim-4a52fe612e65",
+    "klt-sim-cc91ddcbd290",
+    "klt-sim-7f4c5fe5993d",
+    "klt-sim-fb6d114f4053",
+    "klt-sim-f0ff67a89943",
+    "klt-sim-25a8efc3e818",
+    "klt-sim-207906eaca93",
+    "klt-sim-27d3395b5f46",
+    "klt-sim-b823417e7f80",
+    "klt-sim-040a7e15661f",
+    "klt-sim-051af63a7c64",
+    "klt-sim-ff3d943fa175",
+    "klt-sim-297a078004cd",
+    "klt-sim-2a2afafd1a4a",
+    "klt-sim-0ddb651332d2",
+    "klt-sim-7352a5bf8e0a"
+  ],
+  "runner_klt_version": [
+    "0.9.0"
+  ]
+}

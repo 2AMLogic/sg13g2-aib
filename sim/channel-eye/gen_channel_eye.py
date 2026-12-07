@@ -6,7 +6,8 @@ Stdlib only. Usage (from anywhere):
   python3 -I sim/channel-eye/gen_channel_eye.py --check  # exit 1 if they are stale
 
 Generated: prbs7_stim.inc, request_ch_1g.json, request_ch_spread_1g.json,
-request_tc_1g.json, request_t16_xdp2_screen.json, request_t16_xdp2_grid.json.
+request_tc_1g.json, request_l1_1g.json, request_t16_xdp2_screen.json,
+request_t16_xdp2_grid.json.
 
 Timing: UI 1000 ps (1 Gb/s DDR, 500 MHz forwarded clock). The stimulus is the cyclic
 PRBS-7 sequence (x^7 + x^6 + 1) with the last WARM bits prepended, so the waveform is
@@ -42,6 +43,17 @@ EYE_H_V = 0.09            # +-90 mV (T-18)
 SUPPLIES = ["vdd_atx", "vdd_arx", "vdd_btx", "vdd_brx", "vdd_ctx", "vdd_crx"]
 RX = {"a": "vdd_arx", "b": "vdd_brx", "c": "vdd_crx", "cb": "vdd_crx"}
 PINS = {"a": "rxa", "b": "rxb", "c": "rxc", "cb": "rxcb"}
+# L1 samples three paired R/C settings within the route's independent +-20 % tolerances.
+L1_RC = [0.8, 1.0, 1.2]
+L1_UNITS = 45 * len(L1_RC)   # PVT-FULL x the three R/C pairs
+L1_UNITS_PER_JOB = 7         # floor((3600 - 120) / 480); run_channel_eye.sh l1 uses the same cap
+# L1 reports all measurements. Its RC model omits route inductance, so its T-09 peaks and
+# longest single excursions (t09_longest_*, #501) carry no physical-route grade.
+GRADED = {
+    "ch": {"T-01", "T-09", "T-15", "T-16", "T-18", "T-26"},
+    "tc": {"T-09"},
+    "l1": set(),
+}
 # T-12: the declared +-20 % channel R/C spread, as the zipped (kr, kc) axis of one request.
 # `corners.params` is zipped by index, not crossed, so the four combinations are spelled out.
 # R and C spread independently and which combination binds differs by row, so all four are
@@ -331,8 +343,9 @@ def t01_bit_compare():
 
 def measurements(kind):
     ch = kind == "ch"
+    graded = GRADED[kind]
     m = []
-    lim = lambda **k: {"limits": k} if ch else {}
+    lim = lambda row, **k: {"limits": k} if row in graded else {}
     start, end, _ = edge_lag_window()
     for lane, rx in (("a", "vdd_arx"), ("b", "vdd_brx")):
         x = f"({native(f'v(dout{lane})')}-0.5*{native(f'v({rx})')} gt 0)"
@@ -363,17 +376,17 @@ def measurements(kind):
         rx = RX[lane]
         top, vd = f"vecmax({native(f'v({pin})')})", f"vecmax({native(f'v({rx})')})"
         m.append(meas(f"t09_over_{lane}", unit="ratio", spec_row="T-09", expr=f"({top}-{vd})/{vd}",
-                      limits={"max": T09_VOA}))
+                      **lim("T-09", max=T09_VOA)))
         m.append(meas(f"t09_under_{lane}", unit="ratio", spec_row="T-09", expr=f"(0-vecmin({native(f'v({pin})')}))/{vd}",
-                      limits={"max": T09_VOA}))
+                      **lim("T-09", max=T09_VOA)))
         for tag, over in (("over", True), ("under", False)):
             m.append(meas(f"t09_longest_{tag}_{lane}", unit="s", spec_row="T-09",
-                          expr=t09_longest_expr(pin, rx, over), limits={"max": T09_TOD_S}))
+                          expr=t09_longest_expr(pin, rx, over), **lim("T-09", max=T09_TOD_S)))
     p = lambda a: f"v({a})*i({a})"
     e = (f"-({p('vdd_atx')}+{p('vdd_arx')}+({p('vdd_ctx')}+{p('vdd_crx')})/{N_WIRES})/{PERIOD}")
     m.append(meas("t26_energy_per_bit_simulated_j", unit="J", spec_row="T-26",
                   spice=f".meas tran t26_energy_per_bit_simulated_j INTEG par('{e}') FROM={T0_NS}n TO={T1_NS}n",
-                  **lim(max=1e-12)))
+                  **lim("T-26", max=1e-12)))
     for nm, srcs in (("e_lane_a_tx_j", ["vdd_atx"]), ("e_lane_a_rx_j", ["vdd_arx"]),
                      ("e_clock_lane_j", ["vdd_ctx", "vdd_crx"])):
         pw = "+".join(p(s) for s in srcs)
@@ -382,11 +395,21 @@ def measurements(kind):
     if ch:  # T-15 / T-16: single-instance half only; the array and Monte Carlo half is #44
         t15, t16 = skew_pairs()
         for nm, card in t15:
-            m.append(meas(nm, unit="s", spec_row="T-15", spice=card, limits={"min": -0.06e-9, "max": 0.06e-9}))
+            m.append(meas(nm, unit="s", spec_row="T-15", spice=card, **lim("T-15", min=-0.06e-9, max=0.06e-9)))
         for e in t16:
             m.append(meas(e["name"], unit="s", spec_row="T-16", spice=e["card"],
-                          limits={"min": 0.5e-9 - 0.03e-9, "max": 0.5e-9 + 0.03e-9}))
+                          **lim("T-16", min=0.5e-9 - 0.03e-9, max=0.5e-9 + 0.03e-9)))
     return m
+
+
+def corners(kind):
+    """The PVT-FULL grid, plus L1's zipped +-20 % R/C axis (3 points, so 135 corners)."""
+    c = pvt_full.corners(SUPPLIES)
+    if kind == "l1":
+        # zipped by index: R and C move together, so the -20 %, nominal and +20 % points
+        # of the route are three corners each, never folded into nominal.
+        c["params"] = {"kr_l1": list(L1_RC), "kc_l1": list(L1_RC)}
+    return c
 
 
 def request(kind):
@@ -395,15 +418,23 @@ def request(kind):
         "models": {"pdk": "ihp-sg13g2", "lib": pvt_full.LIB_MOS},
         "netlist": f"tb_{kind}.cir",
         "backend": "batch",
-        "corners": pvt_full.corners(SUPPLIES),
+        "corners": corners(kind),
         "analysis": {"kind": "tran", "args": f"{TRAN_STEP_PS}p {T1_NS}n 0 5p", "linearize": True},
         "measurements": measurements(kind),
         # measured ~8 s of ngspice per ns of stimulus at mos_tt/1.2 V/27 C: ~1100 s per corner
+        # L1 declares 480 s -- still 16x the measured cost (~22-30 s per full 141 ns corner,
+        # sim/README.md) -- because the fleet's units-per-job ceiling is
+        # floor((3600 - 120) / timeout_s): at 2400 s that is 1, which would make L1's 135-corner
+        # grid 135 one-unit jobs, and submitting one job takes about 45 s. At 480 s it is 7.
+        # ch/tc keep 2400 s, the value their committed records were produced with.
         "options": {"osdi_preload": pvt_full.osdi_preload(),
-                    "timeout_s": 2400},
+                    "timeout_s": 480 if kind == "l1" else 2400},
     }
     if kind == "ch":  # T-01's reference (#499): klt appends it to every corner deck
         r["stimulus"] = t01_reference()
+    elif kind == "l1":
+        # Split 135 units into 20 jobs to fit the fleet's per-job ceiling.
+        r["remote"] = {"hosts": -(-L1_UNITS // L1_UNITS_PER_JOB)}
     return r
 
 
@@ -480,7 +511,7 @@ def t16_requests() -> dict:
 
 def outputs():
     o = {"prbs7_stim.inc": stim_include()}
-    for k in ("ch", "tc"):
+    for k in ("ch", "tc", "l1"):
         o[f"request_{k}_1g.json"] = json.dumps(request(k), indent=2) + "\n"
     o["request_ch_spread_1g.json"] = json.dumps(spread_request(), indent=2) + "\n"
     o.update({name: json.dumps(req, indent=2) + "\n" for name, req in t16_requests().items()})

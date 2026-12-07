@@ -33,8 +33,8 @@ For `6.analog`, T-10 passes and T-19 fails. T-13/T-14 await their first campaign
 and T-15/T-16 await mismatch runs on the promoted pad.
 `7.analog` `check_failed` — four cited `klt pex` runs extracted
 the I/O cells and graded nothing; `8.analog` and `8.digital` `check_failed` —
-the item-8 aggregate envelopes read `fail` (9 pass, 2 fail, 19
-not-yet-measured, of 30 spec rows). No spec row has been measured post-layout;
+the item-8 aggregate envelopes read `fail` (10 pass, 2 fail, 18
+not-yet-measured). The failing rows are T-09 in the L2 wire-bond setup and T-19. No spec row has been measured post-layout;
 every number here is simulated. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
 DRC signoff — the latch-up and pad rules are not transcribed, the deck has no
@@ -91,7 +91,7 @@ see [`spec/test-configuration.md`](spec/test-configuration.md).
 
 | Parameter (row) | Target | Fallback | Stretch |
 |---|---|---|---|
-| Rate per wire, DDR (T-01) | 1 Gb/s (500 MHz forwarded clock) | 500 Mb/s | 2 Gb/s |
+| Rate per wire, DDR (T-01) | 1 Gb/s per wire (500 MHz forwarded clock) | 500 Mb/s | 2 Gb/s per wire (stretch goal) |
 | Data wires per direction (T-03) | 20 TX + 20 RX + forwarded clock | 8 + 8 | 40 + 40 |
 | Spare wires (T-05) | 2 per channel, shift redundancy | none | — |
 | Signalling (T-06) | unterminated, full-rail CMOS at VDDIO (1.2 V) | — | reduced swing |
@@ -101,6 +101,15 @@ see [`spec/test-configuration.md`](spec/test-configuration.md).
 | I/O cell pitch (T-22) | 55 µm | 80 µm | 40 µm |
 | Energy per bit, TX + RX (T-26, simulated) | ≤ 1 pJ/bit | ≤ 2 pJ/bit | ≤ 0.5 pJ/bit |
 | Signoff (T-30) | DRC + LVS clean, I/O column included | — | — |
+
+**Rate per wire (T-01).** The DDR target is **1 Gb/s per wire**; **2 Gb/s per wire** is a
+stretch goal, not a recorded result. The 1 Gb/s point is simulated, pre-layout, over the
+modeled die-to-die channel (CH): the corrected channel-eye spread record
+([`20261205T111232Z-ch-spread`](sim/channel-eye/records/20261205T111232Z-ch-spread/README.md))
+counts 57 DOUT transitions on each lane at all 180 corners — PVT-FULL at each of the four
+R/C pairs of CH-3MM-RC's ±20 % spread, with the declared 100 fF far-end load — 360 of 360
+passing. An edge count at the rate over the modeled channel, not a BER, not the test
+configuration, not silicon.
 
 Maturity ladder: spec ratified → I/O cell simulated across PVT → channel
 simulated end to end over the channel model → I/O column DRC-clean →

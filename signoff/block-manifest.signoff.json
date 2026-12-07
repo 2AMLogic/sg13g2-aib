@@ -573,7 +573,7 @@
           },
           {
             "id": "T-09",
-            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+            "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the peak limit at four pins; the longest excursion passes. The historical TC pass used an overdamped bench."
           },
           {
             "id": "T-15",
@@ -605,7 +605,7 @@
           },
           {
             "id": "T-29",
-            "gap": "no loopback mux exists in design/, so L1/L2 cannot be exercised; also a TC row. Tracked in #176"
+            "gap": "current-cell TC evidence for independent group enables and the received bit sequence through L1 and L2 is pending (#446)"
           }
         ],
         "unratified_rows": [],
@@ -815,13 +815,13 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:305542b0f92867bf559c1aebe1f7492447808c46d4cd7a1f5424517d8817c327",
+          "content_hash": "sha256:2c2daf3d6457cb871f3474067b6d94aad1ae59694bfa868af48b710ef9dbe211",
           "status": "ratified",
           "row_count": 5
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
-          "content_hash": "sha256:61bd5b77ddf08093c8b8481fa7372e02a3ed8d16633e09084f275194213331e2",
+          "content_hash": "sha256:bfba577f8337ea5c9b5033acdb5deaaab1de933fdd11e35412dc3e8b76de8478",
           "rows": [
             {
               "id": "T-02",
@@ -846,7 +846,7 @@
             {
               "id": "T-29",
               "class": "mode-function",
-              "reason": "Loopback modes L1 and L2 are selected by control inputs of the RTL; each mode is a fixed routing of enumerated signals, simulated per mode, with no variation dependence."
+              "reason": "The digital controls are deterministic logic. The RTL tests exercise the RX source mux and serializer/deserializer and support the digital bypass only. Both electrical fixtures sample rx_wire with l1 = 0. A tied-high group OE would pass the bypass tests. The T-29 RTL check for independent group OE is open in #484. Issue #446 covers pad release and received bits on each fixed electrical path under the proposed DR-0033 interpretation."
             }
           ]
         }
