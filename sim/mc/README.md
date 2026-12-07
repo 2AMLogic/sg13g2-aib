@@ -19,8 +19,8 @@ ss/sf corners. Issue #190 tracks the output stage.
 ## Method
 
 `gen_mc.py` writes one nominal and one negative-control `klt sim` request per row, the
-T-10 control bench `tb_t10_ctl.cir` and the T-15 / T-16 control sizing sweep (`--check` for
-staleness; CI runs it). Each Monte Carlo request is the
+T-10 control bench `tb_t10_ctl.cir`, the T-15 / T-16 control benches `tb_t1{5,6}_ctl.cir` and the
+T-15 / T-16 control sizing sweep (`--check` for staleness; CI runs it). Each request is the
 45-corner PVT-FULL grid of `sim/pvt_full.py` with `mos_<corner>_mismatch` process sections (the
 PDK's per-instance mismatch sections), `monte_carlo.vary: mismatch`, a recorded seed, and goes to
 the batch fleet; the negative control is a bench copy of the cell with a seeded degradation. The
@@ -102,6 +102,13 @@ delay minus the nominal 0.5 UI. Measured cost is about 0.5 s (T-15) and 0.7 s (T
 per unit, against about 22 s per corner for the PRBS bench. Limits +-60 ps / +-30 ps, `target_sigma` 7
 (signed difference; see below). 45 corners, seeds 4415 / 4420, negative-control seeds 4416 / 4421.
 Both supplies of every block move together on the grid (`vdd_*` in lockstep, as the channel-eye grid).
+
+`tb_t15_ctl.cir` and `tb_t16_ctl.cir` are generated from their nominal benches, not kept as
+hand-edited copies (#506): `gen_mc.py` includes `edge_lane_deg.inc` in place of `edge_lane.inc`,
+switches the degraded lane instance to `lane_deg` (`Xb` in T-15, `Xa` in T-16) and renames the
+header's first line; everything else is copied verbatim. A stimulus edit therefore reaches the
+control on regeneration, and one that is not regenerated fails `gen_mc.py --check` on the control
+instead of moving the yield comparison by something other than the seeded defect.
 
 N from the `klt yield` sample-size verdict of a 20-draw pilot (confidence 0.95, CI half-width
 0.01): T-15 needs 170 (900 recorded, the pilot run itself); T-16 needs 1318 (`required_n` in `record.json` and `yield.json`), so 40 draws per corner

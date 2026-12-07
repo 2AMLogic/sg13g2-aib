@@ -122,7 +122,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:305542b0f92867bf559c1aebe1f7492447808c46d4cd7a1f5424517d8817c327"
+          "content_hash": "sha256:2c2daf3d6457cb871f3474067b6d94aad1ae59694bfa868af48b710ef9dbe211"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
