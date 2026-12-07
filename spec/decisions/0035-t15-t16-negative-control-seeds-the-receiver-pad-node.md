@@ -69,7 +69,9 @@ capacitor on `rxp` loads the measured node directly.
    margin. Every corner needs a margin of at least zero. The smallest margin identifies
    the binding statistical corner. Report the observed draw extrema and control detection
    alongside the grade. The limits are ±60 ps for T-15 and ±30 ps for T-16 at 1 Gb/s.
-   This follows the T-10 precedent of applying its own 3σ gate per corner.
+   T-10 reports a per-corner mean ± 3σ window (`sim/mc/README.md`, `per_corner.md`),
+   but its row status came from the pooled `klt yield` σ-to-spec; making the per-corner
+   window binding is new in this decision.
    A pooled distribution mixes changes in the PVT means with local mismatch, so its
    capability score and confidence interval are diagnostic. The corner windows are
    sample estimates. The observed draw counts and the pooled confidence interval each
