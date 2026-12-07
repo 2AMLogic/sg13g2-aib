@@ -3,7 +3,7 @@
   "kind": "mixed-signal",
   "partition_boundary": {
     "analog": "I/O cells: data TX driver and RX receiver, clk/clkb forwarded-clock driver and receiver, pad/ESD structure; cells aib_tx_data, aib_rx_data, aib_tx_clk, aib_rx_clk, aib_pad_esd (design/); nets PAD, PADI, CLK_PAD, CLKB_PAD, VDDIO, VSS",
-    "digital": "synthesized data path: lane mux, shift redundancy, DDR registers; rtl/aib_datapath.v, driving the analog cells' DIN, OE, PUN, PD, CLK_D, CLKB_D and reading DOUT, CLK_O, CLKB_O"
+    "digital": "aib_channel_dir contains the synthesized lane remaps and aib_datapath DDR registers. The integration must connect DIN/DOUT and the forwarded-clock nets CLK_D/CLKB_D and CLK_O/CLKB_O. The behavioral wrapper models the column's shared OE as input aib_wire_group.oe. The chip integration supplies OE and the weak-pull controls PUN and PD."
   },
   "evidence": {
     "1.digital": {
@@ -115,7 +115,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:2c2daf3d6457cb871f3474067b6d94aad1ae59694bfa868af48b710ef9dbe211"
+          "content_hash": "sha256:b138f05b8bd51e4423a9ef95da1211e0a1341fbb14d0f994d63299a0c9da6584"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
