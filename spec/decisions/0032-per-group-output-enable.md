@@ -12,9 +12,10 @@ Filed from #484, the finding F4 of the EE ratification key on #188.
 ## Context
 
 T-28 ("Tristate and weak pulls on every pin") lists `RTL` (control) among its verification
-legs, and T-29 asks for loopback selection "per wire group". DR-0019 (proposed in #188)
-resolves that selection onto the group's `OE`: a group is put in loopback by enabling its
-TX and taken out by tristating it. No RTL carried such a control.
+legs, and T-29 asks for loopback selection "per wire group". DR-0019 (proposed in #188, open)
+would map that selection onto the group's `OE`: a group is put in loopback by enabling its
+TX and taken out by tristating it. That mapping is #188's, not this record's. No RTL
+carried such a control.
 `git grep -niE '\boe\b|output.?enable|tristate' -- rtl` returns nothing on `main` @
 `b748ba5`, and `rtl/aib_datapath.v`'s only controls are `sdr` and `l1` (lines 14-15).
 
@@ -46,8 +47,11 @@ What exists on `main` @ `b748ba5` (2026-12-04):
    register.** A wire group is one `aib_datapath` instance: the N wires that share one
    forwarded clock (N = 20, 8 in the T-03 fallback, 22 with the T-05 spares in
    `aib_channel_dir`). `oe` = 1, the group's TX pins
-   follow the serializer; `oe` = 0, they are released. This is the granularity DR-0019
-   resolves T-29 onto and the granularity the drawn column has.
+   follow the serializer; `oe` = 0, they are released. The basis is T-29's own
+   "selectable per wire group" (`spec/target-spec.md`, line 71) and the drawn column,
+   which already has one shared `OE` for its 24 TX units. This choice does not depend on
+   #188. The proposed mapping of L1/L2 selection onto `OE` is DR-0019's, attributed to
+   #188 (open); if #188 changes, this placement stands.
 2. **`aib_wire_group` models the port at a group's pins.** It instantiates
    `aib_datapath #(N)` directly. At integration the enclosing top must route a separate
    `oe` input to the TX column alongside the 22 wires from `aib_channel_dir`.
@@ -66,13 +70,26 @@ What exists on `main` @ `b748ba5` (2026-12-04):
    at power-up and throughout reset, as required by the
    [wire-group integration requirements](../test-configuration.md#wire-group-integration-requirements).
    No committed netlist joins these blocks yet.
-5. **The caller controls release during reset.** `rst_n` resets the datapath. The wrapper
-   uses `oe` directly, so asserting reset with `oe = 1` still enables the drivers. The
-   bench supplies `oe = 0` to both groups and checks each data bus three times during
-   reset in `start()`. The `both_released` test keeps both enables low after reset.
+5. **The caller controls release during reset, and the column's OE source must enforce it.**
+   `rst_n` resets the datapath. The wrapper uses `oe` directly, so asserting reset with
+   `oe = 1` still enables the drivers: in a one-lane Icarus probe with `rst_n` low,
+   changing only `oe` gave `oe = 0, tx_pin = z`, then `oe = 1, tx_pin = 0`. The bench
+   supplies `oe = 0` to both groups and checks each data bus three times during reset in
+   `start()`. The `both_released` test keeps both enables low after reset.
+   The requirement sits on the physical OE source, not on a gate in the wrapper, because
+   the column's `OE` net is driven at the integration top, and that net
+   must already be low while the supplies ramp. A gate inside the
+   wrapper (`oe & rst_n`) would cover only the reset-asserted interval of the
+   behavioral model. It would not cover power-up before `rst_n` is defined, and it would
+   add a path from `rst_n` into the pins that the drawn column does not have. It is not
+   adopted here. Power-up and reset are checked at the column's actual `OE` input,
+   as `spec/test-configuration.md` (Wire-group integration requirements) states; that
+   check belongs to the integration (#487 for the pull controls), and nothing in
+   this record performs it.
 6. **Select at most one weak pull, and only while the strong driver is released.**
    With `OE = 0`, the legal cell inputs `(PUN, PD)` are `(0, 0)` for pull-up,
-   `(1, 1)` for pull-down and `(1, 0)` for neither. With `OE = 1`, use `(1, 0)`.
+   `(1, 1)` for pull-down and `(1, 0)` for neither. "Neither" is T-28's selectable
+   no-pull mode, kept for externally driven or biased nets. With `OE = 1`, use `(1, 0)`.
    Forbid `(0, 1)` in all states. In `design/aib_tx_data.spice` that combination
    connects VDDIO to VSS through both pull resistors. On an otherwise undriven pad
    they form a divider near the RX reference, nominally VDDIO/2.
@@ -80,6 +97,18 @@ What exists on `main` @ `b748ba5` (2026-12-04):
    enforce this rule. It follows [sky130-io-ring GF.3](https://github.com/2AMLogic/sky130-io-ring/blob/053b0e9/spec/io-ring.md).
    The DC bench measures each pull separately. #487 owns the selection logic, its
    reset setting, and RTL checks of these rules at the column's shared pull inputs.
+   **A released pad with both pulls off has no guaranteed level.** With `OE = 0` and
+   `(PUN, PD) = (1, 0)` all four paths are off (`design/aib_tx_data.spice`, lines 4-21),
+   and the data receiver has a supply-referenced threshold and no enable
+   (`design/aib_rx_data.spice`, lines 3-9). On a loopback connection to the active
+   receiver with no external drive or bias, the receiver input is then floating and the
+   result is undefined. The DC record measures receiver thresholds, not this node. So:
+   `(1, 0)` with `OE = 0` is permitted only on a net that an external driver or bias
+   defines. Whenever the receiver must see valid data from a released pad, the integration
+   must select a pull. This deliberately diverges from sibling GF.2 only in permitting
+   the no-pull state at all; the integration, not the cell, owns the restriction. The
+   floating-input case is not verified here; it is assigned to #487's selection logic
+   and its checks, and to the electrical test (#446).
    For the released standby option in AIB 1.2 §3.1.1, the pad also needs the weak
    pull-down. Within an enabled group, an unused data lane can instead drive low
    by sending zero on both serializer phases (§§2.1.9, 3.1.1).
@@ -133,7 +162,7 @@ pass with independent enables (exit 0). Both negative controls exit 3.
 - **`oe` on `aib_datapath` as a pass-through to a `tx_oe` output.** The same netlist
   cascade, and the RTL would hold no function to test: the bench could only check that a
   wire connects, which says nothing about the pins.
-- **A per-wire enable.** T-29 selects per wire group, DR-0019 resolves it at one
+- **A per-wire enable.** T-29 selects per wire group, a group is one
   `aib_datapath` instance, and the drawn column shares one `OE`. No row asks for per-wire
   tristate.
 
@@ -156,9 +185,10 @@ pass with independent enables (exit 0). Both negative controls exit 3.
 - **Not the electrical test.** #446 enables two groups through the real cells and compares
   received bits. This record gives that test its control and its name and cites nothing
   electrical.
-- **Not T-29.** That "selectable per wire group" means a per-group enable is DR-0019's
-  proposal (#188, open when this was written). This record takes the granularity from it
-  and depends on nothing else in it; T-29's own evidence is unchanged.
+- **Not T-29.** The granularity comes from T-29's "selectable per wire group" and the
+  drawn column's single shared `OE`. The mapping of L1/L2 selection onto `OE` is
+  DR-0019's proposal (#188, open when this was written) and is not decided here;
+  T-29's own evidence is unchanged.
 - **Signoff.** T-28's full control leg still needs evidence for the integrated
   enables and for pull selection (#487). Neither `signoff/block-manifest.json`
   nor `measurements/row-evidence.json` cites this behavioral model as that evidence.
