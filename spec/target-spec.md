@@ -35,7 +35,7 @@ are reported as mean, sigma and the tail used, not as a single corner value.
 
 | ID | Parameter | Target | Fallback | Stretch | Verification | PVT | AIB 1.2 basis | Scope |
 |---|---|---|---|---|---|---|---|---|
-| T-01 | Rate per wire (DDR) | 1 Gb/s (500 MHz forwarded clock; UI 1000 ps) | 500 Mb/s (250 MHz; UI 2000 ps) | 2 Gb/s (1 GHz; UI 500 ps) | `SIM`: eye at far-end RX over the channel model meets T-14 at the rate; `MEAS` (TC) later | PVT-FULL | §1.3.1.2, Table 2: AIB 1.2 sets a *minimum* operating data rate of no more than 2 Gb/s for the DDR configuration and no maximum; it does not define 1 Gb/s as a rate. The target and fallback are this repo's choice (DR-0002) | CH + TC (BOTH) |
+| T-01 | Rate per wire (DDR) | **1 Gb/s per wire** (500 MHz forwarded clock; UI 1000 ps) | 500 Mb/s (250 MHz; UI 2000 ps) | **2 Gb/s per wire** (1 GHz; UI 500 ps): a stretch goal, not a recorded result | `SIM`: eye at far-end RX over the channel model meets T-14 at the rate; `MEAS` (TC) later | PVT-FULL | §1.3.1.2, Table 2: AIB 1.2 sets a *minimum* operating data rate of no more than 2 Gb/s for the DDR configuration and no maximum; it does not define 1 Gb/s as a rate. The target and fallback are this repo's choice (DR-0002) | CH + TC (BOTH) |
 | T-02 | Data exchange format | DDR (data on both clock edges); SDR path present as a test mode | DDR only | — | `RTL` for the format; no `SIM` leg. The DDR timing is graded by T-16, T-19 and T-20, which carry the numbers, and the clock-path `t02_*` edge-separation measurements are reported inputs to those rows (DR-0022, DR-0026) | PVT-FULL | §2.1.3.1–2.1.3.2, Figures 16–17 | BOTH |
 | T-03 | Data wires per direction (N) | 20 TX + 20 RX (one balanced channel) | 8 + 8 (below the AIB 1.2 channel minimum; a test-vehicle size only) | 40 + 40 | `LAYOUT`, `RTL` | n/a (structural) | §1.3.4.1 Table 4: balanced channels at ≤ 55 µm bump pitch carry 20–80 data signals per direction in steps of 20 | CH (the channel) ; TC covers whatever subset the shuttle seat holds (DR-0003) |
 | T-04 | Forwarded clock | one forwarded clock per direction, **quasi-differential** (clk + clkb pair, both driven and received) | single-ended clock + on-die complement at the RX | — | `NETLIST` for the arrangement (both wires driven and received, converted to single-ended at the RX; connectivity of the clock-path netlists, `sim/clock-path/check_clk_pair.py`, DR-0027); no `SIM` leg. The clk/clkb crossing-level measurements over PVT-FULL are **reported evidence only**: AIB 1.2 states no crossing requirement, and every consequence of a displaced crossing is graded by T-17, T-16, T-06, T-09 and T-18 (DR-0022, DR-0026) | PVT-FULL | §2.1.6.3, Figures 20–21 | BOTH |
@@ -46,6 +46,15 @@ are reported as mean, sigma and the tail used, not as a single corner value.
 | T-09 | Overshoot / undershoot at the receiver pin | ≤ 0.25 × VOS peak (0.3 V at VOS = 1.2 V) and ≤ 0.4 ns above that level, both polarities | ≤ 0.35 × VOS | — | `SIM` over the channel model (CH); `SIM` over the loopbacks (TC) | PVT-FULL | §4.2 Table 18: VOA = 0.25·VOS, TOD ≤ 0.4 ns (same for under-shoot). Applied with this repo's own VOS (T-06), not AIB 1.2's | CH and TC, each in its own setup. **TC is expected to fail the CH limit** with a wire-bond loopback; that is a documented property of that configuration, not a spec relaxation (test-configuration.md) |
 | T-10 | Receiver threshold | VDDIO/2 within ±60 mV (±5 % of VDDIO at 1.2 V; arithmetic) at all PVT-FULL corners **including 3σ mismatch** | ±80 mV | — | `SIM-MC` | PVT-FULL | not defined by AIB 1.2. The AIB 1.2 eye-height mask is ±90 mV around the midpoint (§4.1 Table 17, VEH); the 3σ threshold offset must lie inside the ±90 mV eye with margin (±60 mV target leaves 30 mV; ±80 mV fallback leaves 10 mV) | BOTH. **STAT** |
 | T-11 | Receiver hysteresis | none by design; if added, ≤ 60 mV (below the ±90 mV VEH) | ≤ 90 mV | — | `SIM` | PVT-FULL | not defined by AIB 1.2; bound derived from VEH (§4.1 Table 17) | BOTH |
+
+**T-01, recorded simulation context (CH).** The target is **1 Gb/s per wire** and
+**2 Gb/s per wire** is a stretch goal, not a recorded result. At 1 Gb/s per wire, over the
+modeled channel only, the corrected channel-eye spread record
+`sim/channel-eye/records/20261205T111232Z-ch-spread/` counts **57 DOUT transitions on each
+lane at all 180 corners** (PVT-FULL at each of the four `kr` / `kc` pairs of the ±20 % R/C
+spread of CH-3MM-RC, T-12; declared 100 fF far-end load), 360 of 360 counts passing. That
+result is **simulated and pre-layout**: an edge count at the rate, not a BER, not the test
+configuration (TC) and not silicon.
 
 ## Table 2: channel, timing, I/O cell
 
