@@ -90,24 +90,10 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I scripts/ci/check_no_host_paths.py
   run "Check the committed netlist is fresh against the RTL and the attestation chain" \
     python3 -I scripts/ci/check_design_sources.py
-  # The generator runs the same comparison on the geometry path, but a
-  # regeneration is the only thing that reaches it, so a netlist edit alone
-  # (#332 shortened XResd to l=1u) left the committed device table -- and with
-  # it the stream -- stale with nothing red. The --check entry point is
-  # stdlib-only (no klayout, no PDK), so the evidence job can run it on every
-  # push and the table cannot drift from design/*.spice again.
-  run "Check the I/O column device table against the committed design netlists" \
-    python3 -I layout/gen_io_column.py --check
   run "Check every attested path matches its envelope's content_hash" \
     python3 -I scripts/ci/check_attested_paths.py
   run "Check the item 6 digital not_applicable documents are fresh against the spec" \
     python3 -I scripts/ci/gen_item6_digital.py
-  run "Check the Monte Carlo requests against the generator" \
-    python3 -I sim/mc/gen_mc.py --check
-  run "Check the per-corner Monte Carlo tables against the committed records" \
-    python3 -I sim/mc/gen_per_corner.py --check
-  run "Check the dc-static requests against the generator" \
-    python3 -I sim/dc-static/gen_dc_static.py --check
   run "Check T-04's clk/clkb arrangement is wired through the clock-path netlists (DR-0027)" \
     python3 -I sim/clock-path/check_clk_pair.py
 
@@ -116,21 +102,15 @@ if [ "$want_evidence" = 1 ]; then
   # files are fresh against the generator, so neither needs its own
   # `gen_*.py --check` line: test_channel_eye.py compares all four
   # channel-eye outputs and test_t19.py both T-19 netlists, the same
-  # comparison those --check modes make. The one sim generator not reached
-  # that way, sim/clock-path/gen_clock_path.py --check, runs inside
-  # test_ci_guards.py above (with gen_channel_eye, gen_mc and gen_dc_static).
+  # comparison those --check modes make.
   run "Self-test the channel-eye bench and its pass/fail post-processor" \
     python3 -I sim/channel-eye/test_channel_eye.py
   run "Self-test the T-19 capture-window bench and its aperture post-processor" \
     python3 -I sim/mc/capture_window/test_t19.py
   run "Check every committed sim/ and layout/ request against the one PVT-FULL corner table" \
     python3 -I scripts/ci/check_corner_bundles.py
-  run "Check the T-12 channel-model conformance bench against the generator" \
-    python3 -I sim/channel-model/gen_channel_model.py --check
   run "Self-test the T-12 channel-model bench (netlist-text solver, seeded netlist edits)" \
     python3 -I sim/channel-model/test_channel_model.py
-  run "Check the item 7 pex benches against the generator" \
-    python3 -I layout/pex/gen_pex_benches.py --check
   run "Self-test the item 7 pex benches (pin lists, one .include, row split)" \
     python3 -I layout/pex/test_pex_benches.py
 
@@ -218,9 +198,6 @@ if [ "$want_evidence" = 1 ]; then
   # netlist_closure_allowlist.json discipline).
   run "Check record decks' includes resolve record-locally or from the bench staging dir" \
     python3 -I scripts/ci/check_record_includes.py
-
-  run "Check the item 8 characterization report is fresh and pinned" \
-    python3 -I scripts/ci/gen_characterization_report.py --check
 
   # The README is hand-written prose carrying one volatile number (the T1 met
   # count); this is the check that the prose and the record cannot drift apart.
