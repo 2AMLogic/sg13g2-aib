@@ -12,7 +12,7 @@ Filed from #484, the finding F4 of the EE ratification key on #188.
 ## Context
 
 T-28 ("Tristate and weak pulls on every pin") lists `RTL` (control) among its verification
-legs, and T-29 asks for loopback selection "per wire group". DR-0019 (proposed in #188, open)
+legs, and T-29 asks for loopback selection "per wire group". DR-0033 (proposed in #188, open)
 would map that selection onto the group's `OE`: a group is put in loopback by enabling its
 TX and taken out by tristating it. That mapping is #188's, not this record's. No RTL
 carried such a control.
@@ -50,7 +50,7 @@ What exists on `main` @ `b748ba5` (2026-12-04):
    follow the serializer; `oe` = 0, they are released. The basis is T-29's own
    "selectable per wire group" (`spec/target-spec.md`, line 71) and the drawn column,
    which already has one shared `OE` for its 24 TX units. This choice does not depend on
-   #188. The proposed mapping of L1/L2 selection onto `OE` is DR-0019's, attributed to
+   #188. The proposed mapping of L1/L2 selection onto `OE` is DR-0033's, attributed to
    #188 (open); if #188 changes, this placement stands.
 2. **`aib_wire_group` models the port at a group's pins.** It instantiates
    `aib_datapath #(N)` directly. At integration the enclosing top must route a separate
@@ -187,7 +187,7 @@ pass with independent enables (exit 0). Both negative controls exit 3.
   electrical.
 - **Not T-29.** The granularity comes from T-29's "selectable per wire group" and the
   drawn column's single shared `OE`. The mapping of L1/L2 selection onto `OE` is
-  DR-0019's proposal (#188, open when this was written) and is not decided here;
+  DR-0033's proposal (#188, open when this was written) and is not decided here;
   T-29's own evidence is unchanged.
 - **Signoff.** T-28's full control leg still needs evidence for the integrated
   enables and for pull selection (#487). Neither `signoff/block-manifest.json`
