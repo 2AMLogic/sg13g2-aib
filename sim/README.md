@@ -897,7 +897,7 @@ See the record's `README.md` for the per-corner numbers and the decomposition.
 the record's `batch_job_ids`). `20261113T095936Z` predates `e47bb80` (`XResd` l 0.5u -> 1u), so its
 `environment.netlist_closure` names `design/aib_pad_esd.spice` at `78e22362...` while the tree holds
 `4de31ffa...`; this record closes against the tree. **T-17 still passes at 45/45 corners**
-(270/270 graded measurements) but the worst case deepens **-1.036 % -> -1.140 %** at the same
+(270 T-17 values, 90 of them graded: the `t17_dcd_c` / `t17_dcd_cb` values against the +/-3 % bound; the other 180 are high-time and period inputs) but the worst case deepens **-1.036 % -> -1.140 %** at the same
 `mos_sf`, 1.08 V, -40 C corner, leaving 1.86 % of the +/-3 % bound; D-9 / G3 stays untriggered.
 T-04 and T-02 stay reported, not graded: the pair now crosses the RX **pins** -26.7 .. +11.5 mV
 from VDDIO/2 (no longer within 20 mV; T-04 states no numeric bound either way), the RX **output**
@@ -917,7 +917,7 @@ ids in each record's `batch_job_ids`, and each `environment.netlist_closure` nam
 `design/aib_pad_esd.spice` at its cell. The deck is the one PR #374 left: the TX drives PAD
 directly and the channel ends in the declared 100 fF total behind the unity-gain source
 (`ch_device_load=0`), so these are the declared-load timing of each cell. **T-17 passes at
-45/45 corners in both** (270/270 graded measurements) and the worst case eases
+45/45 corners in both** (270 T-17 values per record, 90 of them graded against the +/-3 % bound; the other 180 are high-time and period inputs) and the worst case eases
 **-1.140 % -> -0.414 %** on the DR-0034 cell (-0.457 % on the DR-0031 cell) at the same
 `mos_sf`, 1.08 V, -40 C corner, leaving 2.59 % of the +/-3 % bound; D-9 / G3 stays
 untriggered. T-04 and T-02 stay reported, not graded. On the DR-0034 cell the pair crosses

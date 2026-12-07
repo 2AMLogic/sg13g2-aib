@@ -201,9 +201,11 @@ The control bench places `Cdeg` on `rxi`, behind the pad's `XResd`. T-15 times t
 degraded lane B at `rxb` and T-16 times lane A at `rxa`. Both are the pad-side `rxp`
 terminal. The series resistor is not what hides the seed: `Cdeg` sits behind `XResd` and the
 timed node is `rxp` in all eight rows of the probe table below, so that factor is constant
-across detecting and non-detecting rows. What moved the control shift is the TX connection.
-The old bench drove the inner node through `XResd`, which put that resistance in the path
-shared with the seed; direct PAD drive removed it and the shift fell. The DR-0034
+across detecting and non-detecting rows. In the single-corner probe below, the control shift
+is large only with the inner-node TX drive and small with direct PAD drive; the probe's decks
+and waveforms were not recorded, so *why* direct PAD drive hides the seed (for example the
+shared `XResd` path) is a hypothesis, not a measured cause. The archived runs establish only
+that all four controls missed. The DR-0034
 sample means are +2.0132 ps nominal and +22.2616 ps seeded, so the 0.5 pF at `rxi` moved the
 T-15 mean by +20.2484 ps (the +22.3 ps above is the absolute control mean, not a
 sensitivity). The node-specific sizing sweep in #495 (TT / 1.20 V / 27 °C) measures
@@ -241,7 +243,18 @@ Skew at that corner in ps (T-15: B's fall minus A's rise; T-16: data-to-clock mi
 | new | PAD | old | +24.3 | -16.6 | +6.1 | -0.5 |
 | new | PAD | new | +18.2 | -16.9 | +0.4 | +0.5 |
 
-In that probe the control shift fell from 60–68 ps to 12–25 ps with direct PAD drive.
+The control shift is the control skew minus the nominal skew for the same configuration
+(the table's control columns are skews, not shifts). Subtracting row by row, the absolute
+shift is 54.5–65.5 ps with the inner-node TX drive and 14.3–30.1 ps with direct PAD drive,
+across both metrics (for example old pad, PAD drive, new fixture, T-15: +25.0 − (−5.1) =
++30.1 ps). The 60–68 ps to 12–25 ps range quoted earlier compared the control skews'
+magnitudes and is withdrawn.
+
+**Erratum on the control's size.** The four archived decks (`edge_lane_deg.inc` and the
+`yield.json` / `samples.json` descriptions in the `20261205T092659Z-t15`, `-t16` and
+`20261205T101615Z-t15`, `-t16` records) call `Cdeg rxi 0 500f` "about 2.5x the channel's own
+0.6 pF". The ratio is 500 fF / 600 fF = **0.83x**. The decks and grader output are append-only
+evidence and are left as run; read that wording as 0.83x.
 The committed yield reports establish the missed controls on both cells. Citing any of
 those four reports would grade item 6 `unmet` / `negative_control_not_detected`.
 
