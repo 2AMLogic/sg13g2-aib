@@ -141,7 +141,7 @@ pass with independent enables (exit 0). Both negative controls exit 3.
 
 - **Not the cell.** `tx_pin`'s `z` stands for a released `aib_tx_data` output stage. The
   cell's leakage and pull strength are T-28's `SIM` leg
-  (`sim/dc-static/records/20261123T091724Z/`). The pin model omits both weak pulls.
+  (`sim/dc-static/records/20261205T073331Z/`). The pin model omits both weak pulls.
 - **Not the clock lane.** The drawn column exposes one `OE`, shared by all 24 TX inverter
   connections (`rg -c '^Mt[0-9]+tx_Mi1p_f0 \S+ OE ' layout/lvs/aib_io_column.ref.spice`),
   and both `aib_tx_clk` drivers use that same `OE` (`design/aib_tx_clk.spice` lines 4 and 5).
