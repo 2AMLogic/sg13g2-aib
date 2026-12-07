@@ -10,10 +10,9 @@ and `5.analog` `unmet` / `partial_coverage` (see "Item 5 / analog evidence" — 
 row fails, ten declared gaps remain);
 `7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the cited `klt pex`
 runs extracted the cells and graded nothing, which is not the same as a spec row failing);
-`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8" — one recorded row
-fails (T-19 on the #398 receiver), so the aggregate's envelope is `status: fail`; that is the report following the records,
-not a spec target being missed by the report);
-every other row reads
+`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8"). The aggregate records
+two failures, T-09 peak overshoot in L2 and T-19 on the #398 receiver.
+Every other row reads
 `unmet` / `no_evidence`, which is the honest state until evidence is cited. Evidence paths resolve
 against the working directory, so always grade from the repo root.
 
@@ -165,11 +164,12 @@ in both supply states with the conducting secondary clamp ([DR-0034](../spec/dec
 proposed; the q314 ruling): peak PADI is 2.338 V powered and 1.138 V unpowered, against
 6.346 V and 5.146 V on the antenna diode (`sim/esd-transient/records/20261203T175539Z/`).
 
-Six gaps await measurements on the promoted pad in #435. The earlier antenna-diode
+Six item 5 gaps await graded evidence on the promoted pad in #435. For T-09, the
+December 5 nominal and spread CH measurements await formal citation. The earlier antenna-diode
 channel-eye record covered T-01, T-09, T-15, T-16, T-18 and T-26, and the clock-path
 record covered T-17; T-16 alone is re-cited, from the DR-0034 grid (its single-instance
 `SIM` leg at the channel R/C spread, physical receiver connection). Item 8 retains the
-historical readings. T-20, T-21 and T-29 remain open in #194, #195 and #176.
+historical readings. T-20, T-21 and T-29 remain open in #194, #195 and #446.
 **T-12 is covered, not a gap** ([DR-0029](../spec/decisions/0029-t12-conformance-leg.md),
 proposed; #384): the channel model is a declared input (DR-0005), so the row is cited from
 the conformance record `sim/channel-model/records/20261121T000100Z/report.json`, which grades
@@ -368,7 +368,7 @@ The citation is deliberate: it is a true `klt pex` report about this layout, and
 naming it leads a reader to the reports, where `no_evidence` would have hidden that the
 extraction exists. `spec_rows."7.analog"` declares all 18 rows as gaps with the reason — the
 eight rows covered by item 5 and its ten gaps. The promoted-pad reruns are tracked in #435.
-The other item 5 gaps are T-20 (#194), T-21 (#195) and T-29 (#176). T-25 is carried forward as a post-layout gap (#196); T-12 stays
+The other item 5 gaps are T-20 (#194), T-21 (#195) and T-29 (#446). T-25 is carried forward as a post-layout gap (#196); T-12 stays
 a declared gap here (DR-0029 keeps it: item 7 has no extracted T-12 measurement; the
 channel-R/C spread campaign that closed #193 and the T-05 campaign the closed #192
 recorded are complete). Today's grader does not
@@ -467,11 +467,13 @@ carry extra entries the manifest does not cite; the check is one-directional.
 
 **Item 8 currently reads `unmet` / `check_failed`, and that is the honest state.**
 T-19 has a committed `klt yield` record whose verdict is `fail` (the #398 adoption's
-recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`), so the
-envelope is `status: fail` and the aggregate says so -- T-19 alone fails among the 30 rows
-(10 pass, 19 are `not-yet-measured`); T-10 passes on the adopted cell
+recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`).
+T-09 exceeds the peak limit in the direct-drive L2 wire-bond setup
+(`sim/channel-eye/records/20261206T080342Z-tc/`), while all 360 single-excursion duration checks pass.
+These two rows fail, 10 pass
+and 18 are `not-yet-measured`. T-10 passes on the adopted cell
 (`sim/mc/records/20261123T092848Z-t10/`) and T-25 passes on the DR-0034 cell
-(`sim/esd-transient/records/20261205T073253Z/`), the two failures this item used to carry.
+(`sim/esd-transient/records/20261205T073253Z/`).
 The current T-15 row is unmeasured, and the current T-16 row carries its single-instance `SIM`
 reading only (DR-0034); item 6 keeps both rows declared gaps. Their historical passes come from the #398 antenna-diode re-runs
 (`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the

@@ -78,6 +78,43 @@ class GeneratorTests(unittest.TestCase):
         graded = {m["spec_row"] for m in tc["measurements"] if "limits" in m}
         self.assertEqual(graded, {"T-09"})
 
+    def test_l1_request_reports_rc_observations_without_grading_the_route(self):
+        l1 = json.loads((HERE / "request_l1_1g.json").read_text())
+        self.assertEqual(l1["netlist"], "tb_l1.cir")
+        rows = {m["spec_row"] for m in l1["measurements"]}
+        # test-configuration.md: L1 cannot observe an eye (T-18) or RX-input skew (T-15/T-16)
+        self.assertFalse({"T-15", "T-16", "T-18"} & rows)
+        self.assertEqual(rows, {"T-01", "T-09", "T-26"})
+        self.assertFalse(any("limits" in m for m in l1["measurements"]))
+        t09 = {m["name"] for m in l1["measurements"] if m["spec_row"] == "T-09"}
+        self.assertEqual(t09, {f"t09_{metric}_{lane}" for lane in ("a", "b", "c", "cb")
+                               for metric in ("over", "under", "longest_over", "longest_under")})
+
+    def test_l1_sweeps_three_paired_route_rc_settings(self):
+        l1 = json.loads((HERE / "request_l1_1g.json").read_text())
+        c = l1["corners"]
+        # +-20 % of CH-3MM-RC R and C, zipped so R and C move together: 3 points, not 9
+        self.assertEqual(c["params"], {"kr_l1": [0.8, 1.0, 1.2], "kc_l1": [0.8, 1.0, 1.2]})
+        self.assertEqual(len(c["process"]) * len(next(iter(c["supply_v"].values())))
+                         * len(c["temperature_c"]) * len(c["params"]["kr_l1"]), 135)
+        # the sweep is inert unless the netlist declares the targets at the top level
+        tb = (HERE / "tb_l1.cir").read_text()
+        for name in c["params"]:
+            self.assertRegex(tb, rf"(?m)^\.param .*\b{name}=")
+        self.assertNotIn("l_mm=0.5n", tb)       # DR-0009 Limits: L1 does not reproduce the model's L
+        self.assertIn("l_mm=0", tb)
+
+    def test_l1_includes_the_cells_and_never_copies_them(self):
+        tb = (HERE / "tb_l1.cir").read_text()
+        for cell in ("aib_tx_data", "aib_rx_data", "aib_rx_inv", "aib_pad_esd"):
+            self.assertIn(f".include ../../design/{cell}.spice", tb)
+        self.assertNotIn(".subckt aib_", tb)     # no cell body is pasted into the bench
+        self.assertIn(".include tb_body.inc", tb)
+
+    def test_the_three_claims_are_three_separate_requests(self):
+        nets = [json.loads((HERE / f"request_{k}_1g.json").read_text())["netlist"] for k in ("ch", "tc", "l1")]
+        self.assertEqual(len(set(nets)), 3)
+
     def test_45_corner_grid_and_no_2gbps(self):
         ch = json.loads((HERE / "request_ch_1g.json").read_text())
         c = ch["corners"]
@@ -253,7 +290,7 @@ class T01WindowTests(unittest.TestCase):
         self.assertGreater(start, gen.T0_NS)
         self.assertLess(end, gen.T1_NS)
         for name in ("request_ch_1g.json", "request_ch_spread_1g.json", "request_tc_1g.json",
-                     "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json"):
+                     "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json", "request_l1_1g.json"):
             t01 = [m for m in json.loads((HERE / name).read_text())["measurements"] if m["spec_row"] == "T-01"]
             edges = [m for m in t01 if m["name"].startswith("t01_dout_edges_")]
             self.assertEqual([m["name"] for m in edges], ["t01_dout_edges_a", "t01_dout_edges_b"])
@@ -711,6 +748,25 @@ class PostTests(unittest.TestCase):
     def test_error_corner_is_never_a_pass(self):
         r = report((("1.200", 27), [meas("a", "T-26", "error")]))
         self.assertEqual(post.summarise(r)["T-26"]["verdict"], "fail")
+
+    def test_param_axis_corner_keeps_its_temperature(self):
+        """The L1 R/C sweep adds a 4th corner_id segment; the temperature must survive it."""
+        cid = ("mos_ss/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080"
+               "_vdd_crx=1.080_vdd_ctx=1.080V/125C/params:kc_l1=0.8,kr_l1=0.8")
+        # "mixed" rather than "1.080" is a separate pre-existing quirk of the supply
+        # label (the last rail carries a trailing "V", so the value set never collapses);
+        # every committed ch/tc record reads "mixed" too. Filed, not fixed here.
+        short = post.short_corner(cid)
+        self.assertEqual(short, "mos_ss/mixed/125C/kc_l1=0.8,kr_l1=0.8")
+        self.assertIn("125C", short)
+        # the 3-segment form the ch/tc records use is unchanged
+        self.assertEqual(post.short_corner("mos_tt/vdd_atx=1.200_vdd_arx=1.200V/-40C"),
+                         "mos_tt/mixed/-40C")
+
+    def test_short_ids_keep_their_params_segment(self):
+        """A corner_id of two or fewer PVT segments must not lose its `params:` segment."""
+        self.assertEqual(post.short_corner("mos_tt/27C/params:kr=0.8,kc=0.8"), "mos_tt/27C/kr=0.8,kc=0.8")
+        self.assertEqual(post.short_corner("mos_tt/params:kr=0.8"), "mos_tt/kr=0.8")
 
     def test_ungraded_row_is_reported_not_passed(self):
         r = report((("1.200", 27), [meas("a", "T-01", "pass", 64.0, None)]))
