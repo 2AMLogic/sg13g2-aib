@@ -91,7 +91,7 @@ see [`spec/test-configuration.md`](spec/test-configuration.md).
 
 | Parameter (row) | Target | Fallback | Stretch |
 |---|---|---|---|
-| Rate per wire, DDR (T-01) | 1 Gb/s (500 MHz forwarded clock) | 500 Mb/s | 2 Gb/s |
+| Rate per wire, DDR (T-01) | 1 Gb/s per wire (500 MHz forwarded clock) | 500 Mb/s | 2 Gb/s per wire (stretch goal) |
 | Data wires per direction (T-03) | 20 TX + 20 RX + forwarded clock | 8 + 8 | 40 + 40 |
 | Spare wires (T-05) | 2 per channel, shift redundancy | none | — |
 | Signalling (T-06) | unterminated, full-rail CMOS at VDDIO (1.2 V) | — | reduced swing |
@@ -101,6 +101,15 @@ see [`spec/test-configuration.md`](spec/test-configuration.md).
 | I/O cell pitch (T-22) | 55 µm | 80 µm | 40 µm |
 | Energy per bit, TX + RX (T-26, simulated) | ≤ 1 pJ/bit | ≤ 2 pJ/bit | ≤ 0.5 pJ/bit |
 | Signoff (T-30) | DRC + LVS clean, I/O column included | — | — |
+
+**Rate per wire (T-01).** The DDR target is **1 Gb/s per wire**; **2 Gb/s per wire** is a
+stretch goal, not a recorded result. The 1 Gb/s point is simulated, pre-layout, over the
+modeled die-to-die channel (CH): the corrected channel-eye spread record
+([`20261205T111232Z-ch-spread`](sim/channel-eye/records/20261205T111232Z-ch-spread/README.md))
+counts 57 DOUT transitions on each lane at all 180 corners — PVT-FULL at each of the four
+R/C pairs of CH-3MM-RC's ±20 % spread, with the declared 100 fF far-end load — 360 of 360
+passing. An edge count at the rate over the modeled channel, not a BER, not the test
+configuration, not silicon.
 
 Maturity ladder: spec ratified → I/O cell simulated across PVT → channel
 simulated end to end over the channel model → I/O column DRC-clean →
