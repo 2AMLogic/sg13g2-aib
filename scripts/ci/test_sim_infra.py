@@ -329,7 +329,15 @@ class LaneControlBenchTests(unittest.TestCase):
     other than the seeded defect, and nothing reported the control stale.
     """
 
-    STIMULUS = ("Vpa pa 0 dc 0 pwl(0 0 2n 0 2.1n 1 6n 1)\n", "Vpa pa 0 dc 0 pwl(0 0 2n 0 2.2n 1 6n 1)\n")
+    EDIT_TAG = " ; stimulus edited"
+
+    def stimulus_edit(self, row: str) -> tuple:
+        """`(old, new)` for the `Vpa` card the row's nominal bench carries now: `new` is `old`
+        with a tag appended, so the edit follows whatever waveform the nominal is given."""
+        text = (self.mc.HERE / self.mc.ROWS[row]["netlist"]).read_text()
+        cards = [ln + "\n" for ln in text.splitlines() if ln.startswith("Vpa ")]
+        self.assertEqual(len(cards), 1, row)
+        return cards[0], cards[0].rstrip("\n") + self.EDIT_TAG + "\n"
 
     def setUp(self):
         sys.path.insert(0, str(REPO / "sim/mc"))
@@ -353,12 +361,13 @@ class LaneControlBenchTests(unittest.TestCase):
             self.assertEqual(self.mc.lane_ctl(row), committed, row)
 
     def test_a_stimulus_edit_in_the_nominal_reaches_the_control(self):
-        old, new = self.STIMULUS
+        edits = {row: self.stimulus_edit(row) for row in self.mc.LANE_CTL}
         with tempfile.TemporaryDirectory() as t:
-            here = self.scratch(Path(t), t15=(self.STIMULUS,), t16=(self.STIMULUS,))
+            here = self.scratch(Path(t), **{row: (edit,) for row, edit in edits.items()})
             with mock.patch.object(self.mc, "HERE", here):
                 for row in self.mc.LANE_CTL:
                     with self.subTest(row=row):
+                        old, new = edits[row]
                         ctl = self.mc.lane_ctl(row)
                         self.assertIn(new, ctl)
                         self.assertNotIn(old, ctl)
