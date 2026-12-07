@@ -479,7 +479,7 @@
         "corner": "ss/1.080V/-40C",
         "scope": "CH",
         "basis": "simulated pre-layout, minimum 7-sigma window margin over PVT-FULL, ps",
-        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load. The 7-sigma mismatch gate is unmet (DR-0035). The +30 ps edge is exceeded by the estimated windows at ss/1.080V/-40C (+33.37 ps; 6.20 sigma to spec) and sf/1.080V/27C (+31.82 ps; 6.60 sigma to the nearer limit). The pooled sigma-to-spec is 7.69 (lower bound 7.43), a diagnostic summary. Zero of 1800 nominal draws lie outside +-30 ps; the binding draw is +13.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
+        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load. The 7-sigma mismatch gate is unmet (DR-0035). The gate is unmet on the point estimates from 40 draws per corner, and the count of corners that miss is not resolved at that n: 19 of 45 corners miss at a one-sided 95 % bound on sigma (re-simulation at a larger n per corner is #518, DR-0035 section 4). The pooled sigma-to-spec is 7.69 (lower bound 7.43), a diagnostic summary. Zero of 1800 nominal draws lie outside +-30 ps; the binding draw is +13.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
       },
       {
         "record": "sim/mc/records/20261205T103200Z-t16/yield.json",
@@ -489,7 +489,7 @@
         "corner": "PVT-FULL, 45 corners, empirical draws",
         "scope": "CH",
         "basis": "simulated pre-layout, worst draw of data-to-clock deviation from half a UI at the RX input, ps",
-        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load. The 7-sigma mismatch gate is unmet (DR-0035). The +30 ps edge is exceeded by the estimated windows at ss/1.080V/-40C (+33.37 ps; 6.20 sigma to spec) and sf/1.080V/27C (+31.82 ps; 6.60 sigma to the nearer limit). The pooled sigma-to-spec is 7.69 (lower bound 7.43), a diagnostic summary. Zero of 1800 nominal draws lie outside +-30 ps; the binding draw is +13.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
+        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load. The 7-sigma mismatch gate is unmet (DR-0035). The gate is unmet on the point estimates from 40 draws per corner, and the count of corners that miss is not resolved at that n: 19 of 45 corners miss at a one-sided 95 % bound on sigma (re-simulation at a larger n per corner is #518, DR-0035 section 4). The pooled sigma-to-spec is 7.69 (lower bound 7.43), a diagnostic summary. Zero of 1800 nominal draws lie outside +-30 ps; the binding draw is +13.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
       },
       {
         "record": "sim/mc/records/20261205T103200Z-t16/yield.json",
@@ -499,7 +499,7 @@
         "corner": "PVT-FULL, 45 corners, empirical draws",
         "scope": "CH",
         "basis": "simulated pre-layout, worst draw of data-to-clock deviation from half a UI at the RX input, ps",
-        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load. The 7-sigma mismatch gate is unmet (DR-0035). The +30 ps edge is exceeded by the estimated windows at ss/1.080V/-40C (+33.37 ps; 6.20 sigma to spec) and sf/1.080V/27C (+31.82 ps; 6.60 sigma to the nearer limit). The pooled sigma-to-spec is 7.69 (lower bound 7.43), a diagnostic summary. Zero of 1800 nominal draws lie outside +-30 ps; the binding draw is +13.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
+        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load. The 7-sigma mismatch gate is unmet (DR-0035). The gate is unmet on the point estimates from 40 draws per corner, and the count of corners that miss is not resolved at that n: 19 of 45 corners miss at a one-sided 95 % bound on sigma (re-simulation at a larger n per corner is #518, DR-0035 section 4). The pooled sigma-to-spec is 7.69 (lower bound 7.43), a diagnostic summary. Zero of 1800 nominal draws lie outside +-30 ps; the binding draw is +13.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
       }
     ],
     "T-17": [
