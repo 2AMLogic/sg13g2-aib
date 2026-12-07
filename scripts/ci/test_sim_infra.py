@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Self-tests of the sim and generator infrastructure: the one PVT-FULL corner
-table, the shared write-or-check helper and the clock-path structure check.
+table, the shared write-or-check helper, the Monte Carlo negative-control
+benches derived from their nominal ones and the clock-path structure check.
 
 Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_sim_infra.py
 python3 -I drops this directory from sys.path, hence the insert below (the
@@ -13,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _checker_test_helpers import HERE, REPO, run  # noqa: E402
@@ -329,6 +331,109 @@ class WriteOrCheckHelperTests(unittest.TestCase):
         # The parameter is why one helper can serve stimuli with different ramps.
         for tr in (50, 100, 250):
             self.assertEqual(self.gc.level_pwl([(500, 1)], tr, 2000)[2], (500 + tr, 1))
+
+
+class LaneControlBenchTests(unittest.TestCase):
+    """sim/mc/gen_mc.py derives the T-15 / T-16 negative controls from their nominal benches (#506).
+
+    Through 2707563 each control was a second hand-edited copy, so a stimulus edit that
+    reached the nominal and missed the control could move the yield comparison by something
+    other than the seeded defect, and nothing reported the control stale.
+    """
+
+    EDIT_TAG = " ; stimulus edited"
+
+    def stimulus_edit(self, row: str) -> tuple:
+        """`(old, new)` for the `Vpa` card the row's nominal bench carries now: `new` is `old`
+        with a tag appended, so the edit follows whatever waveform the nominal is given."""
+        text = (self.mc.HERE / self.mc.ROWS[row]["netlist"]).read_text()
+        cards = [ln + "\n" for ln in text.splitlines() if ln.startswith("Vpa ")]
+        self.assertEqual(len(cards), 1, row)
+        return cards[0], cards[0].rstrip("\n") + self.EDIT_TAG + "\n"
+
+    def setUp(self):
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        import gen_mc
+        self.mc = gen_mc
+
+    def scratch(self, root: Path, **edits: tuple) -> Path:
+        """The nominal T-15 / T-16 benches copied into `root`, each `edits[row]` a tuple of
+        `(old, new)` substitutions applied once; `root` stands in as gen_mc.HERE."""
+        for row in self.mc.LANE_CTL:
+            text = (self.mc.HERE / self.mc.ROWS[row]["netlist"]).read_text()
+            for old, new in edits.get(row, ()):
+                self.assertEqual(text.count(old), 1, old)
+                text = text.replace(old, new)
+            (root / self.mc.ROWS[row]["netlist"]).write_text(text)
+        return root
+
+    def test_the_committed_controls_are_what_the_generator_derives(self):
+        for row in self.mc.LANE_CTL:
+            committed = (self.mc.HERE / self.mc.ROWS[row]["ctl_netlist"]).read_text()
+            self.assertEqual(self.mc.lane_ctl(row), committed, row)
+
+    def test_a_stimulus_edit_in_the_nominal_reaches_the_control(self):
+        edits = {row: self.stimulus_edit(row) for row in self.mc.LANE_CTL}
+        with tempfile.TemporaryDirectory() as t:
+            here = self.scratch(Path(t), **{row: (edit,) for row, edit in edits.items()})
+            with mock.patch.object(self.mc, "HERE", here):
+                for row in self.mc.LANE_CTL:
+                    with self.subTest(row=row):
+                        old, new = edits[row]
+                        ctl = self.mc.lane_ctl(row)
+                        self.assertIn(new, ctl)
+                        self.assertNotIn(old, ctl)
+                        defect, lane = self.mc.LANE_CTL[row]
+                        first = ctl.splitlines()[0]
+                        self.assertTrue(first.startswith(f"* {self.mc.ROWS[row]['ctl_netlist']} -- "), first)
+                        self.assertTrue(first.endswith(f"; NEGATIVE CONTROL: {defect}"), first)
+                        self.assertIn(".include edge_lane_deg.inc\n", ctl)
+                        self.assertIn(f"{lane} lane_deg\n", ctl)
+
+    def test_a_moved_anchor_stops_the_generator_naming_the_control(self):
+        # Missing, duplicated, commented-out, extended-filename, or displaced-prefix anchors:
+        # each is an edit the control cannot follow by guessing, so it fails generation for
+        # both rows and names the control filename.
+        include = ".include edge_lane.inc\n"
+        for row in self.mc.LANE_CTL:
+            netlist = self.mc.ROWS[row]["netlist"]
+            ctl_name = self.mc.ROWS[row]["ctl_netlist"]
+            _, lane = self.mc.LANE_CTL[row]
+            card = f"{lane} lane\n"
+            inst, _, rest = card.partition(" ")
+            cases = (
+                ("missing include", (include, ""), 0),
+                ("commented include", (include, f"* {include}"), 0),
+                ("extended include filename", (include, ".include edge_lane.inc.v2\n"), 0),
+                ("duplicate instance", (card, card * 2), 2),
+                ("commented instance with shifted active card",
+                 (card, f"* {card}{inst}  {rest}"), 0),
+                ("renamed header", (f"* {netlist} -- ", f"* {netlist[:-4]}_bench.cir -- "), 0),
+                ("displaced header prefix",
+                 (f"* {netlist} -- ", f"* previously * {netlist} -- "), 0),
+            )
+            for label, edit, n in cases:
+                with self.subTest(row=row, case=label), tempfile.TemporaryDirectory() as t:
+                    here = self.scratch(Path(t), **{row: (edit,)})
+                    with mock.patch.object(self.mc, "HERE", here):
+                        with self.assertRaises(SystemExit) as cm:
+                            self.mc.lane_ctl(row)
+                    self.assertIn(ctl_name, str(cm.exception))
+                    self.assertIn(f"matched {n} times", str(cm.exception))
+
+    def test_commented_instance_leaves_comment_untouched_and_degrades_active_card(self):
+        for row in self.mc.LANE_CTL:
+            _, lane = self.mc.LANE_CTL[row]
+            card = f"{lane} lane\n"
+            with self.subTest(row=row), tempfile.TemporaryDirectory() as t:
+                here = self.scratch(Path(t), **{row: ((card, f"* {card}{card}"),)})
+                with mock.patch.object(self.mc, "HERE", here):
+                    ctl = self.mc.lane_ctl(row)
+                lines = ctl.splitlines()
+                self.assertIn(f"* {lane} lane", lines)
+                self.assertIn(f"{lane} lane_deg", lines)
+                self.assertNotIn(f"* {lane} lane_deg", lines)
+                self.assertNotIn(f"{lane} lane", lines)
 
 
 class ClkPairStructureTests(unittest.TestCase):
