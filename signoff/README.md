@@ -40,7 +40,9 @@ hand-edit the record.
 derives `item6/digital-spec.json` (a ratified JSON row list for the five deterministic
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `spec_rows."6.analog"` declares all six STAT rows.
-The manifest cites `klt yield` for T-10 and T-15 (both pass) and T-19 (fails).
+The manifest cites `klt yield` for T-10 (passes) and T-19 (fails). T-15 passes its per-corner pair gate
+but declares a coverage gap, so it cites nothing here (a row cannot both cite and declare a gap); its record
+stays cited from `measurements/row-evidence.json`.
 The T-15 and T-16 campaigns on the DR-0034 pad both detect the 1.5 pF receiver-pad
 control. T-16's estimated 7σ window exceeds ±30 ps at 2 of 45 corners on the point
 estimates and at 19 of 45 at a one-sided 95 % bound on σ; at 40 draws per corner the

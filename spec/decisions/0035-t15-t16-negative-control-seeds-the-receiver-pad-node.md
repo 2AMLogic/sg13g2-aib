@@ -126,7 +126,7 @@ capacitor on `rxp` loads the measured node directly.
   chosen because the passive load on the timed node is the one defect whose size could be
   swept and fixed before the campaign with a single knob that does not depend on the driver
   model, and it is the same family as the 2026-11 control it replaces. A driver-strength
-  control remains a valid second control; this record does not add one (see F3 below).
+  control remains a valid second control; this record does not add one.
 - *Moving the measurement to `rxi`.* It would redefine the nominal rows, which are not this
   decision's to change.
 
@@ -162,13 +162,13 @@ two campaigns (the pad diode, `XResd`, the TX connection and `XDp2`), so the com
 say which moved it. The T-16 SIM-MC signoff gap records the unmet per-corner gate and
 points at #518. See [the generated per-corner results](../../sim/mc/per_corner.md).
 
-**T-13 / T-14 do not share the exposure** (issue #493, item 3). Their controls (#136, PR #168)
-seed 2 pF on the measured TX pad node itself, with no resistor between the seeded node and the
-timed one. A single-corner probe of their direct-drive decks (PR #168 head `ed250dc`, mos_tt,
-1.20 V, 27 °C, local, unrecorded) reads +159.0 ps on T-13 (3.97x the ±40 ps limit) and -146.5 ps
-on T-14 (7.33x the ±20 ps limit). Their November records were run with the TX on PADI and
-shift about 450 to 540 ps; the control stays well past its limits on the current wiring, so
-no change is carried into #136 or #447 beyond this reading.
+**T-13 / T-14: connectivity only** (issue #493, item 3). Their controls (#136, PR #168,
+decks at `ed250dc`) seed 2 pF on the measured TX pad node itself, with no resistor between the
+seeded node and the timed one; that placement was checked in the decks and is all this record
+claims for them. A single-corner direct-drive probe was run locally while this decision was
+written, but it was not recorded and is not committed evidence, so no shift value from it is
+quoted here. Whether those controls detect on the current wiring is left to their own
+campaigns (#136, #447), and this record carries no change into either.
 
 ## What is not shown
 
@@ -176,10 +176,19 @@ no change is carried into #136 or #447 beyond this reading.
   `detected` control shows the bench catches a lane-to-lane *load* asymmetry at `rxp`. It does
   not show the bench catches the threshold, device or driver mismatch the rows grade, and it
   does not by itself bound the smallest such mismatch the nominal gate would miss.
-- The smallest defect either bench detects: the sweep stops at the 2x point and runs no step
-  between 1 pF and 1.5 pF.
+- The smallest defect either bench detects. The `rxp` sweep runs from 0.25 pF to 4 pF, and
+  1.5 pF is the first sampled point that meets the joint 2x rule; the sweep only brackets the
+  threshold between 1 pF and 1.5 pF and runs no step between them.
 - Any behaviour of the real receiver input node beyond the sweep: `rxi` is where the
   receiver's own loading sits, and this record says only that, at the sizing corner and up to
   8 pF, an `rxi` capacitor behind `XResd` did not detect.
 - The channel R/C spread (the campaigns run the nominal channel only, as before) and any
-  post-layout leg.
+  post-layout leg. Every T-15 / T-16 result here is a simulation on the nominal 3 mm channel
+  model; AIB 1.2 §2.1.3.3 Table 7 (tDS 0.06 UI, tDCS 0.03 UI at the far-side input) is the
+  interface benchmark, and no measured per-corner 7σ pad-skew value for a named part was
+  found to compare against.
+- Array coverage of T-15. The bench times one falling lane against one rising lane, so the
+  +19.83 ps margin describes that pair; it is not shown how the pair statistic bounds skew
+  across the 20-lane array and the other edge combinations.
+- Process Monte Carlo. The requests vary mismatch at five fixed process corners, not process
+  variation, which item 6 of the evidence tiers also asks for.

@@ -239,6 +239,9 @@ def control_section(rel, name, unit) -> str:
          for g in rows]) + "\n\n"
 
 
+COVERAGE_GAP_PREFIX = "Item 6 statistical coverage open"
+
+
 def check_skew_grade(row, rel, sigma_margins, manifest):
     """Require the nominal record and item 6 to reflect the per-corner grade."""
     expected = {f"{process}/{supply:.3f}V/{temp}C"
@@ -260,8 +263,14 @@ def check_skew_grade(row, rel, sigma_margins, manifest):
 
     declared = next(entry for entry in manifest["spec_rows"]["6.analog"] if entry["id"] == row)
     citations = [entry["file"] for entry in manifest["evidence"]["6.analog"] if row in entry["rows"]]
-    expected_citations = [] if failures else [f"sim/mc/{rel}/yield.json"]
-    if bool(declared.get("gap")) != bool(failures) or citations != expected_citations:
+    gap = declared.get("gap") or ""
+    # A grader refuses a row that both cites evidence and declares a gap, so a row with
+    # a gap cites nothing in 6.analog; its record stays cited from row-evidence.json.
+    expected_citations = [] if gap else [f"sim/mc/{rel}/yield.json"]
+    # A passing row may still carry a gap, but only one that declares open statistical
+    # coverage (DR-0035: the pair bench does not cover the array, and no process MC ran).
+    gap_ok = bool(failures) if failures else (not gap or gap.startswith(COVERAGE_GAP_PREFIX))
+    if not gap_ok or (bool(failures) and not gap) or citations != expected_citations:
         raise SystemExit(f"{row}: item 6 analog must reflect the per-corner sigma-window grade")
 
 

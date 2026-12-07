@@ -757,14 +757,6 @@
           "reason": null
         },
         {
-          "citation": "sim/mc/records/20261205T103200Z-t15/yield.json",
-          "rows": [
-            "T-15"
-          ],
-          "status": "met",
-          "reason": null
-        },
-        {
           "citation": "sim/mc/records/20261123T094302Z-t19/yield.json",
           "rows": [
             "T-19"
@@ -791,14 +783,17 @@
             "gap": "no campaign yet; tracked in #136"
           },
           {
+            "id": "T-15",
+            "gap": "Item 6 statistical coverage open: the 45-corner campaign varies mismatch at five fixed process corners, not process Monte Carlo, and its bench times one falling lane against one rising lane, so the +19.83 ps margin describes that pair; how it bounds skew across the 20-lane array and the other edge combinations is not shown. The per-corner 7-sigma gate passes for the pair at all 45 corners. See DR-0035 and sim/mc/per_corner.md."
+          },
+          {
             "id": "T-16",
             "gap": "Per-corner 7-sigma mismatch gate unmet on the point estimates from 40 draws per corner; the number of corners that miss is not resolved at that n (19 of 45 at a one-sided 95 % bound on sigma). Tracked in #518; see sim/mc/per_corner.md and DR-0035."
           }
         ],
         "unratified_rows": [],
         "row_sources": {
-          "T-10": "asserted",
-          "T-15": "asserted"
+          "T-10": "asserted"
         }
       }
     },
