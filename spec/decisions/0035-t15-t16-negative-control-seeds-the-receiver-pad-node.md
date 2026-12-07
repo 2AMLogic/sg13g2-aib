@@ -40,6 +40,16 @@ capacitor on `rxp` loads the measured node directly.
    `spec/channel-model.md`), so it is a deliberately gross seeded defect, not a
    channel-scale or pin-scale one. The node is the one both benches measure, so
    the control is a lane-to-lane asymmetry of the quantity the rows grade.
+   **Why a lumped capacitor and not a scaled mechanism.** The window convention is borrowed
+   from `gf180-gate-driver` DR-0025, whose control instead scales the graded mechanism itself
+   (`mismatch_scale: 2.5`, plus `mismatch_scale: 0` for determinism). That control does not
+   depend on where the TX drives or which node is timed, so the TX-on-PAD rewiring could not
+   have defeated it; the lumped C here did depend on it, and that is the defect this
+   decision repairs. The lumped C is kept because it continues the 2026-11 control (`415a6f2`),
+   gives a defect of explicit size at the measured node that one sweep can fix, and keeps the
+   nominal requests unchanged. It is a choice of convenience, not a claim that it is the
+   stronger design: a mismatch-scaled control would be topology-independent, is not built
+   here, and is left open for a later decision.
 2. **The size comes from a sweep, fixed before the campaign.** The rule: the smallest sweep
    point at which both rows clear their limit by at least 2x at the sizing corner (mos_tt,
    1.20 V on every rail, 27 °C, no Monte Carlo). The sweep is
@@ -80,6 +90,15 @@ capacitor on `rxp` loads the measured node directly.
    `monte_carlo.window_scope: "per_corner"` with `k_sigma`, so every
    `by_corner[].sigma_window` in the hash-pinned reports is null and the reports themselves
    read `pass`. Declaring it needs a re-simulation (#518).
+   **The 7σ edge is an extrapolation under an assumed Gaussian tail.** µ ± 7s and its
+   chi-square bound both assume each corner's draws are normal out to 7σ, while 20 to 40
+   draws span only about ±2.5σ and cannot test the tail. The pooled normality reading of the
+   T-15 record is `rejected` (pooled draws mix corner means, so that reading says little about
+   a single corner). `gen_per_corner.py` therefore reports a per-corner Anderson-Darling
+   statistic A*² (mean and σ estimated, 5 % critical value 0.752) beside every window in
+   `per_corner.md`: it rejects normality at 1 of 45 corners on T-15 and 3 of 45 on T-16, about
+   what 5 % would give by chance, so the corner-level Gaussian reading is not contradicted,
+   and T-15's pass stands on it. It does not and cannot validate the 7σ tail itself.
    **The corner windows are point estimates from 20 (T-15) or 40 (T-16) draws.** At n = 40 the
    standard error of s is about 11 %, so the 7σ edge is uncertain by about ±3.4 ps, as large as
    T-16's whole −3.37 ps margin. Under a one-sided 95 % chi-square upper bound on s
@@ -101,8 +120,13 @@ capacitor on `rxp` loads the measured node directly.
   8 pF, 16x the 2026-11 size and still inside the limit. At the sizing corner no size up to
   8 pF detects (no other corner was swept at `rxi`), which is why the node changed and not just
   the value.
-- *A weaker driver on the degraded lane.* That is a TX-side defect, which the T-13 / T-14 rows
-  measure at the TX pad; seeding it here would make an RX-input row fail for a TX reason.
+- *A weaker driver on the degraded lane.* Not rejected as out of scope: `lane` instantiates
+  `aib_tx_data` under the same `mos_*_mismatch` models, so TX-side asymmetry is inside what
+  T-15 / T-16 grade, and a control lane is bench apparatus, not a design claim. It is not
+  chosen because the passive load on the timed node is the one defect whose size could be
+  swept and fixed before the campaign with a single knob that does not depend on the driver
+  model, and it is the same family as the 2026-11 control it replaces. A driver-strength
+  control remains a valid second control; this record does not add one (see F3 below).
 - *Moving the measurement to `rxi`.* It would redefine the nominal rows, which are not this
   decision's to change.
 
@@ -148,6 +172,10 @@ no change is carried into #136 or #447 beyond this reading.
 
 ## What is not shown
 
+- What `detected` covers. The seeded defect is a passive load on the timed node, so a
+  `detected` control shows the bench catches a lane-to-lane *load* asymmetry at `rxp`. It does
+  not show the bench catches the threshold, device or driver mismatch the rows grade, and it
+  does not by itself bound the smallest such mismatch the nominal gate would miss.
 - The smallest defect either bench detects: the sweep stops at the 2x point and runs no step
   between 1 pF and 1.5 pF.
 - Any behaviour of the real receiver input node beyond the sweep: `rxi` is where the

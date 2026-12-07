@@ -287,6 +287,24 @@ def sigma_upper_factor(n, confidence=0.95):
     return math.sqrt(df / lo)
 
 
+# D'Agostino & Stephens (1986) table 4.7, case 3 (mean and sigma both estimated):
+# reject normality at 5 % when A*^2 = A^2 (1 + 0.75/n + 2.25/n^2) exceeds 0.752.
+AD_CRIT_5PCT = 0.752
+
+
+def anderson_darling(vals):
+    """Modified Anderson-Darling statistic A*^2 of one corner's draws against a normal
+    with the sample mean and sigma. DR-0035 section 4: the 7-sigma window assumes per-corner
+    Gaussian tails, so the normality reading stands beside it."""
+    n, mean, sigma = len(vals), statistics.fmean(vals), statistics.stdev(vals)
+    dist = statistics.NormalDist(mean, sigma)
+    eps = 1e-300
+    cdf = [min(max(dist.cdf(v), eps), 1 - eps) for v in sorted(vals)]
+    a2 = -n - sum((2 * i + 1) * (math.log(cdf[i]) + math.log(1 - cdf[n - 1 - i]))
+                  for i in range(n)) / n
+    return a2 * (1 + 0.75 / n + 2.25 / n ** 2)
+
+
 def measure_section(row, title, rel, report, meas, manifest) -> str:
     name, unit, mc = meas["name"], meas["unit"], meas["monte_carlo"]
     by_corner = {b["corner_id"]: b for b in mc["by_corner"]}
@@ -356,6 +374,9 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
             f"pooled mean {mean:.3f} {unit}, pooled sigma (n-1) {sigma:.3f} {unit}.\n"
             f"**{holding} of {len(groups)} corners hold out-of-limit draws; the binding corner "
             f"is `{binding['label']}`** (holder of the margin-ranked worst draw).")
+    for g in groups.values():
+        g["ad"] = anderson_darling(g["vals"])
+    ad_rejects = sum(g["ad"] > AD_CRIT_5PCT for g in groups.values())
     sigma_binding = min(sigma_margins, key=sigma_margins.get)
     below_target = sum(margin < 0 for margin in sigma_margins.values())
     bound_margins = {}
@@ -378,14 +399,20 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
         f"margin is {bound_margins[bound_binding]:+.3f} {unit} at `{bound_binding}` "
         f"(DR-0035 section 4).",
         "",
+        f"Both windows assume a Gaussian tail at {target:g} sigma from the corner's own draws, "
+        f"which at this draw count reach only about +-2.5 sigma. Per-corner Anderson-Darling A*^2 (mean and sigma estimated; "
+        f"5 % critical value {AD_CRIT_5PCT}) rejects normality at **{ad_rejects} of {len(groups)} "
+        f"corners**. It cannot test the tail beyond the draws, so the window is an extrapolation, "
+        f"not a measured {target:g}-sigma tail (DR-0035 section 4).",
+        "",
         f"| Corner | Draws | Outside limits | Mean ({unit}) | Sigma ({unit}, n-1) | "
-        f"Worst draw ({unit}) | {target:g}-sigma window margin ({unit}) |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        f"Worst draw ({unit}) | {target:g}-sigma window margin ({unit}) | A*^2 |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for g in rows:
         lines.append(f"| {g['label']} | {len(g['vals'])} | {g['outs']} | "
                      f"{g['mean']:.3f} | {g['sigma']:.3f} | {g['worst'][0]:.3f} | "
-                     f"{sigma_margins[g['label']]:+.3f} |")
+                     f"{sigma_margins[g['label']]:+.3f} | {g['ad']:.3f} |")
     return "\n".join(lines) + "\n\n"
 
 
