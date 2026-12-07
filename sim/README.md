@@ -815,11 +815,14 @@ declares no latency.
 `tb_l1.cir` it archives, with the 4.5 µm `dpantenna` `aib_pad_esd.spice` (`4de31ffa`) and a
 `tb_body.inc` with `Xtx` on `txi` behind `XResd` (`def72463`). It is **historical,
 supporting evidence only**: `DR-0031` (`2be70f1`, `diodevdd_2kv`), `DR-0034` (`69334dd`, conducting `XDp2`) and `2707563` (`Xtx` on `txp`) came after it, and
-the current-cell rerun is open in #446 / #435. It supersedes
+the current-cell PVT-FULL rerun is open in #446. It supersedes
 `20261113T105218Z-l1`, which was run before the bench gained its `aib_rx_inv` include and
-before `e47bb80` / `4b73f7c` (kept, append-only, not cited). It and the current-cell L2 record
-(`20261205T113137Z-tc`, above) provide supporting evidence for T-29.
-Both runs held TX enables high. T-29's per-group and received-sequence checks are open (#446).
+before `e47bb80` / `4b73f7c` (kept, append-only, not cited). The
+[December 6 nominal L1 run](channel-eye/records/20261206T110413Z-l1-nominal/README.md)
+is supporting evidence from a locally run, manually assembled one-corner record on the
+current cells. T-29 also cites the December 6 current-cell L2 record
+(`20261206T080342Z-tc`, above) as supporting evidence. The cited fixtures held TX enabled.
+T-29's per-group and received-sequence checks are open (#446).
 Scope is TC. The 135 simulated corners cover PVT-FULL x the route's −20 %, nominal and +20 % R and C points (`corners.params`
 zips `kr_l1`/`kc_l1`, so R and C move together), 20 batch jobs of 7 units, `klt sim` exit 0,
 135/135 corners `pass`. T-01 is not graded in L1 (the November 30 record's `rows.json` still carries the
@@ -827,7 +830,7 @@ zips `kr_l1`/`kc_l1`, so R and C move together), 20 batch jobs of 7 units, `klt 
 `dout` edge count 64.0 on both data lanes at every corner is supporting only, because an edge
 count does not detect wrong bits. The archived request passed 2160/2160 T-09 checks on its
 RC model. Its worst pin excursion was 0.0074 × VOS and its maximum cumulative time above
-threshold was zero. The live L1 request reports both quantities without limits. T-26 is **report-only** in L1 per `spec/test-configuration.md` and is
+threshold was zero. The live L1 request reports peak excursions and longest individual excursions without limits. T-26 is **report-only** in L1 per `spec/test-configuration.md` and is
 **simulated**: 0.346 pJ/bit (`mos_ss`/−40 C/0.8) to 0.800 pJ/bit (`mos_ff`/125 C/1.2),
 rising monotonically with the route's C, which cross-checks that the R/C axis took effect.
 T-15/T-16/T-18 are not observable in L1 and are not requested. No bound was changed and

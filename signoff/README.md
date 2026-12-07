@@ -469,7 +469,8 @@ carry extra entries the manifest does not cite; the check is one-directional.
 T-19 has a committed `klt yield` record whose verdict is `fail` (the #398 adoption's
 recorded cost on the adopted receiver, `sim/mc/records/20261123T094302Z-t19/`).
 T-09 exceeds the peak limit in the direct-drive L2 wire-bond setup
-(`sim/channel-eye/records/20261205T113137Z-tc/`). These two rows fail, 10 pass
+(`sim/channel-eye/records/20261206T080342Z-tc/`), while all 360 single-excursion duration checks pass.
+These two rows fail, 10 pass
 and 18 are `not-yet-measured`. T-10 passes on the adopted cell
 (`sim/mc/records/20261123T092848Z-t10/`) and T-25 passes on the DR-0034 cell
 (`sim/esd-transient/records/20261205T073253Z/`).

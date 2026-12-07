@@ -28,7 +28,8 @@ PATH instead of fetching the pin); the CI `rtl` job installs the pinned klt with
   and decoy on `rx_wire` provide supporting evidence for the internal digital bypass.
   Both electrical paths use `l1 = 0` to sample the RX cell. The T-29 RTL check for
   independent group OE is open in #484. Issue #446 checks released pads and received
-  bits on separate L1 and L2 fixtures under the proposed DR-0033 interpretation.
+  bits on both electrical paths. The T-29 target requires both paths to be selectable
+per group (DR-0033).
 - `tb_datapath.v`: bench top; zero-delay wire, `rx_clk` = `clk` delayed a quarter cycle.
 - `test_channel_dir.py`: T-05 through the 22-wire datapath (DR-0024 points 1 and 4). The
   no-fault round trips in DDR, SDR and L1; every repair position 0..19 x the three fault

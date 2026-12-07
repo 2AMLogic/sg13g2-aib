@@ -524,7 +524,7 @@ class CharacterizationReportTests(unittest.TestCase):
             evidence["rows"]["T-29"] = supporting
             # Borrow a failing L2 check. T-09 owns it, so T-06 still passes.
             l2 = next(e for e in evidence["rows"]["T-09"]
-                      if "20261205T113137Z-tc" in e["record"] and e["field"] == "rows.T-09.binding.value")
+                      if "20261206T080342Z-tc" in e["record"] and e["field"] == "rows.T-09.binding.value")
             graded.append(dict(l2, supporting_only=True))
             p.write_text(json.dumps(evidence))
             result = run(GEN, "--root", root)
@@ -562,7 +562,7 @@ class CharacterizationReportTests(unittest.TestCase):
             p = root / "measurements/row-evidence.json"
             evidence = json.loads(p.read_text())
             row = evidence["rows"]["T-09"]
-            check = next(e for e in row if "20261205T113137Z-tc" in e["record"]
+            check = next(e for e in row if "20261206T080342Z-tc" in e["record"]
                          and e["field"] == "rows.T-09.binding.value")
             evidence["rows"]["T-01"].append(dict(check))
             check["value"] = 0.30

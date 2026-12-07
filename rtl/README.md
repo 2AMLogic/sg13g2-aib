@@ -62,13 +62,11 @@ At `l1 = 1` the RX samples its own `tx_wire`. Both electrical fixtures use
 would leave these digital bypass tests green.
 
 The `aib_channel_dir` wrapper has 22 outbound wires on `clk` and 22 inbound wires
-on `rx_clk` (20 data plus two spares per direction). Under the proposed DR-0033
-interpretation, each build gives the outbound group one fixed turnaround. The
-paired inbound group receives the returned bits. The RTL check for independent
-control of the outbound OE is open in #484. Issue #446 checks pad release and
-received bits on separate L1 and L2 fixtures, or per subset if the shuttle assigns some
-pairs L1 and others L2 (split assignment, #182; DR-0033). Either way a wire is
-exercised in one mode only; same-wire fault isolation is not provided.
+on `rx_clk` (20 data plus two spares per direction). DR-0033 describes fixed-path test fixtures
+where a paired inbound group receives bits from the enabled outbound group. The RTL
+check for independent group OE is open in #484. Issue #446 checks pad release and
+received bits on both electrical paths. The T-29 target still calls for both paths to
+be selectable per group.
 
 ### Cycle accounting (T-27)
 

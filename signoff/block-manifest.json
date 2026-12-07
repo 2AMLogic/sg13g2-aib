@@ -146,11 +146,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:8bf5490d4a1e55b0af0638c9fac965c4e94b3f176b06621bbd4a4f876c49b7b5"
+      "content_hash": "sha256:8c15f6a33bbe38994e3f18e38eb11473237cd779fad5594afa46ab9445b8f580"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:8bf5490d4a1e55b0af0638c9fac965c4e94b3f176b06621bbd4a4f876c49b7b5"
+      "content_hash": "sha256:8c15f6a33bbe38994e3f18e38eb11473237cd779fad5594afa46ab9445b8f580"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -210,7 +210,7 @@
       },
       {
         "id": "T-09",
-        "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261205T113137Z-tc) exceeds the peak limit at four pins. The historical TC pass used an overdamped bench."
+        "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the peak limit at four pins; the longest excursion passes. The historical TC pass used an overdamped bench."
       },
       {
         "id": "T-11"
