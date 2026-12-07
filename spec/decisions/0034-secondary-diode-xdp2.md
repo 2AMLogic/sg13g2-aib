@@ -220,7 +220,11 @@ new cell only, so 23.42 ps is its own margin, not a difference; the cost is the 
 the #251 deck) recorded 19.92 ps.
 
 The physical-load spread grid closes T-16's single-instance `SIM` leg over the modeled
-channel. On the same pad, the declared-load run `sim/channel-eye/records/20261205T111232Z-ch-spread/`
+channel. Caveat for every record cited here: the declared-load fixture sets 100 fF
+(`cfar=100f`), while DR-0031's pin-plus-landing estimate is about 109 fF, so the T-16
+23.0 ps, T-17 -0.414 %, T-18 and T-26 values are not conservative against the current
+load estimate. The pooled T-16 mismatch gate is not a per-corner 7-sigma result: the
+binding corner is 6.20 sigma (ss/1.080 V/-40 C, sigma 4.240 ps vs pooled 3.743 ps). On the same pad, the declared-load run `sim/channel-eye/records/20261205T111232Z-ch-spread/`
 passes at 180/180 corners with a 23.0 ps worst T-16 margin. The #435 mismatch runs pass
 their pooled nominal gates, but both controls missed the seeded degradation. Item 6
 therefore remains unmet for those records.

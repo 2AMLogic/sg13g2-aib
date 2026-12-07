@@ -199,9 +199,14 @@ distinguishable from its nominal's. In the #398 records the same controls read +
 
 The control bench places `Cdeg` on `rxi`, behind the pad's `XResd`. T-15 times the
 degraded lane B at `rxb` and T-16 times lane A at `rxa`. Both are the pad-side `rxp`
-terminal. The series resistor is not what hides the seed: `Cdeg` sits behind `XResd` and the
-timed node is `rxp` in all eight rows of the probe table below, so that factor is constant
-across detecting and non-detecting rows. In the single-corner probe below, the control shift
+terminal. The RX-side series resistor `XResd` is constant across the eight probe rows below
+(`Cdeg` sits behind it and the timed node is `rxp` in all of them), so it does not
+explain the difference between detecting and non-detecting rows. The TX-side `XResd`
+(`rppd`, about 130-150 ohm) against the channel's 16.5 ohm total is a different factor:
+a shift of R_upstream x delta-C scales roughly 3x with it, which matches 54.5-65.5 ps
+(inner-node drive) against 14.3-30.1 ps (PAD drive). The #398 record's `edge_lane.inc`
+(TX on `txi`) already evidences the TX-connection change. This is a relationship, not a
+measured cause. In the single-corner probe below, the control shift
 is large only with the inner-node TX drive and small with direct PAD drive; the probe's decks
 and waveforms were not recorded, so *why* direct PAD drive hides the seed (for example the
 shared `XResd` path) is a hypothesis, not a measured cause. The archived runs establish only

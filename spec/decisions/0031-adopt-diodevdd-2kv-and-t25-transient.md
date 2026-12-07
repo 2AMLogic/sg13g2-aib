@@ -103,7 +103,13 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      and no CDM level is claimed from a transient.
    - **T-16 on the promoted assembly.** The declared-load `SIM` run passes across 180
      PVT × channel R/C corners. On the physical receiver load, the `SIM-MC` run clears
-     the pooled 7-sigma gate, but the seeded control is `not_detected`. Item 6 therefore
+     the pooled 7-sigma gate, but that is a pooled result, not a per-corner 7-sigma
+     one: the binding corner (DR-0034 cell) is 6.20 sigma at ss/1.080 V/-40 C (n = 40,
+     mean 3.692 ps, sigma 4.240 ps), and sf/1.080 V/27 C is 6.60 sigma. The pooled
+     sigma, 3.743 ps, is below both corner sigmas, so it is not a worst-case envelope.
+     The declared-load `SIM` records (T-16 23.0 ps, T-17 -0.414 %, T-18, T-26) use a
+     100 fF far pin, while this record's own pin-plus-landing sum is about 109 fF, so
+     they are not conservative against the current load estimate. The seeded control is `not_detected`. Item 6 therefore
      remains unmet for T-16. See "Promoted-pad requalification" below for both pad cells.
      The earlier 180-corner #251 validation used S07.
 3. **Model check, with its stated test.** The transient below credits two conduction

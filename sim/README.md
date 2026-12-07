@@ -779,8 +779,8 @@ T-09, T-15, T-16, T-17 and T-18 limits use AIB 1.2 at revision `096a970`.
   358 measurements pass. T-16's worst margin is 23.0 ps, at `kr` 0.8 / `kc` 1.2
   (`mos_ss`/27 C `t16_df_cf_long` = 493.0 ps against the 470 ps floor); per pair
   23.9 / 24.0 / 23.0 / 23.7 ps for `(kc, kr)` = (0.8, 0.8), (0.8, 1.2), (1.2, 0.8), (1.2, 1.2).
-  T-26 rises with `kc`, 0.646 -> 0.769 pJ/bit simulated. T-18's eye height is 538.4-538.9 mV
-  at every pair.
+  T-26 rises with `kc`, 0.646 -> 0.769 pJ/bit simulated. T-18's binding (minimum) eye height is
+  538.4-538.9 mV at every pair; `t18_eye_height_ok_v` spans 538.4-660.0 mV over the 180 corners.
 - **DR-0031 cell, nominal channel:** `klt` exit 0, all six rows pass at 45/45 corners with
   the same per-row measurement counts as the antenna-diode record `20261123T093440Z-ch`. The
   T-16 window spans 495.1-505.6 ps; its binding point is `mos_ff`/-40 C `t16_df_cr_short` =
