@@ -188,7 +188,7 @@ those apart.
 
 **Declared gaps.** A gap keeps item 5 / analog `unmet`; it is not a deferral of the row.
 Six gaps await signoff citation of the reruns on the current cell: the channel-eye (#498) and clock-path (#435)
-records are listed below. The table also lists the T-24 pin-capacitance gap and three
+records are listed below; for T-01 the archived records pass only the historical edge-count check, so a graded record is still needed. The table also lists the T-24 pin-capacitance gap and three
 rows awaiting their original measurements. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
 `sim/channel-model/` (below) covers it. T-02, T-04 and T-05 are no longer declared: DR-0026 removes the T-02/T-04 `SIM`
 legs and DR-0028 removes T-05's (no bound exists in the specification for any of the three),
@@ -199,7 +199,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 
 | row | why no envelope covers it | issue |
 |---|---|---|
-| T-01, T-09, T-15, T-18, T-26 | The corrected DR-0034 records (`channel-eye/records/20261205T112338Z-ch/` and `20261205T111232Z-ch-spread/`) await citation. T-01 reads 57.0 on both lanes at 45/45 nominal and 180/180 spread corners. T-16 left this row's list: its single-instance `SIM` leg is re-cited from the DR-0034 grid (`channel-eye/records/20261205T075053Z-t16-xdp2-grid/`); its `SIM-MC` leg is item 6's gap | #435 |
+| T-01, T-09, T-15, T-18, T-26 | The corrected DR-0034 records (`channel-eye/records/20261205T112338Z-ch/` and `20261205T111232Z-ch-spread/`) await citation. T-01's historical edge-count check reads 57.0 on both lanes at 45/45 nominal and 180/180 spread corners; that count is not the sampled-bit grade (an inverted lane keeps all 57 transitions), so T-01 stays open pending a record carrying `t01_bit_errors`. T-16 left this row's list: its single-instance `SIM` leg is re-cited from the DR-0034 grid (`channel-eye/records/20261205T075053Z-t16-xdp2-grid/`); its `SIM-MC` leg is item 6's gap | #435 |
 | T-17 | manifest still declares the gap; the rerun on the current cell is `clock-path/records/20261205T101615Z/` (below), awaiting citation | #435 |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
@@ -750,12 +750,12 @@ the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
   overlap; the count is checked against its definition on random patterns, and through
   ngspice on a synthetic deck where one is installed.
 
-The six item 5 gaps still await signoff citation. The three corrected records count 57 on both lanes
+The six item 5 gaps still await signoff citation. The three corrected records pass the historical edge-count check, 57 on both lanes,
 at the `mos_tt`, `mos_sf` and `mos_fs` corners. The crossing lag at those corners was not measured.
 
 **Earlier DR-0031 and DR-0034 channel-eye runs (#435).** The four records below used the
 [14, 141) ns T-01 window. They preserve the comparison across the pad change. The corrected
-nominal and spread records above supply the current T-01 evidence. All four earlier runs
+nominal and spread records above pass only the historical T-01 edge-count check (`t01_dout_edges_a/b`); they carry no sampled-bit grade, so no archived record is current T-01 evidence. All four earlier runs
 are pre-layout simulations on CH-3MM-RC with the declared-load fixture (`ch_device_load=0`,
 100 fF total at the far pin), including every T-26 energy value below. The TX drives PAD
 directly and a unity-gain source copies the far-pin voltage to the RX/ESD. The batch reports

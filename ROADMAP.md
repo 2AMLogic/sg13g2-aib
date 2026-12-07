@@ -32,7 +32,9 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   single-instance SIM leg passes at the channel R/C spread. T-24 has passing
   data RX schematic readings (86.57 fF worst case) and awaits clock-pin and
   extracted-load results. Six other gaps await signoff citation of the
-  corrected channel-eye (#498) and clock-path (#435) reruns on the promoted pad.
+  corrected channel-eye (#498) and clock-path (#435) reruns on the promoted pad; T-01
+  additionally needs a run with the sampled-bit grade, since the archived records pass only
+  the historical edge-count check.
   T-20, T-21 and T-29 remain open in #194, #195 and #176. T-12 verifies the channel
   netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and

@@ -294,7 +294,7 @@ T-24 and T-16 rechecks to the next increment. Its data RX schematic capacitance 
   redrawn GDS. #435's revised scope excluded it and left the decomposition to the operator.
   The current device counts and reproduction commands are in the
   [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
-- The current channel-eye (#498) and clock-path (#435) records await item 5 citation.
+- The current channel-eye (#498) and clock-path (#435) records await item 5 citation. T-01 stays open: the archived records pass only the historical edge-count check, and a graded record (`t01_bit_errors`) is required.
   The RX skew mismatch records from #435 cannot close item 6 because their controls missed
   the seeded degradation. #493 tracks the measured-node control. See "Promoted-pad
   requalification" for the records on both cells.
@@ -357,8 +357,8 @@ original #435 campaigns on both cells.
 
 | Leg | DR-0034 cell (`415582ef`, current) | DR-0031 cell (`3cb704eb`) |
 |---|---|---|
-| channel-eye, nominal channel (T-01, T-09, T-15, T-16, T-18, T-26) | `sim/channel-eye/records/20261205T112338Z-ch/`: all six rows pass at 45/45 corners, T-01 = 57.0 on both lanes | `sim/channel-eye/records/20261205T091425Z-ch/`: all six rows pass at 45/45 corners |
-| channel-eye, PVT-FULL × channel R/C spread (T-16; K02 was only screened) | `sim/channel-eye/records/20261205T111232Z-ch-spread/`: all six rows pass at 180/180 corners, T-01 = 57.0 on both lanes. T-16's worst margin is 23.0 ps | `sim/channel-eye/records/20261205T092241Z-ch-spread/`: all six rows pass at 180/180 corners. T-16's worst margin is 23.4 ps |
+| channel-eye, nominal channel (T-01, T-09, T-15, T-16, T-18, T-26) | `sim/channel-eye/records/20261205T112338Z-ch/`: all six rows pass at 45/45 corners; T-01 passes only the historical edge-count check (57.0 on both lanes), not the sampled-bit grade | `sim/channel-eye/records/20261205T091425Z-ch/`: all six rows pass at 45/45 corners |
+| channel-eye, PVT-FULL × channel R/C spread (T-16; K02 was only screened) | `sim/channel-eye/records/20261205T111232Z-ch-spread/`: all six rows pass at 180/180 corners; T-01 passes only the historical edge-count check (57.0 on both lanes), not the sampled-bit grade. T-16's worst margin is 23.0 ps | `sim/channel-eye/records/20261205T092241Z-ch-spread/`: all six rows pass at 180/180 corners. T-16's worst margin is 23.4 ps |
 | clock-path (T-17) | `sim/clock-path/records/20261205T101615Z/`: T-17 passes at 45/45 corners, worst -0.414 % against the ±3 % bound | `sim/clock-path/records/20261205T092241Z/`: T-17 passes at 45/45 corners, worst -0.457 % |
 | T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t15/`: pooled sigma-to-spec 10.4 (lower bound 9.9). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t15/`: pooled sigma-to-spec 10.8 (lower bound 10.3). Negative control `not_detected` |
 | T-16 RX data-to-clock skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t16/`: pooled sigma-to-spec 7.7 (lower bound 7.4). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t16/`: pooled sigma-to-spec 8.0 (lower bound 7.7). Negative control `not_detected` |
@@ -384,6 +384,6 @@ original #435 campaigns on both cells.
   values are in [the mismatch results](../../sim/mc/README.md#t-15-t-16-rx-input-skew-ch).
   #493 tracks the control at the measured node.
 
-The corrected channel-eye and clock-path records await item 5 citation. Item 6 requires
+The corrected channel-eye and clock-path records await item 5 citation; T-01 additionally awaits a graded run. Item 6 requires
 a detecting control. The LVS extractor alignment and redraw remain open, as does the T-12
 (0.1 pF) and T-24 (100 fF) reconciliation, which needs its own decision record.

@@ -168,7 +168,7 @@ in both supply states with the conducting secondary clamp ([DR-0034](../spec/dec
 proposed; the q314 ruling): peak PADI is 2.338 V powered and 1.138 V unpowered, against
 6.346 V and 5.146 V on the antenna diode (`sim/esd-transient/records/20261203T175539Z/`).
 
-Six gaps await signoff citation of the corrected channel-eye records (#498) and the promoted-pad
+Six gaps await signoff citation of the corrected channel-eye records (#498; for T-01 only the historical edge-count check passes, and the sampled-bit grade is still unrun) and the promoted-pad
 clock-path run (#435), listed in DR-0031 under "Promoted-pad requalification". The earlier antenna-diode
 channel-eye record covered T-01, T-09, T-15, T-16, T-18 and T-26, and the clock-path
 record covered T-17; T-16 alone is re-cited, from the DR-0034 grid (its single-instance

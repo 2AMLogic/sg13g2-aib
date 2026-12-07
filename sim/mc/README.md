@@ -203,15 +203,20 @@ terminal. The series resistor is not what hides the seed: `Cdeg` sits behind `XR
 timed node is `rxp` in all eight rows of the probe table below, so that factor is constant
 across detecting and non-detecting rows. What moved the control shift is the TX connection.
 The old bench drove the inner node through `XResd`, which put that resistance in the path
-shared with the seed; direct PAD drive removed it and the shift fell. The measured
-sensitivity is about 45 ps/pF (500 fF gives +22.3 ps, unattenuated), so relocating the same
-500 fF to `rxp` would still land inside +-60 ps. #493 must size its seed from that
-sensitivity (PR #495 uses 1.5 pF at the pad node), not from the relocation alone. The
+shared with the seed; direct PAD drive removed it and the shift fell. The DR-0034
+sample means are +2.0132 ps nominal and +22.2616 ps seeded, so the 0.5 pF at `rxi` moved the
+T-15 mean by +20.2484 ps (the +22.3 ps above is the absolute control mean, not a
+sensitivity). The node-specific sizing sweep in #495 (TT / 1.20 V / 27 °C) measures
++18.81 ps (T-15) and -16.25 ps (T-16) per move at `rxi`, and +43.20 ps and -36.37 ps at `rxp`,
+so the effect is attenuated at `rxi` relative to `rxp`. #493 must size its seed from that
+node-specific sweep (PR #495 uses 1.5 pF at the pad node), not from the relocation alone. The
 attribution to the TX change is provisional (see the unrecorded probe below).
 
 Mismatch coverage: MOS only, as for T-10 -- the per-lane `XResd` `rppd` and the pad diodes
-carry no independent pair mismatch in this model set, so the reported sigmas (T-16 pooled
-7.69, lower bound 7.43) are lower bounds on the true spread.
+carry no independent pair mismatch in this model set. T-16's modeled standard deviation is
+3.7427 ps; 7.6855 is the dimensionless distance to the nearer limit, (30 - 1.2352) / 3.7427,
+and 7.4302 is the lower confidence bound on that modeled margin, valid for the MOS-only model.
+Added independent mismatch could widen the timing spread and shrink the margin.
 
 A local single-corner probe varied the three inputs changed by #374 (`mos_tt`, 1.20 V,
 27 °C, no Monte Carlo, `klt` 0.9.0). Its decks and waveforms were unrecorded, so attribution
