@@ -14,6 +14,11 @@ limit edited for item 5 could leave the 2kv re-run measuring the old set. Both
 now come from DC_STEPS below. The ESD-diode request is three step shapes over
 the five DUTs of tb_esd_diode.cir, not 35 hand-written blocks.
 
+Every pad-capacitance step, the graded T-24 one and the report-only diode ones
+alike, is `gen_common.cap_ac`: its single-point AC sweep and the
+current-to-femtofarad conversion that reads it are built from one frequency
+there (#513). Only the `max=100` fF limit at the T-24 call site grades.
+
 All 45-corner requests share one PVT-FULL grid, and it comes from
 `sim/pvt_full.py` (the repo's one encoding of spec/target-spec.md): 5 MOS
 corners x VDDIO 1.08/1.20/1.32 V x -40/27/125 C, each process corner bundling
@@ -28,7 +33,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
-import gen_common  # noqa: E402  (the one write-or-check implementation)
+import gen_common  # noqa: E402  (write-or-check; the one pad-capacitance AC measurement)
 
 LIBM = pvt_full.LIB_MOS
 # Host rule (one submit may wait for fleet capacity rather than fail) and
@@ -36,7 +41,6 @@ LIBM = pvt_full.LIB_MOS
 CAPACITY_WAIT_S = 600
 
 OP = {"kind": "op", "args": ""}
-AC500 = {"kind": "ac", "args": "lin 1 500meg 500meg"}
 AC1K = {"kind": "ac", "args": "lin 1 1k 1k"}
 # Pad bias as a fraction of VDDIO: 0, VDDIO/2, VDDIO. The tag is the fraction
 # in tenths, which is what the step and measurement names carry.
@@ -69,8 +73,8 @@ IPIN = meas("t07_t28_ipin_a", "abs(i(vacp))", "A", max=1e-06)
 
 def dc_steps(cap_probe: str, cap_controls: dict, leakage_measurements: list) -> list:
     """Shared DC family. Item 5 uses a separate RX meter, PEX one meter per pad."""
-    cpin = meas("t24_cpin_ff", f"vecmax(imag(-i({cap_probe.lower()})))/(2*pi*500e6)*1e15",
-                "fF", max=100)
+    cap_ac, cap_ff = gen_common.cap_ac(cap_probe.lower())
+    cpin = meas("t24_cpin_ff", cap_ff, "fF", max=100)
     return [
         # T-06 unloaded, then T-06/T-08 at the 1 mA Builder-chosen load.
         step("drv_nl", OP, {"Ih": 0, "Il": 0}, [VOH, VOL]),
@@ -87,7 +91,7 @@ def dc_steps(cap_probe: str, cap_controls: dict, leakage_measurements: list) -> 
         step("pd_on", OP, {"Vpf": 0.5, "Vpunf": 1, "Vpdf": 1},
              [meas("t28_rpd_ohm", "-0.5*v(vddio)/i(vacp)", "ohm", min=10000.0, max=20000.0)]),
         # T-24 pin capacitance at the three pad biases.
-        *[step(f"cap_{tag}", AC500, {"Vpf": v, **cap_controls, f"{cap_probe}.ac": 1}, [cpin])
+        *[step(f"cap_{tag}", cap_ac, {"Vpf": v, **cap_controls, f"{cap_probe}.ac": 1}, [cpin])
           for tag, v in PAD_BIAS],
         # T-11 hysteresis: the two sweep directions, combined by the top measurement.
         step("rx_up", {"kind": "dc", "args": "Vfr 0 1 0.001"}, {},
@@ -128,11 +132,11 @@ def esd_overdrive(dut: str, volts: float) -> dict:
 def esd_steps() -> list:
     steps = []
     for dut in ESD_DUTS:  # pad capacitance vs bias, one ac stimulus per step
+        cap_ac, cap_ff = gen_common.cap_ac(f"vac{dut}")
         for tag, v in PAD_BIAS:
-            steps.append(step(f"cap_{dut}_{tag}", AC500,
+            steps.append(step(f"cap_{dut}_{tag}", cap_ac,
                               {**esd_bias(dut, v), f"Vac{dut}.ac": 1},
-                              [meas(f"cpad_{dut}_{tag}_ff",
-                                    f"vecmax(imag(-i(vac{dut})))/(2*pi*500e6)*1e15", "fF")]))
+                              [meas(f"cpad_{dut}_{tag}_ff", cap_ff, "fF")]))
     for dut, rail in ESD_DUTS.items():  # forward current and dynamic resistance
         fwd_bias = 1 if rail == "vdd" else 0
         sign = 1 if rail == "vdd" else -1

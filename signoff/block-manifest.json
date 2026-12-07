@@ -115,7 +115,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:e6325ea726f5bfdf4bff6fcd5d24442505520dbcfacb0792d9f96c5e3647a87c"
+          "content_hash": "sha256:42e7c36bdf530a959d77baf3b2243a2924cb6da0208c22bdb8787cac5afa84a5"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
