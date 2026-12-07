@@ -227,7 +227,9 @@ modeled channel. The declared-load records are a different fixture
 and `20261205T112338Z-ch/`. Caveat for those declared-load records: the fixture sets
 100 fF, while DR-0031's pin-plus-landing estimate is about 109 fF, so their T-16
 23.0 ps, T-17 -0.414 %, T-18 and T-26 values are not conservative against the current
-load estimate; the 23.42 ps physical-load grid is not subject to that caveat. The pooled
+load estimate. The 23.42 ps physical-load grid is not conservative either: it sets
+`cfar=0`, so its far pin carries only the cell's own 62-87 fF (T-24), below that estimate.
+Neither grid has been run at the ~109 fF pin-plus-landing load. The pooled
 T-16 mismatch gate is not a per-corner 7-sigma result: the binding corner is 6.20 sigma
 (ss/1.080 V/-40 C, sigma 4.240 ps vs pooled 3.743 ps).
 On the declared-load pad, the `20261205T111232Z-ch-spread` run passes at 180/180 corners
