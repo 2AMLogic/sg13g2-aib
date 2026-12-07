@@ -16,6 +16,9 @@ the steps alter `Vkiov` to pick the mode (see the bench header).
 Nothing here is graded: no `limits` anywhere, so the report carries ranges and the record's
 `rows` is empty by construction (--allow-empty-rows in run_io_cell.sh). The grading against
 T-24's two columns and T-08 is done in the study record, from those ranges.
+
+The capacitance steps are sim/dc-static's T-24 measurement without its limit: the same
+`gen_common.cap_ac` single-point AC sweep and conversion, from the one frequency it defines.
 """
 import json
 import sys
@@ -24,12 +27,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
-import gen_common  # noqa: E402  (the one write-or-check implementation)
+import gen_common  # noqa: E402  (write-or-check; the one pad-capacitance AC measurement)
 
 LIB_HV = pvt_full.MODELS + "cornerMOShv.lib"
 CAPACITY_WAIT_S = 600
 OP = {"kind": "op", "args": ""}
-AC500 = {"kind": "ac", "args": "lin 1 500meg 500meg"}
 
 # mode -> Vkiov (iovdd = Vddio x Vkiov); see tb_io_cell.cir
 MODES = {"p": 2.75,   # the PDK-characterised 3.3 V iovdd point
@@ -63,11 +65,11 @@ def steps() -> list:
     for mode, k in MODES.items():
         biases = BIAS_VDDIO + (BIAS_IOVDD if mode == "p" else ())
         for dut in CAP_DUTS:
+            cap_ac, cap_ff = gen_common.cap_ac(f"vac{dut}")
             for tag, (pf, pg) in biases:
-                out.append(step(f"cap_{dut}_{mode}_{tag}", AC500,
+                out.append(step(f"cap_{dut}_{mode}_{tag}", cap_ac,
                                 {"Vkiov": k, "Vpf": pf, "Vpg": pg, f"Vac{dut}.ac": 1},
-                                [meas(f"cpad_{dut}_{mode}_{tag}_ff",
-                                      f"vecmax(imag(-i(vac{dut})))/(2*pi*500e6)*1e15", "fF")]))
+                                [meas(f"cpad_{dut}_{mode}_{tag}_ff", cap_ff, "fF")]))
         loads = {}
         ms = []
         for c in DRV_CELLS:
