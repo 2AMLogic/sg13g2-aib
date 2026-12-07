@@ -8,11 +8,11 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 | T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
 | T-13, T-14 TX skew | not done | #136 |
 | T-15 RX data-to-data skew (CH) | **recorded, passes** | `records/20261205T103200Z-t15/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261123T093311Z-t15/`, which stays as append-only evidence) |
-| T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet at two corners** | `records/20261205T103200Z-t16/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261123T093311Z-t16/`, which stays as append-only evidence) |
+| T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet on the point estimates** (#518) | `records/20261205T103200Z-t16/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261123T093311Z-t16/`, which stays as append-only evidence) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
 Item `6.analog` declares gaps for T-13 and T-14 (awaiting campaigns) and for T-16
-(two corners miss the mismatch gate). T-10 and T-15 pass. T-19 fails because the adopted
+(the per-corner mismatch gate is unmet on the point estimates, #518). T-10 and T-15 pass. T-19 fails because the adopted
 cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
 ss/sf corners. Issue #190 tracks the output stage.
 
@@ -155,11 +155,11 @@ margin; the two-edge DDR disposition at the receiver outputs is recorded in
 ### The negative controls on the promoted pad
 
 **2026-12-05 re-run (#493, DR-0035, `records/20261205T103200Z-t15/`, `...-t16/`): T-15
-meets the per-corner 7σ gate, T-16 misses it at two corners, and both controls
-detect.** On the DR-0034 pad with the implemented TX on PAD, all four reports have zero
+meets the per-corner 7σ gate, T-16 misses it on the point estimates (19 of 45 corners at a
+one-sided 95 % bound on sigma; #518), and both controls detect.** On the DR-0034 pad with the implemented TX on PAD, all four reports have zero
 errored draws. T-15's smallest 7σ margin is +19.83 ps at `ss/1.080V/125C`.
-T-16's upper window edge reaches +33.37 ps at `ss/1.080V/-40C` and +31.82 ps at
-`sf/1.080V/27C`, outside ±30 ps. See [the per-corner tables](per_corner.md).
+T-16's point-estimate upper window edge reaches +33.37 ps at its binding corner
+`ss/1.080V/-40C`, outside ±30 ps by less than the ±3.4 ps uncertainty of a 40-draw sigma. See [the per-corner tables](per_corner.md).
 All 900 T-15 and 1800 T-16 nominal draws are within their limits. The worst
 observed draws are +17.0 ps and +13.3 ps. The pooled sigma-to-spec estimates
 are 10.37 (lower bound 9.88) and 7.69 (lower bound 7.43). T-16's pooled lower
@@ -167,7 +167,12 @@ bound was 8.38 on 2026-11-23. The pad diode, `XResd`, TX connection and `XDp2`
 all changed between the two campaigns.
 
 **The control's seeded defect is now an extra 1.5 pF at the degraded lane's receiver pad
-node** (`rxp`; `Cdeg` in `edge_lane_deg.inc`), 2.5x the channel's own 0.6 pF. Through
+node** (`rxp`; `Cdeg` in `edge_lane_deg.inc`), 2.5x the channel's 0.6 pF of distributed capacitance and 15x the 0.1 pF far-end load
+declared at the receiver pin (T-24). The `edge_lane_deg.inc` header comments (and the four bundled
+record copies) still say "2.5x the channel's own 0.6 pF" and "no size of it detects": both are
+superseded by this paragraph and DR-0035 (the second holds only at the sizing corner up to 8 pF).
+The header is inside the hash `check_netlist_closure` pins into both control reports, so it is
+corrected when the records are next regenerated (#518). Through
 2026-11-23 it was 500 fF at `rxi`, the receiver input behind `XResd`. PR #374 (DR-0031) gave
 the bench the implemented `aib_tx_data`, which drives PAD directly instead of through a
 second `XResd`, and on that bench the old control no longer detects: the #435 re-run read

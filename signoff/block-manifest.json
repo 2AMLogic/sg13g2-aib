@@ -284,7 +284,7 @@
       },
       {
         "id": "T-16",
-        "gap": "Per-corner 7-sigma mismatch gate unmet at ss/1.080V/-40C and sf/1.080V/27C; see sim/mc/per_corner.md and DR-0035."
+        "gap": "Per-corner 7-sigma mismatch gate unmet on the point estimates from 40 draws per corner; the number of corners that miss is not resolved at that n (19 of 45 at a one-sided 95 % bound on sigma). Tracked in #518; see sim/mc/per_corner.md and DR-0035."
       },
       {
         "id": "T-19"

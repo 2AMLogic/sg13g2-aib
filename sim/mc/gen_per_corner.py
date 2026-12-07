@@ -265,6 +265,28 @@ def check_skew_grade(row, rel, sigma_margins, manifest):
         raise SystemExit(f"{row}: item 6 analog must reflect the per-corner sigma-window grade")
 
 
+def _chi2_cdf(df, x):
+    """Regularised lower incomplete gamma P(df/2, x/2), by its series (no scipy here)."""
+    a, x = df / 2, x / 2
+    term = total = 1 / a
+    for k in range(1, 5000):
+        term *= x / (a + k)
+        total += term
+        if term < 1e-15 * total:
+            break
+    return total * math.exp(-x + a * math.log(x) - math.lgamma(a))
+
+
+def sigma_upper_factor(n, confidence=0.95):
+    """sqrt((n-1) / chi2_{1-confidence, n-1}): s times this is the one-sided upper
+    confidence bound on a normal population's sigma from n draws."""
+    df, lo, hi = n - 1, 1e-9, 1e4
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _chi2_cdf(df, mid) < 1 - confidence else (lo, mid)
+    return math.sqrt(df / lo)
+
+
 def measure_section(row, title, rel, report, meas, manifest) -> str:
     name, unit, mc = meas["name"], meas["unit"], meas["monte_carlo"]
     by_corner = {b["corner_id"]: b for b in mc["by_corner"]}
@@ -336,6 +358,12 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
             f"is `{binding['label']}`** (holder of the margin-ranked worst draw).")
     sigma_binding = min(sigma_margins, key=sigma_margins.get)
     below_target = sum(margin < 0 for margin in sigma_margins.values())
+    bound_margins = {}
+    for g in groups.values():
+        edge = min(g["mean"] - lo, hi - g["mean"])
+        bound_margins[g["label"]] = edge - target * g["sigma"] * sigma_upper_factor(len(g["vals"]))
+    bound_binding = min(bound_margins, key=bound_margins.get)
+    bound_below = sum(margin < 0 for margin in bound_margins.values())
     lines = [
         f"## {row} {title} -- `{name}` ({unit}), limits {limits_text(meas['limits'], unit)}",
         "",
@@ -344,6 +372,11 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
         f"**{below_target} of {len(groups)} corners miss the {target:g}-sigma window**. "
         f"The smallest sigma-window margin is {sigma_margins[sigma_binding]:+.3f} {unit} "
         f"at `{sigma_binding}`.",
+        "",
+        f"The windows above are point estimates. At a one-sided 95 % chi-square upper bound on "
+        f"each corner's sigma, **{bound_below} of {len(groups)} corners miss**; the smallest "
+        f"margin is {bound_margins[bound_binding]:+.3f} {unit} at `{bound_binding}` "
+        f"(DR-0035 section 4).",
         "",
         f"| Corner | Draws | Outside limits | Mean ({unit}) | Sigma ({unit}, n-1) | "
         f"Worst draw ({unit}) | {target:g}-sigma window margin ({unit}) |",

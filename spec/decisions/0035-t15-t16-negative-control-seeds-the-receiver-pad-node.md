@@ -35,7 +35,10 @@ capacitor on `rxp` loads the measured node directly.
 
 1. **The seeded defect of both controls is an extra 1.5 pF at the degraded lane's receiver
    pad node**: `Cdeg rxp 0 1.5p` in `lane_deg` (`sim/mc/edge_lane_deg.inc`). That is 2.5x the
-   channel's own 0.6 pF (0.20 pF/mm over 3 mm). The node is the one both benches measure, so
+   0.6 pF of distributed channel capacitance (0.20 pF/mm over 3 mm) and 15x the 0.1 pF far-end
+   load the channel model declares at the receiver pin (T-24's 100 fF target,
+   `spec/channel-model.md`), so it is a deliberately gross seeded defect, not a
+   channel-scale or pin-scale one. The node is the one both benches measure, so
    the control is a lane-to-lane asymmetry of the quantity the rows grade.
 2. **The size comes from a sweep, fixed before the campaign.** The rule: the smallest sweep
    point at which both rows clear their limit by at least 2x at the sizing corner (mos_tt,
@@ -72,6 +75,21 @@ capacitor on `rxp` loads the measured node directly.
    T-10 reports a per-corner mean ± 3σ window (`sim/mc/README.md`, `per_corner.md`),
    but its row status came from the pooled `klt yield` σ-to-spec; making the per-corner
    window binding is new in this decision.
+   The binding grade is **computed by `sim/mc/gen_per_corner.py`** (`check_skew_grade`, run in
+   CI against the committed reports), not by `klt sim`: the four requests do not declare
+   `monte_carlo.window_scope: "per_corner"` with `k_sigma`, so every
+   `by_corner[].sigma_window` in the hash-pinned reports is null and the reports themselves
+   read `pass`. Declaring it needs a re-simulation (#518).
+   **The corner windows are point estimates from 20 (T-15) or 40 (T-16) draws.** At n = 40 the
+   standard error of s is about 11 %, so the 7σ edge is uncertain by about ±3.4 ps, as large as
+   T-16's whole −3.37 ps margin. Under a one-sided 95 % chi-square upper bound on s
+   (`gen_per_corner.py` prints it), T-15 still passes at every corner (smallest margin
+   +7.68 ps), and T-16 misses at 19 of 45 corners, a 20th within 0.6 ps of the gate. The
+   verdict that T-16's gate is unmet holds under either reading; **the count of corners that
+   miss does not**, so no corner is named as the gap and the point-estimate count is a
+   diagnostic. The sibling precedent runs this gate natively at n = 1000 per corner for k = 3
+   (`gf180-gate-driver` DR-0025, `7bab92cd`); this repo has none at k = 7 with n = 20 to 40,
+   which is why the bound is shown and #518 asks for a larger n per corner.
    A pooled distribution mixes changes in the PVT means with local mismatch, so its
    capability score and confidence interval are diagnostic. The corner windows are
    sample estimates. The observed draw counts and the pooled confidence interval each
@@ -99,7 +117,7 @@ runner klt 0.9.0.
 | | T-15 (`records/20261205T103200Z-t15/`) | T-16 (`records/20261205T103200Z-t16/`) |
 |---|---|---|
 | Nominal draws | 0 of 900 outside ±60 ps, worst +17.0 ps | 0 of 1800 outside ±30 ps, worst +13.3 ps |
-| Per-corner 7σ gate | **pass**, 45 of 45 corners. Binding corner `ss/1.080V/125C`, upper edge +40.17 ps, margin +19.83 ps | **unmet**, 43 of 45 corners. Binding corner `ss/1.080V/-40C`, upper edge +33.37 ps, margin −3.37 ps (6.20σ to spec). At `sf/1.080V/27C` the window is [−31.46, +31.82] ps, margin −1.82 ps (6.60σ) |
+| Per-corner 7σ gate | **pass**, 45 of 45 corners. Binding corner `ss/1.080V/125C`, upper edge +40.17 ps, margin +19.83 ps | **unmet** at the point estimates (point-estimate binding corner `ss/1.080V/-40C`, upper edge +33.37 ps, margin −3.37 ps, 6.20σ to spec; that margin is inside the ±3.4 ps uncertainty of the edge, and 19 of 45 corners miss at a one-sided 95 % bound on s, §4) |
 | Pooled diagnostics | mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower bound 9.88) | mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower bound 7.43) |
 | Control | **detected**: 900 of 900 draws outside ±60 ps; mean +134.1 ps, sigma 26.0 ps, range +81.8 to +212.4 ps | **detected**: 900 of 900 draws outside ±30 ps; mean -109.0 ps, sigma 17.8 ps, range -164.8 to -72.9 ps |
 | Least-shifted control corner | `ff/1.320V/-40C`, mean +85.3 ps (1.42x) | `ff/1.320V/-40C`, mean -78.6 ps (2.62x) |
@@ -113,8 +131,8 @@ Against the 2026-11-23 records (antenna-diode pad, TX behind a second `XResd`: T
 -1.3 ps / sigma 5.4 ps, T-16 -0.3 ps / 3.4 ps) the nominal means are unchanged and T-16's
 sigma-to-spec lower bound moved from 8.38 to 7.43. Four inputs changed at once between the
 two campaigns (the pad diode, `XResd`, the TX connection and `XDp2`), so the comparison cannot
-say which moved it. The T-16 SIM-MC signoff gap records the two corners that miss the
-7σ gate. See [the generated per-corner results](../../sim/mc/per_corner.md).
+say which moved it. The T-16 SIM-MC signoff gap records the unmet per-corner gate and
+points at #518. See [the generated per-corner results](../../sim/mc/per_corner.md).
 
 **T-13 / T-14 do not share the exposure** (issue #493, item 3). Their controls (#136, PR #168)
 seed 2 pF on the measured TX pad node itself, with no resistor between the seeded node and the

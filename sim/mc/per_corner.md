@@ -40,6 +40,8 @@ Record `records/20261123T092848Z-t10/`: 45 corners x 120 draws, 0 outside the li
 
 **0 of 45 corners miss the 3-sigma window**. The smallest sigma-window margin is +18.701 mV at `ff/1.200V/125C`.
 
+The windows above are point estimates. At a one-sided 95 % chi-square upper bound on each corner's sigma, **0 of 45 corners miss**; the smallest margin is +14.800 mV at `ff/1.200V/125C` (DR-0035 section 4).
+
 | Corner | Draws | Outside limits | Mean (mV) | Sigma (mV, n-1) | Worst draw (mV) | 3-sigma window margin (mV) |
 |---|---:|---:|---:|---:|---:|---:|
 | ff/1.200V/125C | 120 | 0 | 8.877 | 10.807 | 42.298 | +18.701 |
@@ -147,6 +149,8 @@ Record `records/20261205T103200Z-t15/`: 45 corners x 20 draws, 0 outside the lim
 
 **0 of 45 corners miss the 7-sigma window**. The smallest sigma-window margin is +19.834 ps at `ss/1.080V/125C`.
 
+The windows above are point estimates. At a one-sided 95 % chi-square upper bound on each corner's sigma, **0 of 45 corners miss**; the smallest margin is +7.683 ps at `ss/1.080V/125C` (DR-0035 section 4).
+
 | Corner | Draws | Outside limits | Mean (ps) | Sigma (ps, n-1) | Worst draw (ps) | 7-sigma window margin (ps) |
 |---|---:|---:|---:|---:|---:|---:|
 | ss/1.200V/125C | 20 | 0 | 9.650 | 3.670 | 17.049 | +24.664 |
@@ -253,6 +257,8 @@ Record `records/20261205T103200Z-t16/`: 45 corners x 40 draws, 0 outside the lim
 **0 of 45 corners hold out-of-limit draws; the binding corner is `ss/1.080V/27C`** (holder of the margin-ranked worst draw).
 
 **2 of 45 corners miss the 7-sigma window**. The smallest sigma-window margin is -3.373 ps at `ss/1.080V/-40C`.
+
+The windows above are point estimates. At a one-sided 95 % chi-square upper bound on each corner's sigma, **19 of 45 corners miss**; the smallest margin is -10.258 ps at `ss/1.080V/-40C` (DR-0035 section 4).
 
 | Corner | Draws | Outside limits | Mean (ps) | Sigma (ps, n-1) | Worst draw (ps) | 7-sigma window margin (ps) |
 |---|---:|---:|---:|---:|---:|---:|
