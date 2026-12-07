@@ -261,9 +261,11 @@ gzip -dc sim/clock-path/records/20261123T001348Z/report.json.gz \
 campaign (#42, #53): PRBS-7 at 1 Gb/s through four lanes (data A, its complement B, and the
 clk/clkb forwarded-clock pair), each `aib_tx_data` -> `aib_pad_esd` -> link ->
 `aib_pad_esd` -> `aib_rx_data` (`.include`d from `design/`, never copied). Rows:
-T-01 (bit transfer: DOUT edge count over the lag-safe window inside one PRBS period, #494),
+T-01 (bit transfer: each lane's sampled DOUT against its own launched stream over one PRBS
+period at a searched sampling phase, #499; the DOUT edge count of #494 is a diagnostic),
 T-18 (best 0.40 UI window of the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot
-peak and dwell, four RX pins), T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
+peak, and the longest single excursion beyond 0.25 x VOS per pin, both polarities; four RX pins; #501),
+T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
 wires; **simulated**, the record says so), and the single-instance halves of T-15
 (opposite-polarity edges on A/B) and T-16 (data edge to center-aligned clock edge, nominal
 0.5 UI). The array and Monte Carlo halves of T-14/T-15/T-16 are #44's.
@@ -274,7 +276,7 @@ wire-bond loopback** of `spec/test-configuration.md` (2 nH per wire, 0.5 pF per 
 declared). TC grades only T-09 (expected to fail there; recorded, not relaxed); its T-01 and
 T-26 are report-only, and T-15/T-16/T-18 are not observable in L2 and are not requested.
 `gen_channel_eye.py` writes `prbs7_stim.inc` and the requests (`--check` for staleness);
-the 75 CH measurements are generated, not hand-written.
+the 98 CH measurements are generated, not hand-written.
 
 A third request, `request_ch_spread_1g.json`, is the **same CH claim at the declared
 +-20 % channel R/C spread** that T-12's grid column asks for (#193): PVT-FULL once at each
@@ -701,10 +703,52 @@ records on the committed cell (`design/aib_pad_esd.spice` at `415582ef`), throug
   decompressed `report.json` beside the `.gz`, for whoever cites it.
 - `channel-eye/records/20261205T113137Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
   exit 3. T-01 is report-only there and reads 57.0 on both lanes at 45/45. **T-09 fails at
-  `mos_ff`/−40 °C**: 8 measurements, overshoot 26.8-26.9 % against 25 % and dwell 0.96 ns
+  `mos_ff`/−40 °C**: 8 measurements, overshoot 26.8-26.9 % against 25 % and cumulative
+  dwell (`t09_dwell_*`, the integral of every excursion, retired by #501) 0.96 ns
   against 0.4 ns on all four pins. That is what `spec/test-configuration.md` states for L2
   ("expected to fail; reported"); the earlier TC record `20261110T083756Z-tc` passed it on the pre-#398
   bench. Recorded as-is; the T-01 change does not touch T-09, and the result is not #494's.
+
+**T-09 duration grade (#501):** T-09 bounds each excursion (AIB 1.2 §4.2 Table 18: at most
+0.4 ns above 0.25 × VOS), but the bench summed them: `.meas ... INTEG` of the threshold
+indicator over the window, so two 0.25 ns excursions read 0.5 ns. `measurements(kind)` now
+emits `t09_longest_{over,under}_{lane}` in place of `t09_dwell_*`: `analysis.linearize`
+resamples the plot at the 2 ps tran step and an `expr` counts the longest run of gated
+samples (the largest index gap between consecutive zero samples, less one), in seconds,
+against the same 0.4 ns limit. ngspice vectors have no gather and no running extremum, so
+no closed form exists on the solver's own points, and one `.meas TRIG/TARG` per excursion
+needs a fixed card count; the tool gap is `2AMLogic/klayout-tools#9115`. Every other
+expression keeps the solver's own points by reading the original plot (`tran1.`), because
+the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
+
+- `channel-eye/records/20261206T084233Z-ch/` — the nominal channel, 45 corners, `klt` exit 0:
+  all six rows pass 45/45 and `t09_longest_*` reads 0 on all four pins and both polarities
+  at every corner, as the retired cumulative integral did. **Every other measurement is
+  bit-identical to `20261205T112338Z-ch`**: 2295 expression values and 720 `.meas` values,
+  across two runs that mixed c7i, m7i and m6i fleet instances, so reading the original
+  plot did keep them on the solver's own points. Peak memory per corner is about 601 MB
+  against 196 MB (the resampled copy of `save all`); the runtime is unchanged (median 25.0 s
+  against 26.5 s). It ran before #499 merged, so it grades T-01 on the edge counts
+  (`t01_dout_edges_a` / `_b`), not the bit comparison: it is not the record the
+  "No record exercises the grade" paragraph below asks for.
+- `channel-eye/records/20261206T080342Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
+  exit 3. **The longest excursion is 28 ps on rxa and rxb and 30 ps on rxc and rxcb**, at
+  `mos_ff`/1.32 V/−40 °C, where the cumulative integral read 0.96-1.92 ns: the duration
+  limit passes at 45/45 corners and no undershoot excursion exists at any corner. **T-09
+  still fails there, on the four overshoot peaks alone** (26.75-26.92 % against 25 %), as
+  `spec/test-configuration.md` expects for L2. Of the other measurements, 448 expression
+  values and the 180 `.meas` values match `20261205T113137Z-tc` bit for bit; `t09_under_a`
+  and `t09_under_cb` at `mos_ss`/1.20 V/−40 °C differ in the last one or two digits
+  (relative 3e-7 and 7e-7), a difference the CH run above does not show. Peak memory per
+  corner is about 498 MB against 165 MB.
+- A local single-corner probe (unrecorded, klt 0.9.0 `--backend local`): at `mos_tt`/1.20 V/
+  27 °C on CH all 67 pre-existing expression and `.meas` values are bit-identical with and
+  without the change and `t09_longest_*` reads 0 on all four pins; the `mos_ff`/1.32 V/−40 °C
+  TC corner reads 28/28/30/30 ps.
+- `test_channel_eye.py`: two 0.25 ns excursions pass at 0.25 ns where their sum (0.5 ns)
+  fails, one 0.50 ns excursion fails, and an excursion open at either window edge counts its
+  overlap; the count is checked against its definition on random patterns, and through
+  ngspice on a synthetic deck where one is installed.
 
 The six item 5 gaps still await signoff citation. The three corrected records count 57 on both lanes
 at the `mos_tt`, `mos_sf` and `mos_fs` corners. The crossing lag at those corners was not measured.
@@ -754,6 +798,52 @@ Under both cells and this fixture T-18's eye height barely moves with `kc` (538.
 where the antenna-diode pad on the earlier fixture read 426.8 -> 343.2 mV): the far pin sees
 the fixed 100 fF and the RX is isolated behind the unity-gain source, so that flatness is a
 property of the declared-load deck and is not a reading of the physical receiver load.
+
+**T-01 grade: sampled bits (#499, DR-0033):** the edge count cannot show error-free
+reception -- lane B launches the complement of lane A and the same 57 edges -- so no request
+grades on it any more: `t01_dout_edges_{a,b}` are report-only in all five requests, and the
+two records above are T-01 **supporting evidence only** (their `pass` rests on the counts).
+The CH requests grade T-01 on the bits instead (`gen_channel_eye.py`, `t01_bit_compare()`):
+each lane's DOUT is read once per UI of [14, 141) ns, at the first solver sample at or after
+i UI + 1 ns + S for a sampling phase S, and compared with the bit that lane launched for
+that UI. The expected bit is read off `expa`/`expb`, the lane's launched stream delayed by
+1 ns, which the CH requests carry as a `stimulus` block (klt appends each signal to every
+corner deck as a PWL source): it comes from the pattern and the sampling clock alone, never
+from DOUT, and no netlist of a committed record's closure changes. The latency is one UI
+because the DOUT crossing lags its launch by 0.26-1.17 ns, past the UI at the slow corners;
+S is searched over one UI at the eye's 50 ps step, the sampling-alignment search a
+forwarded-clock receiver does. The grade passes when one phase reads all 127 period bits of
+both lanes correctly. Because [14, 141) ns is the simulated time, the bits read are 13-139:
+one period, rotated by one bit (bit 13 is the period's last bit, carried by the cyclic
+prefix). Measurements: `t01_bit_err_ph00..19` (bits misread per phase, both lanes),
+`t01_bit_errors` (the smallest of them, limit <= 0), `t01_open_phases` (report-only, the DOUT
+sampling eye's width in phases) and `t01_samples_compared` (limit 2540 +/- 0.5: one sample per
+UI and phase, so a phase that selected nothing cannot read zero errors vacuously). A phase is
+open once every crossing into a bit has landed and none leaving it has, so the grade holds for
+any lag under 2 UI whose rise-to-fall difference leaves an eye at least one step wide; at the
+narrowest probed corner (rise 0.44, fall 1.15 ns) that eye is 0.29 ns.
+
+Checked without a record: `test_channel_eye.py` models the expressions on ideal DOUTs over
+the #494 lag table and seven solver grids (correct reception passes; either lane inverted
+fails with all 127 bits misread while the count still reads 57; a shut eye or a lane 2 UI
+behind fails), and the generated expressions were evaluated by ngspice 47.1 on a synthetic
+deck and then on this deck as single local units through `klt sim --backend local` (one
+corner per request, about 32 s each):
+
+| unit | `t01_bit_errors` | open phases | edges A / B | `klt` exit |
+|---|---|---|---|---|
+| `mos_ss` / 1.08 V / 27 °C | 0 | 10 | 57 / 57 | 0 |
+| the same, lane A's reference inverted | **127** | 0 | 57 / 57 | 3 |
+| `mos_ss` / 1.08 V / −40 °C | 0 | 6 | 57 / 57 | 0 |
+| the same, lane A's reference inverted | **127** | 0 | 57 / 57 | 3 |
+
+**No record exercises the grade.** Cite a current T-01 pass only from a run of these
+requests at the required corners (PVT-FULL, plus the spread for T-12); until then the row
+stays `not-yet-measured`, and `test_channel_eye.py` refuses a current `row-evidence.json`
+citation of a record whose T-01 carries no `t01_bit_errors`. Not probed: the DOUT lag at the
+`mos_tt`, `mos_sf` and `mos_fs` corners and in the physical receiver connection
+(`ch_device_load` 1, the T-16 grid's deck). The L2 loopback keeps the report-only count: it
+declares no latency.
 
 ## clock-path
 
