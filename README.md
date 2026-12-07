@@ -36,8 +36,8 @@ coverage gap (no process Monte Carlo, array coverage not shown), T-16 does not m
 (DR-0035). T-13 and T-14 await their first campaigns.
 `7.analog` `check_failed` — four cited `klt pex` runs extracted
 the I/O cells and graded nothing; `8.analog` and `8.digital` `check_failed` —
-the item-8 aggregate envelopes read `fail` (10 pass, 2 fail, 18
-not-yet-measured, of 30 spec rows). No spec row has been measured post-layout;
+the item-8 aggregate envelopes read `fail` (10 pass, 3 fail, 17
+not-yet-measured, of 30 spec rows). The failing rows are T-09 in the L2 wire-bond setup, T-16 and T-19. No spec row has been measured post-layout;
 every number here is simulated. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
 DRC signoff — the latch-up and pad rules are not transcribed, the deck has no

@@ -119,7 +119,7 @@
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
-          "content_hash": "sha256:61bd5b77ddf08093c8b8481fa7372e02a3ed8d16633e09084f275194213331e2"
+          "content_hash": "sha256:bfba577f8337ea5c9b5033acdb5deaaab1de933fdd11e35412dc3e8b76de8478"
         }
       }
     },
@@ -146,11 +146,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:03c22c2d18364fbf929750dd8e0862c79bc4f3f985901f00ab99f7cdcabfacbd"
+      "content_hash": "sha256:ae2ac2b499d850e1f08faaa46c53ed09afb4e2a1d18a2dfc3c826c35c8a13d07"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:03c22c2d18364fbf929750dd8e0862c79bc4f3f985901f00ab99f7cdcabfacbd"
+      "content_hash": "sha256:ae2ac2b499d850e1f08faaa46c53ed09afb4e2a1d18a2dfc3c826c35c8a13d07"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -210,7 +210,7 @@
       },
       {
         "id": "T-09",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the peak limit at four pins; the longest excursion passes. The historical TC pass used an overdamped bench."
       },
       {
         "id": "T-11"
@@ -257,7 +257,7 @@
       },
       {
         "id": "T-29",
-        "gap": "no loopback mux exists in design/, so L1/L2 cannot be exercised; also a TC row. Tracked in #176"
+        "gap": "current-cell TC evidence for independent group enables and the received bit sequence through L1 and L2 is pending (#446)"
       }
     ],
     "6.analog": [
@@ -274,7 +274,7 @@
       },
       {
         "id": "T-15",
-        "gap": "Item 6 statistical coverage open: the 45-corner campaign varies mismatch at five fixed process corners, not process Monte Carlo, and its bench times one falling lane against one rising lane, so the +19.83 ps margin describes that pair; how it bounds skew across the 20-lane array and the other edge combinations is not shown. The per-corner 7-sigma gate passes for the pair at all 45 corners. See DR-0035 and sim/mc/per_corner.md."
+        "gap": "Item 6 statistical coverage open: the 45-corner campaign varies mismatch at five fixed process corners, not process Monte Carlo, and its bench times one falling lane against one rising lane, so the +19.83 ps margin describes that pair; how it bounds skew across the 20-lane array and the other edge combinations is not shown. The per-corner 7-sigma gate passes for the pair at all 45 corners. Tracked in #520; see DR-0035 and sim/mc/per_corner.md."
       },
       {
         "id": "T-16",
@@ -355,7 +355,7 @@
       },
       {
         "id": "T-29",
-        "gap": "carried forward from 5.analog, not re-measured post-layout: no loopback mux exists in design/, so L1/L2 cannot be exercised; also a TC row. Tracked in #176"
+        "gap": "carried forward from 5.analog: per-group TC loopback verification is pending (#446), as is extraction of the L1 route (#182)"
       }
     ]
   },

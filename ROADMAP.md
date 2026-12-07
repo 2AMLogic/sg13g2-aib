@@ -45,7 +45,7 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).
   No spec row has been measured post-layout.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  10 pass, 1 fails (T-19) and 19 are `not-yet-measured`.
+  10 pass, 2 fail (T-09 in L2 and T-19) and 18 are `not-yet-measured`.
 
 On the README's maturity ladder: I/O cells simulated across PVT, earlier pad
 simulated end to end over CH-3MM-RC (including the ±20 % R/C spread run of #252),

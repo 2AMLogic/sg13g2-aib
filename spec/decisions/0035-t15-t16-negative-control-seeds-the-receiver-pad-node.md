@@ -189,6 +189,6 @@ campaigns (#136, #447), and this record carries no change into either.
   found to compare against.
 - Array coverage of T-15. The bench times one falling lane against one rising lane, so the
   +19.83 ps margin describes that pair; it is not shown how the pair statistic bounds skew
-  across the 20-lane array and the other edge combinations.
+  across the 20-lane array and the other edge combinations. Tracked in #520.
 - Process Monte Carlo. The requests vary mismatch at five fixed process corners, not process
-  variation, which item 6 of the evidence tiers also asks for.
+  variation, which item 6 of the evidence tiers also asks for. Tracked in #520.
