@@ -8,10 +8,22 @@ neither is the channel. Decision: [DR-0009](decisions/0009-test-configuration-an
 
 ## Wire-group integration requirements
 
-For T-28 the integration must drive each column's shared `OE` to a known 0
-at power-up and hold it low throughout reset, until the group is explicitly
-enabled. Verify this at the column input with the integration's actual OE
-source. The wire-group bench supplies that low as stimulus.
+The delivered I/O column exposes a shared active-high `OE` for its strong TX
+drivers. Power-up release depends on the chip integration. It must hold `OE`
+low as VDDIO rises, even if the core is unpowered, and through reset until an
+explicit group enable. For example, use an on-die pull-down from the column's
+`OE` to VSS and isolate the core enable driver in high impedance until its
+supply is valid and it can drive a known low. The pad pulls (`PUN`, `PD`) act
+on a different net.
+
+The chip integrator owns verification at the physical column input under T-28.
+Run a transient simulation with the actual OE source, including VDDIO rising
+before the core supply, and check that `OE` stays low and the strong data and
+clock drivers stay off through reset. Exercise the first explicit enable after
+reset in the integrated RTL control test. Both checks are open. The existing
+DC runs measure leakage and pull strength with imposed controls, and the
+wire-group RTL bench supplies its own low `oe` during reset. Issue #487 covers
+weak-pull selection and its reset setting.
 
 For either T-29 loopback on the drawn column, disabling a group releases all
 20 data drivers, both spares and both forwarded-clock drivers together.

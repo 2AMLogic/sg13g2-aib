@@ -5,8 +5,7 @@
 On the design RTL it shows that the serializer keeps running with `oe = 0` and that
 `rx_follows_pins` recovers external data with `dig_loop = 0`. Verification of the
 integrated output-enable and pull controls remains open. T-29 supplies the per-group
-granularity. **Amends**: nothing. **No spec row, target, fallback, verification or
-scope cell changes.**
+granularity. This record adds integration notes to the T-28 and T-29 rows.
 Filed from #484, the finding F4 of the EE ratification key on #188.
 
 ## Context
@@ -28,9 +27,10 @@ What exists on `main` @ `b748ba5` (2026-12-04):
 - **The drawn column already has one `OE` per direction.** The assembled LVS reference
   (`layout/lvs/gen_reference.py`, `build()`, top `aib_io_column`) ties its 24 TX units to
   one shared `OE`, the clk/clkb pair included.
-- **The electrical benches hold it high.** `sim/channel-eye/tb_body.inc` line 20:
-  `Xtx din vtx vtx 0 txi vtx 0 aib_tx_data`, with `OE` on the supply rail. #446 is the
-  test that would release a group.
+- **The electrical benches hold it high.** The data lane's `Xtx` ties `OE` to
+  the supply rail. At the reviewed revision (`a5e074fb`), the instance in
+  `sim/channel-eye/tb_body.inc` reads `Xtx din vtx vtx 0 txp vtx 0 aib_tx_data`.
+  #446 is the test that would release a group.
 - **T-28's `SIM` legs are recorded; the control is not.** `measurements/row-evidence.json`
   cites the pull-strength and leakage legs and notes "T-28's tristate and pull *control*
   is the RTL leg, not this record".
@@ -48,8 +48,8 @@ What exists on `main` @ `b748ba5` (2026-12-04):
    forwarded clock (N = 20, 8 in the T-03 fallback, 22 with the T-05 spares in
    `aib_channel_dir`). `oe` = 1, the group's TX pins
    follow the serializer; `oe` = 0, they are released. The basis is T-29's own
-   "selectable per wire group" (`spec/target-spec.md`, line 71) and the drawn column,
-   which already has one shared `OE` for its 24 TX units. This choice does not depend on
+   "selectable per wire group" in [Table 2](../target-spec.md#table-2-channel-timing-io-cell)
+   and the drawn column's shared `OE` for its 24 TX units. This choice does not depend on
    #188. The proposed mapping of L1/L2 selection onto `OE` is DR-0033's, attributed to
    #188 (open); if #188 changes, this placement stands.
 2. **`aib_wire_group` models the port at a group's pins.** It instantiates
@@ -76,16 +76,13 @@ What exists on `main` @ `b748ba5` (2026-12-04):
    changing only `oe` gave `oe = 0, tx_pin = z`, then `oe = 1, tx_pin = 0`. The bench
    supplies `oe = 0` to both groups and checks each data bus three times during reset in
    `start()`. The `both_released` test keeps both enables low after reset.
-   The requirement sits on the physical OE source, not on a gate in the wrapper, because
-   the column's `OE` net is driven at the integration top, and that net
-   must already be low while the supplies ramp. A gate inside the
-   wrapper (`oe & rst_n`) would cover only the reset-asserted interval of the
-   behavioral model. It would not cover power-up before `rst_n` is defined, and it would
-   add a path from `rst_n` into the pins that the drawn column does not have. It is not
-   adopted here. Power-up and reset are checked at the column's actual `OE` input,
-   as `spec/test-configuration.md` (Wire-group integration requirements) states; that
-   check belongs to the integration (#487 for the pull controls), and nothing in
-   this record performs it.
+   A gate such as `oe & rst_n` depends on a valid reset signal and cannot establish
+   the physical `OE` voltage before the core powers up. One implementation uses
+   an on-die pull-down on the column's `OE` with the core driver isolated until
+   it can take over at a known low. The chip integrator owns the T-28 supply-ramp
+   simulation and reset/enable RTL check in the
+   [wire-group integration requirements](../test-configuration.md#wire-group-integration-requirements).
+   Both await an integrated OE source. #487 owns the separate weak-pull controls.
 6. **Select at most one weak pull, and only while the strong driver is released.**
    With `OE = 0`, the legal cell inputs `(PUN, PD)` are `(0, 0)` for pull-up,
    `(1, 1)` for pull-down and `(1, 0)` for neither. "Neither" is T-28's selectable
@@ -155,7 +152,9 @@ pass with independent enables (exit 0). Both negative controls exit 3.
   per-instance input. A register would need a write interface, an address, a clock-domain
   statement and synthesized state inside a netlist whose inputs are hash-pinned, for no row
   that asks for it. With an input port, the integration supplies the defined low level
-  through reset and keeps it low until the group should drive.
+  through reset and keeps it low until the group should drive. The ratified
+  [sky130-io-ring GF.1 output-enable row](https://github.com/2AMLogic/sky130-io-ring/blob/053b0e919fa300aa904db5960826b32de2842f8f/spec/io-ring.md#L64)
+  likewise specifies a core-side OE input that releases the pad when inactive.
 - **`oe` on `aib_datapath`, with the release inside `aib_tx_slice`.** Rejected on where the
   hardware puts it. The tristate buffer is the `aib_tx_data` output stage; the serializer
   output is `DIN`, which the cell keeps reading while released. A `z` on `tx_wire` would
@@ -207,8 +206,9 @@ pass with independent enables (exit 0). Both negative controls exit 3.
 - `scripts/ci/check_local.sh rtl` runs the bench (3 tests at each width) and both negative
   controls (exit 3 each); `scripts/ci/test_ci_guards.py` exempts the bench module as it
   does the other three.
-- No file of the committed netlist changes, and no envelope, manifest pin or record is
-  re-cited.
+- The signoff manifest identifies the synthesized datapath and the external column
+  controls. The item 6 digital spec hash and generated signoff record reflect the
+  annotated spec and corrected boundary.
 - `aib_wire_group` already exposes `dig_loop` (#181's name), so that rename reaches only the
   datapath's internal `l1` port.
 - The integration must connect the digital block to the I/O cells and verify that it
