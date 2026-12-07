@@ -198,7 +198,7 @@ inside both limits at the sizing corner, so no size up to 8 pF detects there (no
 the capacitance. **1.5 pF is the smallest sweep point at which both rows clear their limit by
 at least 2x at the sizing corner**, and the margin holds over the grid: every control draw at
 every corner is outside its limit (T-15 control mean +134.1 ps, range +81.8 to +212.4 ps;
-T-16 -109.0 ps, range -164.8 to -72.9 ps), and the least-shifted corner, `ff/1.320V/-40C`,
+T-16 -109.0 ps, range -164.8 to -72.9 ps), and the corner with the smallest absolute control mean, `ff/1.320V/-40C`,
 still clears it by 1.42x (T-15, mean +85.3 ps) and 2.62x (T-16, mean -78.6 ps). `klt yield`
 reports `detected` for both (control yield 0 of 900 against nominal 1.0). Not established: the
 smallest defect either bench detects.

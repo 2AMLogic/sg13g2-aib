@@ -42,8 +42,9 @@ digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.jso
 manifest binds both by hash. `spec_rows."6.analog"` declares all six STAT rows.
 The manifest cites `klt yield` for T-10 and T-15 (both pass) and T-19 (fails).
 The T-15 and T-16 campaigns on the DR-0034 pad both detect the 1.5 pF receiver-pad
-control. T-16's estimated 7σ window exceeds ±30 ps at two 1.08 V corners, so the
-manifest declares its per-corner mismatch gate unmet. See
+control. T-16's estimated 7σ window exceeds ±30 ps at 2 of 45 corners on the point
+estimates and at 19 of 45 at a one-sided 95 % bound on σ; at 40 draws per corner the
+failing-corner count is unresolved, and the manifest declares its per-corner mismatch gate unmet. See
 [the per-corner results](../sim/mc/per_corner.md) and DR-0035. T-13 and T-14 await
 #136. T-19's failure keeps `6.analog` at `unmet` / `check_failed`. The adopted
 receiver's slow asymmetric output edge widens its capture aperture past 150 ps

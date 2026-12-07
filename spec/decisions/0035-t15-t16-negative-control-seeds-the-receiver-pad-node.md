@@ -120,15 +120,19 @@ runner klt 0.9.0.
 | Per-corner 7σ gate | **pass**, 45 of 45 corners. Binding corner `ss/1.080V/125C`, upper edge +40.17 ps, margin +19.83 ps | **unmet** at the point estimates (point-estimate binding corner `ss/1.080V/-40C`, upper edge +33.37 ps, margin −3.37 ps, 6.20σ to spec; that margin is inside the ±3.4 ps uncertainty of the edge, and 19 of 45 corners miss at a one-sided 95 % bound on s, §4) |
 | Pooled diagnostics | mean +2.0 ps, sigma 5.6 ps, sigma-to-spec 10.37 (lower bound 9.88) | mean +1.2 ps, sigma 3.7 ps, sigma-to-spec 7.69 (lower bound 7.43) |
 | Control | **detected**: 900 of 900 draws outside ±60 ps; mean +134.1 ps, sigma 26.0 ps, range +81.8 to +212.4 ps | **detected**: 900 of 900 draws outside ±30 ps; mean -109.0 ps, sigma 17.8 ps, range -164.8 to -72.9 ps |
-| Least-shifted control corner | `ff/1.320V/-40C`, mean +85.3 ps (1.42x) | `ff/1.320V/-40C`, mean -78.6 ps (2.62x) |
-| Most-shifted control corner | `ss/1.080V/125C`, mean +202.7 ps | `ss/1.080V/125C`, mean -150.6 ps |
+| Corner with the smallest absolute control mean | `ff/1.320V/-40C`, mean +85.3 ps (1.42x) | `ff/1.320V/-40C`, mean -78.6 ps (2.62x) |
+| Corner with the largest absolute control mean | `ss/1.080V/125C`, mean +202.7 ps | `ss/1.080V/125C`, mean -150.6 ps |
 | Batch jobs | `klt-sim-115634f82117`, `-e3550ade212a`, `-f0c417e165ae`; control `-2f93890d6e44`, `-7a7efc12421e`, `-fe039301f8e1` | `klt-sim-02b89437717a`, `-498a7513d0f6`, `-56e324f8b763`, `-57cf9a73483a`, `-6a8c7315e7d0`, `-7e31c0f24bf3`; control `-5d6a150b4af2`, `-e00f3235b74d`, `-f94984e82be3` |
 
 The margin holds over the grid: every control draw at every corner is outside its limit, and
-the corner that shifts least still clears it by 1.42x (T-15) and 2.62x (T-16) on its mean.
+the corner with the smallest absolute control mean still clears it by 1.42x (T-15) and 2.62x (T-16) on its mean.
+The two corner rows rank corners by the absolute control mean, not by the shift defined above
+(degraded minus healthy at the same corner). The `least_shifted_*` and `most_shifted_*` keys of
+the two `record.json` files carry the same ranking. Ranked by T-16 shift, the largest is
+`ss/1.080V/27C` (-155.0 ps, against -154.2 ps at 125 C); T-15's extrema do not move.
 
 Against the 2026-11-23 records (antenna-diode pad, TX behind a second `XResd`: T-15 mean
--1.3 ps / sigma 5.4 ps, T-16 -0.3 ps / 3.4 ps) the nominal means are unchanged and T-16's
+-1.3 ps / sigma 5.4 ps, T-16 -0.3 ps / 3.4 ps) both nominal means stay within their limits (T-15 -1.3 to +2.0 ps, T-16 -0.3 to +1.2 ps) and T-16's
 sigma-to-spec lower bound moved from 8.38 to 7.43. Four inputs changed at once between the
 two campaigns (the pad diode, `XResd`, the TX connection and `XDp2`), so the comparison cannot
 say which moved it. The T-16 SIM-MC signoff gap records the unmet per-corner gate and

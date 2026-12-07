@@ -19,7 +19,7 @@ margin is the smaller distance from either end of the corner's mean ± target si
 window to the corresponding limit. Negative margins miss the gate (DR-0035).
 
 Beside each nominal table stands the record's negative control, read the same way from its
-own report and ordered least-shifted corner first, with the draw that comes closest to its
+own report and ordered by absolute control mean, smallest first, with the draw that comes closest to its
 limit. Its totals are cross-checked against the control report, and its empirical yield and
 verdict against `yield.json`; a control that does not read `detected` there fails the
 script (#493).
@@ -92,7 +92,7 @@ The windows above are point estimates. At a one-sided 95 % chi-square upper boun
 
 **Negative control** (`report_ctl.json.gz`): input-pair NMOS (Mnp) 4x narrower (w=0.25u ng=1 vs w=1u ng=2), the adopted cell's seeded degradation.
 
-Record `records/20261123T092848Z-t10/`: 45 corners x 20 draws, 900 outside the limits (100.0 %), pooled mean 308.533 mV, pooled sigma (n-1) 77.538 mV. `klt yield` reads `detected` (control yield 0.0000 of 900 against nominal 1.0). The least-shifted corner is `ss/1.080V/-40C` (mean 169.841 mV).
+Record `records/20261123T092848Z-t10/`: 45 corners x 20 draws, 900 outside the limits (100.0 %), pooled mean 308.533 mV, pooled sigma (n-1) 77.538 mV. `klt yield` reads `detected` (control yield 0.0000 of 900 against nominal 1.0). The corner with the smallest absolute control mean is `ss/1.080V/-40C` (mean 169.841 mV).
 
 | Corner | Draws | Outside limits | Mean (mV) | Sigma (mV, n-1) | Largest margin (mV) |
 |---|---:|---:|---:|---:|---:|
@@ -201,7 +201,7 @@ The windows above are point estimates. At a one-sided 95 % chi-square upper boun
 
 **Negative control** (`report_ctl.json.gz`): an extra 1.5 pF at the degraded lane's receiver pad node rxp (edge_lane_deg.inc lane_deg, Cdeg), 2.5x the channel's own 0.6 pF; sized by the single-corner sweep in records/20261205T103000Z-ctl-sizing (DR-0035): +124.2 ps at mos_tt / 1.20 V / 27 C, 2.07x the +-60 ps limit.
 
-Record `records/20261205T103200Z-t15/`: 45 corners x 20 draws, 900 outside the limits (100.0 %), pooled mean 134.113 ps, pooled sigma (n-1) 26.018 ps. `klt yield` reads `detected` (control yield 0.0000 of 900 against nominal 1.0). The least-shifted corner is `ff/1.320V/-40C` (mean 85.269 ps).
+Record `records/20261205T103200Z-t15/`: 45 corners x 20 draws, 900 outside the limits (100.0 %), pooled mean 134.113 ps, pooled sigma (n-1) 26.018 ps. `klt yield` reads `detected` (control yield 0.0000 of 900 against nominal 1.0). The corner with the smallest absolute control mean is `ff/1.320V/-40C` (mean 85.269 ps).
 
 | Corner | Draws | Outside limits | Mean (ps) | Sigma (ps, n-1) | Largest margin (ps) |
 |---|---:|---:|---:|---:|---:|
@@ -310,7 +310,7 @@ The windows above are point estimates. At a one-sided 95 % chi-square upper boun
 
 **Negative control** (`report_ctl.json.gz`): an extra 1.5 pF at the degraded lane's receiver pad node rxp (edge_lane_deg.inc lane_deg, Cdeg), 2.5x the channel's own 0.6 pF; sized by the single-corner sweep in records/20261205T103000Z-ctl-sizing (DR-0035): -108.4 ps at mos_tt / 1.20 V / 27 C, 3.61x the +-30 ps limit.
 
-Record `records/20261205T103200Z-t16/`: 45 corners x 20 draws, 900 outside the limits (100.0 %), pooled mean -109.016 ps, pooled sigma (n-1) 17.772 ps. `klt yield` reads `detected` (control yield 0.0000 of 900 against nominal 1.0). The least-shifted corner is `ff/1.320V/-40C` (mean -78.636 ps).
+Record `records/20261205T103200Z-t16/`: 45 corners x 20 draws, 900 outside the limits (100.0 %), pooled mean -109.016 ps, pooled sigma (n-1) 17.772 ps. `klt yield` reads `detected` (control yield 0.0000 of 900 against nominal 1.0). The corner with the smallest absolute control mean is `ff/1.320V/-40C` (mean -78.636 ps).
 
 | Corner | Draws | Outside limits | Mean (ps) | Sigma (ps, n-1) | Largest margin (ps) |
 |---|---:|---:|---:|---:|---:|

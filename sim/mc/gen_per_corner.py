@@ -75,7 +75,7 @@ margin is the smaller distance from either end of the corner's mean ± target si
 window to the corresponding limit. Negative margins miss the gate (DR-0035).
 
 Beside each nominal table stands the record's negative control, read the same way from its
-own report and ordered least-shifted corner first, with the draw that comes closest to its
+own report and ordered by absolute control mean, smallest first, with the draw that comes closest to its
 limit. Its totals are cross-checked against the control report, and its empirical yield and
 verdict against `yield.json`; a control that does not read `detected` there fails the
 script (#493).
@@ -157,7 +157,7 @@ def graded_section(row, title, rel, manifest) -> str:
 
 
 def control_section(rel, name, unit) -> str:
-    """The negative control of one graded measurement: per corner, least-shifted corner first.
+    """The negative control of one graded measurement: per corner, smallest absolute control mean first.
 
     Reads `report_ctl.json.gz` beside the nominal report and cross-checks it the way the
     nominal table is (per-corner and pooled figures against the control report's own
@@ -228,7 +228,7 @@ def control_section(rel, name, unit) -> str:
         f"pooled mean {cmc['mean']:.3f} {unit}, pooled sigma (n-1) {cmc['stddev']:.3f} {unit}. "
         f"`klt yield` reads `{nc['verdict']}` (control yield "
         f"{nc['yield']['empirical']['estimate']:.4f} of {n} against nominal "
-        f"{nc['nominal_empirical_estimate']}). The least-shifted corner is `{rows[0]['label']}` "
+        f"{nc['nominal_empirical_estimate']}). The corner with the smallest absolute control mean is `{rows[0]['label']}` "
         f"(mean {statistics.fmean(rows[0]['vals']):.3f} {unit}).",
         "",
         f"| Corner | Draws | Outside limits | Mean ({unit}) | Sigma ({unit}, n-1) | "
