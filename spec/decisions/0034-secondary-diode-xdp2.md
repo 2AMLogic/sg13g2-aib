@@ -246,7 +246,7 @@ therefore remains unmet for those records.
   are not re-run here (#435).
 - **T-24 is the schematic estimate** on the data RX pad only: no pad landing, routing,
   package, or clock-pin sweep. T-12's 100 fF is the *total* far-end load.
-- **T-16 scope.** The single-instance result covers CH. The mismatch (`SIM-MC`) records
+- **T-16 scope.** The single-instance result covers CH only: no TC (test-configuration, loopback) value. The mismatch (`SIM-MC`) records
   and their control results are listed in DR-0031, "Promoted-pad requalification".
   #498 resolved the earlier T-01 boundary count on this cell. The corrected declared-load
   runs (`20261205T112338Z-ch/` and `20261205T111232Z-ch-spread/`) read 57.0 on both lanes

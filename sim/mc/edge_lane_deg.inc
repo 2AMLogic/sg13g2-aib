@@ -1,7 +1,7 @@
-* edge_lane_deg.inc -- negative control for the T-15/T-16 RX-pad skew measurements.
-* Cdeg loads rxi, the receiver input behind XResd. The benches time rxp on the pad side.
-* With the direct-drive TX, the 500 fF seed produced mean skews of +22.3 ps (T-15)
-* and -15.6 ps (T-16) on DR-0034. Neither control detected the defect (#493).
+* edge_lane_deg.inc -- NEGATIVE-CONTROL lanes (not design evidence): edge_lane.inc plus `lane_deg`,
+* the same lane with a seeded degradation, an extra 500 fF of load at the receiver input node
+* (about 2.5x the channel's own 0.6 pF -> a delay shift well above the limit). `lane` and
+* `lane_clk` are healthy (the #398 split: lane on aib_rx_data, lane_clk on aib_rx_inv).
 .include edge_lane.inc
 .subckt lane_deg din dout rxp vtx vrx
 Xtx   din vtx vtx 0 txp vtx 0 aib_tx_data

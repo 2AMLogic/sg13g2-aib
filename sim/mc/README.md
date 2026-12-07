@@ -191,8 +191,19 @@ distinguishable from its nominal's. In the #398 records the same controls read +
 
 The control bench places `Cdeg` on `rxi`, behind the pad's `XResd`. T-15 times the
 degraded lane B at `rxb` and T-16 times lane A at `rxa`. Both are the pad-side `rxp`
-terminal. The series resistor isolates the seed from the timed node, which the TX drives
-through the channel. #493 tracks the new seed at `rxp` in PR #495.
+terminal. The series resistor is not what hides the seed: `Cdeg` sits behind `XResd` and the
+timed node is `rxp` in all eight rows of the probe table below, so that factor is constant
+across detecting and non-detecting rows. What moved the control shift is the TX connection.
+The old bench drove the inner node through `XResd`, which put that resistance in the path
+shared with the seed; direct PAD drive removed it and the shift fell. The measured
+sensitivity is about 45 ps/pF (500 fF gives +22.3 ps, unattenuated), so relocating the same
+500 fF to `rxp` would still land inside +-60 ps. #493 must size its seed from that
+sensitivity (PR #495 uses 1.5 pF at the pad node), not from the relocation alone. The
+attribution to the TX change is provisional (see the unrecorded probe below).
+
+Mismatch coverage: MOS only, as for T-10 -- the per-lane `XResd` `rppd` and the pad diodes
+carry no independent pair mismatch in this model set, so the reported sigmas (T-16 pooled
+7.69, lower bound 7.43) are lower bounds on the true spread.
 
 A local single-corner probe varied the three inputs changed by #374 (`mos_tt`, 1.20 V,
 27 °C, no Monte Carlo, `klt` 0.9.0). Its decks and waveforms were unrecorded, so attribution
