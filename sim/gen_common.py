@@ -19,6 +19,13 @@ byte-for-byte copy of it. So do `pwl` and `level_pwl`, the PWL stimulus builders
 clock-path, channel-eye and redundancy-mux generators had each copied (#256) -- the ramp
 width and the stimulus end time are parameters here because that is all the three copies
 differed in.
+
+`cap_ac` is here because a pad capacitance is two things that must agree (#513): the
+single-point AC sweep it is taken at and the `2 pi f` its imaginary admittance is divided
+by. The DC-static and PDK I/O-cell generators each carried their own 500 MHz sweep and their
+own `500e6` in that conversion; editing the sweep alone would have scaled every reported
+capacitance, the graded T-24 included, by the ratio of the two frequencies. Both spellings
+now come from the one `CAP_AC_MHZ` here.
 """
 import argparse
 import sys
@@ -113,3 +120,24 @@ def seed(text: str, old: str, new: str, what: str) -> str:
     if n != 1:
         raise SystemExit(f"{what}: anchor {old!r} matched {n} times in its source, expected 1")
     return text.replace(old, new)
+
+
+CAP_AC_MHZ = 500
+
+
+def cap_ac(probe: str) -> tuple:
+    """`(analysis, expr)` of one pad-capacitance measurement through `probe`.
+
+    `probe` is the zero-volt series source the pad is forced through, used verbatim inside
+    `i(...)`. The analysis is the single-point `.ac` at CAP_AC_MHZ and the expression is the
+    source's imaginary admittance there divided by 2 pi f -- C = Im(Y) / (2 pi f) -- in
+    femtofarads; `vecmax` reduces the one-point vector to the scalar a report stores. The
+    step's ac stimulus (`alter` of `<probe>.ac`) and any limit on the measurement stay with
+    the caller: the same helper serves the graded T-24 row and the report-only diode and
+    PDK-cell capacitances.
+
+    Both spellings of the frequency -- `meg` in the sweep, `e6` in the conversion -- are
+    CAP_AC_MHZ, so moving one moves the other (#513).
+    """
+    return ({"kind": "ac", "args": f"lin 1 {CAP_AC_MHZ}meg {CAP_AC_MHZ}meg"},
+            f"vecmax(imag(-i({probe})))/(2*pi*{CAP_AC_MHZ}e6)*1e15")
