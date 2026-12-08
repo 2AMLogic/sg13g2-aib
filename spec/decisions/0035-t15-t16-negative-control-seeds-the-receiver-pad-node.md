@@ -91,7 +91,7 @@ capacitor on `rxp` loads the measured node directly.
    `rppd` resistors `XRsp` and `XRsn`. The pad cells also contain `XResd` and
    protection diodes. Their local variation is absent from the estimated spread.
    In particular, T-15's +19.83 ps pair margin leaves the effect of that variation
-   unquantified (#520).
+   unquantified (#524).
    T-10 reports a per-corner mean ± 3σ window (`sim/mc/README.md`, `per_corner.md`),
    but its row status came from the pooled `klt yield` σ-to-spec; making the per-corner
    window binding is new in this decision.
@@ -206,3 +206,6 @@ campaigns (#136, #447), and this record carries no change into either.
   across the 20-lane array and the other edge combinations. Tracked in #520.
 - Process Monte Carlo. The requests vary mismatch at five fixed process corners, not process
   variation, which item 6 of the evidence tiers also asks for. Tracked in #520.
+- Resistor and diode mismatch, for both T-15 and T-16. The requests enable per-instance
+  mismatch in the MOS sections only, so local variation of `XRsp`, `XRsn`, `XResd` and the pad
+  diodes is absent from the graded spread (§4). Tracked in #524.

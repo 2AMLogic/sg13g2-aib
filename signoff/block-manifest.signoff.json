@@ -784,11 +784,11 @@
           },
           {
             "id": "T-15",
-            "gap": "Item 6 statistical coverage open: only MOS mismatch is enabled at five fixed process corners. The minimum 7-sigma margin is +19.83 ps for one falling lane against one rising lane. Resistor and diode mismatch, process Monte Carlo, and skew across the 20-lane array and other edge combinations remain unquantified (#520). See DR-0035 and sim/mc/per_corner.md."
+            "gap": "Item 6 statistical coverage open: only MOS mismatch is enabled at five fixed process corners. The minimum 7-sigma margin is +19.83 ps for one falling lane against one rising lane. Resistor and diode mismatch (#524), process Monte Carlo, and skew across the 20-lane array and other edge combinations (#520) remain unquantified. See DR-0035 and sim/mc/per_corner.md."
           },
           {
             "id": "T-16",
-            "gap": "Per-corner 7-sigma mismatch gate unmet on the point estimates with MOS mismatch alone. Resistor and diode mismatch are unquantified. At 40 draws per corner the number of corners that miss remains unresolved (19 of 45 at a one-sided 95 % bound on sigma). See #518, sim/mc/per_corner.md and DR-0035."
+            "gap": "Per-corner 7-sigma mismatch gate unmet on the point estimates with MOS mismatch alone. Resistor and diode mismatch are unquantified (#524). At 40 draws per corner the number of corners that miss remains unresolved (19 of 45 at a one-sided 95 % bound on sigma). See #518, sim/mc/per_corner.md and DR-0035."
           }
         ],
         "unratified_rows": [],

@@ -12,7 +12,7 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
 Item `6.analog` declares gaps for T-13 and T-14 (awaiting campaigns), for T-15 (statistical coverage open) and for T-16
-(the per-corner mismatch gate is unmet on the point estimates, #518). T-10 passes. The T-15 and T-16 requests enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners. Issue #520 tracks resistor and diode mismatch, process Monte Carlo and 20-lane array coverage (DR-0035). T-19 fails because the adopted
+(the per-corner mismatch gate is unmet on the point estimates, #518). T-10 passes. The T-15 and T-16 requests enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners. Issue #524 tracks resistor and diode mismatch (T-15 and T-16), and #520 tracks process Monte Carlo and 20-lane array coverage (DR-0035). T-19 fails because the adopted
 cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
 ss/sf corners. Issue #190 tracks the output stage.
 
