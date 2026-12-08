@@ -6,12 +6,15 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-07T23:10:37Z (snapshot; compare against live labels)_
+_Generated: 2026-12-08T12:26:11Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#168**: feat(sim): record T-13/T-14 TX skew Monte Carlo and ratify skew definition (DR-0019) *(held: champion merge-risk hold)*
+- **#496**: sim: record channel-eye, clock-path and skew MC runs on promoted pads *(held: champion ratification hold)*
+- **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion ratification hold)*
+- **#533**: feat(rtl): decode the weak-pull selection into PUN and PD (DR-0036) *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -45,20 +48,26 @@ Issues currently being built (`loom:building`).
 - **#29**: spec: decide the T-05 shift-redundancy layout (AIB 1.2 shifts two signals, shared spares)
 - **#177**: RX receiver buffer adds up to 0.103 UI of DDR half-period off-centring after the pin, where T-16 is graded
 - **#435**: Re-run channel-eye, clock-path and Monte Carlo records on the promoted diodevdd_2kv pad netlist (DR-0030 follow-up)
-- **#484**: rtl: no per-group output-enable control for T-28 / T-29 (OE absent from rtl/)
-- **#493**: sim/mc: the T-15/T-16 negative controls no longer detect on the direct-drive TX bench
+- **#487**: Track RTL control of the T-28 weak pull-up, pull-down and no-pull settings
+- **#518**: T-16 per-corner 7-sigma gate: n=40 per corner cannot resolve the margin; declare window_scope per_corner and raise n
+- **#520**: T-15 item 6 coverage: process Monte Carlo and 20-lane array skew are not shown
+- **#523**: Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23)
+- **#524**: T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#485**: feat(rtl): add the per-group output enable at the wire group's pins
+_None._
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
 - **#168**: feat(sim): record T-13/T-14 TX skew Monte Carlo and ratify skew definition (DR-0019) — closes #136 *(held: champion merge-risk hold)*
+- **#496**: sim: record channel-eye, clock-path and skew MC runs on promoted pads — closes #435 *(held: champion ratification hold)*
+- **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion ratification hold)*
+- **#533**: feat(rtl): decode the weak-pull selection into PUN and PD (DR-0036) — closes #487 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -69,15 +78,17 @@ Issues carrying `loom:curated`.
 - **#29**: spec: decide the T-05 shift-redundancy layout (AIB 1.2 shifts two signals, shared spares) *(curated)*
 - **#136**: T1 item 6 (Monte Carlo): TX skew campaigns T-13/T-14 (klt yield) *(curated)*
 - **#177**: RX receiver buffer adds up to 0.103 UI of DDR half-period off-centring after the pin, where T-16 is graded *(curated)*
-- **#185**: channel_eye_post's binding-corner label always reads `mixed` instead of the supply voltage *(curated)* *(held)*
+- **#185**: channel_eye_post's binding-corner label always reads `mixed` instead of the supply voltage *(curated)*
 - **#195**: T-21 SIM half of the forwarded-clock alignment contract is still a gap after #175 *(curated)* *(held)*
 - **#226**: T1 item 7 (analog): submit the committed 45-corner pex delta campaign and record delta[] once klt pex can simulate an sg13g2 extraction *(curated)* *(held)*
 - **#285**: Remove sim/channel-eye/scratch94: the #111 keep premise expired when the committed ESD diode was resized *(curated)* *(held)*
 - **#435**: Re-run channel-eye, clock-path and Monte Carlo records on the promoted diodevdd_2kv pad netlist (DR-0030 follow-up) *(curated)*
-- **#457**: sim/channel-eye: pin the l1 (timeout_s, units-per-job) fleet pair in a test, as the spread pair already is *(curated)*
 - **#467**: rtl/aib_channel_dir.v:8 header comment is stale after the #247 re-synthesis (fold into the next re-synthesis) *(curated)* *(held)*
-- **#484**: rtl: no per-group output-enable control for T-28 / T-29 (OE absent from rtl/) *(curated)*
-- **#493**: sim/mc: the T-15/T-16 negative controls no longer detect on the direct-drive TX bench *(curated)*
+- **#487**: Track RTL control of the T-28 weak pull-up, pull-down and no-pull settings *(curated)*
+- **#518**: T-16 per-corner 7-sigma gate: n=40 per corner cannot resolve the margin; declare window_scope per_corner and raise n *(curated)*
+- **#520**: T-15 item 6 coverage: process Monte Carlo and 20-lane array skew are not shown *(curated)*
+- **#523**: Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23) *(curated)*
+- **#524**: T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -93,15 +104,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 4 |
 | Very important | 0 |
 | Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 5 |
+| In Progress (`loom:building`) | 8 |
 | Held, no other bucket | 9 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 14 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 4 |
+| Curated | 16 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
