@@ -225,6 +225,81 @@ class GeneratorTests(unittest.TestCase):
         for r in (screen, grid):
             self.assertEqual(pvt_full.check_corners(r["corners"], "t16"), [])
 
+    def test_landing_request_is_the_grid_binding_corner_with_the_landing_as_a_parameter(self):
+        """Issue #522: the DR-0034 grid's binding unit with the receiver pad landing as its own
+        parameter. The CH request with only its netlist, its one PVT corner, its parameter
+        axis and its timeout changed, so no measurement or limit drifts from the row's window;
+        and the corner is read off the grid's own report, the unit T-16 binds on there."""
+        ch = json.loads((HERE / "request_ch_1g.json").read_text())
+        r = json.loads((HERE / "request_t16_landing.json").read_text())
+        self.assertEqual(r["netlist"], "tb_ch_landing.cir")
+        self.assertEqual(r["measurements"], ch["measurements"])
+        self.assertEqual(r["analysis"], ch["analysis"])
+        self.assertEqual(r["options"]["timeout_s"], gen.SPREAD_TIMEOUT_S)
+        c = r["corners"]
+        self.assertEqual([p["name"] for p in c["process"]], ["mos_ss"])
+        self.assertEqual(next(iter(c["supply_v"].values())), [1.32])
+        self.assertEqual(c["temperature_c"], [27])
+        self.assertEqual(c["params"], {"ch_kr": [0.8, 0.8, 0.8], "ch_kc": [1.2, 1.2, 1.2],
+                                       "ch_landing_c": [0.0, 22.3e-15, 29.946e-15]})
+        self.assertEqual(gen.T16_LANDING_C_F[0], 0.0)  # the control: the grid's own deck
+        import pvt_full
+        self.assertEqual(pvt_full.check_corners(c, "t16-landing"), [])
+        grid = json.loads((HERE / "records/20261205T075053Z-t16-xdp2-grid/report.json").read_text())
+        worst = min(grid["corners"], key=lambda k: min(m["margin"] for m in k["measurements"]
+                                                      if m["name"].startswith("t16_")))
+        self.assertEqual([worst["process"]], [p["name"] for p in c["process"]])
+        self.assertEqual(set(worst["supply_v"].values()), set(next(iter(c["supply_v"].values()))))
+        self.assertEqual([worst["temperature_c"]], c["temperature_c"])
+        self.assertEqual((worst["params"]["ch_kr"], worst["params"]["ch_kc"]), (0.8, 1.2))
+        self.assertEqual(worst["params"]["ch_device_load"], 1)
+
+    def test_landing_deck_is_the_physical_branch_plus_one_named_capacitor(self):
+        """The landing is added to the grid's physical deck, never folded into a fixture: the
+        deck is tb_ch_spread.cir with channel_link.inc replaced by a subcircuit of the same
+        name whose line card is that file's ch_device_load=1 branch verbatim, plus one linear
+        capacitor at the far pin, so ch_landing_c=0 is the grid's deck. channel_link.inc itself
+        is untouched: it is in the cited grids' netlist closures."""
+        def cards(path):
+            return [line for line in path.read_text().splitlines()
+                    if line and not line.startswith("*")]
+
+        deck = cards(HERE / "tb_ch_landing.cir")
+        spread = cards(HERE / "tb_ch_spread.cir")
+        link = [line for line in deck if line.startswith(("Xch ", "Cland ", ".subckt link", ".ends link"))]
+        self.assertEqual(link, [
+            ".subckt link txp rxp gnd",
+            "Xch txp rxp gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc} cfar=0",
+            "Cland rxp gnd {ch_landing_c}",
+            ".ends link",
+        ])
+        self.assertIn(link[1], cards(HERE.parent / "harness/channel_link.inc"))
+        rest = lambda lines: [l for l in lines if l not in link and not l.startswith(".param")
+                              and "channel_link.inc" not in l]
+        self.assertEqual(rest(deck), rest(spread))
+        self.assertEqual(deck[-1], ".include tb_body.inc")
+        # a top-level .param is the only thing corners.params can target (klt refuses the rest)
+        self.assertIn(".param ch_kr=1 ch_kc=1 ch_landing_c=0", deck)
+        self.assertNotIn(".include ../harness/channel_link.inc", deck)
+        self.assertFalse(any("ch_device_load" in line for line in deck))
+
+    def test_the_landing_values_tie_to_their_sources(self):
+        """22.3 fF is the landing's bottom plate by area (DR-0031: 43.0 x 43.2 um^2 at the
+        v0.3.0 M3 area coefficient), which with the data RX pad's T-24 maximum is DR-0034's
+        "about 108.9 fF"; 29.946 fF is that total less the cell's own reading at the binding
+        corner, so the third unit carries 108.9 fF there. Both cell readings are the dc-static
+        record's, so neither can be misread here."""
+        rec = json.loads((HERE.parent / "dc-static/records/20261205T073331Z/report.json").read_text())
+        cap = lambda k, step: next(m["value"] for m in k["measurements"] if m["name"] == f"cap_{step}.t24_cpin_ff")
+        landing = gen.T16_LANDING_C_F[1] * 1e15
+        self.assertAlmostEqual(landing, 43.0 * 43.2 * 11.994 / 1000, delta=0.05)  # 22.28 fF
+        worst = max(cap(k, 10) for k in rec["corners"])
+        self.assertAlmostEqual(worst + landing, 108.9, delta=0.05)               # 108.87 fF
+        cell = next(k for k in rec["corners"] if k["corner_id"] == "ss/1.320V/27C")
+        self.assertEqual((cell["process"], cell["temperature_c"]), ("ss", 27))
+        self.assertAlmostEqual(gen.T16_LANDING_C_F[2] * 1e15 + cap(cell, 10), 108.9, delta=0.001)
+        self.assertLess(cap(cell, 10), worst)  # the binding corner's cell reads below the maximum
+
     def test_nominal_and_spread_use_the_same_declared_rx_load(self):
         def cards(path):
             return [line for line in path.read_text().splitlines()
@@ -308,7 +383,8 @@ class T01WindowTests(unittest.TestCase):
         self.assertGreater(start, gen.T0_NS)
         self.assertLess(end, gen.T1_NS)
         for name in ("request_ch_1g.json", "request_ch_spread_1g.json", "request_tc_1g.json",
-                     "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json", "request_l1_1g.json"):
+                     "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json",
+                     "request_t16_landing.json", "request_l1_1g.json"):
             t01 = [m for m in json.loads((HERE / name).read_text())["measurements"] if m["spec_row"] == "T-01"]
             edges = [m for m in t01 if m["name"].startswith("t01_dout_edges_")]
             self.assertEqual([m["name"] for m in edges], ["t01_dout_edges_a", "t01_dout_edges_b"])
@@ -366,7 +442,7 @@ class T09LongestExcursionTests(unittest.TestCase):
 
     DT_S = gen.TRAN_STEP_PS * 1e-12
     REQUESTS = ("request_ch_1g.json", "request_ch_spread_1g.json", "request_tc_1g.json",
-                "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json")
+                "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json", "request_t16_landing.json")
 
     @staticmethod
     def indicator(excursions):
@@ -564,7 +640,8 @@ class T01BitCompareTests(unittest.TestCase):
     """
 
     CH_REQUESTS = ("request_ch_1g.json", "request_ch_spread_1g.json",
-                   "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json")
+                   "request_t16_xdp2_screen.json", "request_t16_xdp2_grid.json",
+                   "request_t16_landing.json")
     # launch-to-DOUT-mid-rail lag (rise, fall), ns: the corners probed for #494
     # (records/20261205T111232Z-ch-spread/README.md) and the fastest rise it measured
     LAGS = ((0.47, 1.00), (0.44, 1.15), (0.52, 0.88), (0.26, 0.30))

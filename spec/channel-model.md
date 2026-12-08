@@ -29,6 +29,42 @@ reproduce the parameters below, not the netlist's topology.
 Everything marked *Declared* is an assumption this repo chose and labels as such.
 A measured or vendor value supersedes it only through a new decision record.
 
+## The far-end load against the estimated pin load
+
+The declared 0.1 pF is T-24's **target**. The receiver pin is **estimated** above it:
+DR-0031's first-order sum is about 108.9 fF, the data RX pad's 86.57 fF schematic maximum
+([`sim/dc-static/records/20261205T073331Z/`](../sim/dc-static/records/20261205T073331Z/))
+plus about 22.3 fF for the pad landing's bottom plate alone, before fringe, routing and
+package ([DR-0034](decisions/0034-secondary-diode-xdp2.md)). The landing is not extracted and
+the clock pin is not swept, so that is an estimate, not T-24's total.
+
+What the estimate costs a channel claim is measured at the T-16 binding corner, `mos_ss` /
+1.32 V / 27 °C at `kr` 0.8, `kc` 1.2, on the physical receiver deck with the landing as its
+own capacitance at the far pin
+([`sim/channel-eye/records/20261208T052926Z-t16-landing/`](../sim/channel-eye/records/20261208T052926Z-t16-landing/),
+**simulated**, CH; all eight T-16 edges inside 470-530 ps at every landing):
+
+| Far-pin load at the binding corner | T-16 binding edge | Margin against 30 ps |
+|---|---|---:|
+| The cells alone, no landing: 78.954 fF by the T-24 metric here (the grid `20261205T075053Z-t16-xdp2-grid/`) | 493.422 ps | 23.422 ps |
+| The cells plus 22.3 fF of landing: 101.25 fF | 493.076 ps | 23.076 ps |
+| The cells plus 29.946 fF: the T-24 total at 108.9 fF | 492.978 ps | **22.978 ps** |
+| The declared load, a linear 100 fF total (`20261205T111232Z-ch-spread/`) | 493.000 ps | 23.000 ps |
+
+**No number moves.** T-16 passes at the estimated load with 22.98 ps against its 30 ps
+target, and neither T-12's 0.1 pF nor T-24's 100 fF changes. Two things the table does
+establish, for whoever cites the row:
+
+- The physical-load grid, the record T-16 is cited from, carries no landing; the landing
+  costs 0.35-0.44 ps of the margin it reports.
+- The declared 0.1 pF is **not strictly the conservative fixture**. It bounds the 22.3 fF
+  landing, whose 23.076 ps lies between the two committed fixtures, and at the full 108.9 fF
+  the margin is 0.022 ps below it, 0.07 % of the bound.
+
+A larger estimated load, or an extraction of the landing, routing and package, supersedes
+this through a new decision record; until then T-24's total stays open as DR-0034 leaves
+it (#435).
+
 ## Derived quantities (arithmetic from the table, for review)
 
 | Quantity | Value at 3 mm | Formula |
