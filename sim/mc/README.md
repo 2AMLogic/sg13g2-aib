@@ -180,9 +180,11 @@ from the corner mean to the nearer ±30 ps limit, divided by that corner's sampl
 | DR-0034 | 7.69 (7.43) | 6.20 | 6.60 | 2/45 |
 | DR-0031 | 8.01 (7.75) | 6.49 | 6.64 | 2/45 |
 
-For DR-0034 T-15, the pooled sample rejects normality (Anderson–Darling A²* = 0.9012,
-critical value 0.787). The 10.4 sigma-to-spec is indicative. All 900 nominal draws meet
-±60 ps, giving an empirical yield of at least 99.5910% at 95% confidence (Clopper–Pearson).
+For T-15 on both cells, the pooled sample rejects normality (Anderson–Darling critical
+value 0.787): A²* = 0.9012 on DR-0034 and 1.0886 on DR-0031, the stronger rejection. The
+10.4 (DR-0034) and 10.8 (DR-0031) sigma-to-spec figures are indicative only. On each cell
+all 900 nominal draws meet ±60 ps, giving an empirical yield of at least 99.5910% at 95%
+confidence (Clopper–Pearson).
 The margin-ranked worst draws on DR-0034 occur at `ss/1.200V/125C` (T-15) and
 `ss/1.080V/27C` (T-16). [Per-corner means and sigmas](per_corner.md)
 
