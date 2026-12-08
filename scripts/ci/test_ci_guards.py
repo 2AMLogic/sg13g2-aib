@@ -225,9 +225,11 @@ EXEMPT = {
         "needs the pinned klt environment (imports klayout.db); CI-only, like the klt signoff steps",
     "layout/lvs/gen_pdk_control.py":
         "needs the pinned klt environment and the PDK (imports klayout.db, reads the PDK's "
-        "sg13g2_pr.gds); what its --check protects -- that the committed control stream is the "
-        "one the control report hashed -- is asserted PDK-free by layout/lvs/check_pdk_control.py, "
-        "which is listed (#523)",
+        "sg13g2_pr.gds); its --check rebuilds the stream from the PDK's own diodevdd_2kv cell "
+        "and compares bytes, which is the only proof the committed control stream IS the PDK's "
+        "device, and no CI job runs it. It is run by hand at a klt re-pin (layout/lvs/README.md "
+        "reproduce block). The PDK-free layout/lvs/check_pdk_control.py (listed, #523) is a "
+        "different property: it binds each report to the committed files, not the stream to the PDK",
     "layout/erc/gen_specs.py":
         "generator with no check mode: its two ERC specs are committed signoff inputs "
         "regenerated only at a klt re-pin (signoff/README.md:429), so proving them fresh "

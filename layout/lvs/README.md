@@ -173,7 +173,7 @@ $K klt lvs --check pdk_diodevdd_2kv.report.json
 (cd neg && $K klt lvs pdk_diodevdd_2kv.neg.request.json --format json > "$out/pdk_diodevdd_2kv.neg.json"
  $K klt lvs --check pdk_diodevdd_2kv.neg.report.json)   # also match: read net_correspondence, not status
 python3 -I check_pdk_control.py        # the committed reports bind their files and pair the pins by name
-$K python -I gen_pdk_control.py --check   # the control stream is the one the report hashed
+$K python -I gen_pdk_control.py --check   # PDK and pinned klt needed: the stream is the PDK's own diodevdd_2kv cell (not run in CI)
 ```
 
 The digital layout netlist is regenerated with:
