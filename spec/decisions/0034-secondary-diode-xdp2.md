@@ -127,10 +127,12 @@ adds to. The re-check below starts from 55.80 fF.
      declared +20 % channel corner (`kr = kc = 1.2`), in both deck modes: 8 units per
      netlist. It exists to size the change on all eight edges.
    - *Grid*: the #251 finalist's validation grid, PVT-FULL once at each of the four
-     (kr, kc) pairs in {0.8, 1.2}²: 180 units, `ch_device_load=1`. It gives the margin of
-     record.
-   This is the row's single-instance `SIM` leg over the modeled channel. It is CH only and
-   it is not the `SIM-MC` leg.
+     (kr, kc) pairs in {0.8, 1.2}²: 180 units, `ch_device_load=1`. It gives the margin in
+     the physical receiver connection; it is not the closing record (see the amendment
+     below).
+   The row's single-instance `SIM` leg over the modeled channel is
+   `20261205T111232Z-ch-spread/`, not this grid. It is CH only and it is not the
+   `SIM-MC` leg.
 7. **Fail branch.** If any of T-24, T-25 or T-16 fails the bound stated here, the records
    are committed as they ran and the measurements go back to the operator through
    `loom-daemon operator-decision apply`, with the ruled-against options beside them. No

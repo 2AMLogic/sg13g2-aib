@@ -479,7 +479,7 @@ and 18 are `not-yet-measured`. T-10 passes on the adopted cell
 (`sim/mc/records/20261123T092848Z-t10/`) and T-25 passes on the DR-0034 cell
 (`sim/esd-transient/records/20261205T073253Z/`).
 The current T-15 row is unmeasured, and the current T-16 row carries its single-instance `SIM`
-reading only (DR-0034); item 6 keeps both rows declared gaps. Their historical passes come from the #398 antenna-diode re-runs
+reading only (DR-0034, `20261205T111232Z-ch-spread/`); items 5 and 6 keep both rows declared gaps. Their historical passes come from the #398 antenna-diode re-runs
 (`sim/mc/records/20261123T093311Z-t{15,16}/`), which supersede (and leave untouched) the
 2026-11-10 failing ones. No spec target, limit or comparator was changed, and no record
 under `sim/*/records/` was touched, to produce it. The `met` reading it replaced was an artefact of those

@@ -82,8 +82,9 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   same pad, the positive 0.5 A T-25 pulse takes PADI to 2.338 V powered and 1.138 V unpowered
   against 3.5 V, with 23.4 mA in `XDp2` (`sim/esd-transient/records/20261205T073253Z/`);
   it took 6.346 V and 5.146 V on the antenna diode. T-16's single-instance SIM leg keeps
-  23.42 ps of margin at the channel R/C spread on this cell
-  (`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`). `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
+  23.0 ps of margin at the channel R/C spread on this cell
+  (`sim/channel-eye/records/20261205T111232Z-ch-spread/`; the physical-connection grid
+  `20261205T075053Z-t16-xdp2-grid/` gives 23.42 ps in that connection only). `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
   predates it). Layout is stale against this cell (#435).
 - `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). On the earlier antenna-diode pad, the channel-bench T-16 margin at the
   declared kr = kc = 1.2 corner was 1.331 ps; with this change the worst margin over PVT-FULL x the four
