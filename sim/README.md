@@ -81,11 +81,14 @@ unchanged; `run_dc_static.sh nominal|2kv|esd-diode` is the procedure for the nex
 A tool or fleet error writes **no** record (exit 6) and prints the
 `CHANNEL_EYE_WORK=<dir> CHANNEL_EYE_RESUME=1` line that retries the same batch jobs
 (`CLOCK_PATH_*`, `DC_STATIC_*` and `REDUNDANCY_MUX_*` for the other three runners); there is
-no local fallback. Only klt's summary sentence `were submitted but never launched` discards a
-record — a successful `--resume` prints the same words per shard it recovers, and that
-record is kept. The redundancy-mux record of 2026-11-13 is exactly that case: the first
-submit left one of 15 shards unlaunched and wrote nothing, and the retry launched it and
-kept the record.
+no local fallback. Two reports are that error rather than a result: klt's summary sentence
+`were submitted but never launched`, and a report with a `batch_job_failed` diagnostic on any
+corner (#526: the batch job failed before any simulation ran, which klt also reports as exit 4
+with every corner an error — the same shape as a genuine unmeasurable result, which ran an
+engine and is still recorded). A successful `--resume` prints the same `never launched` words
+per shard it recovers, and that record is kept. The redundancy-mux record of 2026-11-13 is
+exactly that case: the first submit left one of 15 shards unlaunched and wrote nothing, and
+the retry launched it and kept the record.
 
 `rows` is grouped by spec row. channel-eye and clock-path declare `spec_row` on each
 measurement in the request, so the post-processor reads the grouping straight off it.
@@ -316,6 +319,7 @@ sim/channel-eye/run_channel_eye.sh ch                 # batch fleet; writes reco
 sim/channel-eye/run_channel_eye.sh ch-spread          # the +-20 % R/C spread, 180 units (T-12)
 sim/channel-eye/run_channel_eye.sh tc                 # procedure: "Record harness" above
 sim/channel-eye/run_channel_eye.sh l1                 # 135 corners (PVT-FULL x 3 R/C points)
+sim/channel-eye/run_channel_eye.sh t16-landing        # the T-16 binding corner at three pad landings (3 units)
 ```
 
 Corners: the 45-unit PVT-FULL grid of `sim/pvt_full.py` (`mos_{tt,ss,ff,sf,fs}` x VDDIO
@@ -695,6 +699,32 @@ what measures the change. Both fleet submits were refused capacity for their las
 `CHANNEL_EYE_WORK=... CHANNEL_EYE_RESUME=1` relaunched the same batch jobs and both records
 were written whole. See
 [`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
+
+**The far-end load against the estimated pin load (issue #522):** T-12 declares a 0.1 pF
+far-end load and DR-0031's first-order sum estimates the receiver pin at about 108.9 fF
+once the pad landing is counted, and neither T-16 fixture above carries that load (the
+declared one is a linear 100 fF, the grid the cells alone at `cfar=0`). Another request out
+of the same `request("ch")` builder, `request_t16_landing.json` (`gen_channel_eye.py`,
+`landing_request()`), runs the grid's binding unit -- `mos_ss` / 1.32 V / 27 °C, `kr` 0.8,
+`kc` 1.2 -- on `tb_ch_landing.cir`: `channel_link.inc`'s physical branch card for card plus
+one linear capacitor at each far pin, the landing as its own top-level parameter
+`ch_landing_c`, at 0, 22.3 fF (the landing's bottom plate by area) and 29.946 fF (the T-24
+total at 108.9 fF on this corner). `channel_link.inc` itself is untouched: it is in the
+cited grids' closures.
+
+- `channel-eye/records/20261208T052926Z-t16-landing/` — 3 units, 3/3 pass, `klt` exit 0,
+  **run on the local backend with the pinned client**: the fleet submit
+  (`run_channel_eye.sh t16-landing`, job `klt-sim-bfebb74dec16`) was refused before running
+  on the runner-client version pair (#525), and the record was assembled by hand as the
+  L1 nominal one was. **T-16's binding edge `t16_df_cf_long` reads 493.422 / 493.076 /
+  492.978 ps: 23.42 / 23.08 / 22.98 ps against the 30 ps target.** The landing costs
+  0.35-0.44 ps of the grid's margin; against the declared-load fixture's 493.000 ps the
+  22.3 fF landing sits inside the bracket and the 108.9 fF total reads 0.022 ps beyond it.
+  T-16 passes at the estimated load and no number moves; the statement is in
+  `spec/channel-model.md`. Supporting evidence, cited as no row. Two local probes
+  (unrecorded) tie it to the committed records: the grid's own deck run on the same host is
+  bit-identical to the landing-0 unit on all 67 shared measurements, and the declared-load
+  deck reproduces the spread record's 493.000 ps to the digit.
 
 **Current DR-0034 channel-eye records (#498, closing #494).** T-01 previously counted
 DOUT mid-rail crossings inside one PRBS period aligned to the launched edges, [14, 141) ns.

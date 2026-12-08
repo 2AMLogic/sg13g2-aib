@@ -1,0 +1,752 @@
+{
+  "label": "t16-landing",
+  "corners": 3,
+  "kind": "simulated",
+  "rows": {
+    "T-01": {
+      "verdict": "pass",
+      "measurements": [
+        "t01_bit_err_ph00",
+        "t01_bit_err_ph01",
+        "t01_bit_err_ph02",
+        "t01_bit_err_ph03",
+        "t01_bit_err_ph04",
+        "t01_bit_err_ph05",
+        "t01_bit_err_ph06",
+        "t01_bit_err_ph07",
+        "t01_bit_err_ph08",
+        "t01_bit_err_ph09",
+        "t01_bit_err_ph10",
+        "t01_bit_err_ph11",
+        "t01_bit_err_ph12",
+        "t01_bit_err_ph13",
+        "t01_bit_err_ph14",
+        "t01_bit_err_ph15",
+        "t01_bit_err_ph16",
+        "t01_bit_err_ph17",
+        "t01_bit_err_ph18",
+        "t01_bit_err_ph19",
+        "t01_bit_errors",
+        "t01_dout_edges_a",
+        "t01_dout_edges_b",
+        "t01_open_phases",
+        "t01_samples_compared"
+      ],
+      "pass": 75,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=0",
+        "measurement": "t01_bit_errors",
+        "value": 0.0,
+        "why": "smallest margin"
+      }
+    },
+    "T-09": {
+      "verdict": "pass",
+      "measurements": [
+        "t09_longest_over_a",
+        "t09_longest_over_b",
+        "t09_longest_over_c",
+        "t09_longest_over_cb",
+        "t09_longest_under_a",
+        "t09_longest_under_b",
+        "t09_longest_under_c",
+        "t09_longest_under_cb",
+        "t09_over_a",
+        "t09_over_b",
+        "t09_over_c",
+        "t09_over_cb",
+        "t09_under_a",
+        "t09_under_b",
+        "t09_under_c",
+        "t09_under_cb"
+      ],
+      "pass": 48,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=0",
+        "measurement": "t09_longest_over_a",
+        "value": 0.0,
+        "why": "smallest margin"
+      }
+    },
+    "T-15": {
+      "verdict": "pass",
+      "measurements": [
+        "t15_af_br_long",
+        "t15_af_br_short",
+        "t15_ar_bf_long",
+        "t15_ar_bf_short"
+      ],
+      "pass": 12,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+        "measurement": "t15_af_br_long",
+        "value": -1.2435e-11,
+        "why": "smallest margin"
+      }
+    },
+    "T-16": {
+      "verdict": "pass",
+      "measurements": [
+        "t16_df_cf_long",
+        "t16_df_cf_short",
+        "t16_df_cr_long",
+        "t16_df_cr_short",
+        "t16_dr_cf_long",
+        "t16_dr_cf_short",
+        "t16_dr_cr_long",
+        "t16_dr_cr_short"
+      ],
+      "pass": 24,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+        "measurement": "t16_df_cf_long",
+        "value": 4.92978e-10,
+        "why": "smallest margin"
+      }
+    },
+    "T-18": {
+      "verdict": "pass",
+      "measurements": [
+        "eye_h_best_v",
+        "eye_mx_01",
+        "eye_mx_02",
+        "eye_mx_03",
+        "eye_mx_04",
+        "eye_mx_05",
+        "eye_mx_06",
+        "eye_mx_07",
+        "eye_mx_08",
+        "eye_mx_09",
+        "eye_mx_10",
+        "eye_mx_11",
+        "eye_mx_12",
+        "eye_mx_13",
+        "eye_mx_14",
+        "eye_mx_15",
+        "eye_mx_16",
+        "eye_mx_17",
+        "eye_mx_18",
+        "eye_win_00",
+        "eye_win_01",
+        "eye_win_02",
+        "eye_win_03",
+        "eye_win_04",
+        "eye_win_05",
+        "eye_win_06",
+        "eye_win_07",
+        "eye_win_08",
+        "eye_win_09",
+        "eye_win_10",
+        "eye_win_11",
+        "eye_win_12",
+        "eye_win_13",
+        "eye_win_14",
+        "eye_win_15",
+        "eye_win_16",
+        "eye_win_17",
+        "eye_win_18",
+        "eye_win_19",
+        "t18_eye_height_ok_v",
+        "t18_eye_windows_open"
+      ],
+      "pass": 123,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+        "measurement": "t18_eye_height_ok_v",
+        "value": 0.6593295,
+        "why": "smallest margin"
+      }
+    },
+    "T-26": {
+      "verdict": "pass",
+      "measurements": [
+        "e_clock_lane_j",
+        "e_lane_a_rx_j",
+        "e_lane_a_tx_j",
+        "t26_energy_per_bit_simulated_j"
+      ],
+      "pass": 12,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+        "measurement": "t26_energy_per_bit_simulated_j",
+        "value": 6.8394e-13,
+        "why": "smallest margin"
+      }
+    }
+  },
+  "param_groups": {
+    "ch_kc=1.2,ch_kr=0.8,ch_landing_c=0": {
+      "corners": 1,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "measurements": [
+            "t01_bit_err_ph00",
+            "t01_bit_err_ph01",
+            "t01_bit_err_ph02",
+            "t01_bit_err_ph03",
+            "t01_bit_err_ph04",
+            "t01_bit_err_ph05",
+            "t01_bit_err_ph06",
+            "t01_bit_err_ph07",
+            "t01_bit_err_ph08",
+            "t01_bit_err_ph09",
+            "t01_bit_err_ph10",
+            "t01_bit_err_ph11",
+            "t01_bit_err_ph12",
+            "t01_bit_err_ph13",
+            "t01_bit_err_ph14",
+            "t01_bit_err_ph15",
+            "t01_bit_err_ph16",
+            "t01_bit_err_ph17",
+            "t01_bit_err_ph18",
+            "t01_bit_err_ph19",
+            "t01_bit_errors",
+            "t01_dout_edges_a",
+            "t01_dout_edges_b",
+            "t01_open_phases",
+            "t01_samples_compared"
+          ],
+          "pass": 25,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=0",
+            "measurement": "t01_bit_errors",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "measurements": [
+            "t09_longest_over_a",
+            "t09_longest_over_b",
+            "t09_longest_over_c",
+            "t09_longest_over_cb",
+            "t09_longest_under_a",
+            "t09_longest_under_b",
+            "t09_longest_under_c",
+            "t09_longest_under_cb",
+            "t09_over_a",
+            "t09_over_b",
+            "t09_over_c",
+            "t09_over_cb",
+            "t09_under_a",
+            "t09_under_b",
+            "t09_under_c",
+            "t09_under_cb"
+          ],
+          "pass": 16,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=0",
+            "measurement": "t09_longest_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-15": {
+          "verdict": "pass",
+          "measurements": [
+            "t15_af_br_long",
+            "t15_af_br_short",
+            "t15_ar_bf_long",
+            "t15_ar_bf_short"
+          ],
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=0",
+            "measurement": "t15_af_br_long",
+            "value": -1.16989e-11,
+            "why": "smallest margin"
+          }
+        },
+        "T-16": {
+          "verdict": "pass",
+          "measurements": [
+            "t16_df_cf_long",
+            "t16_df_cf_short",
+            "t16_df_cr_long",
+            "t16_df_cr_short",
+            "t16_dr_cf_long",
+            "t16_dr_cf_short",
+            "t16_dr_cr_long",
+            "t16_dr_cr_short"
+          ],
+          "pass": 8,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=0",
+            "measurement": "t16_df_cf_long",
+            "value": 4.93422e-10,
+            "why": "smallest margin"
+          }
+        },
+        "T-18": {
+          "verdict": "pass",
+          "measurements": [
+            "eye_h_best_v",
+            "eye_mx_01",
+            "eye_mx_02",
+            "eye_mx_03",
+            "eye_mx_04",
+            "eye_mx_05",
+            "eye_mx_06",
+            "eye_mx_07",
+            "eye_mx_08",
+            "eye_mx_09",
+            "eye_mx_10",
+            "eye_mx_11",
+            "eye_mx_12",
+            "eye_mx_13",
+            "eye_mx_14",
+            "eye_mx_15",
+            "eye_mx_16",
+            "eye_mx_17",
+            "eye_mx_18",
+            "eye_win_00",
+            "eye_win_01",
+            "eye_win_02",
+            "eye_win_03",
+            "eye_win_04",
+            "eye_win_05",
+            "eye_win_06",
+            "eye_win_07",
+            "eye_win_08",
+            "eye_win_09",
+            "eye_win_10",
+            "eye_win_11",
+            "eye_win_12",
+            "eye_win_13",
+            "eye_win_14",
+            "eye_win_15",
+            "eye_win_16",
+            "eye_win_17",
+            "eye_win_18",
+            "eye_win_19",
+            "t18_eye_height_ok_v",
+            "t18_eye_windows_open"
+          ],
+          "pass": 41,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=0",
+            "measurement": "t18_eye_height_ok_v",
+            "value": 0.6594751,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "pass",
+          "measurements": [
+            "e_clock_lane_j",
+            "e_lane_a_rx_j",
+            "e_lane_a_tx_j",
+            "t26_energy_per_bit_simulated_j"
+          ],
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=0",
+            "measurement": "t26_energy_per_bit_simulated_j",
+            "value": 6.68164e-13,
+            "why": "smallest margin"
+          }
+        }
+      }
+    },
+    "ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.23e-14": {
+      "corners": 1,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "measurements": [
+            "t01_bit_err_ph00",
+            "t01_bit_err_ph01",
+            "t01_bit_err_ph02",
+            "t01_bit_err_ph03",
+            "t01_bit_err_ph04",
+            "t01_bit_err_ph05",
+            "t01_bit_err_ph06",
+            "t01_bit_err_ph07",
+            "t01_bit_err_ph08",
+            "t01_bit_err_ph09",
+            "t01_bit_err_ph10",
+            "t01_bit_err_ph11",
+            "t01_bit_err_ph12",
+            "t01_bit_err_ph13",
+            "t01_bit_err_ph14",
+            "t01_bit_err_ph15",
+            "t01_bit_err_ph16",
+            "t01_bit_err_ph17",
+            "t01_bit_err_ph18",
+            "t01_bit_err_ph19",
+            "t01_bit_errors",
+            "t01_dout_edges_a",
+            "t01_dout_edges_b",
+            "t01_open_phases",
+            "t01_samples_compared"
+          ],
+          "pass": 25,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.23e-14",
+            "measurement": "t01_bit_errors",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "measurements": [
+            "t09_longest_over_a",
+            "t09_longest_over_b",
+            "t09_longest_over_c",
+            "t09_longest_over_cb",
+            "t09_longest_under_a",
+            "t09_longest_under_b",
+            "t09_longest_under_c",
+            "t09_longest_under_cb",
+            "t09_over_a",
+            "t09_over_b",
+            "t09_over_c",
+            "t09_over_cb",
+            "t09_under_a",
+            "t09_under_b",
+            "t09_under_c",
+            "t09_under_cb"
+          ],
+          "pass": 16,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.23e-14",
+            "measurement": "t09_longest_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-15": {
+          "verdict": "pass",
+          "measurements": [
+            "t15_af_br_long",
+            "t15_af_br_short",
+            "t15_ar_bf_long",
+            "t15_ar_bf_short"
+          ],
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.23e-14",
+            "measurement": "t15_af_br_long",
+            "value": -1.22622e-11,
+            "why": "smallest margin"
+          }
+        },
+        "T-16": {
+          "verdict": "pass",
+          "measurements": [
+            "t16_df_cf_long",
+            "t16_df_cf_short",
+            "t16_df_cr_long",
+            "t16_df_cr_short",
+            "t16_dr_cf_long",
+            "t16_dr_cf_short",
+            "t16_dr_cr_long",
+            "t16_dr_cr_short"
+          ],
+          "pass": 8,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.23e-14",
+            "measurement": "t16_df_cf_long",
+            "value": 4.93076e-10,
+            "why": "smallest margin"
+          }
+        },
+        "T-18": {
+          "verdict": "pass",
+          "measurements": [
+            "eye_h_best_v",
+            "eye_mx_01",
+            "eye_mx_02",
+            "eye_mx_03",
+            "eye_mx_04",
+            "eye_mx_05",
+            "eye_mx_06",
+            "eye_mx_07",
+            "eye_mx_08",
+            "eye_mx_09",
+            "eye_mx_10",
+            "eye_mx_11",
+            "eye_mx_12",
+            "eye_mx_13",
+            "eye_mx_14",
+            "eye_mx_15",
+            "eye_mx_16",
+            "eye_mx_17",
+            "eye_mx_18",
+            "eye_win_00",
+            "eye_win_01",
+            "eye_win_02",
+            "eye_win_03",
+            "eye_win_04",
+            "eye_win_05",
+            "eye_win_06",
+            "eye_win_07",
+            "eye_win_08",
+            "eye_win_09",
+            "eye_win_10",
+            "eye_win_11",
+            "eye_win_12",
+            "eye_win_13",
+            "eye_win_14",
+            "eye_win_15",
+            "eye_win_16",
+            "eye_win_17",
+            "eye_win_18",
+            "eye_win_19",
+            "t18_eye_height_ok_v",
+            "t18_eye_windows_open"
+          ],
+          "pass": 41,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.23e-14",
+            "measurement": "t18_eye_height_ok_v",
+            "value": 0.6593693,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "pass",
+          "measurements": [
+            "e_clock_lane_j",
+            "e_lane_a_rx_j",
+            "e_lane_a_tx_j",
+            "t26_energy_per_bit_simulated_j"
+          ],
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.23e-14",
+            "measurement": "t26_energy_per_bit_simulated_j",
+            "value": 6.79912e-13,
+            "why": "smallest margin"
+          }
+        }
+      }
+    },
+    "ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14": {
+      "corners": 1,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "measurements": [
+            "t01_bit_err_ph00",
+            "t01_bit_err_ph01",
+            "t01_bit_err_ph02",
+            "t01_bit_err_ph03",
+            "t01_bit_err_ph04",
+            "t01_bit_err_ph05",
+            "t01_bit_err_ph06",
+            "t01_bit_err_ph07",
+            "t01_bit_err_ph08",
+            "t01_bit_err_ph09",
+            "t01_bit_err_ph10",
+            "t01_bit_err_ph11",
+            "t01_bit_err_ph12",
+            "t01_bit_err_ph13",
+            "t01_bit_err_ph14",
+            "t01_bit_err_ph15",
+            "t01_bit_err_ph16",
+            "t01_bit_err_ph17",
+            "t01_bit_err_ph18",
+            "t01_bit_err_ph19",
+            "t01_bit_errors",
+            "t01_dout_edges_a",
+            "t01_dout_edges_b",
+            "t01_open_phases",
+            "t01_samples_compared"
+          ],
+          "pass": 25,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+            "measurement": "t01_bit_errors",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "measurements": [
+            "t09_longest_over_a",
+            "t09_longest_over_b",
+            "t09_longest_over_c",
+            "t09_longest_over_cb",
+            "t09_longest_under_a",
+            "t09_longest_under_b",
+            "t09_longest_under_c",
+            "t09_longest_under_cb",
+            "t09_over_a",
+            "t09_over_b",
+            "t09_over_c",
+            "t09_over_cb",
+            "t09_under_a",
+            "t09_under_b",
+            "t09_under_c",
+            "t09_under_cb"
+          ],
+          "pass": 16,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+            "measurement": "t09_longest_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-15": {
+          "verdict": "pass",
+          "measurements": [
+            "t15_af_br_long",
+            "t15_af_br_short",
+            "t15_ar_bf_long",
+            "t15_ar_bf_short"
+          ],
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+            "measurement": "t15_af_br_long",
+            "value": -1.2435e-11,
+            "why": "smallest margin"
+          }
+        },
+        "T-16": {
+          "verdict": "pass",
+          "measurements": [
+            "t16_df_cf_long",
+            "t16_df_cf_short",
+            "t16_df_cr_long",
+            "t16_df_cr_short",
+            "t16_dr_cf_long",
+            "t16_dr_cf_short",
+            "t16_dr_cr_long",
+            "t16_dr_cr_short"
+          ],
+          "pass": 8,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+            "measurement": "t16_df_cf_long",
+            "value": 4.92978e-10,
+            "why": "smallest margin"
+          }
+        },
+        "T-18": {
+          "verdict": "pass",
+          "measurements": [
+            "eye_h_best_v",
+            "eye_mx_01",
+            "eye_mx_02",
+            "eye_mx_03",
+            "eye_mx_04",
+            "eye_mx_05",
+            "eye_mx_06",
+            "eye_mx_07",
+            "eye_mx_08",
+            "eye_mx_09",
+            "eye_mx_10",
+            "eye_mx_11",
+            "eye_mx_12",
+            "eye_mx_13",
+            "eye_mx_14",
+            "eye_mx_15",
+            "eye_mx_16",
+            "eye_mx_17",
+            "eye_mx_18",
+            "eye_win_00",
+            "eye_win_01",
+            "eye_win_02",
+            "eye_win_03",
+            "eye_win_04",
+            "eye_win_05",
+            "eye_win_06",
+            "eye_win_07",
+            "eye_win_08",
+            "eye_win_09",
+            "eye_win_10",
+            "eye_win_11",
+            "eye_win_12",
+            "eye_win_13",
+            "eye_win_14",
+            "eye_win_15",
+            "eye_win_16",
+            "eye_win_17",
+            "eye_win_18",
+            "eye_win_19",
+            "t18_eye_height_ok_v",
+            "t18_eye_windows_open"
+          ],
+          "pass": 41,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+            "measurement": "t18_eye_height_ok_v",
+            "value": 0.6593295,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "pass",
+          "measurements": [
+            "e_clock_lane_j",
+            "e_lane_a_rx_j",
+            "e_lane_a_tx_j",
+            "t26_energy_per_bit_simulated_j"
+          ],
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/mixed/27C/ch_kc=1.2,ch_kr=0.8,ch_landing_c=2.9946e-14",
+            "measurement": "t26_energy_per_bit_simulated_j",
+            "value": 6.8394e-13,
+            "why": "smallest margin"
+          }
+        }
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@ Stdlib only. Usage (from anywhere):
 
 Generated: prbs7_stim.inc, request_ch_1g.json, request_ch_spread_1g.json,
 request_tc_1g.json, request_l1_1g.json, request_t16_xdp2_screen.json,
-request_t16_xdp2_grid.json.
+request_t16_xdp2_grid.json, request_t16_landing.json.
 
 Timing: UI 1000 ps (1 Gb/s DDR, 500 MHz forwarded clock). The stimulus is the cyclic
 PRBS-7 sequence (x^7 + x^6 + 1) with the last WARM bits prepended, so the waveform is
@@ -513,12 +513,51 @@ def t16_requests() -> dict:
     }
 
 
+# --- issue #522: the binding T-16 corner at the estimated pin-plus-landing load -----------
+# Neither committed T-16 fixture carries the load the receiver pin is estimated to present
+# (DR-0034): the declared one is a linear 100 fF total with the receiver sensing a copy of
+# the pin, the physical one the cells alone at cfar=0. DR-0031's first-order sum puts the
+# real pin near 109 fF once the pad landing is counted, so the grid's binding unit runs
+# here on tb_ch_landing.cir with the landing as its own parameter, zipped over three values.
+# 0 is the grid's deck, so the control. 22.3 fF is the landing's bottom plate by area: the
+# 43.0 x 43.2 um^2 PAD_PLATE of layout/gen_io_column.py at the v0.3.0 M3 area coefficient
+# of 11.994 aF/um^2 is 22.28 fF. 29.946 fF brings the T-24 total to DR-0034's 108.9 fF at
+# this corner: 108.9 less 78.954 fF, the cell's own reading there at VDDIO bias
+# (sim/dc-static/records/20261205T073331Z/, cap_10.t24_cpin_ff at ss/1.320V/27C). It stacks
+# the total of the PVT-maximum cell onto the timing-binding corner, where the cell itself
+# reads less: the conservative reading of "about 109 fF". test_channel_eye.py ties all
+# three to those sources.
+T16_LANDING_PVT = dict(only=("ss",), supply_v=[1.32], temperature_c=[27])
+T16_LANDING_KR, T16_LANDING_KC = 0.8, 1.2
+T16_LANDING_C_F = (0.0, 22.3e-15, 29.946e-15)
+
+
+def landing_request() -> dict:
+    """`request("ch")` on tb_ch_landing.cir: the grid's binding corner, the landing as the parameter axis.
+
+    The same `request("ch")` builder as every other CH request, so the measurements, limits,
+    stimulus and analysis cannot drift. One PVT corner -- the T-16 grid's binding unit,
+    mos_ss / 1.32 V / 27 C at kr 0.8, kc 1.2 -- with the three landing values of
+    T16_LANDING_C_F zipped by index, so the record carries one row summary per landing
+    (channel_eye_post.py, `param_groups`).
+    """
+    r = request("ch")
+    r["netlist"] = "tb_ch_landing.cir"
+    r["corners"] = dict(pvt_full.corners(SUPPLIES, **T16_LANDING_PVT),
+                        params={"ch_kr": [T16_LANDING_KR] * len(T16_LANDING_C_F),
+                                "ch_kc": [T16_LANDING_KC] * len(T16_LANDING_C_F),
+                                "ch_landing_c": list(T16_LANDING_C_F)})
+    r["options"] = dict(r["options"], timeout_s=SPREAD_TIMEOUT_S)
+    return r
+
+
 def outputs():
     o = {"prbs7_stim.inc": stim_include()}
     for k in ("ch", "tc", "l1"):
         o[f"request_{k}_1g.json"] = json.dumps(request(k), indent=2) + "\n"
     o["request_ch_spread_1g.json"] = json.dumps(spread_request(), indent=2) + "\n"
     o.update({name: json.dumps(req, indent=2) + "\n" for name, req in t16_requests().items()})
+    o["request_t16_landing.json"] = json.dumps(landing_request(), indent=2) + "\n"
     return o
 
 
