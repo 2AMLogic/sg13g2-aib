@@ -9,48 +9,109 @@ gate-level netlist.
 | Digital (`aib_channel_dir`, the DR-0024 wrapper with the T-05 remap; re-run for #247) | `status: match`, `power_connectivity.status: match` | `4.digital` reads `met` |
 | Analog, whole stream (`aib_io_column`, 24 TX + 24 RX units) | `mismatch`, 4540 drawn / 4588 reference devices | `4.analog` reads `unmet` / `check_failed` on `aib_io_column.report.json` |
 | Analog, per cell | All four DR-0031 comparisons return `mismatch` (exit 3). The four archived `match` reports used the antenna-diode references from #398. | Diagnostic only. Item 4 takes one report per partition (2AMLogic/klayout-tools#4354). |
+| PDK `diodevdd_2kv` positive control (`klayout-runset` on the PDK's own runset) | `match`, 1 device, 3 pins, PAD / VDDIO / VSS each paired with its own name | `pdk_diodevdd_2kv.report.json`: the promoted primitive agrees with its card on the PDK's extractor; the redraw's prerequisite (#523, open) |
 
 ## DR-0031 per-cell comparisons
 
-The GDS still contains the 4.5 µm antenna diode. Each promoted schematic reference
-contains two placeholder cards per primary pad diode. The per-cell requests give
-these results with klt 0.9.0 and KLayout 0.30.14 on the committed GDS. For
-example, the archived data RX match pins reference SHA-256 `d11809d5…`. The
-current data RX comparison pins `38877b59…`.
+The GDS still contains the 4.5 µm antenna diode (and DR-0034's 2 µm secondary one). Each pad in
+the promoted schematic carries `diodevdd_2kv` twice (`XDp1`, `XDp2`), and the cell references
+model each as two placeholder cards. The per-cell requests give these results with klt 0.9.0 and
+KLayout 0.30.14 on the committed GDS (`d44ff0ab…`), re-run for #523 on the DR-0034 references:
 
-| Cell | Drawn devices | Reference devices | Result |
-|---|---:|---:|---|
-| `aib_io_rx` | 52 | 53 | mismatch |
-| `aib_io_tx` | 138 | 139 | mismatch |
-| `aib_io_rx_clk` | 84 | 86 | mismatch |
-| `aib_io_tx_clk` | 276 | 278 | mismatch |
+| Cell | Drawn devices | Reference devices | Matched | Result |
+|---|---:|---:|---:|---|
+| `aib_io_rx` | 52 | 54 | 50 | mismatch |
+| `aib_io_tx` | 138 | 140 | 136 | mismatch |
+| `aib_io_rx_clk` | 84 | 88 | 80 | mismatch |
+| `aib_io_tx_clk` | 276 | 280 | 268 | mismatch |
 
-The two cards, `diodevdd_mod` and `dsub_2kv_mod`, describe the pad and substrate
-branches in the PDK's ngspice model. They appear in each cell reference and 48
-times as a pair in both the column reference and its rewired control.
-The PDK LVS rule defines a single three-terminal `diodevdd_2kv` device.
-[SG13G2 v0.3.0 ESD extraction rule](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/rule_decks/esd_extraction.lvs#L30-L37)
+In every cell the drawn `dpantenna` pair with the `diodevdd_mod` cards only across classes
+(`device.class`, two per pad) and the `dsub_2kv_mod` cards have no counterpart
+(`device.unmatched`); `aib_io_tx_clk` also leaves its secondary stage unpaired (two drawn
+`dpantenna`, two drawn `rppd`, the `DP2` / `RESD` / `MN2` reference devices, and
+`net.merged` / `net.split`). Diagnostic only; the mechanism is the same in all four.
 
-Independently of the column drawing, extracting the PDK's own diode cell with
-the pinned klt `sg13g2` deck returns `device_count: 0`. Comparing that isolated
-cell to the two cards with the column's LVS engine and deck gives 0 layout
-devices, 2 reference devices and 0 matches (exit 3). For #435, the extractor
-and reference must first agree on the PDK primitive and its PAD, VDDIO and VSS
-connections. Use the shipped cell as a positive control, then rerun the four
-cells and the whole column on the redrawn GDS.
+### The mechanism, measured for #523 (2026-12-08)
+
+The suspected cause was a reference and an extractor disagreeing about the primitive's PAD, VDDIO
+and VSS connections. It is not that. `device_count: 0` from the PDK's own cell is a coverage
+limit of klt's curated `sg13g2` deck, by design: the deck recognises no ESD device
+(klayout-tools#3858 declined native recognition because `esd_extraction.lvs` builds them as
+`bjt3` devices with synthesized terminals; operator ruling klayout-tools#2864 routes ESD layouts
+to the PDK's own runset through `klt lvs` engine `klayout-runset`). `klt extract` says so
+itself on that cell: `layer 99/30 carries 1 shape(s) with no native device recognition: Recog.esd
+(99/30) marks ESD structures (... diodevdd_*/diodevss_* protection diodes); this deck has no
+native recognition for them, so they extract as no device. Use klt lvs with the
+'klayout-runset' backend`. That engine cannot carry the aligned reference either: a
+three-terminal `D … diodevdd_2kv m=1` card in a `klayout`-engine reference is refused
+(`'D' element must have two nodes`, exit 1). So there is nothing to align on that engine; the
+compares move to the runset, and the card becomes the PDK's.
+
+### Positive control: the shipped PDK cell on the PDK runset
+
+`pdk_diodevdd_2kv.ctl.gds` is one instance of the PDK's `diodevdd_2kv` cell (v0.3.0
+`sg13g2_pr.gds`, 13.06 × 37.05 µm) and nothing else, written by `gen_pdk_control.py`. The PDK
+names its pins with texts on 63/0 (`VDD` over the n+ ring's Metal2 pin, `PAD` over the p+ strip's
+Metal2 pin, `VSS` over the p+ substrate ring's Metal1 pin); its runset names nets only from metal
+texts at datatype 25, so the generator promotes each of the three texts to one datatype-25 label
+on the pin it lies in, under the design's net for that pin (`XDp1 VDDIO PAD VSS diodevdd_2kv`).
+`pdk_diodevdd_2kv.ref.spice` is that `XDp1` alone in the PDK's own LVS dialect,
+`DDp1 VDDIO PAD VSS diodevdd_2kv m=1`: `custom_reader.lvs` reads a `diodev*` card as a
+three-terminal device with terminals B E C, and
+[esd_extraction.lvs](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/rule_decks/esd_extraction.lvs#L30-L37)
+extracts B from the n+ ring, E from the p+ strip and C from the p+ substrate ring. One device
+carries both ngspice branches (E–B is the PAD-to-VDDIO diode, C–B the VSS-to-VDDIO well diode).
+The runset extracts one `diodevdd_2kv` with `m=1` (its own extracted netlist reads
+`D$1 VSS VDDIO PAD diodevdd_2kv m=1`, terminals C B E) where the curated deck extracts none:
+
+| Report | Result | Devices | Nets | Pins | Net pairs, layout / reference |
+|---|---|---:|---:|---:|---|
+| `pdk_diodevdd_2kv.report.json` (klt 0.9.0, klayout 0.30.12) | `match`, exit 0 | 1 / 1 | 3 / 3 | 3 / 3 | PAD / PAD, VDDIO / VDDIO, VSS / VSS |
+| `neg/pdk_diodevdd_2kv.neg.report.json`: E and C exchanged in the card | `match`, exit 0 | 1 / 1 | 3 / 3 | 3 / 3 | VSS / PAD, VDDIO / VDDIO, PAD / VSS |
+
+**Pin names are hints to that compare.** The seeded swap also returns `match`: on a single
+three-terminal device the three nets are topologically interchangeable, and the runset's
+`compare` finds an isomorphism with PAD and VSS exchanged and reports no finer finding. So
+`status` does not say which pin is which; the report's `net_correspondence` does, and that is the
+control's evidence. `check_pdk_control.py` (listed in `scripts/ci/check_local.sh`) reads both
+reports and fails unless the positive one binds the committed stream and card by sha256 and
+pairs each pin with its own name and the negative one shows the swap. An I/O cell is not
+symmetric the way this one device is (PAD reaches many devices), so a swapped pin there is a
+topological mismatch; the cell compares will still read their pin names from the correspondence.
+
+### What remains for the redraw (#523, open)
+
+- **Stream.** `layout/aib_io_column.gds` still draws both pad diodes as `dpantenna`. The shipped
+  `diodevdd_2kv` is 13.06 × 37.05 µm against the 4.5 µm device it replaces, twice per unit after
+  DR-0034, and the 55 × 100 µm unit has no such free rectangle: the redraw is a re-floorplan of
+  the I/O cell, with T-22, T-23 and T-24 read on it (DR-0031 §2).
+- **Engine and labels.** The four per-cell requests and the column move to `engine:
+  klayout-runset` with `deck_file` on the PDK's `sg13g2.lvs`, and their references to the PDK
+  dialect (`device(..., dialect="pdk")` in `gen_reference.py`, which today only the control
+  uses). The runset names nets only from metal texts at datatype 25 and takes no
+  `layout.label_layers`; the stream writes datatype 1 (the curated requests remap), so
+  `gen_io_column.py` moves its pin labels to 25 in the same regeneration, the datatype both
+  engines read by default. That is one stream change: DRC, ERC, `stats/`, the item 2 attestation
+  and the `klt pex` records re-run with it, as they did for #398.
+- **Grade.** `4.analog` stays `unmet` / `check_failed` on `aib_io_column.report.json` until
+  then. That report pins the DR-0031 reference (`3b453ab0…`, 4540 / 4588 devices, 1108 matched);
+  DR-0034 regenerated the column reference (`a6d1fc11…`) without re-running it. The control is
+  not cited by the manifest: item 4 takes one report per partition (2AMLogic/klayout-tools#4354).
 
 ## Files
 
 | File | What |
 |---|---|
-| `gen_reference.py` | writes the assembled reference netlists from `design/*.spice` and the `neg/` negative controls (one anchored substitution each); `--check` compares to the committed files |
+| `gen_reference.py` | writes the assembled reference netlists from `design/*.spice`, the `diodevdd_2kv` positive-control reference and the `neg/` negative controls (one anchored substitution each); `--check` compares to the committed files |
 | `<cell>.ref.spice` | reference for `aib_io_tx`, `aib_io_rx`, `aib_io_tx_clk`, `aib_io_rx_clk`; each header carries the sha256 of every `design/*.spice` it was built from |
 | `<cell>.request.json`, `<cell>.report.json` | current per-cell request and archived pre-DR-0031 report. Each archive pins its earlier reference in `environment.reference_sha256` |
 | `aib_io_column.ref.spice`, `aib_io_column.request.json`, `aib_io_column.report.json` | the whole analog stream (all 48 units) against one generated reference; this is the report `4.analog` cites |
+| `gen_pdk_control.py`, `pdk_diodevdd_2kv.ctl.gds` | the DR-0031 positive control's layout: one instance of the PDK's own `diodevdd_2kv` cell with its three pin texts promoted to datatype-25 labels; `--check` rebuilds the stream and compares bytes (klt environment and PDK needed) |
+| `pdk_diodevdd_2kv.ref.spice`, `pdk_diodevdd_2kv.request.json`, `pdk_diodevdd_2kv.report.json` | the control's card (`XDp1` in the PDK's LVS dialect), its `klayout-runset` request and the passing report; `check_pdk_control.py` reads it in CI |
 | `<cell>.diag.*` | the same against a diagnostic reference. **Superseded** by the layout fix (below): the generator path that wrote it is removed, the files are kept as recorded results and do not reproduce. **Not a result reference.** |
 | `aib_channel_dir.gate.spice`, `aib_channel_dir.extract.report.json` | layout side of the digital compare: `klt extract --abstract-cells 'sg13g2_*' --def-net-names` of the routed GDS |
 | `digital.request.json`, `digital.report.json` | digital request and report, verbatim |
-| `neg/` | negative controls: digital (the as-built netlist with one gate input rewired) and analog column (`aib_io_column.rewired.ref.spice`: one clamp finger gate moved from `VSS` to `VDDIO`), each with its report. Written by `gen_reference.py`, not by hand (below) |
+| `neg/` | negative controls: digital (the as-built netlist with one gate input rewired), analog column (`aib_io_column.rewired.ref.spice`: one clamp finger gate moved from `VSS` to `VDDIO`) and the PDK primitive (`pdk_diodevdd_2kv.rewired.ref.spice`: E and C exchanged), each with its report. The analog and primitive ones are written by `gen_reference.py`, not by hand (below) |
 
 ### Negative controls are generated too (#202)
 
@@ -63,6 +124,7 @@ anchor must match its source exactly once:
 | Output | Source | Seeded change | A source edit that moves the anchor |
 |---|---|---|---|
 | `neg/aib_io_column.rewired.ref.spice` | the `aib_io_column` reference as just built, not the committed file | gate of `Mt0esd_Mclamp_f0`: `VSS` -> `VDDIO` | the generator exits non-zero naming the anchor |
+| `neg/pdk_diodevdd_2kv.rewired.ref.spice` | the `pdk_diodevdd_2kv` reference as just built | `DDp1 VDDIO PAD VSS` -> `DDp1 VDDIO VSS PAD`: the anode strip and the substrate ring exchanged | same |
 | `neg/aib_channel_dir.rewired.v` | `../pnr/.klt/place-and-route/aib_channel_dir.v` | `.A1(tx_wire[0])` -> `.A1(rx_wire[0])` | same |
 
 The anchors are scoped to the defect: the column one stops at the device class, so a clamp *resize*
@@ -102,7 +164,16 @@ done
 $K klt lvs digital.request.json --format json > "$out/digital.json"   # exit 0, match
 $K klt lvs --check digital.report.json
 $K klt extract "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds" \
-  --top diodevdd_2kv --deck sg13g2 --no-netlist --format json | jq .device_count  # 0
+  --top diodevdd_2kv --deck sg13g2 --no-netlist --format json | jq .device_count  # 0: the curated deck recognises no ESD device
+# The DR-0031 positive control and its seeded swap, on the PDK's own runset. The request names the
+# runset under the repo-local PDK (sim/harness/common/fetch-pdk.sh puts it at sim/build/pdk); each
+# --check runs from the directory its report's paths are relative to.
+$K klt lvs pdk_diodevdd_2kv.request.json --format json > "$out/pdk_diodevdd_2kv.json"   # exit 0, match, 1 device
+$K klt lvs --check pdk_diodevdd_2kv.report.json
+(cd neg && $K klt lvs pdk_diodevdd_2kv.neg.request.json --format json > "$out/pdk_diodevdd_2kv.neg.json"
+ $K klt lvs --check pdk_diodevdd_2kv.neg.report.json)   # also match: read net_correspondence, not status
+python3 -I check_pdk_control.py        # the committed reports bind their files and pair the pins by name
+$K python -I gen_pdk_control.py --check   # the control stream is the one the report hashed
 ```
 
 The digital layout netlist is regenerated with:

@@ -223,6 +223,11 @@ EXEMPT = {
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
     "layout/check_io_column.py":
         "needs the pinned klt environment (imports klayout.db); CI-only, like the klt signoff steps",
+    "layout/lvs/gen_pdk_control.py":
+        "needs the pinned klt environment and the PDK (imports klayout.db, reads the PDK's "
+        "sg13g2_pr.gds); what its --check protects -- that the committed control stream is the "
+        "one the control report hashed -- is asserted PDK-free by layout/lvs/check_pdk_control.py, "
+        "which is listed (#523)",
     "layout/erc/gen_specs.py":
         "generator with no check mode: its two ERC specs are committed signoff inputs "
         "regenerated only at a klt re-pin (signoff/README.md:429), so proving them fresh "

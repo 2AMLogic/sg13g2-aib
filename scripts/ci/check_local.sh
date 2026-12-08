@@ -128,6 +128,13 @@ if [ "$want_evidence" = 1 ]; then
   # PDK-free and belongs in this list rather than beside the klt signoff steps.
   run "Check the LVS reference netlists and the derived neg/ controls are fresh" \
     python3 -I layout/lvs/gen_reference.py --check
+  # The DR-0031 positive control for the PDK diodevdd_2kv primitive (#523): the
+  # committed reports must bind the committed stream and card, and the positive
+  # one must pair PAD/VDDIO/VSS each with its own name while the seeded PAD/VSS
+  # swap shows in the negative one. Reads committed JSON only (the live check is
+  # `klt lvs --check`, which needs the PDK), so it is PDK-free like the line above.
+  run "Check the diodevdd_2kv positive/negative control reports bind their files and pair the pins by name" \
+    python3 -I layout/lvs/check_pdk_control.py
   run "Check the derived item 7 SDFs are pinned and reproduce from the routed SDF" \
     python3 -I scripts/ci/check_item7_sdf.py
   run "Check the committed routed SPEF and DEF match their manifest pins" \
