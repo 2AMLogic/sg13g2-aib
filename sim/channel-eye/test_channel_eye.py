@@ -164,6 +164,24 @@ class GeneratorTests(unittest.TestCase):
         # and the timeout must still leave real margin over the measured per-corner cost
         self.assertGreater(gen.SPREAD_TIMEOUT_S, 10 * 22)
 
+    def test_the_l1_job_stays_under_the_fleet_ceiling(self):
+        """The l1 pair, pinned the same way (#457): its request declares L1_TIMEOUT_S and
+        `run_channel_eye.sh l1` submits L1_UNITS_PER_JOB units per job. Both come from the
+        generator -- the script carries no second literal -- so the pair that once lived in
+        two files cannot drift apart, and the cap stays what the fleet's rule allows."""
+        l1 = json.loads((HERE / "request_l1_1g.json").read_text())
+        self.assertEqual(l1["options"]["timeout_s"], gen.L1_TIMEOUT_S)
+        # floor((3600 - 120) / 480) under the current ceiling
+        self.assertEqual(gen.L1_UNITS_PER_JOB, 7)
+        self.assertGreater(gen.L1_UNITS_PER_JOB, 1, "the point is to pack more than one")
+        self.assertLessEqual(gen.L1_UNITS_PER_JOB * gen.L1_TIMEOUT_S,
+                             gen.FLEET_JOB_CEILING_S - gen.FLEET_JOB_OVERHEAD_S)
+        # the script hands the fleet the generator's cap, not a literal of its own
+        # (--dry-run: no PDK, no fleet)
+        cfg = subprocess.run([str(HERE / "run_channel_eye.sh"), "l1", "--dry-run"],
+                             check=True, capture_output=True, text=True).stdout
+        self.assertEqual(json.loads(cfg)["max_units_per_job"], str(gen.L1_UNITS_PER_JOB))
+
     def test_t16_recheck_requests_follow_the_251_conventions(self):
         """DR-0034 (issue #196): the T-16 re-check is the CH request with only its corners,
         its parameter axis, its netlist and its timeout changed, so no measurement or limit
