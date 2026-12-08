@@ -315,6 +315,7 @@ sim/channel-eye/run_channel_eye.sh ch                 # batch fleet; writes reco
 sim/channel-eye/run_channel_eye.sh ch-spread          # the +-20 % R/C spread, 180 units (T-12)
 sim/channel-eye/run_channel_eye.sh tc                 # procedure: "Record harness" above
 sim/channel-eye/run_channel_eye.sh l1                 # 135 corners (PVT-FULL x 3 R/C points)
+sim/channel-eye/run_channel_eye.sh t16-landing        # the T-16 binding corner at three pad landings (3 units)
 ```
 
 Corners: the 45-unit PVT-FULL grid of `sim/pvt_full.py` (`mos_{tt,ss,ff,sf,fs}` x VDDIO
@@ -692,6 +693,32 @@ what measures the change. Both fleet submits were refused capacity for their las
 `CHANNEL_EYE_WORK=... CHANNEL_EYE_RESUME=1` relaunched the same batch jobs and both records
 were written whole. See
 [`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
+
+**The far-end load against the estimated pin load (issue #522):** T-12 declares a 0.1 pF
+far-end load and DR-0031's first-order sum estimates the receiver pin at about 108.9 fF
+once the pad landing is counted, and neither T-16 fixture above carries that load (the
+declared one is a linear 100 fF, the grid the cells alone at `cfar=0`). Another request out
+of the same `request("ch")` builder, `request_t16_landing.json` (`gen_channel_eye.py`,
+`landing_request()`), runs the grid's binding unit -- `mos_ss` / 1.32 V / 27 °C, `kr` 0.8,
+`kc` 1.2 -- on `tb_ch_landing.cir`: `channel_link.inc`'s physical branch card for card plus
+one linear capacitor at each far pin, the landing as its own top-level parameter
+`ch_landing_c`, at 0, 22.3 fF (the landing's bottom plate by area) and 29.946 fF (the T-24
+total at 108.9 fF on this corner). `channel_link.inc` itself is untouched: it is in the
+cited grids' closures.
+
+- `channel-eye/records/20261208T052926Z-t16-landing/` — 3 units, 3/3 pass, `klt` exit 0,
+  **run on the local backend with the pinned client**: the fleet submit
+  (`run_channel_eye.sh t16-landing`, job `klt-sim-bfebb74dec16`) was refused before running
+  on the runner-client version pair (#525), and the record was assembled by hand as the
+  L1 nominal one was. **T-16's binding edge `t16_df_cf_long` reads 493.422 / 493.076 /
+  492.978 ps: 23.42 / 23.08 / 22.98 ps against the 30 ps target.** The landing costs
+  0.35-0.44 ps of the grid's margin; against the declared-load fixture's 493.000 ps the
+  22.3 fF landing sits inside the bracket and the 108.9 fF total reads 0.022 ps beyond it.
+  T-16 passes at the estimated load and no number moves; the statement is in
+  `spec/channel-model.md`. Supporting evidence, cited as no row. Two local probes
+  (unrecorded) tie it to the committed records: the grid's own deck run on the same host is
+  bit-identical to the landing-0 unit on all 67 shared measurements, and the declared-load
+  deck reproduces the spread record's 493.000 ps to the digit.
 
 **T-01 count window (#494):** T-01 counted the DOUT mid-rail crossings inside one PRBS period
 aligned to the launched edges, [14, 141) ns, and the receiver output lags a launched edge by
