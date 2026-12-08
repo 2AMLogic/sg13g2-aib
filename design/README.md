@@ -102,7 +102,7 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
 
 Known open points: T-24's total pin load (the schematic estimate is 86.57 fF; DR-0031's
 first-order sum with the pad landing is about 109 fF, and no extraction or clock-pin sweep
-exists, and the T-15 / T-16 negative controls, which no longer detect on the committed
+exists) and the T-15 / T-16 negative controls, which no longer detect on the committed
 bench (#493). What the estimate costs T-16 is measured at the binding corner,
 `sim/channel-eye/records/20261208T052926Z-t16-landing/`: 22.98 ps of the 30 ps target at
 108.9 fF against the grid's 23.42 ps without a landing, so no number moves (`spec/channel-model.md`). Both #435 runs pass their pooled nominal gates but cannot close item 6. DR-0017 states the
