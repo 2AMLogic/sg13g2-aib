@@ -46,7 +46,6 @@ PINS = {"a": "rxa", "b": "rxb", "c": "rxc", "cb": "rxcb"}
 # L1 samples three paired R/C settings within the route's independent +-20 % tolerances.
 L1_RC = [0.8, 1.0, 1.2]
 L1_UNITS = 45 * len(L1_RC)   # PVT-FULL x the three R/C pairs
-L1_UNITS_PER_JOB = 7         # floor((3600 - 120) / 480); run_channel_eye.sh l1 uses the same cap
 # L1 reports all measurements. Its RC model omits route inductance, so its T-09 peaks and
 # longest single excursions (t09_longest_*, #501) carry no physical-route grade.
 GRADED = {
@@ -71,6 +70,10 @@ FLEET_JOB_CEILING_S = 3600
 FLEET_JOB_OVERHEAD_S = 120
 SPREAD_TIMEOUT_S = 400                                  # ~18x the measured ~22 s per corner
 SPREAD_UNITS_PER_JOB = (FLEET_JOB_CEILING_S - FLEET_JOB_OVERHEAD_S) // SPREAD_TIMEOUT_S
+# The l1 pair (timeout_s, units per job) is chosen together the same way and pinned by the
+# same test: `run_channel_eye.sh l1` reads L1_UNITS_PER_JOB from here (#457).
+L1_TIMEOUT_S = 480
+L1_UNITS_PER_JOB = (FLEET_JOB_CEILING_S - FLEET_JOB_OVERHEAD_S) // L1_TIMEOUT_S
 # T-01 (#494). The DOUT crossing of an edge launched at bit i lands at i UI + lag, and the
 # lag (channel, then receiver) depends on corner and polarity: 0.26 ns for the fastest rise,
 # 1.17 ns for the slowest fall over 24 probed corners (mos_ss and mos_ff, 1.08 and 1.32 V,
@@ -422,13 +425,14 @@ def request(kind):
         "analysis": {"kind": "tran", "args": f"{TRAN_STEP_PS}p {T1_NS}n 0 5p", "linearize": True},
         "measurements": measurements(kind),
         # measured ~8 s of ngspice per ns of stimulus at mos_tt/1.2 V/27 C: ~1100 s per corner
-        # L1 declares 480 s -- still 16x the measured cost (~22-30 s per full 141 ns corner,
-        # sim/README.md) -- because the fleet's units-per-job ceiling is
+        # L1 declares L1_TIMEOUT_S (480 s) -- still 16x the measured cost (~22-30 s per full
+        # 141 ns corner, sim/README.md) -- because the fleet's units-per-job ceiling is
         # floor((3600 - 120) / timeout_s): at 2400 s that is 1, which would make L1's 135-corner
-        # grid 135 one-unit jobs, and submitting one job takes about 45 s. At 480 s it is 7.
-        # ch/tc keep 2400 s, the value their committed records were produced with.
+        # grid 135 one-unit jobs, and submitting one job takes about 45 s. At 480 s it is 7,
+        # the L1_UNITS_PER_JOB derived from that timeout. ch/tc keep 2400 s, the value their
+        # committed records were produced with.
         "options": {"osdi_preload": pvt_full.osdi_preload(),
-                    "timeout_s": 480 if kind == "l1" else 2400},
+                    "timeout_s": L1_TIMEOUT_S if kind == "l1" else 2400},
     }
     if kind == "ch":  # T-01's reference (#499): klt appends it to every corner deck
         r["stimulus"] = t01_reference()

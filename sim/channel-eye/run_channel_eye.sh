@@ -28,20 +28,21 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 kind="${1:?usage: run_channel_eye.sh ch|ch-spread|tc|l1|t16-xdp2-base-screen|t16-xdp2-screen|t16-xdp2-grid}"
 shift
 units=1   # one unit per job: with timeout_s 2400 the fleet rejects more (sim/README.md)
-packed() { python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import gen_channel_eye as g; print(g.SPREAD_UNITS_PER_JOB)' "${HERE}"; }
+packed() { python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import gen_channel_eye as g; print(getattr(g, sys.argv[2]))' "${HERE}" "$1"; }
 case "${kind}" in
   ch) req=request_ch_1g.json ; claim="CH (modeled channel CH-3MM-RC)" ;;
   ch-spread) req=request_ch_spread_1g.json
     claim="CH (modeled channel CH-3MM-RC) at the declared +-20 % R/C spread, kr/kc in {0.8, 1.2}"
     # 4x the units of a nominal run, so they are packed: the spread request lowers timeout_s
     # to keep units x timeout_s under the fleet's per-job ceiling (gen_channel_eye.py).
-    units="$(packed)" ;;
+    units="$(packed SPREAD_UNITS_PER_JOB)" ;;
   tc) req=request_tc_1g.json ; claim="TC (L2 wire-bond loopback, declared values)" ;;
   l1) req=request_l1_1g.json
     claim="TC (L1 on-die loopback: RC model at three paired R/C settings, without route inductance per DR-0009; T-09 peaks and longest single excursions reported only)"
-    # l1 declares timeout_s 480, so the fleet allows floor((3600 - 120) / 480) = 7 units per job:
+    # l1's request lowers timeout_s to 480 s, so the fleet allows 7 units per job instead of 1:
     # that keeps its 135-corner grid to 20 submits instead of 135 (one submit costs about 45 s).
-    units=7 ;;
+    # The cap is the generator's, derived from that timeout, as for ch-spread (#457).
+    units="$(packed L1_UNITS_PER_JOB)" ;;
   # DR-0034 (issue #196): the T-16 re-check with the conducting secondary clamp XDp2, on the
   # #251 sizing study's corner conventions (gen_channel_eye.py, t16_requests). Three records:
   # the BASELINE screen on the committed cell before XDp2 changes, so the change is measured
@@ -50,13 +51,13 @@ case "${kind}" in
   # is the only way its closure pins the old cell -- and is cited nowhere as a row.
   t16-xdp2-base-screen) req=request_t16_xdp2_screen.json
     claim="CH (modeled channel CH-3MM-RC) at the declared +20 % R/C corner kr = kc = 1.2, mos_ss and mos_fs, 1.08 V, -40 and 125 C. DR-0034 T-16 re-check BASELINE: the committed cell as it was before XDp2 changed (design/aib_pad_esd.spice at 06541ba), in both receiver deck modes (ch_device_load 0 = declared 100 fF load, 1 = physical RX and ESD). Supporting evidence for the size of the XDp2 change; cited as no row."
-    units="$(packed)" ;;
+    units="$(packed SPREAD_UNITS_PER_JOB)" ;;
   t16-xdp2-screen) req=request_t16_xdp2_screen.json
     claim="CH (modeled channel CH-3MM-RC) at the declared +20 % R/C corner kr = kc = 1.2, mos_ss and mos_fs, 1.08 V, -40 and 125 C. DR-0034 T-16 re-check SCREEN: the committed cell with the conducting secondary clamp XDp2 (diodevdd_2kv), in both receiver deck modes (ch_device_load 0 = declared 100 fF load, 1 = physical RX and ESD). Sizes the XDp2 change on all eight T-16 edges against the baseline record."
-    units="$(packed)" ;;
+    units="$(packed SPREAD_UNITS_PER_JOB)" ;;
   t16-xdp2-grid) req=request_t16_xdp2_grid.json
     claim="CH (modeled channel CH-3MM-RC) at the declared +-20 % R/C spread, kr/kc in {0.8, 1.2}. DR-0034 T-16 re-check GRID of record: the committed cell with the conducting secondary clamp XDp2 (diodevdd_2kv), physical receiver connection (ch_device_load 1). T-16's single-instance SIM leg over the modeled channel; not the SIM-MC leg."
-    units="$(packed)" ;;
+    units="$(packed SPREAD_UNITS_PER_JOB)" ;;
   *) echo "run_channel_eye.sh: unknown kind '${kind}'" >&2; exit 2 ;;
 esac
 

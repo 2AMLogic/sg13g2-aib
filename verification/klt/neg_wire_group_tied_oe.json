@@ -1,0 +1,29 @@
+{
+  "schema": "klt.functional_verification.request/1",
+  "engine": "icarus",
+  "sources": [
+    "../../rtl/aib_tx_slice.v",
+    "../../rtl/aib_rx_slice.v",
+    "../../rtl/aib_datapath.v",
+    "../../rtl/aib_wire_group.v",
+    "../tb_wire_group.v"
+  ],
+  "hdl_toplevel": "tb_wire_group",
+  "testbench": {
+    "module": "test_wire_group",
+    "search_path": ".."
+  },
+  "options": {
+    "timescale": [
+      "1ns",
+      "1ps"
+    ],
+    "random_seed": 1,
+    "defines": {
+      "INJECT_TIED_OE": "1"
+    }
+  },
+  "parameters": {
+    "N": 20
+  }
+}

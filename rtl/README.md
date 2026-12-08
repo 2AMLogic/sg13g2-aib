@@ -121,3 +121,41 @@ top (`design/synth/`), the placed-and-routed top (`layout/pnr/`) and the top of 
 post-route run; the `tx_d0`/`tx_d1` -> `tx_remap` -> input-register path is timed post-route
 at zero input delay in `signoff/README.md`, "The `tx_d0`/`tx_d1` input path (DR-0024 point 3)".
 No RTL file changed for that re-synthesis.
+
+## aib_wire_group.v: one wire group at its pins, with the per-group output enable (T-28, DR-0032)
+
+`aib_wire_group #(N)` is one wire group — the granularity T-29's "per wire group" selects
+at, which is one `aib_datapath` instance — together with the enable of the group's TX
+cells. It instantiates `aib_datapath #(.N(N))` unchanged and adds one control, `oe`. The
+five files of the committed netlist are byte-identical: this wrapper is not synthesized,
+and `aib_channel_dir` stays the netlist top (`design/synth/`).
+
+| Port | Meaning |
+|---|---|
+| `clk`, `rx_clk`, `rst_n`, `sdr`, `tx_d0`, `tx_d1`, `rx_q0`, `rx_q1` | passed to the `aib_datapath` instance unchanged |
+| `dig_loop` | the digital loopback select, mapped to the datapath's `l1` (same meaning as the row above) |
+| `oe` | per-group output enable (T-28). At 1 the TX pins follow the serializer. At 0 the drivers release. The caller must supply a known 0 at power-up and throughout reset. |
+| `tx_pin` | the group's TX pins: `tx_wire` when `oe` = 1, `z` when `oe` = 0 |
+| `rx_pin` | the group's RX pins, what the RX cells deliver; the datapath's `rx_wire` |
+
+The release is the `aib_tx_data` cell's output stage, gated by its `OE` pin
+(`design/aib_tx_data.spice`). `tx_pin` stands in for that stage's **enable** and for
+nothing else about the cell: it is not the cell, and it carries no leakage or
+pull-strength claim (T-28's `SIM` leg, `sim/dc-static/`). The serializer output `tx_wire`
+is the cells' `DIN` and stays two-state, so the `dig_loop = 1` digital loopback, which samples
+`tx_wire` ahead of the pins, does not pass through the pins and does not depend on `oe`.
+The integration top routes `oe` directly to the column's single `OE` net alongside
+the 22 data and spare wires of `aib_channel_dir`, which provides the T-05 remaps. Driving
+it low releases the 20 data drivers, both spares and both forwarded-clock drivers
+(CLK and CLKB) together. No committed netlist joins the digital block to the I/O cells yet.
+
+**Scope of the evidence.** The bench (`verification/test_wire_group.py`, request
+`verification/klt/wire_group.json`) shows that the datapath serializer keeps running
+with `oe = 0` and that its receiver recovers external data with `dig_loop = 0`.
+When two groups alternate `oe`, the observed `z` comes from the wrapper's model of
+strong data-driver release (T-28's “tristate only” fallback). The integrated OE
+source, clock drivers and weak-pull selection (#487) still need control evidence.
+
+`INJECT_NO_RELEASE` (negative control): `tx_pin` follows `tx_wire` regardless of `oe`.
+With `INJECT_TIED_OE` the bench ties group b's enable to group a's. Each must fail the
+isolation tests.
