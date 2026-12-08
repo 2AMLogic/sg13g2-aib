@@ -37,8 +37,9 @@ asked for the re-run and left the choice of the binding reading to a decision re
 2. **The window is declared to `klt sim`.** All four requests carry
    `monte_carlo.window_scope: "per_corner"` with `k_sigma: 7`, so `klt sim` grades every
    corner's window itself (`by_corner[].sigma_window`, `failing_corners`) and the nominal
-   report's own status carries the gate: the T-16 report reads `fail`, the T-15 `pass`, where
-   the 2026-12-05 reports read `pass_partial` with every window null. `gen_per_corner.py`
+   report's own status carries the gate: the T-16 report reads `fail` (the T-15 report still reads
+   `pass_partial` at the top level, with measurement status `pass`), where the 2026-12-05
+   reports read `pass_partial` with every window null. `gen_per_corner.py`
    cross-checks each native window and the failing-corner list against what it computes from
    the same draws and fails on disagreement, so the binding grade is no longer the script's
    alone.
@@ -60,7 +61,9 @@ asked for the re-run and left the choice of the binding reading to a decision re
 4. **Both readings are recorded.** `record.json` carries the point-estimate grade
    (`result.per_corner`) and the bound grade (`result.per_corner_bound`), and
    `gen_per_corner.py` checks both against the draws, so a later decision to bind the other
-   reading re-reads the same evidence without a re-run.
+   reading re-reads the same evidence without a re-run. `result.status` and the item 6 gap
+   requirement follow `result.per_corner_bound` when a record carries it, and the point
+   estimates otherwise; `gen_per_corner.py` enforces that.
 
 **Rejected:**
 

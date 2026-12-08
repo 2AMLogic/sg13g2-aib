@@ -295,11 +295,6 @@ def check_skew_grade(row, rel, sigma_margins, bound_margins, factors, manifest):
         raise SystemExit(f"{rel}: nominal draws do not cover PVT-FULL")
 
     result = json.loads((HERE / rel / "record.json").read_text())["result"]
-    failures = [corner for corner, margin in sigma_margins.items() if margin < 0]
-    status = "fail" if failures else "pass"
-    if result["status"] != status:
-        raise SystemExit(f"{rel}: record.json must grade the per-corner sigma window as {status}")
-    check_grade_block(rel, "sigma-window", sigma_margins, result["per_corner"])
     bound = result.get("per_corner_bound")
     if bound is not None:
         if len(set(factors.values())) != 1:
@@ -308,6 +303,14 @@ def check_skew_grade(row, rel, sigma_margins, bound_margins, factors, manifest):
             raise SystemExit(f"{rel}: record.json states sigma bound factor {bound['sigma_upper_factor']!r} "
                              f"but {next(iter(factors.values()))!r} follows from the draw count")
         check_grade_block(rel, "bounded sigma-window", bound_margins, bound)
+    # DR-0037 decision 3: a record that carries the one-sided bound is graded on it, and the
+    # point-estimate margin is a diagnostic; an older record with no bound grades on the points.
+    graded = bound_margins if bound is not None else sigma_margins
+    failures = [corner for corner, margin in graded.items() if margin < 0]
+    status = "fail" if failures else "pass"
+    if result["status"] != status:
+        raise SystemExit(f"{rel}: record.json must grade the per-corner sigma window as {status}")
+    check_grade_block(rel, "sigma-window", sigma_margins, result["per_corner"])
 
     declared = next(entry for entry in manifest["spec_rows"]["6.analog"] if entry["id"] == row)
     citations = [entry["file"] for entry in manifest["evidence"]["6.analog"] if row in entry["rows"]]
