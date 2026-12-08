@@ -784,11 +784,11 @@
           },
           {
             "id": "T-15",
-            "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
+            "gap": "Item 6 statistical coverage open: only MOS mismatch is enabled at five fixed process corners. The minimum 7-sigma margin is +19.83 ps for one falling lane against one rising lane. Resistor and diode mismatch (#524), process Monte Carlo, and skew across the 20-lane array and other edge combinations (#520) remain unquantified. See DR-0035 and sim/mc/per_corner.md."
           },
           {
             "id": "T-16",
-            "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
+            "gap": "Per-corner 7-sigma mismatch gate unmet on the point estimates with MOS mismatch alone. Resistor and diode mismatch are unquantified (#524). At 40 draws per corner the number of corners that miss remains unresolved (19 of 45 at a one-sided 95 % bound on sigma). See #518, sim/mc/per_corner.md and DR-0035."
           }
         ],
         "unratified_rows": [],
@@ -815,7 +815,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:b138f05b8bd51e4423a9ef95da1211e0a1341fbb14d0f994d63299a0c9da6584",
+          "content_hash": "sha256:577a37681028fc2e448b9446fda8a1d421577aa7ea85a4271be12b5952e0e455",
           "status": "ratified",
           "row_count": 5
         },

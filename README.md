@@ -29,12 +29,15 @@ receiver-isolation screen with the conducting secondary clamp, T-16's single-ins
 leg passes at the channel R/C spread, and the data RX schematic passes its 100 fF screen at
 86.57 fF. T-24 awaits the clock-pin sweep and extraction of the total pin load.
 Six gaps await the channel and clock reruns in #435, alongside T-20, T-21 and T-29.
-For `6.analog`, T-10 passes and T-19 fails. T-13/T-14 await their first campaign,
-and T-15/T-16 await mismatch runs on the promoted pad.
+For `6.analog`, T-10 passes, T-15 passes its per-corner pair gate but keeps an item 6
+coverage gap (MOS mismatch only, no process Monte Carlo or array coverage), T-16 does not meet the 7σ mismatch gate
+(2 of 45 corners miss at the point estimates, 19 of 45 at a one-sided 95 % bound on σ; at
+40 draws per corner the count is unresolved), and T-19 fails. The T-15 and T-16 controls detect on the promoted pad
+(DR-0035). T-13 and T-14 await their first campaigns.
 `7.analog` `check_failed` — four cited `klt pex` runs extracted
 the I/O cells and graded nothing; `8.analog` and `8.digital` `check_failed` —
-the item-8 aggregate envelopes read `fail` (10 pass, 2 fail, 18
-not-yet-measured). The failing rows are T-09 in the L2 wire-bond setup and T-19. No spec row has been measured post-layout;
+the item-8 aggregate envelopes read `fail` (10 pass, 3 fail, 17
+not-yet-measured, of 30 spec rows). The failing rows are T-09 in the L2 wire-bond setup, T-16 and T-19. No spec row has been measured post-layout;
 every number here is simulated. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
 DRC signoff — the latch-up and pad rules are not transcribed, the deck has no
@@ -121,7 +124,8 @@ Analog column LVS reports a mismatch. The redraw and diode extraction are tracke
 `unmet`. These include `4.analog` and `11.analog` on the LVS result,
 `5.analog` on its ten declared gaps, none a failing row (eight of 18 rows covered,
 DR-0034), `6.analog` on the failed T-19
-capture-window measurement (T-10 passes and four rows have gaps), `7.analog` four cited `klt pex` runs that extracted
+capture-window measurement for T-19 (T-10 passes, T-15 passes its pair gate with a coverage gap open,
+and T-13, T-14 and T-16 have gaps), `7.analog` four cited `klt pex` runs that extracted
 the I/O cells and graded nothing, `8.analog`/`8.digital` aggregate envelopes
 reading `fail`. No spec row has been measured post-layout; every number is
 simulated.**
