@@ -168,6 +168,13 @@ exit 3 for each control. Before this bench grew, the two controls of DR-0032 fai
 - **Not the clock pins' behaviour.** The selection reaches the forwarded-clock drivers with the
   data drivers; the bench models data pins only (DR-0032, "Not the clock lane").
 - **Not the RX pins.** No RX cell has a pull (Decision 6).
+- **Not the floating-input case.** DR-0032 point 6 permits no pull on a released pad only while
+  an external driver or bias gives the receiver its level, and assigns that case to #487 and to
+  the electrical test (#446). The selection logic answers it the way a decode can: the power-up
+  and reset setting is a pull, and no pull exists only as an explicit selection. The wrapper
+  cannot see whether a pad has an external bias, so `pull_sel` = `10` with `oe` = 0 decodes to
+  `(1, 0)` like any other code, and selecting none on a pad that would float is a caller's error
+  this bench cannot catch. The receiver's behaviour on a floating pad stays with #446.
 - **Not an integration, and not signoff.** No netlist joins `aib_channel_dir` to the I/O cells,
   and no item 5 or item 7 envelope cites these requests (DR-0032, "Signoff"). T-28's control leg
   at the physical column input stays open, with the two integration checks of
