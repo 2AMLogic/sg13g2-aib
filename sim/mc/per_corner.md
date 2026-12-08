@@ -26,7 +26,8 @@ script (#493).
 
 T-10 is the 2026-11-23 record of the #398 receive split (the supply-referenced receiver) and
 passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner. T-15 and T-16 are the
-2026-12-05 records on the DR-0034 pad with the implemented TX on PAD (DR-0035).
+2026-12-05 records on the DR-0034 pad with the implemented TX on PAD (DR-0035). Their
+corner windows include MOS mismatch only. Resistor and diode mismatch remain unquantified.
 Their controls, an extra 1.5 pF at the degraded lane's receiver pad node, put every draw
 at every corner outside the limit. The 2026-11 records they supersede
 (the split cells on the antenna-diode pad, TX behind a second `XResd`) and the failing

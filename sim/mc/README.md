@@ -7,12 +7,12 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 |---|---|---|
 | T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
 | T-13, T-14 TX skew | not done | #136 |
-| T-15 RX data-to-data skew (CH) | **recorded, passes** | `records/20261205T103200Z-t15/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261123T093311Z-t15/`, which stays as append-only evidence) |
+| T-15 RX data-to-data skew (CH) | **MOS-only pair gate passes** (#520) | `records/20261205T103200Z-t15/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261123T093311Z-t15/`, which stays as append-only evidence) |
 | T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet on the point estimates** (#518) | `records/20261205T103200Z-t16/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261123T093311Z-t16/`, which stays as append-only evidence) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
 Item `6.analog` declares gaps for T-13 and T-14 (awaiting campaigns), for T-15 (statistical coverage open) and for T-16
-(the per-corner mismatch gate is unmet on the point estimates, #518). T-10 passes. T-15 passes its per-corner pair gate (one falling lane against one rising lane, mismatch at five fixed process corners) and keeps an item 6 coverage gap: no process Monte Carlo, and the pair is not shown to bound the 20-lane array (DR-0035). T-19 fails because the adopted
+(the per-corner mismatch gate is unmet on the point estimates, #518). T-10 passes. The T-15 and T-16 requests enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners. Issue #520 tracks resistor and diode mismatch, process Monte Carlo and 20-lane array coverage (DR-0035). T-19 fails because the adopted
 cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
 ss/sf corners. Issue #190 tracks the output stage.
 

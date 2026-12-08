@@ -40,8 +40,8 @@ hand-edit the record.
 derives `item6/digital-spec.json` (a ratified JSON row list for the five deterministic
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `spec_rows."6.analog"` declares all six STAT rows.
-The manifest cites `klt yield` for T-10 (passes) and T-19 (fails). T-15 passes its per-corner pair gate
-but declares a coverage gap (#520), so it cites nothing here (a row cannot both cite and declare a gap); its record
+The manifest cites `klt yield` for T-10 (passes) and T-19 (fails). T-15 passes its per-corner pair gate with MOS mismatch alone.
+Resistor and diode mismatch, process Monte Carlo and array coverage remain open (#520), so it cites nothing here (a row cannot both cite and declare a gap); its record
 stays cited from `measurements/row-evidence.json`.
 The T-15 and T-16 campaigns on the DR-0034 pad both detect the 1.5 pF receiver-pad
 control. T-16's estimated 7σ window exceeds ±30 ps at 2 of 45 corners on the point
@@ -476,7 +476,7 @@ carry extra entries the manifest does not cite; the check is one-directional.
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
 duration checks pass. T-16 passes its single-instance
 `SIM` leg on the DR-0034 pad and misses its per-corner `SIM-MC` gate (DR-0035).
-T-15 passes `SIM-MC` on the same pad and retains its item 5 gap for the
+T-15 passes the MOS-only pair gate on the same pad and retains its item 5 gap for the
 channel-eye rerun (#435). T-10 passes on the adopted receiver and T-25 passes
 on the DR-0034 cell.
 

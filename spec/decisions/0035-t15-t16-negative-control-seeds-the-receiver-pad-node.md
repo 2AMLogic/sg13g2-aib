@@ -48,8 +48,11 @@ capacitor on `rxp` loads the measured node directly.
    decision repairs. The lumped C is kept because it continues the 2026-11 control (`415a6f2`),
    gives a defect of explicit size at the measured node that one sweep can fix, and keeps the
    nominal requests unchanged. It is a choice of convenience, not a claim that it is the
-   stronger design: a mismatch-scaled control would be topology-independent, is not built
-   here, and is left open for a later decision.
+   stronger design. The no-Monte-Carlo sizing sweep in §2 provides the deterministic
+   reference for each bench. With both added capacitors at zero, the healthy skews are
+   +2.586 ps (T-15) and +1.189 ps (T-16). Each shift in the table is relative to that
+   bench's reference. Each setting ran once, so the sweep does not test zero spread
+   across repeated draws with mismatch disabled as the sibling control does.
 2. **The size comes from a sweep, fixed before the campaign.** The rule: the smallest sweep
    point at which both rows clear their limit by at least 2x at the sizing corner (mos_tt,
    1.20 V on every rail, 27 °C, no Monte Carlo). The sweep is
@@ -82,14 +85,24 @@ capacitor on `rxp` loads the measured node directly.
    margin. Every corner needs a margin of at least zero. The smallest margin identifies
    the binding statistical corner. Report the observed draw extrema and control detection
    alongside the grade. The limits are ±60 ps for T-15 and ±30 ps for T-16 at 1 Gb/s.
+   The requests enable per-instance mismatch only in the MOS sections. They select
+   fixed resistor and diode sections at each process corner, and the reports mark
+   resistor and diode mismatch as unconfirmed. The TX drives PAD through the
+   `rppd` resistors `XRsp` and `XRsn`. The pad cells also contain `XResd` and
+   protection diodes. Their local variation is absent from the estimated spread.
+   In particular, T-15's +19.83 ps pair margin leaves the effect of that variation
+   unquantified (#520).
    T-10 reports a per-corner mean ± 3σ window (`sim/mc/README.md`, `per_corner.md`),
    but its row status came from the pooled `klt yield` σ-to-spec; making the per-corner
    window binding is new in this decision.
    The binding grade is **computed by `sim/mc/gen_per_corner.py`** (`check_skew_grade`, run in
    CI against the committed reports), not by `klt sim`: the four requests do not declare
    `monte_carlo.window_scope: "per_corner"` with `k_sigma`, so every
-   `by_corner[].sigma_window` in the hash-pinned reports is null and the reports themselves
-   read `pass`. Declaring it needs a re-simulation (#518).
+   `by_corner[].sigma_window` in the four archived reports is null. Their coverage
+   lists `target_sigma` as an unrecognized limit key. Both nominal reports read
+   `pass_partial`. Both control reports read `fail` because their draws exceed the
+   skew limits. The separate `klt yield` verdict for each control is `detected`.
+   Issue #518 tracks a re-run with native per-corner windows.
    **The 7σ edge is an extrapolation under an assumed Gaussian tail.** µ ± 7s and its
    chi-square bound both assume each corner's draws are normal out to 7σ, while 20 to 40
    draws span only about ±2.5σ and cannot test the tail. The pooled normality reading of the
@@ -99,8 +112,9 @@ capacitor on `rxp` loads the measured node directly.
    `per_corner.md`: it rejects normality at 1 of 45 corners on T-15 and 3 of 45 on T-16, about
    what 5 % would give by chance, so the corner-level Gaussian reading is not contradicted,
    and T-15's pass stands on it. It does not and cannot validate the 7σ tail itself.
-   **The corner windows are point estimates from 20 (T-15) or 40 (T-16) draws.** At n = 40 the
-   standard error of s is about 11 %, so the 7σ edge is uncertain by about ±3.4 ps, as large as
+   **The point estimates from 20 (T-15) or 40 (T-16) draws per corner determine the grade.**
+   The one-sided bound below reports sampling uncertainty. At n = 40 the standard error
+   of s is about 11 %, so the 7σ edge is uncertain by about ±3.4 ps, as large as
    T-16's whole −3.37 ps margin. Under a one-sided 95 % chi-square upper bound on s
    (`gen_per_corner.py` prints it), T-15 still passes at every corner (smallest margin
    +7.68 ps), and T-16 misses at 19 of 45 corners, a 20th within 0.6 ps of the gate. The
