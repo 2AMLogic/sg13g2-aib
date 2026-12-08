@@ -113,7 +113,7 @@ adds to. The re-check below starts from 55.80 fF.
    smallest of `min(t − 470 ps, 530 ps − t)` over the eight edges and every unit**, and its
    binding unit is the one that gives it.
    - *Deck mode.* The new diode sits on the receiver side of `XResd`, so it can only act on
-     the channel when the receiver is electrically attached. The grid of record runs with
+     the channel when the receiver is electrically attached. The physical-connection grid runs with
      `ch_device_load=1`, the physical receiver connection the T-15/T-16 mismatch benches
      use, which is also the #251 study's connection. The declared-load deck
      (`ch_device_load=0`: a linear 100 fF at the far pin, the receiver sensing a copy) is
@@ -188,9 +188,9 @@ standing gap: no pad model exists, no extraction, no clock-pin sweep) and no col
 moved here. The lever, if #435's extraction confirms it, is in §2: about 0.75 fF per unit of
 `DEV_A` at VDDIO/2, against the 0.80 V of PADI margin.
 
-### T-16 holds the 0.03 UI target (`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`)
+### T-16 holds the 0.03 UI target (physical-connection grid `sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`; closing record below)
 
-The grid of record: PVT-FULL at each of the four (kr, kc) pairs, 180 units, physical
+The physical-connection grid (not the closing record, see the paragraph after the cost table): PVT-FULL at each of the four (kr, kc) pairs, 180 units, physical
 receiver connection. klt exit 0, 180 of 180 corners, all 1440 T-16 measurements pass. The
 eight edges span **493.422-505.870 ps**; the worst margin is **23.42 ps against the 30 ps
 target** (53.42 ps against the 60 ps fallback edge), at `mos_ss` / 1.32 V / 27 °C,

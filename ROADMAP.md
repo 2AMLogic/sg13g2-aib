@@ -25,13 +25,13 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
 `6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
 `signoff/README.md`):
 
-- **Item 5 / analog.** Eight rows are covered and none fails (T-06, T-07,
-  T-08, T-11, T-12, T-16, T-25 and T-28); the item reads `partial_coverage`
-  on its ten declared gaps. DR-0034 gave the pad a conducting secondary clamp:
-  T-25's 0.5 A transient passes its receiver-isolation screen, and T-16's
-  single-instance SIM leg passes at the channel R/C spread. T-24 has passing
+- **Item 5 / analog.** Seven rows are covered and none fails (T-06, T-07,
+  T-08, T-11, T-12, T-25 and T-28); the item reads `partial_coverage`
+  on its eleven declared gaps. DR-0034 gave the pad a conducting secondary clamp:
+  T-25's 0.5 A transient passes its receiver-isolation screen. T-16's
+  single-instance SIM leg passes at the channel R/C spread (23.0 ps) in a record awaiting citation, so T-16 is a gap. T-24 has passing
   data RX schematic readings (86.57 fF worst case) and awaits clock-pin and
-  extracted-load results. Six other gaps await signoff citation of the
+  extracted-load results. Seven other gaps await signoff citation of the
   corrected channel-eye (#498) and clock-path (#435) reruns on the promoted pad; T-01
   additionally needs a run with the sampled-bit grade, since the archived records pass only
   the historical edge-count check.
@@ -129,7 +129,7 @@ Waiting on a maintainer decision:
 Waiting on an upstream tool fix: klayout-tools#5491, for item 7 / analog
 (#226).
 
-Item 5 / analog stays `unmet` on its ten declared gaps. The spec questions
+Item 5 / analog stays `unmet` on its eleven declared gaps. The spec questions
 above hold T-21. Items 6 and 8 cannot read `met` while
 T-10 fails and T-13 / T-14 have no campaign; the spec is not relaxed for that.
 
