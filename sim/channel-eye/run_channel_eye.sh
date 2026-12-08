@@ -11,6 +11,8 @@
 #   sim/channel-eye/run_channel_eye.sh t16-xdp2-screen      # the same screen on the cell with the new XDp2 (8 units)
 #   sim/channel-eye/run_channel_eye.sh t16-xdp2-grid        # the #251 finalist grid with the new XDp2:
 #                                             # PVT-FULL x 4 (kr, kc) pairs, physical receiver load (180 units)
+#   sim/channel-eye/run_channel_eye.sh t16-landing          # issue #522: that grid's binding corner with the
+#                                             # receiver pad landing as its own parameter (3 units)
 #
 # The submit-and-record procedure is shared with sim/clock-path/run_clock_path.sh and lives in
 # sim/harness/batch_record.sh; this script only names what is specific to this family. Every run
@@ -25,7 +27,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-kind="${1:?usage: run_channel_eye.sh ch|ch-spread|tc|l1|t16-xdp2-base-screen|t16-xdp2-screen|t16-xdp2-grid}"
+kind="${1:?usage: run_channel_eye.sh ch|ch-spread|tc|l1|t16-xdp2-base-screen|t16-xdp2-screen|t16-xdp2-grid|t16-landing}"
 shift
 units=1   # one unit per job: with timeout_s 2400 the fleet rejects more (sim/README.md)
 packed() { python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import gen_channel_eye as g; print(getattr(g, sys.argv[2]))' "${HERE}" "$1"; }
@@ -57,6 +59,14 @@ case "${kind}" in
     units="$(packed SPREAD_UNITS_PER_JOB)" ;;
   t16-xdp2-grid) req=request_t16_xdp2_grid.json
     claim="CH (modeled channel CH-3MM-RC) at the declared +-20 % R/C spread, kr/kc in {0.8, 1.2}. DR-0034 T-16 re-check GRID of record: the committed cell with the conducting secondary clamp XDp2 (diodevdd_2kv), physical receiver connection (ch_device_load 1). T-16's single-instance SIM leg over the modeled channel; not the SIM-MC leg."
+    units="$(packed SPREAD_UNITS_PER_JOB)" ;;
+  # issue #522: T-12's 0.1 pF far-end load against T-24's 100 fF target. The DR-0034 grid's
+  # binding unit on the physical receiver connection with the pad landing as its own
+  # parameter (tb_ch_landing.cir): 0, the grid's deck and so the control; the landing's bottom
+  # plate by area; and the value that brings the T-24 total to the DR's 108.9 fF estimate.
+  # One corner at three landings: supporting evidence beside the two fixtures, cited as no row.
+  t16-landing) req=request_t16_landing.json
+    claim="CH (modeled channel CH-3MM-RC) at the declared +20 % channel C corner kr = 0.8, kc = 1.2, mos_ss, 1.32 V, 27 C: the DR-0034 T-16 grid's binding unit, physical receiver connection (ch_device_load 1), with the receiver pad landing's capacitance as its own parameter at 0 (the grid's deck), 22.3 fF (the landing's bottom plate by area) and 29.946 fF (the T-24 total at 108.9 fF on this corner). T-16's SIM leg at one corner, supporting evidence for the pin-plus-landing estimate; not a grid and cited as no row."
     units="$(packed SPREAD_UNITS_PER_JOB)" ;;
   *) echo "run_channel_eye.sh: unknown kind '${kind}'" >&2; exit 2 ;;
 esac

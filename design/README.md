@@ -83,7 +83,8 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   against 3.5 V, with 23.4 mA in `XDp2` (`sim/esd-transient/records/20261205T073253Z/`);
   it took 6.346 V and 5.146 V on the antenna diode. T-16's single-instance SIM leg keeps
   23.42 ps of margin at the channel R/C spread on this cell
-  (`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`). `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
+  (`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`; that deck carries no pad
+  landing, which costs the binding corner a further 0.35-0.44 ps). `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
   predates it). Layout is stale against this cell (#435).
 - `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). On the earlier antenna-diode pad, the channel-bench T-16 margin at the
   declared kr = kc = 1.2 corner was 1.331 ps; with this change the worst margin over PVT-FULL x the four
@@ -100,7 +101,10 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
 
 Known open points: T-24's total pin load (the schematic estimate is 86.57 fF; DR-0031's
 first-order sum with the pad landing is about 109 fF, and no extraction or clock-pin sweep
-exists) and T-16's mismatch leg on this cell (DR-0034; #435). DR-0017 states the original
+exists. What that estimate costs T-16 is measured at the binding corner,
+`sim/channel-eye/records/20261208T052926Z-t16-landing/`: 22.98 ps of the 30 ps target at
+108.9 fF against the grid's 23.42 ps without a landing, so no number moves;
+`spec/channel-model.md`) and T-16's mismatch leg on this cell (DR-0034; #435). DR-0017 states the original
 T-24/T-25 trade. The forwarded-clock alignment (DLL) is out of scope.
 
 ## Receive split (#398): the data lanes take the supply-referenced receiver
