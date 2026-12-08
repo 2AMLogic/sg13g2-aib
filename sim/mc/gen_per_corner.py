@@ -12,8 +12,11 @@ does carry (`by_corner` mean and sigma) is cross-checked, and the two it does no
 carry (out-of-limit count, margin-ranked worst draw) are derived from the per-draw
 entries, the same margin ranking `klt`'s `worst_case` uses.
 
-The nominal tables also grade each corner's sigma window. For T-15 and T-16 the
-computed grade is checked against the record metadata and the item 6 manifest.
+The nominal tables also grade each corner's sigma window, on the point estimates and at a
+one-sided 95 % chi-square upper bound on each corner's sigma, and for T-15 and T-16 the
+computed grade is checked against the record metadata, the item 6 manifest and -- where the
+request declared `monte_carlo.window_scope: "per_corner"` with `k_sigma` -- the window `klt
+sim` graded natively for the same draws (`by_corner[].sigma_window`, `failing_corners`).
 
 The control tables are cross-checked the same way, and against `yield.json`: the control's
 empirical yield there must be what the per-draw margins give, and its verdict must be
@@ -37,14 +40,16 @@ import gen_common  # noqa: E402  (write_or_check)
 import pvt_full  # noqa: E402
 
 # The graded STAT rows (sim/mc/README.md). T-10 passes on the #398 adoption record
-# (the supply-referenced cell landed from the #386 study); T-15 / T-16 are the 2026-12-05
-# records on the DR-0034 pad with the implemented TX on PAD (DR-0035, issue #493), which
-# supersede the 2026-11-23 re-runs on the split cells. T-19 fails and is out of scope;
-# T-13 / T-14 have no record on main (#136).
+# (the supply-referenced cell landed from the #386 study). T-15 / T-16 are the 2026-12-08
+# re-run of the DR-0035 campaigns (#518, DR-0037): the same benches, cells and seeds as the
+# 2026-12-05 records, at 200 / 1000 draws per corner with the per-corner 7-sigma window
+# declared to `klt sim`. They supersede `20261205T103200Z-t15` / `-t16`, which stay
+# committed as append-only evidence. T-19 fails and is out of scope; T-13 / T-14 have no
+# record on main (#136).
 RECORDS = [
     ("T-10", "receiver threshold", "records/20261123T092848Z-t10"),
-    ("T-15", "RX data-to-data skew (CH)", "records/20261205T103200Z-t15"),
-    ("T-16", "RX data-to-clock skew (CH)", "records/20261205T103200Z-t16"),
+    ("T-15", "RX data-to-data skew (CH)", "records/20261208T151641Z-t15"),
+    ("T-16", "RX data-to-clock skew (CH)", "records/20261208T151641Z-t16"),
 ]
 
 # The record's own pooled and per-corner figures reproduce bit-for-bit from the
@@ -82,13 +87,15 @@ script (#493).
 
 T-10 is the 2026-11-23 record of the #398 receive split (the supply-referenced receiver) and
 passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner. T-15 and T-16 are the
-2026-12-05 records on the DR-0034 pad with the implemented TX on PAD (DR-0035). Their
-corner windows include MOS mismatch only. Resistor and diode mismatch remain unquantified.
-Their controls, an extra 1.5 pF at the degraded lane's receiver pad node, put every draw
-at every corner outside the limit. The 2026-11 records they supersede
-(the split cells on the antenna-diode pad, TX behind a second `XResd`) and the failing
-2026-11-08 T-10 record stay committed as append-only evidence. All three tables say where
-the binding corner sits.
+2026-12-08 re-run of the DR-0035 campaigns on the DR-0034 pad with the implemented TX on PAD
+(#518, DR-0037): the same benches, cells and seeds as the 2026-12-05 records, at 200 (T-15)
+and 1000 (T-16) draws per corner, with the 7-sigma window declared to `klt sim` at every
+corner. Their corner windows include MOS mismatch only. Resistor and diode mismatch remain
+unquantified. Their controls, an extra 1.5 pF at the degraded lane's receiver pad node, put
+every draw at every corner outside the limit. The records they supersede (2026-12-05 on this
+pad; the 2026-11 re-runs on the split cells and the antenna-diode pad, TX behind a second
+`XResd`) and the failing 2026-11-08 T-10 record stay committed as append-only evidence. All
+three tables say where the binding corner sits.
 
 """
 
@@ -131,6 +138,30 @@ def check_corner_id(draw):
 def check_close(mine, ref, what):
     if not math.isclose(mine, ref, rel_tol=REL_TOL):
         raise SystemExit(f"{what}: computed {mine!r} but the record carries {ref!r}")
+
+
+def check_native_window(rel, g, entry, lo, hi, target):
+    """The window `klt sim` graded natively for this corner (`by_corner[].sigma_window`,
+    present when the request declared `monte_carlo.window_scope: "per_corner"` with
+    `k_sigma`; null on records whose request did not) must say what this script computes
+    from the same draws, so the two readings cannot drift apart."""
+    window = entry.get("sigma_window")
+    if window is None:
+        return
+    what = f'{rel}: {g["label"]} native sigma window'
+    if window["k"] != target:
+        raise SystemExit(f"{what}: klt graded {window['k']:g} sigma but the row's target is {target:g}")
+    check_close(window["low"], g["mean"] - target * g["sigma"], f"{what} lower edge")
+    check_close(window["high"], g["mean"] + target * g["sigma"], f"{what} upper edge")
+    check_close(window["margin"], min(window["low"] - lo, hi - window["high"]), f"{what} margin")
+    if (window["status"] == "fail") != (window["margin"] < 0):
+        raise SystemExit(f'{what}: margin {window["margin"]:+.3f} but klt graded it {window["status"]!r}')
+
+
+def max_reach(groups) -> float:
+    """The largest |draw - mean| / sigma over every corner's draws: how far into its own
+    tail a record's draws reach, which is all the normality reading can test."""
+    return max(abs(v - g["mean"]) / g["sigma"] for g in groups.values() for v in g["vals"])
 
 
 def limits_text(limits, unit) -> str:
@@ -243,7 +274,19 @@ def control_section(rel, name, unit) -> str:
 COVERAGE_GAP_PREFIX = "Item 6 statistical coverage open"
 
 
-def check_skew_grade(row, rel, sigma_margins, manifest):
+def check_grade_block(rel, what, margins, grade):
+    """One grade block of `record.json` (`per_corner`, the point estimates, or
+    `per_corner_bound`, the one-sided bound) must name the binding corner, the corners
+    below target and the minimum margin this script computes from the draws."""
+    binding = min(margins, key=margins.get)
+    failures = sorted(corner for corner, margin in margins.items() if margin < 0)
+    if grade["binding_corner"] != binding or grade["corners_below_target"] != failures:
+        raise SystemExit(f"{rel}: record.json must name {binding} and corners below target "
+                         f"{failures} in {what}")
+    check_close(margins[binding], grade["min_margin_ps"], f"{rel}: minimum {what} margin")
+
+
+def check_skew_grade(row, rel, sigma_margins, bound_margins, factors, manifest):
     """Require the nominal record and item 6 to reflect the per-corner grade."""
     expected = {f"{process}/{supply:.3f}V/{temp}C"
                 for process in pvt_full.PROCESS for supply in pvt_full.SUPPLY_V
@@ -251,16 +294,20 @@ def check_skew_grade(row, rel, sigma_margins, manifest):
     if set(sigma_margins) != expected:
         raise SystemExit(f"{rel}: nominal draws do not cover PVT-FULL")
 
-    binding = min(sigma_margins, key=sigma_margins.get)
-    failures = sorted(corner for corner, margin in sigma_margins.items() if margin < 0)
     result = json.loads((HERE / rel / "record.json").read_text())["result"]
-    grade = result["per_corner"]
+    failures = [corner for corner, margin in sigma_margins.items() if margin < 0]
     status = "fail" if failures else "pass"
     if result["status"] != status:
         raise SystemExit(f"{rel}: record.json must grade the per-corner sigma window as {status}")
-    if grade["binding_corner"] != binding or grade["corners_below_target"] != failures:
-        raise SystemExit(f"{rel}: record.json must name {binding} and corners below target {failures}")
-    check_close(sigma_margins[binding], grade["min_margin_ps"], f"{rel}: minimum sigma-window margin")
+    check_grade_block(rel, "sigma-window", sigma_margins, result["per_corner"])
+    bound = result.get("per_corner_bound")
+    if bound is not None:
+        if len(set(factors.values())) != 1:
+            raise SystemExit(f"{rel}: corners carry different draw counts, so no one sigma bound factor applies")
+        if not math.isclose(bound["sigma_upper_factor"], next(iter(factors.values())), rel_tol=1e-9):
+            raise SystemExit(f"{rel}: record.json states sigma bound factor {bound['sigma_upper_factor']!r} "
+                             f"but {next(iter(factors.values()))!r} follows from the draw count")
+        check_grade_block(rel, "bounded sigma-window", bound_margins, bound)
 
     declared = next(entry for entry in manifest["spec_rows"]["6.analog"] if entry["id"] == row)
     citations = [entry["file"] for entry in manifest["evidence"]["6.analog"] if row in entry["rows"]]
@@ -295,6 +342,19 @@ def sigma_upper_factor(n, confidence=0.95):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if _chi2_cdf(df, mid) < 1 - confidence else (lo, mid)
     return math.sqrt(df / lo)
+
+
+def bound_sigma_margins(groups, lo, hi, target, confidence=0.95):
+    """The sigma-window margin of every corner with its sigma at the one-sided upper
+    confidence bound (`sigma_upper_factor`): DR-0035 section 4's bound, shown beside the
+    point estimates and the gate DR-0037 proposes to bind. Returns the margins by corner
+    label and, by the same labels, the factor each corner's draw count gives."""
+    margins, factors = {}, {}
+    for g in groups.values():
+        factors[g["label"]] = sigma_upper_factor(len(g["vals"]), confidence)
+        edge = min(g["mean"] - lo, hi - g["mean"])
+        margins[g["label"]] = edge - target * g["sigma"] * factors[g["label"]]
+    return margins, factors
 
 
 # D'Agostino & Stephens (1986) table 4.7, case 3 (mean and sigma both estimated):
@@ -355,10 +415,19 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
         g["mean"], g["sigma"] = statistics.fmean(g["vals"]), statistics.stdev(g["vals"])
         check_close(g["mean"], b["mean"], f'{g["label"]} mean vs by_corner')
         check_close(g["sigma"], b["stddev"], f'{g["label"]} sigma vs by_corner')
+        g["key"] = key
         sigma_margins[g["label"]] = min(g["mean"] - lo, hi - g["mean"]) - target * g["sigma"]
+        check_native_window(rel, g, b, lo, hi, target)
+    if "failing_corners" in mc:
+        native = sorted(corner_key(c) for c in mc["failing_corners"])
+        computed = sorted(g["key"] for g in groups.values() if sigma_margins[g["label"]] < 0)
+        if native != computed:
+            raise SystemExit(f"{rel}: klt's failing_corners {native} is not the set of corners whose "
+                             f"computed sigma-window margin is negative {computed}")
 
+    bound_margins, factors = bound_sigma_margins(groups, lo, hi, target)
     if row in {"T-15", "T-16"}:
-        check_skew_grade(row, rel, sigma_margins, manifest)
+        check_skew_grade(row, rel, sigma_margins, bound_margins, factors, manifest)
 
     all_vals = [v for g in groups.values() for v in g["vals"]]
     n, outs = len(all_vals), sum(g["outs"] for g in groups.values())
@@ -389,12 +458,13 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
     ad_rejects = sum(g["ad"] > AD_CRIT_5PCT for g in groups.values())
     sigma_binding = min(sigma_margins, key=sigma_margins.get)
     below_target = sum(margin < 0 for margin in sigma_margins.values())
-    bound_margins = {}
-    for g in groups.values():
-        edge = min(g["mean"] - lo, hi - g["mean"])
-        bound_margins[g["label"]] = edge - target * g["sigma"] * sigma_upper_factor(len(g["vals"]))
     bound_binding = min(bound_margins, key=bound_margins.get)
     bound_below = sum(margin < 0 for margin in bound_margins.values())
+    per_corner_n = {len(g["vals"]) for g in groups.values()}
+    factor_text = (f"(sigma x {next(iter(factors.values())):.4f} at n = {next(iter(per_corner_n))})"
+                   if len(per_corner_n) == 1 else "")
+    bound_ref = "DR-0035 section 4; the gate DR-0037 proposes to bind" if row in {"T-15", "T-16"} \
+        else "DR-0035 section 4"
     lines = [
         f"## {row} {title} -- `{name}` ({unit}), limits {limits_text(meas['limits'], unit)}",
         "",
@@ -405,12 +475,12 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
         f"at `{sigma_binding}`.",
         "",
         f"The windows above are point estimates. At a one-sided 95 % chi-square upper bound on "
-        f"each corner's sigma, **{bound_below} of {len(groups)} corners miss**; the smallest "
+        f"each corner's sigma {factor_text}, **{bound_below} of {len(groups)} corners miss**; the smallest "
         f"margin is {bound_margins[bound_binding]:+.3f} {unit} at `{bound_binding}` "
-        f"(DR-0035 section 4).",
+        f"({bound_ref}).",
         "",
         f"Both windows assume a Gaussian tail at {target:g} sigma from the corner's own draws, "
-        f"which at this draw count reach only about +-2.5 sigma. Per-corner Anderson-Darling A*^2 (mean and sigma estimated; "
+        f"which at this draw count reach at most +-{max_reach(groups):.1f} sigma. Per-corner Anderson-Darling A*^2 (mean and sigma estimated; "
         f"5 % critical value {AD_CRIT_5PCT}) rejects normality at **{ad_rejects} of {len(groups)} "
         f"corners**. It cannot test the tail beyond the draws, so the window is an extrapolation, "
         f"not a measured {target:g}-sigma tail (DR-0035 section 4).",

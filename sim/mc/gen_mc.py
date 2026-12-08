@@ -39,11 +39,13 @@ ROWS = {}
 
 
 def envelope(netlist: str, corners_block: dict, steps: list, top: list, mc,
-             timeout_s: int = 10) -> dict:
+             timeout_s: int = 10, batch: dict | None = None) -> dict:
     """One `klt sim` request: the batch-fleet envelope every campaign shares.
 
     `mc` is the `monte_carlo` block, or None for a request with no Monte Carlo (the
-    single-corner sizing sweep), which then carries no `monte_carlo` key at all.
+    single-corner sizing sweep), which then carries no `monte_carlo` key at all. `batch`
+    adds a row's own shard plan to the `batch` block; the capacity wait is every
+    campaign's.
     """
     return {
         "engine": "ngspice",
@@ -57,7 +59,7 @@ def envelope(netlist: str, corners_block: dict, steps: list, top: list, mc,
                     "timeout_s": timeout_s, "keep_artifacts": False,
                     "osdi_preload": pvt_full.osdi_preload()},
         "backend": "batch",
-        "batch": {"capacity_wait_s": 1800},
+        "batch": {"capacity_wait_s": 1800, **(batch or {})},
     }
 
 
@@ -66,13 +68,17 @@ def request(row: str, ctl: bool) -> dict:
     steps = spec.get("ctl_steps") if ctl else None
     if steps is None:
         steps = spec["steps"]
+    mc = {"n": spec["n_ctl" if ctl else "n"], "seed": spec["seed_ctl" if ctl else "seed"],
+          "vary": spec.get("vary", "mismatch")}
+    if "window" in spec:
+        # The per-corner k-sigma window, graded natively by `klt sim` at every corner
+        # (`by_corner[].sigma_window`, `failing_corners`): the declaration DR-0035
+        # section 4 found missing from the 2026-12-05 reports (#518).
+        mc.update(k_sigma=spec["window"], window_scope="per_corner")
     return envelope(
         spec["ctl_netlist"] if ctl else spec["netlist"],
         corners(spec.get("supplies", ("vddio",)), spec.get("stat", False)),
-        steps, spec["top"],
-        {"n": spec["n_ctl" if ctl else "n"], "seed": spec["seed_ctl" if ctl else "seed"],
-         "vary": spec.get("vary", "mismatch")},
-        spec.get("timeout_s", 10))
+        steps, spec["top"], mc, spec.get("timeout_s", 10), spec.get("batch"))
 
 
 ROWS["t10"] = {
@@ -182,16 +188,31 @@ def edge_step(meas_card: str, name: str) -> list:
 # crossings of the RX input at mid-rail (data lane A rising vs complement lane B falling for
 # T-15; data A rising vs the center-aligned clock csig=rxc-rxcb rising for T-16). Limits are the
 # row's bound with target_sigma 7 each side (sim/mc/README.md, "Assumptions for ratification").
+#
+# Per-corner draw counts (#518, DR-0035 section 4). `window` declares the 7-sigma window to
+# `klt sim` at every corner; n is chosen so the one-sided 95 % chi-square upper bound on each
+# corner's sigma moves the 7-sigma edge by less than the margin the row grades (from the
+# 2026-12-05 draws, `sim/mc/README.md` "The negative controls on the promoted pad"):
+# T-16's binding margin is -3.37 ps and needs 1.14 ps at n = 1000, the sibling precedent's
+# count (gf180-gate-driver DR-0025); T-15's is +19.83 ps and needs 2.97 ps at n = 200. The
+# seeds are the recorded ones, so each corner's first 20 (T-15) or 40 (T-16) draws are the
+# 2026-12-05 record's draws. `batch` is the shard plan that keeps a campaign to a handful of
+# fleet launches: a stated whole-job bound in place of the serial one (klt 0.10
+# `batch.job_timeout_s`), which at `timeout_s` 10 would cap a job near 348 units, a cap
+# that splits the units, and at most that many shard jobs in flight so each launch waits
+# for fleet capacity on its own budget.
 ROWS["t15"] = {
-    "netlist": "tb_t15.cir", "ctl_netlist": "tb_t15_ctl.cir", "n": 20, "n_ctl": 20, "seed": 4415, "seed_ctl": 4416,
-    "supplies": EDGE_SUPPLIES,
+    "netlist": "tb_t15.cir", "ctl_netlist": "tb_t15_ctl.cir", "n": 200, "n_ctl": 20, "seed": 4415, "seed_ctl": 4416,
+    "supplies": EDGE_SUPPLIES, "window": 7,
+    "batch": {"job_timeout_s": 3300, "max_units_per_job": 9000},
     "steps": edge_step(".meas tran skew TRIG v(dsa) VAL=0 RISE=1 TARG v(dsb) VAL=0 FALL=1", "skew"),
     "top": [{"name": "t15_skew_ps", "expr": "edge.skew*1e12", "unit": "ps",
              "limits": {"min": -60, "max": 60, "target_sigma": 7}}],
 }
 ROWS["t16"] = {
-    "netlist": "tb_t16.cir", "ctl_netlist": "tb_t16_ctl.cir", "n": 40, "n_ctl": 20, "seed": 4420, "seed_ctl": 4421,
-    "supplies": EDGE_SUPPLIES,
+    "netlist": "tb_t16.cir", "ctl_netlist": "tb_t16_ctl.cir", "n": 1000, "n_ctl": 20, "seed": 4420, "seed_ctl": 4421,
+    "supplies": EDGE_SUPPLIES, "window": 7,
+    "batch": {"job_timeout_s": 3300, "max_units_per_job": 7500, "max_concurrent_jobs": 3},
     "steps": edge_step(".meas tran dly TRIG v(dsa) VAL=0 RISE=1 TARG v(csig) VAL=0 RISE=1", "dly"),
     "top": [{"name": "t16_dev_from_half_ui_ps", "expr": "(edge.dly-0.5e-9)*1e12", "unit": "ps",
              "limits": {"min": -30, "max": 30, "target_sigma": 7}}],
