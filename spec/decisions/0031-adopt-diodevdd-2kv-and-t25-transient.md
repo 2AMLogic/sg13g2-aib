@@ -367,7 +367,7 @@ original #435 campaigns on both cells.
 | channel-eye, nominal channel (T-01, T-09, T-15, T-16, T-18, T-26) | `sim/channel-eye/records/20261205T112338Z-ch/`: all six rows pass at 45/45 corners; T-01 passes only the historical edge-count check (57.0 on both lanes), not the sampled-bit grade | `sim/channel-eye/records/20261205T091425Z-ch/`: all six rows pass at 45/45 corners |
 | channel-eye, PVT-FULL × channel R/C spread (T-16; K02 was only screened) | `sim/channel-eye/records/20261205T111232Z-ch-spread/`: all six rows pass at 180/180 corners; T-01 passes only the historical edge-count check (57.0 on both lanes), not the sampled-bit grade. T-16's worst margin is 23.0 ps | `sim/channel-eye/records/20261205T092241Z-ch-spread/`: all six rows pass at 180/180 corners. T-16's worst margin is 23.4 ps |
 | clock-path (T-17) | `sim/clock-path/records/20261205T101615Z/`: T-17 passes at 45/45 corners, worst -0.414 % against the ±3 % bound | `sim/clock-path/records/20261205T092241Z/`: T-17 passes at 45/45 corners, worst -0.457 % |
-| T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t15/`: pooled sigma-to-spec 10.4 (lower bound 9.9). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t15/`: pooled sigma-to-spec 10.8 (lower bound 10.3). Negative control `not_detected` |
+| T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t15/`: pooled sigma-to-spec 10.4 (lower bound 9.9) is **parametric-invalid**: the pooled sample fails Anderson-Darling (A²* 0.9012 > 0.787), so the normal-fit figure is indicative only. Empirical bound: yield at least 99.591% at n=900 (Clopper-Pearson, 95%). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t15/`: pooled sigma-to-spec 10.8 (lower bound 10.3). Negative control `not_detected` |
 | T-16 RX data-to-clock skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t16/`: pooled sigma-to-spec 7.7 (lower bound 7.4). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t16/`: pooled sigma-to-spec 8.0 (lower bound 7.7). Negative control `not_detected` |
 
 - **Fixture.** The channel-eye and clock-path records use the declared-load fixture of
@@ -397,6 +397,17 @@ original #435 campaigns on both cells.
   sigma-to-spec figures exclude it. The per-corner sigmas come from n=40 draws and are
   point estimates without an interval. #493 tracks a replacement control whose seed is
   sized from the node-specific sweep.
+  **Why a larger seed at `rxi` cannot be the recorded fix (EE-key re-derivation, #496).**
+  The seed at `rxi` is isolated from the timed node `rxp` by `XResd` (`rppd w=2u l=1u`, 0.5
+  sq: about 129 Ω at the 258 Ω/sq the LVS reference's `rppd` lines imply, 164.6 Ω on the
+  extracted `Xt0esd_Resd`). With 500 fF behind it, τ is about 65-82 ps against the 100 ps TX
+  ramp, so `rxi` is already close to an AC short and the shift at `rxp` saturates toward a
+  resistive-divider limit. The measured -15.6 / +22.3 ps sit near that ceiling, inside the
+  ±30 / ±60 ps limits, and a larger seed at the same node would move them little. The #493
+  lever recorded above (resize the seed at that node) is therefore withdrawn as the stated
+  cure: the control must perturb the timed path (the `rxp` node, as the #495 sweep's +43.20 /
+  -36.37 ps per move measures, or the TX-side drive) and #493's scope is amended to that.
+  This is a hand re-derivation, not a recorded simulation; #493 owns the measurement.
 
 The corrected channel-eye and clock-path records await item 5 citation; T-01 additionally awaits a graded run. Item 6 requires
 a detecting control. The LVS extractor alignment and redraw remain open, as does the T-12

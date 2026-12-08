@@ -219,6 +219,14 @@ so the effect is attenuated at `rxi` relative to `rxp`. #493 must size its seed 
 node-specific sweep (PR #495 uses 1.5 pF at the pad node), not from the relocation alone. The
 attribution to the TX change is provisional (see the unrecorded probe below).
 
+Two departures from the gf180-io-ring precedent are recorded, not reconciled. Its controls
+perturb DUT sizing; these seed a load at a node behind a series resistor, which is why they
+do not detect (the `XResd` time constant is about 65-82 ps against the 100 ps ramp, so the
+pad-node shift saturates; see DR-0031). Its yield gate (0.98 at n=300, Clopper-Pearson bound
+0.988) is one its n supports, whereas these pooled gates use a normal-fit sigma-to-spec that
+the T-15 sample does not support (above); cite the empirical bound at n=900. #493 should
+adopt a DUT-side or timed-path control.
+
 Mismatch coverage: MOS only, as for T-10 -- the per-lane `XResd` `rppd` and the pad diodes
 carry no independent pair mismatch in this model set. T-16's modeled standard deviation is
 3.7427 ps; 7.6855 is the dimensionless distance to the nearer limit, (30 - 1.2352) / 3.7427,

@@ -219,21 +219,21 @@ new cell only, so 23.42 ps is its own margin, not a difference; the cost is the 
 1.14 ps. For context, the historical #251 finalist (antenna-diode pad, earlier receiver,
 the #251 deck) recorded 19.92 ps.
 
-The physical-load spread grid is the record this section is titled for,
-`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/` (`ch_device_load=1`, 180/180
-units, worst T-16 margin 23.42 ps). It closes T-16's single-instance `SIM` leg over the
-modeled channel. The declared-load records are a different fixture
-(`ch_device_load=0`, `cfar=100f`): `sim/channel-eye/records/20261205T111232Z-ch-spread/`
-and `20261205T112338Z-ch/`. Caveat for those declared-load records: the fixture sets
-100 fF, while DR-0031's pin-plus-landing estimate is about 109 fF, so their T-16
-23.0 ps, T-17 -0.414 %, T-18 and T-26 values are not conservative against the current
-load estimate. The 23.42 ps physical-load grid is not conservative either: it sets
-`cfar=0`, so its far pin carries only the cell's own 62-87 fF (T-24), below that estimate.
+The physical-load spread grid, `sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`
+(`ch_device_load=1`, `cfar=0`, 180/180 units, worst T-16 margin 23.42 ps), is **not** the
+closing record: its far pin carries only the cell's own 62-87 fF (T-24), lighter than
+T-12's ratified model, which carries `cfar=0.1p`. The only grid at that ratified load is
+`sim/channel-eye/records/20261205T111232Z-ch-spread/` (`ch_device_load=0`, `cfar=100f`,
+180/180 corners, worst T-16 margin 23.0 ps). T-16's single-instance `SIM` leg over the
+modeled channel is attributed to that record; the `-t16-xdp2-grid` run supports only the
+physical receiver connection. The other declared-load record is `20261205T112338Z-ch/`.
+Caveat for the declared-load records: the fixture sets 100 fF, while DR-0031's
+pin-plus-landing estimate is about 109 fF, so their T-16 23.0 ps, T-17 -0.414 %, T-18 and
+T-26 values are not conservative against the current load estimate. The 23.42 ps grid is
+lighter still, at `cfar=0`.
 Neither grid has been run at the ~109 fF pin-plus-landing load. The pooled
 T-16 mismatch gate is not a per-corner 7-sigma result: the binding corner is 6.20 sigma
 (ss/1.080 V/-40 C, sigma 4.240 ps vs pooled 3.743 ps).
-On the declared-load pad, the `20261205T111232Z-ch-spread` run passes at 180/180 corners
-with a 23.0 ps worst T-16 margin.
 The #435 mismatch runs pass
 their pooled nominal gates, but both controls missed the seeded degradation. Item 6
 therefore remains unmet for those records.
