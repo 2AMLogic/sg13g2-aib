@@ -81,11 +81,14 @@ unchanged; `run_dc_static.sh nominal|2kv|esd-diode` is the procedure for the nex
 A tool or fleet error writes **no** record (exit 6) and prints the
 `CHANNEL_EYE_WORK=<dir> CHANNEL_EYE_RESUME=1` line that retries the same batch jobs
 (`CLOCK_PATH_*`, `DC_STATIC_*` and `REDUNDANCY_MUX_*` for the other three runners); there is
-no local fallback. Only klt's summary sentence `were submitted but never launched` discards a
-record — a successful `--resume` prints the same words per shard it recovers, and that
-record is kept. The redundancy-mux record of 2026-11-13 is exactly that case: the first
-submit left one of 15 shards unlaunched and wrote nothing, and the retry launched it and
-kept the record.
+no local fallback. Two reports are that error rather than a result: klt's summary sentence
+`were submitted but never launched`, and a report with a `batch_job_failed` diagnostic on any
+corner (#526: the batch job failed before any simulation ran, which klt also reports as exit 4
+with every corner an error — the same shape as a genuine unmeasurable result, which ran an
+engine and is still recorded). A successful `--resume` prints the same `never launched` words
+per shard it recovers, and that record is kept. The redundancy-mux record of 2026-11-13 is
+exactly that case: the first submit left one of 15 shards unlaunched and wrote nothing, and
+the retry launched it and kept the record.
 
 `rows` is grouped by spec row. channel-eye and clock-path declare `spec_row` on each
 measurement in the request, so the post-processor reads the grouping straight off it.
