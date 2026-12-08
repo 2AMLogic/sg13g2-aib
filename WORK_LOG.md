@@ -6,6 +6,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-08
 
+- **PR #495**: fix(sim): seed the T-15/T-16 negative controls at the receiver pad node (DR-0035)
+- **Issue #493** (closed): sim/mc: the T-15/T-16 negative controls no longer detect on the direct-drive TX bench
 - **Issue #530** (closed): sim/harness: the other never-ran klt codes (lost_shard, batch_job_timeout, batch_poll_timeout, batch_job_interrupted) still write a record at exit 4
 - **Issue #526** (closed): sim/harness: a batch job that fails before running is written as a result (klt exit 4, every measurement error) instead of exit 6 and no record
 - **PR #529**: fix: discard a batch record whose corners carry batch_job_failed
