@@ -6,7 +6,7 @@ accepts only one evidence kind for it — a `klt pex` JSON report — and reject
 citation of any other kind, because a clean DRC or a pre-layout schematic sim says nothing
 about post-layout behaviour.
 
-## Status: `7.analog` is `unmet`. The extracted netlist cannot be simulated.
+## Status: `7.analog` is `unmet`. Under the pinned grader the extracted netlist cannot be simulated.
 
 The archived PEX runs extracted all four drawn I/O cells with the antenna diode.
 Today's schematic DUTs use the DR-0031 primary diode. Their port order follows
@@ -57,8 +57,11 @@ as gaps. Item 5 grades seven of those rows and declares eleven gaps.
 
 Both are reproduced by `records/20261113T130846Z/` (`run_pex.sh probe`), which runs each leg
 twice for exactly this purpose. Both are present in the pinned grader `0.9.0`
-(`signoff/KLT_VERSION`) **and** in the newest build on this host, `0.9.2.dev915+g513f88f6836d`,
-so neither is fixed by a pin bump today.
+(`signoff/KLT_VERSION`). Both are fixed upstream — defect 2 by klayout-tools PR 5506 (#5491,
+merged 2026-11-16) and the one-`--top` limit by PR 5523 (#5494, merged 2026-11-28) — and both
+fixes are in release 0.10.0 (on PyPI since 2026-12-05). That is not the pin: moving it is an
+open operator decision (#525), and #226 owns verifying the fix against the committed
+reproduction and re-running this directory's campaign under the new pin.
 
 ### Defect 1 — `options.osdi_preload` is dropped when the backend is not named
 
@@ -175,6 +178,20 @@ silicon**, and specifically one with no lateral coupling and no distributed RC. 
 column that matters most where two pad nets run alongside each other over a 55 µm pitch — the
 array-skew risk this canary names — so a future campaign should declare `--critical-net` on the
 pad nets before any skew claim is made from it.
+
+### The T-15 column-skew bench (item 6) waits on this campaign
+
+Item 6 bounds a 20-lane array of T-15 by the pair statistic on independent lanes on ideal rails
+(`sim/mc/README.md`). The layout-dependent part of that skew — the shared `VDDIO`/`VSS` rails,
+which join by abutment across the cells so that the impedance from the feed to lane *i* grows
+with *i*; neighbour coupling at the column edges; and the route from the data path to each lane's
+`DIN` stub — is declared not covered in
+[DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) until an extracted bench
+records it. That bench does not exist here. It is a `channel-eye` link bench with both ends
+extracted at several column positions, the lanes sharing the extracted rail, and the pad nets
+declared `--critical-net`; it needs a pinned grader that can simulate an sg13g2 extraction (#525)
+and the extracted legs #226 records first. It is not a re-citation of anything in this directory,
+and no number for it is claimed.
 
 ### `body_bias`: `biased`, checked, on all four cells
 

@@ -213,6 +213,49 @@ class PvtFullTableTests(unittest.TestCase):
             self.pvt.process(style="sections")
 
 
+class T15CoverageBreakEvenTests(unittest.TestCase):
+    """The T-15 coverage summary's break-even process sigma (DR-0038): the quadrature
+    margin is zero at that sigma, and the tolerance the README quotes is read off the
+    committed reports rather than stated."""
+
+    def setUp(self):
+        sys.path.insert(0, str(REPO / "sim" / "mc"))
+        import summarize_t15_coverage
+        self.s = summarize_t15_coverage
+
+    def test_a_point_without_spread_tolerates_the_limit_over_k(self):
+        self.assertAlmostEqual(self.s.break_even(0.0, 0.0), self.s.LIMIT_PS / self.s.SIGMA)
+
+    def test_the_quadrature_margin_is_zero_at_the_break_even_sigma(self):
+        import math
+        mu, sd, s_star = 9.95, 3.93, self.s.break_even(9.95, 3.93)
+        self.assertAlmostEqual(self.s.margin(mu, math.hypot(sd, s_star)), 0.0)
+        self.assertLess(self.s.margin(mu, math.hypot(sd, s_star * 1.01)), 0.0)
+        self.assertGreater(self.s.margin(mu, math.hypot(sd, s_star * 0.99)), 0.0)
+
+    def test_a_point_the_mismatch_sigma_already_fails_has_no_tolerance(self):
+        self.assertEqual(self.s.break_even(0.0, self.s.LIMIT_PS / self.s.SIGMA + 1.0), 0.0)
+
+    def test_the_committed_records_carry_the_documented_tolerance(self):
+        proc = self.s.load(self.s.HERE / self.s.RECORDS[0])
+        arr = self.s.load(self.s.HERE / self.s.RECORDS[1])
+        combined = self.s.combined(proc, arr)
+        for pair in combined.values():
+            self.assertGreater(pair["min_break_even_ratio"], 1.0)
+        rr, rf, rf2 = combined["t15_rr_ps"], combined["t15_rf_ps"], combined["t15_rf2_ps"]
+        self.assertEqual((rr["min_margin_7sigma_rss_ps"], rr["at"]), (15.29, "ss 1.080V -40C"))
+        self.assertEqual((rr["min_break_even_process_sigma_ps"], rr["min_break_even_ratio"]),
+                         (6.32, 2.18))
+        self.assertEqual(rf["min_break_even_ratio_at"], "ss 1.080V -40C")
+        self.assertEqual(rf2["min_break_even_process_sigma_at"], "ss 1.080V 125C")
+        self.assertEqual(min(p["min_break_even_ratio"] for p in combined.values()),
+                         rf["min_break_even_ratio"])
+        self.assertEqual(rf["min_break_even_ratio"], 2.16)
+        self.assertEqual(min(p["min_break_even_process_sigma_ps"] for p in combined.values()),
+                         rf2["min_break_even_process_sigma_ps"])
+        self.assertEqual(rf2["min_break_even_process_sigma_ps"], 5.81)
+
+
 class WriteOrCheckHelperTests(unittest.TestCase):
     """sim/gen_common.py is the one write-or-check implementation the generators share (#227)."""
 

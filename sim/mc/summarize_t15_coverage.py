@@ -16,6 +16,11 @@ upper bound for the draw count (20 per mismatch point is a coarse sigma estimate
 sigma of each of the 45 mismatch corners in quadrature. It is an estimate, not a simulation:
 it assumes global process and per-instance mismatch are independent (the PDK draws them
 from separate parameters) and applies the typical-mean process sigma at every process corner.
+
+`break_even_*` states what that estimate tolerates: the process sigma a mismatch corner would
+need before its 7-sigma margin is consumed, `sqrt(((60 - |mean|) / 7)^2 - mismatch_sd^2)`, in ps
+and as a multiple of the typical-mean process sigma at the same supply/temperature point. The
+PDK has no statistical section off typical mean (DR-0038), so this is a tolerance, not a sigma.
 """
 import gzip
 import json
@@ -70,6 +75,12 @@ def margin(mean: float, sd: float) -> float:
     return LIMIT_PS - abs(mean) - SIGMA * sd
 
 
+def break_even(mean: float, sd: float) -> float:
+    """The process sigma at which `margin(mean, hypot(sd, s))` is zero; 0.0 where the
+    mismatch sigma alone already misses the gate (no process sigma saves the point)."""
+    return math.sqrt(max(((LIMIT_PS - abs(mean)) / SIGMA) ** 2 - sd * sd, 0.0))
+
+
 def summarize(report: dict) -> dict:
     res = {}
     for name, rows in by_corner(report).items():
@@ -98,8 +109,17 @@ def combined(proc: dict, arr: dict) -> dict:
             m = margin(mu, math.hypot(sd, psd[pvt]))
             if worst is None or m < worst[0]:
                 worst = (m, corner, pvt)
+        points = [((corner, pvt), mu, sd, psd[pvt]) for (corner, pvt), (_, mu, sd) in rows.items()]
+        least_sd = min(points, key=lambda p: break_even(p[1], p[2]))
+        least_ratio = min(points, key=lambda p: break_even(p[1], p[2]) / p[3])
         out[name] = {"min_margin_7sigma_rss_ps": round(worst[0], 2),
-                     "at": label(worst[1], worst[2])}
+                     "at": label(worst[1], worst[2]),
+                     "min_break_even_process_sigma_ps":
+                         round(break_even(least_sd[1], least_sd[2]), 2),
+                     "min_break_even_process_sigma_at": label(*least_sd[0]),
+                     "min_break_even_ratio":
+                         round(break_even(least_ratio[1], least_ratio[2]) / least_ratio[3], 2),
+                     "min_break_even_ratio_at": label(*least_ratio[0])}
     return out
 
 
