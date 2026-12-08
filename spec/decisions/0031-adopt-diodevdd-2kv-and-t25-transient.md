@@ -302,7 +302,8 @@ T-24 and T-16 rechecks to the next increment. Its data RX schematic capacitance 
   [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
 - The current channel-eye (#498) and clock-path (#435) records await item 5 citation. T-01 stays open: the archived records pass only the historical edge-count check, and a graded record (`t01_bit_errors`) is required.
   The RX skew mismatch records from #435 cannot close item 6 because their controls missed
-  the seeded degradation. #493 tracks the measured-node control. See "Promoted-pad
+  the seeded degradation. #493 tracks a control whose seed is sized from the node-specific
+  sweep (see `sim/mc/README.md`). See "Promoted-pad
   requalification" for the records on both cells.
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.
@@ -380,15 +381,22 @@ original #435 campaigns on both cells.
   [16, 135) ns contains 57 pattern transitions, with limits 56.5–57.5. Both corrected
   records in the table exit 0 at the same 1 Gb/s rate.
 - **Mismatch controls and item 6.** Both campaigns seed 500 fF at the receiver input
-  behind `XResd`, while the benches time the RX pad node. On DR-0034, the T-15 control
+  (`rxi`), behind the RX-side `XResd`, while the benches time the RX pad node (`rxp`). That
+  placement is identical in the earlier detecting control and in these non-detecting ones, so it
+  does not explain the misses. What differs between them is the TX connection (inner node
+  versus pad); that relationship is provisional and rests on an unrecorded probe, not a
+  measured cause (see [the mismatch results](../../sim/mc/README.md#t-15-t-16-rx-input-skew-ch)).
+  On DR-0034, the T-15 control
   mean is +22.3 ps with 0/900 draws outside ±60 ps. For T-16 it is −15.6 ps with 2/900
   outside ±30 ps. The corresponding DR-0031 counts are 0/900 and 4/900. All four
   controls report `not_detected`, so citing these yield reports would grade item 6
   `unmet` / `negative_control_not_detected`. The nominal gate uses the lower bound on
   pooled sigma-to-spec. On DR-0034, two T-16 corners fall below seven individually, and
-  the T-15 pooled sample fails the normality test. The empirical yield and per-corner
-  values are in [the mismatch results](../../sim/mc/README.md#t-15-t-16-rx-input-skew-ch).
-  #493 tracks the control at the measured node.
+  the T-15 pooled sample fails the normality test. The nominal gate also runs at nominal
+  channel R/C only (`ch_kr=ch_kc=1`); no corner carries channel spread, so the
+  sigma-to-spec figures exclude it. The per-corner sigmas come from n=40 draws and are
+  point estimates without an interval. #493 tracks a replacement control whose seed is
+  sized from the node-specific sweep.
 
 The corrected channel-eye and clock-path records await item 5 citation; T-01 additionally awaits a graded run. Item 6 requires
 a detecting control. The LVS extractor alignment and redraw remain open, as does the T-12

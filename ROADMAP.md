@@ -42,7 +42,7 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
 - **Item 6 / analog.** T-10 passes and T-19 fails on the #398 data receiver.
   T-13 and T-14 await a first campaign (#136). The #435 T-15 and T-16 campaigns
   pass their pooled nominal gates. Both controls missed the seeded degradation, so these
-  reports cannot close item 6. #493 tracks the receiver-pad control.
+  reports cannot close item 6. #493 tracks a replacement control seeded from the node-specific sweep.
 - **Item 7 / analog.** The four I/O cells extract cleanly, but nothing is
   graded: `klt pex` cannot yet simulate an sg13g2 extraction
   ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).
