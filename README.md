@@ -31,8 +31,8 @@ leg passes at the channel R/C spread, and the data RX schematic passes its 100 f
 Six gaps await the channel and clock reruns in #435, alongside T-20, T-21 and T-29.
 For `6.analog`, T-10 passes, T-15 passes its per-corner pair gate but keeps an item 6
 coverage gap (MOS mismatch only, no process Monte Carlo or array coverage), T-16 does not meet the 7σ mismatch gate
-(2 of 45 corners miss at the point estimates, 19 of 45 at a one-sided 95 % bound on σ; at
-40 draws per corner the count is unresolved), and T-19 fails. The T-15 and T-16 controls detect on the promoted pad
+(2 of 45 corners miss at 1000 draws per corner, on the point estimates and at a one-sided 95 % bound on σ; DR-0037),
+and T-19 fails. The T-15 and T-16 controls detect on the promoted pad
 (DR-0035). T-13 and T-14 await their first campaigns.
 `7.analog` `check_failed` — four cited `klt pex` runs extracted
 the I/O cells and graded nothing; `8.analog` and `8.digital` `check_failed` —
