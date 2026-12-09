@@ -4,6 +4,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-09
+
+- **PR #537**: feat(sim): re-run T-15/T-16 Monte Carlo at 200/1000 draws per corner with the per-corner window declared (DR-0037)
+- **PR #533**: feat(rtl): decode the weak-pull selection into PUN and PD (DR-0036)
+- **Issue #518** (closed): T-16 per-corner 7-sigma gate: n=40 per corner cannot resolve the margin; declare window_scope per_corner and raise n
+- **Issue #487** (closed): Track RTL control of the T-28 weak pull-up, pull-down and no-pull settings
+
 ### 2026-12-08
 
 - **PR #536**: feat(sim): record T-15 process Monte Carlo and four-lane edge coverage
