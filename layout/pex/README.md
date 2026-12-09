@@ -183,8 +183,8 @@ pad nets before any skew claim is made from it.
 
 Item 6 bounds a 20-lane array of T-15 by the pair statistic on independent lanes on ideal rails
 (`sim/mc/README.md`). The layout-dependent part of that skew — the shared `VDDIO`/`VSS` rails,
-which join by abutment across the cells so that the impedance from the feed to lane *i* grows
-with *i*; neighbour coupling at the column edges; and the route from the data path to each lane's
+which join by abutment across the cells so that the impedance from the feed to lane *i* depends
+on where the feed enters, which `layout/` does not define; neighbour coupling at the column edges; and the route from the data path to each lane's
 `DIN` stub — is declared not covered in
 [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) until an extracted bench
 records it. That bench does not exist here. It is a `channel-eye` link bench with both ends

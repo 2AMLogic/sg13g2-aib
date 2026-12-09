@@ -86,8 +86,8 @@ today, what bounds what, and which issue owns the route to a number.
 
    The PDK's process model is therefore one distribution about the typical mean, and its fixed
    corners are correlated worst- and best-case parameter sets (`cornerMOSlv.lib` labels `ss`
-   worst case and `ff` best case). Their distance from tt is 3·`a` only for the six
-   `_norm` = 1.0 parameters; for the fitted ones it is roughly 1.6 to 4.6 times `a`. Only
+   worst case and `ff` best case). Their distance from tt is about 3·`a` only for five of the six
+   `_norm` = 1.0 parameters (`vfbo` does not shift at all); for the fitted ones it is roughly 1.6 to 4.6 times `a`. Only
    `cornerDIO.lib` itself labels its corners −3σ and +3σ. "The process
    sigma at ss" is not a quantity the model has. Nor is a process point near ss a draw the
    typical-mean Monte Carlo samples: each of the 17 parameters per device is an independent
