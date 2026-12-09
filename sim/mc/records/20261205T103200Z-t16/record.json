@@ -1,0 +1,125 @@
+{
+  "record": "mc-t16",
+  "utc_stamp": "20261205T103200Z",
+  "kind": "simulated, pre-layout",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "row": "T-16",
+  "design_commit": "main at 12f028b: the DR-0031 / DR-0034 pad (XDp1 and XDp2 = diodevdd_2kv, design/aib_pad_esd.spice sha256 415582ef), the implemented aib_tx_data driving PAD directly (667c5313), the data lanes on the adopted supply-referenced aib_rx_data (7863828c); the clock pair through lane_clk on aib_rx_inv (8cd42264)",
+  "klt_version": "0.9.0 (signoff/KLT_VERSION; uvx throwaway environment)",
+  "claim_scope": "CH only (declared channel model spec/channel/channel_rc.cir, CH-3MM-RC nominal, physical receiver load); the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here",
+  "bench": "tb_t16.cir: lane A rises and the center-aligned clock pair (rxc - rxcb) rises 500 ps later; graded quantity is the data-to-clock delay minus the nominal 0.5 UI",
+  "skew_definition": "signed difference, limits +-bound, target_sigma 7 each side (sim/mc/README.md, Assumptions for ratification). This measurement is at the RX PINS, not the receiver outputs; the receiver-output two-edge timing disposition for the split is recorded separately in design/README.md from the clock-path record (sim/clock-path/records/20261123T091724Z/), and a passing T-16 here does not by itself establish receiver-output margin",
+  "requests": {
+    "nominal": "request_t16.json",
+    "negative_control": "request_t16_ctl.json"
+  },
+  "reports": {
+    "nominal": "report.json.gz",
+    "negative_control": "report_ctl.json.gz"
+  },
+  "yield_report": "yield.json",
+  "sample_set": "samples.json",
+  "monte_carlo": {
+    "vary": "mismatch",
+    "corners": 45,
+    "samples_per_corner": 40,
+    "seed": 4420,
+    "samples": 1800,
+    "errored": 0,
+    "negative_control_seed": 4421,
+    "negative_control_samples": 900,
+    "negative_control_errored": 0
+  },
+  "sample_size": {
+    "n": 1800,
+    "observed_ci_halfwidth": 0.0010236394671516713,
+    "target_ci_halfwidth": 0.01,
+    "required_n": 183,
+    "required_n_for_target": null,
+    "verdict": "sufficient",
+    "method": "clopper-pearson-zero-failures",
+    "variance_reduced": null
+  },
+  "result": {
+    "status": "fail",
+    "unit": "ps",
+    "mean": 1.2352350000000003,
+    "sigma": 3.7427198196887437,
+    "min": -11.0748,
+    "max": 13.346,
+    "tail": "worst draw +13.3 ps against the +30 limit; zero draws outside +-30 ps",
+    "empirical_yield": 1.0,
+    "empirical_yield_ci": {
+      "low": 0.9979527210656967,
+      "high": 1.0
+    },
+    "sigma_to_spec": 7.685524534506078,
+    "sigma_to_spec_ci": {
+      "low": 7.430185110143928,
+      "high": 7.940863958868228
+    },
+    "target_sigma": 7.0,
+    "pooled_status": "pass",
+    "pooled_sigma_target_gate": "lower_bound 7.43 >= 7: met",
+    "normality": "consistent",
+    "negative_control": "detected",
+    "negative_control_basis": "every degraded draw fails: control yield 0.0 of 900 (control seed 4421), against nominal 1.0; the corner with the smallest absolute control mean is ff/1.320V/-40C at mean -78.6 ps",
+    "scope": "PVT-FULL. Means, sigma and sigma-to-spec statistics are pooled. The per-corner gate determines the status.",
+    "per_corner": {
+      "binding_corner": "ss/1.080V/-40C",
+      "min_margin_ps": -3.3728103089221833,
+      "corners_below_target": [
+        "sf/1.080V/27C",
+        "ss/1.080V/-40C"
+      ]
+    }
+  },
+  "negative_control_sizing": {
+    "defect": "an extra 1.5 pF at the degraded lane's receiver pad node rxp (Cdeg in edge_lane_deg.inc lane_deg), 2.5x the channel's own 0.6 pF",
+    "decision_record": "spec/decisions/0035-t15-t16-negative-control-seeds-the-receiver-pad-node.md (DR-0035)",
+    "sized_by": "records/20261205T103000Z-ctl-sizing/",
+    "rule": "the smallest sweep point at which both rows clear their limit by at least 2x at the sizing corner (mos_tt, 1.20 V, 27 C)",
+    "sizing_corner": {
+      "shift_ps": -108.4,
+      "limit_ps": 30,
+      "ratio": 3.61
+    },
+    "over_the_grid": {
+      "unit": "ps",
+      "control_mean": -109.01564355555554,
+      "control_sigma": 17.77192667567958,
+      "control_min": -164.786,
+      "control_max": -72.8561,
+      "draws_outside_limit": 900,
+      "draws": 900,
+      "errored": 0,
+      "least_shifted_corner": "ff/1.320V/-40C",
+      "least_shifted_corner_mean": -78.63611,
+      "least_shifted_corner_ratio": 2.62,
+      "least_shifted_draw": -72.8561,
+      "most_shifted_corner": "ss/1.080V/125C",
+      "most_shifted_corner_mean": -150.59605
+    }
+  },
+  "batch_job_ids": {
+    "nominal": [
+      "klt-sim-02b89437717a",
+      "klt-sim-498a7513d0f6",
+      "klt-sim-56e324f8b763",
+      "klt-sim-57cf9a73483a",
+      "klt-sim-6a8c7315e7d0",
+      "klt-sim-7e31c0f24bf3"
+    ],
+    "negative_control": [
+      "klt-sim-5d6a150b4af2",
+      "klt-sim-e00f3235b74d",
+      "klt-sim-f94984e82be3"
+    ]
+  },
+  "runner_klt_version": [
+    "0.9.0"
+  ],
+  "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load. Only MOS mismatch is enabled. Resistor and diode mismatch remain unquantified. The 7-sigma mismatch gate is unmet (DR-0035). The gate is unmet on the point estimates from 40 draws per corner, and the count of corners that miss is not resolved at that n: 19 of 45 corners miss at a one-sided 95 % bound on sigma (re-simulation at a larger n per corner is #518, DR-0035 section 4). The pooled sigma-to-spec is 7.69 (lower bound 7.43), a diagnostic summary. Zero of 1800 nominal draws lie outside +-30 ps; the binding draw is +13.3 ps. The negative control detects (DR-0035): the seeded 1.5 pF at the degraded lane's receiver pad node puts all 900 of 900 control draws outside +-30 ps (mean -109.0 ps, sigma 17.8 ps, range -164.8 to -72.9 ps); the corner with the smallest absolute control mean, ff/1.320V/-40C, still clears the limit by 2.62x on its mean. It replaces the 500 fF at rxi that the 2026-11 controls seeded and that no longer detects on this bench (issue #493). Supersedes 20261123T093311Z-t16 (antenna-diode pad, TX behind a second XResd), which stays untouched as append-only evidence; per-corner reading in sim/mc/per_corner.md. The limits, the seeds, the counts and the sigma convention are unchanged; nothing was tuned."
+}

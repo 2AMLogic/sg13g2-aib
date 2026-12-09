@@ -4,7 +4,7 @@
 # a new checker is one line here and ci.yml stays byte-stable.
 #
 #   scripts/ci/check_local.sh            # both parts (what `npm run check:ci` runs)
-#   scripts/ci/check_local.sh rtl        # cocotb + Icarus benches and the three
+#   scripts/ci/check_local.sh rtl        # cocotb + Icarus benches and the five
 #                                        # negative controls, through the pinned
 #                                        # klt (needs iverilog; uvx or KLT=klt)
 #   scripts/ci/check_local.sh evidence   # the python3 -I checkers (stdlib only)
@@ -274,4 +274,12 @@ PY
   run "Run the channel-direction bench from channel_dir.json (expect $want_cd/$want_cd)" \
     fv_counted channel_dir "$want_cd"
   run_neg_fv "Channel-direction negative control must exit exactly 3" neg_channel_dir_shift_edge
+
+  want_wg=3
+  for req in wire_group wire_group_n8 wire_group_n22; do
+    run "Run the wire-group bench from $req.json (expect $want_wg/$want_wg)" \
+      fv_counted "$req" "$want_wg"
+  done
+  run_neg_fv "Tied-enable negative control must exit exactly 3" neg_wire_group_tied_oe
+  run_neg_fv "No-release negative control must exit exactly 3" neg_wire_group_no_release
 fi

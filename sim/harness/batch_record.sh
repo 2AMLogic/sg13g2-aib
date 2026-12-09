@@ -54,7 +54,9 @@
 # Exit codes: 2 bad usage, 4 stale generated files or a record dir that already exists,
 # 6 a batch/fleet error (no record is written), otherwise 0. klt sim's own 0 (every limit
 # met), 3 (some limit failed) and 4 (unmeasurable corners) are all results: the record is
-# written either way and carries the code as record.json's `klt_exit_code`.
+# written either way and carries the code as record.json's `klt_exit_code`. The one exit 4
+# that is not a result is a report whose corners carry a `batch_job_failed` diagnostic: the
+# batch job failed before any simulation ran, and that is a batch error (exit 6, #526).
 # A failure after the record directory exists (the post-processor, write_record.py)
 # aborts with that command's exit code: the partial directory is removed and its
 # klt.stderr kept under sim/.work/aborted-*/ (gitignored) rather than left committable
@@ -83,7 +85,7 @@ while [[ $# -gt 0 ]]; do
     --report-only-ranges) RANGES=1; shift ;;
     --allow-empty-rows) ALLOW_EMPTY=1; shift ;;
     --dry-run) DRY=1; shift ;;
-    -h|--help) sed -n '2,61p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,63p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "${SELF}: unknown argument '${1}'" >&2; exit 2 ;;
   esac
 done
@@ -182,6 +184,24 @@ fi
 # bare 'never launched' grep throws away the record of a successful resume.
 if grep -q 'were submitted but never launched' "${REC}/klt.stderr"; then
   echo "${SELF}: batch jobs were submitted but never launched; no record written." >&2
+  echo "${RETRY}" >&2
+  rm -rf "${REC}"
+  exit 6
+fi
+# a batch job that failed before any simulation ran is not a result either, and klt reports it
+# as exit 4 with every corner an error (#525's batch_runner_version_mismatch): the same code
+# and the same all-error shape as a genuine unmeasurable result (unknown subcircuit, missing
+# include, solver abort), which ran an engine and is still recorded. Only the per-corner
+# diagnostic tells them apart: klt synthesizes each unrun corner with one `batch_job_failed`
+# diagnostic (engine_exit_code null, runtime_s 0.0), so that code is the discriminator and
+# `errored == corner_count` is not (#526). Any corner, not all: one failed shard is a partial grid.
+if python3 -I -c 'import gzip, json, sys
+with gzip.open(sys.argv[1], "rt", encoding="utf-8") as fh:
+    corners = json.load(fh).get("corners", [])
+sys.exit(0 if any(d.get("code") == "batch_job_failed"
+                   for c in corners for d in c.get("diagnostics") or []) else 1)' \
+    "${REC}/report.json.gz"; then
+  echo "${SELF}: batch job failed before running; no record written." >&2
   echo "${RETRY}" >&2
   rm -rf "${REC}"
   exit 6

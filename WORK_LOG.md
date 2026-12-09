@@ -4,8 +4,45 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-08
+
+- **PR #536**: feat(sim): record T-15 process Monte Carlo and four-lane edge coverage
+- **Issue #520** (closed): T-15 item 6 coverage: process Monte Carlo and 20-lane array skew are not shown
+- **PR #495**: fix(sim): seed the T-15/T-16 negative controls at the receiver pad node (DR-0035)
+- **Issue #493** (closed): sim/mc: the T-15/T-16 negative controls no longer detect on the direct-drive TX bench
+- **Issue #530** (closed): sim/harness: the other never-ran klt codes (lost_shard, batch_job_timeout, batch_poll_timeout, batch_job_interrupted) still write a record at exit 4
+- **Issue #526** (closed): sim/harness: a batch job that fails before running is written as a result (klt exit 4, every measurement error) instead of exit 6 and no record
+- **PR #529**: fix: discard a batch record whose corners carry batch_job_failed
+- **Issue #522** (closed): Reconcile T-12's 0.1 pF far-end load with T-24's 100 fF target: the promoted pad's pin-plus-landing estimate is about 109 fF
+- **PR #531**: sim: record T-16 at the estimated 108.9 fF pin load, state it
+- **Issue #457** (closed): sim/channel-eye: pin the l1 (timeout_s, units-per-job) fleet pair in a test, as the spread pair already is
+- **PR #521**: refactor: derive the channel-eye l1 timeout/units pair, pin in a test
+
+### 2026-12-07
+
+- **Issue #484** (closed): rtl: no per-group output-enable control for T-28 / T-29 (OE absent from rtl/)
+- **PR #485**: feat(rtl): add the per-group output enable at the wire group's pins
+- **Issue #176** (closed): T-29 SIM: no loopback mux exists in design/, so loopback modes L1/L2 are unverifiable
+- **PR #188**: feat(spec,sim): decide T-29 loopback selection and add the L1 on-die SIM record
+- **Issue #519** (closed): ci flake: the ci workflow ends in startup_failure with zero jobs and zero check-runs, so a head can never settle
+- **Issue #517** (closed): signoff: item 6.analog cites T-19 with no declared gap while that record grades fail
+- **Issue #516** (closed): sim/mc/gen_per_corner.py: one-sided limits raise instead of reporting, and the control refusal paths are untested
+- **Issue #512** (closed): Quote 1 Gb/s per wire for T-01 and keep 2 Gb/s as stretch (market F2 on #496)
+- **PR #515**: docs: quote 1 Gb/s per wire for T-01, keep 2 Gb/s as stretch
+- **Issue #513** (closed): Define the 500 MHz pad capacitance sweep and conversion together
+- **PR #514**: refactor(sim): share the pad-capacitance AC sweep and its conversion
+- **Issue #506** (closed): Derive the T-15 and T-16 negative-control decks from their nominal benches
+- **PR #507**: refactor(sim): derive T-15/T-16 control decks from nominal benches
+- **Issue #508** (closed): Re-pin DR-0014 against the merged sibling
+- **Issue #501** (closed): Measure the longest individual T-09 excursion in channel-eye simulations
+- **Issue #486** (closed): Run seven generator freshness checks once per evidence CI job
+
 ### 2026-12-06
 
+- **PR #510**: ci: drop seven duplicate generator freshness checks
+- **PR #509**: docs(spec): re-pin DR-0014 sibling citations to the sg13g2-dll PR #8 merge
+- **Issue #9** (closed): spec: T-21 placement-error target leaves zero allocation for phase-spacing error
+- **PR #503**: fix(sim): grade T-09 on the longest excursion, not the sum of all of them
 - **Issue #499** (closed): sim/channel-eye: CH requests still grade T-01 on DOUT edge count after DR-0033 declared it non-probative
 - **PR #502**: fix(sim): grade channel-eye T-01 on sampled bits, report the DOUT edge count
 

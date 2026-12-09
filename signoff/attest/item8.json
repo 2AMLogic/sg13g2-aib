@@ -3,13 +3,13 @@
   "kind": "generic",
   "status": "fail",
   "t1_item": 8,
-  "summary": "T1 item 8 (Characterization report): 10 pass, 1 fail, 19 not-yet-measured of 30 spec rows; status pass means no current row fails",
+  "summary": "T1 item 8 (Characterization report): 10 pass, 3 fail, 17 not-yet-measured of 30 spec rows; status pass means no current row fails",
   "source": "measurements/characterization-report.md",
   "metrics": {
     "rows_total": 30,
     "rows_pass": 10,
-    "rows_fail": 1,
-    "rows_not_yet_measured": 19
+    "rows_fail": 3,
+    "rows_not_yet_measured": 17
   },
   "provenance": {
     "klt_version": null,
@@ -18,7 +18,7 @@
         "path": "measurements/characterization-report.md",
         "scope": "repo"
       },
-      "content_hash": "sha256:46aa260b4ee26b5499bf4e0e9aaa3bf724f2a70f42b442648fe892db5ef0ccff"
+      "content_hash": "sha256:2495ffe362f99998fce95503a7ef52b9f07c022c71a2e87c147cd5aaf0b9c6db"
     }
   }
 }

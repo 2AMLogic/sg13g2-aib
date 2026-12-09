@@ -6,6 +6,31 @@ What the shuttle part can actually exercise, and which rows of
 run: a shuttle die is packaged by wire bond. Two loopbacks stand in for it, and
 neither is the channel. Decision: [DR-0009](decisions/0009-test-configuration-and-loopbacks.md).
 
+## Wire-group integration requirements
+
+The delivered I/O column exposes a shared active-high `OE` for its strong TX
+drivers. Power-up release depends on the chip integration. It must hold `OE`
+low as VDDIO rises, even if the core is unpowered, and through reset until an
+explicit group enable. For example, use an on-die pull-down from the column's
+`OE` to VSS and isolate the core enable driver in high impedance until its
+supply is valid and it can drive a known low. The pad pulls (`PUN`, `PD`) act
+on a different net.
+
+The chip integrator owns verification at the physical column input under T-28.
+Run a transient simulation with the actual OE source, including VDDIO rising
+before the core supply, and check that `OE` stays low and the strong data and
+clock drivers stay off through reset. Exercise the first explicit enable after
+reset in the integrated RTL control test. Both checks are open. The existing
+DC runs measure leakage and pull strength with imposed controls, and the
+wire-group RTL bench supplies its own low `oe` during reset. Issue #487 covers
+weak-pull selection and its reset setting.
+
+For either T-29 loopback on the drawn column, disabling a group releases all
+20 data drivers, both spares and both forwarded-clock drivers together.
+A released group therefore supplies no CLK/CLKB for sampling returned data.
+The wire-group RTL bench supplies its own receive clock.
+See [DR-0032](decisions/0032-per-group-output-enable.md).
+
 ## The two loopbacks
 
 ### L1: on-die loopback

@@ -36,13 +36,13 @@ front of the TX input register is timed there, post-route.
 `INJECT_BUG_SHIFT_EDGE` (negative control): TX skips the shift at
 position 19 (bit 19 stays on the faulty wire).
 
-## aib_datapath.v: T-02 DDR/SDR serializer, deserializer, T-29 L1 select, T-27 latency
+## aib_datapath.v: T-02 DDR/SDR serializer, deserializer, digital bypass, T-27 latency
 
 `aib_datapath #(N)` instantiates N `aib_tx_slice` + `aib_rx_slice` pairs, one per
 wire (N = 20 default, 8 fallback, T-03). The design follows AIB 1.2 sections
 2.1.3.1-2.1.3.2 (DDR data exchange) and 2.1.7 Table 9 (latency); no text is copied
-and no conformance is claimed. The spare wires of T-05 are `shift_redundancy.v`'s
-and are not in this module.
+and no conformance is claimed. The T-05 remaps in `shift_redundancy.v` add two spares per direction.
+The wrapper instantiates this datapath at N = 22 to carry all 22 physical lanes.
 
 | Port | Meaning |
 |---|---|
@@ -50,10 +50,23 @@ and are not in this module.
 | `rx_clk` | RX forwarded clock, already centred in the data eye (the DLL's job; the bench uses `clk` delayed a quarter cycle) |
 | `rst_n` | asynchronous active-low reset of every register |
 | `sdr` | 0 = DDR, 1 = SDR test mode (TX side): `tx_d0` is held for the whole cycle and `tx_d1` is ignored |
-| `l1` | 1 = L1 on-die loopback: each RX slice samples its own `tx_wire` instead of `rx_wire` (`spec/test-configuration.md`, "L1"). The digital select only; the TopMetal2 route is layout work |
+| `l1` | 1 = **digital** loopback: each RX slice samples its own `tx_wire` instead of `rx_wire`. The select function only — this path contains no I/O cell, pad or route, so it is **not** the L1 electrical path of `spec/test-configuration.md` (DR-0033); the port name predates that record |
 | `tx_d0`, `tx_d1` | the two bits per wire per cycle; `d0` goes out first |
 | `tx_wire`, `rx_wire` | the N wires out and in |
 | `rx_q0`, `rx_q1` | the received word, `q0` the first bit; in SDR `q1` repeats `q0` and carries no data |
+
+**T-29 supporting evidence (DR-0033).** `l1_round_trip_ddr`, `l1_round_trip_sdr`
+and `l1_ignores_rx_wire` exercise the RX source mux and the serializer/deserializer.
+At `l1 = 1` the RX samples its own `tx_wire`. Both electrical fixtures use
+`l1 = 0` to sample the real RX cell on `rx_wire`. Tying the group OE high
+would leave these digital bypass tests green.
+
+The `aib_channel_dir` wrapper has 22 outbound wires on `clk` and 22 inbound wires
+on `rx_clk` (20 data plus two spares per direction). DR-0033 describes fixed-path test fixtures
+where a paired inbound group receives bits from the enabled outbound group. The RTL
+check for independent group OE is open in #484. Issue #446 checks pad release and
+received bits on both electrical paths. The T-29 target still calls for both paths to
+be selectable per group.
 
 ### Cycle accounting (T-27)
 
@@ -108,3 +121,41 @@ top (`design/synth/`), the placed-and-routed top (`layout/pnr/`) and the top of 
 post-route run; the `tx_d0`/`tx_d1` -> `tx_remap` -> input-register path is timed post-route
 at zero input delay in `signoff/README.md`, "The `tx_d0`/`tx_d1` input path (DR-0024 point 3)".
 No RTL file changed for that re-synthesis.
+
+## aib_wire_group.v: one wire group at its pins, with the per-group output enable (T-28, DR-0032)
+
+`aib_wire_group #(N)` is one wire group — the granularity T-29's "per wire group" selects
+at, which is one `aib_datapath` instance — together with the enable of the group's TX
+cells. It instantiates `aib_datapath #(.N(N))` unchanged and adds one control, `oe`. The
+five files of the committed netlist are byte-identical: this wrapper is not synthesized,
+and `aib_channel_dir` stays the netlist top (`design/synth/`).
+
+| Port | Meaning |
+|---|---|
+| `clk`, `rx_clk`, `rst_n`, `sdr`, `tx_d0`, `tx_d1`, `rx_q0`, `rx_q1` | passed to the `aib_datapath` instance unchanged |
+| `dig_loop` | the digital loopback select, mapped to the datapath's `l1` (same meaning as the row above) |
+| `oe` | per-group output enable (T-28). At 1 the TX pins follow the serializer. At 0 the drivers release. The caller must supply a known 0 at power-up and throughout reset. |
+| `tx_pin` | the group's TX pins: `tx_wire` when `oe` = 1, `z` when `oe` = 0 |
+| `rx_pin` | the group's RX pins, what the RX cells deliver; the datapath's `rx_wire` |
+
+The release is the `aib_tx_data` cell's output stage, gated by its `OE` pin
+(`design/aib_tx_data.spice`). `tx_pin` stands in for that stage's **enable** and for
+nothing else about the cell: it is not the cell, and it carries no leakage or
+pull-strength claim (T-28's `SIM` leg, `sim/dc-static/`). The serializer output `tx_wire`
+is the cells' `DIN` and stays two-state, so the `dig_loop = 1` digital loopback, which samples
+`tx_wire` ahead of the pins, does not pass through the pins and does not depend on `oe`.
+The integration top routes `oe` directly to the column's single `OE` net alongside
+the 22 data and spare wires of `aib_channel_dir`, which provides the T-05 remaps. Driving
+it low releases the 20 data drivers, both spares and both forwarded-clock drivers
+(CLK and CLKB) together. No committed netlist joins the digital block to the I/O cells yet.
+
+**Scope of the evidence.** The bench (`verification/test_wire_group.py`, request
+`verification/klt/wire_group.json`) shows that the datapath serializer keeps running
+with `oe = 0` and that its receiver recovers external data with `dig_loop = 0`.
+When two groups alternate `oe`, the observed `z` comes from the wrapper's model of
+strong data-driver release (T-28's “tristate only” fallback). The integrated OE
+source, clock drivers and weak-pull selection (#487) still need control evidence.
+
+`INJECT_NO_RELEASE` (negative control): `tx_pin` follows `tx_wire` regardless of `oe`.
+With `INJECT_TIED_OE` the bench ties group b's enable to group a's. Each must fail the
+isolation tests.

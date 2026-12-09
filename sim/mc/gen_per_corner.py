@@ -2,17 +2,32 @@
 """Per-corner reading of the graded Monte Carlo records (T-10, T-13, T-14, T-15, T-16).
 
 Stdlib only. `python3 -I sim/mc/gen_per_corner.py [--check]` writes (or checks)
-`per_corner.md`: one table per graded STAT row, one row per simulated corner, read from
-the committed `report.json.gz` of the record. `klt yield` pools the 45 corners into one
+`per_corner.md`: one table per graded STAT row, one row per PVT-FULL corner, read from
+the committed `report.json.gz` of the record, and beside each the same reading of the
+record's negative control from `report_ctl.json.gz`. `klt yield` pools the 45 corners into one
 distribution ("a worst-case envelope rather than a distribution anyone sampled",
 sim/mc/README.md), so the pooled record cannot say which corners carry the out-of-limit
-draws -- the question any fix has to answer first, and still the reading wanted from a
-passing row (where its binding corner sits). The archived draws reproduce the record's
-`by_corner` mean and sigma. They also give the out-of-limit count, margin-ranked worst
-draw and normal-model confidence bounds.
+draws or miss the mismatch gate. Every per-corner column that the record
+does carry (`by_corner` mean and sigma) is cross-checked, and the two it does not
+carry (out-of-limit count, margin-ranked worst draw) are derived from the per-draw
+entries, the same margin ranking `klt`'s `worst_case` uses.
 
-Only the reports in `records/` are read. DR-0019 cites the lower bound at each
-skew row's lowest-scoring corner. A mismatch fails regeneration and --check.
+T-13 and T-14 are the 2026-11-12 pre-layout TX-output records (#136), on the pad cell that
+predates the XResd change and DR-0031. Their tables add each corner's sigma-to-spec and its
+one-sided 95 % lower bound (DR-0019); the generator fails when the bound DR-0019 cites at the
+lowest-scoring corner of T-13, T-14, or of the historical T-15 / T-16 records it also cites,
+does not reproduce from the draws.
+
+The nominal tables also grade each corner's sigma window. For T-15 and T-16 the
+computed grade is checked against the record metadata and the item 6 manifest.
+
+The control tables are cross-checked the same way, and against `yield.json`: the control's
+empirical yield there must be what the per-draw margins give, and its verdict must be
+`detected`. A control that does not detect leaves a yield report that cannot show its bench
+is sensitive to the degradation it claims to catch (#493), so it fails this script, and CI,
+instead of waiting for a reader.
+
+The generator reads the committed evidence without modifying it.
 """
 
 import gzip
@@ -25,20 +40,28 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import gen_common  # noqa: E402  (write_or_check)
+import pvt_full  # noqa: E402
 
 # The graded STAT rows (sim/mc/README.md). T-10 passes on the #398 adoption record
-# (the supply-referenced cell landed from the #386 study); T-15 / T-16 are the #398
-# re-runs on the split cells. T-19 is out of scope. T-13 / T-14 are the 2026-11-12 TX-output
-# records (#136), pre-layout and on the pad cell that predates the XResd change and DR-0031
-# (4.5 um dpantenna, 2 um XResd, TX driving PADI). T-15 / T-16 are historical on the superseded
-# dpantenna pad (#435).
+# (the supply-referenced cell landed from the #386 study); T-15 / T-16 are the 2026-12-05
+# records on the DR-0034 pad with the implemented TX on PAD (DR-0035, issue #493), which
+# supersede the 2026-11-23 re-runs on the split cells. T-19 fails and is out of scope;
+# T-13 / T-14 are the 2026-11-12 TX-output records (#136), pre-layout and on the pad cell that
+# predates the XResd change and DR-0031 (4.5 um dpantenna, 2 um XResd, TX driving PADI).
 RECORDS = [
-    ("T-10 receiver threshold", "records/20261123T092848Z-t10"),
-    ("T-13 TX data-to-data skew (historical unloaded pair)", "records/20261112T080126Z-t13"),
-    ("T-14 TX data-to-clock skew (historical unloaded pair)", "records/20261112T080126Z-t14"),
-    ("T-15 RX data-to-data skew (CH)", "records/20261123T093311Z-t15"),
-    ("T-16 RX data-to-clock skew (CH)", "records/20261123T093311Z-t16"),
+    ("T-10", "receiver threshold", "records/20261123T092848Z-t10"),
+    ("T-13", "TX data-to-data skew (historical unloaded pair)", "records/20261112T080126Z-t13"),
+    ("T-14", "TX data-to-clock skew (historical unloaded pair)", "records/20261112T080126Z-t14"),
+    ("T-15", "RX data-to-data skew (CH)", "records/20261205T103200Z-t15"),
+    ("T-16", "RX data-to-clock skew (CH)", "records/20261205T103200Z-t16"),
 ]
+
+# DR-0019 cites, per skew row, the 95 % lower bound on sigma-to-spec at the lowest-scoring
+# corner of these records (T-15 / T-16: the 2026-11-23 records that DR-0035's current ones
+# supersede, so they are checked but not tabled).
+DR19_TABLED = ("T-13", "T-14")
+DR19_CITED = {"T-13": "records/20261112T080126Z-t13", "T-14": "records/20261112T080126Z-t14",
+              "T-15": "records/20261123T093311Z-t15", "T-16": "records/20261123T093311Z-t16"}
 
 # The record's own pooled and per-corner figures reproduce bit-for-bit from the
 # per-draw entries with statistics.fmean/stdev; the tolerance only leaves float
@@ -47,16 +70,15 @@ RECORDS = [
 REL_TOL = 1e-12
 
 PREAMBLE = """\
-# Per-corner Monte Carlo reading: T-10, T-13, T-14, T-15, T-16
+# Per-corner Monte Carlo reading: T-10, T-15, T-16
 
-Generated by `sim/mc/gen_per_corner.py` from the committed `report.json.gz` of each record
-(`python3 -I sim/mc/gen_per_corner.py`; `--check` in `scripts/ci/check_local.sh` fails when
-stale). Do not edit by hand.
+Generated by `sim/mc/gen_per_corner.py` from the committed `report.json.gz` and
+`report_ctl.json.gz` of each record
+(`python3 -I sim/mc/gen_per_corner.py`). CI runs the generator's freshness check.
 
-`klt yield` pools the 45 simulated corners of each graded STAT row into one distribution
-(not a worst-corner bound, and not a physical population anyone sampled), so
-a pooled record cannot say which corners carry the out-of-limit draws or where a binding
-corner sits closer to the limit than the pooled score. For every
+`klt yield` pools the 45 PVT-FULL corners of each graded STAT row into one distribution
+("a worst-case envelope rather than a distribution anyone sampled", `sim/mc/README.md`), so
+a pooled record cannot say which corners carry the out-of-limit draws. For every
 corner this document tables the draw count, the per-corner mean and sample sigma (n-1, the
 convention `klt` reports, pooled and in `by_corner`), the margin-ranked worst draw (the
 same definition `klt`'s `worst_case` uses) and the count of draws outside the row's limits.
@@ -64,28 +86,25 @@ Every draw is explicitly labelled with its corner in the record (`corner_id` plu
 `process` / `supply_v` / `temperature_c` and `monte_carlo.sample_index`), so no corner is
 inferred from sample order. The generator cross-checks each table's totals against the
 record's own pooled `monte_carlo` block and `failed` count, and every per-corner mean and
-sigma against its `by_corner` entry; a mismatch fails the script.
+sigma against its `by_corner` entry; a mismatch fails the script. The sigma-window
+margin is the smaller distance from either end of the corner's mean ± target sigma
+window to the corresponding limit. Negative margins miss the gate (DR-0035).
 
-T-13 and T-14 are the 2026-11-12 pre-layout TX-output records (#136), on the pad cell that
-predates the XResd change and DR-0031 (`dpantenna`, 2 µm `XResd`, TX driving `PADI`). Their archived nominal and control requests used `dio_tt` at ss and
-ff (18 of 45 corners). The current top-level `sim/mc/request_t13{,_ctl}.json` and
-`request_t14{,_ctl}.json` use the PVT-FULL `dio_ss` and `dio_ff` sections there.
+Beside each nominal table stands the record's negative control, read the same way from its
+own report and ordered by absolute control mean, smallest first, with the draw that comes closest to its
+limit. Its totals are cross-checked against the control report, and its empirical yield and
+verdict against `yield.json`; a control that does not read `detected` there fails the
+script (#493).
 
-Each table gives the corner's sigma-to-spec point estimate and its one-sided 95% lower bound
-under independent normal mismatch draws at that corner. The bound is pointwise across limits
-and corners. DR-0019 describes the noncentral-t calculation and leaves the population for
-closure open. The historical pooled gate failures for T-13 and T-14 remain recorded.
-
-T-15 and T-16 are historical on the superseded `dpantenna` pad (#435) and are graded
-`not-yet-measured` in the characterization report.
-
-T-10, T-15 and T-16 are the 2026-11-23 records of the #398 receive split (the data
-lanes on the adopted supply-referenced receiver, the clock legs on the committed
-inverter): T-10 passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner, and
-the T-15 / T-16 rows are unchanged by the adoption (their 2026-11-20 #385 predecessors,
-on the pre-split cell, read within a fraction of a sigma of these). All three tables say
-where the binding corner sits. The failing 2026-11-08 T-10 record stays committed as
-append-only evidence of the pre-adoption cell.
+T-10 is the 2026-11-23 record of the #398 receive split (the supply-referenced receiver) and
+passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner. T-15 and T-16 are the
+2026-12-05 records on the DR-0034 pad with the implemented TX on PAD (DR-0035). Their
+corner windows include MOS mismatch only. Resistor and diode mismatch remain unquantified.
+Their controls, an extra 1.5 pF at the degraded lane's receiver pad node, put every draw
+at every corner outside the limit. The 2026-11 records they supersede
+(the split cells on the antenna-diode pad, TX behind a second `XResd`) and the failing
+2026-11-08 T-10 record stay committed as append-only evidence. All three tables say where
+the binding corner sits.
 
 """
 
@@ -128,6 +147,15 @@ def check_corner_id(draw):
 def check_close(mine, ref, what):
     if not math.isclose(mine, ref, rel_tol=REL_TOL):
         raise SystemExit(f"{what}: computed {mine!r} but the record carries {ref!r}")
+
+
+def limits_text(limits, unit) -> str:
+    lo, hi = limits.get("min"), limits.get("max")
+    if lo is not None and hi is not None and lo == -hi:
+        return f"+-{-lo:g} {unit}"
+    if lo is not None and hi is not None:
+        return f"[{lo:g}, {hi:g}] {unit}"
+    return (f"<= {hi:g} {unit}" if lo is None else f">= {lo:g} {unit}")
 
 
 def corner_sigma_to_spec(vals, limits):
@@ -194,7 +222,48 @@ def limits_text(limits, unit) -> str:
     return (f"<= {hi:g} {unit}" if lo is None else f">= {lo:g} {unit}")
 
 
-def graded_section(title, rel, cited_bound) -> str:
+def lowest_bound(vals_by_corner, limits):
+    """(sigma-to-spec, corner label, 95 % lower bound) at the lowest-scoring corner."""
+    scores = []
+    for label, vals in vals_by_corner.items():
+        score = corner_sigma_to_spec(vals, limits)
+        scores.append((score, label, sigma_lower_95(score, len(vals))))
+    return min(scores)
+
+
+def cited_bounds() -> dict:
+    """DR-0019's comparison table: row -> the lower bound cited in its final column."""
+    decision = HERE.parents[1] / "spec/decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md"
+    cited = {}
+    for line in decision.read_text().splitlines():
+        if line.startswith("| T-"):
+            cells = line.strip("|").split("|")
+            cited[cells[0].strip()] = cells[-1].strip()
+    return cited
+
+
+def check_cited(row, cited) -> None:
+    """DR-0019's cited bound for `row` must reproduce from the committed draws."""
+    rel = DR19_CITED[row]
+    with gzip.open(HERE / rel / "report.json.gz", "rt") as f:
+        report = json.load(f)
+    graded = [m for m in report["measurements"] if m["limits"] is not None]
+    if len(graded) != 1:
+        raise SystemExit(f"{rel}: expected one graded measurement for {row}, found {len(graded)}")
+    name = graded[0]["name"]
+    groups = {}
+    for draw in report["corners"]:
+        found = [m for m in draw["measurements"] if m["name"] == name]
+        if len(found) != 1 or found[0].get("value") is None:
+            raise SystemExit(f'{rel}: draw {draw["corner_id"]!r} carries no numeric {name!r}')
+        groups.setdefault(corner_key(draw["corner_id"]), []).append(found[0]["value"])
+    _, label, bound = lowest_bound(groups, graded[0]["limits"])
+    if f"{bound:.2f}" != cited[row]:
+        raise SystemExit(f"{row}: DR-0019 cites {cited[row]} at the lowest-scoring corner, "
+                         f"but the draws of {rel} at {label} give {bound:.2f}")
+
+
+def graded_section(row, title, rel, manifest) -> str:
     """The markdown section for one record: one table per graded measurement."""
     path = HERE / rel / "report.json.gz"
     with gzip.open(path, "rt") as f:
@@ -204,11 +273,170 @@ def graded_section(title, rel, cited_bound) -> str:
         raise SystemExit(f"{rel}: no graded measurement to table")
     parts = []
     for meas in graded:
-        parts.append(measure_section(title, rel, report, meas, cited_bound))
+        parts.append(measure_section(row, title, rel, report, meas, manifest))
+        parts.append(control_section(rel, meas["name"], meas["unit"]))
     return "".join(parts)
 
 
-def measure_section(title, rel, report, meas, cited_bound) -> str:
+def control_section(rel, name, unit) -> str:
+    """The negative control of one graded measurement: per corner, smallest absolute control mean first.
+
+    Reads `report_ctl.json.gz` beside the nominal report and cross-checks it the way the
+    nominal table is (per-corner and pooled figures against the control report's own
+    blocks), then `yield.json`: the control's empirical yield must be what the per-draw
+    margins give, and its verdict must be `detected` -- a control that does not detect is
+    the defect #493 filed, and it fails here rather than in a reader's hands.
+    """
+    with gzip.open(HERE / rel / "report_ctl.json.gz", "rt") as f:
+        control = json.load(f)
+    found = [m for m in control["measurements"] if m["name"] == name]
+    if len(found) != 1:
+        raise SystemExit(f"{rel}: the control report carries {len(found)} rollups of {name!r}, expected 1")
+    cmc = found[0]["monte_carlo"]
+    groups = {}
+    for draw in control["corners"]:
+        check_corner_id(draw)
+        key = corner_key(draw["corner_id"])
+        group = groups.setdefault(key, {"label": corner_label(draw), "vals": [], "outs": 0, "margin": None})
+        found = [m for m in draw["measurements"] if m["name"] == name]
+        if len(found) != 1 or found[0].get("value") is None or found[0].get("margin") is None:
+            raise SystemExit(f'{rel}: control draw {draw["corner_id"]!r} carries no numeric {name!r} '
+                             f"with a margin; the control table would be silent about it")
+        group["vals"].append(found[0]["value"])
+        group["outs"] += found[0]["margin"] < 0
+        margin = found[0]["margin"]
+        if group["margin"] is None or margin > group["margin"][1]:
+            group["margin"] = (found[0]["value"], margin)
+    by_corner = {b["corner_id"]: b for b in cmc["by_corner"]}
+    if set(groups) != set(by_corner):
+        raise SystemExit(f"{rel}: control per-draw corner keys and by_corner keys differ")
+    for key, g in groups.items():
+        b = by_corner[key]
+        if len(g["vals"]) != b["n"]:
+            raise SystemExit(f'{rel} control {g["label"]}: {len(g["vals"])} draws but by_corner carries n={b["n"]}')
+        check_close(statistics.fmean(g["vals"]), b["mean"], f'{rel} control {g["label"]} mean vs by_corner')
+        check_close(statistics.stdev(g["vals"]), b["stddev"], f'{rel} control {g["label"]} sigma vs by_corner')
+    all_vals = [v for g in groups.values() for v in g["vals"]]
+    n, outs = len(all_vals), sum(g["outs"] for g in groups.values())
+    check_close(statistics.fmean(all_vals), cmc["mean"], f"{name} control pooled mean")
+    check_close(statistics.stdev(all_vals), cmc["stddev"], f"{name} control pooled sigma")
+    if n != cmc["n"] or outs != control["failed"]:
+        raise SystemExit(f"{name} control: {n} draws / {outs} outside limits but the control report "
+                         f'carries n={cmc["n"]} / failed={control["failed"]}')
+    graded = [m for m in json.loads((HERE / rel / "yield.json").read_text())["measurements"] if m["name"] == name]
+    if len(graded) != 1:
+        raise SystemExit(f"{rel}: yield.json carries {len(graded)} rollups of {name!r}, expected 1")
+    nc = graded[0]["negative_control"]
+    if nc["n"] != n or nc["errored"] != cmc["errored"]:
+        raise SystemExit(f"{name} control: {n} draws / {cmc['errored']} errored but yield.json carries "
+                         f'n={nc["n"]} / errored={nc["errored"]}')
+    if not math.isclose(nc["yield"]["empirical"]["estimate"], (n - outs) / n, abs_tol=1e-9):
+        raise SystemExit(f"{name} control: {outs} of {n} draws outside the limits but yield.json reads "
+                         f"an empirical control yield of {nc['yield']['empirical']['estimate']}")
+    if nc["verdict"] != "detected":
+        raise SystemExit(f"{rel}: the negative control of {name} reads {nc['verdict']!r} in yield.json; "
+                         "a yield report whose control does not detect cannot show its bench is "
+                         "sensitive to the degradation it claims to catch (#493)")
+
+    rows = sorted(groups.values(), key=lambda g: abs(statistics.fmean(g["vals"])))
+    per_corner = {len(g["vals"]) for g in groups.values()}
+    corners = len(groups)
+    shape = (f"{corners} corners x {per_corner.pop()} draws" if len(per_corner) == 1
+             else f"{n} draws, non-uniform per corner")
+    return "\n".join([
+        f"**Negative control** (`report_ctl.json.gz`): {nc['description']}.",
+        "",
+        f"Record `{rel}/`: {shape}, {outs} outside the limits ({100 * outs / n:.1f} %), "
+        f"pooled mean {cmc['mean']:.3f} {unit}, pooled sigma (n-1) {cmc['stddev']:.3f} {unit}. "
+        f"`klt yield` reads `{nc['verdict']}` (control yield "
+        f"{nc['yield']['empirical']['estimate']:.4f} of {n} against nominal "
+        f"{nc['nominal_empirical_estimate']}). The corner with the smallest absolute control mean is `{rows[0]['label']}` "
+        f"(mean {statistics.fmean(rows[0]['vals']):.3f} {unit}).",
+        "",
+        f"| Corner | Draws | Outside limits | Mean ({unit}) | Sigma ({unit}, n-1) | "
+        f"Largest margin ({unit}) |",
+        "|---|---:|---:|---:|---:|---:|",
+    ] + [f"| {g['label']} | {len(g['vals'])} | {g['outs']} | "
+         f"{statistics.fmean(g['vals']):.3f} | {statistics.stdev(g['vals']):.3f} | {g['margin'][1]:.3f} |"
+         for g in rows]) + "\n\n"
+
+
+COVERAGE_GAP_PREFIX = "Item 6 statistical coverage open"
+
+
+def check_skew_grade(row, rel, sigma_margins, manifest):
+    """Require the nominal record and item 6 to reflect the per-corner grade."""
+    expected = {f"{process}/{supply:.3f}V/{temp}C"
+                for process in pvt_full.PROCESS for supply in pvt_full.SUPPLY_V
+                for temp in pvt_full.TEMPERATURE_C}
+    if set(sigma_margins) != expected:
+        raise SystemExit(f"{rel}: nominal draws do not cover PVT-FULL")
+
+    binding = min(sigma_margins, key=sigma_margins.get)
+    failures = sorted(corner for corner, margin in sigma_margins.items() if margin < 0)
+    result = json.loads((HERE / rel / "record.json").read_text())["result"]
+    grade = result["per_corner"]
+    status = "fail" if failures else "pass"
+    if result["status"] != status:
+        raise SystemExit(f"{rel}: record.json must grade the per-corner sigma window as {status}")
+    if grade["binding_corner"] != binding or grade["corners_below_target"] != failures:
+        raise SystemExit(f"{rel}: record.json must name {binding} and corners below target {failures}")
+    check_close(sigma_margins[binding], grade["min_margin_ps"], f"{rel}: minimum sigma-window margin")
+
+    declared = next(entry for entry in manifest["spec_rows"]["6.analog"] if entry["id"] == row)
+    citations = [entry["file"] for entry in manifest["evidence"]["6.analog"] if row in entry["rows"]]
+    gap = declared.get("gap") or ""
+    # A grader refuses a row that both cites evidence and declares a gap, so a row with
+    # a gap cites nothing in 6.analog; its record stays cited from row-evidence.json.
+    expected_citations = [] if gap else [f"sim/mc/{rel}/yield.json"]
+    # A passing row may still carry a gap, but only one that declares open statistical
+    # coverage (DR-0035: the pair bench does not cover the array, and no process MC ran).
+    gap_ok = bool(gap) if failures else (not gap or gap.startswith(COVERAGE_GAP_PREFIX))
+    if not gap_ok or citations != expected_citations:
+        raise SystemExit(f"{row}: item 6 analog must reflect the per-corner sigma-window grade")
+
+
+def _chi2_cdf(df, x):
+    """Regularised lower incomplete gamma P(df/2, x/2), by its series (no scipy here)."""
+    a, x = df / 2, x / 2
+    term = total = 1 / a
+    for k in range(1, 5000):
+        term *= x / (a + k)
+        total += term
+        if term < 1e-15 * total:
+            break
+    return total * math.exp(-x + a * math.log(x) - math.lgamma(a))
+
+
+def sigma_upper_factor(n, confidence=0.95):
+    """sqrt((n-1) / chi2_{1-confidence, n-1}): s times this is the one-sided upper
+    confidence bound on a normal population's sigma from n draws."""
+    df, lo, hi = n - 1, 1e-9, 1e4
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _chi2_cdf(df, mid) < 1 - confidence else (lo, mid)
+    return math.sqrt(df / lo)
+
+
+# D'Agostino & Stephens (1986) table 4.7, case 3 (mean and sigma both estimated):
+# reject normality at 5 % when A*^2 = A^2 (1 + 0.75/n + 2.25/n^2) exceeds 0.752.
+AD_CRIT_5PCT = 0.752
+
+
+def anderson_darling(vals):
+    """Modified Anderson-Darling statistic A*^2 of one corner's draws against a normal
+    with the sample mean and sigma. DR-0035 section 4: the 7-sigma window assumes per-corner
+    Gaussian tails, so the normality reading stands beside it."""
+    n, mean, sigma = len(vals), statistics.fmean(vals), statistics.stdev(vals)
+    dist = statistics.NormalDist(mean, sigma)
+    eps = 1e-300
+    cdf = [min(max(dist.cdf(v), eps), 1 - eps) for v in sorted(vals)]
+    a2 = -n - sum((2 * i + 1) * (math.log(cdf[i]) + math.log(1 - cdf[n - 1 - i]))
+                  for i in range(n)) / n
+    return a2 * (1 + 0.75 / n + 2.25 / n ** 2)
+
+
+def measure_section(row, title, rel, report, meas, manifest) -> str:
     name, unit, mc = meas["name"], meas["unit"], meas["monte_carlo"]
     by_corner = {b["corner_id"]: b for b in mc["by_corner"]}
     groups = {}
@@ -239,12 +467,19 @@ def measure_section(title, rel, report, meas, cited_bound) -> str:
         raise SystemExit(f"{rel}: per-draw corner keys and by_corner keys differ")
 
     rows = sorted(groups.values(), key=lambda g: (-g["outs"], g["worst"][1], g["label"]))
+    lo, hi, target = (meas["limits"][key] for key in ("min", "max", "target_sigma"))
+    sigma_margins = {}
     for key, g in groups.items():
         b = by_corner[key]
         if len(g["vals"]) != b["n"]:
             raise SystemExit(f'{g["label"]}: {len(g["vals"])} draws but by_corner carries n={b["n"]}')
-        check_close(statistics.fmean(g["vals"]), b["mean"], f'{g["label"]} mean vs by_corner')
-        check_close(statistics.stdev(g["vals"]), b["stddev"], f'{g["label"]} sigma vs by_corner')
+        g["mean"], g["sigma"] = statistics.fmean(g["vals"]), statistics.stdev(g["vals"])
+        check_close(g["mean"], b["mean"], f'{g["label"]} mean vs by_corner')
+        check_close(g["sigma"], b["stddev"], f'{g["label"]} sigma vs by_corner')
+        sigma_margins[g["label"]] = min(g["mean"] - lo, hi - g["mean"]) - target * g["sigma"]
+
+    if row in {"T-15", "T-16"}:
+        check_skew_grade(row, rel, sigma_margins, manifest)
 
     all_vals = [v for g in groups.values() for v in g["vals"]]
     n, outs = len(all_vals), sum(g["outs"] for g in groups.values())
@@ -270,48 +505,66 @@ def measure_section(title, rel, report, meas, cited_bound) -> str:
             f"pooled mean {mean:.3f} {unit}, pooled sigma (n-1) {sigma:.3f} {unit}.\n"
             f"**{holding} of {len(groups)} corners hold out-of-limit draws; the binding corner "
             f"is `{binding['label']}`** (holder of the margin-ranked worst draw).")
+    for g in groups.values():
+        g["ad"] = anderson_darling(g["vals"])
+    ad_rejects = sum(g["ad"] > AD_CRIT_5PCT for g in groups.values())
+    sigma_binding = min(sigma_margins, key=sigma_margins.get)
+    below_target = sum(margin < 0 for margin in sigma_margins.values())
+    bound_margins = {}
+    for g in groups.values():
+        edge = min(g["mean"] - lo, hi - g["mean"])
+        bound_margins[g["label"]] = edge - target * g["sigma"] * sigma_upper_factor(len(g["vals"]))
+    bound_binding = min(bound_margins, key=bound_margins.get)
+    bound_below = sum(margin < 0 for margin in bound_margins.values())
+    dr19 = row in DR19_TABLED
     lines = [
-        f"## {title} -- `{name}` ({unit}), limits {limits_text(meas['limits'], unit)}",
+        f"## {row} {title} -- `{name}` ({unit}), limits {limits_text(meas['limits'], unit)}",
         "",
         head,
         "",
+        f"**{below_target} of {len(groups)} corners miss the {target:g}-sigma window**. "
+        f"The smallest sigma-window margin is {sigma_margins[sigma_binding]:+.3f} {unit} "
+        f"at `{sigma_binding}`.",
+        "",
+        f"The windows above are point estimates. At a one-sided 95 % chi-square upper bound on "
+        f"each corner's sigma, **{bound_below} of {len(groups)} corners miss**; the smallest "
+        f"margin is {bound_margins[bound_binding]:+.3f} {unit} at `{bound_binding}` "
+        f"(DR-0035 section 4).",
+        "",
+        f"Both windows assume a Gaussian tail at {target:g} sigma from the corner's own draws, "
+        f"which at this draw count reach only about +-2.5 sigma. Per-corner Anderson-Darling A*^2 (mean and sigma estimated; "
+        f"5 % critical value {AD_CRIT_5PCT}) rejects normality at **{ad_rejects} of {len(groups)} "
+        f"corners**. It cannot test the tail beyond the draws, so the window is an extrapolation, "
+        f"not a measured {target:g}-sigma tail (DR-0035 section 4).",
+        "",
         f"| Corner | Draws | Outside limits | Mean ({unit}) | Sigma ({unit}, n-1) | "
-        f"Worst draw ({unit}) | Sigma-to-spec | 95% lower bound |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        f"Worst draw ({unit}) | {target:g}-sigma window margin ({unit}) | A*^2 |"
+        + (" Sigma-to-spec | 95% lower bound |" if dr19 else ""),
+        "|---|---:|---:|---:|---:|---:|---:|---:|" + ("---:|---:|" if dr19 else ""),
     ]
-    scores = []
     for g in rows:
-        score = corner_sigma_to_spec(g["vals"], meas["limits"])
-        bound = sigma_lower_95(score, len(g["vals"]))
-        scores.append((score, g["label"], bound))
         lines.append(f"| {g['label']} | {len(g['vals'])} | {g['outs']} | "
-                     f"{statistics.fmean(g['vals']):.3f} | {statistics.stdev(g['vals']):.3f} | "
-                     f"{g['worst'][0]:.3f} | {score:.2f} | {bound:.2f} |")
-    score, label, bound = min(scores)
-    if cited_bound is not None and f"{bound:.2f}" != cited_bound:
-        raise SystemExit(f"{title}: DR-0019 cites {cited_bound} at the lowest-scoring corner, "
-                         f"but the draws at {label} give {bound:.2f}")
-    lines += ["",
-              f"Pooled sigma-to-spec (point estimate) {corner_sigma_to_spec(all_vals, meas['limits']):.2f}; "
-              f"lowest per-corner sigma-to-spec {score:.2f} at `{label}` "
-              f"(normal-model 95% lower bound {bound:.2f})."]
+                     f"{g['mean']:.3f} | {g['sigma']:.3f} | {g['worst'][0]:.3f} | "
+                     f"{sigma_margins[g['label']]:+.3f} | {g['ad']:.3f} |"
+                     + (f" {corner_sigma_to_spec(g['vals'], meas['limits']):.2f} | "
+                        f"{sigma_lower_95(corner_sigma_to_spec(g['vals'], meas['limits']), len(g['vals'])):.2f} |"
+                        if dr19 else ""))
+    if dr19:
+        score, label, bound = lowest_bound({g["label"]: g["vals"] for g in groups.values()}, meas["limits"])
+        lines += ["",
+                  f"Pooled sigma-to-spec (point estimate) {corner_sigma_to_spec(all_vals, meas['limits']):.2f}; "
+                  f"lowest per-corner sigma-to-spec {score:.2f} at `{label}` "
+                  f"(normal-model 95% lower bound {bound:.2f}; DR-0019)."]
     return "\n".join(lines) + "\n\n"
 
 
 def outputs() -> dict:
     """path -> text for every file this script writes."""
-    decision = HERE.parents[1] / "spec/decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md"
-    # DR-0019's comparison table cites the computed lower bound in its final column.
-    cited = {}
-    for line in decision.read_text().splitlines():
-        if line.startswith("| T-"):
-            cells = line.strip("|").split("|")
-            cited[cells[0].strip()] = cells[-1].strip()
-    sections = []
-    for title, rel in RECORDS:
-        row = title.split()[0]
-        sections.append(graded_section(title, rel, None if row == "T-10" else cited[row]))
-    body = PREAMBLE + "".join(sections)
+    manifest = json.loads((HERE.parents[1] / "signoff/block-manifest.json").read_text())
+    cited = cited_bounds()
+    for row in DR19_CITED:
+        check_cited(row, cited)
+    body = PREAMBLE + "".join(graded_section(*record, manifest) for record in RECORDS)
     return {HERE / "per_corner.md": body}
 
 
