@@ -3,7 +3,7 @@
   "kind": "mixed-signal",
   "partition_boundary": {
     "analog": "I/O cells: data TX driver and RX receiver, clk/clkb forwarded-clock driver and receiver, pad/ESD structure; cells aib_tx_data, aib_rx_data, aib_tx_clk, aib_rx_clk, aib_pad_esd (design/); nets PAD, PADI, CLK_PAD, CLKB_PAD, VDDIO, VSS",
-    "digital": "aib_channel_dir contains the synthesized lane remaps and aib_datapath DDR registers. The integration must connect DIN/DOUT and the forwarded-clock nets CLK_D/CLKB_D and CLK_O/CLKB_O. The behavioral wrapper models the column's shared OE as input aib_wire_group.oe. The chip integration supplies OE and the weak-pull controls PUN and PD."
+    "digital": "aib_channel_dir contains the synthesized lane remaps and aib_datapath DDR registers. The integration must connect DIN/DOUT and the forwarded-clock nets CLK_D/CLKB_D and CLK_O/CLKB_O. The behavioral wrapper models the column's shared OE as input aib_wire_group.oe and its shared PUN and PD as input aib_wire_group.pull_sel, decoded to the cell inputs pun and pd (DR-0036). The chip integration supplies OE, the pull selection and the physical PUN and PD levels."
   },
   "evidence": {
     "1.digital": {
@@ -115,7 +115,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:2680646fcf6875a9b323357b12d8f7bfdb6eca0a0c82e36215db1030847bce12"
+          "content_hash": "sha256:85686d02f221260cedb29b168a789398404b2ea71fc2d9375da43c9db4a951ee"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
@@ -146,11 +146,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:2495ffe362f99998fce95503a7ef52b9f07c022c71a2e87c147cd5aaf0b9c6db"
+      "content_hash": "sha256:12dbc27d13e5dea5e28e0cf8886e158fabbcc2626508689d7f28d7ae3b2f13a6"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:2495ffe362f99998fce95503a7ef52b9f07c022c71a2e87c147cd5aaf0b9c6db"
+      "content_hash": "sha256:12dbc27d13e5dea5e28e0cf8886e158fabbcc2626508689d7f28d7ae3b2f13a6"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -274,11 +274,11 @@
       },
       {
         "id": "T-15",
-        "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+19.83 ps, one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+38.57 ps), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (+20.16 ps; bounds a 20-lane array only for independent lanes on ideal rails). Still unquantified: resistor and diode mismatch (#524), and layout-dependent skew across the physical 20-lane column and process sigma off typical mean (#535). See DR-0035, sim/mc/README.md and sim/mc/per_corner.md."
+        "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+38.57 ps), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (+20.16 ps; bounds a 20-lane array only for independent lanes on ideal rails). Still unquantified: resistor and diode mismatch (#524), and layout-dependent skew across the physical 20-lane column and process sigma off typical mean (#535). See DR-0035, DR-0037, sim/mc/README.md and sim/mc/per_corner.md."
       },
       {
         "id": "T-16",
-        "gap": "Per-corner 7-sigma mismatch gate unmet on the point estimates with MOS mismatch alone. Resistor and diode mismatch are unquantified (#524). At 40 draws per corner the number of corners that miss remains unresolved (19 of 45 at a one-sided 95 % bound on sigma). See #518, sim/mc/per_corner.md and DR-0035."
+        "gap": "Per-corner 7-sigma mismatch gate unmet with MOS mismatch alone, on the point estimates and at a one-sided 95 % bound on sigma: 2 of 45 corners miss at 1000 draws per corner (ss/1.080V/125C by 1.18 ps, ss/1.080V/27C by 0.68 ps). Resistor and diode mismatch are unquantified (#524). See DR-0037, sim/mc/per_corner.md and DR-0035."
       },
       {
         "id": "T-19"
