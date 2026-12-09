@@ -6,7 +6,7 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-08T12:26:11Z (snapshot; compare against live labels)_
+_Generated: 2026-12-09T17:27:42Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -15,6 +15,8 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#496**: sim: record channel-eye, clock-path and skew MC runs on promoted pads *(held: champion ratification hold)*
 - **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion ratification hold)*
 - **#533**: feat(rtl): decode the weak-pull selection into PUN and PD (DR-0036) *(held: champion ratification hold)*
+- **#537**: feat(sim): re-run T-15/T-16 Monte Carlo at 200/1000 draws per corner with the per-corner window declared (DR-0037) *(held: champion ratification hold)*
+- **#538**: docs(spec): state why T-15 layout-dependent column skew and off-typical process sigma are not covered (DR-0038) *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -50,9 +52,8 @@ Issues currently being built (`loom:building`).
 - **#435**: Re-run channel-eye, clock-path and Monte Carlo records on the promoted diodevdd_2kv pad netlist (DR-0030 follow-up)
 - **#487**: Track RTL control of the T-28 weak pull-up, pull-down and no-pull settings
 - **#518**: T-16 per-corner 7-sigma gate: n=40 per corner cannot resolve the margin; declare window_scope per_corner and raise n
-- **#520**: T-15 item 6 coverage: process Monte Carlo and 20-lane array skew are not shown
 - **#523**: Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23)
-- **#524**: T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread
+- **#535**: T-15 item 6: layout-dependent 20-lane column skew and process sigma off typical mean are unquantified
 
 ## PRs Awaiting Review
 
@@ -68,6 +69,8 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#496**: sim: record channel-eye, clock-path and skew MC runs on promoted pads — closes #435 *(held: champion ratification hold)*
 - **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion ratification hold)*
 - **#533**: feat(rtl): decode the weak-pull selection into PUN and PD (DR-0036) — closes #487 *(held: champion ratification hold)*
+- **#537**: feat(sim): re-run T-15/T-16 Monte Carlo at 200/1000 draws per corner with the per-corner window declared (DR-0037) — closes #518 *(held: champion ratification hold)*
+- **#538**: docs(spec): state why T-15 layout-dependent column skew and off-typical process sigma are not covered (DR-0038) — closes #535 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -86,9 +89,9 @@ Issues carrying `loom:curated`.
 - **#467**: rtl/aib_channel_dir.v:8 header comment is stale after the #247 re-synthesis (fold into the next re-synthesis) *(curated)* *(held)*
 - **#487**: Track RTL control of the T-28 weak pull-up, pull-down and no-pull settings *(curated)*
 - **#518**: T-16 per-corner 7-sigma gate: n=40 per corner cannot resolve the margin; declare window_scope per_corner and raise n *(curated)*
-- **#520**: T-15 item 6 coverage: process Monte Carlo and 20-lane array skew are not shown *(curated)*
 - **#523**: Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23) *(curated)*
-- **#524**: T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread *(curated)*
+- **#524**: T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread *(curated)* *(held)*
+- **#535**: T-15 item 6: layout-dependent 20-lane column skew and process sigma off typical mean are unquantified *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -104,14 +107,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 4 |
+| Operator merge-risk holds | 6 |
 | Very important | 0 |
 | Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 8 |
+| In Progress (`loom:building`) | 7 |
 | Held, no other bucket | 9 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 4 |
+| Approved PRs awaiting merge | 6 |
 | Curated | 16 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |
