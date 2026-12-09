@@ -7,6 +7,9 @@ On the design RTL it shows that the serializer keeps running with `oe = 0` and t
 integrated output-enable and pull controls remains open. T-29 supplies the per-group
 granularity. This record adds integration notes to the T-28 and T-29 rows.
 Filed from #484, the finding F4 of the EE ratification key on #188.
+**Amended by [DR-0036](0036-weak-pull-selection.md)** (#487): the bench has six tests since the
+pull selection was added, and the two controls below now fail 1 of 6 and 6 of 6, the same tests.
+The per-test results in this record are unchanged.
 
 ## Context
 
