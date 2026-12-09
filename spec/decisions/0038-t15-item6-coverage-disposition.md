@@ -67,14 +67,29 @@ today, what bounds what, and which issue owns the route to a number.
      `cornerDIO.lib` holds `dio_tt_stat` and none other (4 sections), and labels its corners
      *typical/mean = tt, −3 sigma = ss, +3 sigma = ff*.
    - `sg13g2_moslv_stat.lib`, `resistors_stat.lib` and `sg13g2_dschottky_nbl1_stat.lib` each
-     define every process parameter as `gauss(<p>_norm, a, n)` with an **absolute** deviation
-     `a`, and each says: *values are one-sigma deviations (1/3 of min-max)*.
+     define every process parameter as `gauss(<p>_norm, a, n)`, and each says: *values are
+     one-sigma deviations (1/3 of min-max)*. The `a` values are absolute 1σ in the library's
+     own terms ((max−min)/6 reproduces them), **but ngspice's `gauss` applies `a` relative to
+     the nominal** (σ = |nom|·`a`; the `agauss` the PDK's `*_mismatch` libs use applies it
+     absolutely). This was probed on ngspice-47 by the ratification EE review (nom 2.0, `a`
+     0.1: `gauss` σ 0.199, `agauss` σ 0.095); this record re-uses that probe and does not repeat
+     it. The tt `_norm` is not 1 for 7 of the 17 lv-nmos parameters (e.g. `ctl` 1.2080, pmos
+     `dphibw` −1.5800), so the σ the typical-mean Monte Carlo actually samples is |`_norm`|·`a`,
+     not `a`. The sampled spread is therefore *wider* than the library's stated 1σ for those
+     parameters with |`_norm`| > 1 and narrower for |`_norm`| < 1; the direction per parameter
+     is set by its `_norm`, and this record does not claim a net direction for the 1.54 to
+     2.90 ps spread. That spread is the measured behaviour of the model as ngspice samples it,
+     which is what the Monte Carlo records.
 
    The PDK's process model is therefore one distribution about the typical mean, and its fixed
-   corners are min–max parameter sets inside that model's parameter space. "The process sigma at
-   ss" is not a quantity the model has: a process point near ss is a draw from the distribution
-   the typical-mean Monte Carlo already samples, and a sigma centred anywhere else would be a
-   model this repo made up. **Decision:** none is made up. What bounds the row instead: the fixed
+   corners are min–max parameter sets (±3σ each, correlated across parameters). "The process
+   sigma at ss" is not a quantity the model has. Nor is a process point near ss a draw the
+   typical-mean Monte Carlo samples: each of the 17 parameters per device is an independent
+   `gauss`, so an ss-like draw (all parameters near their −3σ end at once) has probability of
+   order Φ(−3)^17, which no 100-draw run reaches. The Monte Carlo samples the *uncorrelated*
+   spread about the mean; the corner sets carry the *correlated* shift. The defensible
+   construction is therefore the one below: the fixed-corner mean shift plus the typical-mean
+   spread in quadrature. A sigma centred anywhere else would be a model this repo made up. **Decision:** none is made up. What bounds the row instead: the fixed
    corners bound the mean shift (mismatch Monte Carlo at 45 corners; smallest 7σ margin over the
    four pairs +20.16 ps) and the typical-mean record bounds the process spread (within-point
    sigma 1.54 to 2.90 ps at 100 draws per point). The quadrature estimate of the #520 record
@@ -86,7 +101,16 @@ today, what bounds what, and which issue owns the route to a number.
    temperature (the smallest ratio; rise/fall at `ss/1.080V/-40C`, 6.26 ps against 2.90 ps)
    before any pair's 7σ margin is consumed. That is a tolerance, not a measurement of the
    off-typical sigma, and it inherits the estimate's assumptions: global process independent of
-   per-instance mismatch, and 20 draws per mismatch point.
+   per-instance mismatch, and 20 draws per mismatch point. **A first-order bound exists for
+   the ratio, and it sits inside the tolerance.** The one same-model proxy the records hold is
+   the per-instance mismatch sigma, which the `-arr` report gives at matched supply and
+   temperature for ss and tt: the ss/tt ratio is 0.67 to 1.59 (rise/fall), 0.73 to 1.47
+   (second rise/fall), 0.92 to 1.52 (rise/rise) and 0.62 to 1.53 (fall/fall) over the nine
+   matched points per pair (recomputed with `sim/mc/summarize_t15_coverage.py`'s `by_corner`
+   from the committed report). All are below 2.16x. That is evidence the break-even ratio is
+   not near the corner-to-corner variation of one sigma the models do define; it is **not** a
+   measurement of global-process sigma, which need not scale like mismatch sigma (mismatch is
+   area-scaled and uncorrelated, global process is a shared shift). The gap stays declared.
 
 3. **The T-15 gap stays, narrower.** `spec_rows."6.analog"` keeps the `Item 6 statistical
    coverage open` prefix that `sim/mc/gen_per_corner.py` reads (`check_skew_grade`), stops naming
@@ -105,6 +129,15 @@ today, what bounds what, and which issue owns the route to a number.
   exists to extract.
 - **Running the extracted leg under a dev build or an unpinned `klt` and recording it.** The
   record and the CI re-grade must come from one published pin; the pin is #525's decision.
+  The distinction this rests on: the pin binds the **grader and the extraction deck** (`klt
+  pex`, the `sg13g2` deck hash, the re-grade of a recorded report), which an extracted leg
+  would depend on and which change between 0.9.0 and 0.10.0. It does not bind the ngspice
+  runner. The two records decision 2's bounds rest on (`20261208T144647Z-t15-proc` and `-arr`)
+  were simulated by the batch worker's pre-installed runner `klt 0.10.1.dev1261+g69c117e205e4`
+  with its own ngspice-47, as each `record.json` states; they use no extraction and no deck
+  hash, and the 0.9.0 grader re-derives their margins from the committed reports. They are
+  schematic-level evidence, labelled with the runner they ran under, and are not offered as
+  pin-conformant extracted evidence.
 - **Closing the gap on the pair statistic's union bound.** The bound's assumptions (independent,
   identically distributed lanes on ideal rails) are exactly what the layout part questions.
 - **A `.model dpantenna` shim or a rewritten extracted netlist** to run under the 0.9.0 pin:
