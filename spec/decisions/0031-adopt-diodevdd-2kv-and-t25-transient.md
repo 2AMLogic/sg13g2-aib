@@ -302,8 +302,8 @@ T-24 and T-16 rechecks to the next increment. Its data RX schematic capacitance 
   [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
 - The current channel-eye (#498) and clock-path (#435) records await item 5 citation. T-01 stays open: the archived records pass only the historical edge-count check, and a graded record (`t01_bit_errors`) is required.
   The RX skew mismatch records from #435 cannot close item 6 because their controls missed
-  the seeded degradation. #493 tracks a control whose seed is sized from the node-specific
-  sweep (see `sim/mc/README.md`). See "Promoted-pad
+  the seeded degradation. The replacement control, sized from the node-specific sweep, was
+  adopted by DR-0035 (#493, closed; see `sim/mc/README.md`). See "Promoted-pad
   requalification" for the records on both cells.
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.
@@ -395,8 +395,8 @@ original #435 campaigns on both cells.
   the T-15 pooled sample fails the normality test. The nominal gate also runs at nominal
   channel R/C only (`ch_kr=ch_kc=1`); no corner carries channel spread, so the
   sigma-to-spec figures exclude it. The per-corner sigmas come from n=40 draws and are
-  point estimates without an interval. #493 tracks a replacement control whose seed is
-  sized from the node-specific sweep.
+  point estimates without an interval. (Superseded by DR-0035: the replacement control,
+  sized from the node-specific sweep, was adopted under #493, now closed.)
   **Why a larger seed at `rxi` cannot be the recorded fix (EE-key re-derivation, #496).**
   The seed at `rxi` is isolated from the timed node `rxp` by `XResd` (`rppd w=2u l=1u`, 0.5
   sq: about 129 ohm at the 258 ohm/sq the LVS reference's `rppd` lines imply, 164.6 ohm on the
@@ -408,6 +408,7 @@ original #435 campaigns on both cells.
   conclusion that the control must perturb the timed path (`rxp`) was then measured by the
   #495 sweep (+43.20 / -36.37 ps per move at `rxp`) and adopted by DR-0035.
 
-The corrected channel-eye and clock-path records await item 5 citation; T-01 additionally awaits a graded run. Item 6 requires
-a detecting control. The LVS extractor alignment and redraw remain open, as does the T-12
+The corrected channel-eye and clock-path records await item 5 citation; T-01 additionally awaits a graded run. A detecting control
+now exists (DR-0035); item 6 stays unmet because T-16 misses the 7-sigma mismatch gate at 2 of 45
+corners at 1000 draws per corner (DR-0037). The LVS extractor alignment and redraw remain open, as does the T-12
 (0.1 pF) and T-24 (100 fF) reconciliation, which needs its own decision record.

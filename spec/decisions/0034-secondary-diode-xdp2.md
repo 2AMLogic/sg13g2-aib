@@ -244,7 +244,10 @@ no row) reads **22.978 ps at the 108.9 fF pin-plus-landing total**, 0.022 ps bel
 fixture's 23.000 ps, and still passing. The declared-load records' T-17 -0.414 %, T-18 and T-26
 values are not covered by that record and remain unquantified at this load. `spec/channel-model.md`
 states the same record; its remark that the physical-load grid is "the record T-16 is cited from"
-described the citation withdrawn above. The pin-plus-landing total itself (about 109 fF) remains
+described the citation withdrawn above. The record's own README
+(`.../20261208T052926Z-t16-landing/README.md`, lines 5 and 91) still says T-16's `SIM` leg is cited
+from the grid; it is a frozen record file (`check_sim_append_only.py`), so that statement is
+superseded here, not edited. The pin-plus-landing total itself (about 109 fF) remains
 an estimate against T-24's 100 fF and T-12's 0.1 pF; no extraction exists.
 The pooled T-16 mismatch statistics, their per-corner reading and the controls are in
 DR-0031 "Promoted-pad requalification" and DR-0035 / DR-0037; item 6 remains unmet.
