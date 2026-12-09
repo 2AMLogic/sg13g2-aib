@@ -55,7 +55,7 @@ own capacitance at the far pin
 target, and neither T-12's 0.1 pF nor T-24's 100 fF changes. Two things the table does
 establish, for whoever cites the row:
 
-- The physical-load grid, the record T-16 is cited from, carries no landing; the landing
+- The physical-load grid, the record T-16 was cited from until DR-0034's amendment withdrew that citation, carries no landing; the landing
   costs 0.35-0.44 ps of the margin it reports.
 - The declared 0.1 pF is **not strictly the conservative fixture**. It bounds the 22.3 fF
   landing, whose 23.076 ps lies between the two committed fixtures, and at the full 108.9 fF

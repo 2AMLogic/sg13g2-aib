@@ -81,11 +81,11 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   PVT-FULL as the schematic estimate, 20.3 / 23.5 / 30.8 fF of it the secondary clamp. On the
   same pad, the positive 0.5 A T-25 pulse takes PADI to 2.338 V powered and 1.138 V unpowered
   against 3.5 V, with 23.4 mA in `XDp2` (`sim/esd-transient/records/20261205T073253Z/`);
-  it took 6.346 V and 5.146 V on the antenna diode. T-16's single-instance SIM leg keeps
-  23.0 ps of margin at the channel R/C spread on this cell
-  (`sim/channel-eye/records/20261205T111232Z-ch-spread/`; the physical-connection grid
-  `20261205T075053Z-t16-xdp2-grid/` gives 23.42 ps in that connection only, and that deck carries no pad
-  landing, which costs the binding corner a further 0.35-0.44 ps). `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
+  it took 6.346 V and 5.146 V on the antenna diode. T-16's single-instance SIM leg is a declared gap: the declared-load spread
+  (`sim/channel-eye/records/20261205T111232Z-ch-spread/`, 23.0 ps) copies the far pin and so
+  does not load the line with the receiver or `XDp2`, and the physical-connection grid
+  `20261205T075053Z-t16-xdp2-grid/` (23.42 ps) carries no pad landing. At the estimated 108.9 fF
+  the binding corner reads 22.978 ps (`20261208T052926Z-t16-landing/`, cited as no row). `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
   predates it). Layout is stale against this cell (#435).
 - `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). On the earlier antenna-diode pad, the channel-bench T-16 margin at the
   declared kr = kc = 1.2 corner was 1.331 ps; with this change the worst margin over PVT-FULL x the four

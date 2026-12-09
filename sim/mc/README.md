@@ -7,21 +7,20 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 |---|---|---|
 | T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
 | T-13, T-14 TX skew | not done | #136 |
-| T-15 RX data-to-data skew (CH) | DR-0034 pooled nominal gate passes. Item 6 remains unmet (control `not_detected`). | `records/20261205T101615Z-t15/` (the #435 re-run on the DR-0034 cell; the same campaign on the DR-0031 cell is `20261205T092659Z-t15/`, which supersedes `20261123T093311Z-t15/`, the #398 re-run on the split cells, itself superseding `20261120T202400Z-t15/`) |
-| T-16 RX data-to-clock skew (CH) | DR-0034 pooled nominal gate passes. Item 6 remains unmet (control `not_detected`). | `records/20261205T101615Z-t16/` (the #435 re-run on the DR-0034 cell; the same campaign on the DR-0031 cell is `20261205T092659Z-t16/`, which supersedes `20261123T093311Z-t16/`, the #398 re-run on the split cells, itself superseding `20261120T202400Z-t16/`) |
+| T-15 RX data-to-data skew (CH) | **pair gate passes: MOS mismatch, process MC, four edge combinations** (#535 open) | `records/20261208T151641Z-t15/` (200 draws per corner with the per-corner window declared), `records/20261208T144647Z-t15-proc/`, `records/20261208T144647Z-t15-arr/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersede `records/20261123T093311Z-t15/` and `records/20261205T103200Z-t15/`, which stay as append-only evidence) |
+| T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet at 2 of 45 corners** | `records/20261208T151641Z-t16/` (1000 draws per corner with the per-corner window declared, the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261205T103200Z-t16/`, which stays as append-only evidence) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
-The manifest declares all six under `spec_rows."6.analog"`; the four open rows (T-13 to T-16) are declared
-`gap`s, and since the #398 adoption T-19 is the one recorded failure (the adopted cell's slow
-asymmetric output edge widens the capture aperture past the 150 ps row at the low-supply ss/sf
-corners; #190 tracks the output-stage work), so item 6 / analog reads on that failure plus the
-declared gap set. T-10 passes.
+Item `6.analog` declares gaps for T-13 and T-14 (awaiting campaigns), for T-15 (statistical coverage open) and for T-16
+(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The T-15 and T-16 requests enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Issue #524 tracks resistor and diode mismatch (T-15 and T-16), and #535 tracks layout-dependent 20-lane column skew and process sigma off typical mean (DR-0035). T-19 fails because the adopted
+cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
+ss/sf corners. Issue #190 tracks the output stage.
 
 ## Method
 
-`gen_mc.py` writes one nominal and one negative-control `klt sim` request per row, and the
-T-10 control bench `tb_t10_ctl.cir` and the T-15 / T-16 control benches `tb_t1{5,6}_ctl.cir`
-(`--check` for staleness; CI runs it). Each request is the
+`gen_mc.py` writes one nominal and one negative-control `klt sim` request per row, the
+T-10 control bench `tb_t10_ctl.cir`, the T-15 / T-16 control benches `tb_t1{5,6}_ctl.cir` and the
+T-15 / T-16 control sizing sweep (`--check` for staleness; CI runs it). Each request is the
 45-corner PVT-FULL grid of `sim/pvt_full.py` with `mos_<corner>_mismatch` process sections (the
 PDK's per-instance mismatch sections), `monte_carlo.vary: mismatch`, a recorded seed, and goes to
 the batch fleet; the negative control is a bench copy of the cell with a seeded degradation. The
@@ -41,11 +40,20 @@ python3 -I sim/harness/write_record.py sim/mc/records/<stamp>-<row> --scrub-only
 `klt yield` needs the `yield` extra (`klayout-tools[yield]`), which resolves for 0.9.0 in a
 throwaway `uvx` environment.
 
+The T-15 / T-16 requests carry their own shard plan in the `batch` block (`job_timeout_s`,
+`max_units_per_job`, `max_concurrent_jobs`; `gen_mc.py`), so those two rows run without
+`--max-units-per-job`: a stated whole-job bound replaces the serial one, which at `timeout_s` 10
+caps a job near 348 units and would split the 2026-12-08 campaigns into 156 fleet launches. The
+2026-12-08 records were run with klt 0.10.0 as the client, the version the fleet's sim image pins;
+a 0.9.0 client is refused before any simulation (`batch_runner_version_mismatch`, #525), so the
+`signoff/KLT_VERSION` pin could not run them.
+
 Each committed `report.json.gz` holds one entry per corner and draw. `gen_per_corner.py` reads
-the T-10 failing record and the two T-15/T-16 re-run records and regenerates [`per_corner.md`](per_corner.md) -- per corner, the
-draw count, mean, sample sigma (n-1, as `klt`), margin-ranked worst draw and draws outside the
-row's limits, with the pooled totals cross-checked against the record (`--check` in CI;
-`klt yield` itself pools the corners and cannot answer this).
+the T-10 record and the current T-15 / T-16 records and regenerates [`per_corner.md`](per_corner.md) -- per corner, the
+draw count, mean, sample sigma (n-1, as `klt`), margin-ranked worst draw, draws outside the
+row's limits, and nominal sigma-window margin. CI cross-checks the reported statistics, the
+T-15/T-16 item 6 grades and, where the request declared it, `klt sim`'s own per-corner sigma
+window against the per-corner draws.
 
 ## T-10
 
@@ -101,7 +109,9 @@ minus A's rising mid-rail crossing of the RX pad node. `tb_t16.cir`: lane A rise
 center-aligned clock pair (`rxc - rxcb`) rises 500 ps later; the graded quantity is data-to-clock
 delay minus the nominal 0.5 UI. Measured cost is about 0.5 s (T-15) and 0.7 s (T-16) of ngspice
 per unit, against about 22 s per corner for the PRBS bench. Limits +-60 ps / +-30 ps, `target_sigma` 7
-(signed difference; see below). 45 corners, seeds 4415 / 4420, negative-control seeds 4416 / 4421.
+(signed difference; see below). 45 corners, seeds 4415 / 4420, negative-control seeds 4416 / 4421;
+200 / 1000 draws per corner since the 2026-12-08 re-run (20 / 40 before it), with the window declared
+to `klt sim` as `monte_carlo.window_scope: "per_corner"` with `k_sigma: 7`.
 Both supplies of every block move together on the grid (`vdd_*` in lockstep, as the channel-eye grid).
 
 `tb_t15_ctl.cir` and `tb_t16_ctl.cir` are generated from their nominal benches, not kept as
@@ -111,11 +121,18 @@ header's first line; everything else is copied verbatim. A stimulus edit therefo
 control on regeneration, and one that is not regenerated fails `gen_mc.py --check` on the control
 instead of moving the yield comparison by something other than the seeded defect.
 
-N from the `klt yield` sample-size verdict of a 20-draw pilot (confidence 0.95, CI half-width
-0.01): T-15 needs 170 (900 recorded, the pilot run itself); T-16 needs 1318 (`required_n` in `record.json` and `yield.json`), so 40 draws per corner
-(1800) were run (verdict sufficient, observed half-width 0.0088). Negative control: an extra 500 fF
-at the degraded lane's receiver input (`edge_lane_deg.inc`, not design evidence), 900 samples each,
-detected for both rows on the original bench. Both rows ran on the batch fleet (`--backend batch --wait-for-capacity 600`).
+N: the `klt yield` sample-size verdict of a 20-draw pilot (confidence 0.95, CI half-width 0.01)
+asked for 170 draws on T-15 and 1318 on T-16 (`required_n` in `record.json` and `yield.json`),
+which 20 and 40 draws per corner met (verdict sufficient, observed half-width 0.0088); that count
+sizes the pooled diagnostic. The per-corner 7-sigma window is graded on each corner's own sigma,
+whose standard error is about 1/sqrt(2n) (11 % at n = 40), so since the 2026-12-08 re-run (#518,
+DR-0037) the count is chosen for the window: 200 draws per corner on T-15 and 1000 on T-16, the
+sibling precedent's count (gf180-gate-driver DR-0025), at which the one-sided 95 % upper bound on
+sigma moves the 7-sigma edge by 2.6 ps and 1.0 ps at the binding corners, against margins of
++22.98 ps and -1.18 ps. Negative control: an extra 500 fF
+at the degraded lane's receiver input (`edge_lane_deg.inc`, not design evidence; the 2026-11
+defect, replaced below), 900 samples each, detected for both rows on the benches of the time.
+Both rows ran on the batch fleet (`--backend batch --wait-for-capacity 600`).
 The 2026-11-20 re-run (#385) kept these counts and seeds; its zero-failure verdict
 (`clopper-pearson-zero-failures`) asks 183 on both rows, far below what is recorded, and both
 controls are detected again. One of the T-16 nominal shards was lost to an S3 upload failure on
@@ -152,126 +169,94 @@ t16-mixed leg predicted for the split. The RX-pin T-16 value is not the receiver
 margin; the two-edge DDR disposition at the receiver outputs is recorded in
 `design/README.md` from the clock-path record.
 
-**2026-12-05 re-run (#435).** Both pooled nominal gates pass on the DR-0034 cell. The
-controls read `not_detected`, so item 6 remains unmet for both rows. Records `records/20261205T101615Z-t15/` and
-`...-t16/`, the committed requests at the #398 counts and seeds, on the
-current cell `design/aib_pad_esd.spice` at `415582ef` (`XDp1` and `XDp2` = `diodevdd_2kv`,
-DR-0034): every report's `environment.netlist_closure` names that hash. The same campaign
-was first run on the DR-0031 cell (`3cb704eb`, `XDp2` = `dpantenna`), records
-`records/20261205T092659Z-t15/` and `...-t16/`, which PR #492 overtook while they were on the
-fleet. Both campaigns ran on the batch fleet (`--backend batch --wait-for-capacity 600
---max-units-per-job 348`, ngspice-47, runner klt 0.9.0; job ids in each `record.json`), with
-0 errored draws in all eight reports and no `--resume`.
+### T-15 process Monte Carlo and edge coverage (#520)
 
-| Record | Nominal, pooled over 45 corners | Sigma-to-spec (lower bound) against 7 | Worst draw | Negative control |
-|---|---|---|---:|---|
-| DR-0034 cell, T-15 | mean +2.0 ps, sigma 5.6 ps | 10.4 (9.9) | +17.0 ps | mean +22.3 ps, 0 of 900 outside +-60 ps, `not_detected` |
-| DR-0034 cell, T-16 | mean +1.2 ps, sigma 3.7 ps | 7.7 (7.4) | +13.3 ps | mean -15.6 ps, 2 of 900 outside +-30 ps, `not_detected` |
-| DR-0031 cell, T-15 | mean +1.0 ps, sigma 5.5 ps | 10.8 (10.3) | -15.3 ps | mean +22.5 ps, 0 of 900 outside +-60 ps, `not_detected` |
-| DR-0031 cell, T-16 | mean +0.8 ps, sigma 3.6 ps | 8.0 (7.7) | +12.3 ps | mean -17.2 ps, 4 of 900 outside +-30 ps, `not_detected` |
+Two records close the item 6 coverage gaps the 2026-12-05 record left open. Both are simulated, pre-layout, on the nominal channel (CH-3MM-RC) and the DR-0034 pad: they hold for the **modeled channel**, not for the wire-bond loopback (which does not observe RX-input skew). Every figure below is recomputed from the committed `report.json.gz` by `python3 -I sim/mc/summarize_t15_coverage.py`. The 7σ margin is `60 - |mean| - 7 sigma` ps per PVT point. Both ran on the batch fleet (`klt sim --wait-for-capacity 600`); `gen_mc.py` writes `request_t15_proc.json`, `request_t15_arr.json` and `tb_t15_arr.cir`.
 
-The 7-sigma gate uses the lower confidence bound of the pooled estimate across 45 corners.
-Every nominal draw on both cells lies within its row's limits. For T-16, the two corners
-below seven individually are the same on both cells. Their point estimates use the distance
-from the corner mean to the nearer ±30 ps limit, divided by that corner's sample sigma.
+**Process Monte Carlo** (`records/20261208T144647Z-t15-proc/`, `monte_carlo.vary: "process"`, seed 4430). The PDK's statistical sections for the typical mean (`mos_tt_stat`, `res_typ_stat`, `dio_tt_stat`; the PDK says to use only that file for process Monte Carlo) draw global parameters once per sample, so both lanes see the same process point. Varied: the MOS, poly-resistor and diode statistical parameters. Fixed: per-instance mismatch (off in these sections; the #495 record has it), the channel model and the supply and temperature of each point. 100 draws at each of the 9 supply x temperature points of PVT-FULL (900, none errored). Pooled mean +2.18 ps, sigma 2.34 ps (within-point 1.54 to 2.90 ps), no draw outside -10.2 to +8.1 ps. Smallest 7σ margin **+38.57 ps** at 1.080 V / -40 C (+35.86 ps with each sigma at its one-sided 95 % bound). The skew is nearly common-mode in global process, against 5.6 ps from mismatch. This record does not repeat the ss, ff, sf and fs corners: the PDK has no statistical sections for them, and the five fixed corners of the #495 record carry the mean shift.
 
-| T-16 cell | Pooled sigma-to-spec (lower bound) | ss / 1.08 V / −40 °C | sf / 1.08 V / 27 °C | Corners below seven |
-|---|---|---:|---:|---:|
-| DR-0034 | 7.69 (7.43) | 6.20 | 6.60 | 2/45 |
-| DR-0031 | 8.01 (7.75) | 6.49 | 6.64 | 2/45 |
+**Edge combinations and array** (`records/20261208T144647Z-t15-arr/`, `tb_t15_arr.cir`, seed 4431). One bench with four independent lanes (two rising, two falling, each with its own MOS mismatch draw) on the 45-corner grid, 20 draws per point (900), yields rise/fall (`rf`, `rf2`), rise/rise (`rr`) and fall/fall (`ff`) pair skews in every draw; fall/rise is the negative of rise/fall and the limit is symmetric. Smallest 7σ margins: rf +22.56 ps, rf2 **+20.16 ps** (ss / 1.080 V / 125 C), rr +20.38 ps (ss / 1.080 V / -40 C), ff +38.37 ps; at the 95 % sigma bound the minimum is +6.35 ps (rr). The rise/fall within-point sigma (2.90 ps rms) matches the 2.86 ps predicted from the same-edge pairs, as independent lanes give. Adding the process sigma of the matching supply and temperature point in quadrature to each mismatch point (an estimate that takes global process and mismatch as independent) leaves **+15.29 ps** as the smallest margin (rr).
 
-For T-15 on both cells, the pooled sample rejects normality (Anderson–Darling critical
-value 0.787): A²* = 0.9012 on DR-0034 and 1.0886 on DR-0031, the stronger rejection. The
-10.4 (DR-0034) and 10.8 (DR-0031) sigma-to-spec figures are indicative only. On each cell
-all 900 nominal draws meet ±60 ps, giving an empirical yield of at least 99.5910% at 95%
-confidence (Clopper–Pearson).
-The margin-ranked worst draws on DR-0034 occur at `ss/1.200V/125C` (T-15) and
-`ss/1.080V/27C` (T-16). [Per-corner means and sigmas](per_corner.md)
+*Array.* This is the "bound by the pair statistic" route, not a 20-lane transistor-level run (about 5x the cost, and not shown to be necessary). For 20 lanes with independent, identically distributed lane delays every one of the 190 pairs has the measured pair sigma, so a spread above 60 ps needs one pair above it: at the 7σ gate that is at most 190 x 2.6e-12 = 4.9e-10 (Gaussian two-sided tail). Assumptions: independent identically distributed lanes; ideal rails with no supply, ground or substrate coupling (lanes of one edge direction share a source, as one on-die rail would); a Gaussian tail, checked against the empirical range (rr -12.6 to +12.9 ps, no draw outside +-60 ps). **Not covered**, and tracked in #535: a systematic gradient along the physical column and coupling through the extracted layout, and process sigma off typical mean. Resistor and diode mismatch stays with #524. The `klt sim` reports read `pass_partial` only because this klt does not recognise the `target_sigma` limit key; the runner was klt 0.10.1.dev1261 (the worker's tool), not the 0.9.0 pin, for these two runs. One `--batch-set` submission of the array request was reclaimed by Spot and produced no report; the request was resubmitted alone (`klt-sim-7fb6e02b615b`).
 
 ### The negative controls on the promoted pad
 
-On the DR-0034 cell the T-15 control's 900 draws shift to mean +22.3 ps (sigma 8.9 ps, range
-+1.8 to +51.8 ps) with **0** outside +-60 ps, and the T-16 control's to mean -15.6 ps (sigma
-4.7 ps, range -32.8 to -0.6 ps) with **2 of 900** outside +-30 ps. On the DR-0031 cell:
-+22.5 ps (sigma 8.8 ps, range +2.6 to +51.5 ps) with **0** outside, and -17.2 ps (sigma 4.8
-ps, range -35.3 to -2.2 ps) with **4 of 900** outside. `klt yield` reports all four
-`not_detected`: none of the controls' empirical yields (1.0000, 1.0000; 0.9978, 0.9956) is
-distinguishable from its nominal's. In the #398 records the same controls read +64.3 ps with
-663 of 900 outside and -65.5 ps with 900 of 900 outside.
+**2026-12-05 re-run (#493, DR-0035, `records/20261205T103200Z-t15/`, `...-t16/`): T-15
+meets the per-corner 7σ gate, T-16 misses it on the point estimates (19 of 45 corners at a
+one-sided 95 % bound on sigma; #518), and both controls detect.** On the DR-0034 pad with the implemented TX on PAD, all four reports have zero
+errored draws. T-15's smallest 7σ margin is +19.83 ps at `ss/1.080V/125C`.
+T-16's point-estimate upper window edge reaches +33.37 ps at its binding corner
+`ss/1.080V/-40C`, outside ±30 ps by less than the ±3.4 ps uncertainty of a 40-draw sigma. See [the per-corner tables](per_corner.md).
+All 900 T-15 and 1800 T-16 nominal draws are within their limits. The worst
+observed draws are +17.0 ps and +13.3 ps. The pooled sigma-to-spec estimates
+are 10.37 (lower bound 9.88) and 7.69 (lower bound 7.43). T-16's pooled lower
+bound was 8.38 on 2026-11-23. The pad diode, `XResd`, TX connection and `XDp2`
+all changed between the two campaigns.
 
-The control bench places `Cdeg` on `rxi`, behind the pad's `XResd`. T-15 times the
-degraded lane B at `rxb` and T-16 times lane A at `rxa`. Both are the pad-side `rxp`
-terminal. The RX-side series resistor `XResd` is constant across the eight probe rows below
-(`Cdeg` sits behind it and the timed node is `rxp` in all of them), so it does not
-explain the difference between detecting and non-detecting rows. The TX-side `XResd`
-(`rppd`, about 130-150 ohm) against the channel's 16.5 ohm total is a different factor:
-a shift of R_upstream x delta-C scales roughly 3x with it, which matches 54.5-65.5 ps
-(inner-node drive) against 14.3-30.1 ps (PAD drive). The #398 record's `edge_lane.inc`
-(TX on `txi`) already evidences the TX-connection change. This is a relationship, not a
-measured cause. In the single-corner probe below, the control shift
-is large only with the inner-node TX drive and small with direct PAD drive; the probe's decks
-and waveforms were not recorded, so *why* direct PAD drive hides the seed (for example the
-shared `XResd` path) is a hypothesis, not a measured cause. The archived runs establish only
-that all four controls missed. The DR-0034
-sample means are +2.0132 ps nominal and +22.2616 ps seeded, so the 0.5 pF at `rxi` moved the
-T-15 mean by +20.2484 ps (the +22.3 ps above is the absolute control mean, not a
-sensitivity). The node-specific sizing sweep in #495 (TT / 1.20 V / 27 °C) measures
-+18.81 ps (T-15) and -16.25 ps (T-16) per move at `rxi`, and +43.20 ps and -36.37 ps at `rxp`,
-so the effect is attenuated at `rxi` relative to `rxp`. #493 must size its seed from that
-node-specific sweep (PR #495 uses 1.5 pF at the pad node), not from the relocation alone. The
-attribution to the TX change is provisional (see the unrecorded probe below).
+**2026-12-08 re-run (#518, DR-0037, `records/20261208T151641Z-t15/`, `...-t16/`): T-16 misses
+the per-corner 7σ gate at 2 of 45 corners on the point estimates and at the same 2 corners
+under a one-sided 95 % bound on sigma; T-15 passes at every corner under both readings.** Same
+benches, cells and seeds as 2026-12-05, at 200 (T-15) and 1000 (T-16) draws per corner with
+`window_scope: "per_corner"` / `k_sigma: 7` declared, so `klt sim` grades every corner's window
+itself (`by_corner[].sigma_window`, `failing_corners`) and `gen_per_corner.py` checks its windows
+against its own. Every corner's first 20 (T-15) or 40 (T-16) draws and all 900 control draws on
+each row reproduce the 2026-12-05 record bit for bit. T-16's two missing corners are
+`ss/1.080V/125C` (margin -1.18 ps) and `ss/1.080V/27C` (-0.68 ps); at the bound (sigma x 1.0383
+at n = 1000) they miss by 2.22 ps and 1.67 ps, and `ss/1.080V/-40C` sits +0.44 ps above the
+gate. They are not the corners the 40-draw record named: `ss/1.080V/-40C` (-3.37 ps) and
+`sf/1.080V/27C` (-1.82 ps) read +1.40 ps and +5.05 ps at 1000 draws, their 40-draw sigmas having
+been 19 % and 27 % high, while the two corners that now bind sat +0.17 ps and +1.83 ps inside the
+gate at 40 draws. The 2026-12-05 verdict (unmet) stands; its corner count (2, then 19 under the
+bound) did not survive it, and the count is now 2 under either reading, outside the uncertainty
+of a 40-draw sigma. T-15's smallest margin is +22.98 ps at `ss/1.080V/125C` (+20.38 ps under the
+bound). Pooled diagnostics: T-15 mean +2.2 ps, sigma 5.6 ps, sigma-to-spec 10.32 (lower bound
+10.17); T-16 mean +1.1 ps, sigma 3.6 ps, 7.94 (7.88). No draw is outside its limit (worst +21.9 ps
+and +20.3 ps) and both controls detect exactly as before. Both rows ran on the batch fleet with
+klt 0.10.0 as client and runner, in one (T-15) and six (T-16) shard jobs. See
+[the per-corner tables](per_corner.md).
 
-Two departures from the gf180-io-ring precedent are recorded, not reconciled. Its controls
-perturb DUT sizing; these seed a load at a node behind a series resistor, which is why they
-do not detect (the `XResd` time constant is about 65-82 ps against the 100 ps ramp, so the
-pad-node shift saturates; see DR-0031). Its yield gate (0.98 at n=300, Clopper-Pearson bound
-0.988) is one its n supports, whereas these pooled gates use a normal-fit sigma-to-spec that
-the T-15 sample does not support (above); cite the empirical bound at n=900. #493 should
-adopt a DUT-side or timed-path control.
+**The control's seeded defect is now an extra 1.5 pF at the degraded lane's receiver pad
+node** (`rxp`; `Cdeg` in `edge_lane_deg.inc`), 2.5x the channel's 0.6 pF of distributed capacitance and 15x the 0.1 pF far-end load
+declared at the receiver pin (T-24). Through 2026-12-05 the `edge_lane_deg.inc` header said
+"2.5x the channel's own 0.6 pF" and "no size of it detects"; both were superseded by this paragraph
+and DR-0035 (the second holds only at the sizing corner up to 8 pF), and the 2026-12-08 re-run
+corrected the header (#518). The header is inside the hash `check_netlist_closure` pins into both
+control reports, so the 2026-12-05 record copies keep the old one, as they were run. Through
+2026-11-23 it was 500 fF at `rxi`, the receiver input behind `XResd`. PR #374 (DR-0031) gave
+the bench the implemented `aib_tx_data`, which drives PAD directly instead of through a
+second `XResd`, and on that bench the old control no longer detects: the #435 re-run read
+`not_detected` on both rows (T-15 0 of 900 and T-16 4 of 900 degraded draws outside the limit;
+issue #493). Both benches time the mid-rail crossing of the RX pad node, and a capacitor behind
+`XResd` (about 165 ohm) loads that node only through the resistor. The single-corner sizing
+sweep `records/20261205T103000Z-ctl-sizing/` shows the consequence (mos_tt, 1.20 V, 27 C, no
+Monte Carlo; `gen_mc.py` derives its decks from the two control benches, so it stays a sweep
+of the bench the controls run):
 
-Mismatch coverage: MOS only, as for T-10 -- the per-lane `XResd` `rppd` and the pad diodes
-carry no independent pair mismatch in this model set. T-16's modeled standard deviation is
-3.7427 ps; 7.6855 is the dimensionless distance to the nearer limit, (30 - 1.2352) / 3.7427,
-and 7.4302 is the lower confidence bound on that modeled margin, valid for the MOS-only model.
-Added independent mismatch could widen the timing spread and shrink the margin.
+| seeded node | extra capacitance | T-15 shift | T-16 shift |
+|---|---:|---:|---:|
+| `rxi` (2026-11 defect) | 0.5 pF | +18.8 ps | -16.2 ps |
+| `rxi` | 8 pF | +31.7 ps | -26.5 ps |
+| `rxp` (adopted) | 0.5 pF | +43.2 ps (0.72x) | -36.4 ps (1.21x) |
+| `rxp` | 1 pF | +85.9 ps (1.43x) | -73.3 ps (2.44x) |
+| `rxp` | **1.5 pF** | **+124.2 ps (2.07x)** | **-108.4 ps (3.61x)** |
+| `rxp` | 2 pF | +162.5 ps (2.71x) | -142.3 ps (4.74x) |
 
-A local single-corner probe varied the three inputs changed by #374 (`mos_tt`, 1.20 V,
-27 °C, no Monte Carlo, `klt` 0.9.0). Its decks and waveforms were unrecorded, so attribution
-of the change to a particular factor is provisional.
+Shift is against the healthy lane at the same corner; the ratio is to the row's limit (+-60 ps
+/ +-30 ps). At `rxi` the shift converges instead of growing: 16x the 2026-11 size is still
+inside both limits at the sizing corner, so no size up to 8 pF detects there (no other corner was swept at `rxi`). At `rxp` it grows with
+the capacitance. **1.5 pF is the smallest sweep point at which both rows clear their limit by
+at least 2x at the sizing corner**, and the margin holds over the grid: every control draw at
+every corner is outside its limit (T-15 control mean +134.1 ps, range +81.8 to +212.4 ps;
+T-16 -109.0 ps, range -164.8 to -72.9 ps), and the corner with the smallest absolute control mean, `ff/1.320V/-40C`,
+still clears it by 1.42x (T-15, mean +85.3 ps) and 2.62x (T-16, mean -78.6 ps). `klt yield`
+reports `detected` for both (control yield 0 of 900 against nominal 1.0). Not established: the
+smallest defect either bench detects.
 
-| factor | old (the #398 records) | new (`e45007e`, the DR-0031 cell) |
-|---|---|---|
-| pad diode `XDp1` | `dpantenna` 4.5 µm x 4.5 µm (`design/aib_pad_esd.spice` at `e47bb80`) | `diodevdd_2kv` (`XDp2` the 2 µm x 2 µm `dpantenna` in both) |
-| TX connection | the TX drives the inner node through `XResd` | the TX drives PAD directly |
-| channel fixture | `chan_rlc` at its default `cfar` = 0.1 pF, RX attached directly | `channel_link.inc`, `ch_device_load=1` (`cfar` = 0) |
-
-Skew at that corner in ps (T-15: B's fall minus A's rise; T-16: data-to-clock minus 0.5 UI):
-
-| pad | TX | fixture | T-15 control | T-16 control | T-15 nominal | T-16 nominal |
-|---|---|---|---:|---:|---:|---:|
-| old | inner | old | +64.6 | -68.2 | +1.0 | -2.7 |
-| old | inner | new | +60.0 | -64.7 | +5.5 | -1.6 |
-| old | PAD | old | +18.8 | -11.7 | +0.4 | +2.6 |
-| old | PAD | new | +25.0 | -13.9 | -5.1 | +3.1 |
-| new | inner | old | +65.0 | -63.4 | +1.5 | +0.8 |
-| new | inner | new | +63.3 | -65.8 | -0.8 | -1.3 |
-| new | PAD | old | +24.3 | -16.6 | +6.1 | -0.5 |
-| new | PAD | new | +18.2 | -16.9 | +0.4 | +0.5 |
-
-The control shift is the control skew minus the nominal skew for the same configuration
-(the table's control columns are skews, not shifts). Subtracting row by row, the absolute
-shift is 54.5–65.5 ps with the inner-node TX drive and 14.3–30.1 ps with direct PAD drive,
-across both metrics (for example old pad, PAD drive, new fixture, T-15: +25.0 − (−5.1) =
-+30.1 ps). The 60–68 ps to 12–25 ps range quoted earlier compared the control skews'
-magnitudes and is withdrawn.
-
-**Erratum on the control's size.** The four archived decks (`edge_lane_deg.inc` and the
-`yield.json` / `samples.json` descriptions in the `20261205T092659Z-t15`, `-t16` and
-`20261205T101615Z-t15`, `-t16` records) call `Cdeg rxi 0 500f` "about 2.5x the channel's own
-0.6 pF". The ratio is 500 fF / 600 fF = **0.83x**. The decks and grader output are append-only
-evidence and are left as run; read that wording as 0.83x.
-The committed yield reports establish the missed controls on both cells. Citing any of
-those four reports would grade item 6 `unmet` / `negative_control_not_detected`.
+**The T-13 / T-14 TX-skew controls (#136) do not share the exposure.** They seed 2 pF on the
+measured TX pad node itself, with no resistor between the seeded node and the timed one. A
+single-corner probe of their direct-drive decks (PR #168 head `ed250dc`, mos_tt, 1.20 V, 27 C,
+local, unrecorded) reads +159.0 ps on T-13 (3.97x the +-40 ps limit) and -146.5 ps on T-14
+(7.33x the +-20 ps limit), so no change is carried into #136 or #447 beyond this reading.
 
 ## T-19 (receiver capture window, BOTH)
 
@@ -321,8 +306,9 @@ append-only evidence; nothing was tuned.
 
 ## Assumptions for ratification (not in the spec)
 
-- The skew and capture rows (open, #136 to #138) read "14 sigma peak-to-peak" as a signed
-  lane-to-lane difference with limits +-bound and `target_sigma` 7.
+- The TX skew campaigns (#136) interpret "14 sigma peak-to-peak" as a signed
+  lane-to-lane difference with limits +-bound and `target_sigma` 7. For RX skew,
+  the per-corner rule is in [DR-0035](../../spec/decisions/0035-t15-t16-negative-control-seeds-the-receiver-pad-node.md).
 - T-19 (#138) is a one-sided width limit (150 ps) graded at `target_sigma` 7, the one-sided reading of the same
   14 sigma peak-to-peak; the negedge flop (same cell, inverted clock) is not run as a second measurement and
   no posedge/negedge difference was estimated; setup and hold are quantised to the 10 ps sweep step

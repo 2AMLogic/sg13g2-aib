@@ -29,9 +29,9 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   T-08, T-11, T-12, T-25 and T-28); the item reads `partial_coverage`
   on its eleven declared gaps. DR-0034 gave the pad a conducting secondary clamp:
   T-25's 0.5 A transient passes its receiver-isolation screen. T-16's
-  single-instance SIM leg passes at the channel R/C spread (23.0 ps) in a record awaiting citation, so T-16 is a gap. T-24 has passing
+  single-instance SIM leg is a declared gap: the cited grid carries no landing and the declared-load spread (23.0 ps) copies the far pin (DR-0034). T-24 has passing
   data RX schematic readings (86.57 fF worst case) and awaits clock-pin and
-  extracted-load results. Seven other gaps await signoff citation of the
+  extracted-load results. Six other gaps await signoff citation of the
   corrected channel-eye (#498) and clock-path (#435) reruns on the promoted pad; T-01
   additionally needs a run with the sampled-bit grade, since the archived records pass only
   the historical edge-count check.
@@ -40,9 +40,9 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
   delay measurements remain inputs to T-20 and T-13.
 - **Item 6 / analog.** T-10 passes and T-19 fails on the #398 data receiver.
-  T-13 and T-14 await a first campaign (#136). The #435 T-15 and T-16 campaigns
-  pass their pooled nominal gates. Both controls missed the seeded degradation, so these
-  reports cannot close item 6. #493 tracks a replacement control seeded from the node-specific sweep.
+  T-13 and T-14 await a first campaign (#136). T-15 passes its per-corner pair gate with MOS
+  mismatch alone (item 6 coverage gap remains); T-16 misses the 7-sigma gate at 2 of 45 corners at
+  1000 draws per corner. Both controls detect on the promoted pad (DR-0035, DR-0037).
 - **Item 7 / analog.** The four I/O cells extract cleanly, but nothing is
   graded: `klt pex` cannot yet simulate an sg13g2 extraction
   ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).

@@ -102,16 +102,16 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      CDM-voltage half stays unmeasurable (no ESD tester access; `MEAS` is not planned)
      and no CDM level is claimed from a transient.
    - **T-16 on the promoted assembly.** The declared-load `SIM` run passes across 180
-     PVT × channel R/C corners. On the physical receiver load, the `SIM-MC` run clears
-     the pooled 7-sigma gate, but that is a pooled result, not a per-corner 7-sigma
-     one: the binding corner (DR-0034 cell) is 6.20 sigma at ss/1.080 V/-40 C (n = 40,
-     mean 3.692 ps, sigma 4.240 ps), and sf/1.080 V/27 C is 6.60 sigma. The pooled
-     sigma, 3.743 ps, is below both corner sigmas, so it is not a worst-case envelope.
-     The declared-load `SIM` records (T-16 23.0 ps, T-17 -0.414 %, T-18, T-26) use a
-     100 fF far pin, while this record's own pin-plus-landing sum is about 109 fF, so
-     they are not conservative against the current load estimate. The seeded control is `not_detected`. Item 6 therefore
-     remains unmet for T-16. See "Promoted-pad requalification" below for both pad cells.
-     The earlier 180-corner #251 validation used S07.
+     PVT x channel R/C corners, but its fixture copies the far pin, so the receiver and
+     its ESD admittance load nothing (DR-0034, "T-16 holds the 0.03 UI target"); it is not
+     cited as the `SIM` leg. The mismatch (`SIM-MC`) results on the promoted pad are the
+     2026-12-08 records of DR-0035 / DR-0037, not the 2026-12-05 ones below; item 6 stays
+     unmet. At the estimated pin-plus-landing load (about 109 fF against the fixture's
+     100 fF) the committed `20261208T052926Z-t16-landing/` record reads 22.978 ps at the
+     binding corner, 0.022 ps below the declared fixture's 23.000 ps, still passing. The
+     declared-load T-17, T-18 and T-26 values are not measured at that load. See
+     "Promoted-pad requalification" below for both pad cells. The earlier 180-corner #251
+     validation used S07.
 3. **Model check, with its stated test.** The transient below credits two conduction
    models and no others:
    - `diodevdd_2kv` (`sg13g2_esd.lib`): a ngspice level-1 diode with `rs = 289.6/35 ≈
@@ -367,8 +367,8 @@ original #435 campaigns on both cells.
 | channel-eye, nominal channel (T-01, T-09, T-15, T-16, T-18, T-26) | `sim/channel-eye/records/20261205T112338Z-ch/`: all six rows pass at 45/45 corners; T-01 passes only the historical edge-count check (57.0 on both lanes), not the sampled-bit grade | `sim/channel-eye/records/20261205T091425Z-ch/`: all six rows pass at 45/45 corners |
 | channel-eye, PVT-FULL × channel R/C spread (T-16; K02 was only screened) | `sim/channel-eye/records/20261205T111232Z-ch-spread/`: all six rows pass at 180/180 corners; T-01 passes only the historical edge-count check (57.0 on both lanes), not the sampled-bit grade. T-16's worst margin is 23.0 ps | `sim/channel-eye/records/20261205T092241Z-ch-spread/`: all six rows pass at 180/180 corners. T-16's worst margin is 23.4 ps |
 | clock-path (T-17) | `sim/clock-path/records/20261205T101615Z/`: T-17 passes at 45/45 corners, worst -0.414 % against the ±3 % bound | `sim/clock-path/records/20261205T092241Z/`: T-17 passes at 45/45 corners, worst -0.457 % |
-| T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t15/`: pooled sigma-to-spec 10.4 (lower bound 9.9) is **parametric-invalid**: the pooled sample fails Anderson-Darling (A²* 0.9012 > 0.787), so the normal-fit figure is indicative only. Empirical bound: yield at least 99.591% at n=900 (Clopper-Pearson, 95%). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t15/`: pooled sigma-to-spec 10.8 (lower bound 10.3) is **parametric-invalid**: the pooled sample fails Anderson-Darling (A²* 1.0886 > 0.787), so the normal-fit figure is indicative only. Empirical bound: yield at least 99.591% at n=900 (Clopper-Pearson, 95%). Negative control `not_detected` |
-| T-16 RX data-to-clock skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t16/`: pooled sigma-to-spec 7.7 (lower bound 7.4). Negative control `not_detected` | `sim/mc/records/20261205T092659Z-t16/`: pooled sigma-to-spec 8.0 (lower bound 7.7). Negative control `not_detected` |
+| T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t15/`: pooled sigma-to-spec 10.4 (lower bound 9.9) is **parametric-invalid**: the pooled sample fails Anderson-Darling (A²* 0.9012 > 0.787), so the normal-fit figure is indicative only. Empirical bound: yield at least 99.591% at n=900 (Clopper-Pearson, 95%). Negative control `not_detected`; superseded by `20261208T151641Z-t15/` (DR-0035, DR-0037) | `sim/mc/records/20261205T092659Z-t15/`: pooled sigma-to-spec 10.8 (lower bound 10.3) is **parametric-invalid**: the pooled sample fails Anderson-Darling (A²* 1.0886 > 0.787), so the normal-fit figure is indicative only. Empirical bound: yield at least 99.591% at n=900 (Clopper-Pearson, 95%). Negative control `not_detected` |
+| T-16 RX data-to-clock skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t16/`: pooled sigma-to-spec 7.7 (lower bound 7.4). Negative control `not_detected`; superseded by `20261208T151641Z-t16/` (DR-0035, DR-0037) | `sim/mc/records/20261205T092659Z-t16/`: pooled sigma-to-spec 8.0 (lower bound 7.7). Negative control `not_detected` |
 
 - **Fixture.** The channel-eye and clock-path records use the declared-load fixture of
   Decision 2: the TX drives PAD directly, the far pin sees the declared 100 fF total, and the
@@ -399,15 +399,14 @@ original #435 campaigns on both cells.
   sized from the node-specific sweep.
   **Why a larger seed at `rxi` cannot be the recorded fix (EE-key re-derivation, #496).**
   The seed at `rxi` is isolated from the timed node `rxp` by `XResd` (`rppd w=2u l=1u`, 0.5
-  sq: about 129 Ω at the 258 Ω/sq the LVS reference's `rppd` lines imply, 164.6 Ω on the
-  extracted `Xt0esd_Resd`). With 500 fF behind it, τ is about 65-82 ps against the 100 ps TX
-  ramp, so `rxi` is already close to an AC short and the shift at `rxp` saturates toward a
-  resistive-divider limit. The measured -15.6 / +22.3 ps sit near that ceiling, inside the
-  ±30 / ±60 ps limits, and a larger seed at the same node would move them little. The #493
-  lever recorded above (resize the seed at that node) is therefore withdrawn as the stated
-  cure: the control must perturb the timed path (the `rxp` node, as the #495 sweep's +43.20 /
-  -36.37 ps per move measures, or the TX-side drive) and #493's scope is amended to that.
-  This is a hand re-derivation, not a recorded simulation; #493 owns the measurement.
+  sq: about 129 ohm at the 258 ohm/sq the LVS reference's `rppd` lines imply, 164.6 ohm on the
+  extracted `Xt0esd_Resd`). At R = 129-165 ohm and C = 500 fF, omega*R*C is 0.65-0.82 at the
+  100 ps edge, so `rxi` is not an AC short. The effect is series-R saturation: the effective
+  capacitance seen through the resistor is about C_eff = C/(1+(omega*R*C)^2), which peaks near
+  omega*R*C = 1 (about 775 fF, about 390 fF effective, against about 353 fF now), so growing the seed
+  at that node adds little. This is a hand re-derivation, not a recorded simulation; the
+  conclusion that the control must perturb the timed path (`rxp`) was then measured by the
+  #495 sweep (+43.20 / -36.37 ps per move at `rxp`) and adopted by DR-0035.
 
 The corrected channel-eye and clock-path records await item 5 citation; T-01 additionally awaits a graded run. Item 6 requires
 a detecting control. The LVS extractor alignment and redraw remain open, as does the T-12

@@ -132,9 +132,11 @@
     ]
   },
   "monte_carlo": {
-    "n": 40,
+    "n": 1000,
     "seed": 4420,
-    "vary": "mismatch"
+    "vary": "mismatch",
+    "k_sigma": 7,
+    "window_scope": "per_corner"
   },
   "analysis_steps": [
     {
@@ -181,6 +183,9 @@
   },
   "backend": "batch",
   "batch": {
-    "capacity_wait_s": 1800
+    "capacity_wait_s": 1800,
+    "job_timeout_s": 3300,
+    "max_units_per_job": 7500,
+    "max_concurrent_jobs": 3
   }
 }
