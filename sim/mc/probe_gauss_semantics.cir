@@ -1,0 +1,30 @@
+* gauss() vs agauss() sigma semantics in ngspice (DR-0038 decision 2, EE ratification finding F4).
+* The PDK's *_stat libs write every process parameter as gauss(<p>_norm, a, n); its *_mismatch
+* libs use agauss(). Both are sampled here about nom = 2.0 with a = 0.1, 2000 draws each:
+* gauss applies `a` relative to nom (sample sigma ~ 0.2), agauss applies it absolutely (~ 0.1).
+* Run: ngspice -b sim/mc/probe_gauss_semantics.cir (one run, no corner grid); prints dg ~ 0.2, da ~ 0.1.
+.param pg=2.0
+.param pa=2.0
+V1 g 0 dc {pg}
+V2 a 0 dc {pa}
+R1 g 0 1k
+R2 a 0 1k
+.control
+let ng = 2000
+let sg = unitvec(ng)
+let sa = unitvec(ng)
+let i = 0
+while i < ng
+  alterparam pg = gauss(2.0,0.1,1)
+  alterparam pa = agauss(2.0,0.1,1)
+  reset
+  op
+  let sg[i] = v(g)
+  let sa[i] = v(a)
+  let i = i + 1
+end
+let dg = stddev(sg)
+let da = stddev(sa)
+print dg da
+.endc
+.end

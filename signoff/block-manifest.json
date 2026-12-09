@@ -146,11 +146,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:c3fc73dbed0186fc91fe1bf5fac63c582b5efcd7f82cfea64cb182a08afb2320"
+      "content_hash": "sha256:329aa069cd437b86e80e9221688606c357f0db22b88192ab72d5515e0a93bb36"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:c3fc73dbed0186fc91fe1bf5fac63c582b5efcd7f82cfea64cb182a08afb2320"
+      "content_hash": "sha256:329aa069cd437b86e80e9221688606c357f0db22b88192ab72d5515e0a93bb36"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -274,11 +274,11 @@
       },
       {
         "id": "T-15",
-        "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+19.83 ps, one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+38.57 ps), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (+20.16 ps; bounds a 20-lane array only for independent lanes on ideal rails). Still unquantified: resistor and diode mismatch (#524). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (no extracted leg runs under the pinned grader and no extracted link bench exists; waits on #226 behind the pin decision #525) and process sigma off typical mean (the PDK defines process statistics about the typical mean only). See DR-0035, DR-0038, sim/mc/README.md and sim/mc/per_corner.md."
+        "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+38.57 ps), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (+20.16 ps; bounds a 20-lane array only for independent lanes on ideal rails). Still unquantified: resistor and diode mismatch (#524). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (no extracted leg runs under the pinned grader and no extracted link bench exists; waits on #226 behind the pin decision #525) and process sigma off typical mean (the PDK defines process statistics about the typical mean only). See DR-0035, DR-0037, DR-0038, sim/mc/README.md and sim/mc/per_corner.md."
       },
       {
         "id": "T-16",
-        "gap": "Per-corner 7-sigma mismatch gate unmet on the point estimates with MOS mismatch alone. Resistor and diode mismatch are unquantified (#524). At 40 draws per corner the number of corners that miss remains unresolved (19 of 45 at a one-sided 95 % bound on sigma). See #518, sim/mc/per_corner.md and DR-0035."
+        "gap": "Per-corner 7-sigma mismatch gate unmet with MOS mismatch alone, on the point estimates and at a one-sided 95 % bound on sigma: 2 of 45 corners miss at 1000 draws per corner (ss/1.080V/125C by 1.18 ps, ss/1.080V/27C by 0.68 ps). Resistor and diode mismatch are unquantified (#524). See DR-0037, sim/mc/per_corner.md and DR-0035."
       },
       {
         "id": "T-19"

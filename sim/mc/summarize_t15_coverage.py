@@ -21,6 +21,10 @@ from separate parameters) and applies the typical-mean process sigma at every pr
 need before its 7-sigma margin is consumed, `sqrt(((60 - |mean|) / 7)^2 - mismatch_sd^2)`, in ps
 and as a multiple of the typical-mean process sigma at the same supply/temperature point. The
 PDK has no statistical section off typical mean (DR-0038), so this is a tolerance, not a sigma.
+`min_break_even_ub95_*` repeat it with each point's mismatch sigma at its one-sided 95 % upper
+bound for the draw count (the estimate the margin gate already uses), and
+`ss_over_tt_mismatch_sigma_ratio` is the range of the mismatch sigma at ss over tt at matched
+supply and temperature, the one same-model proxy for how a sigma moves between process corners.
 """
 import gzip
 import json
@@ -81,6 +85,10 @@ def break_even(mean: float, sd: float) -> float:
     return math.sqrt(max(((LIMIT_PS - abs(mean)) / SIGMA) ** 2 - sd * sd, 0.0))
 
 
+def sd_ub95(n: int, sd: float) -> float:
+    return sd * math.sqrt((n - 1) / CHI2_05[n])
+
+
 def summarize(report: dict) -> dict:
     res = {}
     for name, rows in by_corner(report).items():
@@ -112,6 +120,12 @@ def combined(proc: dict, arr: dict) -> dict:
         points = [((corner, pvt), mu, sd, psd[pvt]) for (corner, pvt), (_, mu, sd) in rows.items()]
         least_sd = min(points, key=lambda p: break_even(p[1], p[2]))
         least_ratio = min(points, key=lambda p: break_even(p[1], p[2]) / p[3])
+        ub = [((c, p), break_even(mu, sd_ub95(n, sd)), sd_ub95(n, sd), psd[p])
+              for (c, p), (n, mu, sd) in rows.items()]
+        ub_sd = min(ub, key=lambda u: u[1])
+        ub_ratio = min(ub, key=lambda u: u[1] / u[3])
+        ss_tt = [sd / rows[("tt", p)][2] for (c, p), (_, _, sd) in rows.items()
+                 if c == "ss" and ("tt", p) in rows]
         out[name] = {"min_margin_7sigma_rss_ps": round(worst[0], 2),
                      "at": label(worst[1], worst[2]),
                      "min_break_even_process_sigma_ps":
@@ -119,7 +133,13 @@ def combined(proc: dict, arr: dict) -> dict:
                      "min_break_even_process_sigma_at": label(*least_sd[0]),
                      "min_break_even_ratio":
                          round(break_even(least_ratio[1], least_ratio[2]) / least_ratio[3], 2),
-                     "min_break_even_ratio_at": label(*least_ratio[0])}
+                     "min_break_even_ratio_at": label(*least_ratio[0]),
+                     "min_break_even_ub95_process_sigma_ps": round(ub_sd[1], 2),
+                     "min_break_even_ub95_process_sigma_at": label(*ub_sd[0]),
+                     "min_break_even_ub95_ratio": round(ub_ratio[1] / ub_ratio[3], 2),
+                     "min_break_even_ub95_ratio_at": label(*ub_ratio[0]),
+                     "ss_over_tt_mismatch_sigma_ratio": [round(min(ss_tt), 2),
+                                                         round(max(ss_tt), 2)]}
     return out
 
 

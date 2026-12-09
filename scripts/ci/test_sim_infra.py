@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Self-tests of the sim and generator infrastructure: the one PVT-FULL corner
 table, the shared write-or-check helper, the Monte Carlo negative-control
-benches derived from their nominal ones and the clock-path structure check.
+benches derived from their nominal ones, the per-corner reading's check of
+`klt sim`'s native sigma windows, and the clock-path structure check.
 
 Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_sim_infra.py
 python3 -I drops this directory from sys.path, hence the insert below (the
@@ -254,6 +255,14 @@ class T15CoverageBreakEvenTests(unittest.TestCase):
         self.assertEqual(min(p["min_break_even_process_sigma_ps"] for p in combined.values()),
                          rf2["min_break_even_process_sigma_ps"])
         self.assertEqual(rf2["min_break_even_process_sigma_ps"], 5.81)
+        # At the one-sided 95 % sigma the tolerance shrinks to rise/rise's 3.78 ps / 1.30x, and
+        # rise/rise's own ss/tt mismatch-sigma ratio (1.52) is above that 1.30x.
+        self.assertEqual((rr["min_break_even_ub95_process_sigma_ps"],
+                          rr["min_break_even_ub95_ratio"]), (3.78, 1.30))
+        self.assertEqual(rr["min_break_even_ub95_ratio_at"], "ss 1.080V -40C")
+        self.assertEqual(rr["ss_over_tt_mismatch_sigma_ratio"], [0.92, 1.52])
+        self.assertGreater(rr["ss_over_tt_mismatch_sigma_ratio"][1],
+                           rr["min_break_even_ub95_ratio"])
 
 
 class WriteOrCheckHelperTests(unittest.TestCase):
@@ -465,6 +474,105 @@ class LaneControlBenchTests(unittest.TestCase):
                 self.assertIn(f"{lane} lane_deg", lines)
                 self.assertNotIn(f"* {lane} lane_deg", lines)
                 self.assertNotIn(f"{lane} lane", lines)
+
+
+class PerCornerNativeWindowTests(unittest.TestCase):
+    """sim/mc/gen_per_corner.py checks `klt sim`'s native per-corner windows and the bound
+    grade block of `record.json` against what it computes from the same draws (#518, DR-0037).
+
+    The T-16 record declares `monte_carlo.window_scope: "per_corner"`, so it carries both; a
+    copy of it in which either is made to disagree with the draws must stop the generator,
+    naming the disagreement, and the untouched copy must pass.
+    """
+
+    SOURCE = REPO / "sim/mc/records/20261208T151641Z-t16"
+    ROW = ("T-16", "RX data-to-clock skew (CH)", "records/x-t16")
+    MEAS = "t16_dev_from_half_ui_ps"
+
+    def setUp(self):
+        import gzip
+        import shutil
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        import gen_per_corner
+        self.g = gen_per_corner
+        self.gzip = gzip
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "signoff").mkdir()
+        shutil.copy(REPO / "signoff/block-manifest.json", root / "signoff/block-manifest.json")
+        self.rec = root / "sim/mc" / self.ROW[2]
+        self.rec.mkdir(parents=True)
+        for f in self.SOURCE.iterdir():
+            shutil.copy(f, self.rec / f.name)
+        self.here = root / "sim/mc"
+
+    def report(self):
+        with self.gzip.open(self.rec / "report.json.gz", "rt") as f:
+            return json.load(f)
+
+    def write_report(self, report):
+        with open(self.rec / "report.json.gz", "wb") as f:
+            with self.gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as gz:
+                gz.write(json.dumps(report, indent=2).encode() + b"\n")
+
+    def rollup(self, report):
+        return next(m for m in report["measurements"] if m["name"] == self.MEAS)["monte_carlo"]
+
+    def grade(self):
+        with mock.patch.object(self.g, "HERE", self.here), mock.patch.object(self.g, "RECORDS", [self.ROW]):
+            return self.g.outputs()
+
+    def record_grade(self):
+        return json.loads((self.rec / "record.json").read_text())["result"]
+
+    def write_record_grade(self, result):
+        doc = json.loads((self.rec / "record.json").read_text())
+        doc["result"] = result
+        (self.rec / "record.json").write_text(json.dumps(doc, indent=2) + "\n")
+
+    def test_the_untouched_record_passes(self):
+        text = self.grade()[self.here / "per_corner.md"]
+        self.assertIn("**2 of 45 corners miss the 7-sigma window**", text)
+        self.assertIn("(sigma x 1.0383 at n = 1000), **2 of 45 corners miss**", text)
+
+    def test_a_window_status_that_contradicts_its_margin_fails(self):
+        report = self.report()
+        flipped = 0
+        for entry in self.rollup(report)["by_corner"]:
+            if entry["sigma_window"]["status"] == "fail":
+                entry["sigma_window"]["status"] = "pass"
+                flipped += 1
+        self.assertEqual(flipped, 2)
+        self.write_report(report)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("native sigma window: margin", str(cm.exception))
+        self.assertIn("but klt graded it 'pass'", str(cm.exception))
+
+    def test_failing_corners_must_be_the_negative_margins(self):
+        report = self.report()
+        self.rollup(report)["failing_corners"] = []
+        self.write_report(report)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("failing_corners", str(cm.exception))
+
+    def test_the_bound_grade_block_is_checked_against_the_draws(self):
+        result = self.record_grade()
+        result["per_corner_bound"]["corners_below_target"] = []
+        self.write_record_grade(result)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("bounded sigma-window", str(cm.exception))
+
+    def test_the_bound_factor_must_follow_the_draw_count(self):
+        result = self.record_grade()
+        result["per_corner_bound"]["sigma_upper_factor"] = 1.0384
+        self.write_record_grade(result)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("sigma bound factor", str(cm.exception))
 
 
 class ClkPairStructureTests(unittest.TestCase):

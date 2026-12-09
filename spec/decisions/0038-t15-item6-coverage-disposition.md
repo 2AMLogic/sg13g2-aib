@@ -52,7 +52,9 @@ today, what bounds what, and which issue owns the route to a number.
    same unit cell at the same parity, verified layer by layer by `layout/check_io_column.py`
    (`layout/README.md`), so no *drawn* gradient runs along the on-cell data path. The
    `VDDIO`/`VSS` rails run across each cell edge to edge and join by abutment, so the rail
-   impedance between the feed and lane *i* grows with *i*. That shared-rail path, neighbour
+   impedance between a feed and lane *i* depends on where the feed enters (an end feed makes
+   it grow with *i*; a centre or distributed feed does not). `layout/` defines no feed or power
+   strap, so no dependence on *i* is derivable from the committed layout. That shared-rail path, neighbour
    coupling at the column edges and the route from the data path to each lane's `DIN` stub are
    what the pair statistic does not model and only an extracted bench can. **Decision:** the T-15
    gap text names this part as not covered and #226, behind the pin decision #525, as its
@@ -71,10 +73,11 @@ today, what bounds what, and which issue owns the route to a number.
      one-sigma deviations (1/3 of min-max)*. The `a` values are absolute 1σ in the library's
      own terms ((max−min)/6 reproduces them), **but ngspice's `gauss` applies `a` relative to
      the nominal** (σ = |nom|·`a`; the `agauss` the PDK's `*_mismatch` libs use applies it
-     absolutely). This was probed on ngspice-47 by the ratification EE review (nom 2.0, `a`
-     0.1: `gauss` σ 0.199, `agauss` σ 0.095); this record re-uses that probe and does not repeat
-     it. The tt `_norm` is not 1 for 7 of the 17 lv-nmos parameters (e.g. `ctl` 1.2080, pmos
-     `dphibw` −1.5800), so the σ the typical-mean Monte Carlo actually samples is |`_norm`|·`a`,
+     absolutely). The probe is committed as `sim/mc/probe_gauss_semantics.cir` (one `ngspice -b`,
+     2000 draws each at nom 2.0, `a` 0.1, ngspice-47: `gauss` σ 0.200, `agauss` σ 0.100; the EE
+     ratification review's own probe gave 0.199 and 0.095 at fewer draws). The tt `_norm` is not
+     1 for 11 of the 17 lv-nmos parameters (only `vfbo`, `toxo`, `toxovo`, `cjorbot`, `cjorsti`
+     and `cjorgat` are; e.g. `ctl` 1.2080, pmos `dphibw` −1.5800), so the σ the typical-mean Monte Carlo actually samples is |`_norm`|·`a`,
      not `a`. The sampled spread is therefore *wider* than the library's stated 1σ for those
      parameters with |`_norm`| > 1 and narrower for |`_norm`| < 1; the direction per parameter
      is set by its `_norm`, and this record does not claim a net direction for the 1.54 to
@@ -82,7 +85,10 @@ today, what bounds what, and which issue owns the route to a number.
      which is what the Monte Carlo records.
 
    The PDK's process model is therefore one distribution about the typical mean, and its fixed
-   corners are min–max parameter sets (±3σ each, correlated across parameters). "The process
+   corners are correlated worst- and best-case parameter sets (`cornerMOSlv.lib` labels `ss`
+   worst case and `ff` best case). Their distance from tt is 3·`a` only for the six
+   `_norm` = 1.0 parameters; for the fitted ones it is roughly 1.6 to 4.6 times `a`. Only
+   `cornerDIO.lib` itself labels its corners −3σ and +3σ. "The process
    sigma at ss" is not a quantity the model has. Nor is a process point near ss a draw the
    typical-mean Monte Carlo samples: each of the 17 parameters per device is an independent
    `gauss`, so an ss-like draw (all parameters near their −3σ end at once) has probability of
@@ -99,18 +105,22 @@ today, what bounds what, and which issue owns the route to a number.
    would have to reach **5.81 ps** (the smallest over the 180 pair × corner points; the second
    rise/fall pair at `ss/1.080V/125C`) or **2.16x** the typical-mean value at the same supply and
    temperature (the smallest ratio; rise/fall at `ss/1.080V/-40C`, 6.26 ps against 2.90 ps)
-   before any pair's 7σ margin is consumed. That is a tolerance, not a measurement of the
-   off-typical sigma, and it inherits the estimate's assumptions: global process independent of
-   per-instance mismatch, and 20 draws per mismatch point. **A first-order bound exists for
-   the ratio, and it sits inside the tolerance.** The one same-model proxy the records hold is
+   before any pair's 7σ margin is consumed. With the mismatch sigma at the one-sided 95 % upper
+   bound for 20 draws (the bound `margin_ub95` already applies to the gate) the tolerance is
+   smaller: **3.78 ps** and **1.30x** (both rise/rise at `ss/1.080V/-40C`). That is a tolerance,
+   not a measurement of the off-typical sigma, and it inherits the estimate's assumptions:
+   global process independent of per-instance mismatch, and 20 draws per mismatch point.
+   **No bound on the ratio follows from the records.** The one same-model proxy they hold is
    the per-instance mismatch sigma, which the `-arr` report gives at matched supply and
    temperature for ss and tt: the ss/tt ratio is 0.67 to 1.59 (rise/fall), 0.73 to 1.47
    (second rise/fall), 0.92 to 1.52 (rise/rise) and 0.62 to 1.53 (fall/fall) over the nine
-   matched points per pair (recomputed with `sim/mc/summarize_t15_coverage.py`'s `by_corner`
-   from the committed report). All are below 2.16x. That is evidence the break-even ratio is
-   not near the corner-to-corner variation of one sigma the models do define; it is **not** a
-   measurement of global-process sigma, which need not scale like mismatch sigma (mismatch is
-   area-scaled and uncorrelated, global process is a shared shift). The gap stays declared.
+   matched points per pair (`ss_over_tt_mismatch_sigma_ratio` in
+   `sim/mc/summarize_t15_coverage.py`). Against the point-estimate tolerance of 2.16x all of
+   them are below it, but at the 95 % bound rise/rise's tolerance of 1.30x is *below* its own
+   proxy range (up to 1.52), so the proxy does not show the tolerance holds, and it is not a
+   measurement of global-process sigma either (mismatch is area-scaled and uncorrelated, global
+   process is a shared shift). Whether the tolerance covers the off-typical sigma is open; the
+   gap stays declared.
 
 3. **The T-15 gap stays, narrower.** `spec_rows."6.analog"` keeps the `Item 6 statistical
    coverage open` prefix that `sim/mc/gen_per_corner.py` reads (`check_skew_grade`), stops naming
