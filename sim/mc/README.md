@@ -18,6 +18,7 @@ on the pad cell that predates the XResd change in `e47bb80` and DR-0031 (`dpante
 closure rule provisional.
 
 Item `6.analog` declares gaps for T-13 and T-14 (only the superseded November 12 records exist; #447), for T-15 (statistical coverage open) and for T-16
+(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The T-15 and T-16 requests enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Issue #524 tracks resistor and diode mismatch (T-15 and T-16), and #535 tracks layout-dependent 20-lane column skew and process sigma off typical mean (DR-0035). T-19 fails because the adopted
 cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
 ss/sf corners. Issue #190 tracks the output stage.
 
