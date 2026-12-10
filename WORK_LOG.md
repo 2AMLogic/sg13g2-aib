@@ -4,8 +4,19 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-10
+
+- **PR #544**: chore(signoff): re-pin to klt 0.10.0, run item 9 DC cold start on the fleet
+- **PR #545**: refactor(ci): share checker suite registrations with unittest
+- **PR #543**: feat(sim): re-run T-13/T-14 TX skew on the current pad (#447)
+- **Issue #525** (closed): sim: the batch fleet runner is klt 0.10.0 and the repo pins 0.9.0 -- every fleet submit is refused (batch_runner_version_mismatch)
+- **Issue #511** (closed): Use one checker-suite list for evidence CI and the item 10 audit
+- **Issue #447** (closed): Re-run T-13 and T-14 TX skew on the current pad cell and retire the two closure exceptions
+
 ### 2026-12-09
 
+- **PR #168**: feat(sim): record T-13/T-14 TX skew Monte Carlo and ratify skew definition (DR-0019)
+- **Issue #136** (closed): T1 item 6 (Monte Carlo): TX skew campaigns T-13/T-14 (klt yield)
 - **PR #537**: feat(sim): re-run T-15/T-16 Monte Carlo at 200/1000 draws per corner with the per-corner window declared (DR-0037)
 - **PR #533**: feat(rtl): decode the weak-pull selection into PUN and PD (DR-0036)
 - **Issue #518** (closed): T-16 per-corner 7-sigma gate: n=40 per corner cannot resolve the margin; declare window_scope per_corner and raise n
