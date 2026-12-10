@@ -47,9 +47,11 @@ The T-15 and T-16 campaigns on the DR-0034 pad (the 2026-12-08 re-run at 200 and
 per corner) both detect the 1.5 pF receiver-pad control. T-16's estimated 7σ window exceeds
 ±30 ps at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on σ, and
 the manifest declares its per-corner mismatch gate unmet. See
-[the per-corner results](../sim/mc/per_corner.md), DR-0035 and DR-0037. T-13 and T-14 have only the
-superseded, unloaded November 12 TX records, which fail the pooled gate on the earlier 2 µm XResd
-pad; they are listed as historical, so the current-pad gaps (#447) hold the rows open. DR-0019
+[the per-corner results](../sim/mc/per_corner.md), DR-0035 and DR-0037. T-13 and T-14 cite
+the 2026-12-10 current-pad records (`sim/mc/records/20261210T000625Z-t13/`, `-t14/`, unloaded TX
+pair, TX on PAD; #447). Both fail the pooled gate as measured (lower bounds 5.97 and 5.30 against 7);
+per corner, T-13's 7σ window holds at 45 of 45 corners and T-14's misses at 3 (11 at a one-sided
+95 % bound on σ). The November 12 records on the superseded pad stay committed, uncited. DR-0019
 leaves the skew closure rule provisional. T-19's failure keeps `6.analog` at `unmet` / `check_failed`. The adopted
 receiver's slow asymmetric output edge widens its capture aperture past 150 ps
 at low-supply ss/sf corners (`sim/mc/records/20261123T094302Z-t19/`, issue #190).
@@ -473,11 +475,10 @@ while already being cited for item 5 and item 6 (issue #230). The map may still
 carry extra entries the manifest does not cite; the check is one-directional.
 
 **Item 8 reads `unmet` / `check_failed`.** The aggregate records 10 passes,
-3 failures and 17 `not-yet-measured` rows. T-19 fails on the adopted receiver
+5 failures and 15 `not-yet-measured` rows. T-19 fails on the adopted receiver
 (`sim/mc/records/20261123T094302Z-t19/`). T-09 exceeds the peak limit in the direct-drive L2
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
-duration checks pass. The historical November 12 TX records (T-13, T-14) fail the pooled gate and the report displays
-them as historical readings without current grade. T-16 passes its single-instance
+duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes its single-instance
 `SIM` leg on the DR-0034 pad and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
 T-15 passes the MOS-only pair gate on the same pad and retains its item 5 gap for the
 channel-eye rerun (#435). T-10 passes on the adopted receiver and T-25 passes
