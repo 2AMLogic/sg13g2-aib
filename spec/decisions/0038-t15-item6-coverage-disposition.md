@@ -70,18 +70,23 @@ today, what bounds what, and which issue owns the route to a number.
      *typical/mean = tt, −3 sigma = ss, +3 sigma = ff*.
    - `sg13g2_moslv_stat.lib`, `resistors_stat.lib` and `sg13g2_dschottky_nbl1_stat.lib` each
      define every process parameter as `gauss(<p>_norm, a, n)` (one exception, below: `sg13g2_moslv_stat.lib:63`), and each says: *values are
-     one-sigma deviations (1/3 of min-max)*. The `a` values are absolute 1σ in the library's
-     own terms ((max−min)/6 reproduces them), **but ngspice's `gauss` applies `a` relative to
-     the nominal** (σ = |nom|·`a`; the `agauss` the PDK's `*_mismatch` libs use applies it
-     absolutely). The probe is committed as `sim/mc/probe_gauss_semantics.cir` (one `ngspice -b`,
+     one-sigma deviations (1/3 of min-max)*. Whether `a` is absolute or relative differs per
+     library. In `sg13g2_moslv_stat.lib` and `sg13g2_dschottky_nbl1_stat.lib` `a` is absolute
+     ((max−min)/6 reproduces it: `schottky_nbl1_is` 0.1783 against `a` 0.181), **but ngspice's
+     `gauss` applies `a` relative to the nominal** (σ = |nom|·`a`; the `agauss` the PDK's
+     `*_mismatch` libs use applies it absolutely), so those two sample at |`_norm`|·`a`. In
+     `resistors_stat.lib` `a` is already relative ((max−min)/6/nominal reproduces it exactly:
+     `rsh_rhigh` 113.33/1360 = 0.0833, `rsh_rppd` 8.667/260 = 0.0333, `rsh_rsil` 0.3267/7.0 =
+     0.0467, and `_norm` is the nominal sheet resistance itself), so the poly resistors sample
+     at the PDK's stated 1σ and show no anomaly. The probe is committed as `sim/mc/probe_gauss_semantics.cir` (one `ngspice -b`,
      2000 draws each at nom 2.0, `a` 0.1, ngspice-47, seeded with `setseed 1` so the output
      reproduces exactly: `gauss` σ 0.197, `agauss` σ 0.100, a 2x separation; an unseeded run varies
      by about ±0.005 around 0.20 and 0.10, and the EE ratification review's own probe gave 0.199
      and 0.095 at fewer draws). The tt `_norm` is not
      1 for 11 of the 17 lv-nmos parameters (only `vfbo`, `toxo`, `toxovo`, `cjorbot`, `cjorsti`
      and `cjorgat` are; e.g. `ctl` 1.2080, pmos `dphibw` −1.5800), so the σ the typical-mean Monte Carlo actually samples is |`_norm`|·`a`,
-     not `a` (except pmos `muew`, below). The sampled spread is therefore *wider* than the library's stated 1σ for those
-     parameters with |`_norm`| > 1 and narrower for |`_norm`| < 1; the direction per parameter
+     not `a` (except pmos `muew`, below). For the MOS and Schottky parameters the sampled spread is therefore *wider* than the library's stated 1σ
+     where |`_norm`| > 1 and narrower where |`_norm`| < 1; the direction per parameter
      is set by its `_norm`, and this record does not claim a net direction for the 1.54 to
      2.90 ps spread. That spread is the measured behaviour of the model as ngspice samples it,
      which is what the Monte Carlo records. What drives the pmos ratio is pmos `dphibw`
@@ -92,8 +97,11 @@ today, what bounds what, and which issue owns the route to a number.
      two devices move in opposite directions, **the 1.54 to 2.90 ps typical-mean spread, the
      +15.29 ps quadrature margin, the +38.57 ps process-Monte-Carlo margin the manifest gap and
      `sim/mc/README.md` quote, and the 2.16x / 1.30x tolerances below are each conditional on
-     this scaling: they describe a spread sampled at |`_norm`|·`a`, not at the PDK's stated 1σ,
-     and are not "the process spread" of the PDK's own definition.** The tolerances' inherited
+     this scaling for the MOS and Schottky parameters: they describe a spread sampled at
+     |`_norm`|·`a` there, not at the PDK's stated 1σ (the poly-resistor parameters are sampled at
+     the stated 1σ), and are not "the process spread" of the PDK's own definition. The MOS
+     scaling is quantified above (pmos 1.56, nmos 0.96); the Schottky scaling is
+     1.28 (`schottky_nbl1_is` `_norm`, one parameter), not folded into those two.** The tolerances' inherited
      assumptions (below) therefore include it. Whether the scaling is intended by the PDK is
      owned by #542, whose scope is widened to cover it (see the comment there), together with the
      off-typical sigma.
@@ -147,7 +155,7 @@ today, what bounds what, and which issue owns the route to a number.
    smaller: **3.78 ps** and **1.30x** (both rise/rise at `ss/1.080V/-40C`). That is a tolerance,
    not a measurement of the off-typical sigma, and it inherits the estimate's assumptions:
    global process independent of per-instance mismatch, 20 draws per mismatch point, and the
-   typical-mean spread being the one ngspice samples (|`_norm`|·`a`, above), not the stated 1σ.
+   typical-mean spread being the one ngspice samples (|`_norm`|·`a` for the MOS and Schottky parameters, above), not the stated 1σ.
    **No bound on the ratio follows from the records.** The one same-model proxy they hold is
    the per-instance mismatch sigma, which the `-arr` report gives at matched supply and
    temperature for ss and tt: the ss/tt ratio is 0.67 to 1.59 (rise/fall), 0.73 to 1.47
