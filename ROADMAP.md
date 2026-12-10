@@ -40,10 +40,12 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
 - **Item 6 / analog.** T-10 passes and T-19 fails on the #398 data receiver.
   T-13 and T-14 await a first campaign (#136). T-15 and T-16 await mismatch
   runs on the promoted assembly (#435).
-- **Item 7 / analog.** The four I/O cells extract cleanly, but nothing is
-  graded: `klt pex` cannot yet simulate an sg13g2 extraction
-  ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).
-  No spec row has been measured post-layout.
+- **Item 7 / analog.** The 45-corner `klt pex` delta campaign ran under klt 0.10.0
+  on the TX and RX pin legs (#226). T-06, T-07, T-11 and T-28 pass extracted;
+  T-24 and T-08 miss their bounds, and T-24's extracted value depends on how the
+  bench references the substrate. The seven link rows have no extracted bench.
+  Every post-layout number is a layout-extracted estimate on the layout as
+  drawn, which is not the DR-0031 cell.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
   10 pass, 2 fail (T-09 in L2 and T-19) and 18 are `not-yet-measured`.
 
@@ -92,10 +94,14 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
 
 ## Later
 
-- **Post-layout delta for item 7 / analog** (#226): the 45-corner campaign
-  is committed and waits on klayout-tools#5491; the multi-top capability the
-  graded run needs is klayout-tools#5494. Question: does the
-  extracted netlist hold the pre-layout margins, T-16 and T-19 above all?
+- **Post-layout link legs for item 7 / analog**: the pin legs are recorded
+  (#226); the `channel-eye` and `clock-path` rows have no extracted bench, and
+  klt 0.10.0's multi-top `klt pex` makes a both-ends-extracted leg possible.
+  Question: does the extracted netlist hold the pre-layout margins, T-16 and
+  T-19 above all?
+- **Post-layout T-24 and T-08** (#551, #552): T-24's `PEX` leg needs a
+  bench that pins the substrate reference before its verdict is read, and the
+  driver's extracted output resistance exceeds 80 Ω at the slow corner.
 - **Post-layout legs of T-13 and T-14, and the T-30 signoff row**, after
   item 7 / analog. Question: what does the pre-layout campaign (#136) show?
 - **A `consumes:` edge to the SG13G2 DLL canary.** Question: does the
@@ -122,9 +128,6 @@ Waiting on a maintainer decision:
 - **Proposed removals** awaiting a decision: #213, #220, #241, #245, #261,
   #285. New `loom:hermit` proposals land between stamps; the live set is the
   tracker's open `loom:operator` queue, not this list.
-
-Waiting on an upstream tool fix: klayout-tools#5491, for item 7 / analog
-(#226).
 
 Item 5 / analog stays `unmet` on its ten declared gaps. The spec questions
 above hold T-21. Items 6 and 8 cannot read `met` while

@@ -8,8 +8,9 @@ and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1
 "Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `4.analog` reads `unmet` / `check_failed` and `11.analog` `unmet` / `lvs_did_not_pass` (see "Item 4 (LVS)": the column LVS against the DR-0031 reference is a `mismatch`); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
 and `5.analog` `unmet` / `partial_coverage` (see "Item 5 / analog evidence" — no cited
 row fails, ten declared gaps remain);
-`7.analog` reads `unmet` / `nothing_checked` (see "Item 7 / analog evidence" — the cited `klt pex`
-runs extracted the cells and graded nothing, which is not the same as a spec row failing);
+`7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the two cited
+`klt pex` delta reports measure six rows post-layout and two of them, T-24 and T-08, miss their
+bound on the extracted side);
 `8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8"). The aggregate records
 three failures: T-09 peak overshoot in L2, and T-16 and T-19 at their statistical gates.
 Every other row reads
@@ -354,37 +355,43 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-`7.analog` reads `unmet` / `nothing_checked` (`check_failed` under klt 0.9.0; see "Re-pin to klt 0.10.0"), citing the four `klt pex --extract-only` reports in
-`layout/pex/records/20261120T202530Z/` (re-run under #387 after the `Resd` resize regenerated
-the stream; the superseded `20261113T130842Z/` and `20261114T025329Z/` bind older hashes and
-are history, not evidence).
-**`nothing_checked` (formerly `check_failed`) here does not mean a spec row failed
-post-layout — no spec row was measured post-layout at all.** It means the cited `klt pex` runs
-report `status: "not_checked"`: they extracted the drawn I/O cells (cleanly, with
-`body_bias: "biased"` and the input hash equal to the committed `layout/aib_io_column.gds`) and
-graded nothing. In the klt 0.9.0 reproduction the deck wrote the
-pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a
-`.subckt`, so ngspice stops at netlist load. Reproduced in
-`layout/pex/records/20261113T130846Z/` and filed upstream as
-[2AMLogic/klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491).
-The 0.10.0 pin contains the upstream fix, and #226 tracks verifying it in this repo. The full
-account, including the two alternatives that were rejected rather than used, is in
-[`../layout/pex/README.md`](../layout/pex/README.md). Two further gaps found in the same
-bring-up are filed there too: #5492 (a dropped `options.osdi_preload`, worked around by naming
-a backend) and #5494 (one `--top` per run could not express a link testbench). 0.10.0 includes
-both fixes. The `channel-eye` and `clock-path` rows still need link benches.
+`7.analog` reads `unmet` / `check_failed`, citing the two `klt pex` delta reports of the
+45-corner campaign in `layout/pex/records/20261210T210852Z/`: `aib_io_tx.pex.report.json` for
+T-06, T-07, T-08, T-24 and T-28, and `aib_io_rx.pex.report.json` for T-07, T-11 and T-24. Both
+ran on the batch fleet under the pinned klt 0.10.0 on the committed stream: 1080 `delta[]`
+rows, 0 error rows, `body_bias: "biased"`, the layout pin verified. `check_failed` means what
+it says. On the extracted side **T-24 misses its 100 fF bound at every corner of both legs**
+(receiver pin 101.4–116.2 fF, TX pin 188.0–200.3 fF) and **T-08 misses 40–80 Ω at
+`ss/1.080V/125C`** (83.50 Ω pull-up, 83.41 Ω pull-down) and, pull-up only, at `ss/1.080V/27C`
+(80.39 Ω). T-06, T-07, T-11 and T-28 pass extracted on the legs that carry them. No spec bound
+is changed, and the two rows are tracked in #551 and #552.
 
-The citation is deliberate: it is a true `klt pex` report about this layout, and `nothing_checked`
-naming it leads a reader to the reports, where `no_evidence` would have hidden that the
-extraction exists. `spec_rows."7.analog"` declares all 18 rows as gaps with the reason — the
-eight rows covered by item 5 and its ten gaps. The promoted-pad reruns are tracked in #435.
-The other item 5 gaps are T-20 (#194), T-21 (#195) and T-29 (#446). T-25 is carried forward as a post-layout gap (#196); T-12 stays
-a declared gap here (DR-0029 keeps it: item 7 has no extracted T-12 measurement; the
-channel-R/C spread campaign that closed #193 and the T-05 campaign the closed #192
-recorded are complete). Today's grader does not
-consume `spec_rows` for item 7 (only items 5 and 6), so that block is a declaration in the
-manifest rather than something the record rolls up; it is kept so the gap list is
-machine-readable in one place.
+Three qualifications travel with those numbers, each measured and stated in
+[`../layout/pex/README.md`](../layout/pex/README.md), "What the campaign measured". The layout
+is not the DR-0031 cell: both reports carry `model_mismatch` (`diodevdd_2kv` only on the
+schematic side), so the deltas are not pure parasitic deltas and the legs are re-run on the
+redrawn GDS. T-24's extracted value is not yet a property of the pin: the deck's substrate net
+is a DC reference only, and the same netlist reads 71.04 fF or 133.30 fF at `tt/1.200V/27C` in
+a bench that does not, or does, hold it at AC ground. Pinning that reference is #551. And
+the grader records `input_verified: null` on both citations: `run_pex.sh` stages the request
+and the bench in a temporary directory, so their paths in the reports are `scope: "external"`
+and `klt signoff` cannot re-hash them (`pex_inputs[].status: "unverifiable"`). Their sha256
+pins do equal the committed files, which `test_pex_benches.py` checks byte for byte against
+`benches/`, but the grader's own check is the one to prefer: a later campaign should hand
+`klt pex` the committed request in place.
+
+`spec_rows."7.analog"` declares the twelve rows no bench measures, with the reason. Seven are
+link rows (`channel-eye`, `clock-path`): they have no extracted bench, although klt 0.10.0
+makes a both-ends-extracted leg possible. T-12, T-20 (#194), T-21 (#195), T-25 (#196) and
+T-29 (#446) are carried forward as before. The six measured rows are no longer declared as
+gaps; each citation's `rows` names them. Today's grader does not consume `spec_rows` for item 7
+(only items 5 and 6), so that block is a declaration in the manifest rather than something the
+record rolls up; it is kept so the gap list is machine-readable in one place. The extraction
+of the two clk tops, which have no bench, stays in `layout/pex/records/20261123T093102Z/`
+uncited: an extraction-only citation reads `nothing_checked`, and mixed with graded ones it
+made the item's reason follow citation order. The promoted-pad reruns are tracked in #435.
+The klt 0.9.0 history, including the two defects that blocked the campaign and the alternatives
+rejected rather than used, is in `layout/pex/README.md`.
 
 ## Item 7 / digital evidence
 
@@ -606,6 +613,9 @@ makes the CI `--check` exit 3 (`drifted`).
   older record under another simulator is legitimate history; a drifted newest
   record is fixed by re-running the smoke under the pinned ngspice, or by
   bumping the pin and re-attesting, never by editing a committed record;
+- `layout/pex/delta_tables.py --check`: the result tables in `layout/pex/README.md` are
+  what the cited delta record prints, so no per-corner value quoted there is a hand
+  retelling;
 - each checker passes a self-test, including a seeded-bad input it must
   reject, before it is trusted (`scripts/ci/test_checkers.py`).
 

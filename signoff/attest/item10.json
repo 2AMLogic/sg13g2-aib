@@ -31,7 +31,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:67bdca7e1f87cbcab52104c3b4b676751f01e51fbe0059a980600a97085f2ba9"
+        "content_hash": "sha256:aacf1f3a0e58f492ee0f0069509db88cb19dc5de6f7f2f6f4423808ae82d0554"
       },
       {
         "check": "command",
@@ -59,11 +59,14 @@
         "exit_status": 0,
         "passed": true
       }
-    ]
+    ],
+    "description": "Repo hygiene: README, license and CI workflow exist; the PDK-free CI checkers (harness self-test, evidence format) exit 0. The RTL benches are the item 9 cold start and run in the CI rtl job."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
