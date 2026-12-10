@@ -63,12 +63,15 @@ extracts B from the n+ ring, E from the p+ strip and C from the p+ substrate rin
 carries both ngspice branches (E–B is the PAD-to-VDDIO diode, C–B the VSS-to-VDDIO well diode).
 The runset extracts one `diodevdd_2kv` where the curated deck extracts none. The reports
 record the device count, the nets and the net correspondence, not the device's terminal order
-or its `m`: both carry `environment.extracted_netlist: null` and `device_parameter_coverage:
-null`, so no parameter is compared. (A console read of the extracted netlist during the run was
+or its `m`: both carry `environment.extracted_netlist: null`, and `device_parameter_coverage:
+null` means the JSON omits the coverage detail, not that no parameter is checked. The runset
+does check `m`: the EE key changed only the reference card's `m=1` to `m=2` and klt 0.9.0
+went from `match` to `mismatch` on the committed GDS (a reviewer reproduction, not a committed
+artifact), and the PDK enables `m` in `Esd3Term`. (A console read of the extracted netlist during the run was
 `D$1 VSS VDDIO PAD diodevdd_2kv m=1`, terminals C B E; it is not a committed artifact and is not
 evidence here.) The `m` in the reference card is the design instance's multiplier, emitted
-unchanged by `gen_reference.py`; it stands for the runset's extracted area only at the shipped
-cell's `m=1`, and nothing compares it:
+unchanged by `gen_reference.py`; the runset compares it against the extracted area, and the two
+coincide only at the shipped cell's `m=1`, so a redraw with `m` other than 1 must map it:
 
 | Report | Result | Devices | Nets | Pins | Net pairs, layout / reference |
 |---|---|---:|---:|---:|---|
@@ -84,8 +87,11 @@ both layout and reference (a Judge reproduction at `7827c4e`; not a committed ar
 read says nothing about the electrical interchangeability of the junctions. Reference-card
 node orders PAD VDDIO VSS (B/E swap) and VSS PAD VDDIO (B/C swap), and exchanges of the
 datatype-25 text strings in the stream against the original card, all return `match`, exit 0,
-each with the crossed pair in `net_correspondence` (Judge reproduction, klt 0.9.0, v0.3.0 deck,
-KLayout 0.30.12; not committed). So `status` does not say which net is which; the report's
+each with the crossed pair in `net_correspondence` (Judge reproduction, **klt 0.9.0 engine
+`klayout-runset`** only, v0.3.0 deck, KLayout 0.30.12; not committed). That is the klt result.
+The native PDK deck run directly in its default strict-port mode is a different check: the EE
+key's PAD/VSS label exchange reported both port mismatches there (reviewer reproduction, not
+committed), so port strictness is not shown by klt's `match`. So `status` does not say which net is which; the report's
 `net_correspondence` does, and that is the control's evidence. The committed negative exchanges
 PAD (E) and VSS (C) only; a VDDIO (B) exchange is not a mismatch here and is **not** caught by
 `status`. A control passes only when all three expected net pairs appear.
@@ -99,9 +105,10 @@ compares will still read their pin names from the correspondence.
 layout-side miswire, a PAD/VSS label exchange in the stream. The compare is symmetric in which
 side carries the exchange: a stream with PAD and VSS swapped against the unswapped card yields
 the same isomorphism and the same `net_correspondence` as the card swap committed here, so the
-committed negative control exercises the observable a layout-side swap would change. That is an
-argument, not a run: no stream with exchanged datatype-25 labels is committed, and none has been
-extracted. Adding one is open on #523.
+committed negative control exercises the observable a layout-side swap would change. The
+layout-label swap was run by reviewers (klt `match` with the pair crossed; see above) but
+**nothing from it is committed**: only the reference-side swap has a committed report, and no
+stream with exchanged datatype-25 labels is in the repo. Committing one is open on #523.
 
 **One run, two KLayout versions.** The positive report records `provenance.klayout_version`
 0.30.14 (the Python module) and, from the runset subprocess, `environment.klayout_binary`

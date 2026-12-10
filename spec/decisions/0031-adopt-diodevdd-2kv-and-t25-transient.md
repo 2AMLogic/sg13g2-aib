@@ -359,21 +359,27 @@ The leg this record's "Effects on other work" names was measured on `main` at
   (`pdk_diodevdd_2kv.report.json`: `match`, 1 / 1 / 3 / 3 devices, nets, pins).
   The reports record counts and net correspondence only: `extracted_netlist`
   and `device_parameter_coverage` are `null`, so the device's terminal order
-  and `m` are neither recorded nor compared, and the card's `m` is the design
-  multiplier, equal to the extracted area only at the shipped cell's `m=1`.
+  is not recorded, and `null` there means the JSON omits the coverage detail. The runset
+  does check `m`: the EE key changed only the card's `m=1` to `m=2` and klt 0.9.0 went from
+  `match` to `mismatch` on the committed GDS (reviewer reproduction, not committed). The
+  card's `m` is the design multiplier, equal to the extracted area only at the shipped cell's
+  `m=1`.
   **Pin names are hints to that isolated compare, for all three pins**: the control has one
   device and no other connectivity, so any assignment of PAD, VDDIO and VSS to B, E and C
   yields an isomorphism and `match`. Reproduced at `7827c4e` (klt 0.9.0, v0.3.0 deck, KLayout
   0.30.12): the B/E swap (`PAD VDDIO VSS`), the B/C swap (`VSS PAD VDDIO`) and pairwise
-  datatype-25 text exchanges all return `match`, each with the crossed pair in
-  `net_correspondence`. The seeded PAD/VSS exchange in the card likewise returns `match`. The
+  datatype-25 text exchanges all return `match` under klt 0.9.0 (engine `klayout-runset`), each
+  with the crossed pair in `net_correspondence`; the native PDK deck in default strict-port
+  mode reported both port mismatches on a PAD/VSS label exchange (EE-key reproduction, not
+  committed), so that is a klt result, not a port-strictness result. The seeded PAD/VSS exchange in the card likewise returns `match`. The
   control's evidence is the correspondence, and it passes only when all three expected pairs
   appear, which `layout/lvs/check_pdk_control.py` asserts in CI on both reports. The positive
   wiring, read from the positive run's KLayout LVS database with `device.net_for_terminal`, is
   C=VSS, B=VDDIO, E=PAD on layout and reference; that says nothing about the electrical
   interchangeability of the junctions. The seeded defect is reference-side; the compare is
-  symmetric in which side carries the exchange, but no layout-side stream has been extracted
-  (open on #523). The report records KLayout 0.30.14 (`provenance.klayout_version`, the Python
+  symmetric in which side carries the exchange; the layout-label exchanges above were run by
+  reviewers but none is committed, so only the reference-side swap has a committed report
+  (a committed layout-side stream is open on #523). The report records KLayout 0.30.14 (`provenance.klayout_version`, the Python
   module) and 0.30.12 (`environment.klayout_binary` `/usr/bin/klayout`, `engine_version`,
   `provenance.runset.klayout_application_version`): the extraction ran on the 0.30.12 binary.
 - **Grade, re-read from these reports.** `4.analog` stays `unmet` / `check_failed`.
