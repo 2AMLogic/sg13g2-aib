@@ -8,18 +8,24 @@ and `0037` are merged) and the open pull requests: `0021` is held by #201 (`0019
 (DR-0031's rule).
 **Rows**: T-15 (`SIM-MC`). **Amends**: nothing. No Target, Fallback or Stretch cell moves, no
 limit is relaxed and no recorded result changes. **Relates to**: DR-0013 (the STAT rows),
-DR-0010 (skew is verified on the extracted layout), DR-0035 (the per-corner 7σ gate).
+DR-0010 (skew is verified on the extracted layout), DR-0035 (the per-corner 7σ gate),
+DR-0037 (the one-sided 95 % upper bound on sigma).
 
 ## Context
 
 Issue #520 recorded process Monte Carlo at typical mean over 9 PVT points
 (`sim/mc/records/20261208T144647Z-t15-proc/`) and the four edge combinations on four independent
-lanes over the 45-corner grid (`sim/mc/records/20261208T144647Z-t15-arr/`), and bounded a 20-lane
-array by the pair statistic **under stated assumptions**: independent, identically distributed
-lanes on ideal rails. That left two parts of item 6's T-15 coverage unquantified, and #535 asks
-for a record that covers each or a stated reason it cannot be covered. This record is the stated
-reason for both. It does not claim either effect is small. It says why neither has a number
-today, what bounds what, and which issue owns the route to a number.
+lanes over the 45-corner grid (`sim/mc/records/20261208T144647Z-t15-arr/`). The 20-lane array
+probability is a conditional extrapolation from the four-lane pair statistics. It assumes
+independent, identically distributed lane delays on ideal rails, a Gaussian tail out to 7σ
+for each relevant edge-pair skew distribution, and each population μ ± 7σ window within
+±60 ps. Under those assumptions, the probability of any of the 190 pairs exceeding the
+limit in either direction is at most `190 * erfc(7 / sqrt(2)) ≈ 4.86e-10`. The 20 draws per
+corner and edge pair leave the 7σ tail untested.
+
+Issue #535 asks for a record covering layout-dependent column skew and off-typical process
+sigma, or a stated reason for each gap. This record gives both reasons and names the issues
+that track the remaining measurements.
 
 ## Decision
 
@@ -141,10 +147,13 @@ today, what bounds what, and which issue owns the route to a number.
    `ss`, `ff`). No fixed multiple of `a` describes the corners. Only
    `cornerDIO.lib` itself labels its corners −3σ and +3σ. Typical-mean Gaussian draws can
    approach ss values for the parameters that vary. The PDK defines no process distribution
-   centred at ss or at any other fixed corner away from tt. The fixed-corner mismatch runs
-   sample the corner mean shifts over 45 points (smallest 7σ margin over the four pairs
-   +20.16 ps). The typical-mean process run gives nine sample standard deviations, from 1.54
-   to 2.90 ps at 100 draws per point.
+   centred at ss or at any other fixed corner away from tt. The four-lane mismatch runs
+   pass at all 45 corners for all four pairs under both 7σ readings. The smallest diagnostic
+   point-estimate margin is **+20.16 ps** for the second rise/fall pair (`rf2`) at
+   `ss/1.080V/125C`. With the one-sided 95 % upper bound on sigma used by the DR-0037 gate,
+   the smallest margin is **+6.35 ps** for rise/rise (`rr`) at `ss/1.080V/-40C`.
+   The typical-mean process run gives nine sample standard deviations, from 1.54 to 2.90 ps
+   at 100 draws per point.
 
    The #520 quadrature estimate adds the typical-mean process sigma at matching supply and
    temperature to the mismatch sigma at each fixed corner. The process bench measures
@@ -201,8 +210,11 @@ today, what bounds what, and which issue owns the route to a number.
   hash. The summary re-derives their margins from the committed reports. They are
   schematic-level evidence, labelled with the runner they ran under, and are not offered as
   pin-conformant extracted evidence.
-- **Closing the gap on the pair statistic's union bound.** The bound's assumptions (independent,
-  identically distributed lanes on ideal rails) are exactly what the layout part questions.
+- **Closing the gap on the pair statistic's union bound.** The extrapolation assumes
+  independent, identically distributed lanes on ideal rails and Gaussian edge-pair tails out
+  to 7σ with population windows within ±60 ps. The layout campaign must establish how the
+  physical column departs from the ideal-rail model, and the observed draws leave the
+  assumed tail untested.
 - **A `.model dpantenna` shim or a rewritten extracted netlist** to work around klt 0.9.0:
   rejected in `layout/pex/README.md` ("What was considered and rejected") for the same reasons.
 

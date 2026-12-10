@@ -173,8 +173,11 @@ pad nets before any skew claim is made from it.
 
 ### The T-15 column-skew bench (item 6) waits on this campaign
 
-Item 6 bounds a 20-lane array of T-15 by the pair statistic on independent lanes on ideal rails
-(`sim/mc/README.md`). The layout-dependent part of that skew — the shared `VDDIO`/`VSS` rails,
+Item 6 gives a conditional extrapolation of the 20-lane T-15 exceedance probability
+from the pair statistics (`sim/mc/README.md`). The bound assumes independent, identically
+distributed lane delays on ideal rails and Gaussian edge-pair tails out to 7σ, with each
+population μ ± 7σ window inside ±60 ps. The layout-dependent part of that skew — the shared
+`VDDIO`/`VSS` rails,
 which join by abutment across the cells so that the impedance from the feed to lane *i* depends
 on where the feed enters, which `layout/` does not define; neighbour coupling at the column
 edges; and the route from the data path to each lane's `DIN` stub — is declared not covered in
