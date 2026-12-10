@@ -54,9 +54,18 @@ today, what bounds what, and which issue owns the route to a number.
    `VDDIO`/`VSS` rails run across each cell edge to edge and join by abutment, so the rail
    impedance between a feed and lane *i* depends on where the feed enters (an end feed makes
    it grow with *i*; a centre or distributed feed does not). `layout/` defines no feed or power
-   strap, so no dependence on *i* is derivable from the committed layout. That shared-rail path, neighbour
-   coupling at the column edges and the route from the data path to each lane's `DIN` stub are
-   what the pair statistic does not model and only an extracted bench can. **Decision:** the T-15
+   strap, so no dependence on *i* is derivable from the committed layout. A geometry-based
+   end-feed estimate of the rail term, ΔT_i ≈ (dT/dVDD)·I_sw·R_rail·*i* with R_rail from the
+   drawn rail width, the 55 µm pitch and the PDK sheet resistance, needs no extraction, and this
+   record does not claim it is impossible. It does not record one because three inputs are not
+   in the committed layout or records: the feed position (the end-feed case is a worst case
+   this record would have to choose, and `layout/` defines none), the per-lane switching current
+   (`rx_up.ivdd_a` is a standing current, not a simultaneous-switching one) and a timing
+   sensitivity to a *local* rail drop rather than to the bench supply the 1.08/1.20/1.32 V
+   records vary. A number built on a chosen feed and a chosen current would be a labelled
+   estimate, not coverage, and #541 can record it as one. What it would still not cover is
+   neighbour coupling at the column edges and the route from the data path to each lane's `DIN`
+   stub, which only an extracted bench can. **Decision:** the T-15
    gap text names this part as not covered and #226, behind the pin decision #525, as its
    prerequisite. This record does not close the gap.
 
@@ -121,8 +130,12 @@ today, what bounds what, and which issue owns the route to a number.
    scan of all six pinned `*stat*.lib` files finds no other non-3-argument `gauss(`. Freezing
    one of 17 pmos parameters can only *narrow* the sampled process spread, so unlike the scaling
    above its direction is known: the 1.54 to 2.90 ps spread would read **wider** if `muew`
-   varied as written, and the figures that fold the process sigma in, the +15.29 ps quadrature
-   margin, the +38.57 ps margin and the 2.16x / 1.30x ratios, read **high** (optimistic). The 5.81 ps
+   varied as written. For the figures that fold the process sigma in, the +15.29 ps quadrature
+   margin, the +38.57 ps margin and the 2.16x / 1.30x ratios, **this freeze alone** pushes them
+   high (optimistic); it is about 0.01 % of the pmos RSS (1.5621 to 1.5622), so the effect is
+   small, and no timing comparison was run to size it (the probe measures two DC sources, not lane
+   delays). The |`_norm`|·`a` scaling above has no known net direction, so the **net direction of
+   these figures is unknown**. The 5.81 ps
    and 3.78 ps break-even figures are **unchanged** by the frozen parameter: `break_even()` in
    `summarize_t15_coverage.py` is a threshold on the process sigma computed from the `-arr`
    mismatch sigma and the 7σ gate alone, with no process-sigma term (the ratios divide by the
