@@ -254,7 +254,8 @@ against.
 3. **The frozen pmos `muew` (decision 3): a declared caveat, and the pin does not move.** It
    stays a caveat on the typical-mean record for as long as the pin is `v0.3.0`. Option `c`
    was ruled against, and the ruling makes a `v.0.4.0` pin bump a separate decision, raised as
-   its own issue if wanted. None is filed here. The sign and size of the effect on lane skew or
+   its own issue if wanted. #558 now tracks it, so the T-15 gap names an open issue; filing it
+   does not move the pin. The sign and size of the effect on lane skew or
    the 7σ margin **remain unmeasured**, and no direction is claimed.
 
 ### Effect on the T-15 gap and the sign-off
