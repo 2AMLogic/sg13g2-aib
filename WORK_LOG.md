@@ -6,6 +6,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-10
 
+- **PR #550**: feat(sim): add resistor mismatch to T-15 and T-16 campaign requests
+- **PR #549**: feat(sim): add 94 channel-eye, clock-path and skew MC run records
+- **PR #538**: docs(spec): state why T-15 layout-dependent column skew and off-typical process sigma are not covered (DR-0038)
+- **Issue #535** (closed): T-15 item 6: layout-dependent 20-lane column skew and process sigma off typical mean are unquantified
 - **PR #544**: chore(signoff): re-pin to klt 0.10.0, run item 9 DC cold start on the fleet
 - **PR #545**: refactor(ci): share checker suite registrations with unittest
 - **PR #543**: feat(sim): re-run T-13/T-14 TX skew on the current pad (#447)
