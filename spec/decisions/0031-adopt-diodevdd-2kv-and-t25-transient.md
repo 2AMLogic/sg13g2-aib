@@ -364,16 +364,16 @@ The leg this record's "Effects on other work" names was measured on `main` at
   `match` to `mismatch` on the committed GDS (reviewer reproduction, not committed). The
   card's `m` is the design multiplier, equal to the extracted area only at the shipped cell's
   `m=1`.
-  **Pin names are hints to that isolated compare, for all three pins**: the control has one
-  device and no other connectivity, so any assignment of PAD, VDDIO and VSS to B, E and C
-  yields an isomorphism and `match`. Reproduced at `7827c4e` (klt 0.9.0, v0.3.0 deck, KLayout
-  0.30.12): the B/E swap (`PAD VDDIO VSS`), the B/C swap (`VSS PAD VDDIO`) and pairwise
-  datatype-25 text exchanges all return `match` under klt 0.9.0 (engine `klayout-runset`), each
-  with the crossed pair in `net_correspondence`; the native PDK deck in default strict-port
-  mode reported both port mismatches on a PAD/VSS label exchange (EE-key reproduction, not
-  committed), so that is a klt result, not a port-strictness result. The seeded PAD/VSS exchange in the card likewise returns `match`. The
-  control's evidence is the correspondence, and it passes only when all three expected pairs
-  appear, which `layout/lvs/check_pdk_control.py` asserts in CI on both reports. The positive
+  **klt 0.9.0 treats all three pin names as hints in this isolated `klayout-runset` compare.**
+  The control has one device and no other connectivity, so klt reports `match` for any
+  assignment of PAD, VDDIO and VSS to B, E and C. The B/E swap (`PAD VDDIO VSS`), the B/C swap
+  (`VSS PAD VDDIO`) and pairwise datatype-25 text exchanges returned `match` with crossed pairs
+  in `net_correspondence` (Judge reproduction at `7827c4e`, v0.3.0 deck, KLayout 0.30.12).
+  The native PDK deck in default strict-port mode reported both port mismatches on a PAD/VSS
+  label exchange (uncommitted EE-key reproduction). The committed seeded PAD/VSS exchange in
+  the card returns `match` in klt 0.9.0. The control passes only when all three expected pairs
+  appear in the correspondence, which `layout/lvs/check_pdk_control.py` asserts in CI on both
+  reports. The positive
   wiring, read from the positive run's KLayout LVS database with `device.net_for_terminal`, is
   C=VSS, B=VDDIO, E=PAD on layout and reference; that says nothing about the electrical
   interchangeability of the junctions. The seeded defect is reference-side; the compare is
@@ -387,9 +387,10 @@ The leg this record's "Effects on other work" names was measured on `main` at
   four per-cell compares still mismatch on the committed GDS, which draws both
   pad diodes as `dpantenna` (52 / 54, 138 / 140, 84 / 88, 276 / 280 devices,
   drawn / reference). The criterion is not relaxed.
-- **Open, on #523.** (1) The redraw: the shipped device is 13.06 × 37.05 µm
-  against the 4.5 µm one it replaces, twice per unit after DR-0034, so the unit
-  is re-floored and T-22, T-23 and T-24 are read on it (Decision 2). (2) The
+- **Open, on #523.** (1) The redraw replaces `Dp1` on `PAD` (4.5 × 4.5 µm) and
+  `Dp2` on `PADI` (2 × 2 µm) with one 13.06 × 37.05 µm `diodevdd_2kv` at
+  each site, following DR-0034. The unit needs a new floorplan, and T-22,
+  T-23 and T-24 are read on the redrawn cell (Decision 2). (2) The
   four cell requests and the column move to the PDK runset, their references to
   the PDK dialect and the stream's pin labels to datatype 25, which is what that
   runset reads; one stream change, with DRC, ERC, `stats/`, the item 2

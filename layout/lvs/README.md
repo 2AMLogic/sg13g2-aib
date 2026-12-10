@@ -1,6 +1,6 @@
 # layout/lvs: LVS for T1 item 4 (both partitions)
 
-`klt lvs` (klt 0.9.0, `signoff/KLT_VERSION`, engine `klayout` with the `sg13g2` extraction deck) of the
+`klt lvs` (recorded with klt 0.9.0, engine `klayout` with the `sg13g2` extraction deck) of the
 drawn I/O cells against the item 1 analog netlists, and of the routed data path against its as-built
 gate-level netlist.
 
@@ -78,10 +78,9 @@ coincide only at the shipped cell's `m=1`, so a redraw with `m` other than 1 mus
 | `pdk_diodevdd_2kv.report.json` (klt 0.9.0, klayout 0.30.12) | `match`, exit 0 | 1 / 1 | 3 / 3 | 3 / 3 | PAD / PAD, VDDIO / VDDIO, VSS / VSS |
 | `neg/pdk_diodevdd_2kv.neg.report.json`: E and C exchanged in the card | `match`, exit 0 | 1 / 1 | 3 / 3 | 3 / 3 | VSS / PAD, VDDIO / VDDIO, PAD / VSS |
 
-**Pin names are hints to that isolated compare, for all three pins.** The isolated control is
-one device on three nets with no other connectivity, so the compare has nothing to anchor a net
-on but its own name: any assignment of the three nets to B, E and C yields an isomorphism, and
-the runset reports `match` for each. The positive wiring itself is verifiable: reading the
+**klt 0.9.0 treats all three pin names as hints in this isolated `klayout-runset` compare.**
+The control has one device on three nets with no other connectivity, so any assignment of the
+three nets to B, E and C gives klt an isomorphic graph and it reports `match`. Reading the
 positive run's KLayout LVS database with `device.net_for_terminal` gave C=VSS, B=VDDIO, E=PAD on
 both layout and reference (a Judge reproduction at `7827c4e`; not a committed artifact). That
 read says nothing about the electrical interchangeability of the junctions. Reference-card
@@ -120,9 +119,10 @@ the tool tracker.
 ### What remains for the redraw (#523, open)
 
 - **Stream.** `layout/aib_io_column.gds` still draws both pad diodes as `dpantenna`. The shipped
-  `diodevdd_2kv` is 13.06 × 37.05 µm against the 4.5 µm device it replaces, twice per unit after
-  DR-0034, and the 55 × 100 µm unit has no such free rectangle: the redraw is a re-floorplan of
-  the I/O cell, with T-22, T-23 and T-24 read on it (DR-0031 §2).
+  `diodevdd_2kv` is 13.06 × 37.05 µm. Each 55 × 100 µm unit needs one at `Dp1` on `PAD`
+  (currently 4.5 × 4.5 µm) and one at `Dp2` on `PADI` (currently 2 × 2 µm).
+  The unit has no such free rectangle, so the I/O cell needs a new floorplan and T-22, T-23
+  and T-24 are read on the redrawn cell (DR-0031 §2).
 - **Engine and labels.** The four per-cell requests and the column move to `engine:
   klayout-runset` with `deck_file` on the PDK's `sg13g2.lvs`, and their references to the PDK
   dialect (`device(..., dialect="pdk")` in `gen_reference.py`, which today only the control
@@ -183,11 +183,13 @@ item 1 hashes are unchanged. Assembly follows `layout/README.md` ("Assembly choi
 
 ## Reproduce
 
-From the repo root (`klt lvs` and `--check` resolve the relative paths in a request/report against the
-current directory, so run them from `layout/lvs/`):
+Start from the repo root. This replay pins klt 0.9.0 to match the recorded reports, including
+both primitive controls. Those controls used the KLayout 0.30.12 executable on `PATH` and the
+0.30.14 Python module. Run each request and report check from the directory containing its file
+so its relative paths resolve.
 
 ```bash
-K="uvx --from klayout-tools==$(cat signoff/KLT_VERSION) --with klayout==0.30.14"
+K="uvx --from klayout-tools==0.9.0 --with klayout==0.30.14"
 python3 -I layout/lvs/gen_reference.py --check
 source sim/harness/env.sh   # PDK_ROOT for the primitive and digital checks
 cd layout/lvs

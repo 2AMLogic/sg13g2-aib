@@ -3,9 +3,9 @@
 
 Stdlib only; PDK-free. Usage: python3 -I layout/lvs/check_pdk_control.py
 
-The PDK's LVS runset compares by topology and treats pin names as hints, so on one
-three-terminal device it reports `match` for the seeded PAD/VSS swap as well
-(neg/pdk_diodevdd_2kv.neg.report.json): `status` alone does not say which pin is which.
+klt 0.9.0's `klayout-runset` compare treats pin names as hints for this isolated device.
+It reports `match` for the seeded PAD/VSS swap (neg/pdk_diodevdd_2kv.neg.report.json),
+so `status` alone does not say which pin is which.
 `net_correspondence`, the matched layout/reference net pairs, does. This fails unless the
 positive request and report both name the committed stream and card, whose sha256 the report
 records, extracts one device on three
