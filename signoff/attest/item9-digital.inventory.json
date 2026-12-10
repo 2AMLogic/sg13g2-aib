@@ -14,7 +14,7 @@
     "argv": [
       "uvx",
       "--from",
-      "klayout-tools[functional-verification]==0.9.0",
+      "klayout-tools[functional-verification]==0.10.0",
       "klt",
       "functional-verification",
       "verification/klt/shift_redundancy.json",
@@ -34,7 +34,7 @@
       "iverilog": "13.0",
       "cocotb": "2.1.0",
       "yosys": "0.67",
-      "klt": "0.9.0"
+      "klt": "0.10.0"
     }
   }
 }

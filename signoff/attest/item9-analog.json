@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 19/19 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 34/34 attestation checks passed (klt signoff --attest)",
   "source": "signoff/attest/item9-analog.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 19,
-    "passed_count": 19,
+    "check_count": 34,
+    "passed_count": 34,
     "checks": [
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/dc-static/cold_start.sh",
         "passed": true,
-        "content_hash": "sha256:4ec6e08d9232e1950010795b4d47d3cc468c28dc8676ac427217222a2f231952"
+        "content_hash": "sha256:debe8b7f3efad10a056a04cc4ab04ee1cc10790b40c9938411d290ea5438d04d"
       },
       {
         "check": "present",
@@ -146,6 +146,104 @@
         "local_only": true
       },
       {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/dc-static/cold_start.sh",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/dc-static/request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/dc-static/run_dc_static.sh",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/dc-static/tb_dc_static.cir",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/dc-static/tb_drive.cir",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/dc-static/tb_pin.cir",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/dc-static/tb_rx_hyst.cir",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/esd-transient/pad_sensed.inc",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/esd-transient/request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/esd-transient/run_esd_transient.sh",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/esd-transient/tb_esd_transient.cir",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/harness/check_report_complete.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/pdk-smoke/run_smoke.sh",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/pdk-smoke/tb_pdk_smoke.cir.in",
+        "declared": 0,
+        "passed": true
+      },
+      {
         "check": "pin",
         "role": "pdk",
         "passed": true,
@@ -159,16 +257,26 @@
         "role": "tools",
         "passed": true,
         "value": {
-          "klt": "0.9.0",
+          "klt": "0.10.0",
           "ngspice": "ngspice-47",
           "osdi": "OpenVAF-Reloaded v24.0.1mob (sim/harness/common/build-osdi.sh --print-pins)"
         }
+      },
+      {
+        "check": "pin",
+        "role": "tool_version",
+        "tool": "klt",
+        "passed": true,
+        "value": "0.10.0"
       }
-    ]
+    ],
+    "description": "DR-0031 and DR-0034 testbenches. The PDK smoke test checks model loading. The DC cold start replays all 45 corners of the cited T-24 schematic run on the batch fleet backend and fails if any analysis did not run. The local T-25 transient records the 0.5 A discharge on the cited cell (the DR-0034 secondary clamp) and fails if the analysis did not run. A measured limit violation passes both cold starts and fails its electrical row."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -176,7 +284,7 @@
         "path": "signoff/attest/item9-analog.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:c86055534ad3de53459f55c2f2683dc06bc3655163c143f71670a69f8ea11da1"
+      "content_hash": "sha256:001dc06c8f5eed123bb6dc9511f3e401b33e0343a1e2a5dc0e77abd23fc35ffa"
     }
   }
 }
