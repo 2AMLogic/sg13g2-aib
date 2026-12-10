@@ -2,9 +2,9 @@
 
 **Status**: proposed, for ratification by the merge of the pull request that carries it
 (DR-0001, issue #535). The builder does not ratify it.
-**Numbering**: DR-0038. Checked at build time against `origin/main` @ `aca8e2a` (latest record
-`0035`) and the open pull requests: `0036` is held by #533 and `0037` by #537, as `0019` is by
-#168 and `0021` by #201. Evidence written under this number keeps it if the record is renumbered
+**Numbering**: DR-0038. Checked against `origin/main` @ `2db89d1` (latest record `0037`; `0036`
+and `0037` are merged) and the open pull requests: `0019` is held by #168 and `0021` by #201.
+`0038` is free. Evidence written under this number keeps it if the record is renumbered
 (DR-0031's rule).
 **Rows**: T-15 (`SIM-MC`). **Amends**: nothing. No Target, Fallback or Stretch cell moves, no
 limit is relaxed and no recorded result changes. **Relates to**: DR-0013 (the STAT rows),
@@ -82,15 +82,29 @@ today, what bounds what, and which issue owns the route to a number.
      parameters with |`_norm`| > 1 and narrower for |`_norm`| < 1; the direction per parameter
      is set by its `_norm`, and this record does not claim a net direction for the 1.54 to
      2.90 ps spread. That spread is the measured behaviour of the model as ngspice samples it,
-     which is what the Monte Carlo records.
+     which is what the Monte Carlo records. The two scalings that matter most are pmos `ctl`
+     (|`_norm`| 1.957, so sampled σ is 1.957x the stated one) and nmos `thesatlw` (0.613x);
+     summed in quadrature over each device's parameters (an unweighted RSS, not a delay
+     sensitivity) the sampled-to-stated ratio is 1.56 for pmos and 0.96 for nmos. Because the
+     two devices move in opposite directions, **the 1.54 to 2.90 ps typical-mean spread, the
+     +15.29 ps quadrature margin and the 2.16x / 1.30x tolerances below are each conditional on
+     this scaling: they describe a spread sampled at |`_norm`|·`a`, not at the PDK's stated 1σ,
+     and are not "the process spread" of the PDK's own definition.** The tolerances' inherited
+     assumptions (below) therefore include it. Whether the scaling is intended by the PDK is
+     owned by #542, whose scope is widened to cover it (see the comment there), together with the
+     off-typical sigma.
 
    The PDK's process model is therefore one distribution about the typical mean, and its fixed
    corners are correlated worst- and best-case parameter sets (`cornerMOSlv.lib` labels `ss`
    worst case and `ff` best case). Their distance from tt is about 3·`a` only for five of the six
    `_norm` = 1.0 parameters (`vfbo` does not shift at all). For the fitted parameters it
-   depends on device and corner, computed as |corner − tt|/`a` over all 34 lv parameters of
-   the pinned tree: 1.57 to 4.57 for nmos at `ss`, 1.43 to 4.42 for nmos at `ff`, 0.00 to 3.89
-   for pmos at `ss` and 2.11 to 6.00 for pmos at `ff`. No fixed multiple of `a` describes the corners. Only
+   depends on device and corner, computed as |corner − tt|/`a` over all 17 parameters of each of
+   the two lv devices (34 in all; zero-shift parameters included, one convention throughout):
+   0.00 to 4.57 for nmos at `ss`, 0.00 to 4.42 for nmos at `ff`, 0.00 to 3.89 for pmos at `ss`
+   and 0.00 to 6.00 for pmos at `ff`. The zeros are the parameters a corner does not move
+   (`vfbo` in both devices; pmos `dphiblw` at both corners and `thesatlw` at `ss`); with them
+   excluded the smallest shifts are 1.57 and 1.43 (nmos `ss`, `ff`) and 2.17 and 2.11 (pmos
+   `ss`, `ff`). No fixed multiple of `a` describes the corners. Only
    `cornerDIO.lib` itself labels its corners −3σ and +3σ. "The process
    sigma at ss" is not a quantity the model has. Nor is a process point near ss a draw the
    typical-mean Monte Carlo samples: each of the 17 parameters per device is an independent
@@ -100,7 +114,7 @@ today, what bounds what, and which issue owns the route to a number.
    construction is therefore the one below: the fixed-corner mean shift plus the typical-mean
    spread in quadrature. A sigma centred anywhere else would be a model this repo made up. **Decision:** none is made up. What bounds the row instead: the fixed
    corners bound the mean shift (mismatch Monte Carlo at 45 corners; smallest 7σ margin over the
-   four pairs +20.16 ps) and the typical-mean record bounds the process spread (within-point
+   four pairs +20.16 ps) and the typical-mean record bounds the process spread as ngspice samples it (within-point
    sigma 1.54 to 2.90 ps at 100 draws per point). The quadrature estimate of the #520 record
    applies that typical-mean sigma at every fixed corner and leaves **+15.29 ps** (rise/rise at
    `ss/1.080V/-40C`). **What that estimate tolerates** (`sim/mc/summarize_t15_coverage.py`,
@@ -112,7 +126,8 @@ today, what bounds what, and which issue owns the route to a number.
    bound for 20 draws (the bound `margin_ub95` already applies to the gate) the tolerance is
    smaller: **3.78 ps** and **1.30x** (both rise/rise at `ss/1.080V/-40C`). That is a tolerance,
    not a measurement of the off-typical sigma, and it inherits the estimate's assumptions:
-   global process independent of per-instance mismatch, and 20 draws per mismatch point.
+   global process independent of per-instance mismatch, 20 draws per mismatch point, and the
+   typical-mean spread being the one ngspice samples (|`_norm`|·`a`, above), not the stated 1σ.
    **No bound on the ratio follows from the records.** The one same-model proxy they hold is
    the per-instance mismatch sigma, which the `-arr` report gives at matched supply and
    temperature for ss and tt: the ss/tt ratio is 0.67 to 1.59 (rise/fall), 0.73 to 1.47
