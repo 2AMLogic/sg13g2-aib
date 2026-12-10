@@ -1943,7 +1943,8 @@
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
             "check_count": 5,
-            "passed_count": 5
+            "passed_count": 5,
+            "description": "Repo hygiene: README, license and CI workflow exist; the PDK-free CI checkers (harness self-test, evidence format) exit 0. The RTL benches are the item 9 cold start and run in the CI rtl job."
           }
         }
       }
@@ -1981,7 +1982,8 @@
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
             "check_count": 5,
-            "passed_count": 5
+            "passed_count": 5,
+            "description": "Repo hygiene: README, license and CI workflow exist; the PDK-free CI checkers (harness self-test, evidence format) exit 0. The RTL benches are the item 9 cold start and run in the CI rtl job."
           }
         }
       }
