@@ -85,10 +85,15 @@ that track the remaining measurements.
      ((max−min)/6 reproduces it: `schottky_nbl1_is` 0.1783 against `a` 0.181), **but ngspice's
      `gauss` applies `a` relative to the nominal** (σ = |nom|·`a`; the `agauss` the PDK's
      `*_mismatch` libs use applies it absolutely), so those two sample at |`_norm`|·`a`. In
-     `resistors_stat.lib` `a` is already relative ((max−min)/6/nominal reproduces it exactly:
-     `rsh_rhigh` 113.33/1360 = 0.0833, `rsh_rppd` 8.667/260 = 0.0333, `rsh_rsil` 0.3267/7.0 =
-     0.0467, and `_norm` is the nominal sheet resistance itself), so the poly resistors sample
-     at the PDK's stated 1σ and show no anomaly. The probe is committed as `sim/mc/probe_gauss_semantics.cir` (one `ngspice -b`,
+     `resistors_stat.lib` `a` is already relative, and for the sheet resistance the corner span
+     agrees with it to within rounding, not exactly: (max−min)/6/nominal gives `rsh_rhigh`
+     113.33/1360 = 0.0833 (`a` 0.0833), `rsh_rsil` 0.3267/7.0 = 0.0467 (`a` 0.0467) and
+     `rsh_rppd` 8.667/260 = 0.0333 against `a` 0.033, so the rppd σ is 260 × 0.033 = 8.58 Ω/□
+     where the span gives 8.67 Ω/□ (about 1 % apart). The comparison covers sheet resistance
+     only: `res_area` (`a` 0.033) and `res_rpara` (`a` 0.067) also vary in the statistical
+     model but stay at 1 in both fixed corners, so the corner span says nothing about them. `_norm` is the nominal
+     sheet resistance itself, so the poly resistors sample at the PDK's stated 1σ and show no
+     anomaly. The probe is committed as `sim/mc/probe_gauss_semantics.cir` (one `ngspice -b`,
      2000 draws each at nom 2.0, `a` 0.1, ngspice-47, seeded with `setseed 1` so the output
      reproduces exactly: `gauss` σ 0.197, `agauss` σ 0.100, a 2x separation; an unseeded run varies
      by about ±0.005 around 0.20 and 0.10, and the EE ratification review's own probe gave 0.199
@@ -104,7 +109,7 @@ that track the remaining measurements.
      |`_norm`| (1.957) but only about 2.4 % of it, and the smallest pmos scaling is `thesatl`
      (0.551). Summed in quadrature over each device's parameters (an unweighted RSS, not a delay
      sensitivity) the sampled-to-stated ratio rounds to 1.56 for pmos and 0.96 for nmos. **The
-     1.54 to 2.90 ps sample standard deviations, the +38.57 ps process-Monte-Carlo margin,
+     1.54 to 2.90 ps sample standard deviations, the +35.86 ps process-Monte-Carlo gate margin (the one-sided 95 % bound on sigma, DR-0037; the +38.57 ps point estimate is diagnostic),
      the +15.29 ps quadrature margin and the 2.16x / 1.30x ratios use MOS parameters sampled
      at |`_norm`|·`a`, with pmos `muew` frozen as described below.** Schottky scaling is a
      library observation (1.28 for `schottky_nbl1_is`). The T-15 lane contains no Schottky
@@ -178,8 +183,8 @@ that track the remaining measurements.
    (second rise/fall), 0.92 to 1.52 (rise/rise) and 0.62 to 1.53 (fall/fall) over the nine
    matched points per pair (`ss_over_tt_mismatch_sigma_ratio` in
    `sim/mc/summarize_t15_coverage.py`). Against the point-estimate tolerance of 2.16x all of
-   them are below it, but at the 95 % bound rise/rise's tolerance of 1.30x is *below* its own
-   proxy range (up to 1.52), so the proxy does not show the tolerance holds, and it is not a
+   them are below it, but the 95 % bound's rise/rise tolerance of 1.30x lies *inside* its own
+   proxy range of 0.92 to 1.52: some proxy values exceed 1.30x, so the proxy does not show the tolerance holds, and it is not a
    measurement of global-process sigma either (mismatch is area-scaled and uncorrelated, global
    process is a shared shift). Whether the tolerance covers the off-typical sigma is open, owned by #542; the
    gap stays declared.
