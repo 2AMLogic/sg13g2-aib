@@ -40,7 +40,8 @@ post-layout, and T-24 (receiver-pin capacitance, 101.4–116.2 fF against ≤ 10
 extracted side. T-24's extracted value is not yet a property of the pin: it depends on how the
 bench references the substrate (`layout/pex/README.md`). `8.analog` and `8.digital` `check_failed` —
 the item-8 aggregate envelopes read `fail` (10 pass, 5 fail, 15
-not-yet-measured, of 30 spec rows). The failing rows are T-08, T-09 in the L2 wire-bond setup, T-13, T-14, T-16, T-19 and T-24. The six post-layout rows are layout-extracted estimates on the layout as drawn, which is not the DR-0031 cell; every number here is simulated. DRC clean carries the deck's own disclosure:
+not-yet-measured, of 30 spec rows). The item-8 failing rows are T-09 in the L2
+wire-bond setup, T-13, T-14, T-16 and T-19. The six post-layout rows are layout-extracted estimates on the layout as drawn, which is not the DR-0031 cell; every number here is simulated. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
 DRC signoff — the latch-up and pad rules are not transcribed, the deck has no
 ESD rules at all, and the pad/ESD structure is covered only by the generic
