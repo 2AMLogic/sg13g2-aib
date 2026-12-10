@@ -16,6 +16,23 @@ upper bound for the draw count (20 per mismatch point is a coarse sigma estimate
 sigma of each of the 45 mismatch corners in quadrature. It is an estimate, not a simulation:
 it assumes global process and per-instance mismatch are independent (the PDK draws them
 from separate parameters) and applies the typical-mean process sigma at every process corner.
+The committed process report measures fall-minus-rise skew. Its sample standard deviation
+is used as an opposite-edge proxy for rise/rise and fall/fall margins and ratio denominators.
+
+`break_even_*` states what that estimate tolerates: the process sigma a mismatch corner would
+need before its 7-sigma margin is consumed, `sqrt(((60 - |mean|) / 7)^2 - mismatch_sd^2)`, in ps
+and as a multiple of the typical-mean process sigma at the same supply/temperature point. The
+absolute threshold uses only the mismatch report and the 7-sigma gate. The
+PDK has no statistical section off typical mean (DR-0038), so this is a tolerance, not a sigma.
+`min_break_even_ub95_*` repeat it with each point's mismatch sigma at its one-sided 95 % upper
+bound for the draw count (the estimate the margin gate already uses), and
+`ss_over_tt_mismatch_sigma_ratio` is the range of the mismatch sigma at ss over tt at matched
+supply and temperature, the one same-model proxy for how a sigma moves between process corners.
+
+A point whose mean alone uses the whole 60 ps budget (either sign) has break-even 0.0. A ratio
+whose denominator is zero (a process or mismatch sigma of 0) is unavailable at that point and
+is skipped; when no point has one the field is `null` (as is `ss_over_tt_mismatch_sigma_ratio`
+with no ss/tt pair). The margins and absolute ps figures never depend on a ratio.
 """
 import gzip
 import json
@@ -70,6 +87,33 @@ def margin(mean: float, sd: float) -> float:
     return LIMIT_PS - abs(mean) - SIGMA * sd
 
 
+def break_even(mean: float, sd: float) -> float:
+    """The process sigma at which `margin(mean, hypot(sd, s))` is zero; 0.0 where the
+    mismatch sigma alone already misses the gate (no process sigma saves the point), and
+    likewise where the mean alone has used the whole budget (either sign): squaring the
+    remaining budget would otherwise lose its sign and report a positive tolerance."""
+    if abs(mean) >= LIMIT_PS:
+        return 0.0
+    return math.sqrt(max(((LIMIT_PS - abs(mean)) / SIGMA) ** 2 - sd * sd, 0.0))
+
+
+def ratio(num: float, den: float):
+    """`num / den`, or None where `den` is zero: the ratio is unavailable at that point, which
+    must not discard the margins and absolute ps figures that do not need it."""
+    return num / den if den > 0 else None
+
+
+def least(points, key):
+    """The point with the smallest non-None `key`, or None if no point has one."""
+    scored = [(key(p), p) for p in points]
+    scored = [(k, p) for k, p in scored if k is not None]
+    return min(scored, key=lambda kp: kp[0])[1] if scored else None
+
+
+def sd_ub95(n: int, sd: float) -> float:
+    return sd * math.sqrt((n - 1) / CHI2_05[n])
+
+
 def summarize(report: dict) -> dict:
     res = {}
     for name, rows in by_corner(report).items():
@@ -98,8 +142,34 @@ def combined(proc: dict, arr: dict) -> dict:
             m = margin(mu, math.hypot(sd, psd[pvt]))
             if worst is None or m < worst[0]:
                 worst = (m, corner, pvt)
+        points = [((corner, pvt), mu, sd, psd[pvt]) for (corner, pvt), (_, mu, sd) in rows.items()]
+        least_sd = min(points, key=lambda p: break_even(p[1], p[2]))
+        least_ratio = least(points, lambda p: ratio(break_even(p[1], p[2]), p[3]))
+        ub = [((c, p), break_even(mu, sd_ub95(n, sd)), sd_ub95(n, sd), psd[p])
+              for (c, p), (n, mu, sd) in rows.items()]
+        ub_sd = min(ub, key=lambda u: u[1])
+        ub_ratio = least(ub, lambda u: ratio(u[1], u[3]))
+        ss_tt = [r for (c, p), (_, _, sd) in rows.items()
+                 if c == "ss" and ("tt", p) in rows
+                 and (r := ratio(sd, rows[("tt", p)][2])) is not None]
         out[name] = {"min_margin_7sigma_rss_ps": round(worst[0], 2),
-                     "at": label(worst[1], worst[2])}
+                     "at": label(worst[1], worst[2]),
+                     "min_break_even_process_sigma_ps":
+                         round(break_even(least_sd[1], least_sd[2]), 2),
+                     "min_break_even_process_sigma_at": label(*least_sd[0]),
+                     "min_break_even_ratio": None, "min_break_even_ratio_at": None,
+                     "min_break_even_ub95_process_sigma_ps": round(ub_sd[1], 2),
+                     "min_break_even_ub95_process_sigma_at": label(*ub_sd[0]),
+                     "min_break_even_ub95_ratio": None, "min_break_even_ub95_ratio_at": None,
+                     "ss_over_tt_mismatch_sigma_ratio":
+                         [round(min(ss_tt), 2), round(max(ss_tt), 2)] if ss_tt else None}
+        if least_ratio:
+            out[name]["min_break_even_ratio"] = round(
+                ratio(break_even(least_ratio[1], least_ratio[2]), least_ratio[3]), 2)
+            out[name]["min_break_even_ratio_at"] = label(*least_ratio[0])
+        if ub_ratio:
+            out[name]["min_break_even_ub95_ratio"] = round(ratio(ub_ratio[1], ub_ratio[3]), 2)
+            out[name]["min_break_even_ub95_ratio_at"] = label(*ub_ratio[0])
     return out
 
 

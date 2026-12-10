@@ -8,7 +8,7 @@ and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1
 "Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `4.analog` reads `unmet` / `check_failed` and `11.analog` `unmet` / `lvs_did_not_pass` (see "Item 4 (LVS)": the column LVS against the DR-0031 reference is a `mismatch`); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
 and `5.analog` `unmet` / `partial_coverage` (see "Item 5 / analog evidence" — no cited
 row fails, ten declared gaps remain);
-`7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the cited `klt pex`
+`7.analog` reads `unmet` / `nothing_checked` (see "Item 7 / analog evidence" — the cited `klt pex`
 runs extracted the cells and graded nothing, which is not the same as a spec row failing);
 `8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8"). The aggregate records
 three failures: T-09 peak overshoot in L2, and T-16 and T-19 at their statistical gates.
@@ -41,7 +41,7 @@ derives `item6/digital-spec.json` (a ratified JSON row list for the five determi
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `spec_rows."6.analog"` declares all six STAT rows.
 The manifest cites `klt yield` for T-10 (passes) and T-19 (fails). T-15 passes its per-corner pair gate with MOS mismatch alone.
-Resistor and diode mismatch (#524), layout-dependent column skew and process sigma off typical mean (#535) remain open, so it cites nothing here (a row cannot both cite and declare a gap); its record
+Resistor and diode mismatch (#524) remains open, and layout-dependent column skew and process sigma off typical mean are declared not covered (DR-0038, #535), so it cites nothing here (a row cannot both cite and declare a gap); its record
 stays cited from `measurements/row-evidence.json`.
 The T-15 and T-16 campaigns on the DR-0034 pad (the 2026-12-08 re-run at 200 and 1000 draws
 per corner) both detect the 1.5 pF receiver-pad control. T-16's estimated 7σ window exceeds
@@ -359,26 +359,27 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-`7.analog` reads `unmet` / `check_failed`, citing the four `klt pex --extract-only` reports in
+`7.analog` reads `unmet` / `nothing_checked` (`check_failed` under klt 0.9.0; see "Re-pin to klt 0.10.0"), citing the four `klt pex --extract-only` reports in
 `layout/pex/records/20261120T202530Z/` (re-run under #387 after the `Resd` resize regenerated
 the stream; the superseded `20261113T130842Z/` and `20261114T025329Z/` bind older hashes and
 are history, not evidence).
-**`check_failed` here does not mean a spec row failed
+**`nothing_checked` (formerly `check_failed`) here does not mean a spec row failed
 post-layout — no spec row was measured post-layout at all.** It means the cited `klt pex` runs
 report `status: "not_checked"`: they extracted the drawn I/O cells (cleanly, with
 `body_bias: "biased"` and the input hash equal to the committed `layout/aib_io_column.gds`) and
-graded nothing, because `klt pex` cannot simulate an sg13g2 extraction. The deck writes the
+graded nothing. In the klt 0.9.0 reproduction the deck wrote the
 pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a
 `.subckt`, so ngspice stops at netlist load. Reproduced in
 `layout/pex/records/20261113T130846Z/` and filed upstream as
-[2AMLogic/klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491); the full
+[2AMLogic/klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491).
+The 0.10.0 pin contains the upstream fix, and #226 tracks verifying it in this repo. The full
 account, including the two alternatives that were rejected rather than used, is in
 [`../layout/pex/README.md`](../layout/pex/README.md). Two further gaps found in the same
 bring-up are filed there too: #5492 (a dropped `options.osdi_preload`, worked around by naming
-a backend) and #5494 (one `--top` per run cannot express a link testbench, which is why the
-`channel-eye` and `clock-path` rows have no bench here).
+a backend) and #5494 (one `--top` per run could not express a link testbench). 0.10.0 includes
+both fixes. The `channel-eye` and `clock-path` rows still need link benches.
 
-The citation is deliberate: it is a true `klt pex` report about this layout, and `check_failed`
+The citation is deliberate: it is a true `klt pex` report about this layout, and `nothing_checked`
 naming it leads a reader to the reports, where `no_evidence` would have hidden that the
 extraction exists. `spec_rows."7.analog"` declares all 18 rows as gaps with the reason — the
 eight rows covered by item 5 and its ten gaps. The promoted-pad reruns are tracked in #435.
@@ -507,9 +508,9 @@ done
 
 Then update the two `content_hash` values in the manifest and regenerate the
 record. The analog inventory runs the PDK smoke test, the 45-corner
-DC request on the local-parallel backend, and the single-corner ESD transient.
-The DC replay uses the same request and backend as the cited schematic run,
-through `sim/dc-static/cold_start.sh`.
+DC request on the batch fleet backend (`--backend batch --wait-for-capacity 600`),
+and the single-corner ESD transient (local, one unit). The DC replay uses the same
+request as the cited schematic run, through `sim/dc-static/cold_start.sh`.
 Both analog cold starts judge whether the analyses ran, not the electrical
 verdict: `sim/harness/check_report_complete.py` reads the `klt sim` report and
 requires every corner, step and declared measurement to have run and carry a
@@ -643,6 +644,29 @@ produced them — except `item9-digital.json`, which issue #217 regenerated unde
 the local cocotb runner (since removed, #245) changed, so it now records `klt_version: 0.9.0`. A `--check` of a
 0.8.0-produced envelope under the 0.9.0 pin passes, so
 `klt_version` is recorded provenance here, not something the re-attest compares.
+
+## Re-pin to klt 0.10.0
+
+The pin went from 0.9.0 to 0.10.0 so batch fleet submits match the runner (the 0.10.0 runner
+refused the 0.9.0 client with `batch_runner_version_mismatch`, #525). What changed:
+
+- `klt signoff --attest 9` for **analog and digital** reported `drifted` under 0.10.0: the
+  envelopes pin `klt: 0.9.0`, and 0.10.0 adds `dependency_binding` checks. Both were
+  re-attested by the 0.10.0 grader after the inventory pins (and the digital cold-start
+  `klayout-tools[functional-verification]` pin) moved to 0.10.0; the manifest cites the new
+  inventory `content_hash` values. Items 1 and 10 pass `--check` unchanged and were not
+  regenerated; envelopes not named here still record the klt that produced them.
+- `sim/dc-static/cold_start.sh` now submits `--backend batch --wait-for-capacity 600` instead of
+  `--backend local-parallel`: the 45-corner grid does not run on a dispatch worker, and the
+  cited dc-static run used the fleet. The cold start still judges run completeness only
+  (`check_report_complete.py`), so no threshold or graded value moves and no decision record
+  is needed. The single-corner ESD transient stays local.
+- `block-manifest.signoff.json` was regenerated: 0.10.0 adds `spec_rows` and
+  `unmet_reason_counts`. One row's reason changed: `7.analog` is still `unmet`, but reads
+  `nothing_checked` (was `check_failed`) for the same four `klt pex --extract-only` reports,
+  which graded nothing. No row changed between `met` and `unmet`.
+- A fleet submit of `sim/dc-static/request.json` under the 0.10.0 client was accepted with
+  `runner_compatibility: match` (runner klt 0.10.0), job `klt-sim-3f8f377ca81c`.
 
 ## What CI does not check
 

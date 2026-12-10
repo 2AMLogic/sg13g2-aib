@@ -8,6 +8,7 @@
 #                                        # negative controls, through the pinned
 #                                        # klt (needs iverilog; uvx or KLT=klt)
 #   scripts/ci/check_local.sh evidence   # the python3 -I checkers (stdlib only)
+#   scripts/ci/check_local.sh list-checker-suites  # paths loaded by test_checkers.py
 #
 # Deliberately NOT here, and CI-only: the three `klt signoff` steps (manifest
 # re-grade, item 9 re-attest, item 10 re-attest). They need the pinned grader.
@@ -15,17 +16,9 @@ set -eu
 cd "$(dirname "$0")/../.."
 
 usage() {
-  echo "usage: ${0##*/} [rtl|evidence|all]" >&2
+  echo "usage: ${0##*/} [rtl|evidence|all|list-checker-suites]" >&2
   exit 2
 }
-
-[ "$#" -le 1 ] || usage
-case "${1-all}" in
-  rtl)      want_rtl=1; want_evidence=0 ;;
-  evidence) want_rtl=0; want_evidence=1 ;;
-  all)      want_rtl=1; want_evidence=1 ;;
-  *)        usage ;;
-esac
 
 # One collapsible section per check in the CI log; a plain banner locally.
 group_begin() {
@@ -64,17 +57,29 @@ run_rc() {
   [ "$rc" = "$want" ] || fail "$label exited $rc, expected exactly $want"
 }
 
+# Pass each CI group label and suite path to the selected action.
+checker_suites() {
+  local action="$1"
+  "$action" "Self-test the evidence and record-integrity checkers" scripts/ci/test_evidence_checkers.py
+  "$action" "Self-test the signoff, attestation and pin checkers" scripts/ci/test_signoff_pins.py
+  "$action" "Self-test the sim and generator infrastructure" scripts/ci/test_sim_infra.py
+  "$action" "Self-test the CI check list and shared-helper guards" scripts/ci/test_ci_guards.py
+}
+
+print_suite_path() { printf '%s\n' "$2"; }
+run_suite() { run "$1" python3 -I "$2"; }
+
+[ "$#" -le 1 ] || usage
+case "${1-all}" in
+  list-checker-suites) checker_suites print_suite_path; exit 0 ;;
+  rtl)      want_rtl=1; want_evidence=0 ;;
+  evidence) want_rtl=0; want_evidence=1 ;;
+  all)      want_rtl=1; want_evidence=1 ;;
+  *)        usage ;;
+esac
+
 if [ "$want_evidence" = 1 ]; then
-  # The four suites scripts/ci/test_checkers.py aggregates, run one per group so
-  # a red job names the suite; the aggregator is `npm test` and the item 10 audit.
-  run "Self-test the evidence and record-integrity checkers" \
-    python3 -I scripts/ci/test_evidence_checkers.py
-  run "Self-test the signoff, attestation and pin checkers" \
-    python3 -I scripts/ci/test_signoff_pins.py
-  run "Self-test the sim and generator infrastructure" \
-    python3 -I scripts/ci/test_sim_infra.py
-  run "Self-test the CI check list and shared-helper guards" \
-    python3 -I scripts/ci/test_ci_guards.py
+  checker_suites run_suite
 
   # The shared sim record harness, against a stubbed `klt sim`: no PDK and no
   # batch fleet, so it belongs in the PDK-free list like every checker above.
