@@ -6,54 +6,415 @@ accepts only one evidence kind for it — a `klt pex` JSON report — and reject
 citation of any other kind, because a clean DRC or a pre-layout schematic sim says nothing
 about post-layout behaviour.
 
-## Status: `7.analog` is `unmet`. The extracted deltas await the 0.10.0 replay.
+## Status: `7.analog` is `unmet` / `check_failed`. The delta campaign ran under klt 0.10.0; T-24 and T-08 are recorded failing extracted
 
-The archived PEX runs extracted all four drawn I/O cells with the antenna diode.
-Today's schematic DUTs use the DR-0031 primary diode. Their port order follows
-the current LVS reference. The archived per-cell LVS matches and schematic-leg
-measurements predate that change. The committed 0.9.0 reproduction produced no `delta[]` row.
-Every extracted leg stopped at netlist load because the deck wrote the pad/ESD antenna
-diode as a card the SG13G2 PDK has no model for (defect 2 below). #525 moved the pin to
-0.10.0, which contains the upstream fix.
+The 45-corner `delta` campaign ran on 2026-12-10, on the batch fleet under the pinned klt 0.10.0,
+after the one-corner replay of the 0.9.0 reproduction showed both defects below fixed
+(`records/20261210T210105Z/`). Record `records/20261210T210852Z/` is the committed TX and RX
+requests run as committed: 1080 `delta[]` rows over 2 legs x 45 corners, 0 error rows,
+`body_bias: "biased"` on both reports, and the input hash equal to the committed stream. Issue #81
+closed with `7.analog` `unmet` because no `delta[]` row could exist. The rows exist now, and two
+spec rows miss their bound on the extracted side.
 
-Issue #81 closed with `7.analog` `unmet`. **#226** tracks verifying the fix against the
-committed reproduction, submitting the 45-corner requests and recording the per-corner
-schematic/extracted deltas and T-24's `PEX` leg. The separate one-top limit
-([klayout-tools#5494](https://github.com/2AMLogic/klayout-tools/issues/5494)) affected the link
-families `channel-eye` (T-01, T-09, T-15, T-16, T-18, T-26) and `clock-path` (T-17), which
-instantiate both channel ends in one netlist. T-24 and the pin-leg rows use a single
-extracted `--top`. The link families still need their own benches.
-
-So this directory delivers the extraction evidence that does exist, the benches and requests
-the campaign needs, and the reproduction of what blocks it. **No claim is made here about any
-spec row's post-layout value.** Nothing in `spec/` is relaxed and no cell is changed.
-
-| Row | Leg | Post-layout value | Why |
+| Row | Leg | Extracted value, PVT-FULL (bound) | Verdict |
 |---|---|---|---|
-| T-06, T-07, T-08, T-11, T-24, T-28 | `dc-static`, both tops | **not measured** | defect 2 |
-| T-01, T-09, T-15, T-16, T-18, T-26 | `channel-eye` | **not measured** | defect 2, and no bench yet (see "One extracted top per run") |
+| T-06 | `dc-static`, TX | VOH droop 51.3–83.5 mV, VOL 55.0–83.4 mV at 1 mA (≤ 0.1 V) | pass, 90 / 90 |
+| T-07 | `dc-static`, TX and RX | ≤ 0.842 µA (TX), ≤ 0.171 µA (RX), three pad biases each (≤ 1 µA) | pass, 270 / 270 |
+| T-08 | `dc-static`, TX | 51.3–83.5 Ω pull-up, 55.0–83.4 Ω pull-down (40–80 Ω) | **fail** at `ss/1.080V/125C` (83.50 Ω pull-up, 83.41 Ω pull-down) and, pull-up only, `ss/1.080V/27C` (80.39 Ω); 87 / 90 pass |
+| T-11 | `dc-static`, RX | ≤ 0.0032 mV (≤ 60 mV) | pass, 45 / 45 |
+| T-24 | `dc-static`, RX pin (the row's measurement point); TX pin, supplementary | 101.4–116.2 fF (RX), 188.0–200.3 fF (TX), pad at 0, VDDIO/2 and VDDIO (≤ 100 fF) | **fail as recorded**, 270 / 270. The extracted value depends on the bench, not only on the pin: "What the campaign measured", point 2 |
+| T-28 | `dc-static`, TX | 11.70–15.32 kΩ pull-up, 11.59–14.95 kΩ pull-down (10–20 kΩ) | pass, 90 / 90 |
+| T-01, T-09, T-15, T-16, T-18, T-26 | `channel-eye` | **not measured** | no extracted link bench exists (see "One extracted top per run") |
 | T-17 | `clock-path` | **not measured** | same |
 
-Item 5 has a partial T-24 data-pin sweep and a failing T-25 schematic screen.
-Item 7 still needs extracted receiver-pin capacitance and a post-layout protection
-result. T-20 (#194), T-21 (#195) and T-29 (#176) retain their declared gaps.
-T-12 is no longer an item 5 gap (DR-0029, proposed): the
-channel-model conformance record `sim/channel-model/` covers it pre-layout, and item 7
-keeps its own T-12 declaration, since no extracted T-12 measurement exists.
-`T-02`, `T-04` and `T-05` left the declared set: DR-0026 ruled the first two
-carry no `SIM` leg and DR-0028 removes T-05's (the T-05 measurement campaign the
-closed #192 recorded is complete; its numbers feed T-20 and T-13 as reported inputs).
-Nothing here measures them and nothing here closes them. Item 7 declares all 18 of its rows
-as gaps. Item 5 grades seven of those rows and declares eleven gaps.
+**Nothing in `spec/` is relaxed and no cell is changed.** T-24 and T-08 are recorded failing and
+tracked in #551 and #552. Every value here is a layout-extracted estimate, not silicon,
+and it is taken on the layout as drawn, which is not the DR-0031 cell: read "What the campaign
+measured" before quoting one.
 
-## The two defects
+Of item 7's 18 rows, six carry a measured delta here (T-24 and T-08 failing extracted) and twelve
+stay declared gaps. T-25 has no post-layout protection result. T-20 (#194), T-21 (#195) and T-29
+(#176) keep their trackers. T-12 is not an item 5 gap (DR-0029): the channel-model conformance
+record `sim/channel-model/` covers it pre-layout, and item 7 keeps its own T-12 declaration, since
+no extracted T-12 measurement exists. `T-02`, `T-04` and `T-05` left the declared set: DR-0026
+ruled the first two carry no `SIM` leg and DR-0028 removes T-05's. Nothing here measures those and
+nothing here closes them.
+
+## What the campaign measured
+
+Four things sit between the tables below and "the DR-0031 I/O cell post-layout". The first is
+stated by the record itself, the second and third by a local probe of the recorded netlists,
+the fourth by the netlist's own cards. None is worked around here.
+
+1. **The layout is not the DR-0031 cell.** The GDS still draws the 4.5 µm antenna diode
+   ([`../lvs/README.md`](../lvs/README.md), "DR-0031 per-cell comparisons"); the schematic DUTs
+   instantiate `diodevdd_2kv` twice. Both reports say so: `model_mismatch.kind` is `model_set`,
+   `diodevdd_2kv` appears only on the reference side and `dpantenna` only in the extraction, and
+   `4.analog` reads `mismatch` on the same stream. Every `delta[]` value therefore compares the
+   DR-0031 schematic against the antenna-diode layout plus parasitics. It is not a pure parasitic
+   delta, and the two legs have to be re-run on the redrawn GDS before any of them is read as the
+   DR-0031 cell's post-layout behaviour.
+2. **T-24's extracted value is not a property of the pin: it depends on the bench.** The deck's
+   ground capacitors hang off a synthesized substrate net, `vsubs`, which the extraction ties to
+   ground through 1e12 Ω, a DC reference and not an AC one. The committed T-24 benches state no
+   tie either, and each holds more than one instance of the extracted cell: the RX bench's
+   hysteresis sub-bench adds a second `aib_io_rx` whose pad sits at AC ground, and the TX bench's
+   drive sub-bench two more `aib_io_tx`. All of them share the global `vsubs`, so part of the
+   measured pad's capacitance returns to ground through the other instances' pads.
+   `layout/pex/t24_reference_probe.py` runs the recorded netlists at `tt/1.200V/27C` in four
+   benches (local, one corner; a diagnostic, not a record). Its first row is the record's own
+   extracted value at that corner, which is what says it runs the netlist the fleet ran:
+
+   | Leg | Bench | `vsubs` | Pin capacitance at pad = 0 / VDDIO / 2 / VDDIO | Through the measured pad's `CPAD` |
+   |---|---|---|---|---|
+   | RX | committed, as recorded | floating | 102.17 / 110.68 / 107.67 fF | 63.43 / 69.19 / 63.45 fF |
+   | RX | pin sub-bench alone | floating | 71.04 / 85.59 / 76.45 fF | 34.18 / 45.67 / 34.18 fF |
+   | RX | pin sub-bench alone | 0 V AC | 133.30 / 135.73 / 138.85 fF | 92.68 fF |
+   | RX | pin sub-bench alone, `CPAD` deleted | floating | 40.06 / 43.15 / 45.60 fF | — |
+   | TX | committed, as recorded | floating | 190.29 / 191.72 / 196.74 fF | 79.53 / 79.52 / 79.53 fF |
+   | TX | pin sub-bench alone | floating | 143.73 / 145.16 / 150.18 fF | 41.70 / 41.70 / 41.70 fF |
+   | TX | pin sub-bench alone | 0 V AC | 213.58 / 215.01 / 220.03 fF | 98.44 / 98.44 / 98.44 fF |
+   | TX | pin sub-bench alone, `CPAD` deleted | floating | 110.52 / 111.94 / 116.96 fF | — |
+
+   The same extracted RX netlist reads 71.04 fF, which passes, or 133.30 fF, which fails by a
+   third, depending on what holds `vsubs`. klt's guidance for a capacitance measurement on an
+   extracted netlist is an explicit tie in the testbench (`Vvsubs vsubs 0 DC 0`); adding one is
+   a new request and a re-run, which #551 owns and a campaign that submits the committed
+   requests could not make. Until then the recorded T-24 leg is a failure of the record, not a
+   measured property of the pin. The DC rows (T-06, T-07, T-08, T-11, T-28) read no capacitor
+   and are not affected.
+3. **What a tied substrate counts, and what the pad is.** With `vsubs` at 0 V AC the pad's own
+   capacitor counts in full: `CPAD`, 92.68 fF in the RX netlist and 98.44 fF in the TX one.
+   `layout/gen_io_column.py` draws the PAD net as 43.0 × 43.2 µm plates on Metal3, Metal4 and
+   Metal5 under a 44 × 44 µm TopMetal1 plate, and the deck's model charges every layer's own
+   area and perimeter to ground. By the deck's coefficients (`klayout_tools/decks/sg13g2.py`,
+   `PARASITICS`) the four plates alone are 27.7 + 21.6 + 18.0 + 17.5 = 84.8 fF; the rest of
+   `CPAD` is the same net's via arrays and routing stubs. A stacked electrode does not behave
+   like four independent plates, and DR-0031's first-order estimate for the landing alone was
+   about 22.3 fF, close to the Metal3 plate's own 27.7 fF. Behind the pad, in the single-instance
+   bench with `CPAD` deleted, the extracted RX devices and wiring are 40.06 fF at pad = 0 against
+   the schematic's 59.64 fF (point 1), the TX ones 110.52 fF against 106.19 fF. None of that is
+   resolved here: the record states what the pinned deck extracts, under the model quoted in
+   "Extraction model".
+4. **T-08's added resistance is named in the extracted netlist.** The driver reaches the pad
+   through a series `rppd` leg in each rail (`XRsp`, `XRsn`, `l=0.5u w=10u`), and the star model
+   puts a resistor on each of that leg's terminals: pull-up `R_6_t0` 3.19 Ω plus `RPAD_t3` 5.17 Ω
+   is 8.37 Ω, pull-down `R_9_t0` 4.61 Ω plus `RPAD_t4` 5.99 Ω is 10.59 Ω. The measured change at
+   `ss/1.080V/125C` is +8.40 Ω pull-up and +10.66 Ω pull-down. The pre-layout margin there was
+   4.9 Ω and 7.3 Ω; the extracted interconnect in the output path uses it.
+
+One further disclosure rides on both reports and changes no verdict:
+`instance_params_not_carried` names `m`, `ng` and `b`. The extraction writes one card per finger
+(`XMclamp … ng=20` becomes twenty `W=2U` cards) and carries the resistor bulk as a third node, so
+those are representation, not missing devices. The reports also carry
+`provenance.klayout_version_mismatch: true`: `run_pex.sh` resolves the newest klayout wheel
+(0.30.14) and klt 0.10.0 was tested against 0.30.13. Checked for this stream: under
+`--with klayout==0.30.13` both extractions are byte-identical to the ones the fleet simulated and
+the flag reads `false`, so the parasitic R/C do not depend on the drift here. A replay of the
+records as committed adds `--with klayout==0.30.14`, as `layout/lvs/README.md` does.
+
+The two netlists are not kept in the record (the work tree is tens of MB), but each reproduces in
+one local extraction and is identified in its report by `extraction.netlist_sha256`: `7179e1d4…`
+(TX) and `0637114f…` (RX). The cards quoted above are read from those files:
+
+```bash
+K="uvx --from klayout-tools==$(cat signoff/KLT_VERSION) --with klayout==0.30.14"
+L="--deck sg13g2 --pdk ihp-sg13g2 --tie-declared-pins --rename-declared-pins \
+   --label-layer=metal0=8/1 --label-layer=metal1=10/1 --label-layer=metal2=30/1 \
+   --label-layer=metal5=126/1 --label-layer=metal6=126/1"   # benches/extraction.json, spelled out
+$K klt pex layout/aib_io_column.gds --top aib_io_rx --pins DOUT,PAD,VDDIO,VSS $L \
+  --extract-only -o /tmp/aib_io_rx.spice                  # exit 4: extraction only, nothing graded
+$K klt pex layout/aib_io_column.gds --top aib_io_tx --pins DIN,OE,PAD,PD,PUN,VDDIO,VSS $L \
+  --extract-only -o /tmp/aib_io_tx.spice
+sha256sum /tmp/aib_io_rx.spice /tmp/aib_io_tx.spice       # 0637114f… and 7179e1d4…
+grep -n '^CPAD \|^RPAD_t[34] \|^R_6_t0 \|^R_9_t0 ' /tmp/aib_io_*.spice
+```
+
+The schematic side is the circuit item 5 measured, which is what makes the deltas readable. At all
+45 corners it reproduces item 5's cited record `sim/dc-static/records/20261205T073331Z`: of the 945
+values the two share (everything but the TX pin's T-24, which item 5 does not measure), 883 are
+identical to the last digit and the other 62 differ only in the last digit of a threshold or by
+at most 0.00043 mV of a hysteresis that stays below 0.004 mV everywhere.
+
+## Results
+
+The tables in this section are generated from the record by `layout/pex/delta_tables.py` and
+checked in CI against it; the prose around them is hand-written.
+
+<!-- delta-tables:layout/pex/records/20261210T210852Z -->
+Source: `layout/pex/records/20261210T210852Z/` (`aib_io_tx.pex.report.json`, `aib_io_rx.pex.report.json`), klt 0.10.0, input `d44ff0ab…`. Derived from the record's `delta[]` by `python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z`; CI fails when this block differs from what that prints.
+
+### TX leg (`aib_io_tx`) summary
+
+630 delta rows over 45 corners: 492 pass, 138 fail, 0 error on the extracted side; `schematic_failed` is 135.
+
+| Row | Measurement | Limit | Pass | Fail | Error | Schematic min … max | Extracted min … max | Δ min … max | Binding corner (extracted) |
+|---|---|---|---:|---:|---:|---|---|---|---|
+| T-06 | `drv_nl.t06_voh_droop_v` | ≤ 0.1 V | 45 | 0 | 0 | 2.9067e-9 … 1.5485e-5 | 3.0416e-9 … 1.8286e-5 | +3.774 … +18.083 | ff/1.320V/125C (1.8286e-5 V) |
+| T-06 | `drv_nl.t06_vol_v` | ≤ 0.1 V | 45 | 0 | 0 | 1.6083e-9 … 4.4438e-5 | 2.0021e-9 … 5.3401e-5 | +1.711 … +24.481 | ff/1.320V/125C (5.3401e-5 V) |
+| T-06 | `drv_ld.t06_voh_droop_v` | ≤ 0.1 V | 45 | 0 | 0 | 0.042863 … 0.075102 | 0.051258 … 0.083498 | +11.18 … +19.587 | ss/1.080V/125C (0.083498 V) |
+| T-06 | `drv_ld.t06_vol_v` | ≤ 0.1 V | 45 | 0 | 0 | 0.044377 … 0.072746 | 0.055034 … 0.083405 | +14.653 … +24.015 | ss/1.080V/125C (0.083405 V) |
+| T-07 | `lk_0.t07_t28_ipin_a` | ≤ 1e-6 A | 45 | 0 | 0 | 9.5437e-12 … 8.4197e-7 | 1.3921e-11 … 8.4186e-7 | -0.497 … +45.861 | ff/1.320V/125C (8.4186e-7 A) |
+| T-07 | `lk_5.t07_t28_ipin_a` | ≤ 1e-6 A | 45 | 0 | 0 | 2.7503e-12 … 3.2076e-7 | 4.9254e-12 … 3.2065e-7 | -6.548 … +79.083 | ff/1.320V/125C (3.2065e-7 A) |
+| T-07 | `lk_10.t07_t28_ipin_a` | ≤ 1e-6 A | 45 | 0 | 0 | 4.2809e-12 … 3.333e-7 | 4.3217e-12 … 3.3331e-7 | +0 … +1.017 | ff/1.320V/125C (3.3331e-7 A) |
+| T-08 | `drv_ld.t08_rout_up_ohm` | 40 – 80 ohm | 43 | 2 | 0 | 42.863 … 75.102 | 51.258 … 83.498 | +11.18 … +19.587 | ss/1.080V/125C (**83.498** ohm) |
+| T-08 | `drv_ld.t08_rout_dn_ohm` | 40 – 80 ohm | 44 | 1 | 0 | 44.377 … 72.746 | 55.034 … 83.406 | +14.653 … +24.015 | ss/1.080V/125C (**83.406** ohm) |
+| T-24 | `cap_0.t24_cpin_ff` | ≤ 100 fF | 0 | 45 | 0 | 102.3 … 110.5 | 188.04 … 193.24 | +74.874 … +83.813 | ss/1.080V/125C (**193.24** fF) |
+| T-24 | `cap_5.t24_cpin_ff` | ≤ 100 fF | 0 | 45 | 0 | 107.78 … 117.31 | 189.38 … 194.48 | +65.777 … +75.71 | ss/1.080V/125C (**194.48** fF) |
+| T-24 | `cap_10.t24_cpin_ff` | ≤ 100 fF | 0 | 45 | 0 | 120.72 … 135.4 | 194.48 … 200.25 | +47.892 … +61.095 | ss/1.080V/125C (**200.25** fF) |
+| T-28 | `pu_on.t28_rpu_ohm` | 10000 – 20000 ohm | 45 | 0 | 0 | 11681 … 15301 | 11696 … 15315 | +0.095 … +0.124 | ff/1.320V/-40C (11696 ohm) |
+| T-28 | `pd_on.t28_rpd_ohm` | 10000 – 20000 ohm | 45 | 0 | 0 | 11573 … 14933 | 11592 … 14952 | +0.128 … +0.165 | ff/1.320V/-40C (11592 ohm) |
+
+### RX leg (`aib_io_rx`) summary
+
+450 delta rows over 45 corners: 315 pass, 135 fail, 0 error on the extracted side; `schematic_failed` is 0.
+
+| Row | Measurement | Limit | Pass | Fail | Error | Schematic min … max | Extracted min … max | Δ min … max | Binding corner (extracted) |
+|---|---|---|---:|---:|---:|---|---|---|---|
+| T-07 | `lk_0.t07_t28_ipin_a` | ≤ 1e-6 A | 45 | 0 | 0 | 2.2521e-12 … 1.3038e-10 | 6.5717e-12 … 2.2147e-11 | -93.753 … +191.803 | ff/1.320V/125C (2.2147e-11 A) |
+| T-07 | `lk_5.t07_t28_ipin_a` | ≤ 1e-6 A | 45 | 0 | 0 | 1.0109e-13 … 1.0626e-7 | 8.219e-13 … 1.0637e-7 | -55.464 … +2623.15 | ff/1.320V/125C (1.0637e-7 A) |
+| T-07 | `lk_10.t07_t28_ipin_a` | ≤ 1e-6 A | 45 | 0 | 0 | 2.3441e-11 … 1.7141e-7 | 2.2988e-11 … 1.7137e-7 | -2.002 … -0.01 | ff/1.320V/125C (1.7137e-7 A) |
+| T-11 | `t11_hyst_mv` | ≤ 60 mV | 45 | 0 | 0 | 0 … 0.001584 | 0 … 0.003168 | -100 … +100 | sf/1.320V/125C (0.003168 mV) |
+| T-24 | `cap_0.t24_cpin_ff` | ≤ 100 fF | 0 | 45 | 0 | 57.035 … 62.233 | 101.38 … 103.17 | +65.78 … +77.803 | ss/1.080V/125C (**103.17** fF) |
+| T-24 | `cap_5.t24_cpin_ff` | ≤ 100 fF | 0 | 45 | 0 | 63.402 … 69.953 | 102.85 … 116.23 | +50.427 … +81.131 | ss/1.200V/-40C (**116.23** fF) |
+| T-24 | `cap_10.t24_cpin_ff` | ≤ 100 fF | 0 | 45 | 0 | 74.402 … 86.571 | 106.54 … 109.18 | +26.116 … +43.19 | ff/1.080V/125C (**109.18** fF) |
+| — | `rx_up.vth_up` | — | 45 | 0 | 0 | 0.49817 … 0.50813 | 0.49815 … 0.50811 | -0.006 … -0.003 | — |
+| — | `rx_up.vddio_v` | — | 45 | 0 | 0 | 1.08 … 1.32 | 1.08 … 1.32 | +0 … +0 | — |
+| — | `rx_dn.vth_dn` | — | 45 | 0 | 0 | 0.49817 … 0.50813 | 0.49815 … 0.50811 | -0.006 … -0.003 | — |
+
+### Drive levels and output resistance (T-06, T-08; TX leg)
+
+| Corner | VOH droop, unloaded (V) | VOL, unloaded (V) | VOH droop at 1 mA (V) | VOL at 1 mA (V) | Output resistance, pull-up (ohm) | Output resistance, pull-down (ohm) |
+|---|---|---|---|---|---|---|
+| `tt/1.080V/-40C` | 9.1208e-9 → 9.6474e-9 (+5.774) | 7.7845e-9 → 8.76e-9 (+12.531) | 0.05934 → 0.067736 (+14.149) | 0.057568 → 0.068227 (+18.515) | 59.34 → 67.736 (+14.149) | 57.568 → 68.227 (+18.515) |
+| `tt/1.080V/27C` | 8.243e-8 → 9.2609e-8 (+12.349) | 1.3947e-7 → 1.6419e-7 (+17.725) | 0.062023 → 0.070419 (+13.537) | 0.059586 → 0.070244 (+17.887) | 62.023 → 70.419 (+13.537) | 59.586 → 70.244 (+17.887) |
+| `tt/1.080V/125C` | 4.4705e-6 → 5.0643e-6 (+13.283) | 8.6316e-6 → 1.0049e-5 (+16.421) | 0.064512 → 0.072909 (+13.016) | 0.066633 → 0.077292 (+15.997) | 64.512 → 72.909 (+13.016) | 66.633 → 77.292 (+15.997) |
+| `tt/1.200V/-40C` | 1.1243e-8 → 1.1921e-8 (+6.029) | 1.0378e-8 → 1.1464e-8 (+10.469) | 0.05363 → 0.062026 (+15.655) | 0.050266 → 0.060924 (+21.202) | 53.63 → 62.026 (+15.655) | 50.266 → 60.924 (+21.202) |
+| `tt/1.200V/27C` | 8.5592e-8 → 9.6797e-8 (+13.091) | 1.4445e-7 → 1.721e-7 (+19.142) | 0.056262 → 0.064658 (+14.923) | 0.052699 → 0.063356 (+20.224) | 56.262 → 64.658 (+14.923) | 52.699 → 63.356 (+20.224) |
+| `tt/1.200V/125C` | 4.4412e-6 → 5.0798e-6 (+14.379) | 8.5099e-6 → 1.0058e-5 (+18.197) | 0.059048 → 0.067444 (+14.22) | 0.059344 → 0.070003 (+17.961) | 59.048 → 67.444 (+14.22) | 59.344 → 70.003 (+17.961) |
+| `tt/1.320V/-40C` | 1.4028e-8 → 1.4908e-8 (+6.272) | 1.4839e-8 → 1.61e-8 (+8.495) | 0.049909 → 0.058305 (+16.822) | 0.045903 → 0.05656 (+23.216) | 49.909 → 58.305 (+16.822) | 45.903 → 56.56 (+23.216) |
+| `tt/1.320V/27C` | 9.0933e-8 → 1.0324e-7 (+13.536) | 1.5751e-7 → 1.8863e-7 (+19.754) | 0.052419 → 0.060815 (+16.016) | 0.048438 → 0.059096 (+22.001) | 52.419 → 60.815 (+16.016) | 48.438 → 59.096 (+22.001) |
+| `tt/1.320V/125C` | 4.4681e-6 → 5.1506e-6 (+15.274) | 8.6243e-6 → 1.0316e-5 (+19.618) | 0.055255 → 0.063651 (+15.196) | 0.054604 → 0.065263 (+19.52) | 55.255 → 63.651 (+15.196) | 54.604 → 65.263 (+19.52) |
+| `ss/1.080V/-40C` | 2.9067e-9 → 3.0416e-9 (+4.638) | 1.6083e-9 → 2.0021e-9 (+24.481) | 0.068397 → 0.076794 (+12.276) | 0.062908 → 0.073567 (+16.944) | 68.397 → 76.794 (+12.276) | 62.908 → 73.567 (+16.944) |
+| `ss/1.080V/27C` | 8.7093e-9 → 9.391e-9 (+7.828) | 1.0905e-8 → 1.2752e-8 (+16.942) | 0.071997 → 0.080394 (+11.662) | 0.065072 → 0.075731 (+16.38) | 71.997 → **80.394** (+11.662) | 65.072 → 75.731 (+16.38) |
+| `ss/1.080V/125C` | 6.3844e-7 → 7.1169e-7 (+11.474) | 1.5286e-6 → 1.7537e-6 (+14.728) | 0.075102 → 0.083498 (+11.18) | 0.072746 → 0.083405 (+14.653) | 75.102 → **83.498** (+11.18) | 72.746 → **83.406** (+14.653) |
+| `ss/1.200V/-40C` | 3.6276e-9 → 3.8019e-9 (+4.807) | 2.3055e-9 → 2.7164e-9 (+17.822) | 0.060469 → 0.068865 (+13.885) | 0.053508 → 0.064166 (+19.918) | 60.469 → 68.865 (+13.885) | 53.508 → 64.166 (+19.918) |
+| `ss/1.200V/27C` | 9.9168e-9 → 1.0716e-8 (+8.056) | 1.221e-8 → 1.4297e-8 (+17.089) | 0.063936 → 0.072332 (+13.132) | 0.056138 → 0.066796 (+18.985) | 63.936 → 72.332 (+13.132) | 56.138 → 66.796 (+18.985) |
+| `ss/1.200V/125C` | 6.2747e-7 → 7.0636e-7 (+12.572) | 1.4936e-6 → 1.7428e-6 (+16.687) | 0.067492 → 0.075888 (+12.44) | 0.063337 → 0.073995 (+16.828) | 67.492 → 75.888 (+12.44) | 63.337 → 73.995 (+16.828) |
+| `ss/1.320V/-40C` | 4.603e-9 → 4.8406e-9 (+5.162) | 3.5968e-9 → 4.0697e-9 (+13.147) | 0.055575 → 0.06397 (+15.107) | 0.048158 → 0.058815 (+22.13) | 55.575 → 63.97 (+15.107) | 48.158 → 58.815 (+22.13) |
+| `ss/1.320V/27C` | 1.1627e-8 → 1.2573e-8 (+8.132) | 1.5301e-8 → 1.7802e-8 (+16.348) | 0.058826 → 0.067222 (+14.272) | 0.05087 → 0.061527 (+20.95) | 58.826 → 67.222 (+14.272) | 50.87 → 61.527 (+20.95) |
+| `ss/1.320V/125C` | 6.2773e-7 → 7.1218e-7 (+13.453) | 1.5105e-6 → 1.7862e-6 (+18.253) | 0.062437 → 0.070833 (+13.447) | 0.057487 → 0.068145 (+18.539) | 62.437 → 70.833 (+13.447) | 57.487 → 68.145 (+18.539) |
+| `ff/1.080V/-40C` | 3.1218e-8 → 3.4037e-8 (+9.031) | 6.4081e-8 → 7.4327e-8 (+15.99) | 0.049829 → 0.058225 (+16.849) | 0.053185 → 0.063843 (+20.039) | 49.829 → 58.225 (+16.849) | 53.185 → 63.843 (+20.039) |
+| `ff/1.080V/27C` | 4.1309e-7 → 4.773e-7 (+15.543) | 1.2499e-6 → 1.4898e-6 (+19.19) | 0.051647 → 0.060043 (+16.256) | 0.055673 → 0.066331 (+19.144) | 51.647 → 60.043 (+16.256) | 55.673 → 66.331 (+19.144) |
+| `ff/1.080V/125C` | 1.5304e-5 → 1.7744e-5 (+15.949) | 4.3596e-5 → 5.1182e-5 (+17.401) | 0.053395 → 0.061793 (+15.728) | 0.062721 → 0.073386 (+17.002) | 53.395 → 61.793 (+15.728) | 62.721 → 73.386 (+17.002) |
+| `ff/1.200V/-40C` | 3.6825e-8 → 4.0206e-8 (+9.181) | 7.5173e-8 → 8.6765e-8 (+15.42) | 0.045665 → 0.054061 (+18.385) | 0.047762 → 0.058419 (+22.313) | 45.665 → 54.061 (+18.385) | 47.762 → 58.419 (+22.313) |
+| `ff/1.200V/27C` | 4.2298e-7 → 4.9297e-7 (+16.547) | 1.2875e-6 → 1.5539e-6 (+20.693) | 0.047472 → 0.055868 (+17.686) | 0.050467 → 0.061124 (+21.118) | 47.472 → 55.868 (+17.686) | 50.467 → 61.124 (+21.118) |
+| `ff/1.200V/125C` | 1.5316e-5 → 1.7938e-5 (+17.122) | 4.3538e-5 → 5.1783e-5 (+18.94) | 0.04943 → 0.057828 (+16.99) | 0.057062 → 0.067726 (+18.689) | 49.43 → 57.828 (+16.99) | 57.062 → 67.726 (+18.689) |
+| `ff/1.320V/-40C` | 4.4123e-8 → 4.8208e-8 (+9.258) | 9.3814e-8 → 1.0696e-7 (+14.009) | 0.042863 → 0.051258 (+19.587) | 0.044377 → 0.055034 (+24.015) | 42.863 → 51.258 (+19.587) | 44.377 → 55.034 (+24.015) |
+| `ff/1.320V/27C` | 4.4035e-7 → 5.163e-7 (+17.247) | 1.3696e-6 → 1.6658e-6 (+21.619) | 0.044603 → 0.052999 (+18.823) | 0.047112 → 0.057769 (+22.621) | 44.603 → 52.999 (+18.823) | 47.112 → 57.769 (+22.621) |
+| `ff/1.320V/125C` | 1.5485e-5 → 1.8286e-5 (+18.083) | 4.4438e-5 → 5.3401e-5 (+20.169) | 0.046608 → 0.055007 (+18.018) | 0.053245 → 0.063909 (+20.03) | 46.608 → 55.007 (+18.018) | 53.245 → 63.909 (+20.03) |
+| `sf/1.080V/-40C` | 1.191e-8 → 1.2359e-8 (+3.774) | 1.6578e-8 → 1.9552e-8 (+17.94) | 0.055067 → 0.063463 (+15.247) | 0.05947 → 0.070129 (+17.923) | 55.067 → 63.463 (+15.247) | 59.47 → 70.129 (+17.923) |
+| `sf/1.080V/27C` | 3.4742e-8 → 3.7691e-8 (+8.489) | 4.4176e-7 → 5.2072e-7 (+17.875) | 0.057312 → 0.065708 (+14.65) | 0.06153 → 0.072189 (+17.323) | 57.312 → 65.708 (+14.65) | 61.53 → 72.189 (+17.323) |
+| `sf/1.080V/125C` | 1.5262e-6 → 1.7423e-6 (+14.163) | 2.0628e-5 → 2.3939e-5 (+16.055) | 0.059438 → 0.067834 (+14.126) | 0.068866 → 0.079527 (+15.482) | 59.438 → 67.834 (+14.126) | 68.866 → 79.527 (+15.482) |
+| `sf/1.200V/-40C` | 1.4932e-8 → 1.5522e-8 (+3.955) | 1.8082e-8 → 2.1481e-8 (+18.799) | 0.050194 → 0.058589 (+16.727) | 0.051198 → 0.061856 (+20.817) | 50.194 → 58.589 (+16.727) | 51.198 → 61.856 (+20.817) |
+| `sf/1.200V/27C` | 4.0024e-8 → 4.34e-8 (+8.436) | 4.3944e-7 → 5.2751e-7 (+20.043) | 0.05241 → 0.060806 (+16.019) | 0.053706 → 0.064364 (+19.845) | 52.41 → 60.806 (+16.019) | 53.706 → 64.364 (+19.845) |
+| `sf/1.200V/125C` | 1.532e-6 → 1.7647e-6 (+15.188) | 2.0089e-5 → 2.3698e-5 (+17.96) | 0.054783 → 0.063179 (+15.326) | 0.060608 → 0.071269 (+17.59) | 54.783 → 63.179 (+15.326) | 60.608 → 71.269 (+17.59) |
+| `sf/1.320V/-40C` | 1.8762e-8 → 1.9538e-8 (+4.137) | 2.1277e-8 → 2.5234e-8 (+18.597) | 0.046961 → 0.055357 (+17.878) | 0.046369 → 0.057026 (+22.984) | 46.961 → 55.357 (+17.878) | 46.369 → 57.026 (+22.984) |
+| `sf/1.320V/27C` | 4.6905e-8 → 5.0779e-8 (+8.259) | 4.553e-7 → 5.5379e-7 (+21.63) | 0.049086 → 0.057482 (+17.104) | 0.048973 → 0.059631 (+21.761) | 49.086 → 57.482 (+17.104) | 48.973 → 59.631 (+21.761) |
+| `sf/1.320V/125C` | 1.5566e-6 → 1.8056e-6 (+15.997) | 2.0156e-5 → 2.4087e-5 (+19.504) | 0.051507 → 0.059903 (+16.3) | 0.055351 → 0.066012 (+19.26) | 51.507 → 59.903 (+16.3) | 55.351 → 66.012 (+19.26) |
+| `fs/1.080V/-40C` | 1.0184e-8 → 1.1136e-8 (+9.348) | 8.5936e-9 → 8.9773e-9 (+4.465) | 0.062991 → 0.071387 (+13.329) | 0.055846 → 0.066504 (+19.085) | 62.991 → 71.387 (+13.329) | 55.846 → 66.504 (+19.085) |
+| `fs/1.080V/27C` | 1.9977e-7 → 2.2521e-7 (+12.733) | 4.6204e-8 → 5.2623e-8 (+13.892) | 0.066104 → 0.0745 (+12.702) | 0.058121 → 0.068779 (+18.338) | 66.104 → 74.5 (+12.702) | 58.121 → 68.779 (+18.338) |
+| `fs/1.080V/125C` | 9.6659e-6 → 1.0877e-5 (+12.529) | 3.3507e-6 → 3.9022e-6 (+16.46) | 0.0689 → 0.077297 (+12.188) | 0.065166 → 0.075824 (+16.356) | 68.9 → 77.297 (+12.188) | 65.166 → 75.824 (+16.356) |
+| `fs/1.200V/-40C` | 1.1852e-8 → 1.3021e-8 (+9.866) | 1.3398e-8 → 1.3765e-8 (+2.744) | 0.056283 → 0.064679 (+14.917) | 0.04957 → 0.060228 (+21.5) | 56.283 → 64.679 (+14.917) | 49.57 → 60.228 (+21.5) |
+| `fs/1.200V/27C` | 1.9952e-7 → 2.2729e-7 (+13.917) | 5.5676e-8 → 6.2811e-8 (+12.814) | 0.059311 → 0.067706 (+14.156) | 0.05215 → 0.062808 (+20.436) | 59.311 → 67.706 (+14.156) | 52.15 → 62.808 (+20.436) |
+| `fs/1.200V/125C` | 9.5187e-6 → 1.082e-5 (+13.674) | 3.3621e-6 → 3.9672e-6 (+17.999) | 0.062468 → 0.070865 (+13.442) | 0.05876 → 0.069418 (+18.138) | 62.468 → 70.865 (+13.442) | 58.76 → 69.418 (+18.138) |
+| `fs/1.320V/-40C` | 1.4215e-8 → 1.5678e-8 (+10.298) | 2.1308e-8 → 2.1673e-8 (+1.711) | 0.05202 → 0.060416 (+16.139) | 0.045734 → 0.056391 (+23.302) | 52.02 → 60.416 (+16.139) | 45.734 → 56.391 (+23.302) |
+| `fs/1.320V/27C` | 2.0381e-7 → 2.34e-7 (+14.813) | 7.2395e-8 → 8.0443e-8 (+11.117) | 0.054884 → 0.06328 (+15.297) | 0.048376 → 0.059033 (+22.03) | 54.884 → 63.28 (+15.297) | 48.376 → 59.033 (+22.03) |
+| `fs/1.320V/125C` | 9.5124e-6 → 1.0903e-5 (+14.616) | 3.4667e-6 → 4.1306e-6 (+19.151) | 0.058094 → 0.066491 (+14.454) | 0.054514 → 0.065171 (+19.55) | 58.094 → 66.491 (+14.454) | 54.514 → 65.171 (+19.55) |
+
+### Pin leakage, both legs (T-07), and the weak pulls (T-28; TX leg)
+
+| Corner | TX pad at 0 (A) | TX pad at VDDIO/2 (A) | TX pad at VDDIO (A) | RX pad at 0 (A) | RX pad at VDDIO/2 (A) | RX pad at VDDIO (A) | Weak pull-up (ohm) | Weak pull-down (ohm) |
+|---|---|---|---|---|---|---|---|---|
+| `tt/1.080V/-40C` | 7.0658e-11 → 7.5035e-11 (+6.194) | 1.9447e-11 → 2.16e-11 (+11.07) | 3.4829e-11 → 3.4924e-11 (+0.272) | 2.5152e-12 → 6.8348e-12 (+171.742) | 7.0326e-12 → 4.8479e-12 (-31.066) | 9.6989e-11 → 9.528e-11 (-1.762) | 13303 → 13318 (+0.109) | 13035 → 13054 (+0.147) |
+| `tt/1.080V/27C` | 2.304e-9 → 2.3081e-9 (+0.176) | 6.8424e-10 → 6.8611e-10 (+0.274) | 1.1711e-9 → 1.1711e-9 (+0.007) | 3.2011e-12 → 7.2097e-12 (+125.224) | 3.6697e-10 → 3.6509e-10 (-0.513) | 7.4107e-10 → 7.3838e-10 (-0.363) | 13496 → 13510 (+0.108) | 13194 → 13213 (+0.145) |
+| `tt/1.080V/125C` | 1.338e-7 → 1.3369e-7 (-0.082) | 4.4423e-8 → 4.4312e-8 (-0.251) | 7.0669e-8 → 7.067e-8 (+0.001) | 1.1767e-10 → 8.4793e-12 (-92.794) | 2.3085e-8 → 2.3197e-8 (+0.482) | 3.6889e-8 → 3.6884e-8 (-0.011) | 13798 → 13812 (+0.105) | 13607 → 13626 (+0.14) |
+| `tt/1.200V/-40C` | 8.4781e-11 → 8.9644e-11 (+5.736) | 2.0994e-11 → 2.3425e-11 (+11.58) | 4.4838e-11 → 4.4981e-11 (+0.319) | 2.9449e-12 → 7.7445e-12 (+162.98) | 8.3108e-12 → 5.8729e-12 (-29.335) | 1.5939e-10 → 1.5643e-10 (-1.86) | 13150 → 13164 (+0.11) | 12879 → 12898 (+0.148) |
+| `tt/1.200V/27C` | 2.5854e-9 → 2.59e-9 (+0.176) | 7.1256e-10 → 7.1461e-10 (+0.287) | 1.2806e-9 → 1.2807e-9 (+0.004) | 3.8324e-12 → 8.3209e-12 (+117.122) | 3.9569e-10 → 3.9355e-10 (-0.541) | 8.901e-10 → 8.8542e-10 (-0.525) | 13341 → 13355 (+0.109) | 13048 → 13067 (+0.146) |
+| `tt/1.200V/125C` | 1.4605e-7 → 1.4594e-7 (-0.074) | 4.5616e-8 → 4.5505e-8 (-0.244) | 7.5981e-8 → 7.5981e-8 (+0) | 1.1879e-10 → 1.0071e-11 (-91.522) | 2.4674e-8 → 2.4785e-8 (+0.45) | 3.9827e-8 → 3.9819e-8 (-0.019) | 13652 → 13667 (+0.106) | 13452 → 13471 (+0.142) |
+| `tt/1.320V/-40C` | 1.0656e-10 → 1.1191e-10 (+5.02) | 2.2662e-11 → 2.5309e-11 (+11.679) | 5.9247e-11 → 5.9397e-11 (+0.253) | 3.4515e-12 → 8.7311e-12 (+152.967) | 9.8551e-12 → 7.1584e-12 (-27.363) | 2.5562e-10 → 2.507e-10 (-1.924) | 13048 → 13063 (+0.111) | 12784 → 12803 (+0.149) |
+| `tt/1.320V/27C` | 2.9209e-9 → 2.926e-9 (+0.173) | 7.4572e-10 → 7.4806e-10 (+0.314) | 1.3963e-9 → 1.3964e-9 (+0.008) | 4.6233e-12 → 9.5918e-12 (+107.469) | 4.2455e-10 → 4.2215e-10 (-0.567) | 1.0934e-9 → 1.0856e-9 (-0.713) | 13236 → 13250 (+0.11) | 12955 → 12974 (+0.147) |
+| `tt/1.320V/125C` | 1.5948e-7 → 1.5937e-7 (-0.068) | 4.7008e-8 → 4.6897e-8 (-0.236) | 8.1182e-8 → 8.1183e-8 (+0.001) | 1.2026e-10 → 1.2021e-11 (-90.004) | 2.624e-8 → 2.6351e-8 (+0.422) | 4.2796e-8 → 4.2783e-8 (-0.03) | 13550 → 13565 (+0.107) | 13349 → 13368 (+0.143) |
+| `ss/1.080V/-40C` | 9.5437e-12 → 1.3921e-11 (+45.861) | 2.7503e-12 → 4.9254e-12 (+79.083) | 4.2809e-12 → 4.3217e-12 (+0.954) | 2.2521e-12 → 6.5717e-12 (+191.803) | 4.55e-13 → 2.6197e-12 (+475.758) | 2.3441e-11 → 2.2988e-11 (-1.933) | 14718 → 14732 (+0.099) | 14323 → 14342 (+0.133) |
+| `ss/1.080V/27C` | 1.4821e-10 → 1.5228e-10 (+2.743) | 4.7441e-11 → 4.927e-11 (+3.855) | 6.4955e-11 → 6.4962e-11 (+0.011) | 2.6599e-12 → 6.6685e-12 (+150.701) | 1.8287e-11 → 1.6432e-11 (-10.141) | 6.8827e-11 → 6.8103e-11 (-1.052) | 14946 → 14961 (+0.097) | 14496 → 14516 (+0.132) |
+| `ss/1.080V/125C` | 2.1951e-8 → 2.1842e-8 (-0.497) | 8.2163e-9 → 8.1048e-9 (-1.357) | 8.6992e-9 → 8.6996e-9 (+0.004) | 1.1647e-10 → 7.2756e-12 (-93.753) | 2.8147e-9 → 2.9262e-9 (+3.958) | 4.6982e-9 → 4.6971e-9 (-0.023) | 15301 → 15315 (+0.095) | 14933 → 14952 (+0.128) |
+| `ss/1.200V/-40C` | 1.2545e-11 → 1.7408e-11 (+38.767) | 3.0746e-12 → 5.4542e-12 (+77.399) | 6.6341e-12 → 6.7015e-12 (+1.017) | 2.5443e-12 → 7.3439e-12 (+188.639) | 3.1484e-13 → 2.7207e-12 (+764.162) | 4.1191e-11 → 4.0378e-11 (-1.973) | 14508 → 14522 (+0.1) | 14127 → 14146 (+0.135) |
+| `ss/1.200V/27C` | 1.7233e-10 → 1.7688e-10 (+2.642) | 5.0123e-11 → 5.2244e-11 (+4.231) | 7.4291e-11 → 7.4333e-11 (+0.056) | 3.0075e-12 → 7.496e-12 (+149.247) | 1.9963e-11 → 1.7863e-11 (-10.516) | 9.9999e-11 → 9.8704e-11 (-1.295) | 14733 → 14748 (+0.099) | 14310 → 14330 (+0.134) |
+| `ss/1.200V/125C` | 2.4135e-8 → 2.4026e-8 (-0.45) | 8.6571e-9 → 8.5458e-9 (-1.285) | 9.3621e-9 → 9.3625e-9 (+0.004) | 1.1695e-10 → 8.2346e-12 (-92.959) | 3.0158e-9 → 3.127e-9 (+3.686) | 5.0989e-9 → 5.0969e-9 (-0.04) | 15100 → 15115 (+0.096) | 14740 → 14759 (+0.129) |
+| `ss/1.320V/-40C` | 1.9549e-11 → 2.4899e-11 (+27.365) | 3.4055e-12 → 6.0515e-12 (+77.701) | 1.056e-11 → 1.0644e-11 (+0.795) | 2.8593e-12 → 8.1389e-12 (+184.647) | 1.0109e-13 → 2.7529e-12 (+2623.15) | 6.9645e-11 → 6.825e-11 (-2.002) | 14375 → 14390 (+0.101) | 14012 → 14031 (+0.136) |
+| `ss/1.320V/27C` | 2.1348e-10 → 2.1852e-10 (+2.36) | 5.311e-11 → 5.5444e-11 (+4.395) | 8.6086e-11 → 8.6128e-11 (+0.049) | 3.4021e-12 → 8.3707e-12 (+146.043) | 2.1747e-11 → 1.94e-11 (-10.79) | 1.4828e-10 → 1.4607e-10 (-1.492) | 14595 → 14609 (+0.099) | 14198 → 14217 (+0.135) |
+| `ss/1.320V/125C` | 2.6569e-8 → 2.6461e-8 (-0.407) | 9.1244e-9 → 9.0134e-9 (-1.217) | 1.0015e-8 → 1.0016e-8 (+0.004) | 1.1753e-10 → 9.2992e-12 (-92.088) | 3.2143e-9 → 3.3252e-9 (+3.451) | 5.521e-9 → 5.5174e-9 (-0.064) | 14964 → 14979 (+0.097) | 14615 → 14634 (+0.13) |
+| `ff/1.080V/-40C` | 9.5936e-10 → 9.6374e-10 (+0.456) | 3.8778e-10 → 3.8995e-10 (+0.559) | 2.7128e-10 → 2.713e-10 (+0.007) | 3.5327e-12 → 7.8523e-12 (+122.274) | 7.0876e-11 → 6.863e-11 (-3.169) | 4.0953e-10 → 4.0364e-10 (-1.438) | 11872 → 11887 (+0.122) | 11764 → 11784 (+0.162) |
+| `ff/1.080V/27C` | 2.2523e-8 → 2.2527e-8 (+0.018) | 9.3871e-9 → 9.3889e-9 (+0.02) | 7.5492e-9 → 7.5493e-9 (+0.001) | 5.2976e-12 → 9.3061e-12 (+75.668) | 2.3383e-9 → 2.3363e-9 (-0.084) | 4.2994e-9 → 4.2901e-9 (-0.215) | 12027 → 12042 (+0.121) | 11925 → 11944 (+0.16) |
+| `ff/1.080V/125C` | 7.1271e-7 → 7.1259e-7 (-0.016) | 3.0172e-7 → 3.0161e-7 (-0.037) | 2.906e-7 → 2.906e-7 (+0) | 1.2235e-10 → 1.3156e-11 (-89.247) | 9.3676e-8 → 9.3788e-8 (+0.119) | 1.4822e-7 → 1.482e-7 (-0.01) | 12221 → 12236 (+0.118) | 12382 → 12402 (+0.156) |
+| `ff/1.200V/-40C` | 1.0999e-9 → 1.1048e-9 (+0.442) | 4.1251e-10 → 4.1492e-10 (+0.585) | 3.1933e-10 → 3.1934e-10 (+0.004) | 4.4602e-12 → 9.2598e-12 (+107.609) | 7.8959e-11 → 7.643e-11 (-3.203) | 6.194e-10 → 6.0944e-10 (-1.609) | 11758 → 11773 (+0.123) | 11647 → 11666 (+0.164) |
+| `ff/1.200V/27C` | 2.5043e-8 → 2.5047e-8 (+0.018) | 9.816e-9 → 9.8181e-9 (+0.021) | 8.208e-9 → 8.2081e-9 (+0.001) | 6.9577e-12 → 1.1446e-11 (+64.512) | 2.516e-9 → 2.5137e-9 (-0.09) | 4.938e-9 → 4.9222e-9 (-0.32) | 11913 → 11928 (+0.122) | 11812 → 11831 (+0.162) |
+| `ff/1.200V/125C` | 7.7464e-7 → 7.7453e-7 (-0.014) | 3.1076e-7 → 3.1064e-7 (-0.036) | 3.1219e-7 → 3.1219e-7 (+0) | 1.2576e-10 → 1.7046e-11 (-86.446) | 1.0001e-7 → 1.0013e-7 (+0.111) | 1.5979e-7 → 1.5977e-7 (-0.016) | 12120 → 12135 (+0.119) | 12253 → 12273 (+0.158) |
+| `ff/1.320V/-40C` | 1.2683e-9 → 1.2736e-9 (+0.422) | 4.3931e-10 → 4.4197e-10 (+0.607) | 3.803e-10 → 3.8032e-10 (+0.003) | 5.6457e-12 → 1.0925e-11 (+93.515) | 8.7905e-11 → 8.5076e-11 (-3.218) | 9.3065e-10 → 9.145e-10 (-1.735) | 11681 → 11696 (+0.124) | 11573 → 11592 (+0.165) |
+| `ff/1.320V/27C` | 2.7872e-8 → 2.7877e-8 (+0.018) | 1.0287e-8 → 1.029e-8 (+0.022) | 8.8802e-9 → 8.8803e-9 (+0.002) | 9.1549e-12 → 1.4123e-11 (+54.272) | 2.6932e-9 → 2.6906e-9 (-0.096) | 5.7402e-9 → 5.7145e-9 (-0.449) | 11834 → 11848 (+0.123) | 11739 → 11758 (+0.163) |
+| `ff/1.320V/125C` | 8.4197e-7 → 8.4186e-7 (-0.013) | 3.2076e-7 → 3.2065e-7 (-0.035) | 3.333e-7 → 3.3331e-7 (+0) | 1.3038e-10 → 2.2147e-11 (-83.014) | 1.0626e-7 → 1.0637e-7 (+0.104) | 1.7141e-7 → 1.7137e-7 (-0.025) | 12048 → 12062 (+0.119) | 12165 → 12184 (+0.159) |
+| `sf/1.080V/-40C` | 2.545e-10 → 2.5888e-10 (+1.72) | 1.2749e-10 → 1.2964e-10 (+1.689) | 1.0582e-11 → 1.0633e-11 (+0.486) | 2.3408e-12 → 6.6604e-12 (+184.537) | 8.3842e-13 → 1.3336e-12 (+59.062) | 4.6658e-11 → 4.5769e-11 (-1.905) | 13186 → 13200 (+0.11) | 13076 → 13095 (+0.146) |
+| `sf/1.080V/27C` | 7.3887e-9 → 7.3928e-9 (+0.055) | 4.3468e-9 → 4.3487e-9 (+0.043) | 2.8672e-10 → 2.8684e-10 (+0.04) | 2.8423e-12 → 6.8508e-12 (+141.033) | 8.8476e-11 → 8.6611e-11 (-2.107) | 2.1825e-10 → 2.1685e-10 (-0.642) | 13365 → 13379 (+0.109) | 13237 → 13256 (+0.144) |
+| `sf/1.080V/125C` | 3.1158e-7 → 3.1147e-7 (-0.035) | 1.9463e-7 → 1.9452e-7 (-0.057) | 2.5647e-8 → 2.5647e-8 (+0.001) | 1.1688e-10 → 7.6808e-12 (-93.428) | 8.4093e-9 → 8.5207e-9 (+1.325) | 1.3599e-8 → 1.3597e-8 (-0.016) | 13608 → 13622 (+0.106) | 13706 → 13725 (+0.14) |
+| `sf/1.200V/-40C` | 2.9652e-10 → 3.0138e-10 (+1.64) | 1.3723e-10 → 1.3966e-10 (+1.771) | 1.5219e-11 → 1.5279e-11 (+0.39) | 2.6804e-12 → 7.48e-12 (+179.066) | 1.2711e-12 → 1.1466e-12 (-9.791) | 7.9928e-11 → 7.8364e-11 (-1.957) | 13054 → 13069 (+0.111) | 12900 → 12919 (+0.148) |
+| `sf/1.200V/27C` | 8.2471e-9 → 8.2516e-9 (+0.055) | 4.5896e-9 → 4.5917e-9 (+0.045) | 3.1771e-10 → 3.1779e-10 (+0.026) | 3.2874e-12 → 7.776e-12 (+136.536) | 9.5713e-11 → 9.3599e-11 (-2.208) | 2.837e-10 → 2.8123e-10 (-0.87) | 13232 → 13247 (+0.11) | 13071 → 13090 (+0.146) |
+| `sf/1.200V/125C` | 3.3934e-7 → 3.3923e-7 (-0.032) | 2.0308e-7 → 2.0297e-7 (-0.055) | 2.7585e-8 → 2.7585e-8 (+0.001) | 1.1757e-10 → 8.8573e-12 (-92.466) | 8.9937e-9 → 9.1049e-9 (+1.236) | 1.471e-8 → 1.4706e-8 (-0.027) | 13487 → 13502 (+0.107) | 13527 → 13546 (+0.142) |
+| `sf/1.320V/-40C` | 3.5147e-10 → 3.5682e-10 (+1.522) | 1.4769e-10 → 1.5032e-10 (+1.781) | 2.247e-11 → 2.2505e-11 (+0.158) | 3.0618e-12 → 8.3414e-12 (+172.437) | 1.8455e-12 → 8.219e-13 (-55.464) | 1.3225e-10 → 1.2962e-10 (-1.989) | 12966 → 12980 (+0.112) | 12795 → 12814 (+0.149) |
+| `sf/1.320V/27C` | 9.2287e-9 → 9.2337e-9 (+0.055) | 4.8462e-9 → 4.8486e-9 (+0.048) | 3.5273e-10 → 3.5286e-10 (+0.036) | 3.8194e-12 → 8.788e-12 (+130.086) | 1.0311e-10 → 1.0075e-10 (-2.296) | 3.7971e-10 → 3.7554e-10 (-1.097) | 13141 → 13156 (+0.11) | 12968 → 12988 (+0.147) |
+| `sf/1.320V/125C` | 3.6962e-7 → 3.6951e-7 (-0.029) | 2.119e-7 → 2.1179e-7 (-0.053) | 2.9488e-8 → 2.9488e-8 (+0.001) | 1.1846e-10 → 1.0229e-11 (-91.366) | 9.5701e-9 → 9.681e-9 (+1.159) | 1.5851e-8 → 1.5845e-8 (-0.042) | 13402 → 13416 (+0.108) | 13410 → 13429 (+0.143) |
+| `fs/1.080V/-40C` | 2.1615e-11 → 2.5992e-11 (+20.249) | 3.3549e-11 → 3.1398e-11 (-6.41) | 9.5574e-11 → 9.5634e-11 (+0.063) | 2.8582e-12 → 7.1778e-12 (+151.133) | 2.2999e-11 → 2.0792e-11 (-9.599) | 1.9788e-10 → 1.9465e-10 (-1.63) | 13404 → 13418 (+0.109) | 12998 → 13017 (+0.147) |
+| `fs/1.080V/27C` | 5.9698e-10 → 6.0105e-10 (+0.681) | 1.4589e-9 → 1.4571e-9 (-0.126) | 3.0034e-9 → 3.0035e-9 (+0.002) | 3.9074e-12 → 7.9159e-12 (+102.589) | 9.3691e-10 → 9.35e-10 (-0.204) | 1.7951e-9 → 1.7901e-9 (-0.282) | 13609 → 13623 (+0.107) | 13162 → 13181 (+0.145) |
+| `fs/1.080V/125C` | 5.2549e-8 → 5.2439e-8 (-0.208) | 5.7653e-8 → 5.7764e-8 (+0.193) | 1.4421e-7 → 1.4421e-7 (+0) | 1.1925e-10 → 1.0053e-11 (-91.57) | 4.6834e-8 → 4.6945e-8 (+0.238) | 7.4425e-8 → 7.4417e-8 (-0.011) | 13954 → 13969 (+0.105) | 13542 → 13561 (+0.14) |
+| `fs/1.200V/-40C` | 2.727e-11 → 3.2133e-11 (+17.833) | 3.667e-11 → 3.4278e-11 (-6.522) | 1.1697e-10 → 1.1705e-10 (+0.067) | 3.4594e-12 → 8.2591e-12 (+138.739) | 2.6182e-11 → 2.3711e-11 (-9.439) | 3.1341e-10 → 3.079e-10 (-1.761) | 13224 → 13238 (+0.11) | 12864 → 12883 (+0.149) |
+| `fs/1.200V/27C` | 6.7724e-10 → 6.8179e-10 (+0.672) | 1.5724e-9 → 1.5704e-9 (-0.133) | 3.2736e-9 → 3.2736e-9 (+0.002) | 4.893e-12 → 9.3816e-12 (+91.734) | 1.0091e-9 → 1.0069e-9 (-0.217) | 2.1036e-9 → 2.0948e-9 (-0.415) | 13426 → 13441 (+0.108) | 13035 → 13054 (+0.147) |
+| `fs/1.200V/125C` | 5.7546e-8 → 5.7438e-8 (-0.189) | 6.2062e-8 → 6.2173e-8 (+0.179) | 1.5499e-7 → 1.5499e-7 (+0) | 1.2115e-10 → 1.2436e-11 (-89.735) | 5.0028e-8 → 5.0139e-8 (+0.222) | 8.0296e-8 → 8.0282e-8 (-0.018) | 13781 → 13795 (+0.106) | 13407 → 13426 (+0.142) |
+| `fs/1.320V/-40C` | 3.823e-11 → 4.358e-11 (+13.993) | 3.996e-11 → 3.7344e-11 (-6.548) | 1.4589e-10 → 1.4594e-10 (+0.04) | 4.2016e-12 → 9.4813e-12 (+125.656) | 2.9854e-11 → 2.7108e-11 (-9.197) | 4.8823e-10 → 4.7918e-10 (-1.853) | 13107 → 13122 (+0.111) | 12780 → 12799 (+0.149) |
+| `fs/1.320V/27C` | 7.8449e-10 → 7.8953e-10 (+0.642) | 1.6838e-9 → 1.6815e-9 (-0.137) | 3.5531e-9 → 3.5532e-9 (+0.003) | 6.1717e-12 → 1.114e-11 (+80.505) | 1.0813e-9 → 1.0788e-9 (-0.229) | 2.5076e-9 → 2.4932e-9 (-0.574) | 13305 → 13320 (+0.109) | 12953 → 12972 (+0.147) |
+| `fs/1.320V/125C` | 6.3067e-8 → 6.2959e-8 (-0.171) | 6.6318e-8 → 6.6429e-8 (+0.167) | 1.6554e-7 → 1.6554e-7 (+0) | 1.2371e-10 → 1.5478e-11 (-87.489) | 5.3175e-8 → 5.3286e-8 (+0.208) | 8.6208e-8 → 8.6184e-8 (-0.027) | 13661 → 13675 (+0.107) | 13317 → 13336 (+0.143) |
+
+### Pad plus ESD capacitance, both legs (T-24)
+
+| Corner | TX pad at 0 (fF) | TX pad at VDDIO/2 (fF) | TX pad at VDDIO (fF) | RX pad at 0 (fF) | RX pad at VDDIO/2 (fF) | RX pad at VDDIO (fF) |
+|---|---|---|---|---|---|---|
+| `tt/1.080V/-40C` | **105.72** → **190.4** (+80.098) | **111.13** → **191.9** (+72.687) | **122.08** → **196.01** (+60.561) | 58.734 → **101.88** (+73.462) | 65.007 → **115.08** (+77.022) | 74.866 → **107.01** (+42.93) |
+| `tt/1.080V/27C` | **107.8** → **191.19** (+77.349) | **113.82** → **192.68** (+69.284) | **126.9** → **197.23** (+55.419) | 60.61 → **102.41** (+68.966) | 67.33 → **113.78** (+68.99) | 79.402 → **107.85** (+35.828) |
+| `tt/1.080V/125C` | **109.83** → **192.41** (+75.193) | **116.73** → **193.75** (+65.978) | **134.77** → **199.45** (+47.993) | 62.13 → **103.02** (+65.82) | 69.711 → **106.13** (+52.248) | 86.422 → **109.05** (+26.185) |
+| `tt/1.200V/-40C` | **104.21** → **189.53** (+81.865) | **109.67** → **190.95** (+74.109) | **121.6** → **195.52** (+60.795) | 57.866 → **101.66** (+75.683) | 64.193 → **113.63** (+77.016) | 74.69 → **106.81** (+43.009) |
+| `tt/1.200V/27C` | **106.19** → **190.29** (+79.196) | **112.26** → **191.72** (+70.773) | **126.42** → **196.74** (+55.621) | 59.64 → **102.17** (+71.313) | 66.434 → **110.68** (+66.598) | 79.235 → **107.67** (+35.884) |
+| `tt/1.200V/125C` | **108.05** → **191.47** (+77.196) | **114.96** → **192.73** (+67.653) | **134.29** → **198.95** (+48.155) | 61.006 → **102.75** (+68.43) | 68.789 → **104.88** (+52.47) | 86.263 → **108.88** (+26.218) |
+| `tt/1.320V/-40C` | **102.81** → **188.71** (+83.542) | **108.28** → **190.02** (+75.498) | **121.14** → **195.05** (+61.015) | 57.064 → **101.45** (+77.788) | 63.461 → **109.5** (+72.545) | 74.512 → **106.62** (+43.091) |
+| `tt/1.320V/27C` | **104.7** → **189.45** (+80.944) | **110.78** → **190.78** (+72.222) | **125.97** → **196.27** (+55.811) | 58.749 → **101.95** (+73.529) | 65.9 → **104.19** (+58.104) | 79.065 → **107.48** (+35.943) |
+| `tt/1.320V/125C` | **106.43** → **190.59** (+79.08) | **113.28** → **191.74** (+69.267) | **133.83** → **198.49** (+48.307) | 59.984 → **102.5** (+70.877) | 67.947 → **104.47** (+53.755) | 86.099 → **108.7** (+26.252) |
+| `ss/1.080V/-40C` | **106.26** → **191.09** (+79.831) | **111.61** → **192.52** (+72.499) | **122.53** → **196.62** (+60.462) | 58.78 → **101.96** (+73.466) | 65.056 → **113.75** (+74.85) | 74.732 → **106.9** (+43.048) |
+| `ss/1.080V/27C` | **108.39** → **191.93** (+77.068) | **114.34** → **193.34** (+69.095) | **127.42** → **197.9** (+55.316) | 60.678 → **102.52** (+68.952) | 67.311 → **114.33** (+69.853) | 79.268 → **107.74** (+35.924) |
+| `ss/1.080V/125C` | **110.5** → **193.24** (+74.874) | **117.31** → **194.48** (+65.777) | **135.4** → **200.25** (+47.892) | 62.233 → **103.17** (+65.78) | 69.592 → **108.34** (+55.671) | 86.291 → **108.94** (+26.253) |
+| `ss/1.200V/-40C` | **104.76** → **190.23** (+81.577) | **110.18** → **191.6** (+73.897) | **122.06** → **196.14** (+60.689) | 57.912 → **101.75** (+75.691) | 64.169 → **116.23** (+81.131) | 74.569 → **106.72** (+43.117) |
+| `ss/1.200V/27C` | **106.79** → **191.04** (+78.893) | **112.8** → **192.4** (+70.565) | **126.95** → **197.43** (+55.513) | 59.709 → **102.28** (+71.3) | 66.393 → **113.61** (+71.124) | 79.114 → **107.57** (+35.972) |
+| `ss/1.200V/125C` | **108.74** → **192.32** (+76.854) | **115.55** → **193.47** (+67.435) | **134.94** → **199.77** (+48.051) | 61.111 → **102.9** (+68.386) | 68.608 → **105.21** (+53.353) | 86.143 → **108.78** (+26.28) |
+| `ss/1.320V/-40C` | **103.37** → **189.42** (+83.232) | **108.81** → **190.7** (+75.261) | **121.61** → **195.68** (+60.903) | 57.111 → **101.54** (+77.794) | 63.402 → **112.96** (+78.167) | 74.402 → **106.54** (+43.19) |
+| `ss/1.320V/27C` | **105.31** → **190.21** (+80.619) | **111.33** → **191.48** (+71.991) | **126.51** → **196.97** (+55.698) | 58.819 → **102.06** (+73.513) | 65.633 → **106.1** (+61.66) | 78.954 → **107.4** (+36.023) |
+| `ss/1.320V/125C` | **107.13** → **191.45** (+78.715) | **113.88** → **192.5** (+69.029) | **134.49** → **199.32** (+48.2) | 60.091 → **102.65** (+70.828) | 67.74 → **104.54** (+54.33) | 85.99 → **108.61** (+26.31) |
+| `ff/1.080V/-40C` | **105.23** → **189.76** (+80.324) | **110.68** → **191.31** (+72.845) | **121.69** → **195.47** (+60.627) | 58.707 → **101.81** (+73.428) | 65.054 → **113.25** (+74.084) | 75.019 → **107.13** (+42.806) |
+| `ff/1.080V/27C` | **107.26** → **190.49** (+77.591) | **113.35** → **192.06** (+69.442) | **126.44** → **196.61** (+55.492) | 60.56 → **102.32** (+68.953) | 67.389 → **111.37** (+65.257) | 79.554 → **107.98** (+35.728) |
+| `ff/1.080V/125C` | **109.22** → **191.65** (+75.464) | **116.22** → **193.09** (+66.144) | **134.22** → **198.72** (+48.053) | 62.059 → **102.91** (+65.824) | 69.953 → **105.23** (+50.427) | 86.571 → **109.18** (+26.116) |
+| `ff/1.200V/-40C` | **103.71** → **188.87** (+82.114) | **109.2** → **190.33** (+74.293) | **121.19** → **194.96** (+60.868) | 57.837 → **101.59** (+75.649) | 64.258 → **110.09** (+71.318) | 74.829 → **106.93** (+42.895) |
+| `ff/1.200V/27C` | **105.64** → **189.58** (+79.461) | **111.77** → **191.07** (+70.955) | **125.95** → **196.1** (+55.7) | 59.589 → **102.08** (+71.301) | 66.726 → **104.84** (+57.122) | 79.373 → **107.78** (+35.792) |
+| `ff/1.200V/125C` | **107.44** → **190.69** (+77.493) | **114.43** → **192.06** (+67.839) | **133.73** → **198.21** (+48.219) | 60.93 → **102.63** (+68.439) | 69.054 → **104.76** (+51.703) | 86.399 → **109** (+26.153) |
+| `ff/1.320V/-40C` | **102.3** → **188.04** (+83.813) | **107.78** → **189.38** (+75.71) | **120.72** → **194.48** (+61.095) | 57.035 → **101.38** (+77.756) | 63.831 → **102.85** (+61.121) | 74.639 → **106.72** (+42.986) |
+| `ff/1.320V/27C` | **104.14** → **188.73** (+81.231) | **110.26** → **190.11** (+72.427) | **125.48** → **195.62** (+55.896) | 58.697 → **101.85** (+73.52) | 66.406 → **103.36** (+55.646) | 79.192 → **107.59** (+35.858) |
+| `ff/1.320V/125C` | **105.8** → **189.81** (+79.401) | **112.73** → **191.06** (+69.474) | **133.26** → **197.73** (+48.376) | 59.905 → **102.37** (+70.893) | 68.226 → **104.51** (+53.179) | 86.225 → **108.81** (+26.192) |
+| `sf/1.080V/-40C` | **105.62** → **190.31** (+80.186) | **111.1** → **191.87** (+72.704) | **122.15** → **196.06** (+60.513) | 58.755 → **101.93** (+73.477) | 64.861 → **114.72** (+76.867) | 74.8 → **106.96** (+42.999) |
+| `sf/1.080V/27C` | **107.72** → **191.11** (+77.42) | **113.79** → **192.64** (+69.3) | **126.94** → **197.24** (+55.387) | 60.642 → **102.47** (+68.972) | 67.22 → **112.71** (+67.667) | 79.336 → **107.81** (+35.886) |
+| `sf/1.080V/125C` | **109.79** → **192.39** (+75.237) | **116.7** → **193.72** (+65.993) | **134.76** → **199.41** (+47.975) | 62.179 → **103.1** (+65.814) | 69.651 → **105.51** (+51.485) | 86.359 → **109.01** (+26.229) |
+| `sf/1.200V/-40C` | **104.1** → **189.42** (+81.963) | **109.64** → **190.91** (+74.128) | **121.67** → **195.58** (+60.742) | 57.887 → **101.71** (+75.699) | 64.086 → **112.66** (+75.798) | 74.631 → **106.78** (+43.073) |
+| `sf/1.200V/27C` | **106.1** → **190.21** (+79.275) | **112.23** → **191.68** (+70.792) | **126.46** → **196.76** (+55.586) | 59.672 → **102.23** (+71.318) | 66.389 → **106.92** (+61.05) | 79.176 → **107.63** (+35.938) |
+| `sf/1.200V/125C` | **108.01** → **191.44** (+77.247) | **114.92** → **192.69** (+67.67) | **134.28** → **198.92** (+48.134) | 61.055 → **102.83** (+68.421) | 68.705 → **104.8** (+52.54) | 86.206 → **108.84** (+26.26) |
+| `sf/1.320V/-40C` | **102.7** → **188.6** (+83.648) | **108.24** → **189.98** (+75.519) | **121.22** → **195.11** (+60.959) | 57.085 → **101.5** (+77.803) | 63.486 → **105.65** (+66.416) | 74.458 → **106.59** (+43.152) |
+| `sf/1.320V/27C` | **104.6** → **189.37** (+81.031) | **110.74** → **190.74** (+72.243) | **126.01** → **196.29** (+55.773) | 58.781 → **102** (+73.533) | 65.885 → **104.02** (+57.879) | 79.01 → **107.45** (+35.995) |
+| `sf/1.320V/125C` | **106.38** → **190.56** (+79.138) | **113.24** → **191.71** (+69.286) | **133.83** → **198.45** (+48.284) | 60.034 → **102.58** (+70.865) | 67.841 → **104.46** (+53.979) | 86.047 → **108.67** (+26.292) |
+| `fs/1.080V/-40C` | **105.84** → **190.51** (+80) | **111.17** → **191.95** (+72.664) | **122.03** → **195.98** (+60.602) | 58.717 → **101.84** (+73.441) | 65.149 → **111.22** (+70.719) | 74.937 → **107.05** (+42.858) |
+| `fs/1.080V/27C` | **107.9** → **191.27** (+77.268) | **113.86** → **192.73** (+69.261) | **126.88** → **197.22** (+55.444) | 60.582 → **102.36** (+68.955) | 67.449 → **114.61** (+69.918) | 79.471 → **107.9** (+35.767) |
+| `fs/1.080V/125C` | **109.88** → **192.45** (+75.137) | **116.78** → **193.8** (+65.955) | **134.8** → **199.5** (+48.003) | 62.089 → **102.95** (+65.819) | 69.785 → **106.98** (+53.3) | 86.488 → **109.1** (+26.139) |
+| `fs/1.200V/-40C` | **104.34** → **189.64** (+81.758) | **109.72** → **191** (+74.083) | **121.54** → **195.48** (+60.84) | 57.848 → **101.62** (+75.662) | 64.312 → **114.09** (+77.402) | 74.754 → **106.85** (+42.941) |
+| `fs/1.200V/27C` | **106.3** → **190.38** (+79.107) | **112.31** → **191.77** (+70.748) | **126.39** → **196.73** (+55.649) | 59.611 → **102.11** (+71.302) | 66.522 → **111.9** (+68.208) | 79.298 → **107.71** (+35.827) |
+| `fs/1.200V/125C` | **108.12** → **191.51** (+77.134) | **115** → **192.78** (+67.628) | **134.32** → **199.01** (+48.167) | 60.963 → **102.68** (+68.431) | 68.894 → **104.96** (+52.348) | 86.323 → **108.92** (+26.174) |
+| `fs/1.320V/-40C` | **102.94** → **188.83** (+83.427) | **108.32** → **190.08** (+75.47) | **121.08** → **195.01** (+61.064) | 57.046 → **101.41** (+77.767) | 63.543 → **110.14** (+73.33) | 74.571 → **106.66** (+43.027) |
+| `fs/1.320V/27C` | **104.81** → **189.55** (+80.848) | **110.82** → **190.83** (+72.195) | **125.94** → **196.26** (+55.843) | 58.72 → **101.89** (+73.519) | 65.917 → **104.69** (+58.815) | 79.122 → **107.52** (+35.888) |
+| `fs/1.320V/125C` | **106.49** → **190.64** (+79.012) | **113.33** → **191.8** (+69.24) | **133.86** → **198.54** (+48.322) | 59.94 → **102.43** (+70.881) | 68.08 → **104.49** (+53.483) | 86.155 → **108.74** (+26.21) |
+
+### Receiver input thresholds (T-11; RX leg)
+
+| Corner | Threshold, rising (frac) | Threshold, falling (frac) | VDDIO at the crossing (V) | Hysteresis (mV) |
+|---|---|---|---|---|
+| `tt/1.080V/-40C` | 0.49878 → 0.49877 (-0.004) | 0.49878 → 0.49877 (-0.004) | 1.08 → 1.08 (+0) | 0.000648 → 0.000648 (+0) |
+| `tt/1.080V/27C` | 0.49994 → 0.49992 (-0.004) | 0.49994 → 0.49992 (-0.004) | 1.08 → 1.08 (+0) | 0.000108 → 0.000108 (+0) |
+| `tt/1.080V/125C` | 0.50339 → 0.50338 (-0.004) | 0.50339 → 0.50337 (-0.004) | 1.08 → 1.08 (+0) | 0.000756 → 0.000864 (+14.286) |
+| `tt/1.200V/-40C` | 0.49991 → 0.49988 (-0.004) | 0.49991 → 0.49988 (-0.004) | 1.2 → 1.2 (+0) | 0.00024 → 0.00024 (+0) |
+| `tt/1.200V/27C` | 0.50131 → 0.50129 (-0.004) | 0.50131 → 0.50129 (-0.004) | 1.2 → 1.2 (+0) | 0.00084 → 0.00072 (-14.286) |
+| `tt/1.200V/125C` | 0.5049 → 0.50488 (-0.004) | 0.5049 → 0.50488 (-0.004) | 1.2 → 1.2 (+0) | 0 → 0 (+0) |
+| `tt/1.320V/-40C` | 0.50102 → 0.50099 (-0.005) | 0.50102 → 0.50099 (-0.005) | 1.32 → 1.32 (+0) | 0 → 0 (+0) |
+| `tt/1.320V/27C` | 0.50258 → 0.50256 (-0.005) | 0.50258 → 0.50256 (-0.005) | 1.32 → 1.32 (+0) | 0 → 0 (+0) |
+| `tt/1.320V/125C` | 0.50625 → 0.50623 (-0.004) | 0.50625 → 0.50623 (-0.004) | 1.32 → 1.32 (+0) | 0.000264 → 0.000396 (+50) |
+| `ss/1.080V/-40C` | 0.49903 → 0.49901 (-0.003) | 0.49903 → 0.49901 (-0.003) | 1.08 → 1.08 (+0) | 0.000108 → 0.000108 (+0) |
+| `ss/1.080V/27C` | 0.49971 → 0.49969 (-0.003) | 0.49971 → 0.49969 (-0.003) | 1.08 → 1.08 (+0) | 0.000972 → 0.00108 (+11.111) |
+| `ss/1.080V/125C` | 0.5024 → 0.50238 (-0.003) | 0.5024 → 0.50238 (-0.003) | 1.08 → 1.08 (+0) | 0.000756 → 0.000756 (+0) |
+| `ss/1.200V/-40C` | 0.49994 → 0.49992 (-0.003) | 0.49994 → 0.49992 (-0.003) | 1.2 → 1.2 (+0) | 0.00084 → 0.00096 (+14.286) |
+| `ss/1.200V/27C` | 0.50088 → 0.50087 (-0.003) | 0.50088 → 0.50087 (-0.003) | 1.2 → 1.2 (+0) | 0.00036 → 0.00036 (+0) |
+| `ss/1.200V/125C` | 0.50378 → 0.50376 (-0.003) | 0.50378 → 0.50376 (-0.003) | 1.2 → 1.2 (+0) | 0 → 0 (+0) |
+| `ss/1.320V/-40C` | 0.50087 → 0.50085 (-0.004) | 0.50087 → 0.50085 (-0.004) | 1.32 → 1.32 (+0) | 0.00066 → 0.00066 (+0) |
+| `ss/1.320V/27C` | 0.50202 → 0.502 (-0.004) | 0.50202 → 0.502 (-0.004) | 1.32 → 1.32 (+0) | 0.000132 → 0.000132 (+0) |
+| `ss/1.320V/125C` | 0.50504 → 0.50502 (-0.004) | 0.50504 → 0.50502 (-0.004) | 1.32 → 1.32 (+0) | 0 → 0 (+0) |
+| `ff/1.080V/-40C` | 0.49922 → 0.4992 (-0.005) | 0.49922 → 0.4992 (-0.005) | 1.08 → 1.08 (+0) | 0.000432 → 0.000324 (-25) |
+| `ff/1.080V/27C` | 0.50088 → 0.50086 (-0.005) | 0.50088 → 0.50086 (-0.005) | 1.08 → 1.08 (+0) | 0.000108 → 0 (-100) |
+| `ff/1.080V/125C` | 0.50518 → 0.50516 (-0.004) | 0.50518 → 0.50516 (-0.004) | 1.08 → 1.08 (+0) | 0.000648 → 0.00054 (-16.667) |
+| `ff/1.200V/-40C` | 0.50056 → 0.50053 (-0.005) | 0.50056 → 0.50053 (-0.005) | 1.2 → 1.2 (+0) | 0 → 0.00012 (+0) |
+| `ff/1.200V/27C` | 0.50242 → 0.50239 (-0.005) | 0.50242 → 0.50239 (-0.005) | 1.2 → 1.2 (+0) | 0.00108 → 0.00096 (-11.111) |
+| `ff/1.200V/125C` | 0.50675 → 0.50673 (-0.005) | 0.50675 → 0.50672 (-0.005) | 1.2 → 1.2 (+0) | 0.00084 → 0.00084 (+0) |
+| `ff/1.320V/-40C` | 0.50181 → 0.50178 (-0.006) | 0.50181 → 0.50178 (-0.006) | 1.32 → 1.32 (+0) | 0.00066 → 0.000924 (+40) |
+| `ff/1.320V/27C` | 0.50381 → 0.50378 (-0.006) | 0.50381 → 0.50378 (-0.006) | 1.32 → 1.32 (+0) | 0.000528 → 0.000528 (+0) |
+| `ff/1.320V/125C` | 0.50813 → 0.50811 (-0.005) | 0.50813 → 0.50811 (-0.005) | 1.32 → 1.32 (+0) | 0.000792 → 0.00066 (-16.667) |
+| `sf/1.080V/-40C` | 0.4996 → 0.49959 (-0.003) | 0.4996 → 0.49959 (-0.003) | 1.08 → 1.08 (+0) | 0.000432 → 0.000108 (-75) |
+| `sf/1.080V/27C` | 0.50069 → 0.50067 (-0.003) | 0.50069 → 0.50067 (-0.003) | 1.08 → 1.08 (+0) | 0.000108 → 0 (-100) |
+| `sf/1.080V/125C` | 0.50396 → 0.50394 (-0.003) | 0.50396 → 0.50394 (-0.003) | 1.08 → 1.08 (+0) | 0 → 0 (+0) |
+| `sf/1.200V/-40C` | 0.50063 → 0.50061 (-0.004) | 0.50063 → 0.50061 (-0.004) | 1.2 → 1.2 (+0) | 0.00144 → 0 (-100) |
+| `sf/1.200V/27C` | 0.50194 → 0.50192 (-0.004) | 0.50194 → 0.50192 (-0.004) | 1.2 → 1.2 (+0) | 0.00012 → 0.00012 (+0) |
+| `sf/1.200V/125C` | 0.50532 → 0.5053 (-0.004) | 0.50532 → 0.5053 (-0.004) | 1.2 → 1.2 (+0) | 0.0006 → 0.0006 (+0) |
+| `sf/1.320V/-40C` | 0.50165 → 0.50162 (-0.004) | 0.50165 → 0.50162 (-0.004) | 1.32 → 1.32 (+0) | 0 → 0 (+0) |
+| `sf/1.320V/27C` | 0.50311 → 0.50308 (-0.004) | 0.50311 → 0.50308 (-0.004) | 1.32 → 1.32 (+0) | 0.000396 → 0.000396 (+0) |
+| `sf/1.320V/125C` | 0.50652 → 0.5065 (-0.004) | 0.50652 → 0.5065 (-0.004) | 1.32 → 1.32 (+0) | 0.001584 → 0.003168 (+100) |
+| `fs/1.080V/-40C` | 0.49817 → 0.49815 (-0.004) | 0.49817 → 0.49815 (-0.004) | 1.08 → 1.08 (+0) | 0.000216 → 0.000216 (+0) |
+| `fs/1.080V/27C` | 0.49938 → 0.49936 (-0.004) | 0.49938 → 0.49936 (-0.004) | 1.08 → 1.08 (+0) | 0.000972 → 0.00108 (+11.111) |
+| `fs/1.080V/125C` | 0.50306 → 0.50304 (-0.004) | 0.50306 → 0.50304 (-0.004) | 1.08 → 1.08 (+0) | 0.000216 → 0.000216 (+0) |
+| `fs/1.200V/-40C` | 0.4994 → 0.49938 (-0.005) | 0.4994 → 0.49938 (-0.005) | 1.2 → 1.2 (+0) | 0 → 0.00012 (+0) |
+| `fs/1.200V/27C` | 0.50087 → 0.50085 (-0.005) | 0.50087 → 0.50085 (-0.005) | 1.2 → 1.2 (+0) | 0.00012 → 0.00012 (+0) |
+| `fs/1.200V/125C` | 0.50472 → 0.5047 (-0.004) | 0.50472 → 0.5047 (-0.004) | 1.2 → 1.2 (+0) | 0.0006 → 0.0006 (+0) |
+| `fs/1.320V/-40C` | 0.5006 → 0.50058 (-0.005) | 0.5006 → 0.50058 (-0.005) | 1.32 → 1.32 (+0) | 0.000132 → 0 (-100) |
+| `fs/1.320V/27C` | 0.50228 → 0.50225 (-0.005) | 0.50228 → 0.50225 (-0.005) | 1.32 → 1.32 (+0) | 0.000792 → 0.000528 (-33.333) |
+| `fs/1.320V/125C` | 0.50622 → 0.5062 (-0.005) | 0.50622 → 0.5062 (-0.005) | 1.32 → 1.32 (+0) | 0.001188 → 0.001056 (-11.111) |
+
+Each cell is `schematic → extracted (delta %)` and **bold** marks a side that misses its own limit. `delta %` is `klt pex`'s `100 (extracted − schematic) / |schematic|`, so it is noise where the schematic value is near zero (leakage at pA levels, the µV hysteresis). The complete rows, limits and per-side statuses are in the reports' `delta[]`; the TX pin's T-24 is supplementary to the receiver pin's.
+<!-- /delta-tables -->
+
+**T-24, the `PEX` leg.** `spec/target-spec.md` binds T-24 at the receiver pin, ≤ 100 fF, with
+"`PEX` after layout" as its evidence. As recorded, the receiver pin reads 101.4–116.2 fF: over
+the bound at all 45 corners and all three biases, by 1.4 fF at the least (`ff/1.320V/-40C`, pad
+at 0) and 16.2 fF at the most (`ss/1.200V/-40C`, pad at VDDIO/2), while the schematic leg passes
+every one of those 135 rows (57.0–86.6 fF). The row is therefore graded failing. It is not yet
+the pin's post-layout capacitance: the same netlist reads 71.04 fF or 133.30 fF at
+`tt/1.200V/27C` in a bench that does not, or does, hold the substrate at AC ground (point 2).
+The clock RX pins have no leg here.
+
+**T-08.** 40–80 Ω, all PVT-FULL. Extracted, the driver misses it at the slow corner: 83.50 Ω
+pull-up and 83.41 Ω pull-down at `ss/1.080V/125C`, 80.39 Ω pull-up at `ss/1.080V/27C`. T-06 at the
+same corner keeps 16.5 mV of its 100 mV bound, because the same 8.4 Ω drops 8.4 mV at 1 mA.
+
+**T-06, T-07, T-11 and T-28** pass extracted at every corner on the legs that carry them. T-28
+moves by 0.1–0.2 %, the receiver threshold by −0.006 %, and T-07's largest extracted value is
+0.842 µA on the TX pin and 0.171 µA on the RX pin against the 1 µA screen.
+
+## The two defects (both fixed in klt 0.10.0; kept as the record of what blocked the item)
 
 Both are reproduced by `records/20261113T130846Z/` (`run_pex.sh probe`), which runs each leg
-twice for exactly this purpose. The reproduction used klt 0.9.0. The current pin, 0.10.0
+twice for exactly this purpose. The reproduction used klt 0.9.0. The pin, 0.10.0
 (`signoff/KLT_VERSION`), includes [PR 5501](https://github.com/2AMLogic/klayout-tools/pull/5501)
 for defect 1 and [PR 5506](https://github.com/2AMLogic/klayout-tools/pull/5506) for defect 2.
-It also includes [PR 5523](https://github.com/2AMLogic/klayout-tools/pull/5523), which lifts the
-one-`--top` limit. #226 owns replaying the reproduction and running the campaign under 0.10.0.
+The same probe under the pin is `records/20261210T210105Z/`: all four legs load and simulate,
+0 of 48 `delta[]` rows error where the 0.9.0 record has 48 of 48, and the `envbackend` legs
+return the `named` legs' values to the digit. Each section below keeps the defect as it was
+reproduced; the `--device-model` refusal and neither rejection was used to get past it.
+
+0.10.0 also includes [PR 5523](https://github.com/2AMLogic/klayout-tools/pull/5523), which
+lifts the one-`--top` limit; see "One extracted top per run".
 
 ### Defect 1 — `options.osdi_preload` is dropped when the backend is not named
 
@@ -145,12 +506,13 @@ deck 'sg13g2' (bindable classes: none)
   other than the netlist the report pins by `extraction.netlist_sha256`. A citation whose
   provenance chain says "the extracted netlist" while the numbers came from a repo-side rewrite
   of it is not evidence this project should file.
-- **Waiting for a pin bump.** The newest build has the same defect.
+- **Waiting for a pin bump.** At the time, the newest dev build had the same defect. It is what
+  was eventually done: the campaign above ran once 0.10.0, a published release, carried PR 5506.
 
-## Extraction model and what the numbers would and would not include
+## Extraction model: what the numbers do and do not include
 
-Quoted from the reports' own `extraction.model` field (`records/*/.*extract.report.json`), not
-restated: the lumped-RC model is
+Quoted from the reports' own `extraction.model` field (`records/*/*.report.json`), not restated:
+the lumped-RC model is
 
 - **capacitance** — net-to-ground for every net's own (non-coupled) area/perimeter, plus
   net-to-net for vertical-overlap coupling;
@@ -165,13 +527,20 @@ restated: the lumped-RC model is
 - **substrate** — tied to ground through 1e12 Ω, i.e. capacitively floating in transient
   analysis, DC reference only.
 
-Any result this directory ever produces is therefore a **layout-extracted estimate, not
-silicon**, and specifically one with no lateral coupling and no distributed RC. For the I/O
-column that matters most where two pad nets run alongside each other over a 55 µm pitch — the
-array-skew risk this canary names — so a future campaign should declare `--critical-net` on the
-pad nets before any skew claim is made from it.
+Three consequences of that model are visible in the campaign above. The ground capacitors return
+through the synthesized substrate net, which the 1e12 Ω tie holds at DC and not at AC, so a
+capacitance read on an extracted netlist depends on what else shares that net ("What the
+campaign measured", point 2). A net drawn on several layers is charged each layer's own
+capacitance to ground, which is the pad stack (point 3). And a net's wire resistance appears as
+a resistor on each of its device terminals, which is the T-08 path (point 4).
 
-### The T-15 column-skew bench (item 6) waits on this campaign
+Every result above is therefore a **layout-extracted estimate, not silicon**, and specifically
+one with no lateral coupling and no distributed RC. For the I/O column that matters most where
+two pad nets run alongside each other over a 55 µm pitch — the array-skew risk this canary names
+— so no skew claim may be read from these records: a campaign that wants one declares
+`--critical-net` on the pad nets first.
+
+### The T-15 column-skew bench (item 6) is still not written
 
 Item 6 gives a conditional extrapolation of the 20-lane T-15 exceedance probability
 from the pair statistics (`sim/mc/README.md`). The bound assumes independent, identically
@@ -184,20 +553,21 @@ edges; and the route from the data path to each lane's `DIN` stub — is declare
 [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) until an extracted bench
 records it. That bench does not exist here. It is a `channel-eye` link bench with both ends
 extracted at several column positions, the lanes sharing the extracted rail, and the pad nets
-declared `--critical-net`. #541 tracks the bench after #226 verifies extraction under the
-current pin. The 20-lane column skew remains unmeasured.
+declared `--critical-net`. Extraction under the current pin is now verified (the campaign
+above); #541 tracks the bench. The 20-lane column skew remains unmeasured.
 
-### `body_bias`: `biased`, checked, on all four cells
+### `body_bias`: `biased`, checked, on every report
 
 Every report here carries `body_bias.status: "biased"` with `unbiased_device_count: 0` and
-empty `unbiased_nets` / `unbiased_pmos_body_nets`. That is the tool positively stating it
+empty `unbiased_nets` / `unbiased_pmos_body_nets`, the two delta reports of
+`records/20261210T210852Z/` included. That is the tool positively stating it
 checked and found every device body on a DC bias path — distinct from a record that never
 reported the field. No `--tie-net` is needed, and the "`klt signoff` renders `met` on an
 unbiased netlist without grading it" hazard does not apply to these runs.
 
 ## One extracted top per run, and no cell holds both ends of a link
 
-`klt pex` extracts **one** `--top` per run. The drawn cell tree is
+`klt pex` extracted **one** `--top` per run until klt 0.10.0. The drawn cell tree is
 
 ```
 aib_io_column > aib_io_column_tx / aib_io_column_rx
@@ -207,20 +577,22 @@ aib_io_column > aib_io_column_tx / aib_io_column_rx
 
 so no cell below the 48-unit column top contains both a TX and an RX. The `channel-eye` and
 `clock-path` benches are **link** benches: they instantiate a transmitter, the declared channel
-and a receiver in one netlist. Putting one behind a single extracted `--top` therefore means
-extracting **one end at a time** — TX extracted against a schematic RX, then the reverse — and
-a both-ends-extracted leg is not available from one `klt pex` run at all. Extracting the whole
+and a receiver in one netlist. Under the one-top limit a link bench meant extracting **one end
+at a time** — TX extracted against a schematic RX, then the reverse. Extracting the whole
 column to get both ends in one top is 4320 devices over 45 corners of a 141 ns transient for no
 new row coverage, and is not done.
 
-That limitation is filed upstream as a generic gap,
+That limitation was filed upstream as a generic gap,
 [2AMLogic/klayout-tools#5494](https://github.com/2AMLogic/klayout-tools/issues/5494); it was
 first filed as
 [#5493](https://github.com/2AMLogic/klayout-tools/issues/5493), which closed as docs-only on
-2026-11-13 — the one-`--top` limit is now documented in `klt`'s CLI docs, not removed. It is
-the second reason the two link families carry no bench here yet: with defect 2 blocking every
-extracted leg, there is nothing to validate a link bench against, and committing an unexercised
-one would be scaffolding presented as work. They stay declared gaps.
+2026-11-13. #5494 closed on 2026-11-28 and 0.10.0 ships it: `--top` is repeatable, every named
+cell is extracted on its own and the results are concatenated into the one `-o` netlist, and the
+schematic DUT must then declare a `.SUBCKT` for every `--top`.
+
+So a both-ends-extracted link leg is available from one run since the pin, and the two link
+families still carry no bench here. Writing one is new work, outside the campaign above, which
+submitted the committed requests and no others. They stay declared gaps.
 
 ## Row split across the TX and RX pads
 
@@ -260,8 +632,9 @@ drawn pads carry one each, which is why TX + RX exceeds the combined figure. **T
 post-layout result and is not cited as evidence** — it is the pre-layout value of the same
 circuit at the pins the layout actually draws, and it says that T-24's pre-layout margin at the
 real pins (76.9 fF and 33.5 fF against ≤ 100 fF) is wider than the 96.4 fF worst case item 5
-records for the combined pin. Whether layout parasitics consume that margin is exactly the
-question defect 2 prevents answering.
+records for the combined pin. For today's DUTs the same check is the campaign's schematic leg
+against item 5's cited record (`sim/dc-static/records/20261205T073331Z`, "What the campaign
+measured"), and whether the layout consumes that margin is answered under "Results".
 
 ## Files
 
@@ -273,8 +646,11 @@ question defect 2 prevents answering.
 | `benches/request_dc_static_<top>.json` | the `klt sim` request; corner grid, steps, measurement names and limits imported from `sim/dc-static/gen_dc_static.py`, never restated |
 | `benches/extraction.json` | layout, deck, PDK, `--label-layer` roles and the per-top `--pins` list, in one machine-readable place both the script and the record read |
 | `run_pex.sh` | `extract` / `probe` / `delta`; writes one append-only record per run |
-| `records/<UTC>/` | append-only reports, `record.json`, and the ngspice log that names each failure |
-| `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, node counts, row split, 45 corners, capacity wait) |
+| `records/<UTC>/` | append-only reports, `record.json`, and the log that names each outcome: the ngspice log for a local `probe`, `klt`'s stderr for a fleet `delta` |
+| `delta_tables.py` | derives the "Results" tables from a delta record; `--check` fails when the README block differs |
+| `t24_reference_probe.py` | the local one-corner diagnostic behind "What the campaign measured", points 2 and 3: the recorded netlists in four benches. Needs the PDK; not a record |
+| `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, node counts, row split, 45 corners, capacity wait), of the delta record the README cites, and of its tables |
+| `test_run_pex.sh` | offline self-test of the runner's abort contract, against a stubbed `klt pex` |
 
 `layout/lvs/<top>.ref.spice` is the LVS **comparison** form — plain `M …/X …/D …` element cards
 against device-class names (`nfet`, `rppd`, `dpantenna`). It is not simulatable, which is why
@@ -285,9 +661,12 @@ the schematic DUTs here are generated separately rather than reusing it.
 | Record | Mode | What it establishes |
 |---|---|---|
 | `20261113T130842Z` | `extract` | extraction of all four drawn cells: device/net counts, `extraction.model`, `body_bias: biased`. Input hash is the **pre-#248** stream, superseded by `20261114T025329Z` below — history, not the cited evidence |
-| `20261113T130846Z` | `probe` | the reproduction of both defects: `*.envbackend.*` (defect 1) and `*.named.*` (defect 2, with the schematic side passing) |
+| `20261113T130846Z` | `probe` | the reproduction of both defects under klt 0.9.0: `*.envbackend.*` (defect 1) and `*.named.*` (defect 2, with the schematic side passing) |
 | `20261114T025329Z` | `extract` | the same extraction re-run after #248 regenerated `layout/aib_io_column.gds` for the DR-0016 spare placement — superseded by `20261120T202530Z` below, history |
-| `20261120T202530Z` | `extract` | the same extraction re-run after #387 redrew `Resd` at the netlist size (`l = 1 um`): input hash = the committed stream `54b42956…`. This is what `signoff/block-manifest.json` cites under 7.analog |
+| `20261120T202530Z` | `extract` | the same extraction re-run after #387 redrew `Resd` at the netlist size (`l = 1 um`): input hash `54b42956…`, superseded by `20261123T093102Z` below, history |
+| `20261123T093102Z` | `extract` | the same extraction after #398 regenerated the stream for the adopted supply-referenced receiver: input hash = the committed stream `d44ff0ab…`, `aib_io_rx` 52 devices / 9 nets. Still the only extraction of the two clk tops |
+| `20261210T210105Z` | `probe` | the 0.9.0 reproduction replayed under the pin, klt 0.10.0: both defects gone, 0 of 48 `delta[]` rows error |
+| `20261210T210852Z` | `delta` | **the campaign**: the committed TX and RX requests, PVT-FULL, batch fleet, klt 0.10.0. 1080 `delta[]` rows, 0 errors; T-24 and T-08 fail extracted. This is what `signoff/block-manifest.json` cites under 7.analog |
 
 `20261120T202530Z` re-binds the extraction to the stream the repo ships after the #387
 `Resd` resize. Unlike #248's label rename, the resize does move geometry inside the unit
@@ -295,8 +674,8 @@ cells, so each new `*.extract.report.json` differs from its `20261114T025329Z` p
 in `provenance.input.content_hash` **and** `extraction.netlist_sha256` (the extracted
 `rppd` cards carry the new `l`); the device counts (42/84/138/276) and net counts
 (6/10/17/29) are unchanged, as is `extraction.pdk.version` (`fetched:0.3.0`) and
-`benches/extraction.json`. The #226 delta campaign must select this record's stream as
-its input. `20261114T025329Z` re-bound the extraction to the stream the repo shipped after
+`benches/extraction.json`. The #226 delta campaign ran on this record's successor's stream.
+`20261114T025329Z` re-bound the extraction to the stream the repo shipped after
 #248 and in doing so
 measures the claim #248 made in passing — that renaming 24 `TM1lbl` strings inside
 `aib_io_column_tx`/`aib_io_column_rx` cannot move an extraction of the **unit** cells. It
@@ -308,29 +687,33 @@ The `20261113T130846Z` probe record still binds the pre-#248 hash and is deliber
 alone: it is never cited as 7.analog evidence, and what it establishes — an ngspice
 netlist-**load** failure — is independent of the stream.
 
-All three records are append-only. `20261113T130846Z`, the only one with a measurement leg and
-so the only one that ran a request, keeps the request it ran with, which is **not** today's
-committed request: #210 (merged after this branch was cut) paired the diode section with the
-MOS corner in `sim/pvt_full.py` (#184), so regenerating `benches/request_dc_static_<top>.json`
-moved `ss` to `dio_ss` and `ff` to `dio_ff`. The `tt` bundle — `mos_tt` / `res_typ` / `dio_tt` —
-is byte-identical before and after that change, and `20261113T130846Z` narrowed the grid to the
-single corner `tt / 1.200 V / 27 C` (`record.json` → `request_modifications`), so the schematic-leg
-reproduction above was taken on the same corner bundle the table defines today. The record's
-45-corner request differs from the committed one only at `ss` and `ff`, which this probe never
-ran.
+Every record is append-only. `20261113T130846Z` keeps the request it ran with, which is **not**
+today's committed request: #210 (merged after that branch was cut) paired the diode section
+with the MOS corner in `sim/pvt_full.py` (#184), so regenerating
+`benches/request_dc_static_<top>.json` moved `ss` to `dio_ss` and `ff` to `dio_ff`. The `tt`
+bundle — `mos_tt` / `res_typ` / `dio_tt` — is byte-identical before and after that change, and
+that probe narrowed the grid to the single corner `tt / 1.200 V / 27 C` (`record.json` →
+`request_modifications`), so the schematic-leg reproduction above was taken on the same corner
+bundle the table defines today. The delta record ran the committed requests unchanged: its
+`request_dc_static_<top>.json` files are byte-identical to the ones in `benches/`.
 
 `--extract-only` reports carry `status: "not_checked"` and exit 4 by contract: they graded
 nothing, which is a result, not a failure. Extracted device counts cross-check against the LVS
 run on the antenna-diode references for that stream — `aib_io_tx` 138, `aib_io_rx` 42, `aib_io_tx_clk` 276 (= 2 x 138),
 `aib_io_rx_clk` 84 (= 2 x 42), and 24 x 138 + 24 x 42 = 4320, the figure
-`layout/lvs/README.md` records for the whole column.
+`layout/lvs/README.md` records for the whole column. On the committed stream (#398) the counts
+are 138 / 52 / 276 / 84, the "Drawn devices" column of that README's DR-0031 table.
 
-The `delta` campaign has **never been submitted to the batch fleet**. Both defects are failures
-to *load* a netlist, so they are corner-independent: 45 corners x 2 legs x 2 sides of guaranteed
-load failure would say exactly what the one-corner local probe says, at 180 times the cost and
-on fleet capacity other sweeps need. When the tool is fixed, `run_pex.sh delta` submits the
-committed 45-corner requests with `--backend batch --wait-for-capacity 600`; there is no local
-loop and no fallback. That re-run is tracked by #226.
+The `delta` campaign was submitted once, on 2026-12-10, and is `records/20261210T210852Z`. It
+had not been submitted before: both defects were failures to *load* a netlist, so 45 corners x
+2 legs x 2 sides of guaranteed load failure would have said what the one-corner probe says, at
+180 times the cost. `run_pex.sh delta` sent each side of each leg as 15 batch jobs of at most 3
+corners (`--backend batch --wait-for-capacity 600 --max-units-per-job 3`), 60 jobs in all, and
+both legs waited out `batch_no_capacity` refusals without losing a shard (`unfinished: []`,
+`runner_compatibility: match`, runner klt 0.10.0). A shard's job reads `failed` with exit code 3
+when one of its corners misses a limit — klt's own exit 3, a result, which is why 45 of the 60
+read that way and the RX schematic side's 15 read `done`. There is no local loop and no
+fallback. The wall clock was 15 min 8 s for the two legs, fleet queue included.
 
 ## Reproduce
 
@@ -338,16 +721,20 @@ From the repo root, with the pinned grader (`signoff/KLT_VERSION`) and `PDK_ROOT
 (`sim/README.md`):
 
 ```bash
-python3 -I layout/pex/gen_pex_benches.py --check   # benches are fresh
-python3 -I layout/pex/test_pex_benches.py          # invariants hold (offline, PDK-free)
+python3 -I layout/pex/gen_pex_benches.py --check                        # benches are fresh
+python3 -I layout/pex/test_pex_benches.py                               # invariants hold (offline, PDK-free)
+python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check  # README tables
 
 source sim/harness/env.sh
 layout/pex/run_pex.sh extract                      # four extractions, local, ~4 s
-layout/pex/run_pex.sh probe                        # both defects, one corner, local
-layout/pex/run_pex.sh delta                        # the campaign -- blocked by defect 2
+layout/pex/run_pex.sh probe                        # the two defects' reproduction, one corner, local
+layout/pex/run_pex.sh delta                        # the campaign: PVT-FULL on the batch fleet, ~15 min
+python3 -I layout/pex/t24_reference_probe.py       # the substrate-reference table, local, ~2 min
+python3 -I layout/pex/delta_tables.py layout/pex/records/<new UTC>   # tables for a new delta record
 ```
 
 `run_pex.sh` refuses to overwrite a record directory and `--check`s the generator before it
-runs anything. The first two commands are what CI runs (`scripts/ci/check_local.sh evidence`);
+runs anything. The first three commands are what CI runs (`scripts/ci/check_local.sh evidence`);
 the rest need a PDK and are not CI-checked, the same arrangement as `layout/README.md`'s
-generator.
+generator. A new delta record needs its own marker pair in this README before the last command
+will write into it.

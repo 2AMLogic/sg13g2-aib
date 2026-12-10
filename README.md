@@ -27,18 +27,21 @@ devices from the PDK primitive. Issue #435 covers the redraw and LVS support.
 records cover eight of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
 receiver-isolation screen with the conducting secondary clamp, T-16's single-instance SIM
 leg passes at the channel R/C spread, and the data RX schematic passes its 100 fF screen at
-86.57 fF. T-24 awaits the clock-pin sweep and extraction of the total pin load.
+86.57 fF; its post-layout leg is recorded under item 7. T-24 awaits the clock-pin sweep.
 Six gaps await the channel and clock reruns in #435, alongside T-20, T-21 and T-29.
 For `6.analog`, T-10 passes, T-15 passes its per-corner pair gate but keeps an item 6
 coverage gap (MOS mismatch only, no process Monte Carlo or array coverage), T-16 does not meet the 7σ mismatch gate
 (2 of 45 corners miss at 1000 draws per corner, on the point estimates and at a one-sided 95 % bound on σ; DR-0037),
 and T-19 fails. The T-15 and T-16 controls detect on the promoted pad
 (DR-0035). T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
-`7.analog` `check_failed` — four cited `klt pex` runs extracted
-the I/O cells and graded nothing; `8.analog` and `8.digital` `check_failed` —
+`7.analog` `check_failed` — the two cited `klt pex` delta reports measure six I/O rows
+post-layout, and T-24 (receiver-pin capacitance, 101.4–116.2 fF against ≤ 100 fF) and T-08
+(driver output resistance at the slow corner, 83.5 Ω against ≤ 80 Ω) miss their bounds on the
+extracted side. T-24's extracted value is not yet a property of the pin: it depends on how the
+bench references the substrate (`layout/pex/README.md`). `8.analog` and `8.digital` `check_failed` —
 the item-8 aggregate envelopes read `fail` (10 pass, 5 fail, 15
-not-yet-measured, of 30 spec rows). The failing rows are T-09 in the L2 wire-bond setup, T-13, T-14, T-16 and T-19. No spec row has been measured post-layout;
-every number here is simulated. DRC clean carries the deck's own disclosure:
+not-yet-measured, of 30 spec rows). The item-8 failing rows are T-09 in the L2
+wire-bond setup, T-13, T-14, T-16 and T-19. The six post-layout rows are layout-extracted estimates on the layout as drawn, which is not the DR-0031 cell; every number here is simulated. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
 DRC signoff — the latch-up and pad rules are not transcribed, the deck has no
 ESD rules at all, and the pad/ESD structure is covered only by the generic
@@ -125,10 +128,10 @@ Analog column LVS reports a mismatch. The redraw and diode extraction are tracke
 `5.analog` on its ten declared gaps, none a failing row (eight of 18 rows covered,
 DR-0034), `6.analog` on the failed T-19
 capture-window measurement for T-19 (T-10 passes, T-15 passes its pair gate with a coverage gap open,
-T-13, T-14 and T-16 do not meet the 7σ gate), `7.analog` four cited `klt pex` runs that extracted
-the I/O cells and graded nothing, `8.analog`/`8.digital` aggregate envelopes
-reading `fail`. No spec row has been measured post-layout; every number is
-simulated.**
+T-13, T-14 and T-16 do not meet the 7σ gate), `7.analog` on T-24 and T-08 failing in the
+cited `klt pex` delta reports, `8.analog`/`8.digital` aggregate envelopes
+reading `fail`. Six analog I/O rows carry post-layout measurements — layout-extracted
+estimates on the layout as drawn, not silicon; every number is simulated.**
 
 ## Reproducing results
 

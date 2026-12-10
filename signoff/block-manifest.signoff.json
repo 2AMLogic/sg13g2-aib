@@ -569,46 +569,7 @@
       "id": "T-01",
       "item": 7,
       "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
-      "yield": null,
-      "sources": [],
-      "partition": "analog"
-    },
-    {
-      "id": "T-06",
-      "item": 7,
-      "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
-      "yield": null,
-      "sources": [],
-      "partition": "analog"
-    },
-    {
-      "id": "T-07",
-      "item": 7,
-      "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
-      "yield": null,
-      "sources": [],
-      "partition": "analog"
-    },
-    {
-      "id": "T-08",
-      "item": 7,
-      "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
+      "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -621,20 +582,7 @@
       "id": "T-09",
       "item": 7,
       "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
-      "yield": null,
-      "sources": [],
-      "partition": "analog"
-    },
-    {
-      "id": "T-11",
-      "item": 7,
-      "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
+      "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -660,7 +608,7 @@
       "id": "T-15",
       "item": 7,
       "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
+      "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -673,7 +621,7 @@
       "id": "T-16",
       "item": 7,
       "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
+      "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -686,7 +634,7 @@
       "id": "T-17",
       "item": 7,
       "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
+      "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -699,7 +647,7 @@
       "id": "T-18",
       "item": 7,
       "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
+      "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -735,19 +683,6 @@
       "partition": "analog"
     },
     {
-      "id": "T-24",
-      "item": 7,
-      "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
-      "yield": null,
-      "sources": [],
-      "partition": "analog"
-    },
-    {
       "id": "T-25",
       "item": 7,
       "state": "gap",
@@ -764,20 +699,7 @@
       "id": "T-26",
       "item": 7,
       "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
-      "yield": null,
-      "sources": [],
-      "partition": "analog"
-    },
-    {
-      "id": "T-28",
-      "item": 7,
-      "state": "gap",
-      "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226",
+      "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -806,9 +728,8 @@
   "t1_met_count": 14,
   "t1_not_applicable_count": 1,
   "unmet_reason_counts": {
-    "check_failed": 4,
+    "check_failed": 5,
     "lvs_did_not_pass": 1,
-    "nothing_checked": 1,
     "partial_coverage": 1
   },
   "source_doc": "docs/design-evidence-tiers.md",
@@ -1759,51 +1680,72 @@
         "A `klt pex` citation is only as good as the **device-body bias** of the netlist it ran on (#1983). A device body left on an anonymous, deck-synthesized net has no DC bias path at all, which makes a resimulation of that extracted netlist *physically wrong, not merely imprecise* (`docs/cli/extract.md` \u2192 \"Coverage\") \u2014 the run converges and reports numbers, and those numbers are not comparable to the schematic leg they are being diffed against. A `klt pex` report states the condition in its own `body_bias` block (`docs/cli/pex.md`), and `klt signoff` surfaces it verbatim on this item's citation (`citation.body_bias`). **It does not grade on it**: an item-7 citation whose `body_bias.status` is `\"unbiased\"` still renders `met`, because the condition is a deck-coverage property some PDKs produce on every layout they extract, not a defect this command can adjudicate. So a claim citing item 7 must read that field and state whether its post-layout numbers were measured on a properly-biased netlist \u2014 claimant-enforced, exactly like item 3's DRC-coverage disclosure. The same discipline applies upstream at item 4: `klt lvs`'s `body_verification` block says whether the compare verified the body ties at all, and `\"unchecked\"` (a pre-extracted netlist) is not `\"verified\"`."
       ],
       "status": "unmet",
-      "reason": "nothing_checked",
+      "reason": "check_failed",
       "graded_by_build": true,
       "citation": null,
       "citations_graded": [
         {
-          "citation": "layout/pex/records/20261123T093102Z/aib_io_tx.extract.report.json",
+          "citation": "layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json",
+          "rows": [
+            "T-06",
+            "T-07",
+            "T-08",
+            "T-24",
+            "T-28"
+          ],
           "status": "unmet",
-          "reason": "nothing_checked",
+          "reason": "check_failed",
           "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-          "input_verified": true
+          "input_verified": null
         },
         {
-          "citation": "layout/pex/records/20261123T093102Z/aib_io_rx.extract.report.json",
+          "citation": "layout/pex/records/20261210T210852Z/aib_io_rx.pex.report.json",
+          "rows": [
+            "T-07",
+            "T-11",
+            "T-24"
+          ],
           "status": "unmet",
-          "reason": "nothing_checked",
+          "reason": "check_failed",
           "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-          "input_verified": true
-        },
-        {
-          "citation": "layout/pex/records/20261123T093102Z/aib_io_tx_clk.extract.report.json",
-          "status": "unmet",
-          "reason": "nothing_checked",
-          "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-          "input_verified": true
-        },
-        {
-          "citation": "layout/pex/records/20261123T093102Z/aib_io_rx_clk.extract.report.json",
-          "status": "unmet",
-          "reason": "nothing_checked",
-          "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-          "input_verified": true
+          "input_verified": null
         }
       ],
       "detail": {
-        "nothing_checked_reasons": [
-          "no_delta_rows"
-        ],
         "cited_evidence": {
-          "file": "layout/pex/records/20261123T093102Z/aib_io_tx.extract.report.json",
+          "file": "layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json",
           "command": null,
           "kind": "pex",
-          "check_status": "not_checked",
+          "check_status": "fail",
           "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-          "input_verified": true,
+          "input_verified": null,
           "exit_status": 0,
+          "pex_inputs": [
+            {
+              "role": "testbenches[0].request",
+              "path": null,
+              "sha256": "sha256:6a283b3d2b11fcaae2283697f48748b69a13e7f569bb54a34e65033396295a75",
+              "status": "unverifiable"
+            },
+            {
+              "role": "testbenches[0].netlist",
+              "path": null,
+              "sha256": "sha256:a2c8597b2b8e0493a4c5c0b91839170cefe30fbd35e01e560f537c1a694e9d9d",
+              "status": "unverifiable"
+            },
+            {
+              "role": "testbenches[0].schematic_netlist",
+              "path": null,
+              "sha256": "sha256:b6c1983e9d14e099fe3ce185ba86fa244532a5a77377eaa8f63abea030df8644",
+              "status": "unverifiable"
+            },
+            {
+              "role": "reference_netlist",
+              "path": null,
+              "sha256": "sha256:b6c1983e9d14e099fe3ce185ba86fa244532a5a77377eaa8f63abea030df8644",
+              "status": "unverifiable"
+            }
+          ],
           "body_bias": {
             "status": "biased",
             "unbiased_device_count": 0,
@@ -1812,10 +1754,8 @@
         },
         "content_hash_pin": "verified",
         "failed_citations": [
-          "layout/pex/records/20261123T093102Z/aib_io_tx.extract.report.json",
-          "layout/pex/records/20261123T093102Z/aib_io_rx.extract.report.json",
-          "layout/pex/records/20261123T093102Z/aib_io_tx_clk.extract.report.json",
-          "layout/pex/records/20261123T093102Z/aib_io_rx_clk.extract.report.json"
+          "layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json",
+          "layout/pex/records/20261210T210852Z/aib_io_rx.pex.report.json"
         ]
       }
     },
@@ -2003,7 +1943,8 @@
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
             "check_count": 5,
-            "passed_count": 5
+            "passed_count": 5,
+            "description": "Repo hygiene: README, license and CI workflow exist; the PDK-free CI checkers (harness self-test, evidence format) exit 0. The RTL benches are the item 9 cold start and run in the CI rtl job."
           }
         }
       }
@@ -2041,7 +1982,8 @@
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
             "check_count": 5,
-            "passed_count": 5
+            "passed_count": 5,
+            "description": "Repo hygiene: README, license and CI workflow exist; the PDK-free CI checkers (harness self-test, evidence format) exit 0. The RTL benches are the item 9 cold start and run in the CI rtl job."
           }
         }
       }

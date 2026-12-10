@@ -7,6 +7,7 @@ to discover otherwise.
 
     python3 -I layout/pex/test_pex_benches.py
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -14,7 +15,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
+import delta_tables as dt  # noqa: E402
 import gen_pex_benches as g  # noqa: E402
+
+DELTA_RECORD = "20261210T210852Z"
 
 FAILURES = []
 
@@ -132,6 +136,55 @@ def main() -> int:
           f"missing: {sorted(graded - measured)}")
     check("uncounted dc-static measurements have a declared item 5 gap", measured - graded <= gaps,
           f"missing gaps: {sorted(measured - graded - gaps)}")
+
+    record = HERE / "records" / DELTA_RECORD
+    legs = dt.load(record)
+    gds = "sha256:" + hashlib.sha256((ROOT / "layout/aib_io_column.gds").read_bytes()).hexdigest()
+    for top, leg in legs.items():
+        report = leg["report"]
+        names = report["testbenches"][0]["measurement_names"]
+        check(f"{top}: 45 corners, one delta row per (corner, measurement)",
+              report["corner_count"] == 45 and len(report["delta"]) == 45 * len(names),
+              f"{report['corner_count']} corners, {len(report['delta'])} rows, "
+              f"{len(names)} measurements")
+        check(f"{top}: no delta row errors", report["errored"] == 0,
+              f"{report['errored']} error rows")
+        check(f"{top}: every device body on a DC bias path",
+              report["body_bias"]["status"] == "biased", report["body_bias"]["status"])
+        check(f"{top}: the campaign ran on the shipped stream",
+              report["provenance"]["input"]["content_hash"] == gds,
+              report["provenance"]["input"]["content_hash"])
+        check(f"{top}: ran on the batch fleet with a matching runner",
+              all(j.get("runner_compatibility") == "match" and j.get("job_id")
+                  for side in report["testbenches"][0]["sides"].values()
+                  for j in side["environment"]["remote"]["fleet"]),
+              "a fleet job is missing or mismatched")
+
+    text = (HERE / "README.md").read_text()
+    rel = f"layout/pex/records/{DELTA_RECORD}"
+    want = dt.tables(record, legs)
+    span = dt.block_span(text, rel)
+    check("README carries exactly one result-table block for the cited record", span is not None,
+          f"no `{dt.BEGIN.format(rel)}` ... `{dt.END}` block")
+    got = text.split("\n")[span[0] + 1:span[1]] if span else []
+    check("README result tables reproduce from the delta record", got == want,
+          f"stale -- run python3 -I layout/pex/delta_tables.py {rel}")
+    check("a README with no block for the record is rejected",
+          dt.block_span("no tables here\n", rel) is None)
+    seeded = list(got)
+    for i, line in enumerate(seeded):
+        if " → " in line:
+            seeded[i] = line.replace(" → ", " -> ", 1)
+            break
+    check("a hand-edited table line differs from the record", seeded != want)
+    rx = legs["aib_io_rx"]
+    i = next(i for i, d in enumerate(rx["report"]["delta"]) if d["status"] == "pass")
+    changed = json.loads(json.dumps(rx["report"]))
+    changed["delta"][i]["extracted_value"] = 1e9
+    changed["delta"][i]["extracted_status"] = "fail"
+    check("a changed delta row changes the tables",
+          dt.tables(record, {"aib_io_rx": {"report": changed, "limits": rx["limits"]},
+                             "aib_io_tx": legs["aib_io_tx"]}) != want)
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0
