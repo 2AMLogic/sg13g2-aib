@@ -36,7 +36,7 @@ DR-0038's, from its two committed probes and the two #520 records.
 ## Decision
 
 1. **Off-typical process sigma is unevidenceable under the pinned PDK. The operator rules
-   whether T-15 item 6 closes on that declaration or waits for the PDK maintainers.**
+   whether to accept the declared gap or seek evidence from the PDK maintainers.**
    - *Finding* (DR-0038 decision 2, unchanged). The PDK defines one process distribution,
      about the typical mean (`mos_tt_stat`, `res_typ_stat`, `dio_tt_stat`).
      `cornerMOSlv.lib` labels `ss` worst case and `ff` best case and says to use only the
@@ -48,16 +48,27 @@ DR-0038's, from its two committed probes and the two #520 records.
      From these, the **break-even thresholds**: a process sigma at a fixed corner would
      have to reach **5.81 ps** or **2.16x** the typical-mean value at the same supply and
      temperature before any pair's 7σ margin is consumed, or **3.78 ps** and **1.30x**
-     with the mismatch sigma at its one-sided 95 % bound. The thresholds are a tolerance:
-     how much margin an unknown sigma could use. They are not that sigma, and this record
-     does not turn them into one.
+     with the mismatch sigma at its one-sided 95 % upper bound. These tolerances assume
+     independent, additive contributions from global process variation and per-instance
+     mismatch to pair skew at a fixed mean. Their variances add under that assumption.
+     Correlation adds twice their covariance to the skew variance and changes the
+     break-even threshold.
+     The **1.30x** ratio divides the **3.78 ps** rise/rise tolerance at `ss`, 1.080 V,
+     −40 °C by **2.90 ps** from the `tt` fall-minus-rise process bench at the same
+     supply and temperature. That denominator is an opposite-edge proxy. With
+     per-instance mismatch disabled in that bench, a shared process shift cancels in
+     the skew between identical same-edge lanes. The thresholds quantify how much
+     margin an unknown off-typical process sigma could consume.
    - *Unmeasured.* The process sigma at `ss`, `ff`, `sf` or `fs` in any form, and so
-     whether the tolerance covers it. The one same-model proxy, the ss/tt per-instance
-     mismatch-sigma ratio, runs 0.92 to 1.52 for rise/rise. The 1.30x tolerance lies
-     inside that range, so the proxy does not settle the question.
-   - *Route.* Operator ruling, filed on #542. An agent can do neither half: the number
-     cannot be derived from the PDK (DR-0038 rejects re-centring and scaling), and
-     evidence could come only from the PDK maintainers, which is a human step.
+     whether the tolerance covers it. The proxy for how spread changes between
+     corners, the ss/tt per-instance mismatch-sigma ratio, runs 0.92 to 1.52 for
+     rise/rise. The 1.30x tolerance lies inside that range, so the proxy does not
+     settle the question.
+   - *Route.* Operator ruling, filed on #542. The operator may accept the limitation
+     and close #542 with the declared gap still blocking T1 signoff. Grading T-15
+     item 6 as met requires qualifying evidence against the ratified claim. The
+     evidence route requires input from the PDK maintainers. DR-0038 rejects deriving
+     the missing sigma by re-centring or scaling the pinned distribution.
 
 2. **The MOS sampling scale is recorded as a property of the model as ngspice samples
    it. Whether the PDK intends it is unanswered and is put to its maintainers.**
@@ -139,10 +150,10 @@ DR-0038's, from its two committed probes and the two #520 records.
    T-15 keeps the `Item 6 statistical coverage open` prefix that `sim/mc/gen_per_corner.py`
    reads (`check_skew_grade`). Its process-sigma clause now cites DR-0039 for the three
    questions and says their route is pending the operator's ruling on #542. The row still
-   cites nothing under item 6: a row cannot both cite evidence and declare a gap. When
-   the ruling is recorded, this record gets an addendum and the gap text follows it.
-   Until then the row's grade does not move. `signoff/README.md` and `sim/mc/README.md`
-   point here where they name #542.
+   cites nothing under item 6: a row cannot both cite evidence and declare a gap. The
+   follow-up addendum records the ruling and updates the gap text. The grade stays
+   unmet while the gap stands. `signoff/README.md` and `sim/mc/README.md` point here
+   where they name #542.
 
 ## Alternatives rejected
 
