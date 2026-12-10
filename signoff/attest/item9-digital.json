@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 8/8 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 14/14 attestation checks passed (klt signoff --attest)",
   "source": "signoff/attest/item9-digital.inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 8,
-    "passed_count": 8,
+    "check_count": 14,
+    "passed_count": 14,
     "checks": [
       {
         "check": "present",
@@ -53,7 +53,7 @@
         "argv": [
           "uvx",
           "--from",
-          "klayout-tools[functional-verification]==0.9.0",
+          "klayout-tools[functional-verification]==0.10.0",
           "klt",
           "functional-verification",
           "verification/klt/shift_redundancy.json",
@@ -66,6 +66,41 @@
         "exit_status": 0,
         "passed": true,
         "local_only": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/klt/shift_redundancy.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/tb_datapath.v",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/tb_top.v",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/test_datapath.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/test_shift_redundancy.py",
+        "declared": 0,
+        "passed": true
       },
       {
         "check": "pin",
@@ -83,15 +118,25 @@
         "value": {
           "cocotb": "2.1.0",
           "iverilog": "13.0",
-          "klt": "0.9.0",
+          "klt": "0.10.0",
           "yosys": "0.67"
         }
+      },
+      {
+        "check": "pin",
+        "role": "tool_version",
+        "tool": "klt",
+        "passed": true,
+        "value": "0.10.0"
       }
-    ]
+    ],
+    "description": "Digital partition: the cocotb + Icarus benches (run through klt functional-verification) over the data path and shift redundancy."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -99,7 +144,7 @@
         "path": "signoff/attest/item9-digital.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:53e1ce98bf7222844f5a8737478b85fb3f0aaf575a672705219a149c272c252e"
+      "content_hash": "sha256:80c85418a2b46bd75932b71fe97f4fe5362eee3557cc85fb4b3c129459e8352e"
     }
   }
 }
