@@ -113,7 +113,7 @@ adds to. The re-check below starts from 55.80 fF.
    smallest of `min(t − 470 ps, 530 ps − t)` over the eight edges and every unit**, and its
    binding unit is the one that gives it.
    - *Deck mode.* The new diode sits on the receiver side of `XResd`, so it can only act on
-     the channel when the receiver is electrically attached. The grid of record runs with
+     the channel when the receiver is electrically attached. The physical-connection grid runs with
      `ch_device_load=1`, the physical receiver connection the T-15/T-16 mismatch benches
      use, which is also the #251 study's connection. The declared-load deck
      (`ch_device_load=0`: a linear 100 fF at the far pin, the receiver sensing a copy) is
@@ -127,10 +127,12 @@ adds to. The re-check below starts from 55.80 fF.
      declared +20 % channel corner (`kr = kc = 1.2`), in both deck modes: 8 units per
      netlist. It exists to size the change on all eight edges.
    - *Grid*: the #251 finalist's validation grid, PVT-FULL once at each of the four
-     (kr, kc) pairs in {0.8, 1.2}²: 180 units, `ch_device_load=1`. It gives the margin of
-     record.
-   This is the row's single-instance `SIM` leg over the modeled channel. It is CH only and
-   it is not the `SIM-MC` leg.
+     (kr, kc) pairs in {0.8, 1.2}²: 180 units, `ch_device_load=1`. It gives the margin in
+     the physical receiver connection; it is not the closing record (see the amendment
+     below).
+   The row's single-instance `SIM` leg over the modeled channel is attributed to no
+   committed record (see the amendment below): neither this grid nor the declared-load
+   spread can carry it. It is CH only and it is not the `SIM-MC` leg.
 7. **Fail branch.** If any of T-24, T-25 or T-16 fails the bound stated here, the records
    are committed as they ran and the measurements go back to the operator through
    `loom-daemon operator-decision apply`, with the ruled-against options beside them. No
@@ -188,9 +190,9 @@ standing gap: no pad model exists, no extraction, no clock-pin sweep) and no col
 moved here. The lever, if #435's extraction confirms it, is in §2: about 0.75 fF per unit of
 `DEV_A` at VDDIO/2, against the 0.80 V of PADI margin.
 
-### T-16 holds the 0.03 UI target (`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`)
+### T-16 holds the 0.03 UI target (physical-connection grid `sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`; closing record below)
 
-The grid of record: PVT-FULL at each of the four (kr, kc) pairs, 180 units, physical
+The physical-connection grid (not the closing record, see the paragraph after the cost table): PVT-FULL at each of the four (kr, kc) pairs, 180 units, physical
 receiver connection. klt exit 0, 180 of 180 corners, all 1440 T-16 measurements pass. The
 eight edges span **493.422-505.870 ps**; the worst margin is **23.42 ps against the 30 ps
 target** (53.42 ps against the 60 ps fallback edge), at `mos_ss` / 1.32 V / 27 °C,
@@ -219,9 +221,40 @@ new cell only, so 23.42 ps is its own margin, not a difference; the cost is the 
 1.14 ps. For context, the historical #251 finalist (antenna-diode pad, earlier receiver,
 the #251 deck) recorded 19.92 ps.
 
-What this closes is T-16's single-instance `SIM` leg over the modeled channel, at the
-spread, on this cell. It is CH only. The `SIM-MC` leg on the promoted assembly is still
-#435's, as are the declared-load grid and the other channel rows.
+The physical-load grid, `sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`
+(`ch_device_load=1`, `cfar=0`, 180/180 units, worst T-16 margin 23.42 ps), is **not** the
+closing record: its far pin carries only the cell's own 62-87 fF (T-24), lighter than
+T-12's ratified model, which carries `cfar=0.1p`. Its signoff citation is withdrawn and
+T-16's item 5 `SIM` leg is a declared gap in the manifest.
+
+The declared-load spread `sim/channel-eye/records/20261205T111232Z-ch-spread/`
+(`ch_device_load=0`, `cfar=100f`, 180/180 corners, worst T-16 margin 23.0 ps) does **not**
+replace it as the `SIM` leg. In that fixture `channel_link.inc` sets the far pin to a linear
+100 fF and the receiver senses a copy of it (`Epin rxp gnd far gnd 1`), so the receiver and
+its ESD admittance, `XDp2` included, load the line with nothing. Item 6 above states that the
+diode acts only when the receiver is attached, so a record that removes the device cannot
+bound the device's cost on T-16. The same applies to the other declared-load record,
+`20261205T112338Z-ch/`. The leg needs a 180-unit grid in the form of `tb_ch_landing.cir` (the
+cells attached, plus the landing, to the declared total); none is committed, and it is not
+claimed here.
+
+What the load caveat is worth at the binding corner is measured, not estimated:
+`sim/channel-eye/records/20261208T052926Z-t16-landing/` (one corner, CH, simulated, cited as
+no row) reads **22.978 ps at the 108.9 fF pin-plus-landing total**, 0.022 ps below the declared
+fixture's 23.000 ps, and still passing. The declared-load records' T-17 -0.414 %, T-18 and T-26
+values are not covered by that record and remain unquantified at this load. `spec/channel-model.md`
+states the same record; its remark that the physical-load grid is "the record T-16 is cited from"
+described the citation withdrawn above. The record's own README
+(`.../20261208T052926Z-t16-landing/README.md`, lines 5 and 91) still says T-16's `SIM` leg is cited
+from the grid; it is a frozen record file (`check_sim_append_only.py`), so that statement is
+superseded here, not edited. The pin-plus-landing total itself (about 109 fF) remains
+an estimate against T-24's 100 fF and T-12's 0.1 pF; no extraction exists.
+The pooled T-16 mismatch statistics, their per-corner reading and the controls are in
+DR-0031 "Promoted-pad requalification" and DR-0035 / DR-0037; item 6 remains unmet.
+
+The 2026-12-05 #435 mismatch runs on this cell passed their pooled nominal gates, but both of their
+controls missed the seeded degradation; DR-0035 replaced the control and #518 re-ran both rows
+(DR-0037). Those records stay committed as evidence; the citation question is DR-0031's.
 
 ## What is not shown
 
@@ -244,5 +277,8 @@ spread, on this cell. It is CH only. The `SIM-MC` leg on the promoted assembly i
   are not re-run here (#435).
 - **T-24 is the schematic estimate** on the data RX pad only: no pad landing, routing,
   package, or clock-pin sweep. T-12's 100 fF is the *total* far-end load.
-- **T-16 is the `SIM` leg, single instance, CH only.** No mismatch (`SIM-MC`) run on this
-  cell, no TC value, and no declared-load grid: `ch_device_load=0` is screened, not swept.
+- **T-16 scope.** The single-instance result covers CH only: no TC (test-configuration, loopback) value. The mismatch (`SIM-MC`) records
+  and their control results are listed in DR-0031, "Promoted-pad requalification".
+  #498 resolved the earlier T-01 boundary count on this cell. The corrected declared-load
+  runs (`20261205T112338Z-ch/` and `20261205T111232Z-ch-spread/`) read 57.0 on both lanes
+  throughout their nominal and spread grids.

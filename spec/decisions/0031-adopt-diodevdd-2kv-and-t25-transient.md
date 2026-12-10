@@ -45,7 +45,8 @@ S07 had 21.70 ps over the screen corners (SS/FS, 1.08 V, −40/125 °C).
 K02 drove the protected side of `XResd` and used the same receiver for data
 and clock. Its report pins `aib_rx_data.spice` at `43f326de`. The implemented
 TX drives PAD directly, the data RX hashes to `7863828c`, and the clock lane
-uses its own receiver. The promoted assembly's T-16 margin is unverified.
+uses its own receiver. The promoted assembly's T-16 margin was unverified when this
+record was written; the 2026-12-05 measurement is under "Promoted-pad requalification".
 [Archived sizing results](../../sim/channel-eye/records/20261118T220000Z-t16-sizing/README.md)
 and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen-2kv/tb_body.inc).
 
@@ -93,15 +94,24 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      the device-dependent loading, `ch_device_load=1` connects the receiver
      directly with zero added capacitance. The skew mismatch decks use that mode.
      Both the declared-load timing and skew with the physical receivers belong
-     in the promoted assembly's #435 requalification. Historical timing records
-     used the earlier connection and cannot establish that margin.
+     in the promoted assembly's #435 requalification ("Promoted-pad requalification"
+     below). Historical timing records used the earlier connection and cannot establish
+     that margin.
    - **T-25's `SIM` leg** is answered by the transient below; its verdict is recorded in
      the Result section and the T-22/T-24 columns above are unaffected by it. T-25's
      CDM-voltage half stays unmeasurable (no ESD tester access; `MEAS` is not planned)
      and no CDM level is claimed from a transient.
-   - **T-16 remains unverified on the promoted assembly.** The 180-corner
-     #251 validation used S07. Issue #435 tracks PVT-FULL × channel R/C spread
-     and mismatch runs using the implemented TX, data RX and clock RX.
+   - **T-16 on the promoted assembly.** The declared-load `SIM` run passes across 180
+     PVT x channel R/C corners, but its fixture copies the far pin, so the receiver and
+     its ESD admittance load nothing (DR-0034, "T-16 holds the 0.03 UI target"); it is not
+     cited as the `SIM` leg. The mismatch (`SIM-MC`) results on the promoted pad are the
+     2026-12-08 records of DR-0035 / DR-0037, not the 2026-12-05 ones below; item 6 stays
+     unmet. At the estimated pin-plus-landing load (about 109 fF against the fixture's
+     100 fF) the committed `20261208T052926Z-t16-landing/` record reads 22.978 ps at the
+     binding corner, 0.022 ps below the declared fixture's 23.000 ps, still passing. The
+     declared-load T-17, T-18 and T-26 values are not measured at that load. See
+     "Promoted-pad requalification" below for both pad cells. The earlier 180-corner #251
+     validation used S07.
 3. **Model check, with its stated test.** The transient below credits two conduction
    models and no others:
    - `diodevdd_2kv` (`sg13g2_esd.lib`): a ngspice level-1 diode with `rs = 289.6/35 ≈
@@ -277,17 +287,24 @@ T-24 and T-16 rechecks to the next increment. Its data RX schematic capacitance 
 - **The receiver input is assumed high-impedance.** The floating-PADI configuration
   models the `aib_rx_data` gate; a real gate leak or a receiver-side ESD path of its own
   would change the `V(PADI)` excursion the record reports.
-- **T-16 on the promoted assembly is unmeasured.** The spread and mismatch
-  reruns and the redraw of the antenna-diode layout are tracked in #435.
+- **T-16 on the promoted assembly is measured only on the committed benches** (the #435
+  records under "Promoted-pad requalification"): pre-layout, the declared-load fixture for
+  the single-instance leg and the physical receiver load for the mismatch leg. The redraw
+  of the antenna-diode layout is still open.
 
 ## Effects on other work
 
-- For #435, align the LVS reference with the extractor's physical device and
-  verify PAD, VDDIO and VSS on the shipped PDK `diodevdd_2kv` as a positive
-  control. Then rerun all four per-cell requests and the signoff column on the
-  redrawn GDS. The current device counts and reproduction commands are in the
+- Open leg with no issue of its own yet: align the LVS reference with the extractor's
+  physical device and verify PAD, VDDIO and VSS on the shipped PDK `diodevdd_2kv` as a
+  positive control, then rerun all four per-cell requests and the signoff column on the
+  redrawn GDS. #435's revised scope excluded it and left the decomposition to the operator.
+  The current device counts and reproduction commands are in the
   [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
-- Rerun channel-eye, clock-path and RX skew mismatch on the DR-0031 assembly (#435).
+- The current channel-eye (#498) and clock-path (#435) records await item 5 citation. T-01 stays open: the archived records pass only the historical edge-count check, and a graded record (`t01_bit_errors`) is required.
+  The RX skew mismatch records from #435 cannot close item 6 because their controls missed
+  the seeded degradation. The replacement control, sized from the node-specific sweep, was
+  adopted by DR-0035 (#493, closed; see `sim/mc/README.md`). See "Promoted-pad
+  requalification" for the records on both cells.
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.
 - The nominal dc-static run includes `design/aib_pad_esd.spice`. The original
@@ -336,3 +353,62 @@ record or result was edited.
 - **F3 (bench registration).** The item 9 analog envelope covers the PDK smoke
   test, the 45-corner T-24 DC request and the T-25 transient. Item 9 records
   whether the benches ran. Item 5 records the T-25 failure.
+
+## Promoted-pad requalification (#435, 2026-12-05)
+
+The five #435 legs ran first on the DR-0031 pad and again on the DR-0034 pad after #492.
+Each batch report pins its pad in `environment.netlist_closure`. For the current pad, the
+table cites the channel-eye reruns with the corrected T-01 window (#498). The DR-0031
+channel-eye records use the original window. The clock and mismatch rows report the
+original #435 campaigns on both cells.
+
+| Leg | DR-0034 cell (`415582ef`, current) | DR-0031 cell (`3cb704eb`) |
+|---|---|---|
+| channel-eye, nominal channel (T-01, T-09, T-15, T-16, T-18, T-26) | `sim/channel-eye/records/20261205T112338Z-ch/`: all six rows pass at 45/45 corners; T-01 passes only the historical edge-count check (57.0 on both lanes), not the sampled-bit grade | `sim/channel-eye/records/20261205T091425Z-ch/`: all six rows pass at 45/45 corners |
+| channel-eye, PVT-FULL × channel R/C spread (T-16; K02 was only screened) | `sim/channel-eye/records/20261205T111232Z-ch-spread/`: all six rows pass at 180/180 corners; T-01 passes only the historical edge-count check (57.0 on both lanes), not the sampled-bit grade. T-16's worst margin is 23.0 ps | `sim/channel-eye/records/20261205T092241Z-ch-spread/`: all six rows pass at 180/180 corners. T-16's worst margin is 23.4 ps |
+| clock-path (T-17) | `sim/clock-path/records/20261205T101615Z/`: T-17 passes at 45/45 corners, worst -0.414 % against the ±3 % bound | `sim/clock-path/records/20261205T092241Z/`: T-17 passes at 45/45 corners, worst -0.457 % |
+| T-15 RX data-to-data skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t15/`: pooled sigma-to-spec 10.4 (lower bound 9.9) is **parametric-invalid**: the pooled sample fails Anderson-Darling (A²* 0.9012 > 0.787), so the normal-fit figure is indicative only. Empirical bound: yield at least 99.591% at n=900 (Clopper-Pearson, 95%). Negative control `not_detected`; superseded by `20261208T151641Z-t15/` (DR-0035, DR-0037) | `sim/mc/records/20261205T092659Z-t15/`: pooled sigma-to-spec 10.8 (lower bound 10.3) is **parametric-invalid**: the pooled sample fails Anderson-Darling (A²* 1.0886 > 0.787), so the normal-fit figure is indicative only. Empirical bound: yield at least 99.591% at n=900 (Clopper-Pearson, 95%). Negative control `not_detected` |
+| T-16 RX data-to-clock skew, mismatch Monte Carlo | `sim/mc/records/20261205T101615Z-t16/`: pooled sigma-to-spec 7.7 (lower bound 7.4). Negative control `not_detected`; superseded by `20261208T151641Z-t16/` (DR-0035, DR-0037) | `sim/mc/records/20261205T092659Z-t16/`: pooled sigma-to-spec 8.0 (lower bound 7.7). Negative control `not_detected` |
+
+- **Fixture.** The channel-eye and clock-path records use the declared-load fixture of
+  Decision 2: the TX drives PAD directly, the far pin sees the declared 100 fF total, and the
+  RX sits behind a unity-gain source. They are the declared-load timing of each cell. The
+  mismatch records use the physical receiver load (`ch_device_load=1`).
+- **T-01 window (#494, resolved by #498).** The earlier DR-0034 records
+  `20261205T101615Z-ch/` and `20261205T101615Z-ch-spread/` used [14, 141) ns and
+  63.5–64.5 edges. Lane A counted 65 at two spread corners (`mos_ss`, 1.08 V, 27 °C,
+  `kc` 0.8 with `kr` 0.8 or 1.2), giving the spread run exit 3. The corrected window
+  [16, 135) ns contains 57 pattern transitions, with limits 56.5–57.5. Both corrected
+  records in the table exit 0 at the same 1 Gb/s rate.
+- **Mismatch controls and item 6.** Both campaigns seed 500 fF at the receiver input
+  (`rxi`), behind the RX-side `XResd`, while the benches time the RX pad node (`rxp`). That
+  placement is identical in the earlier detecting control and in these non-detecting ones, so it
+  does not explain the misses. What differs between them is the TX connection (inner node
+  versus pad); that relationship is provisional and rests on an unrecorded probe, not a
+  measured cause (see [the mismatch results](../../sim/mc/README.md#t-15-t-16-rx-input-skew-ch)).
+  On DR-0034, the T-15 control
+  mean is +22.3 ps with 0/900 draws outside ±60 ps. For T-16 it is −15.6 ps with 2/900
+  outside ±30 ps. The corresponding DR-0031 counts are 0/900 and 4/900. All four
+  controls report `not_detected`, so citing these yield reports would grade item 6
+  `unmet` / `negative_control_not_detected`. The nominal gate uses the lower bound on
+  pooled sigma-to-spec. On DR-0034, two T-16 corners fall below seven individually, and
+  the T-15 pooled sample fails the normality test. The nominal gate also runs at nominal
+  channel R/C only (`ch_kr=ch_kc=1`); no corner carries channel spread, so the
+  sigma-to-spec figures exclude it. The per-corner sigmas come from n=40 draws and are
+  point estimates without an interval. (Superseded by DR-0035: the replacement control,
+  sized from the node-specific sweep, was adopted under #493, now closed.)
+  **Why a larger seed at `rxi` cannot be the recorded fix (EE-key re-derivation, #496).**
+  The seed at `rxi` is isolated from the timed node `rxp` by `XResd` (`rppd w=2u l=1u`, 0.5
+  sq: about 129 ohm at the 258 ohm/sq the LVS reference's `rppd` lines imply, 164.6 ohm on the
+  extracted `Xt0esd_Resd`). At R = 129-165 ohm and C = 500 fF, omega*R*C is 0.65-0.82 at the
+  100 ps edge, so `rxi` is not an AC short. The effect is series-R saturation: the effective
+  capacitance seen through the resistor is about C_eff = C/(1+(omega*R*C)^2), which peaks near
+  omega*R*C = 1 (about 775 fF, about 390 fF effective, against about 353 fF now), so growing the seed
+  at that node adds little. This is a hand re-derivation, not a recorded simulation; the
+  conclusion that the control must perturb the timed path (`rxp`) was then measured by the
+  #495 sweep (+43.20 / -36.37 ps per move at `rxp`) and adopted by DR-0035.
+
+The corrected channel-eye and clock-path records await item 5 citation; T-01 additionally awaits a graded run. A detecting control
+now exists (DR-0035); item 6 stays unmet because T-16 misses the 7-sigma mismatch gate at 2 of 45
+corners at 1000 draws per corner (DR-0037). The LVS extractor alignment and redraw remain open, as does the T-12
+(0.1 pF) and T-24 (100 fF) reconciliation, which needs its own decision record.

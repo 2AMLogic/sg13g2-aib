@@ -63,13 +63,6 @@
         "rows": [
           "T-25"
         ]
-      },
-      {
-        "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
-        "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
-        "rows": [
-          "T-16"
-        ]
       }
     ],
     "5.digital": [
@@ -223,7 +216,8 @@
         "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
       },
       {
-        "id": "T-16"
+        "id": "T-16",
+        "gap": "The cited physical-load grid ran with the far pin at the cell's own 62-87 fF (cfar=0), lighter than T-12's ratified far-end load of 0.1 pF, so it does not satisfy T-16's SIM-over-the-channel-model method (DR-0034). The declared-load spread sim/channel-eye/records/20261205T111232Z-ch-spread/ is not a substitute: its far pin copies the receiver, so the receiver and its ESD admittance load nothing. The leg needs a 180-unit grid with the cells attached plus the landing (the one corner measured at the estimated 108.9 fF, sim/channel-eye/records/20261208T052926Z-t16-landing/, reads 22.978 ps and is cited as no row). Tracked in #435"
       },
       {
         "id": "T-17",

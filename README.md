@@ -23,12 +23,12 @@ whole-column LVS re-run against the DR-0031 reference reads `mismatch` (4540 dra
 devices against 4588 referenced). The GDS retains the antenna diode. The reference
 uses two simulation-model cards for `diodevdd_2kv`, and the pinned deck extracts zero
 devices from the PDK primitive. Issue #435 covers the redraw and LVS support.
-`5.analog` reads `partial_coverage`: no cited row fails, and four simulation
-records cover eight of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
+`5.analog` reads `partial_coverage`: no cited row fails, and three simulation
+records cover seven of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
 receiver-isolation screen with the conducting secondary clamp, T-16's single-instance SIM
-leg passes at the channel R/C spread, and the data RX schematic passes its 100 fF screen at
+leg is a declared gap (no committed record carries the physical receiver at the declared load; DR-0034), and the data RX schematic passes its 100 fF screen at
 86.57 fF. T-24 awaits the clock-pin sweep and extraction of the total pin load.
-Six gaps await the channel and clock reruns in #435, alongside T-20, T-21 and T-29.
+Seven gaps await the channel and clock reruns in #435, alongside T-20, T-21 and T-29.
 For `6.analog`, T-10 passes, T-15 passes its per-corner pair gate but keeps an item 6
 coverage gap (MOS mismatch only, no process Monte Carlo or array coverage), T-16 does not meet the 7σ mismatch gate
 (2 of 45 corners miss at 1000 draws per corner, on the point estimates and at a one-sided 95 % bound on σ; DR-0037),
@@ -122,7 +122,7 @@ verification, PDK/synthesis smoke, analog I/O cells and a structurally checked
 I/O column stream — graded in the signoff record above. Column DRC passes within the deck's coverage.
 Analog column LVS reports a mismatch. The redraw and diode extraction are tracked in #435. Seven T1 rows read
 `unmet`. These include `4.analog` and `11.analog` on the LVS result,
-`5.analog` on its ten declared gaps, none a failing row (eight of 18 rows covered,
+`5.analog` on its eleven declared gaps, none a failing row (seven of 18 rows covered,
 DR-0034), `6.analog` on the failed T-19
 capture-window measurement for T-19 (T-10 passes, T-15 passes its pair gate with a coverage gap open,
 and T-13, T-14 and T-16 have gaps), `7.analog` four cited `klt pex` runs that extracted
