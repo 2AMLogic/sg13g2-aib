@@ -69,16 +69,18 @@ today, what bounds what, and which issue owns the route to a number.
      `cornerDIO.lib` holds `dio_tt_stat` and none other (4 sections), and labels its corners
      *typical/mean = tt, −3 sigma = ss, +3 sigma = ff*.
    - `sg13g2_moslv_stat.lib`, `resistors_stat.lib` and `sg13g2_dschottky_nbl1_stat.lib` each
-     define every process parameter as `gauss(<p>_norm, a, n)`, and each says: *values are
+     define every process parameter as `gauss(<p>_norm, a, n)` (one exception, below: `sg13g2_moslv_stat.lib:63`), and each says: *values are
      one-sigma deviations (1/3 of min-max)*. The `a` values are absolute 1σ in the library's
      own terms ((max−min)/6 reproduces them), **but ngspice's `gauss` applies `a` relative to
      the nominal** (σ = |nom|·`a`; the `agauss` the PDK's `*_mismatch` libs use applies it
      absolutely). The probe is committed as `sim/mc/probe_gauss_semantics.cir` (one `ngspice -b`,
-     2000 draws each at nom 2.0, `a` 0.1, ngspice-47: `gauss` σ 0.200, `agauss` σ 0.100; the EE
-     ratification review's own probe gave 0.199 and 0.095 at fewer draws). The tt `_norm` is not
+     2000 draws each at nom 2.0, `a` 0.1, ngspice-47, seeded with `setseed 1` so the output
+     reproduces exactly: `gauss` σ 0.197, `agauss` σ 0.100, a 2x separation; an unseeded run varies
+     by about ±0.005 around 0.20 and 0.10, and the EE ratification review's own probe gave 0.199
+     and 0.095 at fewer draws). The tt `_norm` is not
      1 for 11 of the 17 lv-nmos parameters (only `vfbo`, `toxo`, `toxovo`, `cjorbot`, `cjorsti`
      and `cjorgat` are; e.g. `ctl` 1.2080, pmos `dphibw` −1.5800), so the σ the typical-mean Monte Carlo actually samples is |`_norm`|·`a`,
-     not `a`. The sampled spread is therefore *wider* than the library's stated 1σ for those
+     not `a` (except pmos `muew`, below). The sampled spread is therefore *wider* than the library's stated 1σ for those
      parameters with |`_norm`| > 1 and narrower for |`_norm`| < 1; the direction per parameter
      is set by its `_norm`, and this record does not claim a net direction for the 1.54 to
      2.90 ps spread. That spread is the measured behaviour of the model as ngspice samples it,
@@ -94,6 +96,21 @@ today, what bounds what, and which issue owns the route to a number.
      assumptions (below) therefore include it. Whether the scaling is intended by the PDK is
      owned by #542, whose scope is widened to cover it (see the comment there), together with the
      off-typical sigma.
+
+   **One parameter is not sampled at all.** `sg13g2_moslv_stat.lib:63` writes pmos `muew` as
+   `gauss(sg13g2_lv_pmos_muew_norm, 0.0235  num_sigmas)`, missing the comma every one of the
+   other 16 lines in that file has. ngspice reads the malformed two-argument form as a frozen
+   value: probed under the same ngspice-47 (2000 draws, `_norm` 1.0520, `a` 0.0235) it gave σ
+   3.4e-14 about 1.0520, against σ 0.0252 for the well-formed form. So pmos `muew` is held at
+   nominal in the `-proc` and `-arr` draws, and a scan of all seven pinned `*stat*.lib` files
+   finds no other non-3-argument `gauss(`. Freezing one of 17 pmos parameters can only
+   *narrow* the sampled spread, so unlike the scaling above its direction is known: the 1.54 to
+   2.90 ps spread, +15.29 ps, +38.57 ps and the 5.81 ps / 2.16x / 3.78 ps / 1.30x tolerances
+   read **high** (optimistic) relative to a PDK in which `muew` varied as written. The
+   sampled-to-stated RSS does not move (pmos 1.5621 with all 17 parameters, 1.5622 with `muew`
+   frozen; nmos 0.9571 and 0.9582), so the 1.56 and 0.96 above stand. The tolerances' inherited
+   assumptions include this frozen parameter beside the |`_norm`|·`a` scaling, and it is owned
+   by #542.
 
    The PDK's process model is therefore one distribution about the typical mean, and its fixed
    corners are correlated worst- and best-case parameter sets (`cornerMOSlv.lib` labels `ss`
