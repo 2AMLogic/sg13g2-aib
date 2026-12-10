@@ -113,8 +113,9 @@ def device(path, model, nodes, p, dialect="klt"):
             # three-terminal bjt3 with terminals B E C, and esd_extraction.lvs extracts the
             # device with B on the n+ ring (cathode), E on the p+ strip (anode) and C on the
             # p+ substrate ring. One device carries both ngspice branches: E-B is the PAD-to-
-            # VDDIO diode, C-B the VSS-to-VDDIO well diode. m is the extracted area, 1 for the
-            # shipped cell.
+            # VDDIO diode, C-B the VSS-to-VDDIO well diode. m is the design instance's multiplier,
+            # emitted unchanged; it equals the runset's extracted area only at 1 (the shipped
+            # cell), and no device parameter is compared (device_parameter_coverage is null).
             return f"D{name} {vdd} {pad} {sub} diodevdd_2kv m={p['m']}"
         # The klt engine's reader rejects a three-terminal D card ("'D' element must have two
         # nodes") and its deck extracts no ESD device, so these two ngspice branches are all it

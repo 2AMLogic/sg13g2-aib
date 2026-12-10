@@ -354,13 +354,24 @@ The leg this record's "Effects on other work" names was measured on `main` at
 - **Positive control, passing on the PDK runset.** `layout/lvs/pdk_diodevdd_2kv`
   is one instance of the shipped `diodevdd_2kv` cell against the design's own
   `XDp1` card in the PDK's LVS dialect (`DDp1 VDDIO PAD VSS diodevdd_2kv m=1`,
-  one three-terminal device, B E C). The runset extracts one device with `m=1`
-  and pairs PAD, VDDIO and VSS each with its own name
+  one three-terminal device, B E C). The runset extracts one device and pairs
+  PAD, VDDIO and VSS each with its own name
   (`pdk_diodevdd_2kv.report.json`: `match`, 1 / 1 / 3 / 3 devices, nets, pins).
-  **Pin names are hints to that compare**: the seeded PAD/VSS exchange in the
-  card also returns `match`, with the exchange visible only in the report's
-  `net_correspondence`. The control's evidence is that correspondence, which
-  `layout/lvs/check_pdk_control.py` asserts in CI on both reports.
+  The reports record counts and net correspondence only: `extracted_netlist`
+  and `device_parameter_coverage` are `null`, so the device's terminal order
+  and `m` are neither recorded nor compared, and the card's `m` is the design
+  multiplier, equal to the extracted area only at the shipped cell's `m=1`.
+  **Pin names are hints to that compare, for PAD and VSS only**: E and C (two
+  p+ regions sharing the n-well base) are interchangeable and B (the n+ ring,
+  VDDIO) is not. The seeded PAD/VSS exchange in the card also returns `match`,
+  with the exchange visible only in the report's `net_correspondence`; a pin
+  landing on B still mismatches. The control's evidence is that correspondence,
+  which `layout/lvs/check_pdk_control.py` asserts in CI on both reports. The
+  seeded defect is reference-side; the compare is symmetric in which side
+  carries the exchange, so it exercises what a layout-side PAD/VSS label swap
+  would change, but that is an argument and no such stream has been extracted
+  (open on #523). The report records KLayout 0.30.14 (`provenance`) and 0.30.12
+  (`engine_version`); which binary extracted is not recorded.
 - **Grade, re-read from these reports.** `4.analog` stays `unmet` / `check_failed`.
   Its citation is unchanged (`aib_io_column.report.json`, `mismatch`), and the
   four per-cell compares still mismatch on the committed GDS, which draws both

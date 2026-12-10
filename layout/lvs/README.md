@@ -61,23 +61,46 @@ three-terminal device with terminals B E C, and
 [esd_extraction.lvs](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/rule_decks/esd_extraction.lvs#L30-L37)
 extracts B from the n+ ring, E from the p+ strip and C from the p+ substrate ring. One device
 carries both ngspice branches (E–B is the PAD-to-VDDIO diode, C–B the VSS-to-VDDIO well diode).
-The runset extracts one `diodevdd_2kv` with `m=1` (its own extracted netlist reads
-`D$1 VSS VDDIO PAD diodevdd_2kv m=1`, terminals C B E) where the curated deck extracts none:
+The runset extracts one `diodevdd_2kv` where the curated deck extracts none. The reports
+record the device count, the nets and the net correspondence, not the device's terminal order
+or its `m`: both carry `environment.extracted_netlist: null` and `device_parameter_coverage:
+null`, so no parameter is compared. (A console read of the extracted netlist during the run was
+`D$1 VSS VDDIO PAD diodevdd_2kv m=1`, terminals C B E; it is not a committed artifact and is not
+evidence here.) The `m` in the reference card is the design instance's multiplier, emitted
+unchanged by `gen_reference.py`; it stands for the runset's extracted area only at the shipped
+cell's `m=1`, and nothing compares it:
 
 | Report | Result | Devices | Nets | Pins | Net pairs, layout / reference |
 |---|---|---:|---:|---:|---|
 | `pdk_diodevdd_2kv.report.json` (klt 0.9.0, klayout 0.30.12) | `match`, exit 0 | 1 / 1 | 3 / 3 | 3 / 3 | PAD / PAD, VDDIO / VDDIO, VSS / VSS |
 | `neg/pdk_diodevdd_2kv.neg.report.json`: E and C exchanged in the card | `match`, exit 0 | 1 / 1 | 3 / 3 | 3 / 3 | VSS / PAD, VDDIO / VDDIO, PAD / VSS |
 
-**Pin names are hints to that compare.** The seeded swap also returns `match`: on a single
-three-terminal device the three nets are topologically interchangeable, and the runset's
-`compare` finds an isomorphism with PAD and VSS exchanged and reports no finer finding. So
-`status` does not say which pin is which; the report's `net_correspondence` does, and that is the
-control's evidence. `check_pdk_control.py` (listed in `scripts/ci/check_local.sh`) reads both
-reports and fails unless the positive one binds the committed stream and card by sha256 and
-pairs each pin with its own name and the negative one shows the swap. An I/O cell is not
-symmetric the way this one device is (PAD reaches many devices), so a swapped pin there is a
-topological mismatch; the cell compares will still read their pin names from the correspondence.
+**Pin names are hints to that compare, and only two of the three are interchangeable.** The
+device's B is the n+ ring on the n-well; E and C are two p+ regions that share that well as
+their base, so E and C are topologically interchangeable and B is not. The seeded swap exchanges
+PAD (E) and VSS (C) in the card, and it also returns `match`: the runset's `compare` finds an
+isomorphism with PAD and VSS exchanged and reports no finer finding. So `status` does not say
+which of PAD and VSS is which; the report's `net_correspondence` does, and that is the control's
+evidence. The blind spot is exactly a PAD/VSS exchange. A pin landing on B (VDDIO) still
+mismatches, because both reports pair VDDIO with VDDIO and only PAD and VSS permute.
+`check_pdk_control.py` (listed in `scripts/ci/check_local.sh`) reads both reports and fails
+unless the positive one binds the committed stream and card by sha256 and pairs each pin with
+its own name and the negative one shows the swap. An I/O cell is not symmetric the way E and C
+are (PAD reaches many devices), so a swapped pin there is a topological mismatch; the cell
+compares will still read their pin names from the correspondence.
+
+**The seeded defect is on the reference side only.** The control's risk after the redraw is a
+layout-side miswire, a PAD/VSS label exchange in the stream. The compare is symmetric in which
+side carries the exchange: a stream with PAD and VSS swapped against the unswapped card yields
+the same isomorphism and the same `net_correspondence` as the card swap committed here, so the
+committed negative control exercises the observable a layout-side swap would change. That is an
+argument, not a run: no stream with exchanged datatype-25 labels is committed, and none has been
+extracted. Adding one is open on #523.
+
+**One run, two KLayout versions.** The positive report records `provenance.klayout_version`
+0.30.14 and `engine_version` 0.30.12 (and the same 0.30.12 as the runset's application
+version). Which binary extracted is not recorded; this README's table cites 0.30.12, the
+engine's own version. The reporting gap is filed on the tool tracker.
 
 ### What remains for the redraw (#523, open)
 
