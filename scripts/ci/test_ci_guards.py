@@ -7,6 +7,7 @@ Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_ci_guards.py
 python3 -I drops this directory from sys.path, hence the insert below (the check_record_not_ignored.py idiom).
 """
 import fnmatch
+import importlib.util
 import posixpath
 import re
 import sys
