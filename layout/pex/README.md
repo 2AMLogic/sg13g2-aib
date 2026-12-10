@@ -6,30 +6,23 @@ accepts only one evidence kind for it — a `klt pex` JSON report — and reject
 citation of any other kind, because a clean DRC or a pre-layout schematic sim says nothing
 about post-layout behaviour.
 
-## Status: `7.analog` is `unmet`. Under the pinned grader the extracted netlist cannot be simulated.
+## Status: `7.analog` is `unmet`. The extracted deltas await the 0.10.0 replay.
 
 The archived PEX runs extracted all four drawn I/O cells with the antenna diode.
 Today's schematic DUTs use the DR-0031 primary diode. Their port order follows
 the current LVS reference. The archived per-cell LVS matches and schematic-leg
-measurements predate that change. The **extracted** leg has never produced a single `delta[]` row: every corner of
-every leg dies in ngspice before any analysis starts, because the extracted netlist writes the
-pad/ESD antenna diode as a card the SG13G2 PDK has no model for. That is a defect in the tool,
-not in this design or these benches, and there is no caller-side way around it (defect 2
-below). Both defects are reproduced by a committed record and filed upstream.
+measurements predate that change. The committed 0.9.0 reproduction produced no `delta[]` row.
+Every extracted leg stopped at netlist load because the deck wrote the pad/ESD antenna
+diode as a card the SG13G2 PDK has no model for (defect 2 below). #525 moved the pin to
+0.10.0, which contains the upstream fix.
 
-**The deferred measurement is owned, not dropped.** Issue #81 closes with `7.analog` `unmet`;
-submitting the committed 45-corner requests and recording `delta[]` once the tool is fixed is
-tracked by **#226** (blocked by
-[2AMLogic/klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491), with
-[#5494](https://github.com/2AMLogic/klayout-tools/issues/5494) narrowing what one fixed run
-can cover), which also owns the two acceptance criteria #81 leaves unmet: the per-corner
-schematic/extracted/delta rows and T-24's `PEX` leg. The blocking defect owns both criteria — every
-extracted leg dies at netlist load, so neither can produce a row while it is open — while
-the multi-top request blocks only the two link families (`channel-eye`
-T-01, T-09, T-15, T-16, T-18, T-26; `clock-path` T-17), which instantiate both channel ends
-in one netlist; T-24's `PEX` leg and the pin-leg rows run behind a single extracted `--top`
-and do not wait on it. The upstream issues track the tool defects; #226 tracks this repo's
-re-run.
+Issue #81 closed with `7.analog` `unmet`. **#226** tracks verifying the fix against the
+committed reproduction, submitting the 45-corner requests and recording the per-corner
+schematic/extracted deltas and T-24's `PEX` leg. The separate one-top limit
+([klayout-tools#5494](https://github.com/2AMLogic/klayout-tools/issues/5494)) affected the link
+families `channel-eye` (T-01, T-09, T-15, T-16, T-18, T-26) and `clock-path` (T-17), which
+instantiate both channel ends in one netlist. T-24 and the pin-leg rows use a single
+extracted `--top`. The link families still need their own benches.
 
 So this directory delivers the extraction evidence that does exist, the benches and requests
 the campaign needs, and the reproduction of what blocks it. **No claim is made here about any
@@ -56,12 +49,11 @@ as gaps. Item 5 grades seven of those rows and declares eleven gaps.
 ## The two defects
 
 Both are reproduced by `records/20261113T130846Z/` (`run_pex.sh probe`), which runs each leg
-twice for exactly this purpose. Both are present in the pinned grader `0.9.0`
-(`signoff/KLT_VERSION`). Both are fixed upstream — defect 2 by klayout-tools PR 5506 (#5491,
-merged 2026-11-16) and the one-`--top` limit by PR 5523 (#5494, merged 2026-11-28) — and both
-fixes are in release 0.10.0 (on PyPI since 2026-12-05). That is not the pin: moving it is an
-open operator decision (#525), and #226 owns verifying the fix against the committed
-reproduction and re-running this directory's campaign under the new pin.
+twice for exactly this purpose. The reproduction used klt 0.9.0. The current pin, 0.10.0
+(`signoff/KLT_VERSION`), includes [PR 5501](https://github.com/2AMLogic/klayout-tools/pull/5501)
+for defect 1 and [PR 5506](https://github.com/2AMLogic/klayout-tools/pull/5506) for defect 2.
+It also includes [PR 5523](https://github.com/2AMLogic/klayout-tools/pull/5523), which lifts the
+one-`--top` limit. #226 owns replaying the reproduction and running the campaign under 0.10.0.
 
 ### Defect 1 — `options.osdi_preload` is dropped when the backend is not named
 
@@ -93,7 +85,7 @@ request always emits them, whatever the backend resolution.
 ### Defect 2 — the `sg13g2` deck writes `dantenna`/`dpantenna` as a `D` card the PDK cannot resolve
 
 *Filed as [2AMLogic/klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491).
-**This is what blocks item 7 for this block.***
+**This blocked the item 7 reproduction on klt 0.9.0.***
 
 The extracted netlist is otherwise fully simulatable: MOS devices come out as `X` calls to the
 PDK subcircuits (`X$1 … sg13_lv_nmos L=0.35U W=2U AS=… PS=…`) and so do the poly resistors
@@ -189,9 +181,8 @@ edges; and the route from the data path to each lane's `DIN` stub — is declare
 [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) until an extracted bench
 records it. That bench does not exist here. It is a `channel-eye` link bench with both ends
 extracted at several column positions, the lanes sharing the extracted rail, and the pad nets
-declared `--critical-net`; it needs a pinned grader that can simulate an sg13g2 extraction (#525)
-and the extracted legs #226 records first. It is not a re-citation of anything in this directory,
-and no number for it is claimed.
+declared `--critical-net`. #541 tracks the bench after #226 verifies extraction under the
+current pin. The 20-lane column skew remains unmeasured.
 
 ### `body_bias`: `biased`, checked, on all four cells
 

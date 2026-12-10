@@ -16,10 +16,13 @@ upper bound for the draw count (20 per mismatch point is a coarse sigma estimate
 sigma of each of the 45 mismatch corners in quadrature. It is an estimate, not a simulation:
 it assumes global process and per-instance mismatch are independent (the PDK draws them
 from separate parameters) and applies the typical-mean process sigma at every process corner.
+The committed process report measures fall-minus-rise skew. Its sample standard deviation
+is used as an opposite-edge proxy for rise/rise and fall/fall margins and ratio denominators.
 
 `break_even_*` states what that estimate tolerates: the process sigma a mismatch corner would
 need before its 7-sigma margin is consumed, `sqrt(((60 - |mean|) / 7)^2 - mismatch_sd^2)`, in ps
 and as a multiple of the typical-mean process sigma at the same supply/temperature point. The
+absolute threshold uses only the mismatch report and the 7-sigma gate. The
 PDK has no statistical section off typical mean (DR-0038), so this is a tolerance, not a sigma.
 `min_break_even_ub95_*` repeat it with each point's mismatch sigma at its one-sided 95 % upper
 bound for the draw count (the estimate the margin gate already uses), and

@@ -1,6 +1,6 @@
 * gauss() vs agauss() sigma semantics in ngspice (DR-0038 decision 2, EE ratification finding F4).
-* The PDK's *_stat libs write every process parameter as gauss(<p>_norm, a, n); its *_mismatch
-* libs use agauss(). Both are sampled here about nom = 2.0 with a = 0.1, 2000 draws each:
+* IHP-Open-PDK v0.3.0 (sim/pdk.json) uses gauss() in its *_stat libs and agauss() in its
+* *_mismatch libs. Both are sampled here about nom = 2.0 with a = 0.1, 2000 draws each:
 * gauss applies `a` relative to nom (sample sigma ~ 0.2), agauss applies it absolutely (~ 0.1).
 * Run: ngspice -b sim/mc/probe_gauss_semantics.cir (one run, no corner grid). Seeded (setseed 1), so it
 * reproduces exactly under ngspice-47: dg = 1.974799e-01, da = 1.000221e-01.

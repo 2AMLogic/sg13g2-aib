@@ -227,6 +227,16 @@ class T15CoverageBreakEvenTests(unittest.TestCase):
     def test_a_point_without_spread_tolerates_the_limit_over_k(self):
         self.assertAlmostEqual(self.s.break_even(0.0, 0.0), self.s.LIMIT_PS / self.s.SIGMA)
 
+    def test_process_probes_name_the_pinned_pdk(self):
+        pdk_tag = json.loads((REPO / "sim" / "pdk.json").read_text())["release_tag"]
+        for bench in ("probe_gauss_semantics.cir", "probe_muew_frozen.cir"):
+            with self.subTest(bench=bench):
+                source = (REPO / "sim" / "mc" / bench).read_text()
+                self.assertIn(
+                    f"IHP-Open-PDK {pdk_tag} (sim/pdk.json)", source,
+                    "Recheck the PDK sampling expressions and replay the probe before updating its pin.",
+                )
+
     def test_the_quadrature_margin_is_zero_at_the_break_even_sigma(self):
         import math
         mu, sd, s_star = 9.95, 3.93, self.s.break_even(9.95, 3.93)

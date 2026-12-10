@@ -24,21 +24,16 @@ today, what bounds what, and which issue owns the route to a number.
 ## Decision
 
 1. **Layout-dependent skew across the physical 20-lane column is not covered; the manifest keeps
-   declaring it, behind #226; the extracted bench is tracked by #541.** No extracted netlist of this block has ever been simulated: under
-   the pinned grader (`signoff/KLT_VERSION` 0.9.0) every extracted leg of every top stops at
-   netlist load, because `klt pex` writes the pad/ESD antenna diode as a `D` card that the SG13G2
-   PDK defines only as a `.subckt` (`layout/pex/README.md`, defect 2; reproduced in
-   `layout/pex/records/20261113T130846Z/`). Three things stand between that and a recorded
-   column-skew number, and none is this record's to do (all checked 2026-12-08):
-   - **The pin.** The defect is fixed upstream (klayout-tools PR 5506, merged 2026-11-16,
-     `de3904cf`) and the fix is in release 0.10.0 (on PyPI since 2026-12-05); the
-     one-extracted-`--top` limit that kept a link bench from existing is lifted in the same
-     release (PR 5523, `05f70e2a`). The repo still pins 0.9.0. Moving the pin re-baselines the
-     committed signoff outputs (the `sg13g2` deck hash changes in 0.10.0) and is an open operator
-     decision (#525).
-   - **The extracted leg.** #226 owns submitting the committed 45-corner requests and recording
-     `delta[]` once a pinned grader can simulate an sg13g2 extraction; its criterion 6 keeps the
-     two link families, `channel-eye` among them (which carries T-15), as declared gaps.
+   declaring it, behind #226; the extracted bench is tracked by #541.** The committed
+   `layout/pex/records/20261113T130846Z/` reproduction under klt 0.9.0 stopped at netlist load:
+   `klt pex` wrote the pad/ESD antenna diode as a `D` card that the SG13G2 PDK defines only as a
+   `.subckt` (`layout/pex/README.md`, defect 2).
+   - **The pin.** #525 moved `signoff/KLT_VERSION` to 0.10.0. This release contains the diode
+     fix (klayout-tools PR 5506, `de3904cf`) and lifts the one-extracted-`--top` limit for a link
+     bench (PR 5523, `05f70e2a`).
+   - **The extracted leg.** #226 owns verifying the diode fix against the committed reproduction
+     under 0.10.0, then submitting the 45-corner requests and recording `delta[]`. Its criterion 6
+     keeps the two link families, `channel-eye` among them (which carries T-15), as declared gaps.
    - **The column campaign.** T-15's bench is a link bench (TX, channel and RX in one netlist),
      so a layout-dependent T-15 needs both ends extracted at several column positions with the
      lanes sharing the extracted rail, and the pad nets declared `--critical-net` so lateral
@@ -52,22 +47,22 @@ today, what bounds what, and which issue owns the route to a number.
    same unit cell at the same parity, verified layer by layer by `layout/check_io_column.py`
    (`layout/README.md`), so no *drawn* gradient runs along the on-cell data path. The
    `VDDIO`/`VSS` rails run across each cell edge to edge and join by abutment, so the rail
-   impedance between a feed and lane *i* depends on where the feed enters (an end feed makes
-   it grow with *i*; a centre or distributed feed does not). `layout/` defines no feed or power
-   strap, so no dependence on *i* is derivable from the committed layout. A geometry-based
-   end-feed estimate of the rail term, ΔT_i ≈ (dT/dVDD)·I_sw·R_rail·*i* with R_rail from the
-   drawn rail width, the 55 µm pitch and the PDK sheet resistance, needs no extraction, and this
-   record does not claim it is impossible. It does not record one because three inputs are not
-   in the committed layout or records: the feed position (the end-feed case is a worst case
-   this record would have to choose, and `layout/` defines none), the per-lane switching current
-   (`rx_up.ivdd_a` is a standing current, not a simultaneous-switching one) and a timing
-   sensitivity to a *local* rail drop rather than to the bench supply the 1.08/1.20/1.32 V
-   records vary. A number built on a chosen feed and a chosen current would be a labelled
-   estimate, not coverage, and #541 can record it as one. What it would still not cover is
-   neighbour coupling at the column edges and the route from the data path to each lane's `DIN`
-   stub, which only an extracted bench can. **Decision:** the T-15
-   gap text names this part as not covered and #226, behind the pin decision #525, as its
-   prerequisite. This record does not close the gap.
+   impedance between a feed and lane *i* depends on where the feed enters. For a uniform rail fed
+   from one end, let R_seg be the resistance per lane pitch and count lanes from 1 at the feed.
+   The single-load drop at lane *i* is I_sw·R_seg·*i*. With simultaneous switching, each segment
+   carries the sum of the currents drawn by its downstream lanes. For N equally spaced lanes
+   drawing equal current I_sw at the same instant, the far-end drop on this one rail is
+   R_seg·I_sw·N(N+1)/2. The local timing shift would depend on each lane's voltage drop and its
+   delay sensitivity to that drop.
+
+   The drawn rail width, 55 µm pitch and PDK sheet resistance can estimate R_seg. The committed
+   layout and records leave three inputs unspecified. `layout/` defines no feed or power strap.
+   `rx_up.ivdd_a` reports standing current, and the records provide no per-lane switching current.
+   The 1.08/1.20/1.32 V runs vary the bench supply and leave the timing sensitivity to a local
+   rail drop unmeasured. #541 can record a labelled estimate once it has those inputs. Neighbour
+   coupling at the column edges and the route from the data path to each lane's `DIN` stub
+   require the extracted bench. The T-15 manifest gap declares column skew uncovered and names
+   #226 as the prerequisite for #541.
 
 2. **Process sigma off typical mean is not covered, because the PDK does not define it; no sigma
    is invented.** Read in the pinned PDK `v0.3.0` (`sim/pdk.json`) on 2026-12-08:
@@ -102,18 +97,14 @@ today, what bounds what, and which issue owns the route to a number.
      (`a` 1.4858, `_norm` −1.58), about 96 % of the sampled RSS²; pmos `ctl` has the largest
      |`_norm`| (1.957) but only about 2.4 % of it, and the smallest pmos scaling is `thesatl`
      (0.551). Summed in quadrature over each device's parameters (an unweighted RSS, not a delay
-     sensitivity) the sampled-to-stated ratio is 1.56 for pmos and 0.96 for nmos. Because the
-     two devices move in opposite directions, **the 1.54 to 2.90 ps typical-mean spread, the
-     +15.29 ps quadrature margin, the +38.57 ps process-Monte-Carlo margin the manifest gap and
-     `sim/mc/README.md` quote, and the 2.16x / 1.30x tolerances below are each conditional on
-     this scaling for the MOS and Schottky parameters: they describe a spread sampled at
-     |`_norm`|·`a` there, not at the PDK's stated 1σ (the poly-resistor parameters are sampled at
-     the stated 1σ), and are not "the process spread" of the PDK's own definition. The MOS
-     scaling is quantified above (pmos 1.56, nmos 0.96); the Schottky scaling is
-     1.28 (`schottky_nbl1_is` `_norm`, one parameter), not folded into those two.** The tolerances' inherited
-     assumptions (below) therefore include it. Whether the scaling is intended by the PDK is
-     owned by #542, whose scope is widened to cover it (see the comment there), together with the
-     off-typical sigma.
+     sensitivity) the sampled-to-stated ratio rounds to 1.56 for pmos and 0.96 for nmos. **The
+     1.54 to 2.90 ps sample standard deviations, the +38.57 ps process-Monte-Carlo margin,
+     the +15.29 ps quadrature margin and the 2.16x / 1.30x ratios use MOS parameters sampled
+     at |`_norm`|·`a`, with pmos `muew` frozen as described below.** Schottky scaling is a
+     library observation (1.28 for `schottky_nbl1_is`). The T-15 lane contains no Schottky
+     instance, even though the process request selects `dio_tt_stat`. Both pad clamps
+     instantiate `diodevdd_2kv` with fixed PDK diode parameters. ESD-diode variation was
+     unmeasured. #542 tracks the MOS sampling caveats and off-typical sigma.
 
    **One parameter is not sampled at all.** `sg13g2_moslv_stat.lib:63` writes pmos `muew` as
    `gauss(sg13g2_lv_pmos_muew_norm, 0.0235  num_sigmas)`, missing the comma every one of the
@@ -125,25 +116,16 @@ today, what bounds what, and which issue owns the route to a number.
    nominal in the `-proc` draws, the only record that selects `mos_tt_stat`, where the line
    lives (`cornerMOSlv.lib:203`). The `-arr` record varies `mos_<corner>_mismatch` sections
    (`monte_carlo.vary: "mismatch"`), which include no `*stat*.lib`, so there `muew` is not a
-   drawn parameter at all and takes its corner value; the freeze does not touch the `-arr`
-   mismatch sigma, the +20.16 ps four-pair margin or the break-even figures built from them. A
-   scan of all six pinned `*stat*.lib` files finds no other non-3-argument `gauss(`. Freezing
-   one of 17 pmos parameters can only *narrow* the sampled process spread, so unlike the scaling
-   above its direction is known: the 1.54 to 2.90 ps spread would read **wider** if `muew`
-   varied as written. For the figures that fold the process sigma in, the +15.29 ps quadrature
-   margin, the +38.57 ps margin and the 2.16x / 1.30x ratios, **this freeze alone** pushes them
-   high (optimistic); it is about 0.01 % of the pmos RSS (1.5621 to 1.5622), so the effect is
-   small, and no timing comparison was run to size it (the probe measures two DC sources, not lane
-   delays). The |`_norm`|·`a` scaling above has no known net direction, so the **net direction of
-   these figures is unknown**. The 5.81 ps
-   and 3.78 ps break-even figures are **unchanged** by the frozen parameter: `break_even()` in
-   `summarize_t15_coverage.py` is a threshold on the process sigma computed from the `-arr`
-   mismatch sigma and the 7σ gate alone, with no process-sigma term (the ratios divide by the
-   process sigma; the ps figures do not). The
-   sampled-to-stated RSS does not move (pmos 1.5621 with all 17 parameters, 1.5622 with `muew`
-   frozen; nmos 0.9571 and 0.9582), so the 1.56 and 0.96 above stand. The ratio tolerances' inherited
-   assumptions include this frozen parameter beside the |`_norm`|·`a` scaling, and it is owned
-   by #542.
+   drawn parameter and takes its fixed corner value. A scan of all six pinned `*stat*.lib`
+   files finds no other non-3-argument `gauss(`. For the unweighted parameter RSS ratio, the
+   denominator is the RSS of all 17 stated sigmas `a` per device, including `muew`. Setting
+   only the sampled pmos `muew` variance to zero changes the pmos ratio from 1.56209 to 1.56201.
+   All nmos parameters retain their sampled variance and the nmos ratio is 0.95710.
+   The probe measures two DC source values. A paired timing comparison would be needed to
+   establish the sign or size of any change in lane skew or 7σ margin, which depends on both
+   mean skew and its spread. The 5.81 ps and 3.78 ps break-even thresholds come from the
+   `-arr` mean and mismatch sigma and the 7σ gate alone. The ratios divide those thresholds by
+   the `-proc` sample standard deviation and inherit its sampling caveats.
 
    The PDK's process model is therefore one distribution about the typical mean, and its fixed
    corners are correlated worst- and best-case parameter sets (`cornerMOSlv.lib` labels `ss`
@@ -157,29 +139,30 @@ today, what bounds what, and which issue owns the route to a number.
    (`vfbo` in both devices; pmos `dphiblw` at both corners and `thesatlw` at `ss`); with them
    excluded the smallest shifts are 1.57 and 1.43 (nmos `ss`, `ff`) and 2.17 and 2.11 (pmos
    `ss`, `ff`). No fixed multiple of `a` describes the corners. Only
-   `cornerDIO.lib` itself labels its corners −3σ and +3σ. "The process
-   sigma at ss" is not a quantity the model has. Nor is a process point near ss a draw the
-   typical-mean Monte Carlo samples: the corner is a fixed, correlated shift of the parameters
-   (not a common −3σ endpoint, per the distances above), while each Monte Carlo parameter is an
-   independent `gauss` about the mean. No probability is claimed for an ss-like draw. The Monte Carlo samples the *uncorrelated*
-   spread about the mean; the corner sets carry the *correlated* shift. The defensible
-   construction is therefore the one below: the fixed-corner mean shift plus the typical-mean
-   spread in quadrature. A sigma centred anywhere else would be a model this repo made up. **Decision:** none is made up. What bounds the row instead: the fixed
-   corners bound the mean shift (mismatch Monte Carlo at 45 corners; smallest 7σ margin over the
-   four pairs +20.16 ps) and the typical-mean record bounds the process spread as ngspice samples it (within-point
-   sigma 1.54 to 2.90 ps at 100 draws per point). The quadrature estimate of the #520 record
-   applies that typical-mean sigma at every fixed corner and leaves **+15.29 ps** (rise/rise at
-   `ss/1.080V/-40C`). **What that estimate tolerates** (`sim/mc/summarize_t15_coverage.py`,
+   `cornerDIO.lib` itself labels its corners −3σ and +3σ. Typical-mean Gaussian draws can
+   approach ss values for the parameters that vary. The PDK defines no process distribution
+   centred at ss or at any other fixed corner away from tt. The fixed-corner mismatch runs
+   sample the corner mean shifts over 45 points (smallest 7σ margin over the four pairs
+   +20.16 ps). The typical-mean process run gives nine sample standard deviations, from 1.54
+   to 2.90 ps at 100 draws per point.
+
+   The #520 quadrature estimate adds the typical-mean process sigma at matching supply and
+   temperature to the mismatch sigma at each fixed corner. The process bench measures
+   fall-minus-rise skew. In that bench, identical same-edge lanes would cancel a shared process
+   shift with per-instance mismatch off. For same-edge pairs the estimate uses the opposite-edge
+   sigma as a proxy, so the smallest margin of **+15.29 ps** (rise/rise at `ss/1.080V/-40C`)
+   depends on that substitution. **Break-even thresholds** (`sim/mc/summarize_t15_coverage.py`,
    `break_even_*`, recomputed from the committed reports): the process sigma at a fixed corner
    would have to reach **5.81 ps** (the smallest over the 180 pair × corner points; the second
    rise/fall pair at `ss/1.080V/125C`) or **2.16x** the typical-mean value at the same supply and
    temperature (the smallest ratio; rise/fall at `ss/1.080V/-40C`, 6.26 ps against 2.90 ps)
    before any pair's 7σ margin is consumed. With the mismatch sigma at the one-sided 95 % upper
    bound for 20 draws (the bound `margin_ub95` already applies to the gate) the tolerance is
-   smaller: **3.78 ps** and **1.30x** (both rise/rise at `ss/1.080V/-40C`). That is a tolerance,
-   not a measurement of the off-typical sigma, and it inherits the estimate's assumptions:
-   global process independent of per-instance mismatch, 20 draws per mismatch point, and the
-   typical-mean spread being the one ngspice samples (|`_norm`|·`a` for the MOS and Schottky parameters, above), not the stated 1σ.
+   smaller: **3.78 ps** and **1.30x** (both rise/rise at `ss/1.080V/-40C`). The 1.30x ratio
+   uses the opposite-edge estimate in its denominator. The 3.78 ps threshold uses the
+   rise/rise mismatch statistics alone. The quadrature estimate assumes global process and
+   per-instance mismatch are independent and applies the typical-mean spread as sampled by
+   ngspice at every fixed corner. The tolerances leave off-typical process sigma unmeasured.
    **No bound on the ratio follows from the records.** The one same-model proxy they hold is
    the per-instance mismatch sigma, which the `-arr` report gives at matched supply and
    temperature for ss and tt: the ss/tt ratio is 0.67 to 1.59 (rise/fall), 0.73 to 1.47
@@ -215,12 +198,12 @@ today, what bounds what, and which issue owns the route to a number.
   runner. The two records decision 2's bounds rest on (`20261208T144647Z-t15-proc` and `-arr`)
   were simulated by the batch worker's pre-installed runner `klt 0.10.1.dev1261+g69c117e205e4`
   with its own ngspice-47, as each `record.json` states; they use no extraction and no deck
-  hash, and the 0.9.0 grader re-derives their margins from the committed reports. They are
+  hash. The summary re-derives their margins from the committed reports. They are
   schematic-level evidence, labelled with the runner they ran under, and are not offered as
   pin-conformant extracted evidence.
 - **Closing the gap on the pair statistic's union bound.** The bound's assumptions (independent,
   identically distributed lanes on ideal rails) are exactly what the layout part questions.
-- **A `.model dpantenna` shim or a rewritten extracted netlist** to run under the 0.9.0 pin:
+- **A `.model dpantenna` shim or a rewritten extracted netlist** to work around klt 0.9.0:
   rejected in `layout/pex/README.md` ("What was considered and rejected") for the same reasons.
 
 ## What this record does not show
