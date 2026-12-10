@@ -35,10 +35,14 @@ two reports are joined by `klt yield-samples` and graded by `klt yield`:
 python3 -I sim/mc/gen_mc.py --check
 cd sim/mc && uvx --from "klayout-tools[yield]==$(cat ../../signoff/KLT_VERSION)" klt sim request_t10.json \
   --backend batch --wait-for-capacity 600 --max-units-per-job 348 -o <work> --report-out report.json.gz
-# same for request_t10_ctl.json; gunzip both, then, from the directory holding them:
+# same for request_t10_ctl.json; then strip host home paths from the two reports (#437) BEFORE
+# joining them, so the hashes `klt yield-samples` records are of the bytes that get committed
+# (the scrub rewrites a $HOME-rooted client ngspice path, which changes the stream):
+python3 -I sim/harness/write_record.py sim/mc/records/<stamp>-<row> --scrub-only
+# gunzip both, then, from the directory holding them:
 klt yield-samples report.json --negative-control report_ctl.json --description "<defect>" --measurement t10_offset_mv --format json > samples.json
 klt yield samples.json --format json > yield.json
-# before the record directory is committed: strip host home paths from every JSON in it (#437)
+# before the record directory is committed: scrub again to cover samples.json and yield.json
 python3 -I sim/harness/write_record.py sim/mc/records/<stamp>-<row> --scrub-only
 ```
 
@@ -212,7 +216,7 @@ Simulated, pre-layout, unloaded single TX pad pair; these hold for neither the m
 | T-13 (±40 ps) | +1.15 / 6.20 ps | -19.0 ps | 6.27 (**5.97**) | 0 of 45 miss, min margin +8.71 ps / 0 of 45 miss, +2.98 ps | +170.5 ps, 0 of 900 in limit, detected | pooled gate **fails** |
 | T-14 (±20 ps) | +0.45 / 3.51 ps | -15.8 ps | 5.57 (**5.30**) | **3 of 45 miss**, -6.50 ps at `sf/1.080V/-40C` / 11 of 45 miss, -12.91 ps | -150.1 ps, 0 of 900 in limit, detected | pooled gate **fails** |
 
-No draw is outside its limit on either row; each row's required N (183) is met by 900 samples. Both reports are recorded as measured: limits, seeds, definitions and the 2 pF control are unchanged, and nothing was tuned. The pooled gate is DR-0019's provisional rule, the per-corner window the DR-0035 / DR-0037 reading ([per_corner.md](per_corner.md)); the two disagree on T-13, which clears 45 of 45 corners at 20 draws per corner (a 20-draw sigma carries about 16 % standard error) and fails pooled because the grid's corner means spread (-15.8 to +11.6 ps). The manifest cites the pooled `klt yield` verdict, so both rows read `unmet`. The 2 pF control's shift (+169 ps, -149 ps against nominal) matches the unrecorded 2026-12-05 single-corner expectation (+159 / -146.5 ps, #493) within the grid's corner spread. Not covered: channel loading at the near-side pin, DDR edge and lane coverage, the on-die array, resistor and diode mismatch (#524), and process sigma off typical mean. The November 12 records (superseded pad, TX on `PADI`) are unchanged.
+No draw is outside its limit on either row; each row's required N (183) is met by 900 samples. Both reports are recorded as measured: limits, seeds, definitions and the 2 pF control are unchanged, and nothing was tuned. The pooled gate is DR-0019's provisional rule, the per-corner window the DR-0035 / DR-0037 reading ([per_corner.md](per_corner.md)); the two disagree on T-13, which clears 45 of 45 corners at 20 draws per corner (a 20-draw sigma carries about 16 % standard error) and fails pooled because the grid's corner means spread (-15.8 to +11.6 ps). The manifest cites the pooled `klt yield` verdict, so both rows read `unmet`. The 2 pF control's shift (+169 ps, -151 ps against nominal) matches the unrecorded 2026-12-05 single-corner expectation (+159 / -146.5 ps, #493) within the grid's corner spread. Not covered: channel loading at the near-side pin, DDR edge and lane coverage, the on-die array, resistor and diode mismatch (#524), and process sigma off typical mean. The November 12 records (superseded pad, TX on `PADI`) are unchanged.
 
 ### T-15 process Monte Carlo and edge coverage (#520)
 
