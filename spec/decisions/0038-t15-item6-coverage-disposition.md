@@ -24,7 +24,7 @@ today, what bounds what, and which issue owns the route to a number.
 ## Decision
 
 1. **Layout-dependent skew across the physical 20-lane column is not covered; the manifest keeps
-   declaring it, behind #226.** No extracted netlist of this block has ever been simulated: under
+   declaring it, behind #226; the extracted bench is tracked by #541.** No extracted netlist of this block has ever been simulated: under
    the pinned grader (`signoff/KLT_VERSION` 0.9.0) every extracted leg of every top stops at
    netlist load, because `klt pex` writes the pad/ESD antenna diode as a `D` card that the SG13G2
    PDK defines only as a `.subckt` (`layout/pex/README.md`, defect 2; reproduced in
@@ -87,7 +87,10 @@ today, what bounds what, and which issue owns the route to a number.
    The PDK's process model is therefore one distribution about the typical mean, and its fixed
    corners are correlated worst- and best-case parameter sets (`cornerMOSlv.lib` labels `ss`
    worst case and `ff` best case). Their distance from tt is about 3·`a` only for five of the six
-   `_norm` = 1.0 parameters (`vfbo` does not shift at all); for the fitted ones it is roughly 1.6 to 4.6 times `a`. Only
+   `_norm` = 1.0 parameters (`vfbo` does not shift at all). For the fitted parameters it
+   depends on device and corner, computed as |corner − tt|/`a` over all 34 lv parameters of
+   the pinned tree: 1.57 to 4.57 for nmos at `ss`, 1.43 to 4.42 for nmos at `ff`, 0.00 to 3.89
+   for pmos at `ss` and 2.11 to 6.00 for pmos at `ff`. No fixed multiple of `a` describes the corners. Only
    `cornerDIO.lib` itself labels its corners −3σ and +3σ. "The process
    sigma at ss" is not a quantity the model has. Nor is a process point near ss a draw the
    typical-mean Monte Carlo samples: each of the 17 parameters per device is an independent
@@ -119,12 +122,12 @@ today, what bounds what, and which issue owns the route to a number.
    them are below it, but at the 95 % bound rise/rise's tolerance of 1.30x is *below* its own
    proxy range (up to 1.52), so the proxy does not show the tolerance holds, and it is not a
    measurement of global-process sigma either (mismatch is area-scaled and uncorrelated, global
-   process is a shared shift). Whether the tolerance covers the off-typical sigma is open; the
+   process is a shared shift). Whether the tolerance covers the off-typical sigma is open, owned by #542; the
    gap stays declared.
 
 3. **The T-15 gap stays, narrower.** `spec_rows."6.analog"` keeps the `Item 6 statistical
    coverage open` prefix that `sim/mc/gen_per_corner.py` reads (`check_skew_grade`), stops naming
-   #535 as an open tracker, names #524 (resistor and diode mismatch) as the open work, and points
+   #535 as an open tracker, names #524 (resistor and diode mismatch), #541 (the extracted column-skew bench) and #542 (process sigma off typical mean) as the open work, and points
    here for both stated reasons. The row cites nothing under item 6 while any of that is open: a
    row cannot both cite evidence and declare a gap.
 

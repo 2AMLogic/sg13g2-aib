@@ -776,15 +776,15 @@
         "declared_gaps": [
           {
             "id": "T-13",
-            "gap": "no campaign yet; tracked in #136"
+            "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded Nov 12 pad (4.5 \u00b5m dpantenna, 2 \u00b5m XResd, TX driving PADI; the current cell has diodevdd_2kv and 1 \u00b5m XResd, TX driving PAD, DR-0031, and a conducting diodevdd_2kv secondary clamp on PADI, DR-0034). #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
           },
           {
             "id": "T-14",
-            "gap": "no campaign yet; tracked in #136"
+            "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded Nov 12 pad (4.5 \u00b5m dpantenna, 2 \u00b5m XResd, TX driving PADI; the current cell has diodevdd_2kv and 1 \u00b5m XResd, TX driving PAD, DR-0031, and a conducting diodevdd_2kv secondary clamp on PADI, DR-0034). #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
           },
           {
             "id": "T-15",
-            "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+38.57 ps), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (+20.16 ps; bounds a 20-lane array only for independent lanes on ideal rails). Still unquantified: resistor and diode mismatch (#524). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (no extracted leg runs under the pinned grader and no extracted link bench exists; waits on #226 behind the pin decision #525) and process sigma off typical mean (the PDK defines process statistics about the typical mean only). See DR-0035, DR-0037, DR-0038, sim/mc/README.md and sim/mc/per_corner.md."
+            "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+38.57 ps), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (+20.16 ps; bounds a 20-lane array only for independent lanes on ideal rails). Still unquantified: resistor and diode mismatch (#524). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (no extracted leg runs under the pinned grader and no extracted link bench exists; waits on #226 behind the pin decision #525; the bench itself is tracked by #541) and process sigma off typical mean (the PDK defines process statistics about the typical mean only; tracked by #542). See DR-0035, DR-0037, DR-0038, sim/mc/README.md and sim/mc/per_corner.md."
           },
           {
             "id": "T-16",
@@ -815,7 +815,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:ce90f1d37fdc4be35aec86c88f0da13ec8700b3ae232d14b5de090d6d6c5314b",
+          "content_hash": "sha256:85686d02f221260cedb29b168a789398404b2ea71fc2d9375da43c9db4a951ee",
           "status": "ratified",
           "row_count": 5
         },
