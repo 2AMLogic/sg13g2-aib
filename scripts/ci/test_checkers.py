@@ -3,25 +3,29 @@
 
 Runs every suite: python3 -I scripts/ci/test_checkers.py
 
-The entry point `npm test` and signoff/attest/item10.inventory.json invoke by
-name. It only loads the four sibling suites and runs them; CI runs each sibling
-on its own through scripts/ci/check_local.sh. python3 -I drops this directory
-from sys.path, hence the insert below.
+`npm test` and signoff/attest/item10.inventory.json invoke this entry point.
+It loads the suites that check_local.sh registers for individual CI groups.
 """
+
 import importlib
+import subprocess
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-SUITES = ("test_evidence_checkers", "test_signoff_pins", "test_sim_infra", "test_ci_guards")
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # python3 -I drops this directory from sys.path.
 
 
 def load_tests(loader, standard_tests, pattern):
+    paths = subprocess.check_output(
+        [HERE / "check_local.sh", "list-checker-suites"], text=True
+    )
     suite = unittest.TestSuite()
-    for name in SUITES:
-        suite.addTests(loader.loadTestsFromModule(importlib.import_module(name)))
+    for path in paths.splitlines():
+        module_path = Path(path).relative_to("scripts/ci").with_suffix("")
+        module = importlib.import_module(".".join(module_path.parts))
+        suite.addTests(loader.loadTestsFromModule(module))
     return suite
 
 
