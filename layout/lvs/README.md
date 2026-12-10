@@ -75,18 +75,24 @@ cell's `m=1`, and nothing compares it:
 | `pdk_diodevdd_2kv.report.json` (klt 0.9.0, klayout 0.30.12) | `match`, exit 0 | 1 / 1 | 3 / 3 | 3 / 3 | PAD / PAD, VDDIO / VDDIO, VSS / VSS |
 | `neg/pdk_diodevdd_2kv.neg.report.json`: E and C exchanged in the card | `match`, exit 0 | 1 / 1 | 3 / 3 | 3 / 3 | VSS / PAD, VDDIO / VDDIO, PAD / VSS |
 
-**Pin names are hints to that compare, and only two of the three are interchangeable.** The
-device's B is the n+ ring on the n-well; E and C are two p+ regions that share that well as
-their base, so E and C are topologically interchangeable and B is not. The seeded swap exchanges
-PAD (E) and VSS (C) in the card, and it also returns `match`: the runset's `compare` finds an
-isomorphism with PAD and VSS exchanged and reports no finer finding. So `status` does not say
-which of PAD and VSS is which; the report's `net_correspondence` does, and that is the control's
-evidence. The blind spot is exactly a PAD/VSS exchange. A pin landing on B (VDDIO) still
-mismatches, because both reports pair VDDIO with VDDIO and only PAD and VSS permute.
+**Pin names are hints to that isolated compare, for all three pins.** The isolated control is
+one device on three nets with no other connectivity, so the compare has nothing to anchor a net
+on but its own name: any assignment of the three nets to B, E and C yields an isomorphism, and
+the runset reports `match` for each. The positive wiring itself is verifiable: reading the
+positive run's KLayout LVS database with `device.net_for_terminal` gave C=VSS, B=VDDIO, E=PAD on
+both layout and reference (a Judge reproduction at `7827c4e`; not a committed artifact). That
+read says nothing about the electrical interchangeability of the junctions. Reference-card
+node orders PAD VDDIO VSS (B/E swap) and VSS PAD VDDIO (B/C swap), and exchanges of the
+datatype-25 text strings in the stream against the original card, all return `match`, exit 0,
+each with the crossed pair in `net_correspondence` (Judge reproduction, klt 0.9.0, v0.3.0 deck,
+KLayout 0.30.12; not committed). So `status` does not say which net is which; the report's
+`net_correspondence` does, and that is the control's evidence. The committed negative exchanges
+PAD (E) and VSS (C) only; a VDDIO (B) exchange is not a mismatch here and is **not** caught by
+`status`. A control passes only when all three expected net pairs appear.
 `check_pdk_control.py` (listed in `scripts/ci/check_local.sh`) reads both reports and fails
-unless the positive one binds the committed stream and card by sha256 and pairs each pin with
-its own name and the negative one shows the swap. An I/O cell is not symmetric the way E and C
-are (PAD reaches many devices), so a swapped pin there is a topological mismatch; the cell
+unless the positive one binds the committed stream and card by sha256 and pairs each of the
+three pins (PAD, VDDIO, VSS) with its own name and the negative one shows the swap. An I/O cell
+has other connectivity (PAD reaches many devices), which the isolated control lacks; the cell
 compares will still read their pin names from the correspondence.
 
 **The seeded defect is on the reference side only.** The control's risk after the redraw is a
@@ -98,9 +104,11 @@ argument, not a run: no stream with exchanged datatype-25 labels is committed, a
 extracted. Adding one is open on #523.
 
 **One run, two KLayout versions.** The positive report records `provenance.klayout_version`
-0.30.14 and `engine_version` 0.30.12 (and the same 0.30.12 as the runset's application
-version). Which binary extracted is not recorded; this README's table cites 0.30.12, the
-engine's own version. The reporting gap is filed on the tool tracker.
+0.30.14 (the Python module) and, from the runset subprocess, `environment.klayout_binary`
+`/usr/bin/klayout`, `engine_version` 0.30.12 and `provenance.runset.klayout_application_version`
+0.30.12. klt's `lvs_runset.py` passes that binary to the runset and records it, so the extraction
+ran on the 0.30.12 binary; this README's table cites 0.30.12. The module/binary split is filed on
+the tool tracker.
 
 ### What remains for the redraw (#523, open)
 

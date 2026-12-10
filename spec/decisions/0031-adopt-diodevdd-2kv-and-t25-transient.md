@@ -361,17 +361,21 @@ The leg this record's "Effects on other work" names was measured on `main` at
   and `device_parameter_coverage` are `null`, so the device's terminal order
   and `m` are neither recorded nor compared, and the card's `m` is the design
   multiplier, equal to the extracted area only at the shipped cell's `m=1`.
-  **Pin names are hints to that compare, for PAD and VSS only**: E and C (two
-  p+ regions sharing the n-well base) are interchangeable and B (the n+ ring,
-  VDDIO) is not. The seeded PAD/VSS exchange in the card also returns `match`,
-  with the exchange visible only in the report's `net_correspondence`; a pin
-  landing on B still mismatches. The control's evidence is that correspondence,
-  which `layout/lvs/check_pdk_control.py` asserts in CI on both reports. The
-  seeded defect is reference-side; the compare is symmetric in which side
-  carries the exchange, so it exercises what a layout-side PAD/VSS label swap
-  would change, but that is an argument and no such stream has been extracted
-  (open on #523). The report records KLayout 0.30.14 (`provenance`) and 0.30.12
-  (`engine_version`); which binary extracted is not recorded.
+  **Pin names are hints to that isolated compare, for all three pins**: the control has one
+  device and no other connectivity, so any assignment of PAD, VDDIO and VSS to B, E and C
+  yields an isomorphism and `match`. Reproduced at `7827c4e` (klt 0.9.0, v0.3.0 deck, KLayout
+  0.30.12): the B/E swap (`PAD VDDIO VSS`), the B/C swap (`VSS PAD VDDIO`) and pairwise
+  datatype-25 text exchanges all return `match`, each with the crossed pair in
+  `net_correspondence`. The seeded PAD/VSS exchange in the card likewise returns `match`. The
+  control's evidence is the correspondence, and it passes only when all three expected pairs
+  appear, which `layout/lvs/check_pdk_control.py` asserts in CI on both reports. The positive
+  wiring, read from the positive run's KLayout LVS database with `device.net_for_terminal`, is
+  C=VSS, B=VDDIO, E=PAD on layout and reference; that says nothing about the electrical
+  interchangeability of the junctions. The seeded defect is reference-side; the compare is
+  symmetric in which side carries the exchange, but no layout-side stream has been extracted
+  (open on #523). The report records KLayout 0.30.14 (`provenance.klayout_version`, the Python
+  module) and 0.30.12 (`environment.klayout_binary` `/usr/bin/klayout`, `engine_version`,
+  `provenance.runset.klayout_application_version`): the extraction ran on the 0.30.12 binary.
 - **Grade, re-read from these reports.** `4.analog` stays `unmet` / `check_failed`.
   Its citation is unchanged (`aib_io_column.report.json`, `mismatch`), and the
   four per-cell compares still mismatch on the committed GDS, which draws both
