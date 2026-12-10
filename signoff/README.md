@@ -41,7 +41,7 @@ derives `item6/digital-spec.json` (a ratified JSON row list for the five determi
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `spec_rows."6.analog"` declares all six STAT rows.
 The manifest cites `klt yield` for T-10 (passes) and T-19 (fails). T-15 passes its per-corner pair gate with MOS mismatch alone.
-Resistor and diode mismatch (#524), layout-dependent column skew and process sigma off typical mean (#535) remain open, so it cites nothing here (a row cannot both cite and declare a gap); its record
+Resistor and diode mismatch (#524) remains open, and layout-dependent column skew and process sigma off typical mean are declared not covered (DR-0038, #535), so it cites nothing here (a row cannot both cite and declare a gap); its record
 stays cited from `measurements/row-evidence.json`.
 The T-15 and T-16 campaigns on the DR-0034 pad (the 2026-12-08 re-run at 200 and 1000 draws
 per corner) both detect the 1.5 pF receiver-pad control. T-16's estimated 7σ window exceeds
@@ -362,16 +362,17 @@ are history, not evidence).
 post-layout — no spec row was measured post-layout at all.** It means the cited `klt pex` runs
 report `status: "not_checked"`: they extracted the drawn I/O cells (cleanly, with
 `body_bias: "biased"` and the input hash equal to the committed `layout/aib_io_column.gds`) and
-graded nothing, because `klt pex` cannot simulate an sg13g2 extraction. The deck writes the
+graded nothing. In the klt 0.9.0 reproduction the deck wrote the
 pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a
 `.subckt`, so ngspice stops at netlist load. Reproduced in
 `layout/pex/records/20261113T130846Z/` and filed upstream as
-[2AMLogic/klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491); the full
+[2AMLogic/klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491).
+The 0.10.0 pin contains the upstream fix, and #226 tracks verifying it in this repo. The full
 account, including the two alternatives that were rejected rather than used, is in
 [`../layout/pex/README.md`](../layout/pex/README.md). Two further gaps found in the same
 bring-up are filed there too: #5492 (a dropped `options.osdi_preload`, worked around by naming
-a backend) and #5494 (one `--top` per run cannot express a link testbench, which is why the
-`channel-eye` and `clock-path` rows have no bench here).
+a backend) and #5494 (one `--top` per run could not express a link testbench). 0.10.0 includes
+both fixes. The `channel-eye` and `clock-path` rows still need link benches.
 
 The citation is deliberate: it is a true `klt pex` report about this layout, and `nothing_checked`
 naming it leads a reader to the reports, where `no_evidence` would have hidden that the
