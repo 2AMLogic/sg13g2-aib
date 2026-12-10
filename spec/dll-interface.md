@@ -130,15 +130,13 @@ period T = 2000 ps. "Sibling" = the **fallback** column of `spec/target-spec.md`
   and the timing budget are **peak-to-peak**. The 14 σ Gaussian conversion used
   above is this repo's (`target-spec.md` § Timing budget, which states the jitter
   allocation is peak-to-peak at 14 σ; DR-0013 for the statistical rows that use the
-  same tail) and is the one the sibling's 0002 proposed sharing. DR-0019 would
-  ratify that definition for the T-13/T-14 skew rows, but it is **not on `main`** —
-  it is in open PR #168 — so it is named here as a pending claim, not cited as
-  evidence. It is an assumption about the distribution, not an
-  identity: a jitter distribution with a non-Gaussian tail breaks it in the
-  unsafe direction. The sibling's own jitter method section says the figure is
+  same tail) and is the one the sibling's 0002 proposed sharing. For T-13 through
+  T-16, DR-0019 specifies seven sigma to each signed skew limit. The conversion
+  for T-21 jitter assumes Gaussian tails and can understate the peak-to-peak
+  allowance for heavier tails. The sibling's own jitter method section says the figure is
   "simulated added jitter, thermal-noise class", underestimates 1/f, and does not
   capture supply noise unless injected — so even the rms number is not the whole
-  peak-to-peak contributor T-21 budgets.
+  peak-to-peak contributor T-21 budgets. [DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)
 - **Corner coverage.** The sibling's corner set (`sim/corners.json`: 5 MOS × 3
   supply × 3 temperature = 45, at −40/27/125 °C and 1.08/1.20/1.32 V) is the
   **same grid** as this repo's PVT-FULL, so a sibling row graded "all 45" carries

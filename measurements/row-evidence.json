@@ -297,7 +297,10 @@
       {
         "record": "sim/channel-eye/records/20261206T080342Z-tc/report.json.gz",
         "field": "corners[].measurements[t09_longest_*]",
-        "aggregate": {"name_prefix": "t09_longest_", "count": 360},
+        "aggregate": {
+          "name_prefix": "t09_longest_",
+          "count": 360
+        },
         "op": "<=",
         "value": 4e-10,
         "corner": "PVT-FULL, 45 corners",
@@ -374,6 +377,50 @@
         "note": "Simulated, not measured; see the verdict entry."
       }
     ],
+    "T-13": [
+      {
+        "record": "sim/mc/records/20261210T000625Z-t13/yield.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
+        "scope": "Unloaded TX pair, current pad",
+        "basis": "pre-layout TX pad simulation on the current pad, klt yield verdict",
+        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±40 ps. The pooled 95 % lower bound on sigma-to-spec is 5.97 against 7, so the pooled gate fails as measured; 0 of 45 corners miss the per-corner 7-sigma window (smallest margin +8.71 ps at sf/1.080V/-40C; +2.98 ps at a one-sided 95 % bound on sigma, 0 of 45 miss) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw +170.5 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
+      },
+      {
+        "record": "sim/mc/records/20261210T000625Z-t13/yield.json",
+        "field": "measurements[name=t13_skew_ps].sigma_target.lower_bound",
+        "op": ">=",
+        "value_field": "measurements[name=t13_skew_ps].sigma_target.k",
+        "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
+        "scope": "Unloaded TX pair, current pad",
+        "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)",
+        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±40 ps. The pooled 95 % lower bound on sigma-to-spec is 5.97 against 7, so the pooled gate fails as measured; 0 of 45 corners miss the per-corner 7-sigma window (smallest margin +8.71 ps at sf/1.080V/-40C; +2.98 ps at a one-sided 95 % bound on sigma, 0 of 45 miss) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw +170.5 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
+      }
+    ],
+    "T-14": [
+      {
+        "record": "sim/mc/records/20261210T000625Z-t14/yield.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
+        "scope": "Unloaded TX pair, current pad",
+        "basis": "pre-layout TX pad simulation on the current pad, klt yield verdict",
+        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±20 ps. The pooled 95 % lower bound on sigma-to-spec is 5.30 against 7, so the pooled gate fails as measured; 3 of 45 corners miss the per-corner 7-sigma window on the point estimates (smallest margin -6.50 ps at sf/1.080V/-40C) and 11 of 45 at a one-sided 95 % bound on sigma (-12.91 ps) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw -150.1 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
+      },
+      {
+        "record": "sim/mc/records/20261210T000625Z-t14/yield.json",
+        "field": "measurements[name=t14_dev_from_half_ui_ps].sigma_target.lower_bound",
+        "op": ">=",
+        "value_field": "measurements[name=t14_dev_from_half_ui_ps].sigma_target.k",
+        "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
+        "scope": "Unloaded TX pair, current pad",
+        "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)",
+        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±20 ps. The pooled 95 % lower bound on sigma-to-spec is 5.30 against 7, so the pooled gate fails as measured; 3 of 45 corners miss the per-corner 7-sigma window on the point estimates (smallest margin -6.50 ps at sf/1.080V/-40C) and 11 of 45 at a one-sided 95 % bound on sigma (-12.91 ps) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw -150.1 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
+      }
+    ],
     "T-15": [
       {
         "record": "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -399,7 +446,7 @@
         "record": "sim/mc/records/20261123T093311Z-t15/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. T-15 passes the 7-sigma gate on the #398 receive split (data lanes on the adopted supply-referenced receiver): mean -1.3 ps, sigma 5.4 ps, sigma-to-spec 10.9 with lower confidence bound 10.4 against 7; no draw outside +-60 ps, worst draw -18.6 ps against the -60 ps limit. Supersedes the failing 2026-11-10 record, which predates the TX predriver NOR widening (89d803b, #164) and the aib_pad_esd XResd l=1u shortening (e47bb80, #332); the two runs also differ in other inputs (the SS and FF diode sections changed from dio_tt to dio_ss and dio_ff in all four requests, and the ngspice engine moved from 46 to 47). Several inputs changed between runs, so the comparison cannot isolate the effect of the resizes. CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to -18.6 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed.",
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa); the diodevdd_2kv rerun is open in #435. The #398 pre-layout simulation used the split cells on CH-3MM-RC. The pooled 95% lower bound is 10.4 against seven. The lowest per-corner point estimate is 13.69. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. The failing 2026-11-10 run predates the TX predriver widening (89d803b) and XResd shortening (e47bb80). The reruns also changed dio_tt to dio_ss/dio_ff at ss/ff and upgraded ngspice from 46 to 47, so the comparison cannot isolate the resize effect.",
         "field": "status",
         "op": "==",
         "value": "pass",
@@ -409,7 +456,6 @@
         "record": "sim/mc/records/20261123T093311Z-t15/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. T-15 passes the 7-sigma gate on the #398 receive split (data lanes on the adopted supply-referenced receiver): mean -1.3 ps, sigma 5.4 ps, sigma-to-spec 10.9 with lower confidence bound 10.4 against 7; no draw outside +-60 ps, worst draw -18.6 ps against the -60 ps limit. Supersedes the failing 2026-11-10 record, which predates the TX predriver NOR widening (89d803b, #164) and the aib_pad_esd XResd l=1u shortening (e47bb80, #332); the two runs also differ in other inputs (the SS and FF diode sections changed from dio_tt to dio_ss and dio_ff in all four requests, and the ngspice engine moved from 46 to 47). Several inputs changed between runs, so the comparison cannot isolate the effect of the resizes. CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to -18.6 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed.",
         "field": "measurements[name=t15_skew_ps].capability.sigma_to_spec",
         "op": ">=",
         "value_field": "measurements[name=t15_skew_ps].limits.target_sigma",
@@ -419,7 +465,6 @@
         "record": "sim/mc/records/20261123T093311Z-t15/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. T-15 passes the 7-sigma gate on the #398 receive split (data lanes on the adopted supply-referenced receiver): mean -1.3 ps, sigma 5.4 ps, sigma-to-spec 10.9 with lower confidence bound 10.4 against 7; no draw outside +-60 ps, worst draw -18.6 ps against the -60 ps limit. Supersedes the failing 2026-11-10 record, which predates the TX predriver NOR widening (89d803b, #164) and the aib_pad_esd XResd l=1u shortening (e47bb80, #332); the two runs also differ in other inputs (the SS and FF diode sections changed from dio_tt to dio_ss and dio_ff in all four requests, and the ngspice engine moved from 46 to 47). Several inputs changed between runs, so the comparison cannot isolate the effect of the resizes. CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to -18.6 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed.",
         "field": "measurements[name=t15_skew_ps].distribution.max",
         "op": "<=",
         "value_field": "measurements[name=t15_skew_ps].limits.max",
@@ -429,11 +474,40 @@
         "record": "sim/mc/records/20261123T093311Z-t15/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. T-15 passes the 7-sigma gate on the #398 receive split (data lanes on the adopted supply-referenced receiver): mean -1.3 ps, sigma 5.4 ps, sigma-to-spec 10.9 with lower confidence bound 10.4 against 7; no draw outside +-60 ps, worst draw -18.6 ps against the -60 ps limit. Supersedes the failing 2026-11-10 record, which predates the TX predriver NOR widening (89d803b, #164) and the aib_pad_esd XResd l=1u shortening (e47bb80, #332); the two runs also differ in other inputs (the SS and FF diode sections changed from dio_tt to dio_ss and dio_ff in all four requests, and the ngspice engine moved from 46 to 47). Several inputs changed between runs, so the comparison cannot isolate the effect of the resizes. CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to -18.6 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed.",
         "field": "measurements[name=t15_skew_ps].distribution.min",
         "op": ">=",
         "value_field": "measurements[name=t15_skew_ps].limits.min",
         "basis": "simulated pre-layout, worst draw of lane-to-lane skew at the RX input, ps"
+      },
+      {
+        "record": "sim/mc/records/20261208T151641Z-t15/record.json",
+        "field": "result.per_corner.min_margin_ps",
+        "op": ">=",
+        "value": 0,
+        "corner": "ss/1.080V/125C",
+        "scope": "CH",
+        "basis": "simulated pre-layout, minimum 7-sigma window margin over PVT-FULL, ps",
+        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 200 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The contribution of resistor and diode mismatch to the pair margin is unquantified (#524). All 45 corners meet the 7-sigma window on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037); the smallest margin is +22.98 ps at ss/1.080V/125C (+20.38 ps under the bound). The pooled sigma-to-spec is 10.32 (lower bound 10.17), a diagnostic summary. Zero of 9000 nominal draws lie outside +-60 ps; the binding draw is +21.9 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit."
+      },
+      {
+        "record": "sim/mc/records/20261208T151641Z-t15/yield.json",
+        "field": "measurements[name=t15_skew_ps].distribution.max",
+        "op": "<=",
+        "value_field": "measurements[name=t15_skew_ps].limits.max",
+        "corner": "PVT-FULL, 45 corners, empirical draws",
+        "scope": "CH",
+        "basis": "simulated pre-layout, worst draw of lane-to-lane skew at the RX input, ps",
+        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 200 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The contribution of resistor and diode mismatch to the pair margin is unquantified (#524). All 45 corners meet the 7-sigma window on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037); the smallest margin is +22.98 ps at ss/1.080V/125C (+20.38 ps under the bound). The pooled sigma-to-spec is 10.32 (lower bound 10.17), a diagnostic summary. Zero of 9000 nominal draws lie outside +-60 ps; the binding draw is +21.9 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit."
+      },
+      {
+        "record": "sim/mc/records/20261208T151641Z-t15/yield.json",
+        "field": "measurements[name=t15_skew_ps].distribution.min",
+        "op": ">=",
+        "value_field": "measurements[name=t15_skew_ps].limits.min",
+        "corner": "PVT-FULL, 45 corners, empirical draws",
+        "scope": "CH",
+        "basis": "simulated pre-layout, worst draw of lane-to-lane skew at the RX input, ps",
+        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 200 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The contribution of resistor and diode mismatch to the pair margin is unquantified (#524). All 45 corners meet the 7-sigma window on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037); the smallest margin is +22.98 ps at ss/1.080V/125C (+20.38 ps under the bound). The pooled sigma-to-spec is 10.32 (lower bound 10.17), a diagnostic summary. Zero of 9000 nominal draws lie outside +-60 ps; the binding draw is +21.9 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit."
       }
     ],
     "T-16": [
@@ -461,7 +535,7 @@
         "record": "sim/mc/records/20261123T093311Z-t16/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. T-16 passes the 7-sigma gate on the #398 receive split (data lanes on the adopted supply-referenced receiver, clock legs on the committed inverter): mean -0.3 ps, sigma 3.4 ps, sigma-to-spec 8.67 with lower confidence bound 8.38 against 7; no draw outside +-30 ps, worst draw -15.1 ps against the -30 ps limit. Supersedes the failing 2026-11-10 record, which predates the TX predriver NOR widening (89d803b, #164) and the aib_pad_esd XResd l=1u shortening (e47bb80, #332); the two runs also differ in other inputs (the SS and FF diode sections changed from dio_tt to dio_ss and dio_ff in all four requests, and the ngspice engine moved from 46 to 47). Several inputs changed between runs, so the comparison cannot isolate the effect of the resizes. CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to -15.1 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed.",
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa); the diodevdd_2kv rerun is open in #435. The #398 pre-layout simulation used the split cells on CH-3MM-RC. The pooled 95% lower bound is 8.4 against seven. The lowest per-corner point estimate is 6.18. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. The failing 2026-11-10 run predates the TX predriver widening (89d803b) and XResd shortening (e47bb80). The reruns also changed dio_tt to dio_ss/dio_ff at ss/ff and upgraded ngspice from 46 to 47, so the comparison cannot isolate the resize effect.",
         "field": "status",
         "op": "==",
         "value": "pass",
@@ -471,7 +545,6 @@
         "record": "sim/mc/records/20261123T093311Z-t16/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. T-16 passes the 7-sigma gate on the #398 receive split (data lanes on the adopted supply-referenced receiver, clock legs on the committed inverter): mean -0.3 ps, sigma 3.4 ps, sigma-to-spec 8.67 with lower confidence bound 8.38 against 7; no draw outside +-30 ps, worst draw -15.1 ps against the -30 ps limit. Supersedes the failing 2026-11-10 record, which predates the TX predriver NOR widening (89d803b, #164) and the aib_pad_esd XResd l=1u shortening (e47bb80, #332); the two runs also differ in other inputs (the SS and FF diode sections changed from dio_tt to dio_ss and dio_ff in all four requests, and the ngspice engine moved from 46 to 47). Several inputs changed between runs, so the comparison cannot isolate the effect of the resizes. CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to -15.1 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed.",
         "field": "measurements[name=t16_dev_from_half_ui_ps].capability.sigma_to_spec",
         "op": ">=",
         "value_field": "measurements[name=t16_dev_from_half_ui_ps].limits.target_sigma",
@@ -481,7 +554,6 @@
         "record": "sim/mc/records/20261123T093311Z-t16/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. T-16 passes the 7-sigma gate on the #398 receive split (data lanes on the adopted supply-referenced receiver, clock legs on the committed inverter): mean -0.3 ps, sigma 3.4 ps, sigma-to-spec 8.67 with lower confidence bound 8.38 against 7; no draw outside +-30 ps, worst draw -15.1 ps against the -30 ps limit. Supersedes the failing 2026-11-10 record, which predates the TX predriver NOR widening (89d803b, #164) and the aib_pad_esd XResd l=1u shortening (e47bb80, #332); the two runs also differ in other inputs (the SS and FF diode sections changed from dio_tt to dio_ss and dio_ff in all four requests, and the ngspice engine moved from 46 to 47). Several inputs changed between runs, so the comparison cannot isolate the effect of the resizes. CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to -15.1 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed.",
         "field": "measurements[name=t16_dev_from_half_ui_ps].distribution.max",
         "op": "<=",
         "value_field": "measurements[name=t16_dev_from_half_ui_ps].limits.max",
@@ -491,7 +563,6 @@
         "record": "sim/mc/records/20261123T093311Z-t16/yield.json",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "CH",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. T-16 passes the 7-sigma gate on the #398 receive split (data lanes on the adopted supply-referenced receiver, clock legs on the committed inverter): mean -0.3 ps, sigma 3.4 ps, sigma-to-spec 8.67 with lower confidence bound 8.38 against 7; no draw outside +-30 ps, worst draw -15.1 ps against the -30 ps limit. Supersedes the failing 2026-11-10 record, which predates the TX predriver NOR widening (89d803b, #164) and the aib_pad_esd XResd l=1u shortening (e47bb80, #332); the two runs also differ in other inputs (the SS and FF diode sections changed from dio_tt to dio_ss and dio_ff in all four requests, and the ngspice engine moved from 46 to 47). Several inputs changed between runs, so the comparison cannot isolate the effect of the resizes. CH only: the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here. The distribution is not normal (Anderson-Darling rejected), so the empirical tail is the quantity read; it is empty out to -15.1 ps. The +-bound / target_sigma 7 convention is sim/mc/README.md's ratification assumption; #136 has not answered otherwise and DR-0019 (#168, unratified) is not depended on. Recorded, not tuned; no limit is relaxed.",
         "field": "measurements[name=t16_dev_from_half_ui_ps].distribution.min",
         "op": ">=",
         "value_field": "measurements[name=t16_dev_from_half_ui_ps].limits.min",
@@ -526,6 +597,36 @@
         "scope": "CH",
         "basis": "simulated, margin of the binding T-16 edge t16_df_cf_long to the 470-530 ps (0.03 UI) window at its worst unit, s",
         "note": "Simulated, not measured. DR-0034 cell (XDp2 = diodevdd_2kv), physical receiver connection (ch_device_load 1), the implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes, cells included from design/. CH only (declared channel model CH-3MM-RC); no TC value. This is the single-instance SIM leg at the declared +-20 % channel R/C spread; the SIM-MC leg on this cell is #435's, so item 6 keeps T-16 a declared gap. The eight edges span 493.42-505.87 ps. The worst margin is 23.42 ps of the 30 ps (0.03 UI) target and 53.42 ps from the 60 ps (0.06 UI) fallback edge, at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long. The XDp2 change itself cost at most 1.14 ps of margin at the #251 screen corners against the pre-change cell (sim/channel-eye/records/20261205T072713Z-t16-xdp2-base-screen and .../20261205T075310Z-t16-xdp2-screen). The declared-load deck was screened, not swept. A row fails if any record the manifest cites for it fails."
+      },
+      {
+        "record": "sim/mc/records/20261208T151641Z-t16/record.json",
+        "field": "result.per_corner.min_margin_ps",
+        "op": ">=",
+        "value": 0,
+        "corner": "ss/1.080V/125C",
+        "scope": "CH",
+        "basis": "simulated pre-layout, minimum 7-sigma window margin over PVT-FULL, ps",
+        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 1000 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The 7-sigma gate is unmet on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037): 2 of 45 corners miss, ss/1.080V/125C by 1.18 ps and ss/1.080V/27C by 0.68 ps (2.22 ps and 1.67 ps under the bound). Resistor and diode mismatch are unquantified (#524). The pooled sigma-to-spec is 7.94 (lower bound 7.88), a diagnostic summary. Zero of 45000 nominal draws lie outside +-30 ps; the binding draw is +20.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
+      },
+      {
+        "record": "sim/mc/records/20261208T151641Z-t16/yield.json",
+        "field": "measurements[name=t16_dev_from_half_ui_ps].distribution.max",
+        "op": "<=",
+        "value_field": "measurements[name=t16_dev_from_half_ui_ps].limits.max",
+        "corner": "PVT-FULL, 45 corners, empirical draws",
+        "scope": "CH",
+        "basis": "simulated pre-layout, worst draw of data-to-clock deviation from half a UI at the RX input, ps",
+        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 1000 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The 7-sigma gate is unmet on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037): 2 of 45 corners miss, ss/1.080V/125C by 1.18 ps and ss/1.080V/27C by 0.68 ps (2.22 ps and 1.67 ps under the bound). Resistor and diode mismatch are unquantified (#524). The pooled sigma-to-spec is 7.94 (lower bound 7.88), a diagnostic summary. Zero of 45000 nominal draws lie outside +-30 ps; the binding draw is +20.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
+      },
+      {
+        "record": "sim/mc/records/20261208T151641Z-t16/yield.json",
+        "field": "measurements[name=t16_dev_from_half_ui_ps].distribution.min",
+        "op": ">=",
+        "value_field": "measurements[name=t16_dev_from_half_ui_ps].limits.min",
+        "corner": "PVT-FULL, 45 corners, empirical draws",
+        "scope": "CH",
+        "basis": "simulated pre-layout, worst draw of data-to-clock deviation from half a UI at the RX input, ps",
+        "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 1000 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The 7-sigma gate is unmet on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037): 2 of 45 corners miss, ss/1.080V/125C by 1.18 ps and ss/1.080V/27C by 0.68 ps (2.22 ps and 1.67 ps under the bound). Resistor and diode mismatch are unquantified (#524). The pooled sigma-to-spec is 7.94 (lower bound 7.88), a diagnostic summary. Zero of 45000 nominal draws lie outside +-30 ps; the binding draw is +20.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
       }
     ],
     "T-17": [

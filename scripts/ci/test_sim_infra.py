@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Self-tests of the sim and generator infrastructure: the one PVT-FULL corner
 table, the shared write-or-check helper, the Monte Carlo negative-control
-benches derived from their nominal ones and the clock-path structure check.
+benches derived from their nominal ones, the per-corner reading's check of
+`klt sim`'s native sigma windows, and the clock-path structure check.
 
 Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_sim_infra.py
 python3 -I drops this directory from sys.path, hence the insert below (the
@@ -211,6 +212,18 @@ class PvtFullTableTests(unittest.TestCase):
     def test_unknown_style_is_refused(self):
         with self.assertRaises(ValueError):
             self.pvt.process(style="sections")
+
+
+class CornerConfidenceTests(unittest.TestCase):
+    def test_one_sided_normal_model_bounds(self):
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        from gen_per_corner import sigma_lower_95
+
+        # Reference roots of scipy.stats.nct.cdf(sqrt(n)*d, n-1, sqrt(n)*L) = 0.95.
+        for n, distance, expected in [(20, 5.0, 3.595673468), (40, 6.0, 4.839080527),
+                                      (20, -3.0, -3.855711492), (20, 0.0, -0.367800452)]:
+            with self.subTest(n=n, distance=distance):
+                self.assertAlmostEqual(sigma_lower_95(distance, n), expected, places=7)
 
 
 class WriteOrCheckHelperTests(unittest.TestCase):
@@ -424,6 +437,109 @@ class LaneControlBenchTests(unittest.TestCase):
                 self.assertNotIn(f"{lane} lane", lines)
 
 
+class PerCornerNativeWindowTests(unittest.TestCase):
+    """sim/mc/gen_per_corner.py checks `klt sim`'s native per-corner windows and the bound
+    grade block of `record.json` against what it computes from the same draws (#518, DR-0037).
+
+    The T-16 record declares `monte_carlo.window_scope: "per_corner"`, so it carries both; a
+    copy of it in which either is made to disagree with the draws must stop the generator,
+    naming the disagreement, and the untouched copy must pass.
+    """
+
+    SOURCE = REPO / "sim/mc/records/20261208T151641Z-t16"
+    ROW = ("T-16", "RX data-to-clock skew (CH)", "records/x-t16")
+    MEAS = "t16_dev_from_half_ui_ps"
+
+    def setUp(self):
+        import gzip
+        import shutil
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        import gen_per_corner
+        self.g = gen_per_corner
+        self.gzip = gzip
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "signoff").mkdir()
+        shutil.copy(REPO / "signoff/block-manifest.json", root / "signoff/block-manifest.json")
+        self.rec = root / "sim/mc" / self.ROW[2]
+        self.rec.mkdir(parents=True)
+        for f in self.SOURCE.iterdir():
+            shutil.copy(f, self.rec / f.name)
+        self.here = root / "sim/mc"
+
+    def report(self):
+        with self.gzip.open(self.rec / "report.json.gz", "rt") as f:
+            return json.load(f)
+
+    def write_report(self, report):
+        with open(self.rec / "report.json.gz", "wb") as f:
+            with self.gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as gz:
+                gz.write(json.dumps(report, indent=2).encode() + b"\n")
+
+    def rollup(self, report):
+        return next(m for m in report["measurements"] if m["name"] == self.MEAS)["monte_carlo"]
+
+    def grade(self):
+        # One-row fixture: DR-0019's cited-bound check reads the decision record and the
+        # historical T-13..T-16 records, none of which the fixture copies, and it is not
+        # what these tests grade.
+        with mock.patch.object(self.g, "HERE", self.here), mock.patch.object(self.g, "RECORDS", [self.ROW]), \
+                mock.patch.object(self.g, "DR19_CITED", {}), mock.patch.object(self.g, "cited_bounds", lambda: {}):
+            return self.g.outputs()
+
+    def record_grade(self):
+        return json.loads((self.rec / "record.json").read_text())["result"]
+
+    def write_record_grade(self, result):
+        doc = json.loads((self.rec / "record.json").read_text())
+        doc["result"] = result
+        (self.rec / "record.json").write_text(json.dumps(doc, indent=2) + "\n")
+
+    def test_the_untouched_record_passes(self):
+        text = self.grade()[self.here / "per_corner.md"]
+        self.assertIn("**2 of 45 corners miss the 7-sigma window**", text)
+        self.assertIn("(sigma x 1.0383 at n = 1000), **2 of 45 corners miss**", text)
+
+    def test_a_window_status_that_contradicts_its_margin_fails(self):
+        report = self.report()
+        flipped = 0
+        for entry in self.rollup(report)["by_corner"]:
+            if entry["sigma_window"]["status"] == "fail":
+                entry["sigma_window"]["status"] = "pass"
+                flipped += 1
+        self.assertEqual(flipped, 2)
+        self.write_report(report)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("native sigma window: margin", str(cm.exception))
+        self.assertIn("but klt graded it 'pass'", str(cm.exception))
+
+    def test_failing_corners_must_be_the_negative_margins(self):
+        report = self.report()
+        self.rollup(report)["failing_corners"] = []
+        self.write_report(report)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("failing_corners", str(cm.exception))
+
+    def test_the_bound_grade_block_is_checked_against_the_draws(self):
+        result = self.record_grade()
+        result["per_corner_bound"]["corners_below_target"] = []
+        self.write_record_grade(result)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("bounded sigma-window", str(cm.exception))
+
+    def test_the_bound_factor_must_follow_the_draw_count(self):
+        result = self.record_grade()
+        result["per_corner_bound"]["sigma_upper_factor"] = 1.0384
+        self.write_record_grade(result)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("sigma bound factor", str(cm.exception))
+
+
 class ClkPairStructureTests(unittest.TestCase):
     """sim/clock-path/check_clk_pair.py (DR-0027): passes on the committed netlists and fails
     when the clkb leg is broken at the TX cell, the channel or the RX cell."""
@@ -486,6 +602,43 @@ class ClkPairStructureTests(unittest.TestCase):
         self.assertEqual(self.check(edits=[
             (self.TB, "vdd_rx 0 aib_rx_clk", "vdd_rx 0 aib_rx_clk m=1"),
             (self.TB, "Xlcb  txpcb rxpcb 0 link", "Xlcb  txpcb rxpc 0 link")]), 1)
+
+
+class TxSkewPadWiringTests(unittest.TestCase):
+    """The top-level T-13/T-14 TX skew benches drive aib_pad_esd's PAD pin (the TX cells'
+    pad), never PADI, which sits behind XResd (DR-0031)."""
+
+    BENCHES = ("tb_t13", "tb_t13_ctl", "tb_t14", "tb_t14_ctl")
+    # TX output pad port positions in the instance node list
+    TX_PADS = {"aib_tx_data": (4,), "aib_tx_clk": (5, 6)}
+
+    @staticmethod
+    def instances(text):
+        for line in text.splitlines():
+            tok = line.split()
+            if tok and tok[0][0] in "Xx" and not line.startswith("*"):
+                yield tok[1:-1], tok[-1]
+
+    def wiring(self, text):
+        inst = list(self.instances(text))
+        pad = {n[0] for n, m in inst if m == "aib_pad_esd"}
+        padi = {n[1] for n, m in inst if m == "aib_pad_esd"}
+        tx = [n[i] for n, m in inst for i in self.TX_PADS.get(m, ())]
+        return tx, pad, padi
+
+    def test_tx_outputs_drive_the_pad_pin(self):
+        for name in self.BENCHES:
+            tx, pad, padi = self.wiring((REPO / "sim/mc" / (name + ".cir")).read_text())
+            self.assertTrue(tx, name)
+            for node in tx:
+                self.assertIn(node, pad, "%s: TX output %s is not an aib_pad_esd PAD pin" % (name, node))
+                self.assertNotIn(node, padi, "%s: TX output %s drives PADI" % (name, node))
+
+    def test_padi_wiring_is_detected(self):
+        text = (REPO / "sim/mc/tb_t13.cir").read_text().replace("0 pada vdd_atx 0 aib_tx_data", "0 padi_a vdd_atx 0 aib_tx_data")
+        tx, pad, padi = self.wiring(text)
+        self.assertIn("padi_a", tx)
+        self.assertNotIn("padi_a", pad)
 
 
 if __name__ == "__main__":

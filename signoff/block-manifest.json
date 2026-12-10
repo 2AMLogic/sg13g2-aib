@@ -3,7 +3,7 @@
   "kind": "mixed-signal",
   "partition_boundary": {
     "analog": "I/O cells: data TX driver and RX receiver, clk/clkb forwarded-clock driver and receiver, pad/ESD structure; cells aib_tx_data, aib_rx_data, aib_tx_clk, aib_rx_clk, aib_pad_esd (design/); nets PAD, PADI, CLK_PAD, CLKB_PAD, VDDIO, VSS",
-    "digital": "aib_channel_dir contains the synthesized lane remaps and aib_datapath DDR registers. The integration must connect DIN/DOUT and the forwarded-clock nets CLK_D/CLKB_D and CLK_O/CLKB_O. The behavioral wrapper models the column's shared OE as input aib_wire_group.oe. The chip integration supplies OE and the weak-pull controls PUN and PD."
+    "digital": "aib_channel_dir contains the synthesized lane remaps and aib_datapath DDR registers. The integration must connect DIN/DOUT and the forwarded-clock nets CLK_D/CLKB_D and CLK_O/CLKB_O. The behavioral wrapper models the column's shared OE as input aib_wire_group.oe and its shared PUN and PD as input aib_wire_group.pull_sel, decoded to the cell inputs pun and pd (DR-0036). The chip integration supplies OE, the pull selection and the physical PUN and PD levels."
   },
   "evidence": {
     "1.digital": {
@@ -97,6 +97,20 @@
     ],
     "6.analog": [
       {
+        "file": "sim/mc/records/20261210T000625Z-t13/yield.json",
+        "content_hash": "sha256:2f7906e70f4e566887b7228b0d630a55f9e0f82c095cdb2bb1e037ce1dbc8ae7",
+        "rows": [
+          "T-13"
+        ]
+      },
+      {
+        "file": "sim/mc/records/20261210T000625Z-t14/yield.json",
+        "content_hash": "sha256:4c32b9c475cee1509e7b17899f9e8fe4ecaa4e1604c46b22ccd6c5ebb73e7cf5",
+        "rows": [
+          "T-14"
+        ]
+      },
+      {
         "file": "sim/mc/records/20261123T092848Z-t10/yield.json",
         "content_hash": "sha256:72d4f4361996be2dc3a99ed1788e176e4fc553ab60e791177b602a694a90a5d0",
         "rows": [
@@ -115,7 +129,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:b138f05b8bd51e4423a9ef95da1211e0a1341fbb14d0f994d63299a0c9da6584"
+          "content_hash": "sha256:85686d02f221260cedb29b168a789398404b2ea71fc2d9375da43c9db4a951ee"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
@@ -146,11 +160,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:8c15f6a33bbe38994e3f18e38eb11473237cd779fad5594afa46ab9445b8f580"
+      "content_hash": "sha256:495b8075a30a9a68b70ca7d5730a281912d4b1c0a22005251913b68793592444"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:8c15f6a33bbe38994e3f18e38eb11473237cd779fad5594afa46ab9445b8f580"
+      "content_hash": "sha256:495b8075a30a9a68b70ca7d5730a281912d4b1c0a22005251913b68793592444"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -265,20 +279,18 @@
         "id": "T-10"
       },
       {
-        "id": "T-13",
-        "gap": "no campaign yet; tracked in #136"
+        "id": "T-13"
       },
       {
-        "id": "T-14",
-        "gap": "no campaign yet; tracked in #136"
+        "id": "T-14"
       },
       {
         "id": "T-15",
-        "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
+        "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+38.57 ps), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (+20.16 ps; bounds a 20-lane array only for independent lanes on ideal rails). Still unquantified: resistor and diode mismatch (#524), and layout-dependent skew across the physical 20-lane column and process sigma off typical mean (#535). See DR-0035, DR-0037, sim/mc/README.md and sim/mc/per_corner.md."
       },
       {
         "id": "T-16",
-        "gap": "The mismatch record used the earlier antenna-diode pad. The DR-0031 assembly needs a new mismatch run. Tracked in #435"
+        "gap": "Per-corner 7-sigma mismatch gate unmet with MOS mismatch alone, on the point estimates and at a one-sided 95 % bound on sigma: 2 of 45 corners miss at 1000 draws per corner (ss/1.080V/125C by 1.18 ps, ss/1.080V/27C by 0.68 ps). Resistor and diode mismatch are unquantified (#524). See DR-0037, sim/mc/per_corner.md and DR-0035."
       },
       {
         "id": "T-19"

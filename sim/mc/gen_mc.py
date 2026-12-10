@@ -3,8 +3,10 @@
 
 Stdlib only. `python3 -I sim/mc/gen_mc.py [--check]` writes (or checks) one
 `request_<row>.json` and `request_<row>_ctl.json` per campaign in sim/mc/, plus the
-T-10 control bench `tb_t10_ctl.cir` (see `tb_t10_ctl`) and the T-15 / T-16 control benches
-`tb_t1{5,6}_ctl.cir` (see `lane_ctl`). The 45-corner PVT-FULL grid comes
+T-10 control bench `tb_t10_ctl.cir` (see `tb_t10_ctl`), the T-15 / T-16 control benches
+`tb_t1{5,6}_ctl.cir` (see `lane_ctl`) and the T-15 / T-16 negative-control sizing sweep
+(`tb_t1{5,6}_ctl_sizing.cir`, `request_t1{5,6}_ctl_sizing.json`; see `sizing_deck`). The
+45-corner PVT-FULL grid comes
 from `sim/pvt_full.py` (the repo's one encoding of spec/target-spec.md), on the PDK's
 `mos_<corner>_mismatch` sections so
 per-instance mismatch is live.
@@ -23,13 +25,42 @@ import gen_common  # noqa: E402  (write_or_check and the seeded-defect substitut
 LIBM = pvt_full.LIB_MOS
 
 
-def corners(supplies=("vddio",)) -> dict:
-    """The PVT-FULL grid on the PDK's `mos_*_mismatch` sections (per-instance mismatch live)."""
-    return pvt_full.corners(supplies, style="explicit", mismatch=True)
+def corners(supplies=("vddio",), stat=False) -> dict:
+    """The PVT-FULL grid on the PDK's `mos_*_mismatch` sections (per-instance mismatch live).
+
+    `stat` is the process-Monte-Carlo grid instead (#520): the one typical-mean bundle
+    `mos_tt_stat` + `res_typ_stat` + `dio_tt_stat` over the 3 supplies x 3 temperatures.
+    """
+    return pvt_full.corners(supplies, style="explicit", mismatch=not stat, stat=stat)
 
 
 # row id -> (netlist, control netlist, analysis step list, MC n, seed)
 ROWS = {}
+
+
+def envelope(netlist: str, corners_block: dict, steps: list, top: list, mc,
+             timeout_s: int = 10, batch: dict | None = None) -> dict:
+    """One `klt sim` request: the batch-fleet envelope every campaign shares.
+
+    `mc` is the `monte_carlo` block, or None for a request with no Monte Carlo (the
+    single-corner sizing sweep), which then carries no `monte_carlo` key at all. `batch`
+    adds a row's own shard plan to the `batch` block; the capacity wait is every
+    campaign's.
+    """
+    return {
+        "engine": "ngspice",
+        "netlist": netlist,
+        "models": {"pdk": "ihp-sg13g2", "lib": LIBM},
+        "corners": corners_block,
+        **({"monte_carlo": mc} if mc else {}),
+        "analysis_steps": steps,
+        "measurements": top,
+        "options": {"stage_model_inputs": True, "fail_on_diagnostic": ["nonconvergence"],
+                    "timeout_s": timeout_s, "keep_artifacts": False,
+                    "osdi_preload": pvt_full.osdi_preload()},
+        "backend": "batch",
+        "batch": {"capacity_wait_s": 1800, **(batch or {})},
+    }
 
 
 def request(row: str, ctl: bool) -> dict:
@@ -37,20 +68,17 @@ def request(row: str, ctl: bool) -> dict:
     steps = spec.get("ctl_steps") if ctl else None
     if steps is None:
         steps = spec["steps"]
-    return {
-        "engine": "ngspice",
-        "netlist": spec["ctl_netlist"] if ctl else spec["netlist"],
-        "models": {"pdk": "ihp-sg13g2", "lib": LIBM},
-        "corners": corners(spec.get("supplies", ("vddio",))),
-        "monte_carlo": {"n": spec["n_ctl" if ctl else "n"], "seed": spec["seed_ctl" if ctl else "seed"], "vary": "mismatch"},
-        "analysis_steps": steps,
-        "measurements": spec["top"],
-        "options": {"stage_model_inputs": True, "fail_on_diagnostic": ["nonconvergence"],
-                    "timeout_s": spec.get("timeout_s", 10), "keep_artifacts": False,
-                    "osdi_preload": pvt_full.osdi_preload()},
-        "backend": "batch",
-        "batch": {"capacity_wait_s": 1800},
-    }
+    mc = {"n": spec["n_ctl" if ctl else "n"], "seed": spec["seed_ctl" if ctl else "seed"],
+          "vary": spec.get("vary", "mismatch")}
+    if "window" in spec:
+        # The per-corner k-sigma window, graded natively by `klt sim` at every corner
+        # (`by_corner[].sigma_window`, `failing_corners`): the declaration DR-0035
+        # section 4 found missing from the 2026-12-05 reports (#518).
+        mc.update(k_sigma=spec["window"], window_scope="per_corner")
+    return envelope(
+        spec["ctl_netlist"] if ctl else spec["netlist"],
+        corners(spec.get("supplies", ("vddio",)), spec.get("stat", False)),
+        steps, spec["top"], mc, spec.get("timeout_s", 10), spec.get("batch"))
 
 
 ROWS["t10"] = {
@@ -160,20 +188,182 @@ def edge_step(meas_card: str, name: str) -> list:
 # crossings of the RX input at mid-rail (data lane A rising vs complement lane B falling for
 # T-15; data A rising vs the center-aligned clock csig=rxc-rxcb rising for T-16). Limits are the
 # row's bound with target_sigma 7 each side (sim/mc/README.md, "Assumptions for ratification").
+#
+# Per-corner draw counts (#518, DR-0035 section 4). `window` declares the 7-sigma window to
+# `klt sim` at every corner; n is chosen so the one-sided 95 % chi-square upper bound on each
+# corner's sigma moves the 7-sigma edge by less than the margin the row grades (from the
+# 2026-12-05 draws, `sim/mc/README.md` "The negative controls on the promoted pad"):
+# T-16's binding margin is -3.37 ps and needs 1.14 ps at n = 1000, the sibling precedent's
+# count (gf180-gate-driver DR-0025); T-15's is +19.83 ps and needs 2.97 ps at n = 200. The
+# seeds are the recorded ones, so each corner's first 20 (T-15) or 40 (T-16) draws are the
+# 2026-12-05 record's draws. `batch` is the shard plan that keeps a campaign to a handful of
+# fleet launches: a stated whole-job bound in place of the serial one (klt 0.10
+# `batch.job_timeout_s`), which at `timeout_s` 10 would cap a job near 348 units, a cap
+# that splits the units, and at most that many shard jobs in flight so each launch waits
+# for fleet capacity on its own budget.
 ROWS["t15"] = {
-    "netlist": "tb_t15.cir", "ctl_netlist": "tb_t15_ctl.cir", "n": 20, "n_ctl": 20, "seed": 4415, "seed_ctl": 4416,
-    "supplies": EDGE_SUPPLIES,
+    "netlist": "tb_t15.cir", "ctl_netlist": "tb_t15_ctl.cir", "n": 200, "n_ctl": 20, "seed": 4415, "seed_ctl": 4416,
+    "supplies": EDGE_SUPPLIES, "window": 7,
+    "batch": {"job_timeout_s": 3300, "max_units_per_job": 9000},
     "steps": edge_step(".meas tran skew TRIG v(dsa) VAL=0 RISE=1 TARG v(dsb) VAL=0 FALL=1", "skew"),
     "top": [{"name": "t15_skew_ps", "expr": "edge.skew*1e12", "unit": "ps",
              "limits": {"min": -60, "max": 60, "target_sigma": 7}}],
 }
 ROWS["t16"] = {
-    "netlist": "tb_t16.cir", "ctl_netlist": "tb_t16_ctl.cir", "n": 40, "n_ctl": 20, "seed": 4420, "seed_ctl": 4421,
-    "supplies": EDGE_SUPPLIES,
+    "netlist": "tb_t16.cir", "ctl_netlist": "tb_t16_ctl.cir", "n": 1000, "n_ctl": 20, "seed": 4420, "seed_ctl": 4421,
+    "supplies": EDGE_SUPPLIES, "window": 7,
+    "batch": {"job_timeout_s": 3300, "max_units_per_job": 7500, "max_concurrent_jobs": 3},
     "steps": edge_step(".meas tran dly TRIG v(dsa) VAL=0 RISE=1 TARG v(csig) VAL=0 RISE=1", "dly"),
     "top": [{"name": "t16_dev_from_half_ui_ps", "expr": "(edge.dly-0.5e-9)*1e12", "unit": "ps",
              "limits": {"min": -30, "max": 30, "target_sigma": 7}}],
 }
+
+
+# Single-edge TX-output skew benches (#136). Same measurement as T-15/T-16 but at the TX pad node
+# (near-side output: driver + pad ESD, no channel, no receiver). T-13: lane A rises vs complement lane
+# B falls; T-14: data A rises vs the center-aligned clock pair (padc - padcb) rises 500 ps later.
+# Limits are the row's bound (0.04 / 0.02 UI at 1 Gb/s = 40 / 20 ps) with target_sigma 7 each side.
+ROWS["t13"] = {
+    "netlist": "tb_t13.cir", "ctl_netlist": "tb_t13_ctl.cir", "n": 20, "n_ctl": 20, "seed": 4413, "seed_ctl": 4414,
+    "supplies": ("vdd_atx", "vdd_btx"),
+    "steps": edge_step(".meas tran skew TRIG v(dsa) VAL=0 RISE=1 TARG v(dsb) VAL=0 FALL=1", "skew"),
+    "top": [{"name": "t13_skew_ps", "expr": "edge.skew*1e12", "unit": "ps",
+             "limits": {"min": -40, "max": 40, "target_sigma": 7}}],
+}
+ROWS["t14"] = {
+    "netlist": "tb_t14.cir", "ctl_netlist": "tb_t14_ctl.cir", "n": 20, "n_ctl": 20, "seed": 4418, "seed_ctl": 4419,
+    "supplies": ("vdd_atx", "vdd_ctx"),
+    "steps": edge_step(".meas tran dly TRIG v(dsa) VAL=0 RISE=1 TARG v(csig) VAL=0 RISE=1", "dly"),
+    "top": [{"name": "t14_dev_from_half_ui_ps", "expr": "(edge.dly-0.5e-9)*1e12", "unit": "ps",
+             "limits": {"min": -20, "max": 20, "target_sigma": 7}}],
+}
+
+# --- T-15 process Monte Carlo and four-lane edge coverage (#520) -----------------------------
+# Two more requests close the item 6 coverage gaps #495 left open, both on the nominal channel
+# (CH-3MM-RC) and the DR-0035 pad, neither with a negative control of its own (the DR-0035 control
+# stays the detection evidence for the bench they reuse).
+#   t15_proc  tb_t15.cir unchanged, process-statistical sections (`mos_tt_stat`, `res_typ_stat`,
+#             `dio_tt_stat`; the PDK's one process-Monte-Carlo set, typical mean) with
+#             `vary: "process"`, over the 9 PVT-FULL supply x temperature points. Global
+#             parameters only: every lane in a draw sees the same process point, mismatch is
+#             off (the _stat sections carry no per-instance subcircuits; #495 has it).
+#   t15_arr   tb_t15_arr.cir (`t15_arr_deck`): two rising and two falling lanes, so one draw
+#             yields the rise/rise, fall/fall and two rise/fall pair skews, on the 45-corner
+#             mismatch grid of the #495 record.
+EDGE_PAIRS = (("rf", "dsa", "RISE", "dsb", "FALL"),     # the #495 pair: falling B minus rising A
+              ("rf2", "dsa2", "RISE", "dsb2", "FALL"),  # a second, independent rise/fall pair
+              ("rr", "dsa", "RISE", "dsa2", "RISE"),    # rising minus rising
+              ("ff", "dsb", "FALL", "dsb2", "FALL"))    # falling minus falling
+ARR_CARDS = (
+    "Vpa pa 0 dc 0 pwl(0 0 2n 0 2.1n 1 6n 1)",
+    "Vpb pb 0 dc 1 pwl(0 1 2n 1 2.1n 0 6n 0)",
+    "Bda da 0 V = v(pa)*v(vdd_atx)",
+    "Bdb db 0 V = v(pb)*v(vdd_btx)",
+    "Bda2 da2 0 V = v(pa)*v(vdd_atx)",
+    "Bdb2 db2 0 V = v(pb)*v(vdd_btx)",
+    "Xa da douta rxa vdd_atx vdd_arx lane",
+    "Xb db doutb rxb vdd_btx vdd_brx lane",
+    "Xa2 da2 douta2 rxa2 vdd_atx vdd_arx lane",
+    "Xb2 db2 doutb2 rxb2 vdd_btx vdd_brx lane",
+    "Bdsa dsa 0 V = v(rxa) - 0.5*v(vdd_arx)",
+    "Bdsb dsb 0 V = v(rxb) - 0.5*v(vdd_brx)",
+    "Bdsa2 dsa2 0 V = v(rxa2) - 0.5*v(vdd_arx)",
+    "Bdsb2 dsb2 0 V = v(rxb2) - 0.5*v(vdd_brx)",
+)
+
+
+def t15_arr_deck() -> str:
+    """tb_t15_arr.cir: the T-15 bench's cell, channel and supply cards (copied from tb_t15.cir
+    up to its last supply source, so a change there reaches this bench) plus four lanes.
+    Lanes A and A2 (rising) share the `atx`/`arx` rails and B and B2 (falling) the `btx`/`brx`
+    rails; each lane has its own mismatch draw."""
+    lines = (HERE / "tb_t15.cir").read_text().splitlines()
+    last = [i for i, l in enumerate(lines) if l.startswith("Vdd_crx ")]
+    if len(last) != 1 or lines[0].split(" -- ")[0] != "* tb_t15.cir":
+        raise SystemExit("tb_t15_arr.cir: tb_t15.cir lost its Vdd_crx card or its header anchor")
+    head = ("* tb_t15_arr.cir -- T-15 skew over four lanes: A and A2 rise, B and B2 fall at 2 ns "
+            "(#520). Pairs: rf = B-A, rf2 = B2-A2, rr = A2-A, ff = B2-B. Generated by gen_mc.py; do not edit.")
+    return "\n".join([head, *lines[1:last[0] + 1], *ARR_CARDS]) + "\n"
+
+
+ROWS["t15_proc"] = {
+    "netlist": "tb_t15.cir", "n": 100, "seed": 4430, "vary": "process", "stat": True,
+    "supplies": EDGE_SUPPLIES, "steps": ROWS["t15"]["steps"], "top": ROWS["t15"]["top"],
+}
+ROWS["t15_arr"] = {
+    "netlist": "tb_t15_arr.cir", "n": 20, "seed": 4431,
+    "supplies": EDGE_SUPPLIES,
+    "steps": [{"name": "edge", "analysis": {"kind": "tran", "args": "2p 5n 0 5p"}, "alter": {},
+               "measurements": [{"name": n, "unit": "s",
+                                 "spice": f".meas tran {n} TRIG v({a}) VAL=0 {ea}=1 TARG v({b}) VAL=0 {eb}=1"}
+                                for n, a, ea, b, eb in EDGE_PAIRS]}],
+    "top": [{"name": f"t15_{n}_ps", "expr": f"edge.{n}*1e12", "unit": "ps",
+             "limits": {"min": -60, "max": 60, "target_sigma": 7}} for n, *_ in EDGE_PAIRS],
+}
+
+
+# --- T-15 / T-16 negative-control sizing sweep (#493, DR-0035) --------------------------
+# The two skew controls seed one extra capacitor in `lane_deg` (edge_lane_deg.inc). Its node
+# and size come from a sweep, not a guess: `tb_t1{5,6}_ctl_sizing.cir` is the control bench
+# with that capacitor on two parameters, and the two sizing requests sweep them at one PVT
+# corner (mos_tt, 1.20 V, 27 C, no Monte Carlo) through `corners.params`:
+#   cdeg_rxi   extra capacitance at the receiver input node rxi, behind XResd -- the node the
+#              2026-11-10 controls seeded (500 fF)
+#   cpad_rxp   extra capacitance at the receiver pad node rxp, the node both benches measure
+# (0, 0) is the healthy lane. The sweep decks are derived from the control decks, each
+# change one anchored substitution (`gen_common.seed`), so an edit to `lane_deg` or to a
+# control bench that is not carried here fails --check (the tb_t10_ctl pattern, #202): the
+# sizing record stays a sweep of the bench the controls run. Which point the controls were
+# sized at is sim/mc/README.md, "The negative controls on the promoted pad".
+SIZING_ROWS = ("t15", "t16")
+DEG_CAP = "Cdeg  rxp 0 1.5p"
+SIZING_CAPS = ("Cxi   rxi 0 {cdeg_rxi}", "Cxp   rxp 0 {cpad_rxp}")
+# (cdeg_rxi, cpad_rxp) in pF: the healthy lane, the old node at 1x to 16x its 2026-11 size,
+# then the measured node.
+SIZING_PF = ((0, 0), (0.5, 0), (1, 0), (2, 0), (4, 0), (8, 0),
+             (0, 0.25), (0, 0.5), (0, 1), (0, 1.5), (0, 2), (0, 3), (0, 4))
+SIZING_HEADER = """{subject}
+* NEGATIVE-CONTROL SIZING SWEEP (not design evidence, not a graded record): {ctl} with the
+* degraded lane's seeded capacitor (`{cap}` in edge_lane_deg.inc) on two parameters, swept by
+* corners.params at one corner:
+*   cdeg_rxi  extra capacitance at the receiver input node rxi, behind XResd (the node the
+*             2026-11-10 control seeded, 500 fF)
+*   cpad_rxp  extra capacitance at the receiver pad node rxp, the node the bench measures
+* (cdeg_rxi, cpad_rxp) = (0, 0) is the healthy lane. Generated by gen_mc.py; do not edit."""
+
+
+def sizing_deck(row: str, ctl_text: str) -> str:
+    """`ctl_text` (the freshly generated `tb_<row>_ctl.cir`, never the file on disk, which a
+    regeneration has not yet rewritten) with `lane_deg` inlined and its seeded capacitor on two
+    parameters."""
+    what = f"tb_{row}_ctl_sizing.cir"
+    ctl = ROWS[row]["ctl_netlist"]
+    lane = "\n".join(line for line in (HERE / "edge_lane_deg.inc").read_text().splitlines()
+                     if not line.startswith("*"))           # the control lane's own header
+    lane = gen_common.seed(lane, ".include edge_lane.inc\n", "", what)
+    lane = gen_common.seed(lane, ".subckt lane_deg ", ".subckt lane_deg_sizing ", what)
+    lane = gen_common.seed(lane, ".ends lane_deg", ".ends lane_deg_sizing", what)
+    lane = gen_common.seed(lane, DEG_CAP, "\n".join(SIZING_CAPS), what)
+    lines = ctl_text.splitlines()
+    head = 0
+    while head < len(lines) and lines[head].startswith("*"):
+        head += 1                                     # the control header; the sweep has its own
+    subject = lines[0].split("; NEGATIVE CONTROL")[0].replace(ctl, what, 1)
+    deck = SIZING_HEADER.format(subject=subject, ctl=ctl, cap=DEG_CAP) + "\n" \
+        + gen_common.seed("\n".join(lines[head:]), ".include edge_lane_deg.inc",
+                          ".include edge_lane.inc\n.param cdeg_rxi=0 cpad_rxp=0", what)
+    deck = gen_common.seed(deck, " lane_deg\n", " lane_deg_sizing\n", what)
+    return deck + "\n" + lane + "\n"
+
+
+def sizing_request(row: str) -> dict:
+    """The control bench at one PVT corner, `corners.params` over the two seeded nodes."""
+    spec = ROWS[row]
+    block = pvt_full.corners(spec["supplies"], style="explicit", only=("tt",),
+                             supply_v=[1.2], temperature_c=[27])
+    block["params"] = {name: [v * 1e-12 if v else 0 for v in values]
+                       for name, values in zip(("cdeg_rxi", "cpad_rxp"), zip(*SIZING_PF))}
+    return envelope(f"tb_{row}_ctl_sizing.cir", block, spec["steps"], spec["top"], None)
 
 
 # T-19 receiver capture window (#138): swept-offset single transient, see capture_window/gen_t19.py.
@@ -199,11 +389,17 @@ def outputs() -> dict:
     out = {}
     for row in ROWS:
         for ctl in (False, True):
+            if ctl and "ctl_netlist" not in ROWS[row]:
+                continue
             p = HERE / ROWS[row].get("dir", ".") / f"request_{row}{'_ctl' if ctl else ''}.json"
             out[p] = json.dumps(request(row, ctl), indent=2) + "\n"
     out[HERE / "tb_t10_ctl.cir"] = tb_t10_ctl()
+    out[HERE / "tb_t15_arr.cir"] = t15_arr_deck()
     for row in LANE_CTL:
         out[HERE / ROWS[row]["ctl_netlist"]] = lane_ctl(row)
+    for row in SIZING_ROWS:
+        out[HERE / f"tb_{row}_ctl_sizing.cir"] = sizing_deck(row, out[HERE / ROWS[row]["ctl_netlist"]])
+        out[HERE / f"request_{row}_ctl_sizing.json"] = json.dumps(sizing_request(row), indent=2) + "\n"
     return out
 
 
