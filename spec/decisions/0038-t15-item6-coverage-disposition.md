@@ -113,13 +113,22 @@ today, what bounds what, and which issue owns the route to a number.
    3.4e-14 about 1.0520, against σ ≈ 0.025 (the expected 0.0247) for the well-formed form. The
    probe is committed as `sim/mc/probe_muew_frozen.cir` (one `ngspice -b`, seeded `setseed 1`, so it
    reproduces exactly: 3.420342e-14 and 2.493945e-02). So pmos `muew` is held at
-   nominal in the `-proc` and `-arr` draws, and a scan of all six pinned `*stat*.lib` files
-   finds no other non-3-argument `gauss(`. Freezing one of 17 pmos parameters can only
-   *narrow* the sampled spread, so unlike the scaling above its direction is known: the 1.54 to
-   2.90 ps spread, +15.29 ps, +38.57 ps and the 5.81 ps / 2.16x / 3.78 ps / 1.30x tolerances
-   read **high** (optimistic) relative to a PDK in which `muew` varied as written. The
+   nominal in the `-proc` draws, the only record that selects `mos_tt_stat`, where the line
+   lives (`cornerMOSlv.lib:203`). The `-arr` record varies `mos_<corner>_mismatch` sections
+   (`monte_carlo.vary: "mismatch"`), which include no `*stat*.lib`, so there `muew` is not a
+   drawn parameter at all and takes its corner value; the freeze does not touch the `-arr`
+   mismatch sigma, the +20.16 ps four-pair margin or the break-even figures built from them. A
+   scan of all six pinned `*stat*.lib` files finds no other non-3-argument `gauss(`. Freezing
+   one of 17 pmos parameters can only *narrow* the sampled process spread, so unlike the scaling
+   above its direction is known: the 1.54 to 2.90 ps spread would read **wider** if `muew`
+   varied as written, and the figures that fold the process sigma in, the +15.29 ps quadrature
+   margin, the +38.57 ps margin and the 2.16x / 1.30x ratios, read **high** (optimistic). The 5.81 ps
+   and 3.78 ps break-even figures are **unchanged** by the frozen parameter: `break_even()` in
+   `summarize_t15_coverage.py` is a threshold on the process sigma computed from the `-arr`
+   mismatch sigma and the 7σ gate alone, with no process-sigma term (the ratios divide by the
+   process sigma; the ps figures do not). The
    sampled-to-stated RSS does not move (pmos 1.5621 with all 17 parameters, 1.5622 with `muew`
-   frozen; nmos 0.9571 and 0.9582), so the 1.56 and 0.96 above stand. The tolerances' inherited
+   frozen; nmos 0.9571 and 0.9582), so the 1.56 and 0.96 above stand. The ratio tolerances' inherited
    assumptions include this frozen parameter beside the |`_norm`|·`a` scaling, and it is owned
    by #542.
 
