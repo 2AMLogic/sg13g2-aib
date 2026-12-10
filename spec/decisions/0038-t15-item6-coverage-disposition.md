@@ -110,7 +110,9 @@ today, what bounds what, and which issue owns the route to a number.
    `gauss(sg13g2_lv_pmos_muew_norm, 0.0235  num_sigmas)`, missing the comma every one of the
    other 16 lines in that file has. ngspice reads the malformed two-argument form as a frozen
    value: probed under the same ngspice-47 (2000 draws, `_norm` 1.0520, `a` 0.0235) it gave σ
-   3.4e-14 about 1.0520, against σ ≈ 0.025 (the expected 0.0247) for the well-formed form. So pmos `muew` is held at
+   3.4e-14 about 1.0520, against σ ≈ 0.025 (the expected 0.0247) for the well-formed form. The
+   probe is committed as `sim/mc/probe_muew_frozen.cir` (one `ngspice -b`, seeded `setseed 1`, so it
+   reproduces exactly: 3.420342e-14 and 2.493945e-02). So pmos `muew` is held at
    nominal in the `-proc` and `-arr` draws, and a scan of all six pinned `*stat*.lib` files
    finds no other non-3-argument `gauss(`. Freezing one of 17 pmos parameters can only
    *narrow* the sampled spread, so unlike the scaling above its direction is known: the 1.54 to

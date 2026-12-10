@@ -1,0 +1,34 @@
+* Malformed two-argument gauss() (PDK sg13g2_moslv_stat.lib:63, pmos muew) vs the well-formed form
+* (DR-0038 decision 2, Judge blocking item on the frozen-muew measurement).
+* The PDK writes pmos muew as gauss(sg13g2_lv_pmos_muew_norm, 0.0235  num_sigmas), missing a comma;
+* every other line is gauss(<p>_norm, a, n). Both forms are sampled here about 1.0520 with a = 0.0235,
+* 2000 draws each.
+* Run: ngspice -b sim/mc/probe_muew_frozen.cir (one run, no corner grid). Seeded (setseed 1), so it
+* reproduces exactly under ngspice-47: dm = 3.420342e-14 (frozen), dw = 2.493945e-02, mm = 1.052000e+00.
+.param pm=1.0520
+.param pw=1.0520
+V1 m 0 dc {pm}
+V2 w 0 dc {pw}
+R1 m 0 1k
+R2 w 0 1k
+.control
+setseed 1
+let ng = 2000
+let sm = unitvec(ng)
+let sw = unitvec(ng)
+let i = 0
+while i < ng
+  alterparam pm = gauss(1.0520,0.0235)
+  alterparam pw = gauss(1.0520,0.0235,1)
+  reset
+  op
+  let sm[i] = v(m)
+  let sw[i] = v(w)
+  let i = i + 1
+end
+let dm = stddev(sm)
+let dw = stddev(sw)
+let mm = mean(sm)
+print dm dw mm
+.endc
+.end
