@@ -2,7 +2,7 @@
 
 **Status**: proposed, for ratification by the merge of the pull request that carries it
 (DR-0001, issue #535). The builder does not ratify it.
-**Numbering**: DR-0038. Checked against `origin/main` @ `2db89d1` (latest record `0037`; `0036`
+**Numbering**: DR-0038. Checked against `origin/main` @ `97c201e` (latest record `0037`; `0036`
 and `0037` are merged) and the open pull requests: `0021` is held by #201 (`0019` is merged).
 `0038` is free. Evidence written under this number keeps it if the record is renumbered
 (DR-0031's rule).
@@ -84,9 +84,10 @@ today, what bounds what, and which issue owns the route to a number.
      parameters with |`_norm`| > 1 and narrower for |`_norm`| < 1; the direction per parameter
      is set by its `_norm`, and this record does not claim a net direction for the 1.54 to
      2.90 ps spread. That spread is the measured behaviour of the model as ngspice samples it,
-     which is what the Monte Carlo records. The two scalings that matter most are pmos `ctl`
-     (|`_norm`| 1.957, so sampled σ is 1.957x the stated one) and nmos `thesatlw` (0.613x);
-     summed in quadrature over each device's parameters (an unweighted RSS, not a delay
+     which is what the Monte Carlo records. What drives the pmos ratio is pmos `dphibw`
+     (`a` 1.4858, `_norm` −1.58), about 96 % of the sampled RSS²; pmos `ctl` has the largest
+     |`_norm`| (1.957) but only about 2.4 % of it, and the smallest pmos scaling is `thesatlw`
+     (0.551). Summed in quadrature over each device's parameters (an unweighted RSS, not a delay
      sensitivity) the sampled-to-stated ratio is 1.56 for pmos and 0.96 for nmos. Because the
      two devices move in opposite directions, **the 1.54 to 2.90 ps typical-mean spread, the
      +15.29 ps quadrature margin, the +38.57 ps process-Monte-Carlo margin the manifest gap and
@@ -101,8 +102,8 @@ today, what bounds what, and which issue owns the route to a number.
    `gauss(sg13g2_lv_pmos_muew_norm, 0.0235  num_sigmas)`, missing the comma every one of the
    other 16 lines in that file has. ngspice reads the malformed two-argument form as a frozen
    value: probed under the same ngspice-47 (2000 draws, `_norm` 1.0520, `a` 0.0235) it gave σ
-   3.4e-14 about 1.0520, against σ 0.0252 for the well-formed form. So pmos `muew` is held at
-   nominal in the `-proc` and `-arr` draws, and a scan of all seven pinned `*stat*.lib` files
+   3.4e-14 about 1.0520, against σ ≈ 0.025 (the expected 0.0247) for the well-formed form. So pmos `muew` is held at
+   nominal in the `-proc` and `-arr` draws, and a scan of all six pinned `*stat*.lib` files
    finds no other non-3-argument `gauss(`. Freezing one of 17 pmos parameters can only
    *narrow* the sampled spread, so unlike the scaling above its direction is known: the 1.54 to
    2.90 ps spread, +15.29 ps, +38.57 ps and the 5.81 ps / 2.16x / 3.78 ps / 1.30x tolerances
