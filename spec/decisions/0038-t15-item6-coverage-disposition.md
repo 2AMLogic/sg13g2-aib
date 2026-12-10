@@ -159,9 +159,9 @@ today, what bounds what, and which issue owns the route to a number.
    `ss`, `ff`). No fixed multiple of `a` describes the corners. Only
    `cornerDIO.lib` itself labels its corners −3σ and +3σ. "The process
    sigma at ss" is not a quantity the model has. Nor is a process point near ss a draw the
-   typical-mean Monte Carlo samples: each of the 17 parameters per device is an independent
-   `gauss`, so an ss-like draw (all parameters near their −3σ end at once) has probability of
-   order Φ(−3)^17, which no 100-draw run reaches. The Monte Carlo samples the *uncorrelated*
+   typical-mean Monte Carlo samples: the corner is a fixed, correlated shift of the parameters
+   (not a common −3σ endpoint, per the distances above), while each Monte Carlo parameter is an
+   independent `gauss` about the mean. No probability is claimed for an ss-like draw. The Monte Carlo samples the *uncorrelated*
    spread about the mean; the corner sets carry the *correlated* shift. The defensible
    construction is therefore the one below: the fixed-corner mean shift plus the typical-mean
    spread in quadrature. A sigma centred anywhere else would be a model this repo made up. **Decision:** none is made up. What bounds the row instead: the fixed

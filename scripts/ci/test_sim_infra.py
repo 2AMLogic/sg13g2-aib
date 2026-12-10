@@ -237,6 +237,61 @@ class T15CoverageBreakEvenTests(unittest.TestCase):
     def test_a_point_the_mismatch_sigma_already_fails_has_no_tolerance(self):
         self.assertEqual(self.s.break_even(0.0, self.s.LIMIT_PS / self.s.SIGMA + 1.0), 0.0)
 
+    def test_a_mean_that_has_used_the_budget_has_no_tolerance_at_either_sign(self):
+        for mu in (74.0, -74.0, 60.0, -60.0):
+            self.assertEqual(self.s.break_even(mu, 0.0), 0.0)
+            self.assertEqual(self.s.break_even(mu, 3.0), 0.0)
+            self.assertLess(self.s.margin(mu, 0.0), 1e-9)
+        # the same through the 95 % bound, and through combined(): the failing corner surfaces
+        self.assertEqual(self.s.break_even(130.0, self.s.sd_ub95(20, 1.0)), 0.0)
+        for mu in (130.0, -130.0):
+            proc, arr = self._reports(proc_sd=2.0, arr={("tt", 3.0), ("ss", 1.0)}, mu=mu)
+            r = self.s.combined(proc, arr)["t15_x_ps"]
+            self.assertEqual(r["min_break_even_process_sigma_ps"], 0.0)
+            self.assertEqual(r["min_break_even_ub95_process_sigma_ps"], 0.0)
+            self.assertEqual(r["min_break_even_ratio"], 0.0)
+            self.assertLess(r["min_margin_7sigma_rss_ps"], 0.0)
+
+    @staticmethod
+    def _reports(proc_sd, arr, mu=10.0, n=20, pvt="vdd_core=1.080/27C"):
+        def rep(rows):
+            return {"measurements": [{"name": "t15_x_ps", "monte_carlo": {"by_corner": [
+                {"corner_id": f"{c}/{pvt}", "n": n, "mean": mu, "stddev": sd}
+                for c, sd in rows]}}]}
+        return rep([("tt", proc_sd)]), rep(sorted(arr))
+
+    def test_an_unavailable_ratio_keeps_the_rest_of_the_summary(self):
+        # zero process sigma: ratios unavailable, ps tolerances and margins still reported
+        proc, arr = self._reports(proc_sd=0.0, arr={("tt", 3.0), ("ss", 4.0)})
+        r = self.s.combined(proc, arr)["t15_x_ps"]
+        self.assertIsNone(r["min_break_even_ratio"])
+        self.assertIsNone(r["min_break_even_ub95_ratio"])
+        self.assertIsNone(r["min_break_even_ratio_at"])
+        self.assertGreater(r["min_break_even_process_sigma_ps"], 0.0)
+        self.assertIsNotNone(r["min_margin_7sigma_rss_ps"])
+        self.assertEqual(r["ss_over_tt_mismatch_sigma_ratio"], [1.33, 1.33])
+        # zero tt mismatch sigma: that pair drops out; with no other pair the range is null
+        proc, arr = self._reports(proc_sd=2.0, arr={("tt", 0.0), ("ss", 4.0)})
+        r = self.s.combined(proc, arr)["t15_x_ps"]
+        self.assertIsNone(r["ss_over_tt_mismatch_sigma_ratio"])
+        self.assertGreater(r["min_break_even_ratio"], 0.0)
+        # no ss row at all (tt only): no pair, no crash
+        proc, arr = self._reports(proc_sd=2.0, arr={("tt", 3.0)})
+        r = self.s.combined(proc, arr)["t15_x_ps"]
+        self.assertIsNone(r["ss_over_tt_mismatch_sigma_ratio"])
+        self.assertGreater(r["min_break_even_ratio"], 0.0)
+
+    def test_a_point_without_a_ratio_does_not_hide_one_with_a_ratio(self):
+        # two PVT points, zero process sigma at one: the other still sets the minimum ratio
+        proc = {"measurements": [{"name": "t15_x_ps", "monte_carlo": {"by_corner": [
+            {"corner_id": "tt/a=1/27C", "n": 100, "mean": 0.0, "stddev": 0.0},
+            {"corner_id": "tt/a=1/125C", "n": 100, "mean": 0.0, "stddev": 2.0}]}}]}
+        arr = {"measurements": [{"name": "t15_x_ps", "monte_carlo": {"by_corner": [
+            {"corner_id": "tt/a=1/27C", "n": 20, "mean": 10.0, "stddev": 3.0},
+            {"corner_id": "tt/a=1/125C", "n": 20, "mean": 10.0, "stddev": 3.0}]}}]}
+        r = self.s.combined(proc, arr)["t15_x_ps"]
+        self.assertEqual(r["min_break_even_ratio_at"], "tt 1V 125C")
+
     def test_the_committed_records_carry_the_documented_tolerance(self):
         proc = self.s.load(self.s.HERE / self.s.RECORDS[0])
         arr = self.s.load(self.s.HERE / self.s.RECORDS[1])
