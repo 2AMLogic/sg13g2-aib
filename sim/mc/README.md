@@ -17,9 +17,30 @@ on the pad cell that predates the XResd change in `e47bb80` and DR-0031 (`dpante
 closure rule provisional.
 
 Item `6.analog` cites the 2026-12-10 T-13 and T-14 records (both unmet on the pooled gate), declares gaps for T-15 (statistical coverage open) and for T-16
-(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The T-15 and T-16 requests enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Issue #524 tracks resistor and diode mismatch (T-15 and T-16). Layout-dependent 20-lane column skew and process sigma off typical mean are declared not covered, with their reasons, in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) (#541 and #542; "What #535 left declared" below). T-19 fails because the adopted
+(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The recorded T-15 and T-16 fixed-corner pair campaigns enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Issue #524 tracks resistor and diode mismatch (T-15 and T-16). Layout-dependent 20-lane column skew and process sigma off typical mean are declared not covered, with their reasons, in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) (#541 and #542; "What #535 left declared" below). T-19 fails because the adopted
 cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
 ss/sf corners. Issue #190 tracks the output stage.
+
+## T-15 and T-16 resistor mismatch (#524)
+
+`request_t15_rmm.json` and `request_t16_rmm.json` select MOS and poly-resistor
+mismatch on the modeled CH-3MM-RC channel. Each request keeps its MOS-only
+bench, seed and per-corner 7σ window. The grid covers tt, ss, ff, sf and fs
+at 1.08, 1.20 and 1.32 V and −40, 27 and 125 °C. T-15 requests 200 draws per
+corner against ±60 ps. T-16 requests 1,000 against ±30 ps. Both campaigns
+await batch records. The wire-bond test configuration is outside their scope.
+
+In IHP-Open-PDK v0.3.0, `res_typ_mismatch`, `res_wcs_mismatch` and
+`res_bcs_mismatch` load `resistors_mod_mismatch.lib`. Its `rppd` subcircuit
+varies sheet resistance, width and length per instance, including the TX
+series resistors `XRsp`/`XRsn` and the pad resistor `XResd`. The pad clamp
+`diodevdd_2kv` uses fixed diode models in `sg13g2_esd.lib`. The sections in
+`cornerDIO.lib` apply to the Schottky device. The PDK provides no per-instance
+pad-diode mismatch model. [Upstream model and reporting gap](https://github.com/2AMLogic/klayout-tools/issues/9479)
+
+Run each request on a batch-enabled host with `--backend batch --wait-for-capacity 600`.
+Use the one-sided 95% upper bound on each corner's sample sigma for the
+graded margin (`limit − |mean| − 7 × upper_sigma`, DR-0037).
 
 ## Method
 

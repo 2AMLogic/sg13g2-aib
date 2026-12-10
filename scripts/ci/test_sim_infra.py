@@ -201,6 +201,30 @@ class PvtFullTableTests(unittest.TestCase):
         self.assertEqual(e["sections"][0], {"lib": self.pvt.LIB_MOS, "section": "mos_ss_mismatch"})
         self.assertEqual([s["section"] for s in e["sections"][1:]], ["res_wcs", "dio_ss"])
 
+    def test_pair_skew_resistor_mismatch_requests(self):
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        import gen_mc
+        files = gen_mc.outputs()
+        for row in ("t15", "t16"):
+            with self.subTest(row=row):
+                expected = json.loads(files[gen_mc.HERE / f"request_{row}.json"])
+                for corner in expected["corners"]["process"]:
+                    corner["sections"][1]["section"] += "_mismatch"
+                actual = json.loads(files[gen_mc.HERE / f"request_{row}_rmm.json"])
+                self.assertEqual(actual, expected)
+                self.assertEqual(self.pvt.check_corners(actual["corners"]), [])
+
+    def test_mismatch_sections_must_match_family_and_corner(self):
+        grid = self.pvt.corners(["vddio"], mismatch=True, res_mismatch=True, only=("ss",))
+        sections = grid["process"][0]["sections"]
+        sections[1]["section"] = "res_typ_mismatch"
+        self.assertTrue(self.pvt.check_corners(grid))
+        sections[1]["section"] = "res_wcs_mismatch"
+        sections[2]["section"] = "dio_ss_mismatch"
+        self.assertTrue(self.pvt.check_corners(grid))
+        with self.assertRaises(ValueError):
+            self.pvt.process(stat=True, res_mismatch=True)
+
     def test_diode_follows_the_mos_corner(self):
         # sim/README.md: the resistor and diode sections follow the MOS corner
         self.assertEqual({c: d for c, (_, d) in self.pvt.PROCESS.items()},
