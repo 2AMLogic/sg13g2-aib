@@ -108,7 +108,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:ce90f1d37fdc4be35aec86c88f0da13ec8700b3ae232d14b5de090d6d6c5314b"
+          "content_hash": "sha256:85686d02f221260cedb29b168a789398404b2ea71fc2d9375da43c9db4a951ee"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
@@ -139,11 +139,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:329aa069cd437b86e80e9221688606c357f0db22b88192ab72d5515e0a93bb36"
+      "content_hash": "sha256:12dbc27d13e5dea5e28e0cf8886e158fabbcc2626508689d7f28d7ae3b2f13a6"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:329aa069cd437b86e80e9221688606c357f0db22b88192ab72d5515e0a93bb36"
+      "content_hash": "sha256:12dbc27d13e5dea5e28e0cf8886e158fabbcc2626508689d7f28d7ae3b2f13a6"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -260,11 +260,11 @@
       },
       {
         "id": "T-13",
-        "gap": "no campaign yet; tracked in #136"
+        "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded Nov 12 pad (4.5 µm dpantenna, 2 µm XResd, TX driving PADI; the current cell has diodevdd_2kv and 1 µm XResd, TX driving PAD, DR-0031, and a conducting diodevdd_2kv secondary clamp on PADI, DR-0034). #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
       },
       {
         "id": "T-14",
-        "gap": "no campaign yet; tracked in #136"
+        "gap": "Current-pad TX skew remains unmeasured. The archived November 12 FAIL is an unloaded single-pair simulation on the superseded Nov 12 pad (4.5 µm dpantenna, 2 µm XResd, TX driving PADI; the current cell has diodevdd_2kv and 1 µm XResd, TX driving PAD, DR-0031, and a conducting diodevdd_2kv secondary clamp on PADI, DR-0034). #447 tracks current-pad reruns. CH needs near-side channel loading and TC needs separate array evidence."
       },
       {
         "id": "T-15",
