@@ -3,7 +3,7 @@
 **Status**: proposed, for ratification by the merge of the pull request that carries it
 (DR-0001, issue #535). The builder does not ratify it.
 **Numbering**: DR-0038. Checked against `origin/main` @ `2db89d1` (latest record `0037`; `0036`
-and `0037` are merged) and the open pull requests: `0019` is held by #168 and `0021` by #201.
+and `0037` are merged) and the open pull requests: `0021` is held by #201 (`0019` is merged).
 `0038` is free. Evidence written under this number keeps it if the record is renumbered
 (DR-0031's rule).
 **Rows**: T-15 (`SIM-MC`). **Amends**: nothing. No Target, Fallback or Stretch cell moves, no
@@ -87,7 +87,8 @@ today, what bounds what, and which issue owns the route to a number.
      summed in quadrature over each device's parameters (an unweighted RSS, not a delay
      sensitivity) the sampled-to-stated ratio is 1.56 for pmos and 0.96 for nmos. Because the
      two devices move in opposite directions, **the 1.54 to 2.90 ps typical-mean spread, the
-     +15.29 ps quadrature margin and the 2.16x / 1.30x tolerances below are each conditional on
+     +15.29 ps quadrature margin, the +38.57 ps process-Monte-Carlo margin the manifest gap and
+     `sim/mc/README.md` quote, and the 2.16x / 1.30x tolerances below are each conditional on
      this scaling: they describe a spread sampled at |`_norm`|·`a`, not at the PDK's stated 1σ,
      and are not "the process spread" of the PDK's own definition.** The tolerances' inherited
      assumptions (below) therefore include it. Whether the scaling is intended by the PDK is
@@ -97,9 +98,10 @@ today, what bounds what, and which issue owns the route to a number.
    The PDK's process model is therefore one distribution about the typical mean, and its fixed
    corners are correlated worst- and best-case parameter sets (`cornerMOSlv.lib` labels `ss`
    worst case and `ff` best case). Their distance from tt is about 3·`a` only for five of the six
-   `_norm` = 1.0 parameters (`vfbo` does not shift at all). For the fitted parameters it
-   depends on device and corner, computed as |corner − tt|/`a` over all 17 parameters of each of
-   the two lv devices (34 in all; zero-shift parameters included, one convention throughout):
+   `_norm` = 1.0 nmos parameters and five of the eight pmos ones; `vfbo` does not shift in
+   either device, and of the other two pmos ones `dphiblw` does not shift at either corner and
+   `thesatlw` not at `ss`. It depends on device and corner, computed as |corner − tt|/`a` over
+   all 17 parameters of each of the two lv devices (34 in all; zero-shift parameters included, one convention throughout):
    0.00 to 4.57 for nmos at `ss`, 0.00 to 4.42 for nmos at `ff`, 0.00 to 3.89 for pmos at `ss`
    and 0.00 to 6.00 for pmos at `ff`. The zeros are the parameters a corner does not move
    (`vfbo` in both devices; pmos `dphiblw` at both corners and `thesatlw` at `ss`); with them
