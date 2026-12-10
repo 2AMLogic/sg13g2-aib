@@ -6,18 +6,17 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 | Row | Status | Where |
 |---|---|---|
 | T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
-| T-13 data-to-data skew (TX output) | historical pooled FAIL on the superseded pad; current-pad gap (#447) | `records/20261112T080126Z-t13/` |
-| T-14 data-to-clock skew (TX output) | historical pooled FAIL on the superseded pad; current-pad gap (#447) | `records/20261112T080126Z-t14/` |
+| T-13 data-to-data skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window holds at 45 of 45** (#447) | `records/20261210T000625Z-t13/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t13/` stays as append-only evidence) |
+| T-14 data-to-clock skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window misses at 3 of 45** (#447) | `records/20261210T000625Z-t14/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t14/` stays as append-only evidence) |
 | T-15 RX data-to-data skew (CH) | **pair gate passes: MOS mismatch, process MC, four edge combinations** (#535 open) | `records/20261208T151641Z-t15/` (200 draws per corner with the per-corner window declared), `records/20261208T144647Z-t15-proc/`, `records/20261208T144647Z-t15-arr/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersede `records/20261123T093311Z-t15/` and `records/20261205T103200Z-t15/`, which stay as append-only evidence) |
 | T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet at 2 of 45 corners** | `records/20261208T151641Z-t16/` (1000 draws per corner with the per-corner window declared, the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261205T103200Z-t16/`, which stays as append-only evidence) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
-The November 12 TX records for T-13 and T-14 are unloaded pre-layout pairs that fail the pooled 7-sigma gate
-on the pad cell that predates the XResd change in `e47bb80` and DR-0031 (`dpantenna` primary diode, 2 µm `XResd`, TX driving `PADI`); the current cell (DR-0034 adds a conducting `diodevdd_2kv` secondary clamp on `PADI`)'s TX skew is unmeasured and
-[#447](https://github.com/2AMLogic/sg13g2-aib/issues/447) tracks both reruns. DR-0019 leaves the pooled-vs-per-corner
+The 2026-11-12 TX records for T-13 and T-14 are unloaded pre-layout pairs that fail the pooled 7-sigma gate
+on the pad cell that predates the XResd change in `e47bb80` and DR-0031 (`dpantenna` primary diode, 2 µm `XResd`, TX driving `PADI`). The 2026-12-10 records ([#447](https://github.com/2AMLogic/sg13g2-aib/issues/447), below) re-measure both rows on the current cell (DR-0034, `diodevdd_2kv`, TX on `PAD`). DR-0019 leaves the pooled-vs-per-corner
 closure rule provisional.
 
-Item `6.analog` declares gaps for T-13 and T-14 (only the superseded November 12 records exist; #447), for T-15 (statistical coverage open) and for T-16
+Item `6.analog` cites the 2026-12-10 T-13 and T-14 records (both unmet on the pooled gate), declares gaps for T-15 (statistical coverage open) and for T-16
 (the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The T-15 and T-16 requests enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Issue #524 tracks resistor and diode mismatch (T-15 and T-16), and #535 tracks layout-dependent 20-lane column skew and process sigma off typical mean (DR-0035). T-19 fails because the adopted
 cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
 ss/sf corners. Issue #190 tracks the output stage.
@@ -175,7 +174,7 @@ t16-mixed leg predicted for the split. The RX-pin T-16 value is not the receiver
 margin; the two-edge DDR disposition at the receiver outputs is recorded in
 `design/README.md` from the clock-path record.
 
-## T-13, T-14 (historical unloaded TX pads)
+## T-13, T-14 (unloaded TX pads)
 
 Single-edge benches at the TX pad node (near-side output: `aib_tx_data` / `aib_tx_clk` plus `aib_pad_esd`;
 no channel, no receiver). `tb_t13.cir`: lane A rises and complement lane B falls together; skew is B's
@@ -201,8 +200,19 @@ sigma 6.2 ps, sigma-to-spec 6.08 (lower bound 5.79) against 7, worst draw 18.3 p
 sigma-to-spec 5.75 (lower bound 5.48) against 7, worst 14.4 ps. Distributions are not normal; pooled grid as for T-10.
 The November 12 records cover one unloaded TX-pad pair. The nominal channel ladder would
 place 0.03 pF directly at the near-side pin, with 0.6 pF distributed across the line.
-Issue #447 reruns these unloaded benches on the current pad; channel-loaded CH coverage is separate. CH closure needs the declared load and DDR edge and lane coverage.
+Channel-loaded CH coverage is separate. CH closure needs the declared load and DDR edge and lane coverage.
 TC on-die array skew requires the separate array shmoo.
+
+### T-13, T-14 on the current pad (#447, `records/20261210T000625Z-t13/`, `-t14/`)
+
+Simulated, pre-layout, unloaded single TX pad pair; these hold for neither the modeled die-to-die channel (no near-side load) nor the wire-bond loopback. Netlists: `design/aib_pad_esd.spice` sha256 `415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f` (DR-0034), TX on `PAD` (DR-0031). The four requests are the committed top-level ones (20 draws x 45 PVT-FULL corners, seeds 4413 / 4414 and 4418 / 4419, `dio_ss` / `dio_ff` at ss / ff), run on the batch fleet with `klt sim --batch-set ... --wait-for-capacity 600 --max-units-per-job 348` (klt 0.10.0 as client and runner, as for the 2026-12-08 records); job ids are in each `record.json`. All 3600 draws measured, none errored. The control shards report batch state `failed` because every degraded draw misses its limit (klt exit 3), not because a unit was lost.
+
+| Row | Pooled mean / sigma | Worst draw | sigma-to-spec (95 % lower bound) vs 7 | Per-corner 7σ window (point / 95 % bound) | Control (2 pF), mean draw | Verdict |
+|---|---|---|---|---|---|---|
+| T-13 (±40 ps) | +1.15 / 6.20 ps | -19.0 ps | 6.27 (**5.97**) | 0 of 45 miss, min margin +8.71 ps / 0 of 45 miss, +2.98 ps | +170.5 ps, 0 of 900 in limit, detected | pooled gate **fails** |
+| T-14 (±20 ps) | +0.45 / 3.51 ps | -15.8 ps | 5.57 (**5.30**) | **3 of 45 miss**, -6.50 ps at `sf/1.080V/-40C` / 11 of 45 miss, -12.91 ps | -150.1 ps, 0 of 900 in limit, detected | pooled gate **fails** |
+
+No draw is outside its limit on either row; each row's required N (183) is met by 900 samples. Both reports are recorded as measured: limits, seeds, definitions and the 2 pF control are unchanged, and nothing was tuned. The pooled gate is DR-0019's provisional rule, the per-corner window the DR-0035 / DR-0037 reading ([per_corner.md](per_corner.md)); the two disagree on T-13, which clears 45 of 45 corners at 20 draws per corner (a 20-draw sigma carries about 16 % standard error) and fails pooled because the grid's corner means spread (-15.8 to +11.6 ps). The manifest cites the pooled `klt yield` verdict, so both rows read `unmet`. The 2 pF control's shift (+169 ps, -149 ps against nominal) matches the unrecorded 2026-12-05 single-corner expectation (+159 / -146.5 ps, #493) within the grid's corner spread. Not covered: channel loading at the near-side pin, DDR edge and lane coverage, the on-die array, resistor and diode mismatch (#524), and process sigma off typical mean. The November 12 records (superseded pad, TX on `PADI`) are unchanged.
 
 ### T-15 process Monte Carlo and edge coverage (#520)
 

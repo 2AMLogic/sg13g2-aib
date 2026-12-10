@@ -33,11 +33,11 @@ For `6.analog`, T-10 passes, T-15 passes its per-corner pair gate but keeps an i
 coverage gap (MOS mismatch only, no process Monte Carlo or array coverage), T-16 does not meet the 7σ mismatch gate
 (2 of 45 corners miss at 1000 draws per corner, on the point estimates and at a one-sided 95 % bound on σ; DR-0037),
 and T-19 fails. The T-15 and T-16 controls detect on the promoted pad
-(DR-0035). T-13 and T-14 await their first campaigns.
+(DR-0035). T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
 `7.analog` `check_failed` — four cited `klt pex` runs extracted
 the I/O cells and graded nothing; `8.analog` and `8.digital` `check_failed` —
-the item-8 aggregate envelopes read `fail` (10 pass, 3 fail, 17
-not-yet-measured, of 30 spec rows). The failing rows are T-09 in the L2 wire-bond setup, T-16 and T-19. No spec row has been measured post-layout;
+the item-8 aggregate envelopes read `fail` (10 pass, 5 fail, 15
+not-yet-measured, of 30 spec rows). The failing rows are T-09 in the L2 wire-bond setup, T-13, T-14, T-16 and T-19. No spec row has been measured post-layout;
 every number here is simulated. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
 DRC signoff — the latch-up and pad rules are not transcribed, the deck has no
@@ -125,7 +125,7 @@ Analog column LVS reports a mismatch. The redraw and diode extraction are tracke
 `5.analog` on its ten declared gaps, none a failing row (eight of 18 rows covered,
 DR-0034), `6.analog` on the failed T-19
 capture-window measurement for T-19 (T-10 passes, T-15 passes its pair gate with a coverage gap open,
-and T-13, T-14 and T-16 have gaps), `7.analog` four cited `klt pex` runs that extracted
+T-13, T-14 and T-16 do not meet the 7σ gate), `7.analog` four cited `klt pex` runs that extracted
 the I/O cells and graded nothing, `8.analog`/`8.digital` aggregate envelopes
 reading `fail`. No spec row has been measured post-layout; every number is
 simulated.**
