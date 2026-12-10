@@ -195,3 +195,96 @@ None. This record adds no measurement and changes no figure.
   touched, and DR-0038 decision 1 stands as it is.
 - For #524 only: `v.0.4.0` also ships a `res_stat_mismatch` section beside the renamed
   `res_stat`. Whether it provides the resistor mismatch #524 asks for was not traced.
+
+## Addendum 2026-12-10, written at `main` `70ec627`: the operator ruled for option `a`; the three caveats are declared signoff gaps
+
+Everything above stays as written. It was written while the ruling was pending, as the header
+says: the header, decision 5 and "What this record does not show" call the ruling pending, and
+the *Route* of each of decisions 1 to 3 was open. This addendum supersedes those statements
+and nothing else. It takes no new decision, adds no measurement and changes no figure.
+**Status**: proposed, for ratification by the merge of the pull request that carries it
+(DR-0001). PR #547 (merge `cf226bb`) has landed this record with the gap text decision 5
+describes.
+
+### The ruling
+
+The operator ruled on 2026-12-10, in an attended `/fleet:decide` round `20261210-r35`
+(question `r35-q31`), for **option `a`**. The ruling, as
+[recorded on #542](https://github.com/2AMLogic/sg13g2-aib/issues/542#issuecomment-7599606682):
+
+> **Ruling (`a`)**: Accept the three `T-15` item 6 statistical caveats under PDK `v0.3.0`
+> (missing off-typical process sigma, `|_norm|*a` MOS deviation scaling, and frozen `pmos`
+> `muew`) as declared signoff gaps in `DR-0039` and `signoff/block-manifest.json` (preserving
+> the `Item 6 statistical coverage open` prefix and `DR-0038` tolerances; any `v0.4.0` PDK pin
+> bump is a separate decision/issue).
+
+The [resolution record](https://github.com/2AMLogic/sg13g2-aib/issues/542#issuecomment-7599611502)
+beside it binds the ruling to the decision and the proposal scope as filed, with effect
+`proceed`. The decision was filed on #542 as three ranked options, `a` recommended:
+
+1. **`a`. Accept as declared under PDK v0.3.0; #542 ends on the ruling and any pin bump is a
+   separate decision.** Chosen.
+2. **`b`. Hold T-15 item 6 open pending PDK-maintainer evidence.** Ruled against.
+3. **`c`. Move the PDK pin to v.0.4.0 and re-run the T-15 process Monte Carlo before
+   deciding.** Ruled against.
+
+What the ruling gives up, in the filed options' own terms: `b` was the only route that could
+replace the declaration with data, at the cost of a wait on an outside party with no deadline;
+`c` would have sampled `muew` on a shipped model, but it says nothing about the off-typical
+sigma or the intended scale, and it moves model files every committed record was generated
+against.
+
+### What the ruling settles
+
+1. **Off-typical process sigma (decision 1): a declared gap, not waited on.** The PDK defines
+   no process distribution about a fixed corner, so the sigma at `ss`, `ff`, `sf` or `fs` is
+   unevidenceable under `v0.3.0` and **stays unmeasured**. The evidence route, input from the
+   PDK maintainers, was option `b`, so nobody asks on this issue's behalf. DR-0038's
+   **break-even tolerances are unchanged and are quoted, not measured**: a process sigma at a
+   fixed corner would have to reach **5.81 ps** or **2.16x** the typical-mean value at the same
+   supply and temperature before any pair's 7σ margin is consumed, or **3.78 ps** and
+   **1.30x** with the mismatch sigma at its one-sided 95 % upper bound. They say how much
+   margin an unknown sigma could consume. They are not a value for it: the 1.30x tolerance
+   still lies inside its own proxy range of 0.92 to 1.52, so no record shows that it holds.
+2. **The MOS sampling scale (decision 2): a caveat that stays on the record.** Every T-15
+   figure that uses MOS process parameters keeps the DR-0038 caveat. ngspice samples at
+   |`_norm`|·`a`, the 1.54 to 2.90 ps spread is the model as ngspice samples it, and no net
+   direction is claimed. Whether the PDK intends the scale **remains unanswered**: the option
+   under which a maintainer would have been asked was ruled against. No record is rescaled.
+3. **The frozen pmos `muew` (decision 3): a declared caveat, and the pin does not move.** It
+   stays a caveat on the typical-mean record for as long as the pin is `v0.3.0`. Option `c`
+   was ruled against, and the ruling makes a `v.0.4.0` pin bump a separate decision, raised as
+   its own issue if wanted. None is filed here. The sign and size of the effect on lane skew or
+   the 7σ margin **remain unmeasured**, and no direction is claimed.
+
+### Effect on the T-15 gap and the sign-off
+
+- The process-sigma clause of the T-15 gap in `signoff/block-manifest.json`
+  (`spec_rows."6.analog"`) states the ruling, quotes DR-0038's tolerances as tolerances and
+  cites this addendum. The `Item 6 statistical coverage open` prefix is unchanged, and the row
+  still cites nothing under item 6.
+- The grade does not move: `6.analog` reads `unmet` / `check_failed` before and after, in the
+  record regenerated with the pinned grader (`signoff/KLT_VERSION`, 0.10.0). Declared gaps
+  keep blocking T1 signoff, as decision 1's route said: #542 ends on the ruling, the gap does
+  not.
+- Layout-dependent column skew (DR-0038 decision 1) is not part of the ruling and stays
+  declared.
+- DR-0038 decisions 2 and 3 name #542 as the owner and the open tracker of these questions,
+  and the two READMEs did the same. The ruling is recorded, so #542 has no open work left.
+  `signoff/README.md` and `sim/mc/README.md` now say so and point here.
+
+### What the addendum does not change
+
+No sigma, tolerance or threshold is introduced: every measured figure above is DR-0038's,
+repeated from decision 1, and the rest are commit identifiers and the grader version. No
+Target, Fallback or Stretch cell moves. No recorded result is edited, the two #520 records
+and the two probes included. Nothing was simulated, and no PDK file was changed or installed.
+
+### What this record still does not show
+
+- The process sigma at `ss`, `ff`, `sf` or `fs` in any form, and whether the tolerances cover
+  it.
+- Whether the PDK intends the |`_norm`|·`a` sampling scale, or what the T-15 spread would be
+  at the stated `a`.
+- The sign or size of the frozen `muew` effect on lane skew or the 7σ margin.
+- Anything simulated under PDK `v.0.4.0`.
