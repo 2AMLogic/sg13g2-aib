@@ -86,7 +86,7 @@ today, what bounds what, and which issue owns the route to a number.
      2.90 ps spread. That spread is the measured behaviour of the model as ngspice samples it,
      which is what the Monte Carlo records. What drives the pmos ratio is pmos `dphibw`
      (`a` 1.4858, `_norm` −1.58), about 96 % of the sampled RSS²; pmos `ctl` has the largest
-     |`_norm`| (1.957) but only about 2.4 % of it, and the smallest pmos scaling is `thesatlw`
+     |`_norm`| (1.957) but only about 2.4 % of it, and the smallest pmos scaling is `thesatl`
      (0.551). Summed in quadrature over each device's parameters (an unweighted RSS, not a delay
      sensitivity) the sampled-to-stated ratio is 1.56 for pmos and 0.96 for nmos. Because the
      two devices move in opposite directions, **the 1.54 to 2.90 ps typical-mean spread, the
