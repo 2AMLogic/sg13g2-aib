@@ -55,8 +55,8 @@ import pvt_full  # noqa: E402
 # XResd change and DR-0031 (4.5 um dpantenna, 2 um XResd, TX driving PADI).
 RECORDS = [
     ("T-10", "receiver threshold", "records/20261123T092848Z-t10"),
-    ("T-13", "TX data-to-data skew (historical unloaded pair)", "records/20261112T080126Z-t13"),
-    ("T-14", "TX data-to-clock skew (historical unloaded pair)", "records/20261112T080126Z-t14"),
+    ("T-13", "TX data-to-data skew (unloaded pair, current pad)", "records/20261210T000625Z-t13"),
+    ("T-14", "TX data-to-clock skew (unloaded pair, current pad)", "records/20261210T000625Z-t14"),
     ("T-15", "RX data-to-data skew (CH)", "records/20261208T151641Z-t15"),
     ("T-16", "RX data-to-clock skew (CH)", "records/20261208T151641Z-t16"),
 ]

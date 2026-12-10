@@ -7,8 +7,6 @@
     "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
     "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
     "sim/clock-path/records/20261123T091724Z/rows.json",
-    "sim/mc/records/20261112T080126Z-t13/yield.json",
-    "sim/mc/records/20261112T080126Z-t14/yield.json",
     "sim/mc/records/20261123T093311Z-t15/yield.json",
     "sim/mc/records/20261123T093311Z-t16/yield.json"
   ],
@@ -381,44 +379,46 @@
     ],
     "T-13": [
       {
-        "record": "sim/mc/records/20261112T080126Z-t13/yield.json",
+        "record": "sim/mc/records/20261210T000625Z-t13/yield.json",
         "field": "status",
         "op": "==",
         "value": "pass",
-        "corner": "45 corners (pooled, dio_tt at ss and ff)",
-        "scope": "Historical unloaded TX pair",
-        "basis": "pre-layout TX pad simulation, klt yield verdict",
-        "note": "All 900 draws on the November 12 pad cell (netlist 78e22362: 4.5 um dpantenna, 2 um XResd, TX driving PADI; rerun on the current pad in #447) were within ±40 ps. Both lane supplies moved together. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive."
+        "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
+        "scope": "Unloaded TX pair, current pad",
+        "basis": "pre-layout TX pad simulation on the current pad, klt yield verdict",
+        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±40 ps. The pooled 95 % lower bound on sigma-to-spec is 5.97 against 7, so the pooled gate fails as measured; 0 of 45 corners miss the per-corner 7-sigma window (smallest margin +8.71 ps at sf/1.080V/-40C; +2.98 ps at a one-sided 95 % bound on sigma, 0 of 45 miss) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw +170.5 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
       },
       {
-        "record": "sim/mc/records/20261112T080126Z-t13/yield.json",
+        "record": "sim/mc/records/20261210T000625Z-t13/yield.json",
         "field": "measurements[name=t13_skew_ps].sigma_target.lower_bound",
         "op": ">=",
         "value_field": "measurements[name=t13_skew_ps].sigma_target.k",
-        "corner": "45 corners (pooled, dio_tt at ss and ff)",
-        "scope": "Historical unloaded TX pair",
-        "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)"
+        "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
+        "scope": "Unloaded TX pair, current pad",
+        "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)",
+        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±40 ps. The pooled 95 % lower bound on sigma-to-spec is 5.97 against 7, so the pooled gate fails as measured; 0 of 45 corners miss the per-corner 7-sigma window (smallest margin +8.71 ps at sf/1.080V/-40C; +2.98 ps at a one-sided 95 % bound on sigma, 0 of 45 miss) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw +170.5 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
       }
     ],
     "T-14": [
       {
-        "record": "sim/mc/records/20261112T080126Z-t14/yield.json",
+        "record": "sim/mc/records/20261210T000625Z-t14/yield.json",
         "field": "status",
         "op": "==",
         "value": "pass",
-        "corner": "45 corners (pooled, dio_tt at ss and ff)",
-        "scope": "Historical unloaded TX pair",
-        "basis": "pre-layout TX pad simulation, klt yield verdict",
-        "note": "All 900 draws on the November 12 pad cell (netlist 78e22362: 4.5 um dpantenna, 2 um XResd, TX driving PADI; rerun on the current pad in #447) were within ±20 ps. Both lane supplies moved together. The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive."
+        "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
+        "scope": "Unloaded TX pair, current pad",
+        "basis": "pre-layout TX pad simulation on the current pad, klt yield verdict",
+        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±20 ps. The pooled 95 % lower bound on sigma-to-spec is 5.30 against 7, so the pooled gate fails as measured; 3 of 45 corners miss the per-corner 7-sigma window on the point estimates (smallest margin -6.50 ps at sf/1.080V/-40C) and 11 of 45 at a one-sided 95 % bound on sigma (-12.91 ps) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw -150.1 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
       },
       {
-        "record": "sim/mc/records/20261112T080126Z-t14/yield.json",
+        "record": "sim/mc/records/20261210T000625Z-t14/yield.json",
         "field": "measurements[name=t14_dev_from_half_ui_ps].sigma_target.lower_bound",
         "op": ">=",
         "value_field": "measurements[name=t14_dev_from_half_ui_ps].sigma_target.k",
-        "corner": "45 corners (pooled, dio_tt at ss and ff)",
-        "scope": "Historical unloaded TX pair",
-        "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)"
+        "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
+        "scope": "Unloaded TX pair, current pad",
+        "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)",
+        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±20 ps. The pooled 95 % lower bound on sigma-to-spec is 5.30 against 7, so the pooled gate fails as measured; 3 of 45 corners miss the per-corner 7-sigma window on the point estimates (smallest margin -6.50 ps at sf/1.080V/-40C) and 11 of 45 at a one-sided 95 % bound on sigma (-12.91 ps) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw -150.1 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
       }
     ],
     "T-15": [
