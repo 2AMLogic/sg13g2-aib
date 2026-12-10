@@ -3,8 +3,9 @@
 #
 #   sim/dc-static/cold_start.sh
 #
-# Replays the 45-corner request.json on the local-parallel backend, as the cited
-# schematic run did, but judges the *run*, not the electrical verdict. klt sim exit 3
+# Replays the 45-corner request.json on the Spot batch fleet (a local 45-corner grid
+# is barred on dispatch workers; the cited run used the fleet too), but judges the
+# *run*, not the electrical verdict. klt sim exit 3
 # means every corner ran and some limit failed: a measured result, owned by item 5,
 # so the cold start passes. An aborted analysis (klt exit 4, an errored corner, a
 # missing or empty measurement) fails the cold start. The raw klt exit code cannot make
@@ -24,7 +25,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 cd "${HERE}"
 rc=0
-"${KLT[@]}" sim request.json --backend local-parallel --max-concurrent-jobs 2 -o "${WORK}/out" \
+"${KLT[@]}" sim request.json --backend batch --wait-for-capacity 600 -o "${WORK}/out" \
   --report-out "${WORK}/report.json.gz" --format json > "${WORK}/stdout" 2> "${WORK}/stderr" || rc=$?
 if [[ "${rc}" -ne 0 && "${rc}" -ne 3 && "${rc}" -ne 4 ]] || [[ ! -s "${WORK}/report.json.gz" ]]; then
   echo "cold_start.sh: klt sim failed (exit ${rc}):" >&2
