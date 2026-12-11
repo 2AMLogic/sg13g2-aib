@@ -2,7 +2,7 @@
 """Summarise a `klt sim` report per spec row, with the binding corner.
 
 Stdlib only. Usage:
-  python3 -I channel_eye_post.py REPORT.json[.gz] [--request REQUEST.json]
+  python3 -I sim/harness/row_summary.py REPORT.json[.gz] [--request REQUEST.json]
       [--label ch|tc|...] [--row-map JSON] [--allow-empty-rows]
 
 Reads `corners[].measurements[]` (each entry carries `spec_row`, `status`, `value`,

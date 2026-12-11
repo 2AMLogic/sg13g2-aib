@@ -3,8 +3,8 @@
 # append-only record under <family dir>/records/.
 #
 # This is the shared procedure behind the sim/<family>/run_<family>.sh entry points
-# (channel-eye, clock-path, dc-static, redundancy-mux); those stay the entry points and pass only what
-# really differs between the families. It is never called directly by an operator.
+# (channel-eye, channel-model, clock-path, dc-static, io-cell-study, redundancy-mux);
+# those stay the entry points and pass only what really differs. Never called directly.
 #
 # There is no local loop and no fallback: a failed submit is reported and the script
 # exits non-zero. `--wait-for-capacity 600` is mandatory on this fleet (it is
@@ -24,7 +24,7 @@
 #   --record             the record.json "record" field
 #   --request            the klt sim request, copied into the record as request.json
 #   --generator          python generator run with --check before anything is submitted
-#   --post-label         --label handed to sim/channel-eye/channel_eye_post.py
+#   --post-label         --label handed to sim/harness/row_summary.py
 #   --max-units-per-job  corners per batch job (see sim/README.md for why it is 1 or 3)
 #   --env-prefix         PREFIX_WORK / PREFIX_RESUME: reuse a work dir and pass --resume
 #   --self               name used in messages (defaults to the caller's basename)
@@ -211,7 +211,7 @@ rm -rf "${WORK}"
 cp "${DIR}/${REQUEST}" "${REC}/request.json"
 for f in ${COPY[@]+"${COPY[@]}"}; do cp "${DIR}/${f}" "${REC}/"; done
 cp "${DIR}/$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["netlist"])' "${DIR}/${REQUEST}")" "${REC}/"
-POST=(python3 -I "${SIM_DIR}/channel-eye/channel_eye_post.py" "${REC}/report.json.gz"
+POST=(python3 -I "${HARNESS}/row_summary.py" "${REC}/report.json.gz"
       --request "${REQUEST}" --label "${POST_LABEL}")
 [[ "${ROW_MAP}" == "{}" ]] || POST+=(--row-map "${ROW_MAP}")
 # only a leg whose entry point states it (dc-static's esd-diode) passes the flag through:
