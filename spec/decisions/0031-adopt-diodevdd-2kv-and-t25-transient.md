@@ -287,6 +287,8 @@ T-24 and T-16 rechecks to the next increment. Its data RX schematic capacitance 
   control. Then rerun all four per-cell requests and the signoff column on the
   redrawn GDS. The current device counts and reproduction commands are in the
   [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
+  The LVS leg is tracked by #523: the control passes on the PDK's own runset
+  ("Item `4.analog`, LVS leg" below); the redraw and the reruns are open there.
 - Rerun channel-eye, clock-path and RX skew mismatch on the DR-0031 assembly (#435).
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.
@@ -336,3 +338,61 @@ record or result was edited.
 - **F3 (bench registration).** The item 9 analog envelope covers the PDK smoke
   test, the 45-corner T-24 DC request and the T-25 transient. Item 9 records
   whether the benches ran. Item 5 records the T-25 failure.
+
+## Item `4.analog`, LVS leg (#523, 2026-12-08)
+
+The leg this record's "Effects on other work" names was measured on `main` at
+`6967112` with klt 0.9.0. No bound, record or result above is edited.
+
+- **The mechanism is not a reference/extractor disagreement about PAD, VDDIO and
+  VSS.** klt's curated `sg13g2` deck recognises no ESD device by design
+  (klayout-tools#3858; operator ruling klayout-tools#2864 routes ESD layouts to
+  the PDK's own runset, `klt lvs` engine `klayout-runset`), so `device_count: 0`
+  on the PDK's own cell is a coverage limit the deck warns about itself. That
+  engine also refuses the aligned card (`'D' element must have two nodes`, exit
+  1). There is nothing to align on it.
+- **Positive control, passing on the PDK runset.** `layout/lvs/pdk_diodevdd_2kv`
+  is one instance of the shipped `diodevdd_2kv` cell against the design's own
+  `XDp1` card in the PDK's LVS dialect (`DDp1 VDDIO PAD VSS diodevdd_2kv m=1`,
+  one three-terminal device, B E C). The runset extracts one device and pairs
+  PAD, VDDIO and VSS each with its own name
+  (`pdk_diodevdd_2kv.report.json`: `match`, 1 / 1 / 3 / 3 devices, nets, pins).
+  The reports record counts and net correspondence only: `extracted_netlist`
+  and `device_parameter_coverage` are `null`, so the device's terminal order
+  is not recorded, and `null` there means the JSON omits the coverage detail. The runset
+  does check `m`: the EE key changed only the card's `m=1` to `m=2` and klt 0.9.0 went from
+  `match` to `mismatch` on the committed GDS (reviewer reproduction, not committed). The
+  card's `m` is the design multiplier, equal to the extracted area only at the shipped cell's
+  `m=1`.
+  **klt 0.9.0 treats all three pin names as hints in this isolated `klayout-runset` compare.**
+  The control has one device and no other connectivity, so klt reports `match` for any
+  assignment of PAD, VDDIO and VSS to B, E and C. The B/E swap (`PAD VDDIO VSS`), the B/C swap
+  (`VSS PAD VDDIO`) and pairwise datatype-25 text exchanges returned `match` with crossed pairs
+  in `net_correspondence` (Judge reproduction at `7827c4e`, v0.3.0 deck, KLayout 0.30.12).
+  The native PDK deck in default strict-port mode reported both port mismatches on a PAD/VSS
+  label exchange (uncommitted EE-key reproduction). The committed seeded PAD/VSS exchange in
+  the card returns `match` in klt 0.9.0. The control passes only when all three expected pairs
+  appear in the correspondence, which `layout/lvs/check_pdk_control.py` asserts in CI on both
+  reports. The positive
+  wiring, read from the positive run's KLayout LVS database with `device.net_for_terminal`, is
+  C=VSS, B=VDDIO, E=PAD on layout and reference; that says nothing about the electrical
+  interchangeability of the junctions. The seeded defect is reference-side; the compare is
+  symmetric in which side carries the exchange; the layout-label exchanges above were run by
+  reviewers but none is committed, so only the reference-side swap has a committed report
+  (a committed layout-side stream is open on #523). The report records KLayout 0.30.14 (`provenance.klayout_version`, the Python
+  module) and 0.30.12 (`environment.klayout_binary` `/usr/bin/klayout`, `engine_version`,
+  `provenance.runset.klayout_application_version`): the extraction ran on the 0.30.12 binary.
+- **Grade, re-read from these reports.** `4.analog` stays `unmet` / `check_failed`.
+  Its citation is unchanged (`aib_io_column.report.json`, `mismatch`), and the
+  four per-cell compares still mismatch on the committed GDS, which draws both
+  pad diodes as `dpantenna` (52 / 54, 138 / 140, 84 / 88, 276 / 280 devices,
+  drawn / reference). The criterion is not relaxed.
+- **Open, on #523.** (1) The redraw replaces `Dp1` on `PAD` (4.5 × 4.5 µm) and
+  `Dp2` on `PADI` (2 × 2 µm) with one 13.06 × 37.05 µm `diodevdd_2kv` at
+  each site, following DR-0034. The unit needs a new floorplan, and T-22,
+  T-23 and T-24 are read on the redrawn cell (Decision 2). (2) The
+  four cell requests and the column move to the PDK runset, their references to
+  the PDK dialect and the stream's pin labels to datatype 25, which is what that
+  runset reads; one stream change, with DRC, ERC, `stats/`, the item 2
+  attestation and the `klt pex` records re-run with it. (3) `4.analog` is
+  re-graded on the redrawn stream's column report.
