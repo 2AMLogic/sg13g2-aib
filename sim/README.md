@@ -123,7 +123,7 @@ read only `environment.remote.job_id`, which a sharded run never sets. Those rec
 append-only evidence and were not edited: their job ids are in each record's `klt.stderr`
 and in the 45 `fleet` entries of its `report.json.gz`.
 
-`channel_eye_post.py` labels each row's binding corner as `<process>/<supply>/<temp>` (plus
+`sim/harness/row_summary.py` labels each row's binding corner as `<process>/<supply>/<temp>` (plus
 `/<params>` when a `corners.params` axis is present), collapsing equal named rails to
 `<voltage>V` and keeping a bare supply segment (`1.080V`, `novdd`) verbatim. Records written
 before #185 label the binding corner `<process>/mixed/<temp>` across channel-eye, clock-path
@@ -318,12 +318,13 @@ by index, so the four pairs are spelled out as
 `ch_kr: [0.8, 0.8, 1.2, 1.2]`, `ch_kc: [0.8, 1.2, 0.8, 1.2]`. All four are run because R
 and C spread independently and which combination binds differs by row -- the two diagonal
 corners alone cannot bound a row whose worst case is off-diagonal. The corner ids gain a
-trailing `params:` segment, which `channel_eye_post.py` splits off to group one row
+trailing `params:` segment, which `sim/harness/row_summary.py` splits off to group one row
 summary per spread corner into the record's `param_groups` (and so that the segment is not
 mistaken for the temperature).
 
 ```bash
-python3 -I sim/channel-eye/test_channel_eye.py        # generator + post-processor self-tests
+python3 -I sim/channel-eye/test_channel_eye.py        # generator and bench self-tests
+python3 -I sim/harness/test_row_summary.py            # shared row-summariser self-tests
 cd sim/channel-eye && klt sim request_ch_1g.json --dry-run   # 45 corners
 sim/channel-eye/run_channel_eye.sh ch                 # batch fleet; writes records/<UTC>-ch/
 sim/channel-eye/run_channel_eye.sh ch-spread          # the +-20 % R/C spread, 180 units (T-12)

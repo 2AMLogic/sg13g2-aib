@@ -305,7 +305,7 @@ printf '%s\n' 'import sys; sys.exit(0)' > "${FAM}/gen_stub.py"
 python3 -I - "${TMP}/grades-nothing.json.gz" <<'PY'
 import gzip, json, sys
 # A report whose measurement echoes no spec_row and whose name is declared nowhere:
-# channel_eye_post.py refuses the summary with exit 2 (#267). This aborts the harness
+# row_summary.py refuses the summary with exit 2 (#267). This aborts the harness
 # after the record directory exists -- the leftover used to stay behind committable,
 # with no record.json in it.
 rep = {"corners": [{"corner_id": "mos_tt/1.20V/27C",
@@ -333,7 +333,7 @@ if [[ -n "${ASIDE}" ]]; then rm -rf "$(dirname "${ASIDE}")"; fi
 # --- 10. the esd-diode opt-out reaches the post-processor (#281) ------------------------
 echo "case 10: --allow-empty-rows lets a leg ungraded by construction write its record"
 # The same grades-nothing report case 9 refused: the flag is the only difference, so
-# exit 0 here is the proof the flag reaches channel_eye_post.py and nothing else changed.
+# exit 0 here is the proof the flag reaches row_summary.py and nothing else changed.
 printf '%s\n' 'import sys; sys.exit(0)' > "${FAM}/gen_stub.py"
 rc="$(STUB_REPORT="${TMP}/grades-nothing.json.gz" run_harness --allow-empty-rows)"
 check "exit code is 0" "${rc}" "0"

@@ -13,7 +13,7 @@
 #
 # The record procedure mirrors sim/harness/batch_record.sh (resolve the PDK, check the
 # generated request is fresh, refuse an existing record directory, copy the request and
-# bench into the record, post-process the report with the shared channel_eye_post.py,
+# bench into the record, post-process the report with the shared row_summary.py,
 # write record.json with the shared write_record.py) minus the fleet handling: a failed
 # klt sim here is a tool error, so there is nothing to resume and no record is written.
 set -euo pipefail
@@ -77,7 +77,7 @@ cp request.json tb_esd_transient.cir pad_sensed.inc "${REC}/"
 # `<step>.t25_*`), so the row attaches by the --row-map leaf-prefix fallback, the same
 # mechanism dc-static uses; the derived recovery ratios carry the spec_row tag and need
 # no map.
-python3 -I "${SIM_DIR}/channel-eye/channel_eye_post.py" "${REC}/report.json.gz" \
+python3 -I "${SIM_DIR}/harness/row_summary.py" "${REC}/report.json.gz" \
   --request request.json --label esd-transient \
   --row-map '{"t25_": "T-25"}' > "${REC}/rows.json"
 

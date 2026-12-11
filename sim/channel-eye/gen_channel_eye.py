@@ -539,7 +539,7 @@ def landing_request() -> dict:
     stimulus and analysis cannot drift. One PVT corner -- the T-16 grid's binding unit,
     mos_ss / 1.32 V / 27 C at kr 0.8, kc 1.2 -- with the three landing values of
     T16_LANDING_C_F zipped by index, so the record carries one row summary per landing
-    (channel_eye_post.py, `param_groups`).
+    (sim/harness/row_summary.py, `param_groups`).
     """
     r = request("ch")
     r["netlist"] = "tb_ch_landing.cir"
