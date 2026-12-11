@@ -76,18 +76,31 @@ def split_params(cid):
 
 
 def short_corner(cid):
-    """mos_tt/vdd_...=1.200_...V/27C -> mos_tt/1.20V/27C (all supplies swing together).
+    """Shorten a `klt sim` corner id to `<process>/<supply>/<temp>[/<params>]`.
+
+    Named supply rails (`vdd_arx=1.080_..._vdd_ctx=1.080V`) collapse to `<voltage>V`
+    (`mos_tt/1.080V/-40C`, voltage digits preserved as klt wrote them) when every rail
+    carries the same voltage, and `mixed` when rails differ. A bare supply segment
+    without `=` (`tt/1.080V/-40C`, `tt/novdd/27C`) is kept verbatim.
 
     A parameter segment is split off first and re-appended after the temperature, so a
-    spread corner reads `mos_tt/1.200V/-40C/ch_kc=0.8,ch_kr=0.8`. Taking `parts[-1]` as
+    spread corner reads `mos_tt/1.080V/-40C/ch_kc=0.8,ch_kr=0.8`. Taking `parts[-1]` as
     the temperature without that split printed the parameters as the temperature and
     dropped the temperature entirely.
     """
     cid, params = split_params(cid)
     parts = cid.split("/")
-    volts = sorted({p.split("=")[1] for p in parts[1].split("_") if "=" in p}) if len(parts) > 2 else []
-    v = volts[0] if len(volts) == 1 else "mixed"
-    short = f"{parts[0]}/{v}/{parts[-1]}" if len(parts) > 2 else cid
+    if len(parts) > 2:
+        supply = parts[1]
+        if "=" in supply:
+            volts = {p.split("=", 1)[1].rstrip("V") for p in supply.split("_") if "=" in p}
+            volt = next(iter(volts)) if len(volts) == 1 else ""
+            v = f"{volt}V" if volt else "mixed"
+        else:
+            v = supply
+        short = f"{parts[0]}/{v}/{parts[-1]}"
+    else:
+        short = cid
     return f"{short}/{params}" if params else short
 
 

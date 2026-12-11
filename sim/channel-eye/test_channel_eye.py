@@ -831,37 +831,60 @@ class PostTests(unittest.TestCase):
                    (("1.080", 125), [meas("a", "T-09", "pass", 0.2, 0.05)]))
         row = post.summarise(r)["T-09"]
         self.assertEqual(row["verdict"], "pass")
-        self.assertEqual(row["binding"]["corner"], "mos_tt/1.080/125C")
+        self.assertEqual(row["binding"]["corner"], "mos_tt/1.080V/125C")
 
     def test_seeded_bad_bound_fails_on_a_named_corner(self):
         r = report((("1.200", 27), [meas("a", "T-18", "pass", 0.2, 0.11)]),
                    (("1.320", -40), [meas("a", "T-18", "fail", 0.05, -0.04)]))
         row = post.summarise(r)["T-18"]
         self.assertEqual(row["verdict"], "fail")
-        self.assertEqual(row["binding"]["corner"], "mos_tt/1.320/-40C")
+        self.assertEqual(row["binding"]["corner"], "mos_tt/1.320V/-40C")
 
     def test_error_corner_is_never_a_pass(self):
         r = report((("1.200", 27), [meas("a", "T-26", "error")]))
         self.assertEqual(post.summarise(r)["T-26"]["verdict"], "fail")
 
+    def test_short_corner_collapses_equal_named_rails_with_trailing_unit(self):
+        six_rail = ("mos_ff/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080"
+                    "_vdd_crx=1.080_vdd_ctx=1.080V/-40C")
+        self.assertEqual(post.short_corner(six_rail), "mos_ff/1.080V/-40C")
+        self.assertEqual(post.short_corner("mos_tt/vdd_rx=1.080_vdd_tx=1.080V/-40C"),
+                         "mos_tt/1.080V/-40C")
+        self.assertEqual(post.short_corner("mos_tt/vdd=1.200V/27C"), "mos_tt/1.200V/27C")
+
+    def test_short_corner_emits_unit_for_unitless_named_rails(self):
+        self.assertEqual(post.short_corner("mos_tt/vdd_atx=1.080_vdd_arx=1.080/125C"),
+                         "mos_tt/1.080V/125C")
+        self.assertEqual(post.short_corner("mos_tt/vdd=1.200/27C"), "mos_tt/1.200V/27C")
+
+    def test_short_corner_labels_differing_rails_mixed(self):
+        self.assertEqual(post.short_corner("mos_tt/vdd_atx=1.080_vdd_arx=1.320V/27C"),
+                         "mos_tt/mixed/27C")
+        self.assertEqual(post.short_corner("mos_tt/vdd_atx=1.080_vdd_arx=1.320/27C"),
+                         "mos_tt/mixed/27C")
+
+    def test_short_corner_keeps_bare_supply_segments_verbatim(self):
+        self.assertEqual(post.short_corner("tt/1.080V/-40C"), "tt/1.080V/-40C")
+        self.assertEqual(post.short_corner("mos_tt/1.080V/-40C/params:ch_kc=1,ch_kr=1,ch_len=3"),
+                         "mos_tt/1.080V/-40C/ch_kc=1,ch_kr=1,ch_len=3")
+        self.assertEqual(post.short_corner("tt/novdd/27C"), "tt/novdd/27C")
+
     def test_param_axis_corner_keeps_its_temperature(self):
         """The L1 R/C sweep adds a 4th corner_id segment; the temperature must survive it."""
         cid = ("mos_ss/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080"
                "_vdd_crx=1.080_vdd_ctx=1.080V/125C/params:kc_l1=0.8,kr_l1=0.8")
-        # "mixed" rather than "1.080" is a separate pre-existing quirk of the supply
-        # label (the last rail carries a trailing "V", so the value set never collapses);
-        # every committed ch/tc record reads "mixed" too. Filed, not fixed here.
         short = post.short_corner(cid)
-        self.assertEqual(short, "mos_ss/mixed/125C/kc_l1=0.8,kr_l1=0.8")
+        self.assertEqual(short, "mos_ss/1.080V/125C/kc_l1=0.8,kr_l1=0.8")
         self.assertIn("125C", short)
-        # the 3-segment form the ch/tc records use is unchanged
         self.assertEqual(post.short_corner("mos_tt/vdd_atx=1.200_vdd_arx=1.200V/-40C"),
-                         "mos_tt/mixed/-40C")
+                         "mos_tt/1.200V/-40C")
 
     def test_short_ids_keep_their_params_segment(self):
         """A corner_id of two or fewer PVT segments must not lose its `params:` segment."""
         self.assertEqual(post.short_corner("mos_tt/27C/params:kr=0.8,kc=0.8"), "mos_tt/27C/kr=0.8,kc=0.8")
         self.assertEqual(post.short_corner("mos_tt/params:kr=0.8"), "mos_tt/kr=0.8")
+        self.assertEqual(post.short_corner("mos_tt/27C"), "mos_tt/27C")
+        self.assertEqual(post.short_corner("mos_tt"), "mos_tt")
 
     def test_ungraded_row_is_reported_not_passed(self):
         r = report((("1.200", 27), [meas("a", "T-01", "pass", 64.0, None)]))
@@ -873,20 +896,16 @@ class ParamCornerTests(unittest.TestCase):
 
     SPREAD = ((0.8, 0.8), (0.8, 1.2), (1.2, 0.8), (1.2, 1.2))
 
-    # the supply label is "mixed" because klt suffixes only the LAST supply with "V",
-    # so the value set has two members -- a separate defect, tracked in #185 and
-    # deliberately not fixed here. These tests pin the temperature and the params
-    # segment, which is what this issue changes.
     PVT = "mos_ss/vdd_arx=1.080_vdd_atx=1.080_vdd_crx=1.080V/-40C"
 
     def test_short_corner_keeps_the_temperature_and_names_the_spread_corner(self):
         short = post.short_corner(f"{self.PVT}/params:ch_kc=1.2,ch_kr=0.8")
         self.assertIn("-40C", short, "the temperature must survive the params segment")
         self.assertIn("ch_kc=1.2,ch_kr=0.8", short)
-        self.assertEqual(short, "mos_ss/mixed/-40C/ch_kc=1.2,ch_kr=0.8")
+        self.assertEqual(short, "mos_ss/1.080V/-40C/ch_kc=1.2,ch_kr=0.8")
 
     def test_short_corner_is_unchanged_without_a_params_segment(self):
-        self.assertEqual(post.short_corner(self.PVT), "mos_ss/mixed/-40C")
+        self.assertEqual(post.short_corner(self.PVT), "mos_ss/1.080V/-40C")
 
     def test_no_param_groups_without_the_axis(self):
         r = report((("1.200", 27), [meas("a", "T-18", "pass", 0.2, 0.11)]))
