@@ -123,6 +123,17 @@ read only `environment.remote.job_id`, which a sharded run never sets. Those rec
 append-only evidence and were not edited: their job ids are in each record's `klt.stderr`
 and in the 45 `fleet` entries of its `report.json.gz`.
 
+`channel_eye_post.py` labels each row's binding corner as `<process>/<supply>/<temp>` (plus
+`/<params>` when a `corners.params` axis is present), collapsing equal named rails to
+`<voltage>V` and keeping a bare supply segment (`1.080V`, `novdd`) verbatim. Records written
+before #185 label the binding corner `<process>/mixed/<temp>` across channel-eye, clock-path
+and the other families sharing this post-processor because of a post-processor labelling bug
+(`short_corner()` did not strip `klt`'s trailing `V` on the final named rail before comparing
+values and treated bare supply segments as an empty rail set). Those records are append-only
+evidence and were not edited: the rails in those runs were equal at every corner, the supply is
+recoverable from `corner_id` in each record's own `report.json.gz`, and the benches did not
+change.
+
 **A record's `README.md` is narrative, not a measured datum.** Every data file in a record
 directory is frozen once committed, but a record README's *prose* may be corrected against
 the record's own data — and has been: `3cceaea` corrected the T-17 graded count in

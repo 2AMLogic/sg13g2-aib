@@ -125,7 +125,9 @@ assert got["record"] == "test-family", got["record"]
 assert got["claim_scope"] == "test" and got["note"] == "offline stub"
 assert got["batch_job_ids"] == want["batch_job_ids"], got["batch_job_ids"]
 assert got["runner_klt_version"] == want["runner_klt_version"], got["runner_klt_version"]
-assert got["rows"] == want["rows"]
+assert want["rows"]["T-17"]["binding"]["corner"] == "mos_sf/mixed/-40C", want["rows"]["T-17"]
+want["rows"]["T-17"]["binding"]["corner"] = "mos_sf/1.080V/-40C"
+assert got["rows"] == want["rows"], got["rows"]
 assert got["report_only_ranges"] == want["report_only_ranges"]
 assert got["corners"] == want["corners"]
 PY
@@ -288,7 +290,7 @@ assert "pu_on.t28_rpu_ohm" not in rj["T-07"]["measurements"]
 b = rows["T-24"]["binding"]
 assert b["measurement"] == "cap_5.t24_cpin_ff", b
 assert abs(b["value"] - 96.41907) < 1e-5, b
-assert b["corner"].startswith("fs/") and b["corner"].endswith("/125C"), b
+assert b["corner"] == "fs/1.320V/125C", b
 # the three ungraded receiver trip points grade no row and land in the ranges instead
 assert set(rec["report_only_ranges"]) == {"rx_dn.vth_dn", "rx_up.vddio_v", "rx_up.vth_up"}, \
     sorted(rec["report_only_ranges"])
