@@ -4,7 +4,26 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-12
+
+- **PR #561**: rtl: rename datapath and channel_dir l1 port to dig_loop
+- **Issue #548** (closed): sim(mc): land #496's 94 append-only channel-eye, clock-path and skew MC records in a records-only PR
+- **Issue #181** (closed): rtl: aib_datapath's `l1` port names the digital select, not the spec's L1 electrical path
+
+### 2026-12-11
+
+- **PR #560**: refactor(sim): move shared row summariser into sim/harness
+- **PR #559**: fix: emit supply voltage instead of mixed in short_corner
+- **Issue #280** (closed): Move the shared klt sim row summariser from sim/channel-eye to sim/harness for all seven record families
+- **Issue #185** (closed): channel_eye_post's binding-corner label always reads `mixed` instead of the supply voltage
+
 ### 2026-12-10
+
+- **PR #554**: feat(signoff): record the 45-corner pex delta campaign and grade 7.analog on it
+- **PR #547**: docs(spec): state the three T-15 item 6 statistical questions and route them to the operator (DR-0039)
+- **PR #555**: chore(sim): drop the scratch94 variant-a probe inputs
+- **Issue #557** (closed): CI does not run sim/mc/gen_per_corner.py --check: per_corner.md freshness and the T-15 gap prefix are unguarded
+- **Issue #285** (closed): Remove sim/channel-eye/scratch94: the #111 keep premise expired when the committed ESD diode was resized
 
 - **PR #550**: feat(sim): add resistor mismatch to T-15 and T-16 campaign requests
 - **PR #549**: feat(sim): add 94 channel-eye, clock-path and skew MC run records
