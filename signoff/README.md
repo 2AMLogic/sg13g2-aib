@@ -414,7 +414,7 @@ min:typ:max column. There is no second SDF, so no fast-corner post-route run exi
   the same run on a copy of the SDF in which every delay of the mux driving `tx_wire[0]`
   (`u_datapath/g_wire[0].u_tx/_3_`) is 12 ns, longer than the 10 ns test period. It fails for
   that reason (round trips lose bit-exactness and the TX marker never reaches the wire); only
-  `l1_ignores_rx_wire` still passes.
+  `dig_loop_ignores_rx_wire` still passes.
 - **Derived SDF.** `aib_channel_dir_route.tb.sdf` is the routed SDF with two mechanical edits
   by `run_evidence.py`'s `scope_sdf`: every `(INSTANCE ...)` is prefixed with `dut`, because
   the bench instantiates the netlist as `dut` and klt annotates at the bench top; and the

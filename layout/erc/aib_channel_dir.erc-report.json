@@ -4,6 +4,7 @@
     "path": "layout/pnr/.klt/place-and-route/aib_channel_dir.gds",
     "scope": "repo"
   },
+  "top": "aib_channel_dir",
   "spec": "layout/erc/aib_channel_dir.erc-spec.json",
   "pdk": null,
   "findings_only": true,
@@ -45,13 +46,15 @@
     "skipped": [
       {
         "id": "antenna:[]",
-        "reason": "findings_only"
+        "reason": "findings_only",
+        "count": 18823
       }
     ],
     "inapplicable": [
       {
         "id": "antenna:[\"gate_reference_level\"]",
-        "reason": "gate_reference_level"
+        "reason": "gate_reference_level",
+        "count": 2689
       }
     ],
     "unknown": [],
@@ -70,15 +73,12 @@
       "erc.missing_tie:[\"nwell_vdd\"]",
       "erc.missing_tie:[\"psub_vss\"]",
       "erc.net_connectivity:[\"VDD\"]",
-      "erc.net_connectivity:[\"VSS\"]"
+      "erc.net_connectivity:[\"VSS\"]",
+      "erc.supply_short",
+      "erc.supply_short.substrate"
     ],
     "skipped": [],
-    "inapplicable": [
-      {
-        "id": "erc.supply_short",
-        "reason": "substrate_continuity_not_modelled"
-      }
-    ],
+    "inapplicable": [],
     "unknown": [],
     "nothing_checked": false,
     "nothing_checked_reasons": [],
@@ -96,18 +96,18 @@
   },
   "ties_disclosure": null,
   "provenance": {
-    "klt_version": "0.9.0",
-    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
-    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
       "name": "sg13g2",
-      "content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+      "content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
       "released": true
     },
     "input": {
-      "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
+      "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975",
       "role": "layout"
     },
     "spec": {
@@ -130,6 +130,190 @@
         "name": "TopMetal2",
         "label_layer": "134/25",
         "label_text_count": 2
+      }
+    ],
+    "substrate_bodies": [
+      {
+        "kind": "substrate",
+        "id": "vsubs",
+        "ties": [
+          "psub_vss"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,100020,194640,104100",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,107580,194640,111660",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,115140,194640,119220",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,122700,194640,126780",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,130260,194640,134340",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,137820,194640,141900",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,145390,194640,149450",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,152950,194640,157010",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,160510,194640,164570",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,168070,194640,172130",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,16860,194640,20940",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,175630,194640,179690",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,183190,194640,187250",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,190750,194640,193170",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,24420,194640,28500",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,31980,194640,36060",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,39540,194640,43620",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,47100,194640,51180",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,54660,194640,58740",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,62220,194640,66300",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,69780,194640,73860",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,77340,194640,81420",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,84900,194640,88980",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,92460,194640,96540",
+        "ties": [
+          "nwell_vdd"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4080,9300,194640,13380",
+        "ties": [
+          "nwell_vdd"
+        ]
       }
     ]
   },

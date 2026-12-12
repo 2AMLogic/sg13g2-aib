@@ -1,7 +1,7 @@
 (DELAYFILE
  (SDFVERSION "3.0")
  (DESIGN "aib_channel_dir")
- (DATE "Tue Dec  1 01:31:38 2026")
+ (DATE "Sat Dec 12 01:17:20 2026")
  (VENDOR "Parallax")
  (PROGRAM "STA")
  (VERSION "3.1.0")
@@ -17,10 +17,10 @@
    (ABSOLUTE
     (INTERCONNECT clk clkbuf_regs_0_clk.A (0.000:0.000:0.000))
     (INTERCONNECT clk delaybuf_0_clk.A (0.000:0.000:0.000))
-    (INTERCONNECT l1 u_datapath\/_24_.A (0.000:0.000:0.000))
-    (INTERCONNECT l1 u_datapath\/_35_.A (0.000:0.000:0.000))
-    (INTERCONNECT l1 u_datapath\/_46_.S (0.000:0.000:0.000))
-    (INTERCONNECT l1 u_datapath\/_47_.S (0.000:0.000:0.000))
+    (INTERCONNECT dig_loop u_datapath\/_24_.A (0.000:0.000:0.000))
+    (INTERCONNECT dig_loop u_datapath\/_35_.A (0.000:0.000:0.000))
+    (INTERCONNECT dig_loop u_datapath\/_46_.S (0.000:0.000:0.000))
+    (INTERCONNECT dig_loop u_datapath\/_47_.S (0.000:0.000:0.000))
     (INTERCONNECT rst_n u_datapath\/g_wire\[0\]\.u_rx\/_2_.RESET_B (0.000:0.000:0.000))
     (INTERCONNECT rst_n u_datapath\/g_wire\[0\]\.u_rx\/_3_.RESET_B (0.000:0.000:0.000))
     (INTERCONNECT rst_n u_datapath\/g_wire\[0\]\.u_rx\/_4_.RESET_B (0.000:0.000:0.000))

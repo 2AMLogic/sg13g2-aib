@@ -12,9 +12,9 @@ read_verilog rtl/aib_channel_dir.v
 hierarchy -check -top aib_channel_dir
 synth -top aib_channel_dir
 dfflibmap -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib
-tee -q -o design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_abc.log abc -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib -constr design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_abc.constr -dont_use sg13g2_lgcp_1 -dont_use sg13g2_sighold -dont_use sg13g2_slgcp_1 -dont_use sg13g2_sdfbbp_1 -dont_use sg13g2_dfrbp_2
+tee -q -o design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/aib_channel_dir_abc.log abc -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib -script design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/abc_stime_capture.script -constr design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/aib_channel_dir_abc.constr -dont_use sg13g2_lgcp_1 -dont_use sg13g2_sighold -dont_use sg13g2_slgcp_1 -dont_use sg13g2_sdfbbp_1 -dont_use sg13g2_dfrbp_2
 clean
 setundef -zero
 hilomap -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO
-tee -q -o design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_stats.json stat -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib -json -top aib_channel_dir
-write_verilog -noattr design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_synth.v
+tee -q -o design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/aib_channel_dir_stats.json stat -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib -json -top aib_channel_dir
+write_verilog -noattr design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/aib_channel_dir_synth.v

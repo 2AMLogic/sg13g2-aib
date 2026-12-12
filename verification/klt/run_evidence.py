@@ -49,8 +49,8 @@ STA_INPUT = ["clk_input", "clk_input_neg"]
 PNR = ROOT / "layout" / "pnr" / ".klt" / "place-and-route"
 OUT7 = ROOT / "signoff" / "attest" / "item7-digital"
 PNR_SHA256 = {
-    "aib_channel_dir.v": "80b29ea7d936861c31019622a18414146e39d49c5e0929045b70fe0aee06c07f",
-    "aib_channel_dir_route.sdf": "bc0e520d5ae9fd6d14628ac44bdfefcefb281cf66723b40cb96a23feff32744d",
+    "aib_channel_dir.v": "155b7d20ec700b528cb1f8677df4afadb2b9680ae520c76a2037c39587f422ce",
+    "aib_channel_dir_route.sdf": "53680a69021e7498bf1b173ea02a988a02361cd0ff23193d9ef20723628be1d8",
 }
 FV7 = [("post_route", 0), ("neg_post_route_timing", 3)]  # (request stem, expected exit)
 NEG_INSTANCE = r"u_datapath\/g_wire\[0\]\.u_tx\/_3_"  # the mux driving tx_wire[0]

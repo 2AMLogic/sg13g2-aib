@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 4,
   "engine": "icarus",
   "hdl_toplevel": "tb_top",
   "testbench": "test_shift_redundancy",
@@ -19,13 +19,13 @@
       "name": "single_fault/link=ab/pos=0",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=1",
       "status": "passed",
       "sim_time_ns": 151.99999999999994,
-      "real_time_s": 0.01
+      "real_time_s": 0.009
     },
     {
       "name": "single_fault/link=ab/pos=2",
@@ -37,7 +37,7 @@
       "name": "single_fault/link=ab/pos=3",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=4",
@@ -49,25 +49,25 @@
       "name": "single_fault/link=ab/pos=5",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=6",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=7",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=8",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=9",
@@ -79,61 +79,61 @@
       "name": "single_fault/link=ab/pos=10",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.011
     },
     {
       "name": "single_fault/link=ab/pos=11",
       "status": "passed",
       "sim_time_ns": 152.00000000000023,
-      "real_time_s": 0.01
+      "real_time_s": 0.011
     },
     {
       "name": "single_fault/link=ab/pos=12",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.011
     },
     {
       "name": "single_fault/link=ab/pos=13",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=14",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=15",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=16",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.011
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=17",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.012
     },
     {
       "name": "single_fault/link=ab/pos=18",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.009
+      "real_time_s": 0.01
     },
     {
       "name": "single_fault/link=ab/pos=19",
       "status": "failed",
       "sim_time_ns": 20.0,
-      "real_time_s": 0.001,
+      "real_time_s": 0.002,
       "error_type": "AssertionError",
       "error_message": "ab pos=19: a bit lands on the faulty wire 19 or the vacated wire 20: {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12, 13: 13, 14: 14, 15: 15, 16: 16, 17: 17, 18: 18, 19: 19}\nassert (19 not in [0, 1, 2, 3, 4, 5, ...])"
     },
@@ -141,13 +141,13 @@
       "name": "single_fault/link=ba/pos=0",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.011
     },
     {
       "name": "single_fault/link=ba/pos=1",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.011
     },
     {
       "name": "single_fault/link=ba/pos=2",
@@ -165,7 +165,7 @@
       "name": "single_fault/link=ba/pos=4",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.011
     },
     {
       "name": "single_fault/link=ba/pos=5",
@@ -177,7 +177,7 @@
       "name": "single_fault/link=ba/pos=6",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.011
     },
     {
       "name": "single_fault/link=ba/pos=7",
@@ -195,7 +195,7 @@
       "name": "single_fault/link=ba/pos=9",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.014
     },
     {
       "name": "single_fault/link=ba/pos=10",
@@ -213,13 +213,13 @@
       "name": "single_fault/link=ba/pos=12",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.009
     },
     {
       "name": "single_fault/link=ba/pos=13",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.009
     },
     {
       "name": "single_fault/link=ba/pos=14",
@@ -231,7 +231,7 @@
       "name": "single_fault/link=ba/pos=15",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.009
     },
     {
       "name": "single_fault/link=ba/pos=16",
@@ -243,13 +243,13 @@
       "name": "single_fault/link=ba/pos=17",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.009
     },
     {
       "name": "single_fault/link=ba/pos=18",
       "status": "passed",
       "sim_time_ns": 152.0,
-      "real_time_s": 0.01
+      "real_time_s": 0.009
     },
     {
       "name": "single_fault/link=ba/pos=19",
@@ -265,13 +265,54 @@
   "environment": {
     "engine": "icarus",
     "engine_version": "13.0",
+    "tools": [],
     "cocotb_version": "2.1.0",
-    "results_xml": "results_icarus.xml",
-    "test_log": "test_icarus.log",
-    "build_log": "build_icarus.log",
+    "results_xml": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:dc25b5560c93922adfccfd6a44ae18b8ead808a48a9755d9b80d6a858d7ae48c"
+    },
+    "test_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:1271b257781af683af028dc5fd60db83b762dfce508fa0615bbcaa1c79b92b17"
+    },
+    "build_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
     "random_seed": 1,
-    "source_defines": {},
+    "source_defines": [],
+    "env": {},
+    "parameters": {},
+    "plusargs": [],
     "initial_state": null,
-    "sdf": null
+    "sdf": null,
+    "sources": [
+      {
+        "path": "rtl/shift_redundancy.v",
+        "scope": "repo",
+        "sha256": "02d34f722d1fd3e3216350d0cc513934500e354d3bbe248ab87808007f1acf82"
+      },
+      {
+        "path": "verification/tb_top.v",
+        "scope": "repo",
+        "sha256": "1fb4ef267b0defb3a8c1c42a289584fc09cab06ad0324e28e981441672679f72"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:3f05d27e695e12e21b39bc2ee7db339903b437773a80e835e75f6da69ce0eeb5"
+    },
+    "request_sha256": "9e49d77c20e6328fa3d58defe381b30385cf5d33aefa3edddcb5678666944941"
   }
 }

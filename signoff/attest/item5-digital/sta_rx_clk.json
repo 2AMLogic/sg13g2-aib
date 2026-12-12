@@ -6,13 +6,14 @@
   "status": "ok",
   "def_path": null,
   "verilog_path": {
-    "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_synth.v",
+    "path": "design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/aib_channel_dir_synth.v",
     "scope": "repo"
   },
   "geometry_source": "netlist_estimate",
   "wire_load_model": null,
   "wire_load_mode": null,
   "macros": [],
+  "blackboxed_cells": [],
   "clock_mode": "ideal",
   "clock_targets": {
     "clocks": [
@@ -26,20 +27,33 @@
   "clock_uncertainty": {
     "applied": false
   },
+  "clock_transition": {
+    "applied": false
+  },
+  "timing_derate": {
+    "applied": false
+  },
   "spef_path": null,
   "provenance": {
-    "klt_version": "0.9.0",
-    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
-    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
     "klayout_version": "0.30.14",
     "pdk": {
       "name": "ihp-sg13g2",
       "source": "PDK_ROOT environment variable",
-      "version": "fetched:0.3.0"
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T07:18:05Z"
+      },
+      "store_layout": "flat"
     },
     "deck": null,
     "input": {
-      "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
+      "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
       "role": "netlist"
     }
   },
@@ -47,33 +61,34 @@
     {
       "corner": "slow_1p08V_125C",
       "engine_log": {
-        "invocation_id": "fcd7732c5dd04ce485b67efbf70495d4",
+        "invocation_id": "9891ead5965c4372a7f774a3705155bf",
         "script_name": "sta_aib_channel_dir_synth__slow_1p08V_125C.tcl",
         "script_path": {
           "path": "design/synth/.klt/sta/sta_aib_channel_dir_synth__slow_1p08V_125C.tcl",
           "scope": "repo"
         },
-        "script_sha256": "9a207316cbf37e3afea0c75ebda4926403583e183a560a2bce61da8d5d1a3fac",
+        "script_sha256": "25acfd542ad17967d55c7d7fbd57bbef5d27ec00b12fcd1653c9c25b21f953b9",
         "metrics_path": {
           "path": "design/synth/.klt/sta/aib_channel_dir_synth__slow_1p08V_125C_metrics.json",
           "scope": "repo"
         },
         "outcome": "exited",
         "returncode": 0,
+        "container_id": null,
         "directory": {
-          "path": "design/synth/.klt/sta/openroad-logs/fcd7732c5dd04ce485b67efbf70495d4",
+          "path": "design/synth/.klt/sta/openroad-logs/9891ead5965c4372a7f774a3705155bf",
           "scope": "repo"
         },
         "stdout_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/fcd7732c5dd04ce485b67efbf70495d4/stdout.log",
+          "path": "design/synth/.klt/sta/openroad-logs/9891ead5965c4372a7f774a3705155bf/stdout.log",
           "scope": "repo"
         },
         "stderr_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/fcd7732c5dd04ce485b67efbf70495d4/stderr.log",
+          "path": "design/synth/.klt/sta/openroad-logs/9891ead5965c4372a7f774a3705155bf/stderr.log",
           "scope": "repo"
         },
         "metadata_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/fcd7732c5dd04ce485b67efbf70495d4/invocation.json",
+          "path": "design/synth/.klt/sta/openroad-logs/9891ead5965c4372a7f774a3705155bf/invocation.json",
           "scope": "repo"
         },
         "retention_errors": []
@@ -144,6 +159,16 @@
         },
         "sample_limit": 20
       },
+      "liberty_warnings": {
+        "count": 0,
+        "by_code": {
+          "STA-1253": 0,
+          "STA-1311": 0
+        },
+        "sample": [],
+        "sample_limit": 5,
+        "truncated": false
+      },
       "setup_violation_count": 0,
       "hold_violation_count": 0,
       "worst_setup_path": {
@@ -166,6 +191,28 @@
         "consistent_with_aggregate": true,
         "reason": null
       },
+      "worst_paths_by_group": {
+        "status": "ok",
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "u_datapath/g_wire[0].u_rx/_4_/Q",
+            "endpoint": "u_datapath/g_wire[0].u_rx/_3_/D",
+            "slack_ns": 0.5676
+          }
+        ],
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "u_datapath/g_wire[0].u_rx/_5_/Q",
+            "endpoint": "u_datapath/g_wire[0].u_rx/_2_/D",
+            "slack_ns": 0.28861
+          }
+        ]
+      },
       "clock_skew_ns": 0.02269,
       "estimated_power_mw": 2.5104,
       "power_basis": {
@@ -173,6 +220,12 @@
         "activity": null,
         "duty": null,
         "parasitics": "estimate_only"
+      },
+      "wire_load": {
+        "model": null,
+        "model_source": "none",
+        "mode": null,
+        "mode_source": "none"
       },
       "spef_annotation": null,
       "electrical_checks": null,
@@ -191,33 +244,34 @@
     {
       "corner": "fast_1p32V_m40C",
       "engine_log": {
-        "invocation_id": "b38774daeec946378c52ec24c7b27bda",
+        "invocation_id": "8f0d3ebb818045bdb317bc41875ba811",
         "script_name": "sta_aib_channel_dir_synth__fast_1p32V_m40C.tcl",
         "script_path": {
           "path": "design/synth/.klt/sta/sta_aib_channel_dir_synth__fast_1p32V_m40C.tcl",
           "scope": "repo"
         },
-        "script_sha256": "70452d58edaa711709ab4bd72ee75baa1cd399f3970c21c49aec5bcd442708c9",
+        "script_sha256": "7e8d1af5a0182ba6e6e8b01ef51f3287a498769486c2803ea5e7b105ae1e91d0",
         "metrics_path": {
           "path": "design/synth/.klt/sta/aib_channel_dir_synth__fast_1p32V_m40C_metrics.json",
           "scope": "repo"
         },
         "outcome": "exited",
         "returncode": 0,
+        "container_id": null,
         "directory": {
-          "path": "design/synth/.klt/sta/openroad-logs/b38774daeec946378c52ec24c7b27bda",
+          "path": "design/synth/.klt/sta/openroad-logs/8f0d3ebb818045bdb317bc41875ba811",
           "scope": "repo"
         },
         "stdout_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/b38774daeec946378c52ec24c7b27bda/stdout.log",
+          "path": "design/synth/.klt/sta/openroad-logs/8f0d3ebb818045bdb317bc41875ba811/stdout.log",
           "scope": "repo"
         },
         "stderr_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/b38774daeec946378c52ec24c7b27bda/stderr.log",
+          "path": "design/synth/.klt/sta/openroad-logs/8f0d3ebb818045bdb317bc41875ba811/stderr.log",
           "scope": "repo"
         },
         "metadata_path": {
-          "path": "design/synth/.klt/sta/openroad-logs/b38774daeec946378c52ec24c7b27bda/invocation.json",
+          "path": "design/synth/.klt/sta/openroad-logs/8f0d3ebb818045bdb317bc41875ba811/invocation.json",
           "scope": "repo"
         },
         "retention_errors": []
@@ -288,6 +342,16 @@
         },
         "sample_limit": 20
       },
+      "liberty_warnings": {
+        "count": 0,
+        "by_code": {
+          "STA-1253": 0,
+          "STA-1311": 0
+        },
+        "sample": [],
+        "sample_limit": 5,
+        "truncated": false
+      },
       "setup_violation_count": 0,
       "hold_violation_count": 0,
       "worst_setup_path": {
@@ -310,6 +374,28 @@
         "consistent_with_aggregate": true,
         "reason": null
       },
+      "worst_paths_by_group": {
+        "status": "ok",
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "u_datapath/g_wire[0].u_rx/_4_/Q",
+            "endpoint": "u_datapath/g_wire[0].u_rx/_3_/D",
+            "slack_ns": 0.82312
+          }
+        ],
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "u_datapath/g_wire[0].u_rx/_5_/Q",
+            "endpoint": "u_datapath/g_wire[0].u_rx/_2_/D",
+            "slack_ns": 0.12318
+          }
+        ]
+      },
       "clock_skew_ns": 0.01276,
       "estimated_power_mw": 3.7203,
       "power_basis": {
@@ -317,6 +403,12 @@
         "activity": null,
         "duty": null,
         "parasitics": "estimate_only"
+      },
+      "wire_load": {
+        "model": null,
+        "model_source": "none",
+        "mode": null,
+        "mode_source": "none"
       },
       "spef_annotation": null,
       "electrical_checks": null,

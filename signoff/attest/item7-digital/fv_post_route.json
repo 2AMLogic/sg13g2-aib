@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 4,
   "engine": "icarus",
   "hdl_toplevel": "tb_channel_dir_postroute",
   "testbench": "test_datapath",
@@ -13,43 +13,43 @@
       "name": "ddr_round_trip",
       "status": "passed",
       "sim_time_ns": 3903.5,
-      "real_time_s": 0.551
+      "real_time_s": 0.45
     },
     {
       "name": "sdr_round_trip",
       "status": "passed",
       "sim_time_ns": 3903.5,
-      "real_time_s": 0.146
+      "real_time_s": 0.126
     },
     {
-      "name": "l1_round_trip_ddr",
+      "name": "dig_loop_round_trip_ddr",
       "status": "passed",
       "sim_time_ns": 3903.5,
-      "real_time_s": 0.22
+      "real_time_s": 0.171
     },
     {
-      "name": "l1_round_trip_sdr",
+      "name": "dig_loop_round_trip_sdr",
       "status": "passed",
       "sim_time_ns": 3903.5,
-      "real_time_s": 0.164
+      "real_time_s": 0.128
     },
     {
-      "name": "l1_ignores_rx_wire",
+      "name": "dig_loop_ignores_rx_wire",
       "status": "passed",
       "sim_time_ns": 3903.5,
-      "real_time_s": 0.248
+      "real_time_s": 0.17
     },
     {
       "name": "mode_switch",
       "status": "passed",
       "sim_time_ns": 11710.5,
-      "real_time_s": 0.606
+      "real_time_s": 0.487
     },
     {
       "name": "latency_ddr",
       "status": "passed",
       "sim_time_ns": 254.0,
-      "real_time_s": 0.005
+      "real_time_s": 0.004
     },
     {
       "name": "latency_sdr",
@@ -67,27 +67,92 @@
     "cocotb_version": "2.1.0",
     "results_xml": {
       "path": null,
-      "scope": "external"
+      "scope": "external",
+      "sha256": "sha256:7c8023afba5644a02dc73a57c86e7998b71d91eb0934a8e57d9ad3678c81c4f1"
     },
     "test_log": {
       "path": null,
-      "scope": "external"
+      "scope": "external",
+      "sha256": "sha256:4a01b6d772a034c40b48a044162beb017253d51cc86f25d2406bf67823c44310"
     },
     "build_log": {
       "path": null,
-      "scope": "external"
+      "scope": "external",
+      "sha256": "sha256:704b25c0a14d58db9a0a25057b3bd0e73c4a698397b829a131e923c95f63f4e3"
     },
     "random_seed": 1,
-    "source_defines": {},
+    "source_defines": [],
     "env": {},
+    "parameters": {},
+    "plusargs": [],
     "initial_state": null,
     "sdf": {
-      "file": "aib_channel_dir_route.tb.sdf",
+      "file": {
+        "path": null,
+        "scope": "external",
+        "sha256": "sha256:bd2d57f99fe416d18deeb3f58d17fe03066d69d9d340e2871033b9bb96e9b10e"
+      },
       "corner": "max",
       "entries": "all",
       "annotated": true,
       "partial": true,
       "dropped": {
+        "iopath_cond_expression": {
+          "count": 412,
+          "reason": "Icarus Verilog's SDF parser accepts only a bare signal or a simple equality as a conditional-path condition; an operator expression (e.g. '(COND ~CLK&~D&SETN (IOPATH ...))', OpenSTA's write_sdf shape for state-dependent arcs) is 'Invalid/malformed COND' and aborts the whole annotation. Those COND-wrapped IOPATH entries were removed before annotation and counted here, and 'arcs' names every affected cell arc. The cell's unconditional arcs are kept, but the state-dependent delay detail of the dropped arcs is NOT represented in this run. Simple 'COND D' / 'COND D==1'b1' entries are left in place",
+          "arcs": [
+            {
+              "celltype": "sg13g2_a21o_1",
+              "from": "B1",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13g2_a21oi_1",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13g2_a21oi_2",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13g2_a22oi_1",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13g2_a22oi_1",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13g2_a22oi_1",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13g2_a22oi_1",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13g2_mux2_1",
+              "from": "S",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13g2_mux2_2",
+              "from": "S",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13g2_o21ai_1",
+              "from": "B1",
+              "to": "Y"
+            }
+          ]
+        },
         "timingcheck": {
           "count": 175,
           "reason": "Icarus Verilog implements SDF delay annotation (IOPATH/INTERCONNECT) but not SDF TIMINGCHECK -- every TIMINGCHECK section in the SDF is dropped, so $setup/$hold/$width checks run against the cell library's own placeholder timing, not the characterised limits in the SDF"
@@ -1154,7 +1219,45 @@
           "from": "u_datapath/g_wire[9].u_tx/_8_",
           "to": "u_datapath_g_wire_9__u_tx__8_"
         }
-      ]
-    }
+      ],
+      "timescale": "1ns",
+      "time_unit": "1ns"
+    },
+    "sources": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "155b7d20ec700b528cb1f8677df4afadb2b9680ae520c76a2037c39587f422ce"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "9c91c5311e0b10525b2e02bfd30910927d821c0928aff45cb7f34f3a6a3280f8"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "8b98ea6d3d8199fd0e51f82a18c6479c82636b6721be0607a96497862589cc46"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:5d0fd5c7edec71e5ab663c11fe774be904a9bbbd07f15ba98207dd6c4e19eb8d"
+    },
+    "request_sha256": "78fc6bcd14ad2435dc6a6bb879701e8c02af5edeb2bfd1925f73a34498428277",
+    "sdf_sha256": "bd2d57f99fe416d18deeb3f58d17fe03066d69d9d340e2871033b9bb96e9b10e"
   }
 }

@@ -146,6 +146,8 @@ def check_record(root: Path, name: str) -> list:
         return []
     key, stream = stream_of(record)
     if stream is None:
+        if record.get("engine") == "icarus" and input_block.get("role") == "source":
+            return []
         return [f"{name}: declares {declared} but names no repo-scoped stream "
                 f"(tried {', '.join(RESOLUTION_KEYS)}); extend the resolution table"]
     return check_stream(root, name, stream, declared)

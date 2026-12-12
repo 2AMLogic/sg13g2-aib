@@ -862,20 +862,20 @@
     "T-29": [
       {
         "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
-        "field": "tests[name=l1_round_trip_ddr].status",
+        "field": "tests[name=dig_loop_round_trip_ddr].status",
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: PRBS-7 round trip with the datapath's loopback select on",
-        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at l1 = 0. Independent group OE remains an open RTL check (#484).",
+        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at dig_loop = 0. Independent group OE remains an open RTL check (#484).",
         "supporting_only": true
       },
       {
         "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
-        "field": "tests[name=l1_ignores_rx_wire].status",
+        "field": "tests[name=dig_loop_ignores_rx_wire].status",
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: a decoy on rx_wire corrupts the round trip with the select off and not with it on",
-        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at l1 = 0. Independent group OE remains an open RTL check (#484).",
+        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at dig_loop = 0. Independent group OE remains an open RTL check (#484).",
         "supporting_only": true
       },
       {

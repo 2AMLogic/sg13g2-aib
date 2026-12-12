@@ -1,5 +1,5 @@
 module aib_channel_dir (clk,
-    l1,
+    dig_loop,
     rst_n,
     rx_clk,
     rx_en,
@@ -14,7 +14,7 @@ module aib_channel_dir (clk,
     tx_pos,
     tx_wire);
  input clk;
- input l1;
+ input dig_loop;
  input rst_n;
  input rx_clk;
  input rx_en;
@@ -878,7 +878,7 @@ module aib_channel_dir (clk,
     .A(delaynet_1_clk));
  sg13g2_buf_16 delaybuf_3_clk (.X(delaynet_3_clk),
     .A(delaynet_2_clk));
- sg13g2_buf_8 \u_datapath/_24_  (.A(l1),
+ sg13g2_buf_8 \u_datapath/_24_  (.A(dig_loop),
     .X(\u_datapath/_22_ ));
  sg13g2_mux2_1 \u_datapath/_25_  (.A0(rx_wire[21]),
     .A1(tx_wire[21]),
@@ -920,7 +920,7 @@ module aib_channel_dir (clk,
     .A1(tx_wire[12]),
     .S(\u_datapath/net8 ),
     .X(\u_datapath/_12_ ));
- sg13g2_buf_8 \u_datapath/_35_  (.A(l1),
+ sg13g2_buf_8 \u_datapath/_35_  (.A(dig_loop),
     .X(\u_datapath/_23_ ));
  sg13g2_mux2_1 \u_datapath/_36_  (.A0(rx_wire[11]),
     .A1(tx_wire[11]),
@@ -964,11 +964,11 @@ module aib_channel_dir (clk,
     .X(\u_datapath/_02_ ));
  sg13g2_mux2_2 \u_datapath/_46_  (.A0(rx_wire[1]),
     .A1(tx_wire[1]),
-    .S(l1),
+    .S(dig_loop),
     .X(\u_datapath/_01_ ));
  sg13g2_mux2_2 \u_datapath/_47_  (.A0(rx_wire[0]),
     .A1(rx_wire[0]),
-    .S(l1),
+    .S(dig_loop),
     .X(\u_datapath/_00_ ));
  sg13g2_buf_1 \u_datapath/fanout7  (.A(\u_datapath/_23_ ),
     .X(\u_datapath/net7 ));

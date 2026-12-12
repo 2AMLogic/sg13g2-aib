@@ -35,7 +35,7 @@ PATH instead of fetching the pin); the CI `rtl` job installs the pinned klt with
 - `tb_top.v`: bench top with fault injection (X, stuck-0, stuck-1) on the wires.
 - `test_datapath.py` checks T-02 modes and T-27 cycle counts. Its PRBS-7 round trips
   and decoy on `rx_wire` provide supporting evidence for the internal digital bypass.
-  Both electrical paths use `l1 = 0` to sample the RX cell. The T-29 RTL check for
+  Both electrical paths use `dig_loop = 0` to sample the RX cell. The T-29 RTL check for
   independent group OE is open in #484. Issue #446 checks released pads and received
   bits on both electrical paths. The T-29 target requires both paths to be selectable
 per group (DR-0033).
