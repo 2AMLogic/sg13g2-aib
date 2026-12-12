@@ -65,8 +65,7 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true,
-        "local_only": true,
-        "duration_s": 1.5
+        "local_only": true
       },
       {
         "check": "dependency_binding",
@@ -147,9 +146,5 @@
       },
       "content_hash": "sha256:80c85418a2b46bd75932b71fe97f4fe5362eee3557cc85fb4b3c129459e8352e"
     }
-  },
-  "manifest_entry": {
-    "file": null,
-    "content_hash": "sha256:80c85418a2b46bd75932b71fe97f4fe5362eee3557cc85fb4b3c129459e8352e"
   }
 }
