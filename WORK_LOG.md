@@ -6,6 +6,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-12
 
+- **PR #565**: fix(signoff): cite landed CH and clock-path records under item 5
+- **Issue #528** (closed): signoff item 5 analog: cite landed channel-eye and clock-path records and track remaining gaps
 - **PR #561**: rtl: rename datapath and channel_dir l1 port to dig_loop
 - **Issue #548** (closed): sim(mc): land #496's 94 append-only channel-eye, clock-path and skew MC records in a records-only PR
 - **Issue #181** (closed): rtl: aib_datapath's `l1` port names the digital select, not the spec's L1 electrical path
