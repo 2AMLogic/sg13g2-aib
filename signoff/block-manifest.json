@@ -65,11 +65,24 @@
         ]
       },
       {
-        "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+        "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+        "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
+        "rows": [
+          "T-15",
+          "T-18",
+          "T-26"
+        ]
+      },
+      {
+        "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
         "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
         "rows": [
           "T-16"
         ]
+      },
+      {
+        "file": "sim/clock-path/records/20261205T101615Z/report.json",
+        "content_hash": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1"
       }
     ],
     "5.digital": [
@@ -168,11 +181,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:a3223b53d3469d2a39e349779d9faa00f4ccd6fc1ccc07d230cf919a350701b8"
+      "content_hash": "sha256:bda744d045e5d3409869f9bd2d06d7748ec163bda98e8a244882965cd6086a5d"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:a3223b53d3469d2a39e349779d9faa00f4ccd6fc1ccc07d230cf919a350701b8"
+      "content_hash": "sha256:bda744d045e5d3409869f9bd2d06d7748ec163bda98e8a244882965cd6086a5d"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -219,7 +232,7 @@
     "5.analog": [
       {
         "id": "T-01",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "gap": "No committed PVT-FULL CH record carries the #499 sampled-bit T-01 grade (t01_bit_errors and t01_samples_compared). The current-pad 45-corner nominal (20261205T112338Z-ch) and 180-corner spread (20261205T111232Z-ch-spread) records carry only the non-probative DOUT edge count; 20261208T052926Z-t16-landing/ runs the sampled-bit grade only as a three-unit single-corner physical-load screen. Tracked in #564"
       },
       {
         "id": "T-06"
@@ -232,7 +245,7 @@
       },
       {
         "id": "T-09",
-        "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the peak limit at four pins; the longest excursion passes. The historical TC pass used an overdamped bench."
+        "gap": "CH passes on the DR-0034 pad at all 45 nominal corners (20261206T084233Z-ch with t09_longest_* = 0 s and 20261205T112338Z-ch with 0 s dwell; worst peak 0.019 x VOS vs 0.25) and all 180 declared-load spread corners (20261205T111232Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
       },
       {
         "id": "T-11"
@@ -241,19 +254,17 @@
         "id": "T-12"
       },
       {
-        "id": "T-15",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "id": "T-15"
       },
       {
         "id": "T-16"
       },
       {
         "id": "T-17",
-        "gap": "The clock-path record used the earlier antenna-diode pad. The DR-0031 assembly needs a new clock-path run. Tracked in #435"
+        "gap": "CH passes the ±3% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z). TC coverage is still open for L1 (indirect observation through shmoo asymmetry) and the L2 wire-bond report. Tracked in #567"
       },
       {
-        "id": "T-18",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "id": "T-18"
       },
       {
         "id": "T-20",
@@ -271,8 +282,7 @@
         "id": "T-25"
       },
       {
-        "id": "T-26",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "id": "T-26"
       },
       {
         "id": "T-28"
