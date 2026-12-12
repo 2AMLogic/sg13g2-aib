@@ -1417,14 +1417,14 @@
           "status": "met",
           "reason": null,
           "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
-          "input_verified": null
+          "input_verified": true
         },
         {
           "citation": "signoff/attest/item5-digital/sta_rx_clk.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
-          "input_verified": null
+          "input_verified": true
         },
         {
           "citation": "signoff/attest/item5-digital/sta_clk_input.json",
@@ -1468,7 +1468,7 @@
           "kind": "sta",
           "check_status": "ok",
           "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
-          "input_verified": null,
+          "input_verified": true,
           "exit_status": 0,
           "detail": {
             "geometry_source": "netlist_estimate"
@@ -1480,7 +1480,7 @@
           "kind": "sta",
           "check_status": "ok",
           "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
-          "input_verified": null,
+          "input_verified": true,
           "exit_status": 0,
           "detail": {
             "geometry_source": "netlist_estimate"
