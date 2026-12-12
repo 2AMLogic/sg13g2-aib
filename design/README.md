@@ -14,7 +14,7 @@ timing is item 5, not this item. No timing, area or power claim is made from it.
 | `synth/aib_channel_dir.report.json` | the report it produced (verbatim) |
 | `synth/aib_channel_dir.sta_clk.json`, `.sta_rx_clk.json` | the item 5 `klt sta` requests on this netlist, one per clock (netlist estimate) |
 | `synth/aib_channel_dir.sta_clk_input.json`, `.sta_clk_input_neg.json` | the post-route input-path `klt sta` request and its negative control (DR-0024 point 3, #247; see `signoff/README.md`) |
-| `synth/.klt/synthesize/<run_id>/` | the run's netlist `aib_channel_dir_synth.v`, `.ys` script |
+| `synth/.klt/synthesize/<run_id>/` | the netlist `aib_channel_dir_synth.v`, Yosys script `synth_aib_channel_dir.ys`, ABC script `abc_stime_capture.script` and constraints `aib_channel_dir_abc.constr` |
 
 **Revision.** Synthesized from `main` @ `e3bd0f8` for #247 (the first synthesis with the
 remap in). `rtl/shift_redundancy.v` (last commit
@@ -32,7 +32,8 @@ export PDK_ROOT=<path containing ihp-sg13g2>
 uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" klt synthesize \
   design/synth/aib_channel_dir.synth.json --pdk ihp-sg13g2 --format json \
   > design/synth/aib_channel_dir.report.json
-# keep only the new design/synth/.klt/synthesize/<run_id>/ (the .v, .ys and .constr; drop *.log), delete older run dirs
+# Keep only aib_channel_dir_synth.v, synth_aib_channel_dir.ys, aib_channel_dir_abc.constr
+# and abc_stime_capture.script in the new run directory. Remove older run directories.
 python3 -I scripts/ci/check_design_sources.py --regenerate
 ```
 
