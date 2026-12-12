@@ -635,7 +635,7 @@ class CharacterizationReportTests(unittest.TestCase):
             p = r / "measurements/row-evidence.json"
             d = json.loads(p.read_text())
             man = json.loads((r / "signoff/block-manifest.json").read_text())["evidence"]
-            cited = [row for k in ("5.analog", "6.analog") for e in man[k] for row in e["rows"]]
+            cited = [row for k in ("5.analog", "6.analog") for e in man[k] for row in e.get("rows", [])]
             victim = next(row for row in cited if row in d["rows"])
             del d["rows"][victim]
             p.write_text(json.dumps(d, indent=2) + "\n")
@@ -649,7 +649,8 @@ class CharacterizationReportTests(unittest.TestCase):
             p = r / "measurements/row-evidence.json"
             d = json.loads(p.read_text())
             man = json.loads((r / "signoff/block-manifest.json").read_text())["evidence"]
-            cited = [(e["file"], row) for k in ("5.analog", "6.analog") for e in man[k] for row in e["rows"]]
+            cited = [(e["file"], row) for k in ("5.analog", "6.analog")
+                     for e in man[k] for row in e.get("rows", [])]
             f, victim = next((f, row) for f, row in cited if row in d["rows"])
             keep = posixpath.dirname(f)
             for entry in d["rows"][victim]:
