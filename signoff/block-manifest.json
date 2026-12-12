@@ -82,10 +82,7 @@
       },
       {
         "file": "sim/clock-path/records/20261205T101615Z/report.json",
-        "content_hash": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1",
-        "rows": [
-          "T-17"
-        ]
+        "content_hash": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1"
       }
     ],
     "5.digital": [
@@ -184,11 +181,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:fa9cdd2710a7154530f372bff54d703d0c02884f310c05036c3bf611266f2fb5"
+      "content_hash": "sha256:bda744d045e5d3409869f9bd2d06d7748ec163bda98e8a244882965cd6086a5d"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:fa9cdd2710a7154530f372bff54d703d0c02884f310c05036c3bf611266f2fb5"
+      "content_hash": "sha256:bda744d045e5d3409869f9bd2d06d7748ec163bda98e8a244882965cd6086a5d"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -248,7 +245,7 @@
       },
       {
         "id": "T-09",
-        "gap": "CH passes on the DR-0034 pad at all 45 nominal corners (20261206T084233Z-ch with t09_longest_* = 0 s and 20261205T112338Z-ch with 0 s dwell; worst peak 0.019 x VOS vs 0.25) and all 180 declared-load spread corners (20261205T111232Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell). Retained as a gap for TC: the current-cell L1 run is open in #446, and the direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
+        "gap": "CH passes on the DR-0034 pad at all 45 nominal corners (20261206T084233Z-ch with t09_longest_* = 0 s and 20261205T112338Z-ch with 0 s dwell; worst peak 0.019 x VOS vs 0.25) and all 180 declared-load spread corners (20261205T111232Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
       },
       {
         "id": "T-11"
@@ -263,7 +260,8 @@
         "id": "T-16"
       },
       {
-        "id": "T-17"
+        "id": "T-17",
+        "gap": "CH passes the ±3% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z). TC coverage is still open for L1 (indirect observation through shmoo asymmetry) and the L2 wire-bond report. Tracked in #567"
       },
       {
         "id": "T-18"
