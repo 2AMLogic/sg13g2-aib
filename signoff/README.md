@@ -289,12 +289,11 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
   registers) while `timing_status` is `constrained`. The grader reads the latter.
   The completeness gap is a real limit of this evidence: no I/O budget is
   invented here, and the TX-to-RX path across the two clocks is not timed.
-- `klt functional-verification` carries no provenance block, so the manifest pins no
-  `content_hash` on `fv_shift_redundancy.json`, `fv_datapath_n20.json` or
-  `fv_datapath_n8.json`; with `item7-digital/fv_post_route.json` (same runner), these
-  are the only cited evidence entries left unpinned, each for this reason. The runner
-  reduces the three absolute scratch paths in `environment` to file names; nothing
-  else is edited.
+- The klt 0.10.0 functional-verification envelopes declare an aggregate source hash
+  in `provenance.input.content_hash` and list the source paths and hashes in
+  `environment.sources[]`. The manifest cites the three item 5 envelopes by file.
+  `scripts/ci/check_evidence_pins.py` checks each source against the shipped bytes
+  and recomputes the aggregate.
 
 ### The `tx_d0`/`tx_d1` input path (DR-0024 point 3, #247)
 
@@ -401,14 +400,13 @@ rejected rather than used, is in `layout/pex/README.md`.
 `attest/item7-digital/fv_post_route.json` is the existing cocotb suite
 (`verification/test_datapath.py`, unchanged) run through `klt functional-verification` on
 the **post-route** netlist with the routed SDF annotated (8/8). It is cited under `7.digital`.
-Like the item-5 attest above it is a `klt functional-verification` record, which carries no
-provenance block, so the manifest pins no `content_hash` on it — it is one of the four
-unpinned citations, all of that kind.
-Inputs, pinned by sha256 in `run_evidence.py` (the run refuses if either changes):
-`layout/pnr/.klt/place-and-route/aib_channel_dir.v` `80b29ea7…` and `aib_channel_dir_route.sdf`
-`bc0e520d…`, plus the `sg13g2_stdcell` Verilog models from `PDK_ROOT`. The SDF is one corner,
-`slow_1p08V_125C` (1.08 V, 125 C), the binding corner; klt's `corner: max` selects its
-min:typ:max column. There is no second SDF, so no fast-corner post-route run exists.
+The envelope declares an aggregate source hash and marks every source path as
+external and redacted. The evidence-pin checker exempts this record while all
+source paths have that shape. The runner verifies the hashes in `PNR_SHA256` for
+`layout/pnr/.klt/place-and-route/aib_channel_dir.v` and `aib_channel_dir_route.sdf`.
+The simulation also reads the `sg13g2_stdcell` Verilog models from `PDK_ROOT`.
+The SDF covers the binding corner, `slow_1p08V_125C` (1.08 V, 125 C). klt's
+`corner: max` selects the max column at that corner.
 
 - **Negative control** (`fv_neg_post_route_timing`, committed, **not cited**; klt exit 3, 1/8):
   the same run on a copy of the SDF in which every delay of the mux driving `tx_wire[0]`
@@ -584,10 +582,10 @@ makes the CI `--check` exit 3 (`drifted`).
   edited RTL or a stale netlist fails. It does not re-hash the standard-cell
   liberty (no PDK on the runner); `klt synthesize --check <report> [--rerun]`
   covers that locally (`design/README.md`);
-- `scripts/ci/check_evidence_pins.py`: every record cited under `evidence` that
-  declares a `provenance.input.content_hash` binds the shipped stream it names —
-  the gap a manifest pin cannot see (#273). Uncited records are out of the
-  population by design;
+- `scripts/ci/check_evidence_pins.py` verifies cited records against the named
+  repository inputs (#273), including individual source hashes and the aggregate
+  for functional-verification records. The post-route exception is documented
+  under item 7;
 - `scripts/ci/check_netlist_closure.py`: every record cited under `evidence`
   from `sim/` binds the netlists it was computed with. A `klt sim` report
   records the sha256 of every netlist in its include closure under

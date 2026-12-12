@@ -5,8 +5,8 @@ Stdlib only; PDK-free. Usage: python3 -I scripts/ci/check_evidence_pins.py [--ro
 
 The invariant: for every record cited under `evidence` in
 signoff/block-manifest.json that declares an input hash
-(`provenance.input.content_hash`), that declared hash must equal the sha256
-of the repo-scoped stream the record names, computed from the working tree.
+(`provenance.input.content_hash`), verify the declaration against the named
+repo-scoped inputs in the working tree.
 
 This closes the gap #253 named and #273 sized: when #248 (PR #254) regenerated
 `layout/aib_io_column.gds`, the four cited `klt pex --extract-only` reports kept
@@ -39,27 +39,36 @@ verified per path, whether or not the envelope also declares an aggregate
 `provenance.input.content_hash`: the aggregate is klt's field, so its
 presence must not gate the per-path checks -- a future klt that drops or
 renames it must not leave the pins unverified with no error. The aggregate
-itself is deliberately not recomputed: check_design_sources.py measured that
-klt's aggregate recipe is not reproducible from the paths alone, so
-reimplementing it here would be a guess.
+for this attest shape stays owned by the envelope because its digest recipe
+requires more than the paths alone.
 
-A record that declares an input hash but matches no resolution key is an
-error naming the record and the keys tried, not a silent skip: that is what
-surfaces a future klt schema change instead of quietly shrinking the
-population. Records with neither an input hash nor a `paths` list are
-skipped outright -- `klt functional-verification` carries none, nor do the
-item 6 spec/statement inputs (signoff/README.md).
+klt 0.10.0 Icarus functional-verification records with input role `source`
+name their sources in `environment.sources[]`. Verify each repo-scoped
+entry's sha256 and recompute the input aggregate from the working tree with
+the same path-ordered digest recipe as synthesis. The sole exception is
+`fv_post_route.json` when every source is marked external with a redacted
+path. The runner pins its routed netlist and SDF in `run_evidence.py`, and
+`check_item7_sdf.py` checks the derived SDF pins.
+
+Any other record with an input hash and no supported resolution produces an
+error naming the record and the keys tried. Older records with neither an
+input hash nor a `paths` list, including the item 6 spec/statement inputs
+(signoff/README.md), declare no pins for this checker.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest_pins  # noqa: E402  (the one manifest pin definition, #283)
+from check_design_sources import klt_combined  # noqa: E402
 
 INPUT_KEY = "provenance.input.path"
 TOP_KEYS = ("file", "layout", "netlist", "verilog_path", "def_path")
 RESOLUTION_KEYS = (INPUT_KEY,) + TOP_KEYS
+POST_ROUTE_FV = "signoff/attest/item7-digital/fv_post_route.json"
+SOURCE_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def repo_scoped(value):
@@ -121,6 +130,48 @@ def check_paths_entry(root: Path, record_name: str, entry) -> list:
     return check_stream(root, record_name, stream, declared)
 
 
+def check_fv_sources(root: Path, name: str, record: dict, declared: str) -> list:
+    environment = record.get("environment")
+    sources = environment.get("sources") if isinstance(environment, dict) else None
+    if not isinstance(sources, list) or not sources:
+        return [f"{name}: declares {declared} and requires a nonempty environment.sources list"]
+
+    errors = []
+    paths = []
+    for index, source in enumerate(sources):
+        key = f"environment.sources[{index}]"
+        if not isinstance(source, dict):
+            errors.append(f"{name}: {key} is not an object")
+            continue
+        digest = source.get("sha256")
+        if not isinstance(digest, str) or not SOURCE_SHA256.fullmatch(digest):
+            errors.append(f"{name}: {key} has no valid sha256")
+            continue
+        if (name == POST_ROUTE_FV and source.get("scope") == "external"
+                and "path" in source and source["path"] is None):
+            continue
+        stream = repo_scoped(source)
+        if (not isinstance(stream, str) or Path(stream).is_absolute()
+                or ".." in Path(stream).parts):
+            errors.append(f"{name}: {key} names no repo-scoped path")
+            continue
+        errors.extend(check_stream(root, name, stream, f"sha256:{digest}"))
+        paths.append(root / stream)
+
+    if errors:
+        return errors
+    if not paths:
+        # The post-route runner and check_item7_sdf.py pin the routed inputs.
+        return []
+    if len(paths) != len(sources):
+        return [f"{name}: cannot verify the source aggregate with mixed repo and external sources"]
+    actual = klt_combined(paths)
+    if actual != declared:
+        return [f"{name}: declares source aggregate {declared} but the named sources hash to "
+                f"{actual}; re-run it from the shipped sources and re-cite it"]
+    return []
+
+
 def check_record(root: Path, name: str) -> list:
     path = root / name
     if not path.is_file():
@@ -144,10 +195,10 @@ def check_record(root: Path, name: str) -> list:
         return []
     if not declared:
         return []
-    key, stream = stream_of(record)
+    _, stream = stream_of(record)
     if stream is None:
         if record.get("engine") == "icarus" and input_block.get("role") == "source":
-            return []
+            return check_fv_sources(root, name, record, declared)
         return [f"{name}: declares {declared} but names no repo-scoped stream "
                 f"(tried {', '.join(RESOLUTION_KEYS)}); extend the resolution table"]
     return check_stream(root, name, stream, declared)
