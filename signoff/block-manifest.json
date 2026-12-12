@@ -83,6 +83,20 @@
       {
         "file": "sim/clock-path/records/20261205T101615Z/report.json",
         "content_hash": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1"
+      },
+      {
+        "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+        "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
+        "rows": [
+          "T-01"
+        ]
+      },
+      {
+        "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+        "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
+        "rows": [
+          "T-01"
+        ]
       }
     ],
     "5.digital": [
@@ -181,11 +195,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:bda744d045e5d3409869f9bd2d06d7748ec163bda98e8a244882965cd6086a5d"
+      "content_hash": "sha256:dc0ceccff7fea7fb3d379b03e5df7534a365ed68d46b86a049c5bf182ec5fc07"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:bda744d045e5d3409869f9bd2d06d7748ec163bda98e8a244882965cd6086a5d"
+      "content_hash": "sha256:dc0ceccff7fea7fb3d379b03e5df7534a365ed68d46b86a049c5bf182ec5fc07"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -231,8 +245,7 @@
   "spec_rows": {
     "5.analog": [
       {
-        "id": "T-01",
-        "gap": "No committed PVT-FULL CH record carries the #499 sampled-bit T-01 grade (t01_bit_errors and t01_samples_compared). The current-pad 45-corner nominal (20261205T112338Z-ch) and 180-corner spread (20261205T111232Z-ch-spread) records carry only the non-probative DOUT edge count; 20261208T052926Z-t16-landing/ runs the sampled-bit grade only as a three-unit single-corner physical-load screen. Tracked in #564"
+        "id": "T-01"
       },
       {
         "id": "T-06"

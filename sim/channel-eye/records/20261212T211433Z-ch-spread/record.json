@@ -1,0 +1,425 @@
+{
+  "record": "channel-eye",
+  "utc_stamp": "20261212T211433Z",
+  "kind": "simulated",
+  "family": "ch-spread",
+  "claim_scope": "CH (modeled channel CH-3MM-RC) at the declared +-20 % R/C spread, kr/kc in {0.8, 1.2}",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "klt_exit_code": 0,
+  "corners": 180,
+  "rows": {
+    "T-01": {
+      "verdict": "pass",
+      "pass": 4500,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_tt/1.080V/-40C/ch_kc=0.8,ch_kr=0.8",
+        "measurement": "t01_bit_errors",
+        "value": 0.0,
+        "why": "smallest margin"
+      }
+    },
+    "T-09": {
+      "verdict": "pass",
+      "pass": 2880,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_tt/1.080V/-40C/ch_kc=0.8,ch_kr=0.8",
+        "measurement": "t09_longest_over_a",
+        "value": 0.0,
+        "why": "smallest margin"
+      }
+    },
+    "T-15": {
+      "verdict": "pass",
+      "pass": 720,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/1.320V/27C/ch_kc=1.2,ch_kr=0.8",
+        "measurement": "t15_af_br_long",
+        "value": -1.23353e-11,
+        "why": "smallest margin"
+      }
+    },
+    "T-16": {
+      "verdict": "pass",
+      "pass": 1440,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/1.320V/27C/ch_kc=1.2,ch_kr=0.8",
+        "measurement": "t16_df_cf_long",
+        "value": 4.93e-10,
+        "why": "smallest margin"
+      }
+    },
+    "T-18": {
+      "verdict": "pass",
+      "pass": 7380,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ss/1.080V/125C/ch_kc=1.2,ch_kr=1.2",
+        "measurement": "t18_eye_height_ok_v",
+        "value": 0.5383767,
+        "why": "smallest margin"
+      }
+    },
+    "T-26": {
+      "verdict": "pass",
+      "pass": 720,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ff/1.320V/125C/ch_kc=1.2,ch_kr=1.2",
+        "measurement": "t26_energy_per_bit_simulated_j",
+        "value": 7.68834e-13,
+        "why": "smallest margin"
+      }
+    }
+  },
+  "param_groups": {
+    "ch_kc=0.8,ch_kr=0.8": {
+      "corners": 45,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "pass": 1125,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/1.080V/-40C/ch_kc=0.8,ch_kr=0.8",
+            "measurement": "t01_bit_errors",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "pass": 720,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/1.080V/-40C/ch_kc=0.8,ch_kr=0.8",
+            "measurement": "t09_longest_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-15": {
+          "verdict": "pass",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ff/1.080V/-40C/ch_kc=0.8,ch_kr=0.8",
+            "measurement": "t15_ar_bf_short",
+            "value": -1.09969e-11,
+            "why": "smallest margin"
+          }
+        },
+        "T-16": {
+          "verdict": "pass",
+          "pass": 360,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ff/1.080V/-40C/ch_kc=0.8,ch_kr=0.8",
+            "measurement": "t16_df_cr_short",
+            "value": 5.0611e-10,
+            "why": "smallest margin"
+          }
+        },
+        "T-18": {
+          "verdict": "pass",
+          "pass": 1845,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.080V/125C/ch_kc=0.8,ch_kr=0.8",
+            "measurement": "t18_eye_height_ok_v",
+            "value": 0.5388681,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "pass",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ff/1.320V/125C/ch_kc=0.8,ch_kr=0.8",
+            "measurement": "t26_energy_per_bit_simulated_j",
+            "value": 6.45788e-13,
+            "why": "smallest margin"
+          }
+        }
+      }
+    },
+    "ch_kc=0.8,ch_kr=1.2": {
+      "corners": 45,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "pass": 1125,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/1.080V/-40C/ch_kc=0.8,ch_kr=1.2",
+            "measurement": "t01_bit_errors",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "pass": 720,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/1.080V/-40C/ch_kc=0.8,ch_kr=1.2",
+            "measurement": "t09_longest_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-15": {
+          "verdict": "pass",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ff/1.080V/-40C/ch_kc=0.8,ch_kr=1.2",
+            "measurement": "t15_ar_bf_short",
+            "value": -1.08038e-11,
+            "why": "smallest margin"
+          }
+        },
+        "T-16": {
+          "verdict": "pass",
+          "pass": 360,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ff/1.080V/-40C/ch_kc=0.8,ch_kr=1.2",
+            "measurement": "t16_df_cr_short",
+            "value": 5.05979e-10,
+            "why": "smallest margin"
+          }
+        },
+        "T-18": {
+          "verdict": "pass",
+          "pass": 1845,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.080V/125C/ch_kc=0.8,ch_kr=1.2",
+            "measurement": "t18_eye_height_ok_v",
+            "value": 0.5389289,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "pass",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ff/1.320V/125C/ch_kc=0.8,ch_kr=1.2",
+            "measurement": "t26_energy_per_bit_simulated_j",
+            "value": 6.46327e-13,
+            "why": "smallest margin"
+          }
+        }
+      }
+    },
+    "ch_kc=1.2,ch_kr=0.8": {
+      "corners": 45,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "pass": 1125,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/1.080V/-40C/ch_kc=1.2,ch_kr=0.8",
+            "measurement": "t01_bit_errors",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "pass": 720,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/1.080V/-40C/ch_kc=1.2,ch_kr=0.8",
+            "measurement": "t09_longest_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-15": {
+          "verdict": "pass",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.320V/27C/ch_kc=1.2,ch_kr=0.8",
+            "measurement": "t15_af_br_long",
+            "value": -1.23353e-11,
+            "why": "smallest margin"
+          }
+        },
+        "T-16": {
+          "verdict": "pass",
+          "pass": 360,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.320V/27C/ch_kc=1.2,ch_kr=0.8",
+            "measurement": "t16_df_cf_long",
+            "value": 4.93e-10,
+            "why": "smallest margin"
+          }
+        },
+        "T-18": {
+          "verdict": "pass",
+          "pass": 1845,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.080V/125C/ch_kc=1.2,ch_kr=0.8",
+            "measurement": "t18_eye_height_ok_v",
+            "value": 0.5386234,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "pass",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ff/1.320V/125C/ch_kc=1.2,ch_kr=0.8",
+            "measurement": "t26_energy_per_bit_simulated_j",
+            "value": 7.68305e-13,
+            "why": "smallest margin"
+          }
+        }
+      }
+    },
+    "ch_kc=1.2,ch_kr=1.2": {
+      "corners": 45,
+      "rows": {
+        "T-01": {
+          "verdict": "pass",
+          "pass": 1125,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/1.080V/-40C/ch_kc=1.2,ch_kr=1.2",
+            "measurement": "t01_bit_errors",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-09": {
+          "verdict": "pass",
+          "pass": 720,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_tt/1.080V/-40C/ch_kc=1.2,ch_kr=1.2",
+            "measurement": "t09_longest_over_a",
+            "value": 0.0,
+            "why": "smallest margin"
+          }
+        },
+        "T-15": {
+          "verdict": "pass",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.320V/125C/ch_kc=1.2,ch_kr=1.2",
+            "measurement": "t15_af_br_long",
+            "value": -1.14832e-11,
+            "why": "smallest margin"
+          }
+        },
+        "T-16": {
+          "verdict": "pass",
+          "pass": 360,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.320V/27C/ch_kc=1.2,ch_kr=1.2",
+            "measurement": "t16_df_cf_long",
+            "value": 4.93691e-10,
+            "why": "smallest margin"
+          }
+        },
+        "T-18": {
+          "verdict": "pass",
+          "pass": 1845,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.080V/125C/ch_kc=1.2,ch_kr=1.2",
+            "measurement": "t18_eye_height_ok_v",
+            "value": 0.5383767,
+            "why": "smallest margin"
+          }
+        },
+        "T-26": {
+          "verdict": "pass",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ff/1.320V/125C/ch_kc=1.2,ch_kr=1.2",
+            "measurement": "t26_energy_per_bit_simulated_j",
+            "value": 7.68834e-13,
+            "why": "smallest margin"
+          }
+        }
+      }
+    }
+  },
+  "energy_label": "T-26 energy per bit is SIMULATED; no measurement exists",
+  "batch_job_ids": [
+    "klt-sim-c77c54d053fc",
+    "klt-sim-ac989f43772f",
+    "klt-sim-54c482e879fd",
+    "klt-sim-ffc008e30c04",
+    "klt-sim-1621f59c1cbf",
+    "klt-sim-cfe2ea6dbfd8",
+    "klt-sim-8baff4f1cdb4",
+    "klt-sim-3930037ff79d",
+    "klt-sim-15edaa54877c",
+    "klt-sim-59b9e1edf535",
+    "klt-sim-63e0bdddbcce",
+    "klt-sim-71b2a483a487",
+    "klt-sim-6b9e6bc368f1",
+    "klt-sim-8e1c60bc6cdb",
+    "klt-sim-579cabe39abb",
+    "klt-sim-ada54fe4f365",
+    "klt-sim-64bca9a3dd0c",
+    "klt-sim-1178ad3e59b9",
+    "klt-sim-2a37e6da55f8",
+    "klt-sim-e289d5eaee4b",
+    "klt-sim-79bb5ba55a79",
+    "klt-sim-7d796aea3e94",
+    "klt-sim-2f4f5320980c"
+  ],
+  "runner_klt_version": [
+    "0.10.0"
+  ]
+}
