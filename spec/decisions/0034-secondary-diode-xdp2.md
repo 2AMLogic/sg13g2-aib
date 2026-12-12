@@ -260,14 +260,15 @@ falling-data edge, `t16_df_cf_long`, binds in both.
 | Physical receiver connected (`ch_device_load=1`), no added landing | 493.422 ps | 23.422 ps | [Physical grid](../../sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/rows.json) |
 | Declared 100 fF far-end load (`ch_device_load=0`), receiver senses a voltage copy | 493.000 ps | 23.000 ps | [Declared-load spread](../../sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json) |
 
-At `0dc7eb3` the item 5 manifest cites the physical grid. The declared-load
-spread report is archived as `report.json.gz`. [Issue #528](https://github.com/2AMLogic/sg13g2-aib/issues/528)
-owns its grading with the pinned tool and the disposition of the T-16 SIM citation.
+For T-16 SIM, the [item 5 manifest](../../signoff/block-manifest.json) cites the
+declared-load spread report, `20261205T111232Z-ch-spread/report.json.gz` (#528).
+The physical grid documents the effect of connecting the receiver directly.
 The [landing screen](../../sim/channel-eye/records/20261208T052926Z-t16-landing/rows.json)
 measured 492.978 ps with the estimated 108.9 fF total at one PVT and R/C corner.
 
-For item 6, the December 5 T-15 and T-16 mismatch controls on this pad both
-reported `not_detected`. DR-0035's later control detected the seeded load.
+For item 6, the December 5 10:16Z T-15 and T-16 controls on this pad both
+reported `not_detected` for 500 fF at `rxi`, behind `XResd`. The 10:32Z
+controls detected the DR-0035 replacement load of 1.5 pF at the timed pad `rxp`.
 T-16 still misses its per-corner 7σ gate and T-15 retains statistical coverage
 gaps. The [DR-0031 evidence review](0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
 links the four yield reports, subsequent measurements and open trackers.

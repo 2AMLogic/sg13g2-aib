@@ -170,16 +170,18 @@ record; N = 8 function is covered by `verification/klt/datapath_n8.json`.
 
 ## Item 5 / analog: the declared row set
 
-The four cited records cover eight of the 18 declared analog SIM rows. Item 5
-reads `unmet` / `partial_coverage`: no cited row fails, and ten declared gaps keep the item
-unmet. Each record gives its backend and corner grid.
+The eight cited records cover twelve of the 18 declared analog SIM rows. Item 5
+reads `unmet` / `partial_coverage` with six declared gaps. Each record gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
 | dc-static | `dc-static/records/20261205T073331Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
 | esd-transient (data RX) | `esd-transient/records/20261205T073253Z/report.json` | T-25 |
-| channel-eye (CH, spread, physical receiver load) | `channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json` | T-16 |
+| channel-eye (CH, nominal) | `channel-eye/records/20261205T112338Z-ch/report.json` | T-15, T-18, T-26 |
+| channel-eye (CH, spread, declared 100 fF load) | `channel-eye/records/20261205T111232Z-ch-spread/report.json.gz` | T-16 |
+| clock-path (CH) | `clock-path/records/20261205T101615Z/report.json` | T-17 CH passes. The manifest retains its TC gap. |
+| channel-eye (CH, sampled bits) | `channel-eye/records/20261212T210051Z-ch/report.json.gz`, `channel-eye/records/20261212T211433Z-ch-spread/report.json.gz` | T-01 at nominal R/C and across the spread |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
 derives their coverage from the envelope and catches a wrong `rows` entry. **The dc-static
@@ -201,8 +203,8 @@ mix a modeled-channel claim with a test-configuration one. `spec/test-configurat
 those apart.
 
 **Declared gaps.** A gap keeps item 5 / analog `unmet`; it is not a deferral of the row.
-Six gaps concern the promoted-pad channel and clock records. The table also lists the T-24 pin-capacitance gap and three
-rows awaiting their original measurements. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
+T-09 and T-17 pass on CH and retain TC gaps. The table also lists the T-24
+pin-capacitance gap and three rows awaiting their original measurements. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
 `sim/channel-model/` (below) covers it. T-02, T-04 and T-05 are no longer declared: DR-0026 removes the T-02/T-04 `SIM`
 legs and DR-0028 removes T-05's (no bound exists in the specification for any of the three),
 so the "plain `SIM` leg" rule yields this 18-row set mechanically. T-05's measured load and
@@ -212,9 +214,8 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 
 | row | why no envelope covers it | issue |
 |---|---|---|
-| T-01 | The December 5 records grade the historical edge count. A PVT-FULL sampled-bit grade is outstanding. | #564 |
-| T-09, T-15, T-18, T-26 | The [nominal channel record](channel-eye/records/20261205T112338Z-ch/rows.json) has passing CH results on DR-0034. Item 5 citations are pending. T-09 also has a separate TC limitation. | #528 (CH), #446 (TC) |
-| T-17 | The [clock-path record](clock-path/records/20261205T101615Z/rows.json) passes across 45 corners on DR-0034. Its item 5 citation is pending. | #528 |
+| T-09 | CH passes. L1 needs a current-cell rerun and extracted routing. L2 exceeds the peak excursion limit at four pins. | #446, #182 |
+| T-17 | The [clock-path record](clock-path/records/20261205T101615Z/rows.json) passes across 45 CH corners. L1 and L2 duty-cycle coverage remains open. | #567 |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
 | T-24 | data RX schematic only (86.57 fF worst case with the DR-0034 secondary clamp), clock-pin sweep and total extracted pin load pending | #196 |
@@ -696,17 +697,16 @@ of the one `request("ch")` builder (`gen_channel_eye.py`, `t16_requests`):
   cell: 24.57 / 24.27 ps. **The change costs 0.57 ps and 1.14 ps of margin**: every
   falling-data edge arrives earlier and every rising-data edge later, by at most 0.58 ps and
   1.14 ps per edge.
-- `channel-eye/records/20261205T075053Z-t16-xdp2-grid/` — the **grid of record**: the #251
-  finalist grid (PVT-FULL × the four `(kr, kc)` pairs, 180 units) in the physical receiver
-  connection (`ch_device_load=1`, the T-15/T-16 mismatch benches' mode). klt exit 0,
+- `channel-eye/records/20261205T075053Z-t16-xdp2-grid/` — the #251 finalist grid (PVT-FULL × the four
+  `(kr, kc)` pairs, 180 units) in the physical receiver connection (`ch_device_load=1`, the T-15/T-16 mismatch benches' mode). klt exit 0,
   180/180, all 1440 T-16 measurements inside 470-530 ps. The eight edges span 493.42-505.87 ps
   and the **worst margin is 23.42 ps** against the 30 ps (0.03 UI) target — binding
   `mos_ss`/1.32 V/27 °C, `kr` 0.8 / `kc` 1.2, `t16_df_cf_long` — and 53.42 ps from the 60 ps
   fallback edge. Per pair: 24.13 / 23.42 / 24.32 / 23.74 ps (`record.json` →
-  `param_groups`). The manifest cites this physical grid for T-16. The
+  `param_groups`). For T-16 the manifest cites the
   [declared 100 fF spread](channel-eye/records/20261205T111232Z-ch-spread/rows.json)
-  (`ch_device_load=0`) passes with `t16_df_cf_long` at 493.000 ps, a 23.000 ps
-  margin. #528 owns the item 5 disposition. The item 6 mismatch records and
+  (`ch_device_load=0`), which passes with `t16_df_cf_long` at 493.000 ps, a
+  23.000 ps margin. The item 6 mismatch records and
   their negative controls are listed in DR-0031's evidence review.
 
 The grid was run on the new cell only, so its 23.42 ps is its own margin and the screen pair is
@@ -811,7 +811,7 @@ the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
   overlap; the count is checked against its definition on random patterns, and through
   ngspice on a synthetic deck where one is installed.
 
-Issue #528 tracks the item 5 channel-eye citations. The crossing lag at the
+The crossing lag at the
 `mos_tt`, `mos_sf` and `mos_fs` corners remains unmeasured (all count 57).
 
 **T-01 grade: sampled bits (#499, DR-0033):** the edge count cannot show error-free
@@ -854,9 +854,10 @@ corner per request, about 32 s each):
 
 The [landing screen](channel-eye/records/20261208T052926Z-t16-landing/rows.json) exercises
 the sampled-bit grade at one PVT and R/C corner with three landing loads.
-Issue #564 tracks the campaign at the required corners (PVT-FULL and the channel spread). Until then the row
-stays `not-yet-measured`, and `test_channel_eye.py` refuses a current `row-evidence.json`
-citation of a record whose T-01 carries no `t01_bit_errors`. Not probed: the DOUT lag at the
+The December 12 [nominal](channel-eye/records/20261212T210051Z-ch/rows.json) and
+[spread](channel-eye/records/20261212T211433Z-ch-spread/rows.json) sampled-bit runs
+passed T-01 at all 45 and 180 corners, respectively. Item 5 cites both.
+`test_channel_eye.py` requires `t01_bit_errors` for a current T-01 citation. Not probed: the DOUT lag at the
 `mos_tt`, `mos_sf` and `mos_fs` corners and in the physical receiver connection
 (`ch_device_load` 1, the T-16 grid's deck). The L2 loopback keeps the report-only count: it
 declares no latency.
@@ -901,7 +902,7 @@ The DR-0031 and DR-0034 nominal-channel simulations used the declared 100 fF
 load. T-17 passed all 45 corners on each pad. The binding `t17_dcd_c` was
 −0.457% on [DR-0031](clock-path/records/20261205T092241Z/rows.json) and
 −0.414% on [DR-0034](clock-path/records/20261205T101615Z/rows.json) against
-the ±3% bound. #528 tracks item 5 grading.
+the ±3% bound. Item 5 retains the T-17 gap for TC (#567).
 
 `sim/clock-path/` is the PVT-FULL clock-path family of the T1 item 5 (analog) campaign
 (#42, #54): `aib_tx_clk` -> `aib_pad_esd` -> CH-3MM-RC -> `aib_pad_esd` -> `aib_rx_clk`, plus

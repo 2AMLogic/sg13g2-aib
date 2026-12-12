@@ -360,19 +360,32 @@ T-18 and T-26 pass the archived nominal and spread channel-eye requests in the
 table. On DR-0034 the original [nominal run](../../sim/channel-eye/records/20261205T101615Z-ch/rows.json)
 passed the T-01 edge-count check. The [spread run](../../sim/channel-eye/records/20261205T101615Z-ch-spread/rows.json)
 counted 65 transitions on lane A and failed it. The corrected window counted 57
-on both lanes at nominal R/C and across the spread. The full sampled-bit campaign
-belongs to #564. [Issue #528](https://github.com/2AMLogic/sg13g2-aib/issues/528) owns the item 5 citations.
+on both lanes at nominal R/C and across the spread. Item 5 cites the December 12
+sampled-bit runs on DR-0034 for T-01. All 45 [nominal](../../sim/channel-eye/records/20261212T210051Z-ch/rows.json) and
+180 [spread](../../sim/channel-eye/records/20261212T211433Z-ch-spread/rows.json) corners passed.
 
-The four mismatch runs connect the physical receivers. Each nominal pooled
-sigma-to-spec gate passed, but every yield report returned `not_detected` for
-the seed at the receiver input behind `XResd`. The T-15 pooled samples also
-failed the normality test. These December 5 records leave both item 6 gaps open.
-[DR-0035](0035-t15-t16-negative-control-seeds-the-receiver-pad-node.md) moved the control to the timed pad. With that control, the December 8
+The four mismatch runs in the table connect the physical receivers. The nominal
+pooled sigma-to-spec gates passed. The 09:26Z and 10:16Z controls on December 5
+both added 500 fF at the receiver input `rxi`, behind `XResd`. All four yield
+reports returned `not_detected`. The T-15 pooled samples also failed the normality test.
+
+[DR-0035](0035-t15-t16-negative-control-seeds-the-receiver-pad-node.md) specifies a different
+control, 1.5 pF at the timed pad `rxp`. In the [TT/1.20 V/27 °C sizing sweep](../../sim/mc/records/20261205T103000Z-ctl-sizing/record.json),
+the original and replacement loads shifted T-15 by +18.8 ps and +124.2 ps,
+respectively, against ±60 ps. In the December 5 10:32Z replacement runs on
+DR-0034, all 900 degraded draws fell outside ±60 ps for
+[T-15](../../sim/mc/records/20261205T103200Z-t15/yield.json) and all 900 fell
+outside ±30 ps for [T-16](../../sim/mc/records/20261205T103200Z-t16/yield.json).
+
+With the replacement control, the December 8
 [T-15 pair](../../sim/mc/records/20261208T151641Z-t15/record.json) passes the
-DR-0037 per-corner gate and [T-16](../../sim/mc/records/20261208T151641Z-t16/record.json)
-misses it at two of 45 corners at 1,000 draws per corner. #524 tracks resistor
+[DR-0037 per-corner gate](0037-per-corner-sigma-gate-binds-on-the-one-sided-bound.md) and [T-16](../../sim/mc/records/20261208T151641Z-t16/record.json)
+misses it at two of 45 corners at 1,000 draws per corner. At SS/1.08 V, the
+binding one-sided 95% upper bound on σ gives margins of −2.22 ps at 125 °C
+and −1.67 ps at 27 °C. The respective point-estimate margins are −1.18 ps and
+−0.68 ps. Both item 6 gaps remain open. #524 tracks resistor
 and diode mismatch for both rows. T-15 also lacks extracted column skew (#541)
-and off-typical process statistics (#542 and its PDK follow-up #558).
+and off-typical process statistics (declared under #542 and tracked in #558).
 [DR-0038](0038-t15-item6-coverage-disposition.md) sets out the coverage of the
 four-lane and typical-mean runs. [DR-0039](0039-t15-item6-statistical-questions-routed-to-operator.md)
 records the limits of the pinned PDK statistics.

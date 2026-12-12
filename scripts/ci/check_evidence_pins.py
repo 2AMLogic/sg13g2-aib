@@ -55,9 +55,11 @@ error naming the record and the keys tried. Older records with neither an
 input hash nor a `paths` list, including the item 6 spec/statement inputs
 (signoff/README.md), declare no pins for this checker.
 """
+import gzip
 import json
 import re
 import sys
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -177,8 +179,11 @@ def check_record(root: Path, name: str) -> list:
     if not path.is_file():
         return [f"{name}: cited record file is missing"]
     try:
-        record = json.loads(path.read_text())
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raw = path.read_bytes()
+        if path.name.endswith(".gz"):
+            raw = gzip.decompress(raw)
+        record = json.loads(raw.decode())
+    except (OSError, EOFError, zlib.error, json.JSONDecodeError, UnicodeDecodeError) as exc:
         return [f"{name}: not valid JSON ({exc})"]
     input_block = (record.get("provenance") or {}).get("input") or {}
     declared = input_block.get("content_hash")

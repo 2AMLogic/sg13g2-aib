@@ -10,14 +10,239 @@
     {
       "id": "T-01",
       "item": 5,
-      "state": "gap",
-      "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "min": 2539.5,
+        "max": 2540.5
+      },
+      "unit": "count",
+      "worst": {
+        "corner_id": "mos_tt/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080_vdd_crx=1.080_vdd_ctx=1.080V/-40C",
+        "value": 2540.0,
+        "margin": 0.5,
+        "relative_margin": 0.00019688915140775743
+      },
+      "verdict": "pass",
       "yield": null,
-      "sources": [],
+      "sources": [
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_dout_edges_a"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_dout_edges_b"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph00"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph01"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph02"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph03"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph04"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph05"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph06"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph07"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph08"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph09"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph10"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph11"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph12"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph13"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph14"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph15"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph16"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph17"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph18"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph19"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_errors"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_open_phases"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_samples_compared"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_dout_edges_a"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_dout_edges_b"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph00"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph01"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph02"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph03"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph04"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph05"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph06"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph07"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph08"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph09"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph10"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph11"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph12"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph13"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph14"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph15"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph16"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph17"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph18"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph19"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_errors"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_open_phases"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_samples_compared"
+        }
+      ],
+      "limit_disagreement": [
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_errors",
+          "limits": {
+            "max": 0
+          }
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_errors",
+          "limits": {
+            "max": 0
+          }
+        }
+      ],
       "partition": "analog"
     },
     {
@@ -63,7 +288,7 @@
       "id": "T-09",
       "item": 5,
       "state": "gap",
-      "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the peak limit at four pins; the longest excursion passes. The historical TC pass used an overdamped bench.",
+      "gap": "CH passes on the DR-0034 pad at all 45 nominal corners (20261206T084233Z-ch with t09_longest_* = 0 s and 20261205T112338Z-ch with 0 s dwell; worst peak 0.019 x VOS vs 0.25) and all 180 declared-load spread corners (20261205T111232Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -134,14 +359,39 @@
     {
       "id": "T-15",
       "item": 5,
-      "state": "gap",
-      "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "min": -6e-11,
+        "max": 6e-11
+      },
+      "unit": "s",
+      "worst": {
+        "corner_id": "mos_ss/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/125C",
+        "value": -9.69566e-12,
+        "margin": 5.030434e-11,
+        "relative_margin": 0.8384056666666667
+      },
+      "verdict": "pass",
       "yield": null,
-      "sources": [],
+      "sources": [
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "t15_ar_bf_long"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "t15_ar_bf_short"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "t15_af_br_long"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "t15_af_br_short"
+        }
+      ],
       "partition": "analog"
     },
     {
@@ -155,44 +405,44 @@
       },
       "unit": "s",
       "worst": {
-        "corner_id": "mos_ss/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/125C/params:ch_device_load=1,ch_kc=1.2,ch_kr=0.8",
-        "value": 5.05403e-10,
-        "margin": 2.4597000000000075e-11,
-        "relative_margin": 0.04640943396226429
+        "corner_id": "mos_ss/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/125C/params:ch_kc=1.2,ch_kr=0.8",
+        "value": 5.05552e-10,
+        "margin": 2.4448000000000038e-11,
+        "relative_margin": 0.046128301886792525
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
           "measurement": "t16_dr_cr_long"
         },
         {
-          "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
           "measurement": "t16_dr_cr_short"
         },
         {
-          "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
           "measurement": "t16_dr_cf_long"
         },
         {
-          "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
           "measurement": "t16_dr_cf_short"
         },
         {
-          "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
           "measurement": "t16_df_cr_long"
         },
         {
-          "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
           "measurement": "t16_df_cr_short"
         },
         {
-          "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
           "measurement": "t16_df_cf_long"
         },
         {
-          "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
           "measurement": "t16_df_cf_short"
         }
       ],
@@ -202,7 +452,7 @@
       "id": "T-17",
       "item": 5,
       "state": "gap",
-      "gap": "The clock-path record used the earlier antenna-diode pad. The DR-0031 assembly needs a new clock-path run. Tracked in #435",
+      "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z). TC coverage is still open for L1 (indirect observation through shmoo asymmetry) and the L2 wire-bond report. Tracked in #567",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -214,14 +464,195 @@
     {
       "id": "T-18",
       "item": 5,
-      "state": "gap",
-      "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "min": 0.09
+      },
+      "unit": "V",
+      "worst": {
+        "corner_id": "mos_ss/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080_vdd_crx=1.080_vdd_ctx=1.080V/125C",
+        "value": 0.5389535,
+        "margin": 0.4489535,
+        "relative_margin": 4.988372222222223
+      },
+      "verdict": "pass",
       "yield": null,
-      "sources": [],
+      "sources": [
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_00"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_01"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_02"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_03"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_04"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_05"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_06"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_07"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_08"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_09"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_10"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_11"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_12"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_13"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_14"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_15"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_16"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_17"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_18"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_win_19"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_01"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_02"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_03"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_04"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_05"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_06"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_07"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_08"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_09"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_10"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_11"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_12"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_13"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_14"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_15"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_16"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_17"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_mx_18"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "eye_h_best_v"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "t18_eye_windows_open"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "t18_eye_height_ok_v"
+        }
+      ],
+      "limit_disagreement": [
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "t18_eye_windows_open",
+          "limits": {
+            "min": 1
+          }
+        }
+      ],
       "partition": "analog"
     },
     {
@@ -451,14 +882,38 @@
     {
       "id": "T-26",
       "item": 5,
-      "state": "gap",
-      "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "max": 1e-12
+      },
+      "unit": "J",
+      "worst": {
+        "corner_id": "mos_ff/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/125C",
+        "value": 7.071e-13,
+        "margin": 2.929e-13,
+        "relative_margin": 0.2929
+      },
+      "verdict": "pass",
       "yield": null,
-      "sources": [],
+      "sources": [
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "t26_energy_per_bit_simulated_j"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "e_lane_a_tx_j"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "e_lane_a_rx_j"
+        },
+        {
+          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "measurement": "e_clock_lane_j"
+        }
+      ],
       "partition": "analog"
     },
     {
@@ -530,7 +985,7 @@
       "id": "T-15",
       "item": 6,
       "state": "gap",
-      "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+35.86 ps gate margin at a one-sided 95 % bound on sigma, DR-0037; the +38.57 ps point estimate is diagnostic; MOS parameters are sampled at |_norm|*a with pmos muew frozen at nominal. The direction and size of any timing effect are unmeasured. The pad clamps use fixed ESD-diode parameters, and their variation is unmeasured. See DR-0038 decision 2), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (20 draws per corner and pair). The four-lane mismatch gate uses the one-sided 95 % upper bound on sigma (DR-0037), with a minimum margin of +6.35 ps for rise/rise at ss/1.080V/-40C. The diagnostic point-estimate minimum is +20.16 ps for the second rise/fall pair at ss/1.080V/125C. The 20-lane exceedance probability bound of 4.86e-10 is a conditional extrapolation for independent, identically distributed lane delays on ideal rails, with Gaussian edge-pair tails out to 7 sigma and each population 7-sigma window within +/-60 ps. The 20 draws per corner and edge pair leave those tails untested. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (the 0.10.0 pin includes the upstream fixes. #226 tracks the extracted replay and #541 the column bench) and process sigma off typical mean (the PDK defines process statistics about the typical mean only. DR-0039 states the three questions #542 owns, off-typical sigma, the MOS process parameters sampled at |_norm|*a rather than the stated a, and the frozen pmos muew (corrected upstream in PDK v.0.4.0, which this repo does not pin), each with what is measured and what is not; their route is pending the operator ruling on #542, which stays the open tracker). See DR-0035, DR-0037, DR-0038, DR-0039, sim/mc/README.md and sim/mc/per_corner.md. The December 5 T-15 yield reports on the DR-0031 and DR-0034 pads both returned not_detected for the 500 fF control (DR-0031 evidence review).",
+      "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+35.86 ps gate margin at a one-sided 95 % bound on sigma, DR-0037; the +38.57 ps point estimate is diagnostic; MOS parameters are sampled at |_norm|*a with pmos muew frozen at nominal. The direction and size of any timing effect are unmeasured. The pad clamps use fixed ESD-diode parameters, and their variation is unmeasured. See DR-0038 decision 2), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (20 draws per corner and pair). The four-lane mismatch gate uses the one-sided 95 % upper bound on sigma (DR-0037), with a minimum margin of +6.35 ps for rise/rise at ss/1.080V/-40C. The diagnostic point-estimate minimum is +20.16 ps for the second rise/fall pair at ss/1.080V/125C. The 20-lane exceedance probability bound of 4.86e-10 is a conditional extrapolation for independent, identically distributed lane delays on ideal rails, with Gaussian edge-pair tails out to 7 sigma and each population 7-sigma window within +/-60 ps. The 20 draws per corner and edge pair leave those tails untested. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (the 0.10.0 pin includes the upstream fixes. #226 tracks the extracted replay and #541 the column bench) and process sigma off typical mean (the PDK defines process statistics about the typical mean only, so that sigma is unevidenceable under PDK v0.3.0 and stays unmeasured. DR-0038's break-even tolerances are quoted, not a measurement: a process sigma at a fixed corner would have to reach 5.81 ps or 2.16x the typical-mean value at the same supply and temperature on the point estimate, or 3.78 ps or 1.30x with the mismatch sigma at its one-sided 95 % upper bound, before any pair's 7-sigma margin is consumed. No bound on that ratio follows from the records: the one same-model proxy, the ss/tt per-instance mismatch sigma ratio, is not a measurement of global-process sigma, and the 1.30x tolerance lies inside its own proxy range of 0.92 to 1.52, so some proxy values exceed it (DR-0038 decision 2). DR-0039 states the three statistical caveats #542 owned, off-typical sigma, the MOS process parameters sampled at |_norm|*a rather than the stated a, and the frozen pmos muew (corrected upstream in PDK v.0.4.0, which this repo does not pin), each with what is measured and what is not. By the operator ruling of 2026-12-10 on #542, option a, the three are accepted as declared signoff gaps under PDK v0.3.0 (DR-0039 addendum), so the gap stays declared and still blocks T1 signoff. #558 tracks the PDK v.0.4.0 pin-bump decision and the upstream off-typical-statistics request that would close it). See DR-0035, DR-0037, DR-0038, DR-0039, sim/mc/README.md and sim/mc/per_corner.md. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -543,7 +998,7 @@
       "id": "T-16",
       "item": 6,
       "state": "gap",
-      "gap": "Per-corner 7-sigma mismatch gate unmet with MOS mismatch alone, on the point estimates and at a one-sided 95 % bound on sigma: 2 of 45 corners miss at 1000 draws per corner (ss/1.080V/125C by 1.18 ps, ss/1.080V/27C by 0.68 ps). The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 T-16 yield reports on the DR-0031 and DR-0034 pads both returned not_detected for the 500 fF control (DR-0031 evidence review).",
+      "gap": "The DR-0037 per-corner 7-sigma gate fails with MOS mismatch alone at 2 of 45 corners (1000 draws per corner). At ss/1.080V/125C and ss/1.080V/27C, the binding one-sided 95 % upper bound on sigma gives margins of -2.22 ps and -1.67 ps, respectively, against +/-30 ps. The diagnostic point-estimate margins are -1.18 ps and -0.68 ps at those same corners. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -1300,9 +1755,48 @@
           "input_verified": true
         },
         {
-          "citation": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+          "citation": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "rows": [
+            "T-15",
+            "T-18",
+            "T-26"
+          ],
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
+          "input_verified": true
+        },
+        {
+          "citation": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
           "rows": [
             "T-16"
+          ],
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
+          "input_verified": true
+        },
+        {
+          "citation": "sim/clock-path/records/20261205T101615Z/report.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1",
+          "input_verified": true
+        },
+        {
+          "citation": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "rows": [
+            "T-01"
+          ],
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
+          "input_verified": true
+        },
+        {
+          "citation": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "rows": [
+            "T-01"
           ],
           "status": "met",
           "reason": null,
@@ -1315,24 +1809,12 @@
         "uncovered_rows": [],
         "declared_gaps": [
           {
-            "id": "T-01",
-            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
-          },
-          {
             "id": "T-09",
-            "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the peak limit at four pins; the longest excursion passes. The historical TC pass used an overdamped bench."
-          },
-          {
-            "id": "T-15",
-            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+            "gap": "CH passes on the DR-0034 pad at all 45 nominal corners (20261206T084233Z-ch with t09_longest_* = 0 s and 20261205T112338Z-ch with 0 s dwell; worst peak 0.019 x VOS vs 0.25) and all 180 declared-load spread corners (20261205T111232Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
           },
           {
             "id": "T-17",
-            "gap": "The clock-path record used the earlier antenna-diode pad. The DR-0031 assembly needs a new clock-path run. Tracked in #435"
-          },
-          {
-            "id": "T-18",
-            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+            "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z). TC coverage is still open for L1 (indirect observation through shmoo asymmetry) and the L2 wire-bond report. Tracked in #567"
           },
           {
             "id": "T-20",
@@ -1347,23 +1829,23 @@
             "gap": "Only the data RX schematic was swept (86.57 fF worst case with the DR-0034 secondary clamp, sim/dc-static/records/20261205T073331Z). The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is about 109 fF."
           },
           {
-            "id": "T-26",
-            "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
-          },
-          {
             "id": "T-29",
             "gap": "current-cell TC evidence for independent group enables and the received bit sequence through L1 and L2 is pending (#446)"
           }
         ],
         "unratified_rows": [],
         "row_sources": {
+          "T-01": "derived",
           "T-06": "asserted",
           "T-07": "asserted",
           "T-08": "asserted",
           "T-11": "asserted",
           "T-12": "derived",
+          "T-15": "derived",
           "T-16": "derived",
+          "T-18": "derived",
           "T-25": "derived",
+          "T-26": "derived",
           "T-28": "asserted"
         }
       }
@@ -1607,11 +2089,11 @@
         "declared_gaps": [
           {
             "id": "T-15",
-            "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+35.86 ps gate margin at a one-sided 95 % bound on sigma, DR-0037; the +38.57 ps point estimate is diagnostic; MOS parameters are sampled at |_norm|*a with pmos muew frozen at nominal. The direction and size of any timing effect are unmeasured. The pad clamps use fixed ESD-diode parameters, and their variation is unmeasured. See DR-0038 decision 2), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (20 draws per corner and pair). The four-lane mismatch gate uses the one-sided 95 % upper bound on sigma (DR-0037), with a minimum margin of +6.35 ps for rise/rise at ss/1.080V/-40C. The diagnostic point-estimate minimum is +20.16 ps for the second rise/fall pair at ss/1.080V/125C. The 20-lane exceedance probability bound of 4.86e-10 is a conditional extrapolation for independent, identically distributed lane delays on ideal rails, with Gaussian edge-pair tails out to 7 sigma and each population 7-sigma window within +/-60 ps. The 20 draws per corner and edge pair leave those tails untested. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (the 0.10.0 pin includes the upstream fixes. #226 tracks the extracted replay and #541 the column bench) and process sigma off typical mean (the PDK defines process statistics about the typical mean only. DR-0039 states the three questions #542 owns, off-typical sigma, the MOS process parameters sampled at |_norm|*a rather than the stated a, and the frozen pmos muew (corrected upstream in PDK v.0.4.0, which this repo does not pin), each with what is measured and what is not; their route is pending the operator ruling on #542, which stays the open tracker). See DR-0035, DR-0037, DR-0038, DR-0039, sim/mc/README.md and sim/mc/per_corner.md. The December 5 T-15 yield reports on the DR-0031 and DR-0034 pads both returned not_detected for the 500 fF control (DR-0031 evidence review)."
+            "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+35.86 ps gate margin at a one-sided 95 % bound on sigma, DR-0037; the +38.57 ps point estimate is diagnostic; MOS parameters are sampled at |_norm|*a with pmos muew frozen at nominal. The direction and size of any timing effect are unmeasured. The pad clamps use fixed ESD-diode parameters, and their variation is unmeasured. See DR-0038 decision 2), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (20 draws per corner and pair). The four-lane mismatch gate uses the one-sided 95 % upper bound on sigma (DR-0037), with a minimum margin of +6.35 ps for rise/rise at ss/1.080V/-40C. The diagnostic point-estimate minimum is +20.16 ps for the second rise/fall pair at ss/1.080V/125C. The 20-lane exceedance probability bound of 4.86e-10 is a conditional extrapolation for independent, identically distributed lane delays on ideal rails, with Gaussian edge-pair tails out to 7 sigma and each population 7-sigma window within +/-60 ps. The 20 draws per corner and edge pair leave those tails untested. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (the 0.10.0 pin includes the upstream fixes. #226 tracks the extracted replay and #541 the column bench) and process sigma off typical mean (the PDK defines process statistics about the typical mean only, so that sigma is unevidenceable under PDK v0.3.0 and stays unmeasured. DR-0038's break-even tolerances are quoted, not a measurement: a process sigma at a fixed corner would have to reach 5.81 ps or 2.16x the typical-mean value at the same supply and temperature on the point estimate, or 3.78 ps or 1.30x with the mismatch sigma at its one-sided 95 % upper bound, before any pair's 7-sigma margin is consumed. No bound on that ratio follows from the records: the one same-model proxy, the ss/tt per-instance mismatch sigma ratio, is not a measurement of global-process sigma, and the 1.30x tolerance lies inside its own proxy range of 0.92 to 1.52, so some proxy values exceed it (DR-0038 decision 2). DR-0039 states the three statistical caveats #542 owned, off-typical sigma, the MOS process parameters sampled at |_norm|*a rather than the stated a, and the frozen pmos muew (corrected upstream in PDK v.0.4.0, which this repo does not pin), each with what is measured and what is not. By the operator ruling of 2026-12-10 on #542, option a, the three are accepted as declared signoff gaps under PDK v0.3.0 (DR-0039 addendum), so the gap stays declared and still blocks T1 signoff. #558 tracks the PDK v.0.4.0 pin-bump decision and the upstream off-typical-statistics request that would close it). See DR-0035, DR-0037, DR-0038, DR-0039, sim/mc/README.md and sim/mc/per_corner.md. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
           },
           {
             "id": "T-16",
-            "gap": "Per-corner 7-sigma mismatch gate unmet with MOS mismatch alone, on the point estimates and at a one-sided 95 % bound on sigma: 2 of 45 corners miss at 1000 draws per corner (ss/1.080V/125C by 1.18 ps, ss/1.080V/27C by 0.68 ps). The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 T-16 yield reports on the DR-0031 and DR-0034 pads both returned not_detected for the 500 fF control (DR-0031 evidence review)."
+            "gap": "The DR-0037 per-corner 7-sigma gate fails with MOS mismatch alone at 2 of 45 corners (1000 draws per corner). At ss/1.080V/125C and ss/1.080V/27C, the binding one-sided 95 % upper bound on sigma gives margins of -2.22 ps and -1.67 ps, respectively, against +/-30 ps. The diagnostic point-estimate margins are -1.18 ps and -0.68 ps at those same corners. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
           }
         ],
         "unratified_rows": [],
@@ -1806,7 +2288,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:a3223b53d3469d2a39e349779d9faa00f4ccd6fc1ccc07d230cf919a350701b8",
+          "content_hash": "sha256:dc0ceccff7fea7fb3d379b03e5df7534a365ed68d46b86a049c5bf182ec5fc07",
           "input_verified": true,
           "exit_status": 0
         },
@@ -1831,7 +2313,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:a3223b53d3469d2a39e349779d9faa00f4ccd6fc1ccc07d230cf919a350701b8",
+          "content_hash": "sha256:dc0ceccff7fea7fb3d379b03e5df7534a365ed68d46b86a049c5bf182ec5fc07",
           "input_verified": true,
           "exit_status": 0
         },

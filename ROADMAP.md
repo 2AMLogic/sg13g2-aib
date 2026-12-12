@@ -4,7 +4,7 @@ An AIB Gen1-class die-to-die parallel I/O channel on IHP SG13G2, built to a
 ratified spec with every claim traced to a recorded result.
 
 Planning snapshot of 2026-12-05. Signoff evidence below reviewed on
-2026-12-12 against `main` at `0dc7eb3`.
+2026-12-12 against `main` at `fbfe06f`.
 
 The verdict of record is [`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)
 (grader pinned in `signoff/KLT_VERSION`); the per-row table is
@@ -26,25 +26,24 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
 `6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
 `signoff/README.md`):
 
-- **Item 5 / analog.** Eight rows are covered and none fails (T-06, T-07,
-  T-08, T-11, T-12, T-16, T-25 and T-28); the item reads `partial_coverage`
-  on its ten declared gaps. DR-0034 gave the pad a conducting secondary clamp:
+- **Item 5 / analog.** Twelve of 18 rows are covered. The six declared gaps
+  are T-09, T-17, T-20, T-21, T-24 and T-29. DR-0034 gave the pad a conducting secondary clamp:
   T-25's 0.5 A transient passes its receiver-isolation screen, and T-16's
-  physical-receiver and declared 100 fF spread fixtures both pass. #528 owns
-  item 5 grading of the landed channel-eye and clock-path records. T-01 needs
-  a full sampled-bit campaign (#564). T-24 has passing data RX schematic
-  readings (86.57 fF worst case) and awaits the clock-pin sweep. T-20, T-21
+  physical-receiver and declared 100 fF spread fixtures both pass. Item 5 cites
+  the declared-load spread for T-16 and the nominal and spread sampled-bit
+  records for T-01 (#564). T-09 and T-17 retain test-configuration gaps.
+  T-24 has passing data RX schematic readings (86.57 fF worst case) and awaits the clock-pin sweep. T-20, T-21
   and T-29 remain open in #194, #195 and #446. T-12 verifies the channel
   netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
   delay measurements remain inputs to T-20 and T-13.
 - **Item 6 / analog.** T-10 passes and T-19 fails on the #398 data receiver.
-  T-13 and T-14 fail their pooled gates. The December 5 T-15 and T-16 mismatch
-  runs on both promoted pads missed the seeded degradation. With the later
-  DR-0035 control, T-16 misses its per-corner 7σ gate at two of 45 corners
-  (DR-0037). T-15 passes the pair gate. Its gaps include resistor and diode
+  T-13 and T-14 fail their pooled gates. On both promoted pads, the T-15 and T-16
+  controls missed 500 fF at `rxi`. The December 5 10:32Z controls detected
+  1.5 pF at `rxp` (DR-0035). T-16 misses its per-corner 7σ gate at two of
+  45 corners (DR-0037). T-15 passes the pair gate. Its gaps include resistor and diode
   mismatch (#524, also applies to T-16), extracted column skew (#541), and
-  off-typical process statistics (DR-0038 and DR-0039, #542 and #558).
+  off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
 - **Item 7 / analog.** The 45-corner `klt pex` delta campaign ran under klt 0.10.0
   on the TX and RX pin legs (#226). T-06, T-07, T-11 and T-28 pass extracted;
   T-24 and T-08 miss their bounds, and T-24's extracted value depends on how the
@@ -52,7 +51,7 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   Every post-layout number is a layout-extracted estimate on the layout as
   drawn, which is not the DR-0031 cell.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  10 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 15 are `not-yet-measured`.
+  13 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 12 are `not-yet-measured`.
 
 Both promoted pads have pre-layout channel simulations over CH-3MM-RC at
 nominal R/C and across the ±20 % spread. Column DRC reads `met`. Analog
@@ -134,7 +133,7 @@ Waiting on a maintainer decision:
   #285. New `loom:hermit` proposals land between stamps; the live set is the
   tracker's open `loom:operator` queue, not this list.
 
-Item 5 / analog stays `unmet` on its ten declared gaps. The spec questions
+Item 5 / analog stays `unmet` on its six declared gaps. The spec questions
 above hold T-21. The failing T-13, T-14, T-16 and T-19 statistical
 measurements and the remaining coverage gaps keep items 6 and 8 open.
 

@@ -86,7 +86,7 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   it took 6.346 V and 5.146 V on the antenna diode. Across the four channel R/C pairs,
   T-16 has 23.42 ps of margin with the physical receiver connected (`ch_device_load=1`,
   no landing) and 23.00 ps with the declared 100 fF load (`ch_device_load=0`).
-  [DR-0034](../spec/decisions/0034-secondary-diode-xdp2.md) links both grids. #528 owns the item 5 citation.
+  [DR-0034](../spec/decisions/0034-secondary-diode-xdp2.md) links both grids. Item 5 cites the declared 100 fF spread.
   `XResd` is `w=2u l=1u` (#251). The `l=2u` in `design/aib_pad_esd_2kv.spice`
   predates it. Layout is stale against this cell (#523).
 - `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). On the earlier antenna-diode pad, the channel-bench T-16 margin at the
@@ -133,8 +133,8 @@ this split; the landed re-run reproduces it (below).
 **Recorded results on the #398 receiver split.** The channel, clock-path and RX skew
 simulations below used the antenna-diode pad. The DR-0031 data RX peaked at 55.80 fF on T-24.
 The [promoted-pad evidence review](../spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
-compares channel, clock and mismatch records on both later pads. The December 5
-T-15 and T-16 mismatch controls missed the seeded load on both.
+compares channel, clock and mismatch records on both later pads. On both pads, the T-15 and T-16
+controls with 500 fF behind `XResd` missed the seed.
 
 | Quantity | Result | Record |
 |---|---|---|

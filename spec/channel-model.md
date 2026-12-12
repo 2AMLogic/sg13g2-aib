@@ -56,8 +56,8 @@ target, and neither T-12's 0.1 pF nor T-24's 100 fF changes. Two things the tabl
 establish, for whoever cites the row:
 
 - Both spread fixtures pass T-16 on the DR-0034 pad. Adding the landing to the
-  physical receiver costs 0.35–0.44 ps of margin at this corner. [Issue #528](https://github.com/2AMLogic/sg13g2-aib/issues/528)
-  tracks the item 5 disposition of the declared-load spread.
+  physical receiver costs 0.35–0.44 ps of margin at this corner. The [item 5 manifest](../signoff/block-manifest.json)
+  cites the declared 100 fF spread for T-16.
 - The declared 0.1 pF is **not strictly the conservative fixture**. It bounds the 22.3 fF
   landing, whose 23.076 ps lies between the two committed fixtures, and at the full 108.9 fF
   the margin is 0.022 ps below it, 0.07 % of the bound.
