@@ -6,6 +6,7 @@ Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_signoff_pins.py
 python3 -I drops this directory from sys.path, hence the inserts below (the
 check_design_sources.py idiom).
 """
+import gzip
 import hashlib
 import json
 import posixpath
@@ -1140,6 +1141,53 @@ class EvidencePinsTests(unittest.TestCase):
         def edit(r):
             (r / "signoff/block-manifest.json").unlink()
         self.assertEqual(self.check(edit).returncode, 1)
+
+    def test_gzipped_cited_record_passes_and_catches_stale_stream(self):
+        gz_record = "sim/channel-eye/records/20260101T000000Z-ch-spread/report.json.gz"
+
+        def add_gz(r):
+            payload = json.dumps({
+                "netlist": {"path": self.NETLIST, "scope": "repo"},
+                "provenance": {"input": {
+                    "content_hash": manifest_pins.sha((r / self.NETLIST).read_bytes()),
+                    "role": "netlist",
+                }},
+            }).encode()
+            p = r / gz_record
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(gzip.compress(payload))
+            man_path = r / "signoff/block-manifest.json"
+            man = json.loads(man_path.read_text())
+            man["evidence"]["5.analog"] = [{"file": gz_record}]
+            man_path.write_text(json.dumps(man, indent=1) + "\n")
+
+        self.assertEqual(self.check(add_gz).returncode, 0)
+
+        def edit_stream(r):
+            add_gz(r)
+            with open(r / self.NETLIST, "a") as f:
+                f.write("// edited\n")
+
+        res = self.check(edit_stream)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn(gz_record, res.stderr)
+        self.assertIn(self.NETLIST, res.stderr)
+
+    def test_corrupt_gzipped_cited_record_fails(self):
+        gz_record = "sim/channel-eye/records/20260101T000000Z-ch-spread/report.json.gz"
+
+        def add_bad_gz(r):
+            p = r / gz_record
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a gzip stream")
+            man_path = r / "signoff/block-manifest.json"
+            man = json.loads(man_path.read_text())
+            man["evidence"]["5.analog"] = [{"file": gz_record}]
+            man_path.write_text(json.dumps(man, indent=1) + "\n")
+
+        res = self.check(add_bad_gz)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn(gz_record, res.stderr)
 
 
 if __name__ == "__main__":
