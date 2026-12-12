@@ -10,14 +10,239 @@
     {
       "id": "T-01",
       "item": 5,
-      "state": "gap",
-      "gap": "No committed PVT-FULL CH record carries the #499 sampled-bit T-01 grade (t01_bit_errors and t01_samples_compared). The current-pad 45-corner nominal (20261205T112338Z-ch) and 180-corner spread (20261205T111232Z-ch-spread) records carry only the non-probative DOUT edge count; 20261208T052926Z-t16-landing/ runs the sampled-bit grade only as a three-unit single-corner physical-load screen. Tracked in #564",
-      "limits": null,
-      "unit": null,
-      "worst": null,
-      "verdict": null,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "min": 2539.5,
+        "max": 2540.5
+      },
+      "unit": "count",
+      "worst": {
+        "corner_id": "mos_tt/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080_vdd_crx=1.080_vdd_ctx=1.080V/-40C",
+        "value": 2540.0,
+        "margin": 0.5,
+        "relative_margin": 0.00019688915140775743
+      },
+      "verdict": "pass",
       "yield": null,
-      "sources": [],
+      "sources": [
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_dout_edges_a"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_dout_edges_b"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph00"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph01"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph02"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph03"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph04"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph05"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph06"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph07"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph08"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph09"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph10"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph11"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph12"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph13"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph14"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph15"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph16"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph17"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph18"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_err_ph19"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_errors"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_open_phases"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_samples_compared"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_dout_edges_a"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_dout_edges_b"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph00"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph01"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph02"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph03"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph04"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph05"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph06"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph07"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph08"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph09"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph10"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph11"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph12"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph13"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph14"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph15"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph16"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph17"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph18"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_err_ph19"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_errors"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_open_phases"
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_samples_compared"
+        }
+      ],
+      "limit_disagreement": [
+        {
+          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "measurement": "t01_bit_errors",
+          "limits": {
+            "max": 0
+          }
+        },
+        {
+          "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "measurement": "t01_bit_errors",
+          "limits": {
+            "max": 0
+          }
+        }
+      ],
       "partition": "analog"
     },
     {
@@ -1557,16 +1782,32 @@
           "reason": null,
           "content_hash": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1",
           "input_verified": true
+        },
+        {
+          "citation": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "rows": [
+            "T-01"
+          ],
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
+          "input_verified": true
+        },
+        {
+          "citation": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+          "rows": [
+            "T-01"
+          ],
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
+          "input_verified": true
         }
       ],
       "detail": {
         "failed_rows": [],
         "uncovered_rows": [],
         "declared_gaps": [
-          {
-            "id": "T-01",
-            "gap": "No committed PVT-FULL CH record carries the #499 sampled-bit T-01 grade (t01_bit_errors and t01_samples_compared). The current-pad 45-corner nominal (20261205T112338Z-ch) and 180-corner spread (20261205T111232Z-ch-spread) records carry only the non-probative DOUT edge count; 20261208T052926Z-t16-landing/ runs the sampled-bit grade only as a three-unit single-corner physical-load screen. Tracked in #564"
-          },
           {
             "id": "T-09",
             "gap": "CH passes on the DR-0034 pad at all 45 nominal corners (20261206T084233Z-ch with t09_longest_* = 0 s and 20261205T112338Z-ch with 0 s dwell; worst peak 0.019 x VOS vs 0.25) and all 180 declared-load spread corners (20261205T111232Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
@@ -1594,6 +1835,7 @@
         ],
         "unratified_rows": [],
         "row_sources": {
+          "T-01": "derived",
           "T-06": "asserted",
           "T-07": "asserted",
           "T-08": "asserted",
@@ -2046,7 +2288,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:bda744d045e5d3409869f9bd2d06d7748ec163bda98e8a244882965cd6086a5d",
+          "content_hash": "sha256:dc0ceccff7fea7fb3d379b03e5df7534a365ed68d46b86a049c5bf182ec5fc07",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2071,7 +2313,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:bda744d045e5d3409869f9bd2d06d7748ec163bda98e8a244882965cd6086a5d",
+          "content_hash": "sha256:dc0ceccff7fea7fb3d379b03e5df7534a365ed68d46b86a049c5bf182ec5fc07",
           "input_verified": true,
           "exit_status": 0
         },
