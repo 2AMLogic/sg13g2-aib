@@ -45,7 +45,8 @@ The manifest cites `klt yield` for T-10 (passes) and T-19 (fails). T-15 passes i
 Resistor and diode mismatch (#524) remains open, and layout-dependent column skew and process sigma off typical mean are declared not covered (DR-0038, #535). The three statistical questions behind the second,
 off-typical sigma, the |`_norm`|·`a` MOS sampling scale and the frozen pmos `muew`, are
 stated in [DR-0039](../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md)
-and wait on the operator's ruling on #542. So the row cites nothing here (a row cannot
+and are accepted, by the operator's ruling of 2026-12-10 on #542 (option `a`; the record's
+addendum), as declared signoff gaps under PDK v0.3.0. So the row cites nothing here (a row cannot
 both cite and declare a gap); its record stays cited from `measurements/row-evidence.json`.
 The T-15 and T-16 campaigns on the DR-0034 pad (the 2026-12-08 re-run at 200 and 1000 draws
 per corner) both detect the 1.5 pF receiver-pad control. T-16's estimated 7σ window exceeds
