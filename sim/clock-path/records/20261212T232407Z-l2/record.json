@@ -1,0 +1,196 @@
+{
+  "record": "clock-path",
+  "utc_stamp": "20261212T232407Z",
+  "kind": "simulated",
+  "family": "l2",
+  "claim_scope": "TC (L2 wire-bond loopback, declared package assumptions: two 2 nH bond wires per loop and 0.5 pF per pin; never a CH claim); stimulus is an ideal 50 % complementary 500 MHz clock",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "klt_exit_code": 0,
+  "corners": 45,
+  "rows": {
+    "T-02": {
+      "verdict": "reported",
+      "pass": 180,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    },
+    "T-04": {
+      "verdict": "reported",
+      "pass": 225,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    },
+    "T-17": {
+      "verdict": "pass",
+      "pass": 270,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_sf/1.200V/125C",
+        "measurement": "t17_dcd_c",
+        "value": 0.0215656,
+        "why": "smallest margin"
+      }
+    }
+  },
+  "report_only_ranges": {
+    "t02_cf_dr": {
+      "spec_row": "T-02",
+      "min": [
+        4.69663e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        6.13645e-10,
+        "mos_fs/vdd_rx=1.080_vdd_tx=1.080V/125C"
+      ]
+    },
+    "t02_cr_df": {
+      "spec_row": "T-02",
+      "min": [
+        6.18431e-10,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        1.18478e-09,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ]
+    },
+    "t02_df_cf": {
+      "spec_row": "T-02",
+      "min": [
+        -1.75143e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        3.69749e-10,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ]
+    },
+    "t02_dr_cr": {
+      "spec_row": "T-02",
+      "min": [
+        3.9183e-10,
+        "mos_fs/vdd_rx=1.080_vdd_tx=1.080V/125C"
+      ],
+      "max": [
+        5.20704e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ]
+    },
+    "t04_latency_s": {
+      "spec_row": "T-04",
+      "min": [
+        2.11363e-10,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        4.59128e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ]
+    },
+    "t04_xlevel_out_f_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.391571,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        0.10598,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ]
+    },
+    "t04_xlevel_out_r_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.391572,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        0.10598,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ]
+    },
+    "t04_xlevel_pin_f_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.0482407,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        0.0272891,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C"
+      ]
+    },
+    "t04_xlevel_pin_r_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.0482407,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C"
+      ],
+      "max": [
+        0.0272886,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C"
+      ]
+    },
+    "t17_hi_c": {
+      "spec_row": "T-17",
+      "min": [
+        9.94219e-10,
+        "mos_fs/vdd_rx=1.200_vdd_tx=1.200V/27C"
+      ],
+      "max": [
+        1.04313e-09,
+        "mos_sf/vdd_rx=1.200_vdd_tx=1.200V/125C"
+      ]
+    },
+    "t17_hi_cb": {
+      "spec_row": "T-17",
+      "min": [
+        9.94219e-10,
+        "mos_fs/vdd_rx=1.200_vdd_tx=1.200V/27C"
+      ],
+      "max": [
+        1.04313e-09,
+        "mos_sf/vdd_rx=1.200_vdd_tx=1.200V/125C"
+      ]
+    },
+    "t17_per_c": {
+      "spec_row": "T-17",
+      "min": [
+        2e-09,
+        "mos_ff/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        2e-09,
+        "mos_tt/vdd_rx=1.320_vdd_tx=1.320V/27C"
+      ]
+    },
+    "t17_per_cb": {
+      "spec_row": "T-17",
+      "min": [
+        2e-09,
+        "mos_ff/vdd_rx=1.080_vdd_tx=1.080V/-40C"
+      ],
+      "max": [
+        2e-09,
+        "mos_tt/vdd_rx=1.320_vdd_tx=1.320V/27C"
+      ]
+    }
+  },
+  "load_assumptions": "Declared L2 wire-bond package assumptions (spec/test-configuration.md, DR-0009, placeholders until shuttle packaging is known): 0.5 pF pad + package + board stub per pin at TX and RX ends and two 2 nH bond wires in series (4 nH loop) on both clock legs and the data lane; sg13g2_bondpad carries no electrical content in PDK v0.3.0. Reported separately from CH and L1 per spec/test-configuration.md.",
+  "t04_bound": "none: spec/target-spec.md T-04 states no numeric crossing bound; crossing level and latency are reported",
+  "t02_bound": "none: SIM half reports data-to-clock edge times; the capture aperture (T-19) and margin (T-20) are not graded here",
+  "batch_job_ids": [
+    "klt-sim-a71f7d25a758",
+    "klt-sim-75b0401bf097",
+    "klt-sim-02f6224d6cbd"
+  ],
+  "runner_klt_version": [
+    "0.10.0"
+  ]
+}
