@@ -74,13 +74,16 @@
     ],
     "5.digital": [
       {
-        "file": "signoff/attest/item5-digital/fv_shift_redundancy.json"
+        "file": "signoff/attest/item5-digital/fv_shift_redundancy.json",
+        "content_hash": "sha256:3f05d27e695e12e21b39bc2ee7db339903b437773a80e835e75f6da69ce0eeb5"
       },
       {
-        "file": "signoff/attest/item5-digital/fv_datapath_n20.json"
+        "file": "signoff/attest/item5-digital/fv_datapath_n20.json",
+        "content_hash": "sha256:6ea63a05890789550e40c116ea7a24cbe23adc9979973ed2354f5f20b1fed0ae"
       },
       {
-        "file": "signoff/attest/item5-digital/fv_datapath_n8.json"
+        "file": "signoff/attest/item5-digital/fv_datapath_n8.json",
+        "content_hash": "sha256:6ea63a05890789550e40c116ea7a24cbe23adc9979973ed2354f5f20b1fed0ae"
       },
       {
         "file": "signoff/attest/item5-digital/sta_clk.json",
@@ -160,7 +163,8 @@
       }
     ],
     "7.digital": {
-      "file": "signoff/attest/item7-digital/fv_post_route.json"
+      "file": "signoff/attest/item7-digital/fv_post_route.json",
+      "content_hash": "sha256:5d0fd5c7edec71e5ab663c11fe774be904a9bbbd07f15ba98207dd6c4e19eb8d"
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",

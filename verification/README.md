@@ -40,11 +40,13 @@ PATH instead of fetching the pin); the CI `rtl` job installs the pinned klt with
   bits on both electrical paths. The T-29 target requires both paths to be selectable
 per group (DR-0033).
 - `tb_datapath.v`: bench top; zero-delay wire, `rx_clk` = `clk` delayed a quarter cycle.
-- `test_channel_dir.py`: T-05 through the 22-wire datapath (DR-0024 points 1 and 4). The
-  no-fault round trips in DDR, SDR and L1; every repair position 0..19 x the three fault
-  modes in DDR; the same repair selected on both sides in L1; the unrepaired-fault
-  control (the same fault with `en` = 0 corrupts the round trip); and the T-27 latency
-  tests. It imports `test_datapath.py`'s PRBS-7 round-trip and latency helpers rather
+- `test_channel_dir.py` checks T-05 through the 22-wire datapath (DR-0024 points 1 and 4).
+  It exercises no-fault DDR and SDR round trips over the wire and a DDR round trip
+  through the internal digital loopback. In DDR it tests all three wire fault modes at
+  each repair position (0..19), then tests each repair through the digital loopback with
+  the same position selected on both sides. The unrepaired-fault control checks that
+  the fault corrupts the round trip with `en` = 0. The suite also checks T-27 latency.
+  It imports `test_datapath.py`'s PRBS-7 round-trip and latency helpers rather
   than copying them, so the data buses are 20 bits and the latency definitions are the
   same; 94 tests.
 - `tb_channel_dir.v`: bench top for `aib_channel_dir`; `tb_datapath.v`'s zero-delay wire

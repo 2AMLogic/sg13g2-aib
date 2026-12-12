@@ -291,7 +291,8 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
   invented here, and the TX-to-RX path across the two clocks is not timed.
 - The klt 0.10.0 functional-verification envelopes declare an aggregate source hash
   in `provenance.input.content_hash` and list the source paths and hashes in
-  `environment.sources[]`. The manifest cites the three item 5 envelopes by file.
+  `environment.sources[]`. Each of the three functional-verification citations
+  under `5.digital` pins its envelope’s aggregate in `content_hash`.
   `scripts/ci/check_evidence_pins.py` checks each source against the shipped bytes
   and recomputes the aggregate.
 
@@ -398,11 +399,12 @@ rejected rather than used, is in `layout/pex/README.md`.
 ## Item 7 / digital evidence
 
 `attest/item7-digital/fv_post_route.json` is the existing cocotb suite
-(`verification/test_datapath.py`, unchanged) run through `klt functional-verification` on
-the **post-route** netlist with the routed SDF annotated (8/8). It is cited under `7.digital`.
-The envelope declares an aggregate source hash and marks every source path as
-external and redacted. The evidence-pin checker exempts this record while all
-source paths have that shape. The runner verifies the hashes in `PNR_SHA256` for
+(`verification/test_datapath.py`) run through `klt functional-verification` on
+the **post-route** netlist with the routed SDF annotated (8/8). The `7.digital`
+citation pins the envelope’s `provenance.input.content_hash`, so the grader can
+detect stale evidence even though klt redacts all four external source paths.
+The evidence-pin checker skips recomputing this aggregate while all paths are
+redacted and external. The runner verifies the hashes in `PNR_SHA256` for
 `layout/pnr/.klt/place-and-route/aib_channel_dir.v` and `aib_channel_dir_route.sdf`.
 The simulation also reads the `sg13g2_stdcell` Verilog models from `PDK_ROOT`.
 The SDF covers the binding corner, `slow_1p08V_125C` (1.08 V, 125 C). klt's

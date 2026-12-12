@@ -38,7 +38,7 @@
         "role": "testbench",
         "path": "verification/test_datapath.py",
         "passed": true,
-        "content_hash": "sha256:aed8eefd89c43ce2ce612b835032229021d0dda8b995ef823cc402f053f7b27e"
+        "content_hash": "sha256:679ec28ace3e2a5b39186015c8511152218e81e245c96436cd792fc705cf73eb"
       },
       {
         "check": "present",

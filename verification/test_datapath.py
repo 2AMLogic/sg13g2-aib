@@ -1,7 +1,7 @@
-"""DDR/SDR serializer, deserializer and L1 loopback (T-02, T-27, T-29, RTL rows).
+"""DDR/SDR serializer, deserializer and digital loopback (T-02, T-27, T-29, RTL rows).
 
-PRBS-7 round trips in DDR, SDR and L1 are bit-exact, and are deliberately
-latency-agnostic (the lag is searched, not asserted) so that only the cycle
+PRBS-7 round trips exercise the RX wire and the internal digital loopback in
+both DDR and SDR. They search for a bit-exact match so that only the cycle
 accounting tests fail when a pipeline stage is added. The latency tests count
 clock edges: 1 UI = one edge = half a forwarded-clock cycle, and T-27's
 1.5 cycles each way is 3 UI. TX is counted from the edge that loads the TX
