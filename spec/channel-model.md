@@ -46,24 +46,25 @@ own capacitance at the far pin
 
 | Far-pin load at the binding corner | T-16 binding edge | Margin against 30 ps |
 |---|---|---:|
-| The cells alone, no landing: 78.954 fF by the T-24 metric here (the grid `20261205T075053Z-t16-xdp2-grid/`) | 493.422 ps | 23.422 ps |
+| Physical receiver connection (`ch_device_load=1`), no landing, 78.954 fF by the T-24 metric here ([grid](../sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/rows.json)) | 493.422 ps | 23.422 ps |
 | The cells plus 22.3 fF of landing: 101.25 fF | 493.076 ps | 23.076 ps |
 | The cells plus 29.946 fF: the T-24 total at 108.9 fF | 492.978 ps | **22.978 ps** |
-| The declared load, a linear 100 fF total (`20261205T111232Z-ch-spread/`) | 493.000 ps | 23.000 ps |
+| Declared 100 fF total (`ch_device_load=0`), RX senses a voltage copy ([spread](../sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json)) | 493.000 ps | 23.000 ps |
 
 **No number moves.** T-16 passes at the estimated load with 22.98 ps against its 30 ps
 target, and neither T-12's 0.1 pF nor T-24's 100 fF changes. Two things the table does
 establish, for whoever cites the row:
 
-- The physical-load grid, the record T-16 is cited from, carries no landing; the landing
-  costs 0.35-0.44 ps of the margin it reports.
+- Both spread fixtures pass T-16 on the DR-0034 pad. Adding the landing to the
+  physical receiver costs 0.35–0.44 ps of margin at this corner. [Issue #528](https://github.com/2AMLogic/sg13g2-aib/issues/528)
+  tracks the item 5 disposition of the declared-load spread.
 - The declared 0.1 pF is **not strictly the conservative fixture**. It bounds the 22.3 fF
   landing, whose 23.076 ps lies between the two committed fixtures, and at the full 108.9 fF
   the margin is 0.022 ps below it, 0.07 % of the bound.
 
 A larger estimated load, or an extraction of the landing, routing and package, supersedes
 this through a new decision record; until then T-24's total stays open as DR-0034 leaves
-it (#435).
+it. The extracted pin-load measurement and its substrate reference are tracked in #551.
 
 ## Derived quantities (arithmetic from the table, for review)
 

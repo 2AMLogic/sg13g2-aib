@@ -12,9 +12,8 @@ row fails, ten declared gaps remain);
 `klt pex` delta reports measure six rows post-layout and two of them, T-24 and T-08, miss their
 bound on the extracted side);
 `8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8"). The aggregate records
-three failures: T-09 peak overshoot in L2, and T-16 and T-19 at their statistical gates.
-Every other row reads
-`unmet` / `no_evidence`, which is the honest state until evidence is cited. Evidence paths resolve
+five failures, T-09 peak overshoot in L2 and T-13, T-14, T-16 and T-19 at their
+statistical gates. Evidence paths resolve
 against the working directory, so always grade from the repo root.
 
 The grader version is pinned in one place, `signoff/KLT_VERSION`; the CI
@@ -41,11 +40,19 @@ hand-edit the record.
 derives `item6/digital-spec.json` (a ratified JSON row list for the five deterministic
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `spec_rows."6.analog"` declares all six STAT rows.
-The manifest cites `klt yield` for T-10 (passes) and T-19 (fails). T-15 passes its per-corner pair gate with MOS mismatch alone.
-Resistor and diode mismatch (#524) remains open, and layout-dependent column skew and process sigma off typical mean are declared not covered (DR-0038, #535). The three statistical questions behind the second,
+The manifest cites `klt yield` for T-10 (passes) and T-19 (fails). In the
+December 5 runs from #549, all four T-15 and T-16 yield reports on the DR-0031
+and DR-0034 pads returned `not_detected` for the 500 fF control behind
+`XResd`. Each passed its pooled nominal gate. The [DR-0031 evidence review](../spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
+links the reports and the subsequent per-corner runs.
+
+T-15 passes the MOS-only pair gate. Typical-mean process and four-lane
+mismatch runs add partial coverage (DR-0038). Resistor and diode mismatch
+(#524), layout-dependent column skew (#541) and process sigma off typical
+mean (#542) remain open. The three statistical questions behind the last gap,
 off-typical sigma, the |`_norm`|·`a` MOS sampling scale and the frozen pmos `muew`, are
 stated in [DR-0039](../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md)
-and wait on the operator's ruling on #542. So the row cites nothing here (a row cannot
+and tracked in #542 and the PDK follow-up #558. So the row cites nothing here (a row cannot
 both cite and declare a gap); its record stays cited from `measurements/row-evidence.json`.
 The T-15 and T-16 campaigns on the DR-0034 pad (the 2026-12-08 re-run at 200 and 1000 draws
 per corner) both detect the 1.5 pF receiver-pad control. T-16's estimated 7σ window exceeds
@@ -155,7 +162,7 @@ The column rerun counts 4540 drawn and 4588 reference devices. The GDS still
 contains the antenna diode. Each DR-0031 reference represents `diodevdd_2kv`
 with two simulation-model placeholder cards. Independently, the pinned klt deck
 extracts zero devices from the PDK diode cell, which the PDK LVS rule models as
-one three-terminal device. Issue #435 covers the redraw and the work to align
+one three-terminal device. Issue #523 covers the redraw and the work to align
 the extractor and reference with that device. A passing comparison of the shipped primitive and its
 three terminals is the positive control for LVS of the redrawn cells and column.
 DR-0034 (#196) made the secondary diode `Dp2` the same PDK subcircuit, and the references
@@ -177,12 +184,14 @@ in both supply states with the conducting secondary clamp ([DR-0034](../spec/dec
 proposed; the q314 ruling): peak PADI is 2.338 V powered and 1.138 V unpowered, against
 6.346 V and 5.146 V on the antenna diode (`sim/esd-transient/records/20261203T175539Z/`).
 
-Six item 5 gaps await graded evidence on the promoted pad in #435. For T-09, the
-December 5 nominal and spread CH measurements await formal citation. The earlier antenna-diode
-channel-eye record covered T-01, T-09, T-15, T-16, T-18 and T-26, and the clock-path
-record covered T-17; T-16 alone is re-cited, from the DR-0034 grid (its single-instance
-`SIM` leg at the channel R/C spread, physical receiver connection). Item 8 retains the
-historical readings. T-20, T-21 and T-29 remain open in #194, #195 and #446.
+Six item 5 gaps concern the channel and clock measurements on the promoted
+pad. The December 5 CH records contain passing T-09, T-15, T-18, T-26 and
+T-17 results. T-01 has an edge count and awaits its sampled-bit campaign
+(#564). The manifest at `0dc7eb3` cites the physical receiver grid for T-16
+(`ch_device_load=1`, binding edge 493.422 ps). The [declared 100 fF spread](../sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json)
+(`ch_device_load=0`) also passes, at 493.000 ps. [Issue #528](https://github.com/2AMLogic/sg13g2-aib/issues/528)
+owns the item 5 grading of these records, including the gzip-only spread report.
+T-20, T-21 and T-29 remain open in #194, #195 and #446.
 **T-12 is covered, not a gap** ([DR-0029](../spec/decisions/0029-t12-conformance-leg.md),
 proposed; #384): the channel model is a declared input (DR-0005), so the row is cited from
 the conformance record `sim/channel-model/records/20261121T000100Z/report.json`, which grades
@@ -392,7 +401,8 @@ gaps; each citation's `rows` names them. Today's grader does not consume `spec_r
 record rolls up; it is kept so the gap list is machine-readable in one place. The extraction
 of the two clk tops, which have no bench, stays in `layout/pex/records/20261123T093102Z/`
 uncited: an extraction-only citation reads `nothing_checked`, and mixed with graded ones it
-made the item's reason follow citation order. The promoted-pad reruns are tracked in #435.
+made the item's reason follow citation order. The promoted-pad channel and
+clock records in DR-0031 are pre-layout simulations.
 The klt 0.9.0 history, including the two defects that blocked the campaign and the alternatives
 rejected rather than used, is in `layout/pex/README.md`.
 
@@ -489,10 +499,10 @@ carry extra entries the manifest does not cite; the check is one-directional.
 5 failures and 15 `not-yet-measured` rows. T-19 fails on the adopted receiver
 (`sim/mc/records/20261123T094302Z-t19/`). T-09 exceeds the peak limit in the direct-drive L2
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
-duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes its single-instance
-`SIM` leg on the DR-0034 pad and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
-T-15 passes the MOS-only pair gate on the same pad and retains its item 5 gap for the
-channel-eye rerun (#435). T-10 passes on the adopted receiver and T-25 passes
+duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
+and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
+T-15 passes the MOS-only pair gate on the same pad. #528 tracks the
+channel-eye citations for item 5. T-10 passes on the adopted receiver and T-25 passes
 on the DR-0034 cell.
 
 ## Item 9 attestation

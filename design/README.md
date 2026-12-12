@@ -83,11 +83,12 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   PVT-FULL as the schematic estimate, 20.3 / 23.5 / 30.8 fF of it the secondary clamp. On the
   same pad, the positive 0.5 A T-25 pulse takes PADI to 2.338 V powered and 1.138 V unpowered
   against 3.5 V, with 23.4 mA in `XDp2` (`sim/esd-transient/records/20261205T073253Z/`);
-  it took 6.346 V and 5.146 V on the antenna diode. T-16's single-instance SIM leg keeps
-  23.42 ps of margin at the channel R/C spread on this cell
-  (`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`; that deck carries no pad
-  landing, which costs the binding corner a further 0.35-0.44 ps). `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
-  predates it). Layout is stale against this cell (#435).
+  it took 6.346 V and 5.146 V on the antenna diode. Across the four channel R/C pairs,
+  T-16 has 23.42 ps of margin with the physical receiver connected (`ch_device_load=1`,
+  no landing) and 23.00 ps with the declared 100 fF load (`ch_device_load=0`).
+  [DR-0034](../spec/decisions/0034-secondary-diode-xdp2.md) links both grids. #528 owns the item 5 citation.
+  `XResd` is `w=2u l=1u` (#251). The `l=2u` in `design/aib_pad_esd_2kv.spice`
+  predates it. Layout is stale against this cell (#523).
 - `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). On the earlier antenna-diode pad, the channel-bench T-16 margin at the
   declared kr = kc = 1.2 corner was 1.331 ps; with this change the worst margin over PVT-FULL x the four
   (kr, kc) spread pairs is 19.92 ps. T-08 (min margin bound 42.86 ohm) and T-24 (worst 96.42 fF) are unchanged
@@ -101,12 +102,10 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   resistor size by comparing the generator table against this netlist on every push
   (`python3 -I layout/gen_io_column.py --check`).
 
-Known open points: T-24's total pin load (the schematic estimate is 86.57 fF; DR-0031's
-first-order sum with the pad landing is about 109 fF, and no extraction or clock-pin sweep
-exists. What that estimate costs T-16 is measured at the binding corner,
-`sim/channel-eye/records/20261208T052926Z-t16-landing/`: 22.98 ps of the 30 ps target at
-108.9 fF against the grid's 23.42 ps without a landing, so no number moves;
-`spec/channel-model.md`) and T-16's mismatch leg on this cell (DR-0034; #435). DR-0017 states the original
+T-24's data RX schematic estimate is 86.57 fF. Adding the estimated landing
+brings it to 108.9 fF. At that load the [T-16 landing screen](../sim/channel-eye/records/20261208T052926Z-t16-landing/rows.json)
+retains 22.98 ps of margin at the binding corner. The clock-pin sweep is open,
+and #551 tracks the extracted data-pin measurement. DR-0017 states the original
 T-24/T-25 trade. The forwarded-clock alignment (DLL) is out of scope.
 
 ## Receive split (#398): the data lanes take the supply-referenced receiver
@@ -132,8 +131,10 @@ lanes (and the spares, which are data-lane spares). The study's variant-d measur
 this split; the landed re-run reproduces it (below).
 
 **Recorded results on the #398 receiver split.** The channel, clock-path and RX skew
-simulations below used the antenna-diode pad. The DR-0031 data RX now peaks at 55.80 fF on T-24.
-The channel, clock and skew measurements on the promoted assembly await #435.
+simulations below used the antenna-diode pad. The DR-0031 data RX peaked at 55.80 fF on T-24.
+The [promoted-pad evidence review](../spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
+compares channel, clock and mismatch records on both later pads. The December 5
+T-15 and T-16 mismatch controls missed the seeded load on both.
 
 | Quantity | Result | Record |
 |---|---|---|

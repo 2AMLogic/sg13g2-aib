@@ -15,6 +15,9 @@ changes; "Review round 1" below records what changed.
 T-24 binds at **100 fF total at the RX pin**. The 200 fF fallback authorized by q210
 remains available for a separately justified decision.
 
+The [December 12 evidence review](#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
+records the channel and mismatch measurements that were outstanding when this decision was made.
+
 ## Context
 
 DR-0017 closed T-24 at 96.4 fF by shrinking the primary diode to a 4.5 µm × 4.5 µm
@@ -277,17 +280,17 @@ T-24 and T-16 rechecks to the next increment. Its data RX schematic capacitance 
 - **The receiver input is assumed high-impedance.** The floating-PADI configuration
   models the `aib_rx_data` gate; a real gate leak or a receiver-side ESD path of its own
   would change the `V(PADI)` excursion the record reports.
-- **T-16 on the promoted assembly is unmeasured.** The spread and mismatch
-  reruns and the redraw of the antenna-diode layout are tracked in #435.
+- **T-16 on the promoted assembly.** The December 12 review below records the
+  spread and mismatch runs that followed this decision.
 
 ## Effects on other work
 
-- For #435, align the LVS reference with the extractor's physical device and
+- For #523, align the LVS reference with the extractor's physical device and
   verify PAD, VDDIO and VSS on the shipped PDK `diodevdd_2kv` as a positive
   control. Then rerun all four per-cell requests and the signoff column on the
   redrawn GDS. The current device counts and reproduction commands are in the
   [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
-- Rerun channel-eye, clock-path and RX skew mismatch on the DR-0031 assembly (#435).
+- The #435 channel-eye, clock-path and RX skew mismatch records are listed below.
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
   `l=2u` is documented here and in `design/README.md`.
 - The nominal dc-static run includes `design/aib_pad_esd.spice`. The original
@@ -336,3 +339,40 @@ record or result was edited.
 - **F3 (bench registration).** The item 9 analog envelope covers the PDK smoke
   test, the 45-corner T-24 DC request and the T-25 transient. Item 9 records
   whether the benches ran. Item 5 records the T-25 failure.
+
+## Evidence review (2026-12-12) — promoted-pad channel, clock and skew
+
+The report closures identify the two revisions of `design/aib_pad_esd.spice` by
+SHA-256 prefix. DR-0031 (`3cb704eb`) promoted the primary diode. DR-0034
+(`415582ef`) also replaced the secondary clamp. These are pre-layout simulations
+on CH-3MM-RC. Each link opens the row summary or yield report for that pad.
+
+| Bench and row | DR-0031 pad | DR-0034 pad |
+|---|---|---|
+| Channel-eye, nominal R/C, 45 corners | [Rows](../../sim/channel-eye/records/20261205T091425Z-ch/rows.json). T-16 binds at 505.570 ps. | [Rows](../../sim/channel-eye/records/20261205T112338Z-ch/rows.json). T-16 binds at 494.631 ps. |
+| Channel-eye, four R/C pairs × 45 corners | [Rows](../../sim/channel-eye/records/20261205T092241Z-ch-spread/rows.json). T-16 passes with 23.383 ps to the 470 ps floor. | [Rows](../../sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json). T-16 passes with 23.000 ps to the floor. |
+| Forwarded clock, 45 corners | [T-17](../../sim/clock-path/records/20261205T092241Z/rows.json) passes. Worst `t17_dcd_c` is −0.457%. | [T-17](../../sim/clock-path/records/20261205T101615Z/rows.json) passes. Worst `t17_dcd_c` is −0.414%. |
+| T-15 mismatch, 500 fF negative control | [Yield](../../sim/mc/records/20261205T092659Z-t15/yield.json). 0/900 degraded draws outside ±60 ps. | [Yield](../../sim/mc/records/20261205T101615Z-t15/yield.json). 0/900 outside ±60 ps. |
+| T-16 mismatch, 500 fF negative control | [Yield](../../sim/mc/records/20261205T092659Z-t16/yield.json). 4/900 degraded draws outside ±30 ps. | [Yield](../../sim/mc/records/20261205T101615Z-t16/yield.json). 2/900 outside ±30 ps. |
+
+The channel-eye and clock rows use the declared 100 fF load. T-09, T-15, T-16,
+T-18 and T-26 pass the archived nominal and spread channel-eye requests in the
+table. On DR-0034 the original [nominal run](../../sim/channel-eye/records/20261205T101615Z-ch/rows.json)
+passed the T-01 edge-count check. The [spread run](../../sim/channel-eye/records/20261205T101615Z-ch-spread/rows.json)
+counted 65 transitions on lane A and failed it. The corrected window counted 57
+on both lanes at nominal R/C and across the spread. The full sampled-bit campaign
+belongs to #564. [Issue #528](https://github.com/2AMLogic/sg13g2-aib/issues/528) owns the item 5 citations.
+
+The four mismatch runs connect the physical receivers. Each nominal pooled
+sigma-to-spec gate passed, but every yield report returned `not_detected` for
+the seed at the receiver input behind `XResd`. The T-15 pooled samples also
+failed the normality test. These December 5 records leave both item 6 gaps open.
+[DR-0035](0035-t15-t16-negative-control-seeds-the-receiver-pad-node.md) moved the control to the timed pad. With that control, the December 8
+[T-15 pair](../../sim/mc/records/20261208T151641Z-t15/record.json) passes the
+DR-0037 per-corner gate and [T-16](../../sim/mc/records/20261208T151641Z-t16/record.json)
+misses it at two of 45 corners at 1,000 draws per corner. #524 tracks resistor
+and diode mismatch for both rows. T-15 also lacks extracted column skew (#541)
+and off-typical process statistics (#542 and its PDK follow-up #558).
+[DR-0038](0038-t15-item6-coverage-disposition.md) sets out the coverage of the
+four-lane and typical-mean runs. [DR-0039](0039-t15-item6-statistical-questions-routed-to-operator.md)
+records the limits of the pinned PDK statistics.

@@ -201,7 +201,7 @@ mix a modeled-channel claim with a test-configuration one. `spec/test-configurat
 those apart.
 
 **Declared gaps.** A gap keeps item 5 / analog `unmet`; it is not a deferral of the row.
-Six gaps need reruns on the promoted pad. The table also lists the T-24 pin-capacitance gap and three
+Six gaps concern the promoted-pad channel and clock records. The table also lists the T-24 pin-capacitance gap and three
 rows awaiting their original measurements. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
 `sim/channel-model/` (below) covers it. T-02, T-04 and T-05 are no longer declared: DR-0026 removes the T-02/T-04 `SIM`
 legs and DR-0028 removes T-05's (no bound exists in the specification for any of the three),
@@ -212,8 +212,9 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 
 | row | why no envelope covers it | issue |
 |---|---|---|
-| T-01, T-09, T-15, T-18, T-26 | the item 5 citations use the earlier antenna-diode pad. The December 5 nominal and spread channel records include current-pad T-09 measurements awaiting citation. T-16's single-instance `SIM` leg passes on the DR-0034 grid (`channel-eye/records/20261205T075053Z-t16-xdp2-grid/`). Its `SIM-MC` leg misses the 7σ gate at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma, at 1000 draws per corner (`mc/records/20261208T151641Z-t16/`, item 6, DR-0035, DR-0037). | #435 |
-| T-17 | clock-path results use the earlier antenna-diode pad | #435 |
+| T-01 | The December 5 records grade the historical edge count. A PVT-FULL sampled-bit grade is outstanding. | #564 |
+| T-09, T-15, T-18, T-26 | The [nominal channel record](channel-eye/records/20261205T112338Z-ch/rows.json) has passing CH results on DR-0034. Item 5 citations are pending. T-09 also has a separate TC limitation. | #528 (CH), #446 (TC) |
+| T-17 | The [clock-path record](clock-path/records/20261205T101615Z/rows.json) passes across 45 corners on DR-0034. Its item 5 citation is pending. | #528 |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
 | T-24 | data RX schematic only (86.57 fF worst case with the DR-0034 secondary clamp), clock-pin sweep and total extracted pin load pending | #196 |
@@ -245,9 +246,10 @@ margin in the design, with the 470-530 ps window and the declared +20 % channel-
 **19.92 ps** worst-case T-16 margin across the four spread pairs
 ([`channel-eye/records/20261118T220000Z-t16-sizing/README.md`](channel-eye/records/20261118T220000Z-t16-sizing/README.md)).
 
-The spread record documents the earlier pad. The promoted pad awaits the #435 spread run. Probed
-with the pinned grader (klt 0.9.0, a scratch copy of the manifest, nothing committed): citing
-it with `rows: ["T-12"]` grades item 5 `unmet` / `invalid_evidence` ("a member names a row
+The spread record documents the earlier pad. The [DR-0031 evidence review](../spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
+lists the subsequent nominal and spread runs on both promoted pads.
+In a scratch manifest with klt 0.9.0, citing the earlier run
+with `rows: ["T-12"]` grades item 5 `unmet` / `invalid_evidence` ("a member names a row
 that is undeclared or a declared gap") while T-12 is a declared gap, and `unmet` /
 `partial_coverage` with `uncovered_rows: ["T-12"]` once it is not — because coverage is
 derived from the `spec_row` tags the report carries, and no measurement carries T-12. The earlier
@@ -701,9 +703,11 @@ of the one `request("ch")` builder (`gen_channel_eye.py`, `t16_requests`):
   and the **worst margin is 23.42 ps** against the 30 ps (0.03 UI) target — binding
   `mos_ss`/1.32 V/27 °C, `kr` 0.8 / `kc` 1.2, `t16_df_cf_long` — and 53.42 ps from the 60 ps
   fallback edge. Per pair: 24.13 / 23.42 / 24.32 / 23.74 ps (`record.json` →
-  `param_groups`). This is T-16's single-instance `SIM` leg over the modeled channel, CH only.
-  It is cited for T-16 and for nothing else, although T-01, T-09, T-15, T-18 and T-26 pass in
-  the same run (those rows stay #435's to cite). The declared-load deck was screened, not swept.
+  `param_groups`). The manifest cites this physical grid for T-16. The
+  [declared 100 fF spread](channel-eye/records/20261205T111232Z-ch-spread/rows.json)
+  (`ch_device_load=0`) passes with `t16_df_cf_long` at 493.000 ps, a 23.000 ps
+  margin. #528 owns the item 5 disposition. The item 6 mismatch records and
+  their negative controls are listed in DR-0031's evidence review.
 
 The grid was run on the new cell only, so its 23.42 ps is its own margin and the screen pair is
 what measures the change. Both fleet submits were refused capacity for their last shards
@@ -787,7 +791,7 @@ the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
   against 196 MB (the resampled copy of `save all`); the runtime is unchanged (median 25.0 s
   against 26.5 s). It ran before #499 merged, so it grades T-01 on the edge counts
   (`t01_dout_edges_a` / `_b`), not the bit comparison: it is not the record the
-  "No record exercises the grade" paragraph below asks for.
+  full sampled-bit campaign below requires.
 - `channel-eye/records/20261206T080342Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
   exit 3. **The longest excursion is 28 ps on rxa and rxb and 30 ps on rxc and rxcb**, at
   `mos_ff`/1.32 V/−40 °C, where the cumulative integral read 0.96-1.92 ns: the duration
@@ -807,8 +811,8 @@ the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
   overlap; the count is checked against its definition on random patterns, and through
   ngspice on a synthetic deck where one is installed.
 
-No record is re-cited here: citing the channel-eye rows on this cell is #435's step. Not
-established: the crossing lag at the `mos_tt`, `mos_sf` and `mos_fs` corners (all count 57).
+Issue #528 tracks the item 5 channel-eye citations. The crossing lag at the
+`mos_tt`, `mos_sf` and `mos_fs` corners remains unmeasured (all count 57).
 
 **T-01 grade: sampled bits (#499, DR-0033):** the edge count cannot show error-free
 reception -- lane B launches the complement of lane A and the same 57 edges -- so no request
@@ -848,8 +852,9 @@ corner per request, about 32 s each):
 | `mos_ss` / 1.08 V / −40 °C | 0 | 6 | 57 / 57 | 0 |
 | the same, lane A's reference inverted | **127** | 0 | 57 / 57 | 3 |
 
-**No record exercises the grade.** Cite a current T-01 pass only from a run of these
-requests at the required corners (PVT-FULL, plus the spread for T-12); until then the row
+The [landing screen](channel-eye/records/20261208T052926Z-t16-landing/rows.json) exercises
+the sampled-bit grade at one PVT and R/C corner with three landing loads.
+Issue #564 tracks the campaign at the required corners (PVT-FULL and the channel spread). Until then the row
 stays `not-yet-measured`, and `test_channel_eye.py` refuses a current `row-evidence.json`
 citation of a record whose T-01 carries no `t01_bit_errors`. Not probed: the DOUT lag at the
 `mos_tt`, `mos_sf` and `mos_fs` corners and in the physical receiver connection
@@ -891,6 +896,12 @@ does for `tb_ch.cir` with the real cells), so that run's pin load is not the one
 select, not this configuration (#181).
 
 ## clock-path
+
+The DR-0031 and DR-0034 nominal-channel simulations used the declared 100 fF
+load. T-17 passed all 45 corners on each pad. The binding `t17_dcd_c` was
+−0.457% on [DR-0031](clock-path/records/20261205T092241Z/rows.json) and
+−0.414% on [DR-0034](clock-path/records/20261205T101615Z/rows.json) against
+the ±3% bound. #528 tracks item 5 grading.
 
 `sim/clock-path/` is the PVT-FULL clock-path family of the T1 item 5 (analog) campaign
 (#42, #54): `aib_tx_clk` -> `aib_pad_esd` -> CH-3MM-RC -> `aib_pad_esd` -> `aib_rx_clk`, plus
@@ -942,7 +953,8 @@ See the record's `README.md` for the per-corner numbers and the decomposition.
 the record's `batch_job_ids`). `20261113T095936Z` predates `e47bb80` (`XResd` l 0.5u -> 1u), so its
 `environment.netlist_closure` names `design/aib_pad_esd.spice` at `78e22362...` while the tree holds
 `4de31ffa...`; this record closes against the tree. **T-17 still passes at 45/45 corners**
-(270/270 graded measurements) but the worst case deepens **-1.036 % -> -1.140 %** at the same
+(90/90 duty-cycle distortion checks, plus 180 high-time and period readings)
+but the worst case deepens **-1.036 % -> -1.140 %** at the same
 `mos_sf`, 1.08 V, -40 C corner, leaving 1.86 % of the +/-3 % bound; D-9 / G3 stays untriggered.
 T-04 and T-02 stay reported, not graded: the pair now crosses the RX **pins** -26.7 .. +11.5 mV
 from VDDIO/2 (no longer within 20 mV; T-04 states no numeric bound either way), the RX **output**
