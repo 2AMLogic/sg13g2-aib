@@ -50,15 +50,15 @@ The wrapper instantiates this datapath at N = 22 to carry all 22 physical lanes.
 | `rx_clk` | RX forwarded clock, already centred in the data eye (the DLL's job; the bench uses `clk` delayed a quarter cycle) |
 | `rst_n` | asynchronous active-low reset of every register |
 | `sdr` | 0 = DDR, 1 = SDR test mode (TX side): `tx_d0` is held for the whole cycle and `tx_d1` is ignored |
-| `l1` | 1 = **digital** loopback: each RX slice samples its own `tx_wire` instead of `rx_wire`. The select function only — this path contains no I/O cell, pad or route, so it is **not** the L1 electrical path of `spec/test-configuration.md` (DR-0033); the port name predates that record |
+| `dig_loop` | 1 = **digital** loopback: each RX slice samples its own `tx_wire` instead of `rx_wire`. The select function only — this path contains no I/O cell, pad or route, so it is **not** the L1 electrical path of `spec/test-configuration.md` (DR-0033). Renamed from `l1` (and tests `l1_round_trip_ddr`, `l1_round_trip_sdr`, `l1_ignores_rx_wire` renamed to `dig_loop_*`) |
 | `tx_d0`, `tx_d1` | the two bits per wire per cycle; `d0` goes out first |
 | `tx_wire`, `rx_wire` | the N wires out and in |
 | `rx_q0`, `rx_q1` | the received word, `q0` the first bit; in SDR `q1` repeats `q0` and carries no data |
 
-**T-29 supporting evidence (DR-0033).** `l1_round_trip_ddr`, `l1_round_trip_sdr`
-and `l1_ignores_rx_wire` exercise the RX source mux and the serializer/deserializer.
-At `l1 = 1` the RX samples its own `tx_wire`. Both electrical fixtures use
-`l1 = 0` to sample the real RX cell on `rx_wire`. Tying the group OE high
+**T-29 supporting evidence (DR-0033).** `dig_loop_round_trip_ddr`, `dig_loop_round_trip_sdr`
+and `dig_loop_ignores_rx_wire` exercise the RX source mux and the serializer/deserializer.
+At `dig_loop = 1` the RX samples its own `tx_wire`. Both electrical fixtures use
+`dig_loop = 0` to sample the real RX cell on `rx_wire`. Tying the group OE high
 would leave these digital bypass tests green.
 
 The `aib_channel_dir` wrapper has 22 outbound wires on `clk` and 22 inbound wires
@@ -134,7 +134,7 @@ the netlist top (`design/synth/`).
 | Port | Meaning |
 |---|---|
 | `clk`, `rx_clk`, `rst_n`, `sdr`, `tx_d0`, `tx_d1`, `rx_q0`, `rx_q1` | passed to the `aib_datapath` instance unchanged |
-| `dig_loop` | the digital loopback select, mapped to the datapath's `l1` (same meaning as the row above) |
+| `dig_loop` | the digital loopback select, passed to the datapath's `dig_loop` (formerly `l1`, same meaning as the row above) |
 | `oe` | per-group output enable (T-28). At 1 the TX pins follow the serializer. At 0 the drivers release. The caller must supply a known 0 at power-up and throughout reset. |
 | `pull_sel[1:0]` | which weak pull the released pins get (T-28), for the whole column: `00` weak pull-down, `01` weak pull-up, `10` no pull, `11` unused and as `00`. The caller must supply `00` at power-up and throughout reset (DR-0036). |
 | `pun`, `pd` | the cell-facing pull inputs the selection decodes to, as `aib_tx_data` takes them (pull-up on at `pun` = 0, pull-down on at `pd` = 1): `(1, 1)` pull-down, `(0, 0)` pull-up, `(1, 0)` none, and always `(1, 0)` while `oe` = 1 |

@@ -1,7 +1,7 @@
-"""DDR/SDR serializer, deserializer and L1 loopback (T-02, T-27, T-29, RTL rows).
+"""DDR/SDR serializer, deserializer and digital loopback (T-02, T-27, T-29, RTL rows).
 
-PRBS-7 round trips in DDR, SDR and L1 are bit-exact, and are deliberately
-latency-agnostic (the lag is searched, not asserted) so that only the cycle
+PRBS-7 round trips exercise the RX wire and the internal digital loopback in
+both DDR and SDR. They search for a bit-exact match so that only the cycle
 accounting tests fail when a pipeline stage is added. The latency tests count
 clock edges: 1 UI = one edge = half a forwarded-clock cycle, and T-27's
 1.5 cycles each way is 3 UI. TX is counted from the edge that loads the TX
@@ -49,13 +49,13 @@ def pack(bits):
 _clock = None
 
 
-async def start(dut, sdr=0, l1=0, decoy=0):
+async def start(dut, sdr=0, dig_loop=0, decoy=0):
     global _clock
     if _clock is not None:
         _clock.cancel()
     _clock = cocotb.start_soon(Clock(dut.clk, PERIOD_NS, unit="ns").start())
     dut.sdr.value = sdr
-    dut.l1.value = l1
+    dut.dig_loop.value = dig_loop
     dut.decoy.value = decoy
     dut.ext_en.value = 0
     dut.ext_wire.value = 0
@@ -68,7 +68,7 @@ async def start(dut, sdr=0, l1=0, decoy=0):
     await RisingEdge(dut.clk)
 
 
-async def round_trip(dut, n, sdr, l1):
+async def round_trip(dut, n, sdr, dig_loop):
     """Send CYCLES PRBS-7 words, collect the RX output each cycle, return the matched lag."""
     streams = wire_streams(n)
     sent, got = [], []
@@ -92,45 +92,45 @@ async def round_trip(dut, n, sdr, l1):
     return lags[0]
 
 
-async def check_mode(dut, sdr, l1):
+async def check_mode(dut, sdr, dig_loop):
     n = len(dut.tx_d0)
-    # L1 must ignore rx_wire: it carries the inverse of the TX wire.
-    await start(dut, sdr=sdr, l1=l1, decoy=l1)
-    lag = await round_trip(dut, n, sdr, l1)
-    dut._log.info(f"N={n} sdr={sdr} l1={l1}: PRBS-7 x {CYCLES} words bit-exact, lag {lag} cycles")
+    # Digital loopback must ignore rx_wire: it carries the inverse of the TX wire.
+    await start(dut, sdr=sdr, dig_loop=dig_loop, decoy=dig_loop)
+    lag = await round_trip(dut, n, sdr, dig_loop)
+    dut._log.info(f"N={n} sdr={sdr} dig_loop={dig_loop}: PRBS-7 x {CYCLES} words bit-exact, lag {lag} cycles")
 
 
 @cocotb.test()
 async def ddr_round_trip(dut):
-    await check_mode(dut, sdr=0, l1=0)
+    await check_mode(dut, sdr=0, dig_loop=0)
 
 
 @cocotb.test()
 async def sdr_round_trip(dut):
-    await check_mode(dut, sdr=1, l1=0)
+    await check_mode(dut, sdr=1, dig_loop=0)
 
 
 @cocotb.test()
-async def l1_round_trip_ddr(dut):
-    await check_mode(dut, sdr=0, l1=1)
+async def dig_loop_round_trip_ddr(dut):
+    await check_mode(dut, sdr=0, dig_loop=1)
 
 
 @cocotb.test()
-async def l1_round_trip_sdr(dut):
-    await check_mode(dut, sdr=1, l1=1)
+async def dig_loop_round_trip_sdr(dut):
+    await check_mode(dut, sdr=1, dig_loop=1)
 
 
 @cocotb.test()
-async def l1_ignores_rx_wire(dut):
-    # With l1 = 0 the same decoy wire corrupts the round trip, so the l1 tests above
+async def dig_loop_ignores_rx_wire(dut):
+    # With dig_loop = 0 the same decoy wire corrupts the round trip, so the dig_loop tests above
     # prove the select and not a decoy that happens to be harmless.
     n = len(dut.tx_d0)
-    await start(dut, sdr=0, l1=0, decoy=1)
+    await start(dut, sdr=0, dig_loop=0, decoy=1)
     try:
         await round_trip(dut, n, 0, 0)
     except AssertionError:
         return
-    assert False, "decoy rx_wire did not corrupt the round trip with l1 = 0"
+    assert False, "decoy rx_wire did not corrupt the round trip with dig_loop = 0"
 
 
 @cocotb.test()

@@ -957,7 +957,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:32a0514eb7d09fee38504ab1206c4dcc65459c09ce65ef580eb7ac237226a661",
+        "content_hash": "sha256:d08b606d97bc5a425ae04c1ff572c08e5600f68f4c777240afc92492c339579d",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -966,7 +966,7 @@
             "path": "signoff/attest/item1-digital.inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:32a0514eb7d09fee38504ab1206c4dcc65459c09ce65ef580eb7ac237226a661",
+          "content_hash": "sha256:d08b606d97bc5a425ae04c1ff572c08e5600f68f4c777240afc92492c339579d",
           "input_verified": true,
           "summary": "Design-source inventory for the digital partition: RTL sources, klt synthesize request/report, and the gate-level netlist derived from them, each pinned by sha256.",
           "source": "scripts/ci/check_design_sources.py --regenerate"
@@ -1033,7 +1033,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
+        "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1042,7 +1042,7 @@
             "path": "layout/pnr/.klt/place-and-route/aib_channel_dir.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
+          "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
           "source": "layout/pnr/.klt/place-and-route/aib_channel_dir.gds",
@@ -1054,7 +1054,7 @@
           },
           "regeneration": {
             "generator": "PDK_ROOT=<pdk root> uvx --from klayout-tools==$(cat signoff/KLT_VERSION) klt place-and-route layout/pnr/request.json --pdk ihp-sg13g2 --format json > layout/pnr/request.report.json",
-            "regenerated_hash": "sha256:54c1e57efbe7a20679112ade8a23fb31a89818e730d7f6316a0b91f507640da8",
+            "regenerated_hash": "sha256:928af7042e6b56ca5bc7d1d2724774182435fa37dfeef91a5c2814b9065ed5d9",
             "executed_by_klt": false,
             "hash_kind": "geometry"
           }
@@ -1147,11 +1147,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/records/20261201T014547Z/drc_digital.json",
+        "file": "layout/records/20261212T011500Z/drc_digital.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
+        "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -1177,6 +1177,7 @@
           "deck_scope": [
             "Act",
             "Cnt",
+            "Cont upper-landing containment (curated)",
             "Gat",
             "M1",
             "M2",
@@ -1185,6 +1186,7 @@
             "M5",
             "MIM",
             "NW",
+            "Offgrid",
             "TM1",
             "TM2",
             "TV1",
@@ -1193,6 +1195,10 @@
             "V2",
             "V3",
             "V4",
+            "Via1 upper-landing containment (curated)",
+            "Via2 upper-landing containment (curated)",
+            "Via3 upper-landing containment (curated)",
+            "Via4 upper-landing containment (curated)",
             "pSD"
           ]
         }
@@ -1239,7 +1245,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:5d14ae0ffc4be3ca9ef03ff45054b98be6be661e400e80c46d9f0e6d82703e25",
+        "content_hash": "sha256:b06a833a0d6275cbfc16cf0a4e1a7a268a143309919bea27acb33691fa7a8ec4",
         "input_verified": true,
         "exit_status": 0
       }
@@ -1380,7 +1386,7 @@
         "command": null,
         "kind": "functional-verification",
         "check_status": "pass",
-        "content_hash": null,
+        "content_hash": "sha256:3f05d27e695e12e21b39bc2ee7db339903b437773a80e835e75f6da69ce0eeb5",
         "input_verified": null,
         "exit_status": 0
       },
@@ -1389,42 +1395,42 @@
           "citation": "signoff/attest/item5-digital/fv_shift_redundancy.json",
           "status": "met",
           "reason": null,
-          "content_hash": null,
+          "content_hash": "sha256:3f05d27e695e12e21b39bc2ee7db339903b437773a80e835e75f6da69ce0eeb5",
           "input_verified": null
         },
         {
           "citation": "signoff/attest/item5-digital/fv_datapath_n20.json",
           "status": "met",
           "reason": null,
-          "content_hash": null,
+          "content_hash": "sha256:6ea63a05890789550e40c116ea7a24cbe23adc9979973ed2354f5f20b1fed0ae",
           "input_verified": null
         },
         {
           "citation": "signoff/attest/item5-digital/fv_datapath_n8.json",
           "status": "met",
           "reason": null,
-          "content_hash": null,
+          "content_hash": "sha256:6ea63a05890789550e40c116ea7a24cbe23adc9979973ed2354f5f20b1fed0ae",
           "input_verified": null
         },
         {
           "citation": "signoff/attest/item5-digital/sta_clk.json",
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
+          "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
           "input_verified": true
         },
         {
           "citation": "signoff/attest/item5-digital/sta_rx_clk.json",
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
+          "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
           "input_verified": true
         },
         {
           "citation": "signoff/attest/item5-digital/sta_clk_input.json",
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:14239e47b6214d5fa51e9b4b2b69b0956ff6d1f4d588484590ff5128fd3dd57e",
+          "content_hash": "sha256:f884c99ef8714516cf3f1f75cb6545791b32ae008c5ce5c93cb3d91d2db3f84a",
           "input_verified": true
         }
       ],
@@ -1434,7 +1440,7 @@
           "command": null,
           "kind": "functional-verification",
           "check_status": "pass",
-          "content_hash": null,
+          "content_hash": "sha256:3f05d27e695e12e21b39bc2ee7db339903b437773a80e835e75f6da69ce0eeb5",
           "input_verified": null,
           "exit_status": 0
         },
@@ -1443,7 +1449,7 @@
           "command": null,
           "kind": "functional-verification",
           "check_status": "pass",
-          "content_hash": null,
+          "content_hash": "sha256:6ea63a05890789550e40c116ea7a24cbe23adc9979973ed2354f5f20b1fed0ae",
           "input_verified": null,
           "exit_status": 0
         },
@@ -1452,7 +1458,7 @@
           "command": null,
           "kind": "functional-verification",
           "check_status": "pass",
-          "content_hash": null,
+          "content_hash": "sha256:6ea63a05890789550e40c116ea7a24cbe23adc9979973ed2354f5f20b1fed0ae",
           "input_verified": null,
           "exit_status": 0
         },
@@ -1461,7 +1467,7 @@
           "command": null,
           "kind": "sta",
           "check_status": "ok",
-          "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
+          "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
           "input_verified": true,
           "exit_status": 0,
           "detail": {
@@ -1473,7 +1479,7 @@
           "command": null,
           "kind": "sta",
           "check_status": "ok",
-          "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
+          "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
           "input_verified": true,
           "exit_status": 0,
           "detail": {
@@ -1485,7 +1491,7 @@
           "command": null,
           "kind": "sta",
           "check_status": "ok",
-          "content_hash": "sha256:14239e47b6214d5fa51e9b4b2b69b0956ff6d1f4d588484590ff5128fd3dd57e",
+          "content_hash": "sha256:f884c99ef8714516cf3f1f75cb6545791b32ae008c5ce5c93cb3d91d2db3f84a",
           "input_verified": true,
           "exit_status": 0,
           "detail": {
@@ -1638,7 +1644,7 @@
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
-          "content_hash": "sha256:bfba577f8337ea5c9b5033acdb5deaaab1de933fdd11e35412dc3e8b76de8478",
+          "content_hash": "sha256:99502ab306376d189cc316f8174b145f50a3c063d4e6bd0edca5f88f879a0d87",
           "rows": [
             {
               "id": "T-02",
@@ -1663,7 +1669,7 @@
             {
               "id": "T-29",
               "class": "mode-function",
-              "reason": "The digital controls are deterministic logic. The RTL tests exercise the RX source mux and serializer/deserializer and support the digital bypass only. Both electrical fixtures sample rx_wire with l1 = 0. A tied-high group OE would pass the bypass tests. The T-29 RTL check for independent group OE is open in #484. Issue #446 covers pad release and received bits on each fixed electrical path under the proposed DR-0033 interpretation."
+              "reason": "The digital controls are deterministic logic. The RTL tests exercise the RX source mux and serializer/deserializer and support the digital bypass only. Both electrical fixtures sample rx_wire with dig_loop = 0. A tied-high group OE would pass the bypass tests. The T-29 RTL check for independent group OE is open in #484. Issue #446 covers pad release and received bits on each fixed electrical path under the proposed DR-0033 interpretation."
             }
           ]
         }
@@ -1777,7 +1783,7 @@
         "command": null,
         "kind": "functional-verification",
         "check_status": "pass",
-        "content_hash": null,
+        "content_hash": "sha256:5d0fd5c7edec71e5ab663c11fe774be904a9bbbd07f15ba98207dd6c4e19eb8d",
         "input_verified": null,
         "exit_status": 0
       }
@@ -1800,7 +1806,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:495b8075a30a9a68b70ca7d5730a281912d4b1c0a22005251913b68793592444",
+          "content_hash": "sha256:a3223b53d3469d2a39e349779d9faa00f4ccd6fc1ccc07d230cf919a350701b8",
           "input_verified": true,
           "exit_status": 0
         },
@@ -1825,7 +1831,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:495b8075a30a9a68b70ca7d5730a281912d4b1c0a22005251913b68793592444",
+          "content_hash": "sha256:a3223b53d3469d2a39e349779d9faa00f4ccd6fc1ccc07d230cf919a350701b8",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2033,7 +2039,7 @@
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
+        "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
@@ -2042,7 +2048,7 @@
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908",
+            "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975",
             "input_verified": true,
             "exit_status": 0
           },
@@ -2051,7 +2057,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:5d14ae0ffc4be3ca9ef03ff45054b98be6be661e400e80c46d9f0e6d82703e25",
+            "content_hash": "sha256:b06a833a0d6275cbfc16cf0a4e1a7a268a143309919bea27acb33691fa7a8ec4",
             "input_verified": true,
             "exit_status": 0
           },
@@ -2060,7 +2066,7 @@
             "command": null,
             "kind": "place-and-route",
             "check_status": "ok",
-            "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
+            "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
             "input_verified": null,
             "exit_status": 0
           }
@@ -2086,6 +2092,10 @@
             "erc.missing_tie:[\"psub_vss\"]"
           ],
           "supply_unlabelled_islands": {},
+          "substrate_continuity": {
+            "checked": true,
+            "by_assertion": false
+          },
           "tapless": true
         }
       }

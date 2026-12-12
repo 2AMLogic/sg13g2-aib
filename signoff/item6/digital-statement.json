@@ -24,7 +24,7 @@
     {
       "id": "T-29",
       "class": "mode-function",
-      "reason": "The digital controls are deterministic logic. The RTL tests exercise the RX source mux and serializer/deserializer and support the digital bypass only. Both electrical fixtures sample rx_wire with l1 = 0. A tied-high group OE would pass the bypass tests. The T-29 RTL check for independent group OE is open in #484. Issue #446 covers pad release and received bits on each fixed electrical path under the proposed DR-0033 interpretation."
+      "reason": "The digital controls are deterministic logic. The RTL tests exercise the RX source mux and serializer/deserializer and support the digital bypass only. Both electrical fixtures sample rx_wire with dig_loop = 0. A tied-high group OE would pass the bypass tests. The T-29 RTL check for independent group OE is open in #484. Issue #446 covers pad release and received bits on each fixed electrical path under the proposed DR-0033 interpretation."
     }
   ]
 }

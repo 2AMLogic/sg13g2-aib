@@ -15,7 +15,7 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908"
+        "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975"
       },
       {
         "check": "top_cell_non_empty",
@@ -34,7 +34,9 @@
     ]
   },
   "provenance": {
-    "klt_version": "0.9.0",
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
@@ -43,11 +45,11 @@
         "path": "layout/pnr/.klt/place-and-route/aib_channel_dir.gds",
         "scope": "repo"
       },
-      "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908"
+      "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975"
     },
     "regeneration": {
       "generator": "PDK_ROOT=<pdk root> uvx --from klayout-tools==$(cat signoff/KLT_VERSION) klt place-and-route layout/pnr/request.json --pdk ihp-sg13g2 --format json > layout/pnr/request.report.json",
-      "regenerated_hash": "sha256:54c1e57efbe7a20679112ade8a23fb31a89818e730d7f6316a0b91f507640da8",
+      "regenerated_hash": "sha256:928af7042e6b56ca5bc7d1d2724774182435fa37dfeef91a5c2814b9065ed5d9",
       "hash_kind": "geometry"
     }
   }

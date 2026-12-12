@@ -836,7 +836,10 @@ class EvidencePinsTests(unittest.TestCase):
     RECORD = "layout/pex/records/20260101T000000Z/aib_io_tx.extract.report.json"
     PNR = "layout/pnr/request.report.json"
     MULTI = "signoff/attest/item1-analog.json"
-    FV = "signoff/fv_post_route.json"
+    FV = "signoff/attest/item5-digital/fv_datapath.json"
+    FV_RTL = "rtl/aib_datapath.v"
+    FV_BENCH = "verification/tb_datapath.v"
+    FV_POST_ROUTE = "signoff/attest/item7-digital/fv_post_route.json"
     # a `klt sta` run on the routed DEF (geometry_source: routed, #247): its stream
     # is named only by `def_path`, the last key of the resolution table
     STA_INPUT = "signoff/attest/item5-digital/sta_clk_input.json"
@@ -896,7 +899,28 @@ class EvidencePinsTests(unittest.TestCase):
                           for s in self.SCHEMS],
             }},
         })
-        self.put(root, self.FV, {"status": "pass"})
+        rtl = self.put_raw(root, self.FV_RTL, "module datapath; endmodule\n")
+        bench = self.put_raw(root, self.FV_BENCH, "module tb; endmodule\n")
+        rtl_sha = hashlib.sha256(rtl.read_bytes()).hexdigest()
+        bench_sha = hashlib.sha256(bench.read_bytes()).hexdigest()
+        self.put(root, self.FV, {
+            "engine": "icarus",
+            "provenance": {"input": {
+                "role": "source",
+                "content_hash": manifest_pins.sha((rtl_sha + bench_sha).encode()),
+            }},
+            "environment": {"sources": [
+                {"path": self.FV_BENCH, "scope": "repo", "sha256": bench_sha},
+                {"path": self.FV_RTL, "scope": "repo", "sha256": rtl_sha},
+            ]},
+        })
+        self.put(root, self.FV_POST_ROUTE, {
+            "engine": "icarus",
+            "provenance": {"input": {"role": "source", "content_hash": "sha256:" + "1" * 64}},
+            "environment": {"sources": [
+                {"path": None, "scope": "external", "sha256": "2" * 64},
+            ]},
+        })
         self.put(root, self.STA_INPUT, {
             "geometry_source": "routed",
             "def_path": {"path": self.DEF, "scope": "repo"},
@@ -920,6 +944,7 @@ class EvidencePinsTests(unittest.TestCase):
                 "11.digital": [{"file": self.PNR}],
                 "1.analog": {"file": self.MULTI, "content_hash": "sha256:" + "1" * 64},
                 "5.digital": [{"file": self.FV}, {"file": self.STA_INPUT}],
+                "7.digital": [{"file": self.FV_POST_ROUTE}],
                 "6.digital": {"not_applicable": {
                     "spec": {"file": self.SPEC, "content_hash": "sha256:" + "2" * 64},
                     "statement": {"file": self.STATEMENT,
@@ -971,6 +996,64 @@ class EvidencePinsTests(unittest.TestCase):
         r = self.check(edit)
         self.assertEqual(r.returncode, 1)
         self.assertIn(self.SCHEMS[1], r.stderr)
+
+    def test_edited_fv_rtl_fails(self):
+        def edit(root):
+            self.put_raw(root, self.FV_RTL, "module edited; endmodule\n")
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV, r.stderr)
+        self.assertIn(self.FV_RTL, r.stderr)
+
+    def test_fv_source_hash_is_checked_even_when_aggregate_matches(self):
+        def edit(root):
+            record = json.loads((root / self.FV).read_text())
+            record["environment"]["sources"][0]["sha256"] = "0" * 64
+            self.put(root, self.FV, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV_BENCH, r.stderr)
+        self.assertIn("hashes to", r.stderr)
+
+    def test_fv_aggregate_is_checked_even_when_source_hashes_match(self):
+        def edit(root):
+            record = json.loads((root / self.FV).read_text())
+            record["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
+            self.put(root, self.FV, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV, r.stderr)
+        self.assertIn("source aggregate", r.stderr)
+
+    def test_fv_missing_or_empty_sources_fail_closed(self):
+        for sources in ({}, {"sources": []}, {"sources": {"path": self.FV_RTL}}):
+            with self.subTest(environment=sources):
+                def edit(root):
+                    record = json.loads((root / self.FV).read_text())
+                    record["environment"] = sources
+                    self.put(root, self.FV, record)
+                r = self.check(edit)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn(self.FV, r.stderr)
+                self.assertIn("environment.sources", r.stderr)
+
+    def test_fv_external_sources_require_the_post_route_record(self):
+        def edit(root):
+            record = json.loads((root / self.FV_POST_ROUTE).read_text())
+            self.put(root, self.FV, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV, r.stderr)
+
+    def test_post_route_mixed_sources_do_not_qualify_for_the_exception(self):
+        def edit(root):
+            record = json.loads((root / self.FV_POST_ROUTE).read_text())
+            fv = json.loads((root / self.FV).read_text())
+            record["environment"]["sources"].append(fv["environment"]["sources"][0])
+            self.put(root, self.FV_POST_ROUTE, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV_POST_ROUTE, r.stderr)
 
     def test_a_record_matching_no_resolution_key_fails_closed(self):
         def edit(r):

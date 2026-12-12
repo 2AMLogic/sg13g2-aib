@@ -14,16 +14,17 @@ timing is item 5, not this item. No timing, area or power claim is made from it.
 | `synth/aib_channel_dir.report.json` | the report it produced (verbatim) |
 | `synth/aib_channel_dir.sta_clk.json`, `.sta_rx_clk.json` | the item 5 `klt sta` requests on this netlist, one per clock (netlist estimate) |
 | `synth/aib_channel_dir.sta_clk_input.json`, `.sta_clk_input_neg.json` | the post-route input-path `klt sta` request and its negative control (DR-0024 point 3, #247; see `signoff/README.md`) |
-| `synth/.klt/synthesize/<run_id>/` | the run's netlist `aib_channel_dir_synth.v`, `.ys` script |
+| `synth/.klt/synthesize/<run_id>/` | the netlist `aib_channel_dir_synth.v`, Yosys script `synth_aib_channel_dir.ys`, ABC script `abc_stime_capture.script` and constraints `aib_channel_dir_abc.constr` |
 
-**Revision.** Synthesized from `main` @ `e3bd0f8` for #247 (the first synthesis with the
-remap in). `rtl/shift_redundancy.v` (last commit
+**Revision.** The first synthesis with the T-05 remap used RTL from `e3bd0f8` for #247.
+The current netlist uses the RTL from `4bd0166`, which renamed the digital loopback
+select from `l1` to `dig_loop` for #181. `rtl/shift_redundancy.v` (last commit
 `3ca54aa4913076cbca5de4c19fa19a0ac6419277`) is instantiated through `rtl/aib_channel_dir.v`.
 The run holds 682 instances (176 flops: 22 wires x 4 x {TX, RX}) and no latch, combinational
 loop or multi-driven net; abc's own pre-layout estimate puts `tx_remap` at 803 ps and
-`rx_remap` at 831 ps, the two longest combinational blocks. The previous netlist (top
-`aib_datapath`, N = 20, run `run-2080128096…`, 262 instances) predates the remap and is
-replaced, not kept: every item that cited it was re-cited on this one.
+`rx_remap` at 831 ps, the two longest combinational blocks. The first remap synthesis
+replaced the 262-instance `aib_datapath` netlist (N = 20, run `run-2080128096…`) in
+all signoff citations.
 
 **Regenerate and check** (needs the PDK and `yosys`; see `signoff/README.md`):
 
@@ -32,7 +33,8 @@ export PDK_ROOT=<path containing ihp-sg13g2>
 uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" klt synthesize \
   design/synth/aib_channel_dir.synth.json --pdk ihp-sg13g2 --format json \
   > design/synth/aib_channel_dir.report.json
-# keep only the new design/synth/.klt/synthesize/<run_id>/ (the .v, .ys and .constr; drop *.log), delete older run dirs
+# Keep only aib_channel_dir_synth.v, synth_aib_channel_dir.ys, aib_channel_dir_abc.constr
+# and abc_stime_capture.script in the new run directory. Remove older run directories.
 python3 -I scripts/ci/check_design_sources.py --regenerate
 ```
 
