@@ -487,22 +487,18 @@ check "--backend local refuses --env-prefix with exit 2" "${rc}" "2"
 # --- 14. local single-corner path on the T-25 fixture (complete report) ----------------
 echo "case 14: --backend local writes a complete T-25 record and scrubbed plain report"
 SRC_T25="${SIM_DIR}/esd-transient/records/20261205T073253Z"
-FAM_T25="${TMP}/t25fam"
+FAM_T25="${TMP}/sim/esd-transient"
 mkdir -p "${FAM_T25}"
-cp "${SIM_DIR}/esd-transient/request.json" "${SIM_DIR}/esd-transient/tb_esd_transient.cir" \
-   "${SIM_DIR}/esd-transient/pad_sensed.inc" "${FAM_T25}/"
-printf '%s\n' 'import sys; sys.exit(0)' > "${FAM_T25}/gen_stub.py"
-T25_HEAD="$(python3 -I -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])["fields_head"]))' "${ESD_DRY}")"
-T25_TAIL="$(python3 -I -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])["fields_tail"]))' "${ESD_DRY}")"
-T25_ROW_MAP="$(python3 -I -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])["row_map"]))' "${ESD_DRY}")"
+# Run the public entry point in a throwaway tree so its records stay in the fixture.
+ln -s "${HERE}" "${SIM_DIR}/pdk.json" "${TMP}/sim/"
+ln -s "${SIM_DIR}/../signoff" "${TMP}/signoff"
+cp "${ESD_RUNNER}" "${SIM_DIR}/esd-transient/request.json" \
+   "${SIM_DIR}/esd-transient/tb_esd_transient.cir" "${SIM_DIR}/esd-transient/pad_sensed.inc" "${FAM_T25}/"
+printf '%s\n' 'import sys; sys.exit(0)' > "${FAM_T25}/gen_esd_transient.py"
 
 run_local_t25() {  # run_local_t25 -> prints exit code
   local rc=0
-  "${HERE}/batch_record.sh" --self run_esd_transient.sh --dir "${FAM_T25}" \
-    --record esd-transient --request request.json --generator gen_stub.py \
-    --post-label esd-transient --backend local --copy pad_sensed.inc \
-    --row-map "${T25_ROW_MAP}" --fields-head "${T25_HEAD}" --fields-tail "${T25_TAIL}" \
-    --plain-report > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
+  "${FAM_T25}/run_esd_transient.sh" "$@" > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
   echo "${rc}"
 }
 # shellcheck disable=SC2012  # the names are UTC stamps this script just created
@@ -664,6 +660,18 @@ want "tool error: stderr reports local tool error" \
 want_not "tool error: no batch resume advice on local" \
   grep -q 'RESUME=1' "${TMP}/stderr"
 want_not "tool error: local temporary work dir is discarded" test -e "$(stub_work_dir)"
+
+rc="$(unset PDK_ROOT; PDK="missing-${TMP##*/}" STUB_ARGV="${TMP}/missing-pdk-argv" run_local_t25)"
+check "missing PDK: entry point exits 3" "${rc}" "3"
+want "missing PDK: stderr names the setup failure" grep -q 'no PDK install' "${TMP}/stderr"
+want_not "missing PDK: simulator was never invoked" test -e "${TMP}/missing-pdk-argv"
+check "missing PDK: no record directory is left behind" "$(latest_t25_record)" ""
+
+rc="$(STUB_ARGV="${TMP}/override-argv" STUB_REPORT="${TMP}/t25-missing-meas.json.gz" \
+  run_local_t25 --backend batch --max-units-per-job 1 --env-prefix ESD)"
+check "backend override: entry point rejects batch options with exit 2" "${rc}" "2"
+want_not "backend override: simulator was never invoked" test -e "${TMP}/override-argv"
+check "backend override: no incomplete T-25 record was written" "$(latest_t25_record)" ""
 
 # --- 17. local post-processing abort deletes partial record and work dir ---------------
 echo "case 17: --backend local post-processing abort discards record and work dir"

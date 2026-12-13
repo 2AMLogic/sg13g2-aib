@@ -80,7 +80,7 @@
         "role": "testbench",
         "path": "sim/esd-transient/run_esd_transient.sh",
         "passed": true,
-        "content_hash": "sha256:af70a059294a2d464633fcf42f54286cde71979b4ec86b2fb86efcfe8c333650"
+        "content_hash": "sha256:08e1bd47f19d1ab9d95fbc61f449ee6e7af795c65acbb344aa81586de72ccfc2"
       },
       {
         "check": "present",

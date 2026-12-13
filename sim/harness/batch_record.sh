@@ -65,7 +65,7 @@
 #                        (needs no PDK and no fleet; this is what the self-tests check the
 #                        entry points with)
 #
-# Exit codes: 2 bad usage, 4 stale generated files or a record dir that already exists,
+# Exit codes: 2 bad usage, 3 missing PDK on local, 4 stale files or an existing record dir,
 # 6 a tool/fleet error or (on local) an incomplete 1-corner report (no record is written),
 # otherwise 0. klt sim's own 0 (every limit met) and 3 (some limit failed) are results on
 # both backends and carry the code as record.json's `klt_exit_code`. On batch, exit 4
@@ -154,6 +154,10 @@ REPO="$(cd "${SIM_DIR}/.." && pwd)"
 DIR="$(cd "${DIR}" && pwd)"
 # shellcheck source=/dev/null
 source "${HARNESS}/env.sh" >/dev/null
+if [[ "${BACKEND}" == local && -z "${PDK_ROOT:-}" ]]; then
+  echo "${SELF}: no PDK install (run fetch-pdk.sh)" >&2
+  exit 3
+fi
 : "${PDK_ROOT:?${SELF}: no PDK install resolved; see sim/README.md}"
 KLT=(uvx --from "klayout-tools==$(cat "${REPO}/signoff/KLT_VERSION")" klt)
 

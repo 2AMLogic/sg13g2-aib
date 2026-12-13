@@ -2,7 +2,7 @@
 # run_esd_transient.sh -- the T-25 SIM leg: one 0.5 A ESD discharge transient (issue #196,
 # DR-0031; re-run on the DR-0034 cell, XDp2 = diodevdd_2kv).
 #
-#   sim/esd-transient/run_esd_transient.sh
+#   sim/esd-transient/run_esd_transient.sh [--dry-run]
 #
 # One `klt sim` request (request.json, the single nominal corner tt/1.20 V/27 C) on the
 # local backend through the shared procedure in sim/harness/batch_record.sh (--backend
@@ -12,6 +12,14 @@
 # PDK_ROOT (see sim/README.md) and uvx; ngspice and the OSDI models come from the pinned
 # toolchain the PDK install carries.
 set -euo pipefail
+
+for arg in "$@"; do
+  case "${arg}" in
+    --dry-run) ;;
+    -h|--help) echo "Usage: ${0##*/} [--dry-run]"; exit 0 ;;
+    *) echo "${0##*/}: unknown argument '${arg}' (expected only --dry-run)" >&2; exit 2 ;;
+  esac
+done
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
