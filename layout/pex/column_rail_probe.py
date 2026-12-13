@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""One-corner local diagnostic for the T-15 column-skew bench (item 6, issue #541).
+"""Local diagnostic for the T-15 column-skew bench (item 6, issue #541).
 
 Lane-to-lane skew across the 20 data lanes of the drawn I/O column when every slot
 switches together, with the `VDDIO`/`VSS` rails modelled as the Metal3 strips the
-layout draws. A diagnostic, not a record: one corner, local. `layout/pex/README.md`
+layout draws. Each invocation simulates one corner. `layout/pex/README.md`
 ("The T-15 column-skew bench") quotes its output and states what it does not show.
 
 Why the column is composed here rather than extracted. Under the pinned grader no
@@ -23,10 +23,11 @@ benches/extraction.json, the PVT bundle from sim/pvt_full.py.
 Feed assumptions, all declared. `layout/` defines no feed or power strap (DR-0038),
 so three feeds are probed, each with zero feed impedance: one end, the centre, and
 both ends. The TX and RX columns are fed at the same position and are otherwise
-independent (two dies across the link). Every slot switches in every pattern, the
-clock pair and the two spares with the data lanes, because OE and the rails are
-shared across the 24 slots. The rails carry no capacitance of their own beyond
-what each extracted cell brings to its own pins.
+independent (two dies across the link). All 24 wires switch in every pattern.
+CLK and SP0 follow D0, CLKB switches in the opposite direction to CLK, and SP1
+follows D1. Every input swings between ground and the selected supply voltage.
+Each wire has its own channel and a 5 fF receiver output load. The rails carry no
+capacitance of their own beyond what each extracted cell brings to its own pins.
 
 From the repo root, with `PDK_ROOT` set (`sim/README.md`) and ngspice on PATH, in
 the pinned grader's environment (it supplies klayout and the deck):
@@ -134,30 +135,27 @@ def rail_ladder(attach_x: dict, column_um: float, width: float, sheet: float) ->
 
 
 def stimulus(pattern: str, lane: int) -> tuple:
-    """(source node, level before the edge, crossing): what lane `lane` launches."""
-    if pattern == "all_rise":
-        return "p_up", 0, "RISE"
-    if pattern == "all_fall":
-        return "p_dn", 1, "FALL"
-    return ("p_up", 0, "RISE") if lane % 2 == 0 else ("p_dn", 1, "FALL")
+    """(supply-scaled source node, crossing) for the given lane's edge."""
+    if pattern == "all_rise" or (pattern == "alternate" and lane % 2 == 0):
+        return "d_up", "RISE"
+    return "d_dn", "FALL"
 
 
 def cell_bindings(pattern: str, slot: int, wire: str, side: str) -> tuple:
     """(cell, {pin: net}) of the drawn cell at `slot` on side `tx` or `rx`."""
-    node = f"s{slot}"
+    bind = {"PAD": f"{side}p{slot}", "OE": "vsup", "PD": "0", "PUN": "vsup",
+            "VDDIO": f"VDDIO_{side}_s{slot}", "VSS": f"VSS_{side}_s{slot}"}
     if wire == "CLK|CLKB":
-        return f"aib_io_{side}_clk", {
-            "PAD": f"txp{slot}", "PAD$1": f"txp{PAIR_SLOTS[1]}", "DIN": "0", "DIN$1": "0",
-            "DOUT": f"dout{slot}", "DOUT$1": f"dout{PAIR_SLOTS[1]}",
-            "OE": "vsup", "PD": "0", "PUN": "vsup",
-            "VDDIO": f"VDDIO_{side}_{node}", "VSS": f"VSS_{side}_{node}"}
-    din = "0"                                    # a spare: driven low, sharing OE
-    if re.fullmatch(r"D\d+", wire):
-        din = stimulus(pattern, int(wire[1:]))[0]
-    return f"aib_io_{side}", {
-        "DIN": din, "PAD": f"txp{slot}" if side == "tx" else f"rxp{slot}",
-        "DOUT": f"dout{slot}", "OE": "vsup", "PD": "0", "PUN": "vsup",
-        "VDDIO": f"VDDIO_{side}_{node}", "VSS": f"VSS_{side}_{node}"}
+        clkb_slot = PAIR_SLOTS[1]
+        clk_din = stimulus(pattern, 0)[0]
+        clkb_din = "d_dn" if clk_din == "d_up" else "d_up"
+        # In the LVS references, PAD (CLK) pairs with DIN$1/DOUT$1.
+        bind.update({"PAD$1": f"{side}p{clkb_slot}", "DIN": clkb_din, "DIN$1": clk_din,
+                     "DOUT": f"dout{clkb_slot}", "DOUT$1": f"dout{slot}"})
+        return f"aib_io_{side}_clk", bind
+    lane = int(wire[2:] if wire.startswith("SP") else wire[1:])
+    bind.update({"DIN": stimulus(pattern, lane)[0], "DOUT": f"dout{slot}"})
+    return f"aib_io_{side}", bind
 
 
 def bench(plan: dict, rail_w: float, sheet: float, feed: str, pattern: str,
@@ -191,14 +189,14 @@ def bench(plan: dict, rail_w: float, sheet: float, feed: str, pattern: str,
         for side in ("tx", "rx"):
             cell, bind = cell_bindings(pattern, slot, wire, side)
             L.append(f"X{side}{slot} " + " ".join(bind[p] for p in pins[cell]) + f" {cell}")
-            L.append(f"Xlnk{slot} txp{slot} rxp{slot} 0 link" if side == "tx"
-                     else f"Cdout{slot} dout{slot} 0 5f")
+    for slot in range(SLOTS):
+        L += [f"Xlnk{slot} txp{slot} rxp{slot} 0 link", f"Cdout{slot} dout{slot} 0 5f"]
     L.append("* zero-crossing probes against each lane's own receiver supplies")
     L += [f"Bds{lane} ds{lane} 0 V=v(rxp{slot})-0.5*(v(VDDIO_rx_s{slot})+v(VSS_rx_s{slot}))"
           for lane, slot in sorted(lanes.items())]
     L += [f".include {netlists[c]}" for c in sorted(netlists)]
     L += [".control"] + [f"pre_osdi {o}" for o in osdi] + [f"tran 5p {TRAN_NS:g}n"]
-    L += [f"meas tran t_d{lane} WHEN v(ds{lane})=0 {stimulus(pattern, lane)[2]}=1"
+    L += [f"meas tran t_d{lane} WHEN v(ds{lane})=0 {stimulus(pattern, lane)[1]}=1"
           for lane in sorted(lanes)]
     far = f"s{lanes[DATA_LANES - 1]}"        # D19's slot, the lane farthest from slot 0
     window = f"FROM={EDGE_NS - 0.2:g}n TO={EDGE_NS + 2:g}n"
@@ -306,39 +304,51 @@ def selftest() -> int:
         if slot not in PAIR_SLOTS:
             plan["slots"][slot] = (wire, pitch * slot + pitch / 2)
     plan["slots"][PAIR_SLOTS[0]] = ("CLK|CLKB", pitch * 12)
-    pins = {"aib_io_tx": ["DIN", "OE", "PAD", "PD", "PUN", "VDDIO", "VSS"],
-            "aib_io_rx": ["DOUT", "PAD", "VDDIO", "VSS"],
-            "aib_io_tx_clk": ["DIN", "DIN$1", "OE", "PAD", "PAD$1", "PD", "PUN", "VDDIO", "VSS"],
-            "aib_io_rx_clk": ["DOUT", "DOUT$1", "PAD", "PAD$1", "VDDIO", "VSS"]}
+    extraction = json.loads((HERE / "benches/extraction.json").read_text())
+    pins = {cell: top["pins"] for cell, top in extraction["tops"].items()}
     netlists = {c: f"/nonexistent/{c}.spice" for c in pins}
     os.environ["PDK_ROOT"] = "/nonexistent"       # only path arithmetic reads it here
     models, channel, osdi = corner_decks("tt")
     taps = {"end": 1, "centre": 1, "both": 2}
+    sources = {"all_rise": ("d_up", "d_up"), "all_fall": ("d_dn", "d_dn"),
+               "alternate": ("d_up", "d_dn")}
+    lanes = [order.index(f"D{lane}") for lane in range(DATA_LANES)]
     for feed in FEEDS:
         for pattern in PATTERNS:
             deck = bench(plan, width, sheet, feed, pattern, 1.2, 27, netlists, pins,
                          channel, models, osdi)
             lines = deck.splitlines()
             xs = [ln.split() for ln in lines if ln.startswith("X")]
-            # every slot entry is one drawn cell per side and one channel; the pair is one entry
-            assert len(plan["slots"]) == SLOTS - 1 and len(xs) == 3 * len(plan["slots"]), (feed, pattern, len(xs))
-            for t in xs:
-                if t[-1] in pins:
-                    assert len(t) - 2 == len(pins[t[-1]]), t     # every node bound, in pin order
-            assert sum(1 for ln in lines if ln.startswith("meas tran t_d")) == DATA_LANES
+            cards = {t[0]: t[1:] for t in xs}
+            assert len(xs) == len(cards) == 2 * (SLOTS - 1) + SLOTS, (feed, pattern, len(xs))
+            assert "Vsup vsup 0 DC 1.2" in lines
+            assert "Bd_up d_up 0 V=v(p_up)*v(vsup)" in lines
+            assert "Bd_dn d_dn 0 V=v(p_dn)*v(vsup)" in lines
+            for slot in range(SLOTS):
+                assert cards[f"Xlnk{slot}"] == [f"txp{slot}", f"rxp{slot}", "0", "link"]
+            assert [ln for ln in lines if ln.startswith("Cdout")] == [
+                f"Cdout{slot} dout{slot} 0 5f" for slot in range(SLOTS)]
+            for lane, slot in list(enumerate(lanes)) + [(0, 22), (1, 23)]:
+                source = sources[pattern][lane % 2]
+                assert cards[f"Xtx{slot}"] == [source, "vsup", f"txp{slot}", "0", "vsup",
+                                               f"VDDIO_tx_s{slot}", f"VSS_tx_s{slot}", "aib_io_tx"]
+                assert cards[f"Xrx{slot}"] == [f"dout{slot}", f"rxp{slot}", f"VDDIO_rx_s{slot}",
+                                               f"VSS_rx_s{slot}", "aib_io_rx"]
+            clk = sources[pattern][0]
+            clkb = "d_up" if pattern == "all_fall" else "d_dn"
+            assert cards["Xtx11"] == [clkb, clk, "vsup", "txp11", "txp12", "0", "vsup",
+                                      "VDDIO_tx_s11", "VSS_tx_s11", "aib_io_tx_clk"]
+            assert cards["Xrx11"] == ["dout12", "dout11", "rxp11", "rxp12",
+                                      "VDDIO_rx_s11", "VSS_rx_s11", "aib_io_rx_clk"]
+            edges = ["RISE" if sources[pattern][lane % 2] == "d_up" else "FALL"
+                     for lane in range(DATA_LANES)]
+            assert [ln for ln in lines if ln.startswith("meas tran t_d")] == [
+                f"meas tran t_d{lane} WHEN v(ds{lane})=0 {edge}=1" for lane, edge in enumerate(edges)]
             assert sum(1 for ln in lines if ln.startswith("Vf_")) == 2 * 2 * taps[feed]
             want = sheet * pitch * SLOTS / width
             for net in ("VDDIO", "VSS"):
                 r = sum(float(ln.split()[3]) for ln in lines if ln.startswith(f"R{net}_tx_"))
                 assert abs(r - want) < 1e-5 * want, (r, want)   # the whole strip, once (6-digit cards)
-    # D0..D10 on slots 0..10, the pair on 11/12, D11..D19 on 13..21, the spares last
-    lane_slots = {int(w[1:]): s for s, (w, _) in plan["slots"].items() if re.fullmatch(r"D\d+", w)}
-    assert [lane_slots[i] for i in range(DATA_LANES)] == list(range(11)) + list(range(13, 22))
-    # each lane crosses once per pattern at the polarity its stimulus launched
-    for pattern in PATTERNS:
-        assert [stimulus(pattern, i)[2] for i in range(DATA_LANES)] == (
-            ["RISE"] * DATA_LANES if pattern == "all_rise" else
-            ["FALL"] * DATA_LANES if pattern == "all_fall" else ["RISE", "FALL"] * 10)
     ladder = rail_ladder({f"s{k}": pitch * k + pitch / 2 for k in range(SLOTS)}, pitch * SLOTS, width, sheet)
     assert abs(sum(r for *_, r in ladder) - sheet * pitch * SLOTS / width) < 1e-9
     assert abs(ladder[1][2] - sheet * pitch / width) < 1e-9 and abs(ladder[0][2] - sheet * pitch / width / 2) < 1e-9

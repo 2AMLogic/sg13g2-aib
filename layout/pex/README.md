@@ -1496,7 +1496,7 @@ two pad nets run alongside each other over a 55 µm pitch — the array-skew ris
 — so no skew claim may be read from these records: a campaign that wants one declares
 `--critical-net` on the pad nets first.
 
-### The T-15 column-skew bench (item 6): what the pinned grader can extract, and a one-corner probe
+### The T-15 column-skew bench (item 6): what the pinned grader can extract, and a two-corner probe
 
 Item 6 gives a conditional extrapolation of the 20-lane T-15 exceedance probability
 from the pair statistics (`sim/mc/README.md`). The bound assumes independent, identically
@@ -1547,36 +1547,36 @@ they do. Between adjacent slots' rail pins it puts the drawn Metal3 strip: its w
 drawn, area over length, 1.8896 µm (the generator's 1.6 µm rectangle plus the router's
 anchors; the bare rectangle would read 3.025 Ω), the 55 µm pitch, and the deck's own 0.088
 Ω/□, read from the pinned deck at run time: **2.561 Ω per slot, 61.47 Ω end to end**. The
-clk | clkb pair is one cell and attaches at the column centre. Each lane crosses the declared
-channel (`ch_device_load = 1`, as `sim/mc/tb_t15_arr.cir`) to the drawn receiver. Declared
-assumptions, none of them drawn: the feed is an ideal source at the rail, at one end, at the
-centre, or at both ends, the TX and RX columns fed alike and otherwise independent (two dies
-across the link); every slot switches in every pattern, the clock pair and the spares with
-the data lanes, since OE and the rails are shared; the rails carry no capacitance beyond
-what each extracted cell brings to its own pins; the substrate is at AC ground. One edge at
-2 ns; a lane's crossing is its RX pad against its own lane's receiver mid-rail.
+CLK and CLKB share a cell that attaches at the column centre. All 24 wires cross the
+declared channel (`ch_device_load = 1`, as in `sim/mc/tb_t15_arr.cir`) to their receiver
+pads, with 5 fF on each receiver output. Every wire switches at 2 ns with a 100 ps
+ramp between ground and the selected supply voltage. CLK and SP0 follow D0. CLKB
+switches opposite to CLK, and SP1 follows D1. OE stays high. The ideal supply feeds
+the rail at one end, the centre, or both ends. The TX and RX columns use the same
+feed position on separate dies. The rails carry the capacitance of the extracted
+cell pins, and the substrate is at AC ground. A data lane's arrival is measured when
+its RX pad crosses its own receiver's mid-rail.
 
-**Result, one corner each, local** (`uvx --from klayout-tools==$(cat signoff/KLT_VERSION)
-python -I layout/pex/column_rail_probe.py`; ngspice-47; about 9 min per corner). Spread is
-the latest minus the earliest arrival over the 20 data lanes, D0..D19. T-15's pair limit is
-±60 ps.
+**Local results.** The probe used the pinned klt 0.10.0 environment with KLayout 0.30.14
+and ngspice-47. Spread is the latest minus the earliest arrival over the 20 data
+lanes, D0..D19. T-15's pair limit is ±60 ps.
 
-| Corner | Feed | All 20 lanes rise | All 20 lanes fall | 10 rise, 10 fall | VDDIO at D19's slot, all rise (V) |
+| Corner | Feed | All 20 lanes rise | All 20 lanes fall | 10 rise, 10 fall | Min TX VDDIO at D19, all rise (V) |
 |---|---|---:|---:|---:|---:|
-| `tt/1.200V/27C` | one end | **640.9 ps** | **602.4 ps** | **523.7 ps** | 0.647 |
-| `tt/1.200V/27C` | centre | **207.8 ps** | **237.6 ps** | **248.6 ps** | 0.854 |
-| `tt/1.200V/27C` | both ends | **179.5 ps** | **196.5 ps** | **207.9 ps** | 1.041 |
-| `ss/1.080V/125C` | one end | **704.6 ps** | — | **697.4 ps** | 0.642 |
-| `ss/1.080V/125C` | centre | **223.5 ps** | — | **229.0 ps** | 0.830 |
-| `ss/1.080V/125C` | both ends | **195.8 ps** | — | **184.3 ps** | 0.966 |
+| `tt/1.200V/27C` | one end | 863.44 ps | 940.21 ps | 959.19 ps | 0.6503 |
+| `tt/1.200V/27C` | centre | 211.35 ps | 234.71 ps | 237.44 ps | 0.8041 |
+| `tt/1.200V/27C` | both ends | 218.35 ps | 251.54 ps | 256.02 ps | 1.0203 |
+| `ss/1.080V/125C` | one end | 934.86 ps | 1029.53 ps | 1062.96 ps | 0.6372 |
+| `ss/1.080V/125C` | centre | 224.10 ps | 248.55 ps | 265.43 ps | 0.7889 |
+| `ss/1.080V/125C` | both ends | 236.08 ps | 271.36 ps | 287.44 ps | 0.9529 |
 
-Arrival rises monotonically with a lane's distance from the feed: fed from one end at
-`tt`, D0 is earliest and D19 latest at 640.9 ps, D10 (slot 10) 318.8 ps and D11 (slot 13)
-435.4 ps. Fed from the centre, D11 is earliest, D10 2.1 ps behind it, D19 125.6 ps and D0
-207.8 ps: D0 sits 11.5 pitches from the centre feed and D19 9.5. With one end feeding, D19's slot sees `VDDIO` fall to 0.647 V from
-1.200 V during the edge (0.642 V from 1.080 V at `ss`). So on the rail as drawn, with no feed
-strap and no decoupling, simultaneous switching across the column costs 3x to 12x the T-15
-pair limit in lane-to-lane skew, and the least is bought by feeding both ends.
+With all data lanes rising at `tt` and the feed at one end, D0 crosses first and
+D19 crosses 863.44 ps later. D10 and D11 arrive 379.23 and 536.38 ps after D0.
+With the centre feed, D10 and D11 cross together, followed by D19 at 193.78 ps
+and D0 at 211.35 ps. The centre feed gives the smallest spread at both corners
+for each pattern measured. Feeding both ends keeps D19's minimum `VDDIO` highest
+during the rising edge. Every measured spread exceeds the 60 ps magnitude of
+the T-15 pair limit.
 
 **What this does not show.** It is a diagnostic, not a record: two corners, local, no Monte
 Carlo, and nothing here grades T-15. It has no inter-cell lateral coupling (unmodelled under
@@ -1694,7 +1694,7 @@ measured"), and whether the layout consumes that margin is answered under "Resul
 | `records/<UTC>/` | append-only reports, `record.json`, and the log that names each outcome: the ngspice log for a local `probe`, `klt`'s stderr for a fleet `delta` |
 | `delta_tables.py` | derives the "Results" tables from a delta record; `--check` fails when the README block differs |
 | `t24_reference_probe.py` | the local one-corner diagnostic behind "What the campaign measured", points 2 and 3: the recorded netlists in four benches. Needs the PDK; not a record |
-| `column_rail_probe.py` | the local one-corner diagnostic behind "The T-15 column-skew bench": the 24 drawn slots on the drawn Metal3 rails, three feeds. Needs the PDK and the pinned deck; not a record. `--selftest` checks its bench builder |
+| `column_rail_probe.py` | local diagnostic for the 24 drawn slots on the Metal3 rails with three feed positions. Needs the PDK and the pinned deck. `--selftest` checks the generated deck without either dependency |
 | `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the two delta records the README cites, and of their tables |
 | `test_run_pex.sh` | offline self-test of the runner's abort contract and of the link legs' command line, against a stubbed `klt pex` |
 
@@ -1789,7 +1789,8 @@ layout/pex/run_pex.sh delta                        # the pin-leg campaign: PVT-F
 layout/pex/run_pex.sh probe links                  # both link legs, one corner, local, ~5 min
 layout/pex/run_pex.sh delta links                  # the link-leg campaign: PVT-FULL on the batch fleet
 python3 -I layout/pex/t24_reference_probe.py       # the substrate-reference table, local, ~2 min
-uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py   # the T-15 column-skew probe, one corner, local, ~9 min
+uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py   # T-15 column skew at tt/1.200V/27C
+uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py --process ss --supply-v 1.08 --temperature 125
 python3 -I layout/pex/delta_tables.py layout/pex/records/<new UTC>   # tables for a new delta record
 ```
 
