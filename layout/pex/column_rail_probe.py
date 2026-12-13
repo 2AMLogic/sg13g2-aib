@@ -1,0 +1,373 @@
+#!/usr/bin/env python3
+"""Local diagnostic for the T-15 column-skew bench (item 6, issue #541).
+
+Lane-to-lane skew across the 20 data lanes of the drawn I/O column when every slot
+switches together, with the `VDDIO`/`VSS` rails modelled as the Metal3 strips the
+layout draws. Each invocation simulates one corner. `layout/pex/README.md`
+("The T-15 column-skew bench") quotes its output and states what it does not show.
+
+Why the column is composed here rather than extracted. Under the pinned grader no
+extraction of the assembled column yields a usable rail (README, same section): the
+default star gives every device terminal its own leg to one ideal hub, so no lane
+sees rail impedance; `--distributed-rc` spreads the net's series-sum resistance
+along a chain through every terminal, which puts the Metal1/Metal2 terminal stubs
+in series along the rail; `--resistance-graph` falls back to the legacy scalar. So
+the lanes are the drawn cells `klt pex` extracts (`aib_io_tx`, `aib_io_rx`, and the
+clk pair cells for the two centre slots), each with its own parasitics, and the rail
+between them is built in the bench from what the stream draws: the strip's measured
+width, the slot pitch and the deck's own Metal3 sheet resistance. Nothing is
+restated: the slot order and the rail width are read from the committed stream, the
+sheet resistance from the pinned deck, the pin lists and extraction arguments from
+benches/extraction.json, the PVT bundle from sim/pvt_full.py.
+
+Feed assumptions, all declared. `layout/` defines no feed or power strap (DR-0038),
+so three feeds are probed, each with zero feed impedance: one end, the centre, and
+both ends. The TX and RX columns are fed at the same position and are otherwise
+independent (two dies across the link). All 24 wires switch in every pattern.
+CLK and SP0 follow D0, CLKB switches in the opposite direction to CLK, and SP1
+follows D1. Every input swings between ground and the selected supply voltage.
+Each wire has its own channel and a 5 fF receiver output load. The rails carry no
+capacitance of their own beyond what each extracted cell brings to its own pins.
+
+From the repo root, with `PDK_ROOT` set (`sim/README.md`) and ngspice on PATH, in
+the pinned grader's environment (it supplies klayout and the deck):
+
+    uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I \\
+        layout/pex/column_rail_probe.py [--process tt] [--supply-v 1.2] [--temperature 27]
+
+`--selftest` exercises the bench builder on a synthetic plan: no klayout, PDK, klt
+or ngspice.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "sim"))
+import pvt_full  # noqa: E402  (the one PVT-FULL bundle definition; stdlib only)
+
+LAYOUT = HERE.parent / "aib_io_column.gds"
+COLUMN_CELL = "aib_io_column_tx"      # both columns carry the same slot order
+UNIT_CELL = "aib_io_tx"
+SLOT_LABEL, RAIL_LABEL, RAIL_LAYER = (126, 1), (30, 1), (30, 0)   # TM1lbl, M3lbl, Metal3
+METAL3 = 2          # klayout_tools/decks/sg13g2.py PARASITICS.metals, in stack order Metal1..TopMetal2
+DATA_LANES, SLOTS = 20, 24
+PAIR_SLOTS = (11, 12)          # the clk | clkb pair sits at the column centre (DR-0010)
+WIRES = [f"D{i}" for i in range(DATA_LANES)] + ["CLK", "CLKB", "SP0", "SP1"]
+FEEDS = ("end", "centre", "both")
+PATTERNS = ("all_rise", "all_fall", "alternate")
+EDGE_NS, TRAN_NS = 2.0, 6.0    # one edge at 2 ns, 100 ps ramp, as sim/mc's single-edge benches
+# The two unit cells' extractions the pin-leg campaign simulated
+# (layout/pex/records/20261210T210852Z/, extraction.netlist_sha256).
+RECORDED_SHA256 = {"aib_io_tx": "7179e1d4fbac5db00cf9fa0cdc2418f9181ef9aa3b32e9ebb1966057a38b97d8",
+                   "aib_io_rx": "0637114faf52dd8b20d196b73eb09905e92a66e238a6eecc006ac249dd75f0d5"}
+
+
+# --- the stream -----------------------------------------------------------------
+def _layout(db):
+    ly = db.Layout()
+    ly.read(str(LAYOUT))
+    return ly
+
+
+def slot_plan(db) -> dict:
+    """{"pitch_um", "slots": {slot: (wire, attach_x_um)}} of the column, as drawn.
+
+    The slot labels `<role>_<wire>` sit at each slot's centre. The clk | clkb pair
+    is one two-slot cell, so its rail pin attaches at the column centre.
+    """
+    ly = _layout(db)
+    labels = sorted((s.text.x * ly.dbu, s.text.string.split("_", 1)[1])
+                    for s in ly.cell(COLUMN_CELL).each_shape(ly.find_layer(*SLOT_LABEL)) if s.is_text())
+    wires = [w for _, w in labels]
+    if sorted(wires) != sorted(WIRES):
+        raise SystemExit(f"column_rail_probe: the column carries {sorted(wires)}, not {sorted(WIRES)}")
+    plan = {slot: (wire, x) for slot, (x, wire) in enumerate(labels) if slot not in PAIR_SLOTS}
+    plan[PAIR_SLOTS[0]] = ("CLK|CLKB", (labels[11][0] + labels[12][0]) / 2)
+    return {"pitch_um": labels[1][0] - labels[0][0], "slots": plan}
+
+
+def rail_width_um(db) -> float:
+    """The area-equivalent width of the unit cell's `VDDIO` rail, as drawn on Metal3.
+
+    The strip is the full-cell-width Metal3 polygon carrying the cell's `VDDIO`
+    label (layout/gen_io_column.py, `rails_and_pad`): its area over its length, so
+    the router anchors that widen it are counted and a bounding box is not read
+    as a rectangle.
+    """
+    ly = _layout(db)
+    cell = ly.cell(UNIT_CELL)
+    label_y = [s.text.y for s in cell.each_shape(ly.find_layer(*RAIL_LABEL))
+               if s.is_text() and s.text.string == "VDDIO"]
+    right = cell.bbox().right
+    strips = [p for p in db.Region(cell.begin_shapes_rec(ly.find_layer(*RAIL_LAYER))).merged().each()
+              if p.bbox().left <= 0 and p.bbox().right >= right
+              and any(p.bbox().bottom <= y <= p.bbox().top for y in label_y)]
+    if len(label_y) != 1 or len(strips) != 1:
+        raise SystemExit(f"column_rail_probe: {len(strips)} full-width Metal3 polygons carry the "
+                         f"{len(label_y)} VDDIO label(s) in {UNIT_CELL}")
+    return strips[0].area() * ly.dbu / strips[0].bbox().width()
+
+
+def metal3_sheet_ohm_sq() -> float:
+    """The pinned deck's own Metal3 sheet resistance."""
+    from klayout_tools.decks import sg13g2
+    return sg13g2.PARASITICS.metals[METAL3].sheet_res_ohm_sq
+
+
+# --- the bench ------------------------------------------------------------------
+def rail_ladder(attach_x: dict, column_um: float, width: float, sheet: float) -> list:
+    """[(node_a, node_b, ohms)]: one rail from column end to end, a node per cell pin.
+
+    The resistance between two attach points is the strip between them,
+    sheet x (distance / width); the stubs from the column ends to the first and
+    last cell are included.
+    """
+    nodes = [("end0", 0.0)] + sorted(attach_x.items(), key=lambda kv: kv[1]) + [("end1", column_um)]
+    return [(a, b, sheet * (xb - xa) / width) for (a, xa), (b, xb) in zip(nodes, nodes[1:])]
+
+
+def stimulus(pattern: str, lane: int) -> tuple:
+    """(supply-scaled source node, crossing) for the given lane's edge."""
+    if pattern == "all_rise" or (pattern == "alternate" and lane % 2 == 0):
+        return "d_up", "RISE"
+    return "d_dn", "FALL"
+
+
+def cell_bindings(pattern: str, slot: int, wire: str, side: str) -> tuple:
+    """(cell, {pin: net}) of the drawn cell at `slot` on side `tx` or `rx`."""
+    bind = {"PAD": f"{side}p{slot}", "OE": "vsup", "PD": "0", "PUN": "vsup",
+            "VDDIO": f"VDDIO_{side}_s{slot}", "VSS": f"VSS_{side}_s{slot}"}
+    if wire == "CLK|CLKB":
+        clkb_slot = PAIR_SLOTS[1]
+        clk_din = stimulus(pattern, 0)[0]
+        clkb_din = "d_dn" if clk_din == "d_up" else "d_up"
+        # In the LVS references, PAD (CLK) pairs with DIN$1/DOUT$1.
+        bind.update({"PAD$1": f"{side}p{clkb_slot}", "DIN": clkb_din, "DIN$1": clk_din,
+                     "DOUT": f"dout{clkb_slot}", "DOUT$1": f"dout{slot}"})
+        return f"aib_io_{side}_clk", bind
+    lane = int(wire[2:] if wire.startswith("SP") else wire[1:])
+    bind.update({"DIN": stimulus(pattern, lane)[0], "DOUT": f"dout{slot}"})
+    return f"aib_io_{side}", bind
+
+
+def bench(plan: dict, rail_w: float, sheet: float, feed: str, pattern: str,
+          supply_v: float, temperature_c: int, netlists: dict, pins: dict,
+          channel: str, models: str, osdi: list) -> str:
+    """The ngspice deck. `netlists`/`pins`: per drawn cell its extracted netlist and its
+    pin order (benches/extraction.json, the LVS reference order the extraction keeps)."""
+    lanes = {int(wire[1:]): slot for slot, (wire, _) in plan["slots"].items()
+             if re.fullmatch(r"D\d+", wire)}
+    if sorted(lanes) != list(range(DATA_LANES)):
+        raise SystemExit(f"column_rail_probe: data lanes {sorted(lanes)}, expected 0..{DATA_LANES - 1}")
+    attach = {f"s{slot}": x for slot, (_, x) in plan["slots"].items()}
+    column_um = plan["pitch_um"] * SLOTS
+    ramp = f"{EDGE_NS:g}n 0 {EDGE_NS + 0.1:g}n 1 {TRAN_NS:g}n 1)"
+    ramp_dn = f"{EDGE_NS:g}n 1 {EDGE_NS + 0.1:g}n 0 {TRAN_NS:g}n 0)"
+    L = ["* column_rail_probe.py: the drawn I/O column, composed (layout/pex/README.md)",
+         models, channel, f".temp {temperature_c}", f"Vsup vsup 0 DC {supply_v:g}",
+         f"Vp_up p_up 0 dc 0 pwl(0 0 {ramp})", f"Vp_dn p_dn 0 dc 1 pwl(0 1 {ramp_dn})",
+         "Bd_up d_up 0 V=v(p_up)*v(vsup)", "Bd_dn d_dn 0 V=v(p_dn)*v(vsup)",
+         "* the substrate at AC ground, as layout/pex/README.md notes for an extracted netlist",
+         "Vvsubs vsubs 0 DC 0"]
+    for side in ("tx", "rx"):
+        for net in ("VDDIO", "VSS"):
+            L += [f"R{net}_{side}_{a}_{b} {net}_{side}_{a} {net}_{side}_{b} {ohm:.6g}"
+                  for a, b, ohm in rail_ladder(attach, column_um, rail_w, sheet)]
+        for tap in {"end": ("end0",), "centre": (f"s{PAIR_SLOTS[0]}",),
+                    "both": ("end0", "end1")}[feed]:
+            L += [f"Vf_VDDIO_{side}_{tap} vsup VDDIO_{side}_{tap} DC 0",
+                  f"Vf_VSS_{side}_{tap} VSS_{side}_{tap} 0 DC 0"]
+    for slot, (wire, _) in sorted(plan["slots"].items()):
+        for side in ("tx", "rx"):
+            cell, bind = cell_bindings(pattern, slot, wire, side)
+            L.append(f"X{side}{slot} " + " ".join(bind[p] for p in pins[cell]) + f" {cell}")
+    for slot in range(SLOTS):
+        L += [f"Xlnk{slot} txp{slot} rxp{slot} 0 link", f"Cdout{slot} dout{slot} 0 5f"]
+    L.append("* zero-crossing probes against each lane's own receiver supplies")
+    L += [f"Bds{lane} ds{lane} 0 V=v(rxp{slot})-0.5*(v(VDDIO_rx_s{slot})+v(VSS_rx_s{slot}))"
+          for lane, slot in sorted(lanes.items())]
+    L += [f".include {netlists[c]}" for c in sorted(netlists)]
+    L += [".control"] + [f"pre_osdi {o}" for o in osdi] + [f"tran 5p {TRAN_NS:g}n"]
+    L += [f"meas tran t_d{lane} WHEN v(ds{lane})=0 {stimulus(pattern, lane)[1]}=1"
+          for lane in sorted(lanes)]
+    far = f"s{lanes[DATA_LANES - 1]}"        # D19's slot, the lane farthest from slot 0
+    window = f"FROM={EDGE_NS - 0.2:g}n TO={EDGE_NS + 2:g}n"
+    L += [f"meas tran vddio_min MIN v(VDDIO_tx_{far}) {window}",
+          f"meas tran vss_max MAX v(VSS_tx_{far}) {window}",
+          "quit", ".endc", ".end"]
+    return "\n".join(L) + "\n"
+
+
+def measure(deck: str, ngspice: str) -> dict:
+    """Run one deck: {"arrivals_ps": [D0..D19], "spread_ps", "vddio_min_v", "vss_max_v"}."""
+    with tempfile.TemporaryDirectory(prefix="column-rail-probe-") as work:
+        path = Path(work) / "deck.cir"
+        path.write_text(deck)
+        run = subprocess.run([ngspice, "-b", str(path)], capture_output=True, text=True, timeout=900)
+    got = {m.group(1): float(m.group(2)) for m in re.finditer(
+        r"^(t_d\d+|vddio_min|vss_max)\s+=\s+([-\d.e+]+)", run.stdout, re.M)}
+    times = {int(k[3:]): v * 1e12 for k, v in got.items() if k.startswith("t_d")}
+    if len(times) != DATA_LANES:
+        raise SystemExit(f"column_rail_probe: {len(times)} of {DATA_LANES} lanes crossed\n"
+                         + "\n".join(run.stdout.splitlines()[-12:]))
+    t0 = min(times.values())
+    return {"arrivals_ps": [round(times[i] - t0, 2) for i in range(DATA_LANES)],
+            "spread_ps": round(max(times.values()) - t0, 2),
+            "vddio_min_v": got["vddio_min"], "vss_max_v": got["vss_max"]}
+
+
+# --- what runs ------------------------------------------------------------------
+def extract(work: Path, klt: list, extraction: dict) -> tuple:
+    """The four drawn cells with the pin-leg campaign's own extraction arguments.
+
+    -> ({cell: netlist path}, {cell: pins}). The two unit cells must extract to the
+    netlists the pin-leg campaign simulated (extraction.netlist_sha256).
+    """
+    netlists, pins = {}, {}
+    for top in sorted(extraction["tops"]):
+        out = work / f"{top}.spice"
+        args = [str(LAYOUT), "--deck", extraction["deck"], "--pdk", extraction["pdk"], "--top", top]
+        for role, (layer, datatype) in extraction["label_layers"].items():
+            args.append(f"--label-layer={role}={layer}/{datatype}")
+        args += ["--pins", ",".join(extraction["tops"][top]["pins"]), "--tie-declared-pins",
+                 "--rename-declared-pins", "--extract-only", "--outdir", str(work / "klt" / top),
+                 "-o", str(out)]
+        run = subprocess.run(klt + ["pex"] + args, capture_output=True, text=True, timeout=900)
+        if run.returncode not in (0, 3, 4) or not out.exists():
+            raise SystemExit(f"column_rail_probe: {top} extraction failed (exit {run.returncode})\n"
+                             + run.stderr[-2000:])
+        digest = hashlib.sha256(out.read_bytes()).hexdigest()
+        if top in RECORDED_SHA256 and digest != RECORDED_SHA256[top]:
+            raise SystemExit(f"column_rail_probe: {top} extracts to {digest[:8]}..., not the netlist "
+                             f"the pin-leg campaign simulated ({RECORDED_SHA256[top][:8]}...)")
+        netlists[top], pins[top] = str(out), extraction["tops"][top]["pins"]
+    return netlists, pins
+
+
+def corner_decks(process: str) -> tuple:
+    """(models text, channel text, osdi list) for one PVT bundle of sim/pvt_full.py."""
+    pdk = Path(os.environ["PDK_ROOT"]) / "ihp-sg13g2"
+    bundle = next(p for p in pvt_full.process(only=[process]) if p["name"] == f"mos_{process}")
+    models = [f".lib {pdk / pvt_full.LIB_MOS} {bundle['sections'][0]}"]
+    models += [f".lib {pdk / s['lib']} {s['section']}" for s in bundle["sections"][1:]]
+    channel = [f".include {ROOT / 'spec/channel/channel_rc.cir'}",
+               ".param ch_kr=1 ch_kc=1 ch_device_load=1",      # sim/mc/tb_t15_arr.cir's card
+               f".include {ROOT / 'sim/harness/channel_link.inc'}"]
+    osdi = [str(Path(pvt_full.OSDI_DIR.replace("$PDK_ROOT", os.environ["PDK_ROOT"])) / (o + ".osdi"))
+            for o in pvt_full.OSDI]
+    return "\n".join(models), "\n".join(channel), osdi
+
+
+def run(args) -> int:
+    import klayout.db as db
+    if args.supply_v not in pvt_full.SUPPLY_V or args.temperature not in pvt_full.TEMPERATURE_C:
+        raise SystemExit("column_rail_probe: --supply-v and --temperature must be PVT-FULL points")
+    plan, width = slot_plan(db), rail_width_um(db)
+    sheet = metal3_sheet_ohm_sq()
+    per_slot = sheet * plan["pitch_um"] / width
+    print(f"rail: Metal3 strip {width:.4f} um wide (area over length) at a {plan['pitch_um']:g} um "
+          f"slot pitch, sheet {sheet:g} ohm/sq -> {per_slot:.4g} ohm per slot, "
+          f"{per_slot * SLOTS:.4g} ohm end to end")
+    print("slots: " + " ".join(wire for _, (wire, _) in sorted(plan["slots"].items())))
+    print(f"corner: {args.process} / {args.supply_v:g} V / {args.temperature:g} C; arrivals in ps "
+          f"from the earliest lane, D0..D19; VDDIO min and VSS max at D19's slot")
+    print(f"{'feed':8s} {'pattern':10s} {'spread ps':>9s} {'VDDIO min':>9s} {'VSS max':>8s}  arrivals ps")
+    models, channel, osdi = corner_decks(args.process)
+    extraction = json.loads((HERE / "benches/extraction.json").read_text())
+    with tempfile.TemporaryDirectory(prefix="column-rail-probe-") as tmp:
+        netlists, pins = extract(Path(tmp), [str(Path(sys.executable).with_name("klt"))], extraction)
+        for feed in args.feeds:
+            for pattern in args.patterns:
+                deck = bench(plan, width, sheet, feed, pattern, args.supply_v, args.temperature,
+                             netlists, pins, channel, models, osdi)
+                r = measure(deck, args.ngspice)
+                print(f"{feed:8s} {pattern:10s} {r['spread_ps']:9.2f} {r['vddio_min_v']:9.4f} "
+                      f"{r['vss_max_v']:8.4f}  {r['arrivals_ps']}", flush=True)
+    return 0
+
+
+# --- the offline self-test ------------------------------------------------------
+def selftest() -> int:
+    """The bench builder on a synthetic 24-slot plan: no klayout, PDK, klt or ngspice."""
+    pitch, width, sheet = 55.0, 1.8896, 0.088
+    plan = {"pitch_um": pitch, "slots": {}}
+    order = WIRES[:11] + ["CLK", "CLKB"] + WIRES[11:20] + ["SP0", "SP1"]
+    for slot, wire in enumerate(order):
+        if slot not in PAIR_SLOTS:
+            plan["slots"][slot] = (wire, pitch * slot + pitch / 2)
+    plan["slots"][PAIR_SLOTS[0]] = ("CLK|CLKB", pitch * 12)
+    extraction = json.loads((HERE / "benches/extraction.json").read_text())
+    pins = {cell: top["pins"] for cell, top in extraction["tops"].items()}
+    netlists = {c: f"/nonexistent/{c}.spice" for c in pins}
+    os.environ["PDK_ROOT"] = "/nonexistent"       # only path arithmetic reads it here
+    models, channel, osdi = corner_decks("tt")
+    taps = {"end": 1, "centre": 1, "both": 2}
+    sources = {"all_rise": ("d_up", "d_up"), "all_fall": ("d_dn", "d_dn"),
+               "alternate": ("d_up", "d_dn")}
+    lanes = [order.index(f"D{lane}") for lane in range(DATA_LANES)]
+    for feed in FEEDS:
+        for pattern in PATTERNS:
+            deck = bench(plan, width, sheet, feed, pattern, 1.2, 27, netlists, pins,
+                         channel, models, osdi)
+            lines = deck.splitlines()
+            xs = [ln.split() for ln in lines if ln.startswith("X")]
+            cards = {t[0]: t[1:] for t in xs}
+            assert len(xs) == len(cards) == 2 * (SLOTS - 1) + SLOTS, (feed, pattern, len(xs))
+            assert "Vsup vsup 0 DC 1.2" in lines
+            assert "Bd_up d_up 0 V=v(p_up)*v(vsup)" in lines
+            assert "Bd_dn d_dn 0 V=v(p_dn)*v(vsup)" in lines
+            for slot in range(SLOTS):
+                assert cards[f"Xlnk{slot}"] == [f"txp{slot}", f"rxp{slot}", "0", "link"]
+            assert [ln for ln in lines if ln.startswith("Cdout")] == [
+                f"Cdout{slot} dout{slot} 0 5f" for slot in range(SLOTS)]
+            for lane, slot in list(enumerate(lanes)) + [(0, 22), (1, 23)]:
+                source = sources[pattern][lane % 2]
+                assert cards[f"Xtx{slot}"] == [source, "vsup", f"txp{slot}", "0", "vsup",
+                                               f"VDDIO_tx_s{slot}", f"VSS_tx_s{slot}", "aib_io_tx"]
+                assert cards[f"Xrx{slot}"] == [f"dout{slot}", f"rxp{slot}", f"VDDIO_rx_s{slot}",
+                                               f"VSS_rx_s{slot}", "aib_io_rx"]
+            clk = sources[pattern][0]
+            clkb = "d_up" if pattern == "all_fall" else "d_dn"
+            assert cards["Xtx11"] == [clkb, clk, "vsup", "txp11", "txp12", "0", "vsup",
+                                      "VDDIO_tx_s11", "VSS_tx_s11", "aib_io_tx_clk"]
+            assert cards["Xrx11"] == ["dout12", "dout11", "rxp11", "rxp12",
+                                      "VDDIO_rx_s11", "VSS_rx_s11", "aib_io_rx_clk"]
+            edges = ["RISE" if sources[pattern][lane % 2] == "d_up" else "FALL"
+                     for lane in range(DATA_LANES)]
+            assert [ln for ln in lines if ln.startswith("meas tran t_d")] == [
+                f"meas tran t_d{lane} WHEN v(ds{lane})=0 {edge}=1" for lane, edge in enumerate(edges)]
+            assert sum(1 for ln in lines if ln.startswith("Vf_")) == 2 * 2 * taps[feed]
+            want = sheet * pitch * SLOTS / width
+            for net in ("VDDIO", "VSS"):
+                r = sum(float(ln.split()[3]) for ln in lines if ln.startswith(f"R{net}_tx_"))
+                assert abs(r - want) < 1e-5 * want, (r, want)   # the whole strip, once (6-digit cards)
+    ladder = rail_ladder({f"s{k}": pitch * k + pitch / 2 for k in range(SLOTS)}, pitch * SLOTS, width, sheet)
+    assert abs(sum(r for *_, r in ladder) - sheet * pitch * SLOTS / width) < 1e-9
+    assert abs(ladder[1][2] - sheet * pitch / width) < 1e-9 and abs(ladder[0][2] - sheet * pitch / width / 2) < 1e-9
+    print("column_rail_probe: selftest ok")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--process", default="tt", choices=("tt", "ss", "ff", "sf", "fs"))
+    ap.add_argument("--supply-v", type=float, default=1.2)
+    ap.add_argument("--temperature", type=int, default=27)
+    ap.add_argument("--feeds", nargs="+", choices=FEEDS, default=list(FEEDS))
+    ap.add_argument("--patterns", nargs="+", choices=PATTERNS, default=list(PATTERNS))
+    ap.add_argument("--ngspice", default="ngspice")
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args(argv)
+    return selftest() if args.selftest else run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
