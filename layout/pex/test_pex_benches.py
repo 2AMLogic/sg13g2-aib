@@ -10,14 +10,18 @@ to discover otherwise.
 import hashlib
 import json
 import os
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 import delta_tables as dt  # noqa: E402
 import gen_pex_benches as g  # noqa: E402
+import t24_reference_probe as probe  # noqa: E402
 
 DELTA_RECORD = "20261210T210852Z"       # the pin legs' 45-corner delta campaign
 LINK_RECORD = "20261213T064802Z"        # the link legs' 45-corner delta campaign
@@ -118,6 +122,35 @@ def _cards_carried(cards: list, bench: str, unresolved=()) -> tuple:
     generated, _ = _source_cards_and_includes(bench)
     missing = [card for card in cards if card not in generated]
     return not missing, f"missing: {missing}"
+
+
+def _probe_controls(top: str) -> list:
+    sample = (
+        f".SUBCKT {top} PAD\n"
+        "CPAD PAD vsubs 90f\n"
+        "Rvsubs_dctie vsubs 0 1e+12\n"
+        f".ENDS {top}\n"
+    )
+    bodies = probe.benches(top)
+    controls = []
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        net = work / "net.cir"
+
+        def fake_run(cmd, **_kwargs):
+            lines = Path(cmd[-1]).read_text().splitlines()
+            start = lines.index(".control")
+            end = lines.index(".endc", start)
+            controls.append(lines[start:end + 1])
+            return subprocess.CompletedProcess(cmd, 0, "ctot = 1.0\ncpad = 0.5\n", "")
+
+        with mock.patch.object(probe.subprocess, "run", side_effect=fake_run):
+            for bench_name, _how, tie, nocap in probe.CASES:
+                net.write_text(probe.netlist_text(sample, top, tie, nocap))
+                body = bodies[bench_name.split(",")[0]]
+                for vpf in probe.BIASES:
+                    probe.simulate(work, net, body, top, vpf)
+    return controls
 
 
 def main() -> int:
@@ -457,6 +490,39 @@ def main() -> int:
     check("a changed delta row changes the tables",
           dt.tables(record, {"aib_io_rx": {"report": changed, "limits": rx["limits"]},
                              "aib_io_tx": legs["aib_io_tx"]}) != want)
+
+    for top in probe.MEASURED:
+        req = json.loads((HERE / f"benches/request_dc_static_{top}.json").read_text())
+        ac, ctot = g.gen_common.cap_ac("vacp")
+        _, cpad = g.gen_common.cap_ac(f"v.{probe.MEASURED[top].lower()}.vsense")
+        ac_cmd = f"{ac['kind']} {ac['args']}"
+        cap_steps = {s["alter"]["Vpf"]: s for s in req["analysis_steps"]
+                     if s["name"].startswith("cap_")}
+        check(f"t24_reference_probe {top}: committed pin request matches shared cap_ac at all 3 biases",
+              set(cap_steps) == set(probe.BIASES)
+              and all(s["analysis"] == ac
+                      and [m["expr"] for m in s["measurements"]] == [ctot]
+                      for s in cap_steps.values()))
+        controls = _probe_controls(top)
+        check(f"t24_reference_probe {top}: emits shared cap_ac across all 12 case/bias decks",
+              len(controls) == len(probe.CASES) * len(probe.BIASES)
+              and all(ac_cmd in ctrl
+                      and f"let ctot = {ctot}" in ctrl
+                      and f"let cpad = {cpad}" in ctrl
+                      for ctrl in controls))
+        with mock.patch.object(g.gen_common, "CAP_AC_MHZ", 400):
+            ac400, ctot400 = g.gen_common.cap_ac("vacp")
+            _, cpad400 = g.gen_common.cap_ac(f"v.{probe.MEASURED[top].lower()}.vsense")
+            ac400_cmd = f"{ac400['kind']} {ac400['args']}"
+            controls400 = _probe_controls(top)
+        check(f"t24_reference_probe {top}: follows CAP_AC_MHZ=400 in sweep and both conversions",
+              len(controls400) == len(probe.CASES) * len(probe.BIASES)
+              and all(ac400_cmd in ctrl
+                      and f"let ctot = {ctot400}" in ctrl
+                      and f"let cpad = {cpad400}" in ctrl
+                      and not any("500meg" in ln or "500e6" in ln for ln in ctrl)
+                      for ctrl in controls400),
+              f"expected {ac400_cmd!r} and 400e6 in both expressions")
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0
