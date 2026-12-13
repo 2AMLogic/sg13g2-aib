@@ -27,6 +27,13 @@
 # before any simulation -- and writes no record (exit 6, work dir kept), while the same
 # all-error shape with an ordinary measurement error ran an engine and is still a result.
 #
+# Cases 13 to 17 cover the narrowly scoped single-corner local path (`--backend local`,
+# used by sim/esd-transient/run_esd_transient.sh for T-25, #573): dry-run configuration and
+# flag validation, local-only simulator arguments, complete T-25 record matching the
+# committed record (plus scrubbed plain report.json), acceptance of a measured limit failure
+# (klt exit 3), exit 6 without a record for an incomplete report or tool error, and local
+# post-processing abort cleanup (no record, no work dir, no sim/.work/aborted-* left behind).
+#
 # Cases 7 and 8 cover the dc-static entry point (#228), the third family on this procedure
 # and the one that needs `--row-map`: 7 is its resolved `--dry-run` configuration, 8 drives
 # the whole procedure over a real committed dc-static report and checks that the prefix map
@@ -437,6 +444,258 @@ PY
     rows_are_all_error
   rm -rf "${FAM}/records"
 fi
+
+# --- 13. the esd-transient entry point and --backend local flag checks (#573) -----------
+echo "case 13: the esd-transient entry point (--dry-run) and --backend local validation"
+ESD_RUNNER="${SIM_DIR}/esd-transient/run_esd_transient.sh"
+ESD_DRY="$("${ESD_RUNNER}" --dry-run)"
+# shellcheck disable=SC2317  # invoked indirectly, through want() below
+esd_config_matches() { python3 -I - "${ESD_DRY}" <<'PY'
+import json, sys
+cfg = json.loads(sys.argv[1])
+assert cfg["self"] == "run_esd_transient.sh", cfg["self"]
+assert cfg["record"] == "esd-transient", cfg["record"]
+assert cfg["request"] == "request.json", cfg["request"]
+assert cfg["generator"] == "gen_esd_transient.py", cfg["generator"]
+assert cfg["post_label"] == "esd-transient", cfg["post_label"]
+assert cfg["backend"] == "local", cfg["backend"]
+assert cfg["max_units_per_job"] == "", cfg["max_units_per_job"]
+assert cfg["env_prefix"] == "", cfg["env_prefix"]
+assert cfg["plain_report"] is True, cfg["plain_report"]
+assert cfg["report_only_ranges"] is False, cfg["report_only_ranges"]
+assert cfg["allow_empty_rows"] is False, cfg["allow_empty_rows"]
+assert cfg["copy"] == ["pad_sensed.inc"], cfg["copy"]
+assert cfg["row_map"] == {"t25_": "T-25"}, cfg["row_map"]
+PY
+}
+want "the esd-transient dry-run configuration uses --backend local and --plain-report" esd_config_matches
+rc=0
+"${HERE}/batch_record.sh" --dir "${FAM}" --record test --request request.json \
+  --generator gen_stub.py --post-label test --backend nope --dry-run >/dev/null 2>&1 || rc=$?
+check "an unknown --backend is refused with exit 2" "${rc}" "2"
+rc=0
+"${HERE}/batch_record.sh" --dir "${FAM}" --record test --request request.json \
+  --generator gen_stub.py --post-label test --backend local --max-units-per-job 1 \
+  --dry-run >/dev/null 2>&1 || rc=$?
+check "--backend local refuses --max-units-per-job with exit 2" "${rc}" "2"
+rc=0
+"${HERE}/batch_record.sh" --dir "${FAM}" --record test --request request.json \
+  --generator gen_stub.py --post-label test --backend local --env-prefix TESTLOCAL \
+  --dry-run >/dev/null 2>&1 || rc=$?
+check "--backend local refuses --env-prefix with exit 2" "${rc}" "2"
+
+# --- 14. local single-corner path on the T-25 fixture (complete report) ----------------
+echo "case 14: --backend local writes a complete T-25 record and scrubbed plain report"
+SRC_T25="${SIM_DIR}/esd-transient/records/20261205T073253Z"
+FAM_T25="${TMP}/t25fam"
+mkdir -p "${FAM_T25}"
+cp "${SIM_DIR}/esd-transient/request.json" "${SIM_DIR}/esd-transient/tb_esd_transient.cir" \
+   "${SIM_DIR}/esd-transient/pad_sensed.inc" "${FAM_T25}/"
+printf '%s\n' 'import sys; sys.exit(0)' > "${FAM_T25}/gen_stub.py"
+T25_HEAD="$(python3 -I -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])["fields_head"]))' "${ESD_DRY}")"
+T25_TAIL="$(python3 -I -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])["fields_tail"]))' "${ESD_DRY}")"
+T25_ROW_MAP="$(python3 -I -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])["row_map"]))' "${ESD_DRY}")"
+
+run_local_t25() {  # run_local_t25 -> prints exit code
+  local rc=0
+  "${HERE}/batch_record.sh" --self run_esd_transient.sh --dir "${FAM_T25}" \
+    --record esd-transient --request request.json --generator gen_stub.py \
+    --post-label esd-transient --backend local --copy pad_sensed.inc \
+    --row-map "${T25_ROW_MAP}" --fields-head "${T25_HEAD}" --fields-tail "${T25_TAIL}" \
+    --plain-report > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
+  echo "${rc}"
+}
+# shellcheck disable=SC2012  # the names are UTC stamps this script just created
+latest_t25_record() { ls -1d "${FAM_T25}"/records/*/ 2>/dev/null | tail -1; }
+stub_work_dir() {
+  local out_path
+  out_path="$(awk 'prev == "-o" { print; exit } { prev = $0 }' "${STUB_ARGV}")"
+  [[ -n "${out_path}" ]] && dirname "${out_path}"
+}
+
+# Inject a host path into a copy of the cited T-25 report so we verify both completeness
+# and that report.json is decompressed from the scrubbed report.json.gz.
+python3 -I - "${SRC_T25}/report.json.gz" "${TMP}/t25-with-hostpath.json.gz" <<'PY'
+import gzip, json, sys
+rep = json.load(gzip.open(sys.argv[1], "rt", encoding="utf-8"))
+rep.setdefault("environment", {})["client_ngspice_binary"] = "/home/ubuntu/.local/bin/ngspice"
+with gzip.open(sys.argv[2], "wt", encoding="utf-8") as fh:
+    json.dump(rep, fh)
+PY
+
+rc="$(STUB_REPORT="${TMP}/t25-with-hostpath.json.gz" run_local_t25)"
+check "exit code is 0" "${rc}" "0"
+REC_T25="$(latest_t25_record)"
+if [[ -z "${REC_T25}" ]]; then
+  fail "a local T-25 record directory was written"
+else
+  ok "a local T-25 record directory was written"
+  for f in record.json report.json report.json.gz rows.json request.json klt.stderr tb_esd_transient.cir pad_sensed.inc; do
+    want "local record holds ${f}" test -f "${REC_T25}/${f}"
+  done
+  want "local klt sim passes --backend local" \
+    grep -Fxq -- '--backend' "${STUB_ARGV}"
+  check "the argument after --backend is local" \
+    "$(awk 'prev == "--backend" { print; exit } { prev = $0 }' "${STUB_ARGV}")" "local"
+  want_not "local klt sim does not pass --wait-for-capacity" \
+    grep -Fxq -- '--wait-for-capacity' "${STUB_ARGV}"
+  want_not "local klt sim does not pass --max-units-per-job" \
+    grep -Fxq -- '--max-units-per-job' "${STUB_ARGV}"
+  want_not "local klt sim does not pass --resume" \
+    grep -Fxq -- '--resume' "${STUB_ARGV}"
+  check "local klt.stderr scrubs any s3 bucket name" \
+    "$(grep -c 's3://<bucket>' "${REC_T25}/klt.stderr")" "1"
+  want "plain report.json matches decompressed scrubbed report.json.gz" \
+    cmp -s <(gzip -dc "${REC_T25}/report.json.gz") "${REC_T25}/report.json"
+  want_not "plain report.json carries no host home path" \
+    grep -q '/home/ubuntu/' "${REC_T25}/report.json"
+  want "plain report.json carries the scrubbed ngspice placeholder" \
+    grep -q '/usr/local/bin/ngspice' "${REC_T25}/report.json"
+  want "local stdout logs the record path and klt exit code" \
+    grep -q 'run_esd_transient.sh: record .* (klt exit 0)' "${TMP}/stdout"
+  T25_WORK="$(stub_work_dir)"
+  want "stub recorded a work directory path" test -n "${T25_WORK}"
+  want_not "local temporary work dir is discarded on exit" test -e "${T25_WORK}"
+  # shellcheck disable=SC2317  # invoked indirectly, through want() below
+  t25_record_matches() { python3 -I - "${REC_T25}" "${SRC_T25}" <<'PY'
+import json, sys
+got = json.loads(open(f"{sys.argv[1]}/record.json").read())
+want = json.loads(open(f"{sys.argv[2]}/record.json").read())
+assert list(got.keys()) == list(want.keys()), (list(got.keys()), list(want.keys()))
+assert want["rows"]["T-25"]["binding"]["corner"] == "tt/mixed/27C", want["rows"]["T-25"]
+want["rows"]["T-25"]["binding"]["corner"] = "tt/novdd/27C"
+got["utc_stamp"] = want["utc_stamp"] = "STAMP"
+assert got == want, (got, want)
+PY
+  }
+  want "generated T-25 record matches the committed record (bar utc_stamp and short_corner)" \
+    t25_record_matches
+  rm -rf "${FAM_T25}/records"
+fi
+
+# --- 15. local single-corner path accepts a measured limit failure (klt exit 3) --------
+echo "case 15: --backend local accepts a measured limit failure (klt exit 3)"
+python3 -I - "${SRC_T25}/report.json.gz" "${TMP}/t25-limit-fail.json.gz" <<'PY'
+import gzip, json, sys
+rep = json.load(gzip.open(sys.argv[1], "rt", encoding="utf-8"))
+rep["status"] = "fail"
+rep["passed"] = 0
+rep["failed"] = 1
+rep["errored"] = 0
+c = rep["corners"][0]
+c["status"] = "fail"
+for m in c["measurements"]:
+    if m["name"] == "pwr.t25_vadi_pos_pk_v":
+        m["value"] = 6.346
+        m["margin"] = -2.846
+        m["status"] = "fail"
+        break
+else:
+    raise AssertionError("expected pwr.t25_vadi_pos_pk_v in fixture")
+with gzip.open(sys.argv[2], "wt", encoding="utf-8") as fh:
+    json.dump(rep, fh)
+PY
+rc="$(STUB_RC=3 STUB_REPORT="${TMP}/t25-limit-fail.json.gz" run_local_t25)"
+check "exit code is 0" "${rc}" "0"
+REC_T25_FAIL="$(latest_t25_record)"
+if [[ -z "${REC_T25_FAIL}" ]]; then
+  fail "a measured limit violation still writes a T-25 record"
+else
+  ok "a measured limit violation still writes a T-25 record"
+  # shellcheck disable=SC2317  # invoked indirectly, through want() below
+  t25_fail_recorded() { python3 -I - "${REC_T25_FAIL}" <<'PY'
+import json, sys
+rec = json.loads(open(f"{sys.argv[1]}/record.json").read())
+assert rec["klt_exit_code"] == 3, rec["klt_exit_code"]
+row = rec["rows"]["T-25"]
+assert row["verdict"] == "fail", row
+assert row["pass"] == 15 and row["fail"] == 1 and row["error"] == 0, row
+PY
+  }
+  want "the failing T-25 verdict and klt_exit_code 3 are recorded" t25_fail_recorded
+  want "plain report.json matches scrubbed report.json.gz on limit fail" \
+    cmp -s <(gzip -dc "${REC_T25_FAIL}/report.json.gz") "${REC_T25_FAIL}/report.json"
+  want_not "local temporary work dir is discarded on limit fail" test -e "$(stub_work_dir)"
+  rm -rf "${FAM_T25}/records"
+fi
+
+# --- 16. local single-corner path refuses incomplete reports and tool errors (exit 6) --
+echo "case 16: --backend local exits 6 with no record for incomplete reports or tool errors"
+python3 -I - "${SRC_T25}/report.json.gz" "${TMP}/t25-missing-meas.json.gz" "${TMP}/t25-errored.json.gz" <<'PY'
+import gzip, json, sys
+rep = json.load(gzip.open(sys.argv[1], "rt", encoding="utf-8"))
+
+missing = json.loads(json.dumps(rep))
+missing["corners"][0]["measurements"] = [
+    m for m in missing["corners"][0]["measurements"] if m["name"] != "pwr.t25_vadi_pos_pk_v"
+]
+with gzip.open(sys.argv[2], "wt", encoding="utf-8") as fh:
+    json.dump(missing, fh)
+
+errored = json.loads(json.dumps(rep))
+errored["status"] = "error"
+errored["passed"] = 0
+errored["errored"] = 1
+errored["corners"][0]["status"] = "error"
+for m in errored["corners"][0]["measurements"]:
+    m.update(status="error", value=None, margin=None)
+with gzip.open(sys.argv[3], "wt", encoding="utf-8") as fh:
+    json.dump(errored, fh)
+PY
+rc="$(STUB_RC=0 STUB_REPORT="${TMP}/t25-missing-meas.json.gz" run_local_t25)"
+check "missing measurement: exit code is 6" "${rc}" "6"
+check "missing measurement: no record directory is left behind" "$(latest_t25_record)" ""
+want "missing measurement: stderr reports incomplete analysis" \
+  grep -q 'analysis incomplete' "${TMP}/stderr"
+want_not "missing measurement: local temporary work dir is discarded" test -e "$(stub_work_dir)"
+
+rc="$(STUB_RC=4 STUB_REPORT="${TMP}/t25-errored.json.gz" run_local_t25)"
+check "errored corner (klt exit 4): exit code is 6" "${rc}" "6"
+check "errored corner: no record directory is left behind" "$(latest_t25_record)" ""
+want "errored corner: stderr reports incomplete analysis" \
+  grep -q 'analysis incomplete' "${TMP}/stderr"
+want_not "errored corner: local temporary work dir is discarded" test -e "$(stub_work_dir)"
+
+rc="$(STUB_RC=70 STUB_REPORT="${SRC_T25}/report.json.gz" run_local_t25)"
+check "tool error (klt exit 70): exit code is 6" "${rc}" "6"
+check "tool error: no record directory is left behind" "$(latest_t25_record)" ""
+want "tool error: stderr reports local tool error" \
+  grep -q 'tool error, no record' "${TMP}/stderr"
+want_not "tool error: no batch resume advice on local" \
+  grep -q 'RESUME=1' "${TMP}/stderr"
+want_not "tool error: local temporary work dir is discarded" test -e "$(stub_work_dir)"
+
+# --- 17. local post-processing abort deletes partial record and work dir ---------------
+echo "case 17: --backend local post-processing abort discards record and work dir"
+FAM_T25_ABORT="${TMP}/t25abort"
+mkdir -p "${FAM_T25_ABORT}"
+cp "${SIM_DIR}/esd-transient/tb_esd_transient.cir" "${FAM_T25_ABORT}/"
+printf '%s\n' 'import sys; sys.exit(0)' > "${FAM_T25_ABORT}/gen_stub.py"
+python3 -I - "${FAM_T25_ABORT}/request.json" "${TMP}/t25-unmapped-complete.json.gz" <<'PY'
+import gzip, json, sys
+req = {"netlist": "tb_esd_transient.cir", "measurements": [{"name": "unmapped_probe"}]}
+open(sys.argv[1], "w").write(json.dumps(req))
+rep = {"corner_count": 1, "passed": 1, "failed": 0, "errored": 0, "inconclusive": 0,
+       "corners": [{"corner_id": "mos_tt/1.20V/27C", "status": "pass", "steps": [],
+                    "diagnostics": [],
+                    "measurements": [{"name": "unmapped_probe", "status": "pass", "value": 1.0}]}]}
+with gzip.open(sys.argv[2], "wt", encoding="utf-8") as fh:
+    json.dump(rep, fh)
+PY
+rc=0
+STUB_REPORT="${TMP}/t25-unmapped-complete.json.gz" "${HERE}/batch_record.sh" \
+  --self run_esd_transient.sh --dir "${FAM_T25_ABORT}" --record esd-transient \
+  --request request.json --generator gen_stub.py --post-label esd-transient \
+  --backend local > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
+check "local abort: exit code is row_summary refusal (2)" "${rc}" "2"
+# shellcheck disable=SC2012  # the names are UTC stamps this script just created
+check "local abort: no record directory is left behind" \
+  "$(ls -1d "${FAM_T25_ABORT}"/records/*/ 2>/dev/null | tail -1)" ""
+want "local abort: stderr reports abort without record" \
+  grep -q 'aborted (exit 2); no record written' "${TMP}/stderr"
+want_not "local abort: does not keep aborted stderr under sim/.work" \
+  grep -q 'kept at' "${TMP}/stderr"
+want_not "local abort: temporary work dir is discarded" test -e "$(stub_work_dir)"
 
 echo
 if [[ "${FAILED}" -eq 0 ]]; then echo "test_batch_record.sh: OK"; else echo "test_batch_record.sh: FAILED" >&2; fi
