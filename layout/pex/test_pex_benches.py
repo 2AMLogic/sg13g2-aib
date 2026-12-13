@@ -42,6 +42,69 @@ def _lvs_reference():
     return mod
 
 
+def _include_target(ln: str):
+    parts = ln.split(";", 1)[0].strip().split(None, 1)
+    if len(parts) != 2 or parts[0].lower() not in (".include", ".inc"):
+        return None
+    rest = parts[1].strip()
+    if rest and rest[0] in "\"'":
+        end = rest.find(rest[0], 1)
+        return rest[1:end] if end > 1 else None
+    return rest.split()[0] if rest else None
+
+
+def _schematic_cards(path: Path) -> tuple:
+    cards, unresolved, seen = [], [], set()
+    root_dir = path.resolve().parent
+
+    def walk(p: Path) -> None:
+        resolved = p.resolve()
+        if resolved in seen:
+            return
+        seen.add(resolved)
+        depth = 0
+        for ln in resolved.read_text().splitlines():
+            t = ln.split(";", 1)[0].split()
+            if not t:
+                continue
+            head = t[0].lower()
+            if head == ".subckt":
+                depth += 1
+                continue
+            if head == ".ends":
+                depth = max(depth - 1, 0)
+                continue
+            if depth > 0:
+                continue
+            if head in (".include", ".inc"):
+                inc = _include_target(ln)
+                if inc is None:
+                    unresolved.append(f"{resolved.name}: {ln.strip()}")
+                    continue
+                target = resolved.parent / inc
+                if not target.is_file():
+                    target = root_dir / inc
+                if target.is_file():
+                    walk(target)
+                else:
+                    unresolved.append(f"{resolved.name}: {inc}")
+            elif t[0][0].upper() in "VB":
+                cards.append(ln)
+
+    walk(path)
+    return cards, unresolved
+
+
+def _cards_carried(cards: list, bench: str, unresolved=()) -> tuple:
+    if unresolved:
+        return False, f"unresolved .include: {unresolved}"
+    if not cards:
+        return False, "no V*/B* cards found in schematic bench"
+    lines = bench.splitlines()
+    missing = [ln for ln in cards if ln not in lines]
+    return not missing, f"missing: {missing}"
+
+
 def main() -> int:
     # 1. The committed files are what the generator writes.
     for rel, text in g.files().items():
@@ -193,6 +256,7 @@ def main() -> int:
         check(f"{top}.dut.spice: flattened, {top} is its LVS reference's circuit",
               flattened(top, (HERE / f"benches/{top}.dut.spice").read_text()) == reference(top))
 
+    link_cards = {}
     for name, spec in g.LINKS.items():
         bench = (HERE / f"benches/tb_link_{name}.cir").read_text()
         req = json.loads((HERE / f"benches/request_link_{name}.json").read_text())
@@ -223,11 +287,11 @@ def main() -> int:
                 check(f"{name}: request {key} is {spec['family']}'s own", req.get(key) == base[key])
         check(f"{name}: osdi_preload is the family's own",
               req["options"]["osdi_preload"] == base["options"]["osdi_preload"])
-        cards = [ln for ln in (ROOT / spec["bench"]).read_text().splitlines()
-                 if ln.split() and ln.split()[0][0].upper() in "VB"]
+        cards, unresolved = _schematic_cards(ROOT / spec["bench"])
+        ok, detail = _cards_carried(cards, bench, unresolved)
         check(f"{name}: every supply, driver and probe of the schematic bench is carried verbatim",
-              all(ln in bench.splitlines() for ln in cards),
-              f"missing: {[ln for ln in cards if ln not in bench.splitlines()]}")
+              ok, detail)
+        link_cards[name] = (cards, unresolved, bench)
         # The fleet packs LINK_UNITS_PER_JOB corners per job only while the
         # request's timeout stays under its ceiling (gen_channel_eye.py).
         t = req["options"]["timeout_s"]
@@ -238,6 +302,20 @@ def main() -> int:
         check(f"{name}: PVT-FULL, 45 corners", n == 45, f"{n} corners")
         check(f"{name}: backend batch", req.get("backend") == "batch")
         check(f"{name}: capacity_wait_s 600", (req.get("batch") or {}).get("capacity_wait_s") == 600)
+
+    ch_cards, ch_unresolved, ch_bench = link_cards["channel_eye"]
+    ch_body = [ln for ln in (ROOT / "sim/channel-eye/tb_body.inc").read_text().splitlines()
+               if ln.split() and ln.split()[0][0].upper() in "VB"]
+    check("channel_eye: schematic card walk includes every tb_body.inc supply, driver and probe",
+          not ch_unresolved and bool(ch_body) and all(ln in ch_cards for ln in ch_body))
+    check("an empty schematic card list fails the link card comparison",
+          not _cards_carried([], ch_bench)[0])
+    check("an unresolved schematic .include fails the link card comparison",
+          not _cards_carried(ch_cards, ch_bench, ["tb.cir: missing.inc"])[0])
+    seeded_cards = [ln.replace("v(pa)", "v(pb)") if ln.startswith("Bda ") else ln
+                    for ln in ch_cards]
+    check("a mutated channel-eye driver card fails the link card comparison",
+          seeded_cards != ch_cards and not _cards_carried(seeded_cards, ch_bench)[0])
 
     # 12. The split must preserve every DC measurement, including partial evidence
     #     such as data-pin capacitance while the clock-pin sweep is outstanding.
