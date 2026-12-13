@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the clock-path stimulus include and the `klt sim` request.
+"""Generate the clock-path stimulus include and the `klt sim` requests.
 
 Stdlib only. Usage:
   python3 -I sim/clock-path/gen_clock_path.py          # write the generated files
   python3 -I sim/clock-path/gen_clock_path.py --check  # exit 1 if they are stale
 
-Generated: clock_stim.inc, request.json.
+Generated: clock_stim.inc, request.json (CH), request_l1.json (TC L1), request_l2.json (TC L2).
 
 Timing: UI 1000 ps (1 Gb/s DDR, 500 MHz forwarded clock, period 2 ns). The clock is an ideal
 complementary 50 % pair (equal rise and fall ramps), so the measured duty-cycle distortion is
@@ -26,6 +26,17 @@ NUI = 24                  # stimulus length in UI (12 clock periods)
 N = 6                     # measured edge: the N-th crossing of each polarity (settled, > 10 ns)
 SUPPLIES = ["vdd_tx", "vdd_rx"]
 END_PS = NUI * UI_PS      # stimulus end time, held out to by every PWL card
+# L1 route build tolerance: nominal plus all four independent +-20 % (kr_l1, kc_l1) box corners
+# (spec/test-configuration.md, DR-0009; R and C spread independently).
+L1_RC_PAIRS = [(0.8, 0.8), (0.8, 1.2), (1.0, 1.0), (1.2, 0.8), (1.2, 1.2)]
+# Batch fleet packing rule (same constants as sim/channel-eye/gen_channel_eye.py):
+# max_units_per_job = floor((3600 - 120) / timeout_s). Clock-path corners run in ~4-5 s on the
+# fleet (20261205T101615Z max 5.12 s), so 220 s gives >40x margin and packs 15 units per job
+# (15 jobs for L1's 225 corners, 3 jobs for L2's 45 corners). CH request.json keeps 1100 s.
+FLEET_JOB_CEILING_S = 3600
+FLEET_JOB_OVERHEAD_S = 120
+TC_TIMEOUT_S = 220
+TC_UNITS_PER_JOB = (FLEET_JOB_CEILING_S - FLEET_JOB_OVERHEAD_S) // TC_TIMEOUT_S
 
 
 def stim_include():
@@ -91,8 +102,33 @@ def request():
     }
 
 
+def request_l1():
+    r = request()
+    r["netlist"] = "tb_clock_path_l1.cir"
+    r["corners"] = dict(r["corners"],
+                        params={"kr_l1": [kr for kr, _ in L1_RC_PAIRS],
+                                "kc_l1": [kc for _, kc in L1_RC_PAIRS]})
+    r["options"] = dict(r["options"], timeout_s=TC_TIMEOUT_S)
+    l1_units = pvt_full.N_UNITS * len(L1_RC_PAIRS)
+    r["remote"] = {"hosts": -(-l1_units // TC_UNITS_PER_JOB)}
+    return r
+
+
+def request_l2():
+    r = request()
+    r["netlist"] = "tb_clock_path_l2.cir"
+    r["options"] = dict(r["options"], timeout_s=TC_TIMEOUT_S)
+    r["remote"] = {"hosts": -(-pvt_full.N_UNITS // TC_UNITS_PER_JOB)}
+    return r
+
+
 def outputs():
-    return {"clock_stim.inc": stim_include(), "request.json": json.dumps(request(), indent=2) + "\n"}
+    return {
+        "clock_stim.inc": stim_include(),
+        "request.json": json.dumps(request(), indent=2) + "\n",
+        "request_l1.json": json.dumps(request_l1(), indent=2) + "\n",
+        "request_l2.json": json.dumps(request_l2(), indent=2) + "\n",
+    }
 
 
 def main(argv):

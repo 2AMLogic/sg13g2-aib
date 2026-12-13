@@ -32,26 +32,26 @@ def select(dut, tx_en=0, tx_pos=0, rx_en=0, rx_pos=0, fmask=0, fmode=0):
 @cocotb.test()
 async def no_fault_ddr(dut):
     select(dut)
-    await dp.check_mode(dut, sdr=0, l1=0)
+    await dp.check_mode(dut, sdr=0, dig_loop=0)
 
 
 @cocotb.test()
 async def no_fault_sdr(dut):
     select(dut)
-    await dp.check_mode(dut, sdr=1, l1=0)
+    await dp.check_mode(dut, sdr=1, dig_loop=0)
 
 
 @cocotb.test()
 async def no_fault_l1(dut):
     select(dut)
-    await dp.check_mode(dut, sdr=0, l1=1)
+    await dp.check_mode(dut, sdr=0, dig_loop=1)
 
 
 @cocotb.parametrize(pos=tuple(range(DATA_BITS)), mode=FAULT_MODES)
 async def repair_ddr(dut, pos, mode):
     # Wire `pos` is corrupted on the channel and both ends shift past it.
     select(dut, tx_en=1, tx_pos=pos, rx_en=1, rx_pos=pos, fmask=1 << pos, fmode=mode)
-    await dp.check_mode(dut, sdr=0, l1=0)
+    await dp.check_mode(dut, sdr=0, dig_loop=0)
 
 
 repair_ddr = cocotb.test()(repair_ddr)
@@ -59,9 +59,9 @@ repair_ddr = cocotb.test()(repair_ddr)
 
 @cocotb.parametrize(pos=tuple(range(DATA_BITS)))
 async def repair_l1(dut, pos):
-    # L1 samples each slice's own tx_wire, so the RX remap must undo the TX remap.
+    # Digital loopback samples each slice's own tx_wire, so the RX remap must undo the TX remap.
     select(dut, tx_en=1, tx_pos=pos, rx_en=1, rx_pos=pos)
-    await dp.check_mode(dut, sdr=0, l1=1)
+    await dp.check_mode(dut, sdr=0, dig_loop=1)
 
 
 repair_l1 = cocotb.test()(repair_l1)

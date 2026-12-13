@@ -25,13 +25,14 @@ import gen_common  # noqa: E402  (write_or_check and the seeded-defect substitut
 LIBM = pvt_full.LIB_MOS
 
 
-def corners(supplies=("vddio",), stat=False) -> dict:
+def corners(supplies=("vddio",), stat=False, *, res_mismatch=False) -> dict:
     """The PVT-FULL grid on the PDK's `mos_*_mismatch` sections (per-instance mismatch live).
 
     `stat` is the process-Monte-Carlo grid instead (#520): the one typical-mean bundle
     `mos_tt_stat` + `res_typ_stat` + `dio_tt_stat` over the 3 supplies x 3 temperatures.
     """
-    return pvt_full.corners(supplies, style="explicit", mismatch=not stat, stat=stat)
+    return pvt_full.corners(supplies, style="explicit", mismatch=not stat, stat=stat,
+                            res_mismatch=res_mismatch)
 
 
 # row id -> (netlist, control netlist, analysis step list, MC n, seed)
@@ -63,7 +64,7 @@ def envelope(netlist: str, corners_block: dict, steps: list, top: list, mc,
     }
 
 
-def request(row: str, ctl: bool) -> dict:
+def request(row: str, ctl: bool, *, res_mismatch=False) -> dict:
     spec = ROWS[row]
     steps = spec.get("ctl_steps") if ctl else None
     if steps is None:
@@ -77,7 +78,7 @@ def request(row: str, ctl: bool) -> dict:
         mc.update(k_sigma=spec["window"], window_scope="per_corner")
     return envelope(
         spec["ctl_netlist"] if ctl else spec["netlist"],
-        corners(spec.get("supplies", ("vddio",)), spec.get("stat", False)),
+        corners(spec.get("supplies", ("vddio",)), spec.get("stat", False), res_mismatch=res_mismatch),
         steps, spec["top"], mc, spec.get("timeout_s", 10), spec.get("batch"))
 
 
@@ -395,6 +396,9 @@ def outputs() -> dict:
             out[p] = json.dumps(request(row, ctl), indent=2) + "\n"
     out[HERE / "tb_t10_ctl.cir"] = tb_t10_ctl()
     out[HERE / "tb_t15_arr.cir"] = t15_arr_deck()
+    # Reuse the graded MOS-only campaigns, including seeds, limits and draw counts.
+    for row in ("t15", "t16"):
+        out[HERE / f"request_{row}_rmm.json"] = json.dumps(request(row, False, res_mismatch=True), indent=2) + "\n"
     for row in LANE_CTL:
         out[HERE / ROWS[row]["ctl_netlist"]] = lane_ctl(row)
     for row in SIZING_ROWS:

@@ -5,7 +5,7 @@
   "hdl_toplevel": "aib_channel_dir",
   "parameters": {},
   "defines": {},
-  "run_id": "run-4c90d21abb4143bc856df7a1a81452f3",
+  "run_id": "run-baac76414ab44c589e45a8f566273708",
   "status": "ok",
   "instance_count": 682,
   "area_um2": 13821.8724,
@@ -156,33 +156,41 @@
     "reason": null,
     "modules": [],
     "script_path": {
-      "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_memory_evidence.ys",
+      "path": "design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/aib_channel_dir_memory_evidence.ys",
       "scope": "repo"
     }
   },
   "blackbox_modules": [],
   "netlist_path": {
-    "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_synth.v",
+    "path": "design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/aib_channel_dir_synth.v",
     "scope": "repo"
   },
-  "netlist_sha256": "7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701",
+  "netlist_sha256": "e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701",
+  "netlist_sha256_banner_normalised": "6b96eeb432bdbab8479c046e0d6e7f41c189b16a28bfd50d889d045f5b284f62",
   "script_path": {
-    "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/synth_aib_channel_dir.ys",
+    "path": "design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/synth_aib_channel_dir.ys",
     "scope": "repo"
   },
   "run_script_path": {
-    "path": "design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/synth_aib_channel_dir.run.ys",
+    "path": "design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/synth_aib_channel_dir.run.ys",
     "scope": "repo"
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
-    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
     "klayout_version": "0.30.14",
     "pdk": {
       "name": "ihp-sg13g2",
       "source": "PDK_ROOT environment variable",
-      "version": "fetched:0.3.0"
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T07:18:05Z"
+      },
+      "store_layout": "flat"
     },
     "deck": {
       "name": "sg13g2_stdcell__slow_1p08V_125C",
@@ -190,7 +198,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:974dff3e5c5da8d939c132d7091ee74ffba73e9b1c8cb9c157e79973c70224fd",
+      "content_hash": "sha256:87e30d02f23f843db1dca90d5e4f443407a1bcd854002bef2c756074daaa2db4",
       "role": "source"
     },
     "parameters": {},

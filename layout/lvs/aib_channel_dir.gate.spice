@@ -101,7 +101,7 @@
 * pin delaynet_1_clk
 * pin delaynet_2_clk
 * pin delaynet_3_clk
-* pin l1
+* pin dig_loop
 * pin rst_n
 * pin rx_clk
 * pin rx_en
@@ -908,7 +908,7 @@
 + clknet_4_8_0_clk_regs clknet_4_9_0_clk_regs clknet_leaf_0_clk
 + clknet_leaf_1_clk clknet_leaf_2_clk clknet_leaf_3_clk clknet_leaf_4_clk
 + clknet_leaf_5_clk delaynet_0_clk delaynet_1_clk delaynet_2_clk delaynet_3_clk
-+ l1 rst_n rx_clk rx_en rx_pos[0] rx_pos[1] rx_pos[2] rx_pos[3] rx_pos[4]
++ dig_loop rst_n rx_clk rx_en rx_pos[0] rx_pos[1] rx_pos[2] rx_pos[3] rx_pos[4]
 + rx_q0[0] rx_q0[10] rx_q0[11] rx_q0[12] rx_q0[13] rx_q0[14] rx_q0[15]
 + rx_q0[16] rx_q0[17] rx_q0[18] rx_q0[19] rx_q0[1] rx_q0[2] rx_q0[3] rx_q0[4]
 + rx_q0[5] rx_q0[6] rx_q0[7] rx_q0[8] rx_q0[9] rx_q1[0] rx_q1[10] rx_q1[11]
@@ -1580,9 +1580,9 @@ Xsg13g2_buf_16_95 clknet_0_u_datapath/_02_ VDD VSS
 Xsg13g2_buf_16_96 clknet_0_u_datapath/_03_ VDD VSS
 + clknet_1_1__leaf_u_datapath/_03_ sg13g2_buf_16
 * cell instance sg13g2_buf_8_0 r0 *1 0,0
-Xsg13g2_buf_8_0 l1 VDD VSS u_datapath/_23_ sg13g2_buf_8
+Xsg13g2_buf_8_0 dig_loop VDD VSS u_datapath/_23_ sg13g2_buf_8
 * cell instance sg13g2_buf_8_1 r0 *1 0,0
-Xsg13g2_buf_8_1 l1 VDD VSS u_datapath/_22_ sg13g2_buf_8
+Xsg13g2_buf_8_1 dig_loop VDD VSS u_datapath/_22_ sg13g2_buf_8
 * cell instance sg13g2_dfrbpq_1_0 r0 *1 0,0
 Xsg13g2_dfrbpq_1_0 rx_clk clknet_1_0__leaf_u_datapath/_07_
 + u_datapath/g_wire[7]_u_rx/r0 rst_n VDD VSS sg13g2_dfrbpq_1
@@ -12244,7 +12244,8 @@ Xsg13g2_mux2_1_98 rx_wire[16] tx_wire[16] u_datapath/net8 VDD VSS
 Xsg13g2_mux2_1_99 rx_wire[3] tx_wire[3] u_datapath/_23_ VDD VSS u_datapath/_03_
 + sg13g2_mux2_1
 * cell instance sg13g2_mux2_2_0 r0 *1 0,0
-Xsg13g2_mux2_2_0 rx_wire[0] tx_wire[0] l1 VDD VSS u_datapath/_00_ sg13g2_mux2_2
+Xsg13g2_mux2_2_0 rx_wire[0] tx_wire[0] dig_loop VDD VSS u_datapath/_00_
++ sg13g2_mux2_2
 * cell instance sg13g2_mux2_2_1 r0 *1 0,0
 Xsg13g2_mux2_2_1 rx_w0[9] rx_w0[7] u_rx_remap_q0/_009_ VDD VSS rx_q0[7]
 + sg13g2_mux2_2
@@ -12252,7 +12253,8 @@ Xsg13g2_mux2_2_1 rx_w0[9] rx_w0[7] u_rx_remap_q0/_009_ VDD VSS rx_q0[7]
 Xsg13g2_mux2_2_2 rx_w1[9] rx_w1[7] u_rx_remap_q1/_009_ VDD VSS rx_q1[7]
 + sg13g2_mux2_2
 * cell instance sg13g2_mux2_2_3 r0 *1 0,0
-Xsg13g2_mux2_2_3 rx_wire[1] tx_wire[1] l1 VDD VSS u_datapath/_01_ sg13g2_mux2_2
+Xsg13g2_mux2_2_3 rx_wire[1] tx_wire[1] dig_loop VDD VSS u_datapath/_01_
++ sg13g2_mux2_2
 * cell instance sg13g2_mux2_2_4 r0 *1 0,0
 Xsg13g2_mux2_2_4 rx_w0[15] rx_w0[17] u_rx_remap_q0/net16 VDD VSS rx_q0[15]
 + sg13g2_mux2_2

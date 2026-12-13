@@ -8,7 +8,7 @@
   "evidence": {
     "1.digital": {
       "file": "signoff/attest/item1-digital.attest.json",
-      "content_hash": "sha256:32a0514eb7d09fee38504ab1206c4dcc65459c09ce65ef580eb7ac237226a661"
+      "content_hash": "sha256:d08b606d97bc5a425ae04c1ff572c08e5600f68f4c777240afc92492c339579d"
     },
     "1.analog": {
       "file": "signoff/attest/item1-analog.json",
@@ -20,15 +20,15 @@
     },
     "2.digital": {
       "file": "signoff/attest/item2-digital.json",
-      "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908"
+      "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975"
     },
     "3.analog": {
       "file": "layout/records/20261123T092956Z/drc_analog.json",
       "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
     },
     "3.digital": {
-      "file": "layout/records/20261201T014547Z/drc_digital.json",
-      "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908"
+      "file": "layout/records/20261212T011500Z/drc_digital.json",
+      "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975"
     },
     "4.analog": {
       "file": "layout/lvs/aib_io_column.report.json",
@@ -36,7 +36,7 @@
     },
     "4.digital": {
       "file": "layout/lvs/digital.report.json",
-      "content_hash": "sha256:5d14ae0ffc4be3ca9ef03ff45054b98be6be661e400e80c46d9f0e6d82703e25"
+      "content_hash": "sha256:b06a833a0d6275cbfc16cf0a4e1a7a268a143309919bea27acb33691fa7a8ec4"
     },
     "5.analog": [
       {
@@ -65,34 +65,72 @@
         ]
       },
       {
-        "file": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
+        "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+        "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
+        "rows": [
+          "T-15",
+          "T-18",
+          "T-26"
+        ]
+      },
+      {
+        "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
         "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
         "rows": [
           "T-16"
+        ]
+      },
+      {
+        "file": "sim/clock-path/records/20261205T101615Z/report.json",
+        "content_hash": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1"
+      },
+      {
+        "file": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+        "content_hash": "sha256:1f10b645c2803f86958a789523a20bd624bb65e55dd6808d29df21ef5048d886"
+      },
+      {
+        "file": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+        "content_hash": "sha256:465a1162d4f8c20bd3af3fcc2577c6a6e48a6ad1731e94ff789a7d3ff1a45c7b"
+      },
+      {
+        "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+        "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
+        "rows": [
+          "T-01"
+        ]
+      },
+      {
+        "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+        "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
+        "rows": [
+          "T-01"
         ]
       }
     ],
     "5.digital": [
       {
-        "file": "signoff/attest/item5-digital/fv_shift_redundancy.json"
+        "file": "signoff/attest/item5-digital/fv_shift_redundancy.json",
+        "content_hash": "sha256:3f05d27e695e12e21b39bc2ee7db339903b437773a80e835e75f6da69ce0eeb5"
       },
       {
-        "file": "signoff/attest/item5-digital/fv_datapath_n20.json"
+        "file": "signoff/attest/item5-digital/fv_datapath_n20.json",
+        "content_hash": "sha256:6ea63a05890789550e40c116ea7a24cbe23adc9979973ed2354f5f20b1fed0ae"
       },
       {
-        "file": "signoff/attest/item5-digital/fv_datapath_n8.json"
+        "file": "signoff/attest/item5-digital/fv_datapath_n8.json",
+        "content_hash": "sha256:6ea63a05890789550e40c116ea7a24cbe23adc9979973ed2354f5f20b1fed0ae"
       },
       {
         "file": "signoff/attest/item5-digital/sta_clk.json",
-        "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701"
+        "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701"
       },
       {
         "file": "signoff/attest/item5-digital/sta_rx_clk.json",
-        "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701"
+        "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701"
       },
       {
         "file": "signoff/attest/item5-digital/sta_clk_input.json",
-        "content_hash": "sha256:14239e47b6214d5fa51e9b4b2b69b0956ff6d1f4d588484590ff5128fd3dd57e"
+        "content_hash": "sha256:f884c99ef8714516cf3f1f75cb6545791b32ae008c5ce5c93cb3d91d2db3f84a"
       }
     ],
     "6.analog": [
@@ -133,38 +171,43 @@
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
-          "content_hash": "sha256:bfba577f8337ea5c9b5033acdb5deaaab1de933fdd11e35412dc3e8b76de8478"
+          "content_hash": "sha256:99502ab306376d189cc316f8174b145f50a3c063d4e6bd0edca5f88f879a0d87"
         }
       }
     },
     "7.analog": [
       {
-        "file": "layout/pex/records/20261123T093102Z/aib_io_tx.extract.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+        "file": "layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json",
+        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+        "rows": [
+          "T-06",
+          "T-07",
+          "T-08",
+          "T-24",
+          "T-28"
+        ]
       },
       {
-        "file": "layout/pex/records/20261123T093102Z/aib_io_rx.extract.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
-      },
-      {
-        "file": "layout/pex/records/20261123T093102Z/aib_io_tx_clk.extract.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
-      },
-      {
-        "file": "layout/pex/records/20261123T093102Z/aib_io_rx_clk.extract.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+        "file": "layout/pex/records/20261210T210852Z/aib_io_rx.pex.report.json",
+        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+        "rows": [
+          "T-07",
+          "T-11",
+          "T-24"
+        ]
       }
     ],
     "7.digital": {
-      "file": "signoff/attest/item7-digital/fv_post_route.json"
+      "file": "signoff/attest/item7-digital/fv_post_route.json",
+      "content_hash": "sha256:5d0fd5c7edec71e5ab663c11fe774be904a9bbbd07f15ba98207dd6c4e19eb8d"
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:495b8075a30a9a68b70ca7d5730a281912d4b1c0a22005251913b68793592444"
+      "content_hash": "sha256:c325e0e133bd31e0fba0f8ad4b1329e5da420a8419cfca8e9f9312588e5e927e"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:495b8075a30a9a68b70ca7d5730a281912d4b1c0a22005251913b68793592444"
+      "content_hash": "sha256:c325e0e133bd31e0fba0f8ad4b1329e5da420a8419cfca8e9f9312588e5e927e"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -195,23 +238,22 @@
     "11.digital": [
       {
         "file": "layout/erc/aib_channel_dir.erc-report.json",
-        "content_hash": "sha256:78f06fec733ce67d0aae35607ab99616e3d377c27bd6a43930900939aaf47908"
+        "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975"
       },
       {
         "file": "layout/lvs/digital.report.json",
-        "content_hash": "sha256:5d14ae0ffc4be3ca9ef03ff45054b98be6be661e400e80c46d9f0e6d82703e25"
+        "content_hash": "sha256:b06a833a0d6275cbfc16cf0a4e1a7a268a143309919bea27acb33691fa7a8ec4"
       },
       {
         "file": "layout/pnr/request.report.json",
-        "content_hash": "sha256:7bb638dab6f14c3ad07559bc9753aab9eb7fe7aebc704f359b751d1fbfe92701"
+        "content_hash": "sha256:e9c6edf728f16b6666a0786414c96f04f06fff7c79ef0fe1314048262f629701"
       }
     ]
   },
   "spec_rows": {
     "5.analog": [
       {
-        "id": "T-01",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "id": "T-01"
       },
       {
         "id": "T-06"
@@ -224,7 +266,7 @@
       },
       {
         "id": "T-09",
-        "gap": "CH re-citation on the promoted pad is open in #435 and the current L1 run in #446. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the peak limit at four pins; the longest excursion passes. The historical TC pass used an overdamped bench."
+        "gap": "CH passes on the DR-0034 pad at all 45 nominal corners (20261206T084233Z-ch with t09_longest_* = 0 s and 20261205T112338Z-ch with 0 s dwell; worst peak 0.019 x VOS vs 0.25) and all 180 declared-load spread corners (20261205T111232Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
       },
       {
         "id": "T-11"
@@ -233,19 +275,17 @@
         "id": "T-12"
       },
       {
-        "id": "T-15",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "id": "T-15"
       },
       {
         "id": "T-16"
       },
       {
         "id": "T-17",
-        "gap": "The clock-path record used the earlier antenna-diode pad. The DR-0031 assembly needs a new clock-path run. Tracked in #435"
+        "gap": "CH passes the ±3% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z; worst -0.414% on CLK at mos_sf/1.08V/-40C, +2.586 pp margin). TC simulation on the DR-0034 pad also passes ±3% at all 225 L1 on-die RC corners (20261212T232548Z-l1; nominal and independent ±20% kr_l1/kc_l1, l_mm=0, cfar=0; worst -0.526% on CLK at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2, +2.474 pp margin) and all 45 L2 wire-bond corners reported separately under declared 4 nH / 0.5 pF-per-pin package assumptions (20261212T232407Z-l2; worst +2.157% on CLK at mos_sf/1.200V/125C, +0.843 pp margin, 0 exceedances). Kept open as a gap because L1 physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), planned L1 indirect silicon observation through DDR shmoo asymmetry is unverified (RX/datapath asymmetry adds to TX-pad DCD), and L2 uses declared placeholder package assumptions rather than shuttle package data."
       },
       {
-        "id": "T-18",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "id": "T-18"
       },
       {
         "id": "T-20",
@@ -263,8 +303,7 @@
         "id": "T-25"
       },
       {
-        "id": "T-26",
-        "gap": "The channel-eye record used the earlier antenna-diode pad. The DR-0031 assembly needs a new channel-eye run. Tracked in #435"
+        "id": "T-26"
       },
       {
         "id": "T-28"
@@ -286,11 +325,11 @@
       },
       {
         "id": "T-15",
-        "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+35.86 ps gate margin at a one-sided 95 % bound on sigma, DR-0037; the +38.57 ps point estimate is diagnostic; MOS parameters are sampled at |_norm|*a with pmos muew frozen at nominal. The direction and size of any timing effect are unmeasured. The pad clamps use fixed ESD-diode parameters, and their variation is unmeasured. See DR-0038 decision 2), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (20 draws per corner and pair). The four-lane mismatch gate uses the one-sided 95 % upper bound on sigma (DR-0037), with a minimum margin of +6.35 ps for rise/rise at ss/1.080V/-40C. The diagnostic point-estimate minimum is +20.16 ps for the second rise/fall pair at ss/1.080V/125C. The 20-lane exceedance probability bound of 4.86e-10 is a conditional extrapolation for independent, identically distributed lane delays on ideal rails, with Gaussian edge-pair tails out to 7 sigma and each population 7-sigma window within +/-60 ps. The 20 draws per corner and edge pair leave those tails untested. Still unquantified: resistor and diode mismatch (#524). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (the 0.10.0 pin includes the upstream fixes. #226 tracks the extracted replay and #541 the column bench) and process sigma off typical mean (the PDK defines process statistics about the typical mean only; tracked by #542, which also owns the sampled-sigma scaling and the frozen pmos muew). See DR-0035, DR-0037, DR-0038, sim/mc/README.md and sim/mc/per_corner.md."
+        "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+35.86 ps gate margin at a one-sided 95 % bound on sigma, DR-0037; the +38.57 ps point estimate is diagnostic; MOS parameters are sampled at |_norm|*a with pmos muew frozen at nominal. The direction and size of any timing effect are unmeasured. The pad clamps use fixed ESD-diode parameters, and their variation is unmeasured. See DR-0038 decision 2), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (20 draws per corner and pair). The four-lane mismatch gate uses the one-sided 95 % upper bound on sigma (DR-0037), with a minimum margin of +6.35 ps for rise/rise at ss/1.080V/-40C. The diagnostic point-estimate minimum is +20.16 ps for the second rise/fall pair at ss/1.080V/125C. The 20-lane exceedance probability bound of 4.86e-10 is a conditional extrapolation for independent, identically distributed lane delays on ideal rails, with Gaussian edge-pair tails out to 7 sigma and each population 7-sigma window within +/-60 ps. The 20 draws per corner and edge pair leave those tails untested. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (the 0.10.0 pin includes the upstream fixes. #226 tracks the extracted replay and #541 the column bench) and process sigma off typical mean (the PDK defines process statistics about the typical mean only, so that sigma is unevidenceable under PDK v0.3.0 and stays unmeasured. DR-0038's break-even tolerances are quoted, not a measurement: a process sigma at a fixed corner would have to reach 5.81 ps or 2.16x the typical-mean value at the same supply and temperature on the point estimate, or 3.78 ps or 1.30x with the mismatch sigma at its one-sided 95 % upper bound, before any pair's 7-sigma margin is consumed. No bound on that ratio follows from the records: the one same-model proxy, the ss/tt per-instance mismatch sigma ratio, is not a measurement of global-process sigma, and the 1.30x tolerance lies inside its own proxy range of 0.92 to 1.52, so some proxy values exceed it (DR-0038 decision 2). DR-0039 states the three statistical caveats #542 owned, off-typical sigma, the MOS process parameters sampled at |_norm|*a rather than the stated a, and the frozen pmos muew (corrected upstream in PDK v.0.4.0, which this repo does not pin), each with what is measured and what is not. By the operator ruling of 2026-12-10 on #542, option a, the three are accepted as declared signoff gaps under PDK v0.3.0 (DR-0039 addendum), so the gap stays declared and still blocks T1 signoff. #558 tracks the PDK v.0.4.0 pin-bump decision and the upstream off-typical-statistics request that would close it). See DR-0035, DR-0037, DR-0038, DR-0039, sim/mc/README.md and sim/mc/per_corner.md. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
       },
       {
         "id": "T-16",
-        "gap": "Per-corner 7-sigma mismatch gate unmet with MOS mismatch alone, on the point estimates and at a one-sided 95 % bound on sigma: 2 of 45 corners miss at 1000 draws per corner (ss/1.080V/125C by 1.18 ps, ss/1.080V/27C by 0.68 ps). Resistor and diode mismatch are unquantified (#524). See DR-0037, sim/mc/per_corner.md and DR-0035."
+        "gap": "The DR-0037 per-corner 7-sigma gate fails with MOS mismatch alone at 2 of 45 corners (1000 draws per corner). At ss/1.080V/125C and ss/1.080V/27C, the binding one-sided 95 % upper bound on sigma gives margins of -2.22 ps and -1.67 ps, respectively, against +/-30 ps. The diagnostic point-estimate margins are -1.18 ps and -0.68 ps at those same corners. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
       },
       {
         "id": "T-19"
@@ -299,27 +338,11 @@
     "7.analog": [
       {
         "id": "T-01",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
-      },
-      {
-        "id": "T-06",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
-      },
-      {
-        "id": "T-07",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
-      },
-      {
-        "id": "T-08",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
+        "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'"
       },
       {
         "id": "T-09",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
-      },
-      {
-        "id": "T-11",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
+        "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'"
       },
       {
         "id": "T-12",
@@ -327,19 +350,19 @@
       },
       {
         "id": "T-15",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
+        "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'"
       },
       {
         "id": "T-16",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
+        "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'"
       },
       {
         "id": "T-17",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
+        "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'"
       },
       {
         "id": "T-18",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
+        "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'"
       },
       {
         "id": "T-20",
@@ -350,20 +373,12 @@
         "gap": "carried forward from 5.analog, not re-measured post-layout: SIM half of the dll-interface contract; this repo does not design a DLL (CLAUDE.md, DR-0020). #175 delivered the sibling comparison only. Tracked in #195"
       },
       {
-        "id": "T-24",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
-      },
-      {
         "id": "T-25",
         "gap": "carried forward from 5.analog, not re-measured post-layout: the 0.5 A transient ran on the schematic netlist (data RX pad, DR-0031) and failed its receiver-isolation bound (sim/esd-transient/records/20261203T175539Z, returned to the operator); no post-layout T-25 exists. Grid is n/a for this row. Tracked in #196"
       },
       {
         "id": "T-26",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This row's bench is also a link bench (both ends of the channel in one netlist), which one extracted `--top` per `klt pex` run cannot express; filed upstream as 2AMLogic/klayout-tools#5494; see layout/pex/README.md 'One extracted top per run'. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
-      },
-      {
-        "id": "T-28",
-        "gap": "extracted leg not measured: klt pex cannot simulate an sg13g2 extraction -- the deck writes the pad/ESD antenna diode as a bare `D` card naming `dpantenna`, which the PDK defines only as a `.subckt`, so ngspice stops at netlist load before any analysis. Reproduced in layout/pex/records/20261113T130846Z/ and filed upstream as 2AMLogic/klayout-tools#5491; see layout/pex/README.md 'Defect 2'. Extraction itself is clean and cited above. This repo's obligation to submit the committed 45-corner requests and record delta[] once the tool is fixed is tracked in #226"
+        "gap": "extracted leg not measured: no extracted link bench exists for this row. `klt pex` has simulated sg13g2 extractions since klt 0.10.0 (the TX and RX pin legs are recorded in layout/pex/records/20261210T210852Z/), and its multi-top mode (2AMLogic/klayout-tools#5494, closed) makes a both-ends-extracted leg possible, but the bench still has to be written: the #226 campaign submitted the committed pin-leg requests only. See layout/pex/README.md, 'One extracted top per run'"
       },
       {
         "id": "T-29",
@@ -376,17 +391,17 @@
       "generator": "verification/klt/run_evidence.py",
       "source": {
         "file": "layout/pnr/.klt/place-and-route/aib_channel_dir_route.sdf",
-        "content_hash": "sha256:bc0e520d5ae9fd6d14628ac44bdfefcefb281cf66723b40cb96a23feff32744d"
+        "content_hash": "sha256:53680a69021e7498bf1b173ea02a988a02361cd0ff23193d9ef20723628be1d8"
       },
       "files": [
         {
           "file": "signoff/attest/item7-digital/aib_channel_dir_route.tb.sdf",
-          "content_hash": "sha256:a59c1633a73462b34b20b9844478029c888835ead3db4e987b84bca1e3dd028c",
+          "content_hash": "sha256:bd2d57f99fe416d18deeb3f58d17fe03066d69d9d340e2871033b9bb96e9b10e",
           "cited_by": "signoff/attest/item7-digital/fv_post_route.json"
         },
         {
           "file": "signoff/attest/item7-digital/aib_channel_dir_route.tb.neg_timing.sdf",
-          "content_hash": "sha256:d2b9274f445e70d9a99966d713fb5549cc2765edd78e04d2dee84deeb7a0d30b",
+          "content_hash": "sha256:94f2f8ffe0dd9710b325e602703dab1f0ddd7a43a668b23c2be0bb573bb0b112",
           "cited_by": "signoff/attest/item7-digital/fv_neg_post_route_timing.json"
         }
       ]
@@ -396,11 +411,11 @@
       "files": [
         {
           "file": "layout/pnr/.klt/place-and-route/aib_channel_dir_route.spef",
-          "content_hash": "sha256:db1889c61f6f6f57de7e76f4362f6d147829679070982e7c731af58b35b26ec7"
+          "content_hash": "sha256:ba15f5611580e0eeb19b410eacb52272235d40db1f14a8d35bd94428e7587553"
         },
         {
           "file": "layout/pnr/.klt/place-and-route/aib_channel_dir.def",
-          "content_hash": "sha256:14239e47b6214d5fa51e9b4b2b69b0956ff6d1f4d588484590ff5128fd3dd57e"
+          "content_hash": "sha256:f884c99ef8714516cf3f1f75cb6545791b32ae008c5ce5c93cb3d91d2db3f84a"
         }
       ]
     }
@@ -465,8 +480,8 @@
         ]
       },
       "digital": {
-        "report": "layout/records/20261201T014547Z/drc_digital.json",
-        "deck": "sg13g2 (curated) sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+        "report": "layout/records/20261212T011500Z/drc_digital.json",
+        "deck": "sg13g2 (curated) sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
         "status": "clean",
         "violation_count": 0,
         "coverage.layers_in_stream_without_rules": [
@@ -491,6 +506,7 @@
         "coverage.deck_scope": [
           "Act",
           "Cnt",
+          "Cont upper-landing containment (curated)",
           "Gat",
           "M1",
           "M2",
@@ -499,6 +515,7 @@
           "M5",
           "MIM",
           "NW",
+          "Offgrid",
           "TM1",
           "TM2",
           "TV1",
@@ -507,6 +524,10 @@
           "V2",
           "V3",
           "V4",
+          "Via1 upper-landing containment (curated)",
+          "Via2 upper-landing containment (curated)",
+          "Via3 upper-landing containment (curated)",
+          "Via4 upper-landing containment (curated)",
           "pSD"
         ]
       },

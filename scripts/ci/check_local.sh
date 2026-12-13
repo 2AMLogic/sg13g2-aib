@@ -85,6 +85,8 @@ if [ "$want_evidence" = 1 ]; then
   # batch fleet, so it belongs in the PDK-free list like every checker above.
   run "Self-test the shared sim record harness (stubbed klt sim)" \
     python3 -I sim/harness/test_write_record.py
+  run "Self-test the shared klt sim row summariser" \
+    python3 -I sim/harness/test_row_summary.py
   run "Self-test the sim report-completeness check (cold starts, PR #374)" \
     python3 -I sim/harness/test_check_report_complete.py
   run "Self-test the shared batch record harness (stubbed klt sim)" \
@@ -102,13 +104,13 @@ if [ "$want_evidence" = 1 ]; then
   run "Check T-04's clk/clkb arrangement is wired through the clock-path netlists (DR-0027)" \
     python3 -I sim/clock-path/check_clk_pair.py
 
-  # The two sim bench self-tests. Each covers its post-processor -- the code
-  # that turns a recorded report into a pass/fail -- and asserts its generated
-  # files are fresh against the generator, so neither needs its own
-  # `gen_*.py --check` line: test_channel_eye.py compares all four
-  # channel-eye outputs and test_t19.py both T-19 netlists, the same
+  # The two sim bench self-tests. Each asserts its generated files are fresh
+  # against the generator, so neither needs its own `gen_*.py --check` line:
+  # test_channel_eye.py compares all channel-eye generated outputs (the shared
+  # row summariser is tested under sim/harness/ above) and test_t19.py covers
+  # the T-19 aperture post-processor and both T-19 netlists, the same
   # comparison those --check modes make.
-  run "Self-test the channel-eye bench and its pass/fail post-processor" \
+  run "Self-test the channel-eye generator and bench" \
     python3 -I sim/channel-eye/test_channel_eye.py
   run "Self-test the T-19 capture-window bench and its aperture post-processor" \
     python3 -I sim/mc/capture_window/test_t19.py
@@ -124,6 +126,9 @@ if [ "$want_evidence" = 1 ]; then
   # (#315 -- the empty-report refusal and the no-partial-record EXIT trap).
   run "Self-test the pex record runner's abort contract (stubbed klt pex)" \
     layout/pex/test_run_pex.sh
+
+  run "Check the layout/pex README result tables reproduce from the delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check
 
   # The assembled I/O-cell LVS reference netlists AND the seeded negative
   # controls under layout/lvs/neg/. #202 made those controls derived rather

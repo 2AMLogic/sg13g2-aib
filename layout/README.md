@@ -8,8 +8,9 @@ The committed stream regenerates and passes structural checks. Digital LVS match
 The four analog cells and the whole column mismatch against the DR-0031 references.
 The archived per-cell matches used the antenna-diode references. [LVS results](lvs/README.md)
 
-The DRC records cover the drawn stream. Parasitic extraction ran on the four drawn
-I/O cells. The extracted netlist fails to load in simulation, so `7.analog` stays
+The DRC records cover the drawn stream. The 45-corner `klt pex` delta campaign
+ran on the drawn TX and RX cells under klt 0.10.0: T-06, T-07, T-11 and T-28 pass
+extracted, T-24 and T-08 miss their bounds, so `7.analog` stays
 `unmet`. [DRC records](#drc-records) · [PEX results](pex/README.md)
 
 The digital partition's routed stream (`klt place-and-route` of the synthesized data path) is
@@ -236,8 +237,8 @@ smaller body, `signoff/attest/item2-analog.json` regenerated, and the four `klt 
 extractions re-run as `pex/records/20261120T202530Z/` with unchanged device/net counts
 (42/84/138/276 devices, 6/10/17/29 nets). The manifest re-cites the new records and the
 re-grade keeps `2.analog`, `3.analog`, `4.analog` and `11.analog` `met` (16 / 22 T1 as
-before); `7.analog` stays `unmet` / `check_failed` on the extraction-only record. The `#226`
-delta campaign must run on this stream.
+before); `7.analog` stayed `unmet` / `check_failed` on the extraction-only record. The #226
+delta campaign ran on the next stream, `d44ff0ab…` (#398), as `pex/records/20261210T210852Z/`.
 
 ## DRC records
 
@@ -258,6 +259,7 @@ a re-run, never edit an old one. Each is cited under `3.analog` / `3.digital` in
 | `20261123T092956Z` | `drc_analog.json` | `aib_io_column.gds` (analog; regenerated for the #398 receive split: `aib_io_rx` draws the adopted supply-referenced receiver, new `aib_io_rx_inv` unit for the clock pair) | clean, 0 violations |
 | `20261027T063033Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_datapath.gds` (digital; the pre-remap `aib_datapath` top, superseded by #247) | clean, 0 violations |
 | `20261201T014547Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` (digital; the DR-0024 wrapper with the T-05 remap, re-placed-and-routed for #247) | clean, 0 violations |
+| `20261212T011500Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` after the `dig_loop` port rename (#181) | clean, 0 violations |
 
 Clean is not full signoff: the curated deck does not model the pad (`Pad.*`) or latch-up
 (`LU.*`) rules and has no ESD rules, so the pad opening and ESD structure are checked only by

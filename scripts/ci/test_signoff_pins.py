@@ -6,6 +6,7 @@ Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_signoff_pins.py
 python3 -I drops this directory from sys.path, hence the inserts below (the
 check_design_sources.py idiom).
 """
+import gzip
 import hashlib
 import json
 import posixpath
@@ -634,7 +635,7 @@ class CharacterizationReportTests(unittest.TestCase):
             p = r / "measurements/row-evidence.json"
             d = json.loads(p.read_text())
             man = json.loads((r / "signoff/block-manifest.json").read_text())["evidence"]
-            cited = [row for k in ("5.analog", "6.analog") for e in man[k] for row in e["rows"]]
+            cited = [row for k in ("5.analog", "6.analog") for e in man[k] for row in e.get("rows", [])]
             victim = next(row for row in cited if row in d["rows"])
             del d["rows"][victim]
             p.write_text(json.dumps(d, indent=2) + "\n")
@@ -648,7 +649,8 @@ class CharacterizationReportTests(unittest.TestCase):
             p = r / "measurements/row-evidence.json"
             d = json.loads(p.read_text())
             man = json.loads((r / "signoff/block-manifest.json").read_text())["evidence"]
-            cited = [(e["file"], row) for k in ("5.analog", "6.analog") for e in man[k] for row in e["rows"]]
+            cited = [(e["file"], row) for k in ("5.analog", "6.analog")
+                     for e in man[k] for row in e.get("rows", [])]
             f, victim = next((f, row) for f, row in cited if row in d["rows"])
             keep = posixpath.dirname(f)
             for entry in d["rows"][victim]:
@@ -836,7 +838,10 @@ class EvidencePinsTests(unittest.TestCase):
     RECORD = "layout/pex/records/20260101T000000Z/aib_io_tx.extract.report.json"
     PNR = "layout/pnr/request.report.json"
     MULTI = "signoff/attest/item1-analog.json"
-    FV = "signoff/fv_post_route.json"
+    FV = "signoff/attest/item5-digital/fv_datapath.json"
+    FV_RTL = "rtl/aib_datapath.v"
+    FV_BENCH = "verification/tb_datapath.v"
+    FV_POST_ROUTE = "signoff/attest/item7-digital/fv_post_route.json"
     # a `klt sta` run on the routed DEF (geometry_source: routed, #247): its stream
     # is named only by `def_path`, the last key of the resolution table
     STA_INPUT = "signoff/attest/item5-digital/sta_clk_input.json"
@@ -896,7 +901,28 @@ class EvidencePinsTests(unittest.TestCase):
                           for s in self.SCHEMS],
             }},
         })
-        self.put(root, self.FV, {"status": "pass"})
+        rtl = self.put_raw(root, self.FV_RTL, "module datapath; endmodule\n")
+        bench = self.put_raw(root, self.FV_BENCH, "module tb; endmodule\n")
+        rtl_sha = hashlib.sha256(rtl.read_bytes()).hexdigest()
+        bench_sha = hashlib.sha256(bench.read_bytes()).hexdigest()
+        self.put(root, self.FV, {
+            "engine": "icarus",
+            "provenance": {"input": {
+                "role": "source",
+                "content_hash": manifest_pins.sha((rtl_sha + bench_sha).encode()),
+            }},
+            "environment": {"sources": [
+                {"path": self.FV_BENCH, "scope": "repo", "sha256": bench_sha},
+                {"path": self.FV_RTL, "scope": "repo", "sha256": rtl_sha},
+            ]},
+        })
+        self.put(root, self.FV_POST_ROUTE, {
+            "engine": "icarus",
+            "provenance": {"input": {"role": "source", "content_hash": "sha256:" + "1" * 64}},
+            "environment": {"sources": [
+                {"path": None, "scope": "external", "sha256": "2" * 64},
+            ]},
+        })
         self.put(root, self.STA_INPUT, {
             "geometry_source": "routed",
             "def_path": {"path": self.DEF, "scope": "repo"},
@@ -920,6 +946,7 @@ class EvidencePinsTests(unittest.TestCase):
                 "11.digital": [{"file": self.PNR}],
                 "1.analog": {"file": self.MULTI, "content_hash": "sha256:" + "1" * 64},
                 "5.digital": [{"file": self.FV}, {"file": self.STA_INPUT}],
+                "7.digital": [{"file": self.FV_POST_ROUTE}],
                 "6.digital": {"not_applicable": {
                     "spec": {"file": self.SPEC, "content_hash": "sha256:" + "2" * 64},
                     "statement": {"file": self.STATEMENT,
@@ -971,6 +998,64 @@ class EvidencePinsTests(unittest.TestCase):
         r = self.check(edit)
         self.assertEqual(r.returncode, 1)
         self.assertIn(self.SCHEMS[1], r.stderr)
+
+    def test_edited_fv_rtl_fails(self):
+        def edit(root):
+            self.put_raw(root, self.FV_RTL, "module edited; endmodule\n")
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV, r.stderr)
+        self.assertIn(self.FV_RTL, r.stderr)
+
+    def test_fv_source_hash_is_checked_even_when_aggregate_matches(self):
+        def edit(root):
+            record = json.loads((root / self.FV).read_text())
+            record["environment"]["sources"][0]["sha256"] = "0" * 64
+            self.put(root, self.FV, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV_BENCH, r.stderr)
+        self.assertIn("hashes to", r.stderr)
+
+    def test_fv_aggregate_is_checked_even_when_source_hashes_match(self):
+        def edit(root):
+            record = json.loads((root / self.FV).read_text())
+            record["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
+            self.put(root, self.FV, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV, r.stderr)
+        self.assertIn("source aggregate", r.stderr)
+
+    def test_fv_missing_or_empty_sources_fail_closed(self):
+        for sources in ({}, {"sources": []}, {"sources": {"path": self.FV_RTL}}):
+            with self.subTest(environment=sources):
+                def edit(root):
+                    record = json.loads((root / self.FV).read_text())
+                    record["environment"] = sources
+                    self.put(root, self.FV, record)
+                r = self.check(edit)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn(self.FV, r.stderr)
+                self.assertIn("environment.sources", r.stderr)
+
+    def test_fv_external_sources_require_the_post_route_record(self):
+        def edit(root):
+            record = json.loads((root / self.FV_POST_ROUTE).read_text())
+            self.put(root, self.FV, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV, r.stderr)
+
+    def test_post_route_mixed_sources_do_not_qualify_for_the_exception(self):
+        def edit(root):
+            record = json.loads((root / self.FV_POST_ROUTE).read_text())
+            fv = json.loads((root / self.FV).read_text())
+            record["environment"]["sources"].append(fv["environment"]["sources"][0])
+            self.put(root, self.FV_POST_ROUTE, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV_POST_ROUTE, r.stderr)
 
     def test_a_record_matching_no_resolution_key_fails_closed(self):
         def edit(r):
@@ -1057,6 +1142,53 @@ class EvidencePinsTests(unittest.TestCase):
         def edit(r):
             (r / "signoff/block-manifest.json").unlink()
         self.assertEqual(self.check(edit).returncode, 1)
+
+    def test_gzipped_cited_record_passes_and_catches_stale_stream(self):
+        gz_record = "sim/channel-eye/records/20260101T000000Z-ch-spread/report.json.gz"
+
+        def add_gz(r):
+            payload = json.dumps({
+                "netlist": {"path": self.NETLIST, "scope": "repo"},
+                "provenance": {"input": {
+                    "content_hash": manifest_pins.sha((r / self.NETLIST).read_bytes()),
+                    "role": "netlist",
+                }},
+            }).encode()
+            p = r / gz_record
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(gzip.compress(payload))
+            man_path = r / "signoff/block-manifest.json"
+            man = json.loads(man_path.read_text())
+            man["evidence"]["5.analog"] = [{"file": gz_record}]
+            man_path.write_text(json.dumps(man, indent=1) + "\n")
+
+        self.assertEqual(self.check(add_gz).returncode, 0)
+
+        def edit_stream(r):
+            add_gz(r)
+            with open(r / self.NETLIST, "a") as f:
+                f.write("// edited\n")
+
+        res = self.check(edit_stream)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn(gz_record, res.stderr)
+        self.assertIn(self.NETLIST, res.stderr)
+
+    def test_corrupt_gzipped_cited_record_fails(self):
+        gz_record = "sim/channel-eye/records/20260101T000000Z-ch-spread/report.json.gz"
+
+        def add_bad_gz(r):
+            p = r / gz_record
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a gzip stream")
+            man_path = r / "signoff/block-manifest.json"
+            man = json.loads(man_path.read_text())
+            man["evidence"]["5.analog"] = [{"file": gz_record}]
+            man_path.write_text(json.dumps(man, indent=1) + "\n")
+
+        res = self.check(add_bad_gz)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn(gz_record, res.stderr)
 
 
 if __name__ == "__main__":

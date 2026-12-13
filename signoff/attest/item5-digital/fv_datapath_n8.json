@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 4,
   "engine": "icarus",
   "hdl_toplevel": "tb_datapath",
   "testbench": "test_datapath",
@@ -19,22 +19,22 @@
       "name": "sdr_round_trip",
       "status": "passed",
       "sim_time_ns": 3903.5,
+      "real_time_s": 0.031
+    },
+    {
+      "name": "dig_loop_round_trip_ddr",
+      "status": "passed",
+      "sim_time_ns": 3903.5,
       "real_time_s": 0.026
     },
     {
-      "name": "l1_round_trip_ddr",
+      "name": "dig_loop_round_trip_sdr",
       "status": "passed",
       "sim_time_ns": 3903.5,
-      "real_time_s": 0.027
+      "real_time_s": 0.025
     },
     {
-      "name": "l1_round_trip_sdr",
-      "status": "passed",
-      "sim_time_ns": 3903.5,
-      "real_time_s": 0.028
-    },
-    {
-      "name": "l1_ignores_rx_wire",
+      "name": "dig_loop_ignores_rx_wire",
       "status": "passed",
       "sim_time_ns": 3903.5,
       "real_time_s": 0.027
@@ -43,7 +43,7 @@
       "name": "mode_switch",
       "status": "passed",
       "sim_time_ns": 11710.5,
-      "real_time_s": 0.086
+      "real_time_s": 0.075
     },
     {
       "name": "latency_ddr",
@@ -63,13 +63,66 @@
   "environment": {
     "engine": "icarus",
     "engine_version": "13.0",
+    "tools": [],
     "cocotb_version": "2.1.0",
-    "results_xml": "results_icarus.xml",
-    "test_log": "test_icarus.log",
-    "build_log": "build_icarus.log",
+    "results_xml": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:e969225a63fa747dd160fe83add954a532f8dd32de1aabd0e8e6b9d76f852976"
+    },
+    "test_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:dbbfe795b9e4ff33ea15a3fe6a6b52244356338e181ecb209716f3e74551f4cd"
+    },
+    "build_log": {
+      "path": null,
+      "scope": "external",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
     "random_seed": 1,
-    "source_defines": {},
+    "source_defines": [],
+    "env": {},
+    "parameters": {
+      "N": 8
+    },
+    "plusargs": [],
     "initial_state": null,
-    "sdf": null
+    "sdf": null,
+    "sources": [
+      {
+        "path": "rtl/aib_tx_slice.v",
+        "scope": "repo",
+        "sha256": "0d8e3cc3dae2f5190576aa94c720e7cf4e4346e5793ca1b5562268bfc2aabfe0"
+      },
+      {
+        "path": "rtl/aib_rx_slice.v",
+        "scope": "repo",
+        "sha256": "3f549f44ab7523c2fa0d122865fcbc296d675c8f4181526556269a3da06a442f"
+      },
+      {
+        "path": "rtl/aib_datapath.v",
+        "scope": "repo",
+        "sha256": "2c0be2d7115cdb1661c299063c5b48329524448a856db9945fa30c6f9afb4266"
+      },
+      {
+        "path": "verification/tb_datapath.v",
+        "scope": "repo",
+        "sha256": "7edcaa305c454835a41520f77b14d21f9d3223299af6e406380f81ee4a5612b3"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:6ea63a05890789550e40c116ea7a24cbe23adc9979973ed2354f5f20b1fed0ae"
+    },
+    "request_sha256": "ac5fac055601ce383ba65944b81e08bd394b1c7f8d505304e9dc1f220d9c5895"
   }
 }

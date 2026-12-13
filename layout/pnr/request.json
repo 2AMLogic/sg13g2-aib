@@ -1,6 +1,6 @@
 {
   "engine": "openroad",
-  "netlist": "../../design/synth/.klt/synthesize/run-4c90d21abb4143bc856df7a1a81452f3/aib_channel_dir_synth.v",
+  "netlist": "../../design/synth/.klt/synthesize/run-baac76414ab44c589e45a8f566273708/aib_channel_dir_synth.v",
   "hdl_toplevel": "aib_channel_dir",
   "pdk": {"cell_library": "sg13g2_stdcell", "corner": "slow_1p08V_125C"},
   "floorplan": {

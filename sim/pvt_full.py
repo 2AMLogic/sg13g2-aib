@@ -58,15 +58,18 @@ def mos_section(corner, mismatch=False, stat=False):
     return f"mos_{corner}" + ("_mismatch" if mismatch else "_stat" if stat else "")
 
 
-def process(style="inline", mismatch=False, only=None, stat=False):
+def process(style="inline", mismatch=False, only=None, stat=False, *, res_mismatch=False):
     """The `corners.process` list: one bundle per MOS corner.
 
     style:    "inline" or "explicit" (see the module docstring).
     mismatch: use the PDK's `mos_<c>_mismatch` sections (Monte Carlo benches).
+    res_mismatch: select the matching poly-resistor mismatch section at each corner.
     only:     restrict to these MOS corner keys, in table order (default: all).
     stat:     the process-Monte-Carlo bundle `mos_tt_stat` + `res_typ_stat` + `dio_tt_stat`
               (tt only; `only` defaults to ("tt",)).
     """
+    if stat and res_mismatch:
+        raise ValueError("process-statistical and resistor mismatch sections are separate PDK bundles")
     if stat and only is None:
         only = ("tt",)
     if style not in ("inline", "explicit"):
@@ -78,6 +81,8 @@ def process(style="inline", mismatch=False, only=None, stat=False):
         sec = mos_section(c, mismatch, stat)
         if stat:
             res, dio = res + "_stat", dio + "_stat"
+        elif res_mismatch:
+            res += "_mismatch"
         out.append({"name": sec if style == "inline" else c + ("_stat" if stat else ""),
                     "sections": [sec if style == "inline" else {"lib": LIB_MOS, "section": sec},
                                  {"lib": LIB_RES, "section": res},
@@ -86,7 +91,7 @@ def process(style="inline", mismatch=False, only=None, stat=False):
 
 
 def corners(supplies, style="inline", mismatch=False, only=None,
-            supply_v=None, temperature_c=None, stat=False):
+            supply_v=None, temperature_c=None, stat=False, *, res_mismatch=False):
     """The whole `corners` object: process bundles x supplies x temperatures.
 
     supplies: the supply source names that sweep together (each gets the same
@@ -95,7 +100,7 @@ def corners(supplies, style="inline", mismatch=False, only=None,
               and bench controls; never used to shrink a graded grid).
     """
     v = SUPPLY_V if supply_v is None else supply_v
-    return {"process": process(style, mismatch, only, stat),
+    return {"process": process(style, mismatch, only, stat, res_mismatch=res_mismatch),
             "supply_v": {s: list(v) for s in supplies},
             "temperature_c": list(TEMPERATURE_C if temperature_c is None else temperature_c)}
 
@@ -150,10 +155,13 @@ def check_corners(block, where=""):
         want_res, want_dio = PROCESS[c]
         for lib, want, what in ((LIB_RES, want_res, "resistor"), (LIB_DIO, want_dio, "diode")):
             got = _section_of(secs, lib)
+            allowed = [want, want + "_stat"]
+            if lib == LIB_RES:
+                allowed.append(want + "_mismatch")
             if got is None:
                 bad.append(f"{p}process {entry.get('name')!r}: no {what} section "
                            f"(mos_{c} must bundle {want})")
-            elif got.removesuffix("_stat") != want:
+            elif got not in allowed:
                 bad.append(f"{p}process {entry.get('name')!r}: {what} section {got!r}, "
                            f"expected {want!r} for mos_{c} (sim/pvt_full.py)")
     for name, vals in (block.get("supply_v") or {}).items():

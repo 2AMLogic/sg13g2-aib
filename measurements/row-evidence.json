@@ -20,7 +20,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-01 (DDR edge recovery at 1 Gb/s over the modeled channel)",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t01_dout_edges_a = 64.0 edges. An edge count at the rate, not a BER measurement, and no TC value is in this record."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad sampled-bit CH runs (20261212T210051Z-ch and 20261212T211433Z-ch-spread). CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t01_dout_edges_a = 64.0 edges. An edge count at the rate, not a BER measurement, and no TC value is in this record."
       },
       {
         "record": "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -30,7 +30,105 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-01 corner-measurements of 90",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t01_dout_edges_a = 64.0 edges. An edge count at the rate, not a BER measurement, and no TC value is in this record."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad sampled-bit CH runs (20261212T210051Z-ch and 20261212T211433Z-ch-spread). CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t01_dout_edges_a = 64.0 edges. An edge count at the rate, not a BER measurement, and no TC value is in this record."
+      },
+      {
+        "record": "sim/channel-eye/records/20261208T052926Z-t16-landing/report.json.gz",
+        "field": "measurements[name=t01_bit_errors].worst_case.value",
+        "corner": "mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, 3 landing-capacitance units (0, 22.3, 29.946 fF)",
+        "scope": "CH",
+        "basis": "simulated single-corner physical-load screen, worst t01_bit_errors across 3 units",
+        "supporting_only": true,
+        "note": "Screen only (3 units at one PVT corner, physical receiver connection ch_device_load=1 plus landing capacitance, local backend), not PVT-FULL and not declared-load CH. All 3 units read 0 bit errors over 2540 compared samples (7 open phases). The earlier 45-corner nominal (20261205T112338Z-ch) and 180-corner spread (20261205T111232Z-ch-spread) records predate #499 and carry only the non-probative DOUT edge count; full PVT-FULL sampled-bit CH coverage is graded from 20261212T210051Z-ch and 20261212T211433Z-ch-spread."
+      },
+      {
+        "record": "sim/channel-eye/records/20261208T052926Z-t16-landing/report.json.gz",
+        "field": "measurements[name=t01_samples_compared].worst_case.value",
+        "corner": "mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, 3 landing-capacitance units (0, 22.3, 29.946 fF)",
+        "scope": "CH",
+        "basis": "simulated single-corner physical-load screen, t01_samples_compared per unit",
+        "supporting_only": true,
+        "note": "Screen only (3 units at one PVT corner, physical receiver connection ch_device_load=1 plus landing capacitance, local backend), not PVT-FULL and not declared-load CH. All 3 units read 0 bit errors over 2540 compared samples (7 open phases). The earlier 45-corner nominal (20261205T112338Z-ch) and 180-corner spread (20261205T111232Z-ch-spread) records predate #499 and carry only the non-probative DOUT edge count; full PVT-FULL sampled-bit CH coverage is graded from 20261212T210051Z-ch and 20261212T211433Z-ch-spread."
+      },
+      {
+        "record": "sim/channel-eye/records/20261212T210051Z-ch/rows.json",
+        "field": "rows.T-01.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, per-row verdict for T-01 (sampled-bit transfer at 1 Gb/s over nominal CH-3MM-RC on the DR-0034 cell)",
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C); diagnostic DOUT edge count is 57.0 on both lanes at every corner. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
+      },
+      {
+        "record": "sim/channel-eye/records/20261212T210051Z-ch/rows.json",
+        "field": "rows.T-01.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, failing T-01 corner-measurements of 1125 on nominal CH-3MM-RC",
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C); diagnostic DOUT edge count is 57.0 on both lanes at every corner. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
+      },
+      {
+        "record": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+        "field": "measurements[name=t01_bit_errors].max.value",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, maximum sampled bit errors across 45 nominal CH corners (both data lanes, best sampling phase)",
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C); diagnostic DOUT edge count is 57.0 on both lanes at every corner. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
+      },
+      {
+        "record": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+        "field": "measurements[name=t01_samples_compared].min.value",
+        "op": "==",
+        "value": 2540,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, minimum bit samples compared per corner across 45 nominal CH corners (127 UI x 20 phases)",
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C); diagnostic DOUT edge count is 57.0 on both lanes at every corner. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
+      },
+      {
+        "record": "sim/channel-eye/records/20261212T211433Z-ch-spread/rows.json",
+        "field": "rows.T-01.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs (180 units)",
+        "scope": "CH",
+        "basis": "simulated, per-row verdict for T-01 (sampled-bit transfer at 1 Gb/s over CH-3MM-RC at +-20 % R/C spread)",
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC at +-20 % R/C spread, kr/kc in {0.8, 1.2}, 100 fF far-end load, T-12 sensitivity grid) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 at all 180/180 units; t01_open_phases spans 5 (mos_ff/1.320V/-40C, kc = 0.8) to 11 (mos_ss/1.080V/125C, kc = 1.2); diagnostic DOUT edge count is 57.0 on both lanes at every unit."
+      },
+      {
+        "record": "sim/channel-eye/records/20261212T211433Z-ch-spread/rows.json",
+        "field": "rows.T-01.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs (180 units)",
+        "scope": "CH",
+        "basis": "simulated, failing T-01 corner-measurements of 4500 over +-20 % R/C spread",
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC at +-20 % R/C spread, kr/kc in {0.8, 1.2}, 100 fF far-end load, T-12 sensitivity grid) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 at all 180/180 units; t01_open_phases spans 5 (mos_ff/1.320V/-40C, kc = 0.8) to 11 (mos_ss/1.080V/125C, kc = 1.2); diagnostic DOUT edge count is 57.0 on both lanes at every unit."
+      },
+      {
+        "record": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+        "field": "measurements[name=t01_bit_errors].max.value",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs (180 units)",
+        "scope": "CH",
+        "basis": "simulated, maximum sampled bit errors across 180 CH spread units (both data lanes, best sampling phase)",
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC at +-20 % R/C spread, kr/kc in {0.8, 1.2}, 100 fF far-end load, T-12 sensitivity grid) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 at all 180/180 units; t01_open_phases spans 5 (mos_ff/1.320V/-40C, kc = 0.8) to 11 (mos_ss/1.080V/125C, kc = 1.2); diagnostic DOUT edge count is 57.0 on both lanes at every unit."
+      },
+      {
+        "record": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+        "field": "measurements[name=t01_samples_compared].min.value",
+        "op": "==",
+        "value": 2540,
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs (180 units)",
+        "scope": "CH",
+        "basis": "simulated, minimum bit samples compared per unit across 180 CH spread units (127 UI x 20 phases)",
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC at +-20 % R/C spread, kr/kc in {0.8, 1.2}, 100 fF far-end load, T-12 sensitivity grid) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 at all 180/180 units; t01_open_phases spans 5 (mos_ff/1.320V/-40C, kc = 0.8) to 11 (mos_ss/1.080V/125C, kc = 1.2); diagnostic DOUT edge count is 57.0 on both lanes at every unit."
       }
     ],
     "T-05": [
@@ -203,22 +301,100 @@
         "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). CH only (declared channel model CH-3MM-RC). Binding corner mos_tt/mixed/-40C, t09_dwell_over_a = 0.0 (no dwell above the level). This CH record superseded the 20261110T082948Z-ch and 20261111T235838Z-ch runs (both describe the pre-e47bb80 pad cell)."
       },
       {
-        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
-        "field": "rows.T-09.fail",
+        "record": "sim/channel-eye/records/20261206T084233Z-ch/report.json.gz",
+        "field": "corners[].measurements[t09_over_*]",
+        "aggregate": {
+          "name_prefix": "t09_over_",
+          "count": 180
+        },
+        "op": "<=",
+        "value": 0.25,
         "corner": "PVT-FULL, 45 nominal-channel corners",
         "scope": "CH",
-        "basis": "simulated nominal CH checks outside the archived T-09 limits",
-        "supporting_only": true,
-        "note": "On the DR-0034 pad, 20261205T112338Z-ch had a maximum excursion of 0.01895548 × VOS (undershoot on C) against the 0.25 peak limit. Maximum cumulative time beyond threshold was 0 s."
+        "basis": "simulated nominal CH peak overshoot over all 180 t09_over_* readings, fraction of VOS",
+        "setup": "CH",
+        "criterion": "peak",
+        "note": "Current DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal). Peak overshoot max 0.0154448 x VOS (mos_sf/1.08 V/-40 C) and undershoot max 0.01895548 x VOS (mos_fs/1.08 V/-40 C) against 0.25; longest single excursion 0 s across all 360 t09_longest_* readings (#501) against 400 ps (peaks bit-identical to 20261205T112338Z-ch, which recorded 0 s cumulative dwell)."
       },
       {
-        "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json",
-        "field": "rows.T-09.fail",
+        "record": "sim/channel-eye/records/20261206T084233Z-ch/report.json.gz",
+        "field": "corners[].measurements[t09_under_*]",
+        "aggregate": {
+          "name_prefix": "t09_under_",
+          "count": 180
+        },
+        "op": "<=",
+        "value": 0.25,
+        "corner": "PVT-FULL, 45 nominal-channel corners",
+        "scope": "CH",
+        "basis": "simulated nominal CH peak undershoot over all 180 t09_under_* readings, fraction of VOS",
+        "setup": "CH",
+        "criterion": "peak",
+        "note": "Current DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal). Peak overshoot max 0.0154448 x VOS (mos_sf/1.08 V/-40 C) and undershoot max 0.01895548 x VOS (mos_fs/1.08 V/-40 C) against 0.25; longest single excursion 0 s across all 360 t09_longest_* readings (#501) against 400 ps (peaks bit-identical to 20261205T112338Z-ch, which recorded 0 s cumulative dwell)."
+      },
+      {
+        "record": "sim/channel-eye/records/20261206T084233Z-ch/report.json.gz",
+        "field": "corners[].measurements[t09_longest_*]",
+        "aggregate": {
+          "name_prefix": "t09_longest_",
+          "count": 360
+        },
+        "op": "<=",
+        "value": 4e-10,
+        "corner": "PVT-FULL, 45 nominal-channel corners",
+        "scope": "CH",
+        "basis": "simulated nominal CH longest single excursion beyond threshold over all 360 t09_longest_* readings, s",
+        "setup": "CH",
+        "criterion": "single-excursion duration",
+        "note": "Current DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal). Peak overshoot max 0.0154448 x VOS (mos_sf/1.08 V/-40 C) and undershoot max 0.01895548 x VOS (mos_fs/1.08 V/-40 C) against 0.25; longest single excursion 0 s across all 360 t09_longest_* readings (#501) against 400 ps (peaks bit-identical to 20261205T112338Z-ch, which recorded 0 s cumulative dwell)."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
+        "field": "corners[].measurements[t09_over_*]",
+        "aggregate": {
+          "name_prefix": "t09_over_",
+          "count": 720
+        },
+        "op": "<=",
+        "value": 0.25,
         "corner": "PVT-FULL × four R/C pairs, 180 channel-spread corners",
         "scope": "CH",
-        "basis": "simulated spread CH checks outside the archived T-09 limits",
-        "supporting_only": true,
-        "note": "On the DR-0034 pad, 20261205T111232Z-ch-spread had a maximum excursion of 0.02096615 × VOS (undershoot on CB) against the 0.25 peak limit. Maximum cumulative time beyond threshold was 0 s. Formal CH grading of both records awaits citation in #435."
+        "basis": "simulated spread CH peak overshoot over all 720 t09_over_* readings, fraction of VOS",
+        "setup": "CH",
+        "criterion": "peak",
+        "note": "Current DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, +-20 % R/C spread). Peak overshoot max 0.01706802 x VOS and undershoot max 0.02096615 x VOS against 0.25; cumulative dwell beyond threshold is 0 s across all 1440 t09_dwell_* readings, bounding every single excursion to 0 s against 400 ps."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
+        "field": "corners[].measurements[t09_under_*]",
+        "aggregate": {
+          "name_prefix": "t09_under_",
+          "count": 720
+        },
+        "op": "<=",
+        "value": 0.25,
+        "corner": "PVT-FULL × four R/C pairs, 180 channel-spread corners",
+        "scope": "CH",
+        "basis": "simulated spread CH peak undershoot over all 720 t09_under_* readings, fraction of VOS",
+        "setup": "CH",
+        "criterion": "peak",
+        "note": "Current DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, +-20 % R/C spread). Peak overshoot max 0.01706802 x VOS and undershoot max 0.02096615 x VOS against 0.25; cumulative dwell beyond threshold is 0 s across all 1440 t09_dwell_* readings, bounding every single excursion to 0 s against 400 ps."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
+        "field": "corners[].measurements[t09_dwell_*]",
+        "aggregate": {
+          "name_prefix": "t09_dwell_",
+          "count": 1440
+        },
+        "op": "<=",
+        "value": 4e-10,
+        "corner": "PVT-FULL × four R/C pairs, 180 channel-spread corners",
+        "scope": "CH",
+        "basis": "simulated spread CH cumulative time beyond threshold over all 1440 t09_dwell_* readings (0 s upper bound on single excursion), s",
+        "setup": "CH",
+        "criterion": "single-excursion duration",
+        "note": "Current DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, +-20 % R/C spread). Peak overshoot max 0.01706802 x VOS and undershoot max 0.02096615 x VOS against 0.25; cumulative dwell beyond threshold is 0 s across all 1440 t09_dwell_* readings, bounding every single excursion to 0 s against 400 ps."
       },
       {
         "record": "sim/channel-eye/records/20261110T083756Z-tc/rows.json",
@@ -430,7 +606,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-15 (lane-to-lane skew at the RX input over the modeled channel)",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). This is the PVT leg; the Monte Carlo leg of the same row is the #398 re-run on the split cells (sim/mc/records/20261123T093311Z-t15/). A row fails if any record the manifest cites for it fails. Binding corner mos_sf/mixed/-40C, t15_ar_bf_short = -18.5 ps."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad nominal CH record 20261205T112338Z-ch. CH only (declared channel model CH-3MM-RC). This is the PVT leg; the Monte Carlo leg of the same row is the #398 re-run on the split cells (sim/mc/records/20261123T093311Z-t15/). A row fails if any record the manifest cites for it fails. Binding corner mos_sf/mixed/-40C, t15_ar_bf_short = -18.5 ps."
       },
       {
         "record": "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -440,7 +616,27 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-15 corner-measurements of 180",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). This is the PVT leg; the Monte Carlo leg of the same row is the #398 re-run on the split cells (sim/mc/records/20261123T093311Z-t15/). A row fails if any record the manifest cites for it fails. Binding corner mos_sf/mixed/-40C, t15_ar_bf_short = -18.5 ps."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad nominal CH record 20261205T112338Z-ch. CH only (declared channel model CH-3MM-RC). This is the PVT leg; the Monte Carlo leg of the same row is the #398 re-run on the split cells (sim/mc/records/20261123T093311Z-t15/). A row fails if any record the manifest cites for it fails. Binding corner mos_sf/mixed/-40C, t15_ar_bf_short = -18.5 ps."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "field": "rows.T-15.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, per-row verdict for T-15 (lane-to-lane skew at the RX input over the modeled channel) on the DR-0034 pad",
+        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. Binding corner mos_ss/1.32 V/125 C, t15_af_br_long = -9.70 ps against +-60 ps (50.30 ps margin). The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 720 T-15 checks (-12.34 ps worst at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2). CH only; item 6 statistical coverage is tracked separately."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "field": "rows.T-15.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, failing T-15 corner-measurements of 180 on the DR-0034 pad",
+        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. Binding corner mos_ss/1.32 V/125 C, t15_af_br_long = -9.70 ps against +-60 ps (50.30 ps margin). The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 720 T-15 checks (-12.34 ps worst at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2). CH only; item 6 statistical coverage is tracked separately."
       },
       {
         "record": "sim/mc/records/20261123T093311Z-t15/yield.json",
@@ -519,7 +715,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-16 (data-to-clock skew at the RX input over the modeled channel)",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). This is the PVT leg; the Monte Carlo leg of the same row is the #398 re-run on the split cells (sim/mc/records/20261123T093311Z-t16/). A row fails if any record the manifest cites for it fails. Binding corner mos_sf/mixed/-40C, t16_df_cr_short = 509.5 ps."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad declared-load spread record 20261205T111232Z-ch-spread. CH only (declared channel model CH-3MM-RC). This is the PVT leg; the Monte Carlo leg of the same row is the #398 re-run on the split cells (sim/mc/records/20261123T093311Z-t16/). A row fails if any record the manifest cites for it fails. Binding corner mos_sf/mixed/-40C, t16_df_cr_short = 509.5 ps."
       },
       {
         "record": "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -529,7 +725,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-16 corner-measurements of 360",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). This is the PVT leg; the Monte Carlo leg of the same row is the #398 re-run on the split cells (sim/mc/records/20261123T093311Z-t16/). A row fails if any record the manifest cites for it fails. Binding corner mos_sf/mixed/-40C, t16_df_cr_short = 509.5 ps."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad declared-load spread record 20261205T111232Z-ch-spread. CH only (declared channel model CH-3MM-RC). This is the PVT leg; the Monte Carlo leg of the same row is the #398 re-run on the split cells (sim/mc/records/20261123T093311Z-t16/). A row fails if any record the manifest cites for it fails. Binding corner mos_sf/mixed/-40C, t16_df_cr_short = 509.5 ps."
       },
       {
         "record": "sim/mc/records/20261123T093311Z-t16/yield.json",
@@ -569,34 +765,61 @@
         "basis": "simulated pre-layout, worst draw of data-to-clock deviation from half a UI at the RX input, ps"
       },
       {
-        "record": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/rows.json",
+        "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json",
         "field": "rows.T-16.verdict",
         "op": "==",
         "value": "pass",
-        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs, physical receiver load",
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs, declared 100 fF load",
         "scope": "CH",
-        "basis": "simulated, per-row verdict for T-16 (data-to-clock skew at the RX input over the modeled channel) on the DR-0034 cell",
-        "note": "Simulated, not measured. DR-0034 cell (XDp2 = diodevdd_2kv), physical receiver connection (ch_device_load 1), the implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes, cells included from design/. CH only (declared channel model CH-3MM-RC); no TC value. This is the single-instance SIM leg at the declared +-20 % channel R/C spread; the SIM-MC leg on this cell is #435's, so item 6 keeps T-16 a declared gap. The eight edges span 493.42-505.87 ps. The worst margin is 23.42 ps of the 30 ps (0.03 UI) target and 53.42 ps from the 60 ps (0.06 UI) fallback edge, at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long. The XDp2 change itself cost at most 1.14 ps of margin at the #251 screen corners against the pre-change cell (sim/channel-eye/records/20261205T072713Z-t16-xdp2-base-screen and .../20261205T075310Z-t16-xdp2-screen). The declared-load deck was screened, not swept. A row fails if any record the manifest cites for it fails."
+        "basis": "simulated, per-row verdict for T-16 (data-to-clock skew at the RX input over the modeled channel, declared 100 fF load) on the DR-0034 cell",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp2 = diodevdd_2kv, design/aib_pad_esd.spice 415582ef), declared 100 fF far-end load (ch_device_load=0, cfar=0.1p, T-12), implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes. CH only (declared channel model CH-3MM-RC); no TC value. Closing single-instance SIM leg at the declared +-20 % channel R/C spread (180 corners, 1440/1440 checks passing): the eight edges span 493.000-506.109 ps, with worst margin 23.00 ps against the 30 ps (0.03 UI) target and 53.00 ps against the 60 ps (0.06 UI) fallback at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long = 493.000 ps. Nominal CH (20261205T112338Z-ch, 45 corners) also passes with 24.63 ps margin (494.63 ps). The item 6 SIM-MC leg is graded separately below."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json",
+        "field": "rows.T-16.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs, declared 100 fF load",
+        "scope": "CH",
+        "basis": "simulated, failing T-16 corner-measurements of 1440 on the DR-0034 cell (declared 100 fF load)",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp2 = diodevdd_2kv, design/aib_pad_esd.spice 415582ef), declared 100 fF far-end load (ch_device_load=0, cfar=0.1p, T-12), implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes. CH only (declared channel model CH-3MM-RC); no TC value. Closing single-instance SIM leg at the declared +-20 % channel R/C spread (180 corners, 1440/1440 checks passing): the eight edges span 493.000-506.109 ps, with worst margin 23.00 ps against the 30 ps (0.03 UI) target and 53.00 ps against the 60 ps (0.06 UI) fallback at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long = 493.000 ps. Nominal CH (20261205T112338Z-ch, 45 corners) also passes with 24.63 ps margin (494.63 ps). The item 6 SIM-MC leg is graded separately below."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
+        "field": "measurements[name=t16_df_cf_long].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs, declared 100 fF load",
+        "scope": "CH",
+        "basis": "simulated, margin of the binding T-16 edge t16_df_cf_long to the 470-530 ps (0.03 UI) window at its worst unit (declared 100 fF load), s",
+        "note": "Simulated, not measured; pre-layout. DR-0034 cell (XDp2 = diodevdd_2kv, design/aib_pad_esd.spice 415582ef), declared 100 fF far-end load (ch_device_load=0, cfar=0.1p, T-12), implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes. CH only (declared channel model CH-3MM-RC); no TC value. Closing single-instance SIM leg at the declared +-20 % channel R/C spread (180 corners, 1440/1440 checks passing): the eight edges span 493.000-506.109 ps, with worst margin 23.00 ps against the 30 ps (0.03 UI) target and 53.00 ps against the 60 ps (0.06 UI) fallback at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long = 493.000 ps. Nominal CH (20261205T112338Z-ch, 45 corners) also passes with 24.63 ps margin (494.63 ps). The item 6 SIM-MC leg is graded separately below."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/rows.json",
+        "field": "rows.T-16.verdict",
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs, physical receiver cells only (cfar=0)",
+        "scope": "CH",
+        "basis": "simulated physical-load supporting grid, per-row verdict for T-16 on the DR-0034 cell (ch_device_load=1, cfar=0)",
+        "supporting_only": true,
+        "note": "Simulated, not measured; supporting physical-load evidence only (not T-16's closing declared-load leg). DR-0034 cell (XDp2 = diodevdd_2kv), physical receiver connection (ch_device_load=1, cfar=0: receiver cells alone without T-12's ratified 100 fF far-end load or pad landing), implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes, cells included from design/. CH only (CH-3MM-RC); no TC value. In this physical-receiver-only configuration across 180 corners, the eight edges span 493.42-505.87 ps with worst margin 23.42 ps of the 30 ps (0.03 UI) target and 53.42 ps from the 60 ps (0.06 UI) fallback edge at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long; the XDp2 change cost at most 1.14 ps at the #251 screen corners against the pre-change cell (sim/channel-eye/records/20261205T072713Z-t16-xdp2-base-screen and .../20261205T075310Z-t16-xdp2-screen). T-16's closing declared-load SIM leg is sim/channel-eye/records/20261205T111232Z-ch-spread/ (23.00 ps worst margin), and the item 6 SIM-MC leg is graded separately below."
       },
       {
         "record": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/rows.json",
         "field": "rows.T-16.fail",
-        "op": "==",
-        "value": 0,
-        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs, physical receiver load",
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs, physical receiver cells only (cfar=0)",
         "scope": "CH",
-        "basis": "simulated, failing T-16 corner-measurements of 1440 on the DR-0034 cell",
-        "note": "Simulated, not measured. DR-0034 cell (XDp2 = diodevdd_2kv), physical receiver connection (ch_device_load 1), the implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes, cells included from design/. CH only (declared channel model CH-3MM-RC); no TC value. This is the single-instance SIM leg at the declared +-20 % channel R/C spread; the SIM-MC leg on this cell is #435's, so item 6 keeps T-16 a declared gap. The eight edges span 493.42-505.87 ps. The worst margin is 23.42 ps of the 30 ps (0.03 UI) target and 53.42 ps from the 60 ps (0.06 UI) fallback edge, at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long. The XDp2 change itself cost at most 1.14 ps of margin at the #251 screen corners against the pre-change cell (sim/channel-eye/records/20261205T072713Z-t16-xdp2-base-screen and .../20261205T075310Z-t16-xdp2-screen). The declared-load deck was screened, not swept. A row fails if any record the manifest cites for it fails."
+        "basis": "simulated physical-load supporting grid, failing T-16 corner-measurements of 1440 on the DR-0034 cell (ch_device_load=1, cfar=0)",
+        "supporting_only": true,
+        "note": "Simulated, not measured; supporting physical-load evidence only (not T-16's closing declared-load leg). DR-0034 cell (XDp2 = diodevdd_2kv), physical receiver connection (ch_device_load=1, cfar=0: receiver cells alone without T-12's ratified 100 fF far-end load or pad landing), implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes, cells included from design/. CH only (CH-3MM-RC); no TC value. In this physical-receiver-only configuration across 180 corners, the eight edges span 493.42-505.87 ps with worst margin 23.42 ps of the 30 ps (0.03 UI) target and 53.42 ps from the 60 ps (0.06 UI) fallback edge at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long; the XDp2 change cost at most 1.14 ps at the #251 screen corners against the pre-change cell (sim/channel-eye/records/20261205T072713Z-t16-xdp2-base-screen and .../20261205T075310Z-t16-xdp2-screen). T-16's closing declared-load SIM leg is sim/channel-eye/records/20261205T111232Z-ch-spread/ (23.00 ps worst margin), and the item 6 SIM-MC leg is graded separately below."
       },
       {
         "record": "sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/report.json",
         "field": "measurements[name=t16_df_cf_long].worst_case.margin",
-        "op": ">=",
-        "value": 0,
-        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs, physical receiver load",
+        "corner": "PVT-FULL, 45 corners x 4 (kr, kc) channel spread pairs, physical receiver cells only (cfar=0)",
         "scope": "CH",
-        "basis": "simulated, margin of the binding T-16 edge t16_df_cf_long to the 470-530 ps (0.03 UI) window at its worst unit, s",
-        "note": "Simulated, not measured. DR-0034 cell (XDp2 = diodevdd_2kv), physical receiver connection (ch_device_load 1), the implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes, cells included from design/. CH only (declared channel model CH-3MM-RC); no TC value. This is the single-instance SIM leg at the declared +-20 % channel R/C spread; the SIM-MC leg on this cell is #435's, so item 6 keeps T-16 a declared gap. The eight edges span 493.42-505.87 ps. The worst margin is 23.42 ps of the 30 ps (0.03 UI) target and 53.42 ps from the 60 ps (0.06 UI) fallback edge, at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long. The XDp2 change itself cost at most 1.14 ps of margin at the #251 screen corners against the pre-change cell (sim/channel-eye/records/20261205T072713Z-t16-xdp2-base-screen and .../20261205T075310Z-t16-xdp2-screen). The declared-load deck was screened, not swept. A row fails if any record the manifest cites for it fails."
+        "basis": "simulated physical-load supporting grid, margin of the binding T-16 edge t16_df_cf_long to the 470-530 ps (0.03 UI) window (ch_device_load=1, cfar=0), s",
+        "supporting_only": true,
+        "note": "Simulated, not measured; supporting physical-load evidence only (not T-16's closing declared-load leg). DR-0034 cell (XDp2 = diodevdd_2kv), physical receiver connection (ch_device_load=1, cfar=0: receiver cells alone without T-12's ratified 100 fF far-end load or pad landing), implemented TX, aib_rx_data on the data lanes and aib_rx_inv on the clock lanes, cells included from design/. CH only (CH-3MM-RC); no TC value. In this physical-receiver-only configuration across 180 corners, the eight edges span 493.42-505.87 ps with worst margin 23.42 ps of the 30 ps (0.03 UI) target and 53.42 ps from the 60 ps (0.06 UI) fallback edge at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2, t16_df_cf_long; the XDp2 change cost at most 1.14 ps at the #251 screen corners against the pre-change cell (sim/channel-eye/records/20261205T072713Z-t16-xdp2-base-screen and .../20261205T075310Z-t16-xdp2-screen). T-16's closing declared-load SIM leg is sim/channel-eye/records/20261205T111232Z-ch-spread/ (23.00 ps worst margin), and the item 6 SIM-MC leg is graded separately below."
       },
       {
         "record": "sim/mc/records/20261208T151641Z-t16/record.json",
@@ -638,7 +861,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-17 (forwarded-clock duty-cycle distortion on clk and clkb)",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. The record declares CH (modeled channel CH-3MM-RC, nominal) with an ideal 50 % complementary 500 MHz stimulus; the spec row's scope is BOTH, so the TC half is not covered here. Binding corner mos_sf/mixed/-40C, t17_dcd_c = -1.14 %."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad clock-path record 20261205T101615Z. The record declares CH (modeled channel CH-3MM-RC, nominal) with an ideal 50 % complementary 500 MHz stimulus; the spec row's scope is BOTH, so the TC half is not covered here. Binding corner mos_sf/mixed/-40C, t17_dcd_c = -1.14 %."
       },
       {
         "record": "sim/clock-path/records/20261123T091724Z/rows.json",
@@ -648,7 +871,107 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-17 corner-measurements of 270",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. The record declares CH (modeled channel CH-3MM-RC, nominal) with an ideal 50 % complementary 500 MHz stimulus; the spec row's scope is BOTH, so the TC half is not covered here. Binding corner mos_sf/mixed/-40C, t17_dcd_c = -1.14 %."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad clock-path record 20261205T101615Z. The record declares CH (modeled channel CH-3MM-RC, nominal) with an ideal 50 % complementary 500 MHz stimulus; the spec row's scope is BOTH, so the TC half is not covered here. Binding corner mos_sf/mixed/-40C, t17_dcd_c = -1.14 %."
+      },
+      {
+        "record": "sim/clock-path/records/20261205T101615Z/rows.json",
+        "field": "rows.T-17.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, per-row verdict for T-17 (forwarded-clock duty-cycle distortion on clk and clkb) on the DR-0034 pad",
+        "note": "Simulated, not measured; pre-layout. CH record (20261205T101615Z): DR-0034 pad (415582ef), CH-3MM-RC nominal, 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %); binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (+2.586 pp margin)."
+      },
+      {
+        "record": "sim/clock-path/records/20261205T101615Z/rows.json",
+        "field": "rows.T-17.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, failing T-17 corner-measurements of 270 on the DR-0034 pad",
+        "note": "Simulated, not measured; pre-layout. CH record (20261205T101615Z): DR-0034 pad (415582ef), CH-3MM-RC nominal, 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %); binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (+2.586 pp margin)."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232548Z-l1/rows.json",
+        "field": "rows.T-17.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners x 5 (kr_l1, kc_l1) L1 RC points (225 units)",
+        "scope": "TC",
+        "basis": "simulated, per-row verdict for T-17 on TC L1 on-die RC loopback (CLK and CLKB at TX pad, DR-0034 pad)",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232548Z-l1/rows.json",
+        "field": "rows.T-17.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners x 5 (kr_l1, kc_l1) L1 RC points (225 units)",
+        "scope": "TC",
+        "basis": "simulated, failing T-17 corner-measurements of 1350 on TC L1 on-die RC loopback",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+        "field": "measurements[name=t17_dcd_c].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.080V/-40C, kc_l1=0.8 / kr_l1=1.2 (L1 on-die RC loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L1 binding margin on CLK (t17_dcd_c) to +-3 % DDR limit, ratio",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+        "field": "measurements[name=t17_dcd_cb].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.080V/-40C, kc_l1=0.8 / kr_l1=1.2 (L1 on-die RC loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L1 binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit, ratio",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232407Z-l2/rows.json",
+        "field": "rows.T-17.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated, per-row verdict for T-17 on TC L2 wire-bond loopback (reported separately; CLK and CLKB at TX pad, DR-0034 pad)",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232407Z-l2/rows.json",
+        "field": "rows.T-17.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated, failing T-17 corner-measurements of 270 on TC L2 wire-bond loopback (reported separately)",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+        "field": "measurements[name=t17_dcd_c].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.200V/125C (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L2 binding margin on CLK (t17_dcd_c) to +-3 % DDR limit (reported separately), ratio",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+        "field": "measurements[name=t17_dcd_cb].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.200V/125C (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L2 binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit (reported separately), ratio",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
       }
     ],
     "T-18": [
@@ -660,7 +983,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-18 (far-end RX eye width and height over PRBS-7)",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_ss/mixed/125C, t18_eye_height_ok_v = 0.480 V."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad nominal CH record 20261205T112338Z-ch. CH only (declared channel model CH-3MM-RC). Binding corner mos_ss/mixed/125C, t18_eye_height_ok_v = 0.480 V."
       },
       {
         "record": "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -670,7 +993,27 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-18 corner-measurements of 1845",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. CH only (declared channel model CH-3MM-RC). Binding corner mos_ss/mixed/125C, t18_eye_height_ok_v = 0.480 V."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad nominal CH record 20261205T112338Z-ch. CH only (declared channel model CH-3MM-RC). Binding corner mos_ss/mixed/125C, t18_eye_height_ok_v = 0.480 V."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "field": "rows.T-18.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, per-row verdict for T-18 (far-end RX eye width and height over PRBS-7) on the DR-0034 pad",
+        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 1845/1845 checks passing. CH only. Binding corner mos_ss/1.08 V/125 C, t18_eye_height_ok_v = 0.539 V against >= 0.09 V (448.95 mV margin). The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 7380 T-18 checks (0.538 V worst at mos_ss/1.08 V/125 C, kr 1.2 / kc 1.2)."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "field": "rows.T-18.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, failing T-18 corner-measurements of 1845 on the DR-0034 pad",
+        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 1845/1845 checks passing. CH only. Binding corner mos_ss/1.08 V/125 C, t18_eye_height_ok_v = 0.539 V against >= 0.09 V (448.95 mV margin). The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 7380 T-18 checks (0.538 V worst at mos_ss/1.08 V/125 C, kr 1.2 / kc 1.2)."
       }
     ],
     "T-19": [
@@ -782,7 +1125,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-26 (integrated supply energy per delivered bit over PRBS-7)",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only (declared channel model CH-3MM-RC). Binding corner mos_ff/mixed/125C, t26_energy_per_bit_simulated_j = 0.634 pJ/bit."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad nominal CH record 20261205T112338Z-ch. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only (declared channel model CH-3MM-RC). Binding corner mos_ff/mixed/125C, t26_energy_per_bit_simulated_j = 0.634 pJ/bit."
       },
       {
         "record": "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -792,7 +1135,27 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-26 corner-measurements of 180",
-        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). The diodevdd_2kv rerun is open in #435. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only (declared channel model CH-3MM-RC). Binding corner mos_ff/mixed/125C, t26_energy_per_bit_simulated_j = 0.634 pJ/bit."
+        "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad nominal CH record 20261205T112338Z-ch. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only (declared channel model CH-3MM-RC). Binding corner mos_ff/mixed/125C, t26_energy_per_bit_simulated_j = 0.634 pJ/bit."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "field": "rows.T-26.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, per-row verdict for T-26 (integrated supply energy per delivered bit over PRBS-7) on the DR-0034 pad",
+        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only. Headline at mos_tt/1.20 V/27 C is 0.525 pJ/bit; worst-case binding corner is mos_ff/1.32 V/125 C, t26_energy_per_bit_simulated_j = 0.707 pJ/bit against <= 1 pJ/bit. The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 720 T-26 checks (0.769 pJ/bit simulated worst at mos_ff/1.32 V/125 C, kr 1.2 / kc 1.2)."
+      },
+      {
+        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "field": "rows.T-26.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, failing T-26 corner-measurements of 180 on the DR-0034 pad",
+        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only. Headline at mos_tt/1.20 V/27 C is 0.525 pJ/bit; worst-case binding corner is mos_ff/1.32 V/125 C, t26_energy_per_bit_simulated_j = 0.707 pJ/bit against <= 1 pJ/bit. The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 720 T-26 checks (0.769 pJ/bit simulated worst at mos_ff/1.32 V/125 C, kr 1.2 / kc 1.2)."
       }
     ],
     "T-27": [
@@ -862,20 +1225,20 @@
     "T-29": [
       {
         "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
-        "field": "tests[name=l1_round_trip_ddr].status",
+        "field": "tests[name=dig_loop_round_trip_ddr].status",
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: PRBS-7 round trip with the datapath's loopback select on",
-        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at l1 = 0. Independent group OE remains an open RTL check (#484).",
+        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at dig_loop = 0. Independent group OE remains an open RTL check (#484).",
         "supporting_only": true
       },
       {
         "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
-        "field": "tests[name=l1_ignores_rx_wire].status",
+        "field": "tests[name=dig_loop_ignores_rx_wire].status",
         "corner": "n/a (function)",
         "scope": "TC",
         "basis": "RTL simulation, N = 20: a decoy on rx_wire corrupts the round trip with the select off and not with it on",
-        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at l1 = 0. Independent group OE remains an open RTL check (#484).",
+        "note": "Supporting evidence for the digital bypass. Both electrical paths sample rx_wire at dig_loop = 0. Independent group OE remains an open RTL check (#484).",
         "supporting_only": true
       },
       {

@@ -17,9 +17,30 @@ on the pad cell that predates the XResd change in `e47bb80` and DR-0031 (`dpante
 closure rule provisional.
 
 Item `6.analog` cites the 2026-12-10 T-13 and T-14 records (both unmet on the pooled gate), declares gaps for T-15 (statistical coverage open) and for T-16
-(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The T-15 and T-16 requests enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Issue #524 tracks resistor and diode mismatch (T-15 and T-16). Layout-dependent 20-lane column skew and process sigma off typical mean are declared not covered, with their reasons, in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) (#541 and #542; "What #535 left declared" below). T-19 fails because the adopted
+(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The recorded T-15 and T-16 fixed-corner pair campaigns enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Issue #524 tracks resistor and diode mismatch (T-15 and T-16). Layout-dependent 20-lane column skew and process sigma off typical mean are declared not covered, with their reasons, in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) (#541 tracks the column bench; the second is a declared signoff gap by the DR-0039 addendum; "What #535 left declared" below). T-19 fails because the adopted
 cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
 ss/sf corners. Issue #190 tracks the output stage.
+
+## T-15 and T-16 resistor mismatch (#524)
+
+`request_t15_rmm.json` and `request_t16_rmm.json` select MOS and poly-resistor
+mismatch on the modeled CH-3MM-RC channel. Each request keeps its MOS-only
+bench, seed and per-corner 7σ window. The grid covers tt, ss, ff, sf and fs
+at 1.08, 1.20 and 1.32 V and −40, 27 and 125 °C. T-15 requests 200 draws per
+corner against ±60 ps. T-16 requests 1,000 against ±30 ps. Both campaigns
+await batch records. The wire-bond test configuration is outside their scope.
+
+In IHP-Open-PDK v0.3.0, `res_typ_mismatch`, `res_wcs_mismatch` and
+`res_bcs_mismatch` load `resistors_mod_mismatch.lib`. Its `rppd` subcircuit
+varies sheet resistance, width and length per instance, including the TX
+series resistors `XRsp`/`XRsn` and the pad resistor `XResd`. The pad clamp
+`diodevdd_2kv` uses fixed diode models in `sg13g2_esd.lib`. The sections in
+`cornerDIO.lib` apply to the Schottky device. The PDK provides no per-instance
+pad-diode mismatch model. [Upstream model and reporting gap](https://github.com/2AMLogic/klayout-tools/issues/9479)
+
+Run each request on a batch-enabled host with `--backend batch --wait-for-capacity 600`.
+Use the one-sided 95% upper bound on each corner's sample sigma for the
+graded margin (`limit − |mean| − 7 × upper_sigma`, DR-0037).
 
 ## Method
 
@@ -242,11 +263,11 @@ All observed skews are within ±60 ps (`rr` ranges from -12.6 to +12.9 ps), and 
 
 ### What #535 left declared: layout-dependent column skew and process sigma off typical mean (DR-0038)
 
-Issue #535 asked for a record covering the two parts the array bound assumes away, or a stated reason why neither can be covered. Neither has a record; [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) is the stated reason for both, and the T-15 gap in `signoff/block-manifest.json` keeps declaring them, with #541 (the extracted column-skew bench) and #542 (process sigma off typical mean) as their open trackers.
+Issue #535 asked for a record covering the two parts the array bound assumes away, or a stated reason why neither can be covered. Neither has a record; [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) is the stated reason for both, and the T-15 gap in `signoff/block-manifest.json` keeps declaring them: #541 (the extracted column-skew bench) tracks the first, and the second, process sigma off typical mean, is a declared signoff gap by the operator ruling of 2026-12-10 (the [DR-0039 addendum](../../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md), which ended #542).
 
 **Layout-dependent skew across the physical column remains unmeasured.** The klt 0.9.0 reproduction stopped at netlist load (`layout/pex/README.md`, defect 2). #525 moved the pin to 0.10.0, which contains the diode fix (klayout-tools PR 5506) and lifts the one-top limit (PR 5523). #226 tracks verifying the fix and replaying the extracted legs. #541 tracks the T-15 link bench with both ends extracted, lanes on the shared extracted rail and pad nets declared `--critical-net`. The committed layout is mirror-symmetric about the column centre and every non-clock slot holds the same cell (`layout/README.md`), so no drawn gradient runs along the on-cell data path; the rail impedance from the feed to lane *i* (which depends on a feed topology `layout/` does not yet define), neighbour coupling at the column edges and the route from the data path to each `DIN` stub are what only that bench can show.
 
-**Process sigma off typical mean: the PDK does not define it.** In PDK v0.3.0 the process-statistical sections (`mos_tt_stat`, `res_typ_stat`, `dio_tt_stat`) are centred at typical mean. For MOS parameters with well-formed `gauss` calls, ngspice samples at |`_norm`|·`a`. The poly resistors sample at their stated spread. Schottky scaling is a library observation because the lane contains no Schottky instance. The malformed pmos `muew` call freezes that parameter in the `-proc` draws. The two probes reproduce the sampling behaviour. The direction and size of any timing bias remain unmeasured (DR-0038 decision 2, #542).
+**Process sigma off typical mean: the PDK does not define it.** In PDK v0.3.0 the process-statistical sections (`mos_tt_stat`, `res_typ_stat`, `dio_tt_stat`) are centred at typical mean. For MOS parameters with well-formed `gauss` calls, ngspice samples at |`_norm`|·`a`. The poly resistors sample at their stated spread. Schottky scaling is a library observation because the lane contains no Schottky instance. The malformed pmos `muew` call freezes that parameter in the `-proc` draws. The two probes reproduce the sampling behaviour. The direction and size of any timing bias remain unmeasured (DR-0038 decision 2, #542). [DR-0039](../../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md) states the three questions #542 owns, off-typical sigma, the |`_norm`|·`a` sampling scale and the frozen `muew`, and routes them to the operator. The operator ruled on 2026-12-10 to accept the three as declared signoff gaps under PDK v0.3.0 (option `a`; the [DR-0039 addendum](../../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md)), so the off-typical sigma stays unmeasured and the gap stays declared.
 
 The fixed-corner mismatch runs pass the 7σ gate with a **+6.35 ps** minimum for rise/rise
 at `ss/1.080V/-40C` using the one-sided 95 % upper bound on sigma. The diagnostic

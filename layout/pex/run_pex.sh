@@ -6,7 +6,7 @@
 #   layout/pex/run_pex.sh probe          the one-corner local reproduction of the two
 #                                        tool defects that block the delta legs
 #   layout/pex/run_pex.sh delta          the PVT-FULL delta campaign on the batch fleet
-#                                        -- NEVER COMPLETED, see README "Status"
+#                                        (records/20261210T210852Z is the campaign)
 #
 # Each mode writes ONE append-only record under layout/pex/records/<UTC>/ and refuses
 # to overwrite an existing one. `extract` and `probe` are single-unit local runs (one

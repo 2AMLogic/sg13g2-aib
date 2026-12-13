@@ -11,7 +11,7 @@ module tb_datapath #(
     input  wire         clk,
     input  wire         rst_n,
     input  wire         sdr,
-    input  wire         l1,
+    input  wire         dig_loop,
     input  wire         decoy,
     input  wire         ext_en,
     input  wire [N-1:0] ext_wire,
@@ -25,7 +25,7 @@ module tb_datapath #(
     assign #2.5 rx_clk = clk;
     wire [N-1:0] rx_wire = ext_en ? ext_wire : (decoy ? ~tx_wire : tx_wire);
 
-    aib_datapath #(.N(N)) dut (.clk(clk), .rx_clk(rx_clk), .rst_n(rst_n), .sdr(sdr), .l1(l1),
+    aib_datapath #(.N(N)) dut (.clk(clk), .rx_clk(rx_clk), .rst_n(rst_n), .sdr(sdr), .dig_loop(dig_loop),
                                .tx_d0(tx_d0), .tx_d1(tx_d1), .tx_wire(tx_wire),
                                .rx_wire(rx_wire), .rx_q0(rx_q0), .rx_q1(rx_q1));
 endmodule

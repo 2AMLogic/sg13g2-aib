@@ -14,16 +14,17 @@ timing is item 5, not this item. No timing, area or power claim is made from it.
 | `synth/aib_channel_dir.report.json` | the report it produced (verbatim) |
 | `synth/aib_channel_dir.sta_clk.json`, `.sta_rx_clk.json` | the item 5 `klt sta` requests on this netlist, one per clock (netlist estimate) |
 | `synth/aib_channel_dir.sta_clk_input.json`, `.sta_clk_input_neg.json` | the post-route input-path `klt sta` request and its negative control (DR-0024 point 3, #247; see `signoff/README.md`) |
-| `synth/.klt/synthesize/<run_id>/` | the run's netlist `aib_channel_dir_synth.v`, `.ys` script |
+| `synth/.klt/synthesize/<run_id>/` | the netlist `aib_channel_dir_synth.v`, Yosys script `synth_aib_channel_dir.ys`, ABC script `abc_stime_capture.script` and constraints `aib_channel_dir_abc.constr` |
 
-**Revision.** Synthesized from `main` @ `e3bd0f8` for #247 (the first synthesis with the
-remap in). `rtl/shift_redundancy.v` (last commit
+**Revision.** The first synthesis with the T-05 remap used RTL from `e3bd0f8` for #247.
+The current netlist uses the RTL from `4bd0166`, which renamed the digital loopback
+select from `l1` to `dig_loop` for #181. `rtl/shift_redundancy.v` (last commit
 `3ca54aa4913076cbca5de4c19fa19a0ac6419277`) is instantiated through `rtl/aib_channel_dir.v`.
 The run holds 682 instances (176 flops: 22 wires x 4 x {TX, RX}) and no latch, combinational
 loop or multi-driven net; abc's own pre-layout estimate puts `tx_remap` at 803 ps and
-`rx_remap` at 831 ps, the two longest combinational blocks. The previous netlist (top
-`aib_datapath`, N = 20, run `run-2080128096…`, 262 instances) predates the remap and is
-replaced, not kept: every item that cited it was re-cited on this one.
+`rx_remap` at 831 ps, the two longest combinational blocks. The first remap synthesis
+replaced the 262-instance `aib_datapath` netlist (N = 20, run `run-2080128096…`) in
+all signoff citations.
 
 **Regenerate and check** (needs the PDK and `yosys`; see `signoff/README.md`):
 
@@ -32,7 +33,8 @@ export PDK_ROOT=<path containing ihp-sg13g2>
 uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" klt synthesize \
   design/synth/aib_channel_dir.synth.json --pdk ihp-sg13g2 --format json \
   > design/synth/aib_channel_dir.report.json
-# keep only the new design/synth/.klt/synthesize/<run_id>/ (the .v, .ys and .constr; drop *.log), delete older run dirs
+# Keep only aib_channel_dir_synth.v, synth_aib_channel_dir.ys, aib_channel_dir_abc.constr
+# and abc_stime_capture.script in the new run directory. Remove older run directories.
 python3 -I scripts/ci/check_design_sources.py --regenerate
 ```
 
@@ -81,11 +83,12 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   PVT-FULL as the schematic estimate, 20.3 / 23.5 / 30.8 fF of it the secondary clamp. On the
   same pad, the positive 0.5 A T-25 pulse takes PADI to 2.338 V powered and 1.138 V unpowered
   against 3.5 V, with 23.4 mA in `XDp2` (`sim/esd-transient/records/20261205T073253Z/`);
-  it took 6.346 V and 5.146 V on the antenna diode. T-16's single-instance SIM leg keeps
-  23.42 ps of margin at the channel R/C spread on this cell
-  (`sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/`; that deck carries no pad
-  landing, which costs the binding corner a further 0.35-0.44 ps). `XResd` is `w=2u l=1u` (#251; the `l=2u` in `design/aib_pad_esd_2kv.spice`
-  predates it). Layout is stale against this cell (#435).
+  it took 6.346 V and 5.146 V on the antenna diode. Across the four channel R/C pairs,
+  T-16 has 23.42 ps of margin with the physical receiver connected (`ch_device_load=1`,
+  no landing) and 23.00 ps with the declared 100 fF load (`ch_device_load=0`).
+  [DR-0034](../spec/decisions/0034-secondary-diode-xdp2.md) links both grids. Item 5 cites the declared 100 fF spread.
+  `XResd` is `w=2u l=1u` (#251). The `l=2u` in `design/aib_pad_esd_2kv.spice`
+  predates it. Layout is stale against this cell (#523).
 - `aib_pad_esd` (#251): `XResd` is `w=2u l=1u` (was `l=2u`). On the earlier antenna-diode pad, the channel-bench T-16 margin at the
   declared kr = kc = 1.2 corner was 1.331 ps; with this change the worst margin over PVT-FULL x the four
   (kr, kc) spread pairs is 19.92 ps. T-08 (min margin bound 42.86 ohm) and T-24 (worst 96.42 fF) are unchanged
@@ -99,12 +102,10 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   resistor size by comparing the generator table against this netlist on every push
   (`python3 -I layout/gen_io_column.py --check`).
 
-Known open points: T-24's total pin load (the schematic estimate is 86.57 fF; DR-0031's
-first-order sum with the pad landing is about 109 fF, and no extraction or clock-pin sweep
-exists. What that estimate costs T-16 is measured at the binding corner,
-`sim/channel-eye/records/20261208T052926Z-t16-landing/`: 22.98 ps of the 30 ps target at
-108.9 fF against the grid's 23.42 ps without a landing, so no number moves;
-`spec/channel-model.md`) and T-16's mismatch leg on this cell (DR-0034; #435). DR-0017 states the original
+T-24's data RX schematic estimate is 86.57 fF. Adding the estimated landing
+brings it to 108.9 fF. At that load the [T-16 landing screen](../sim/channel-eye/records/20261208T052926Z-t16-landing/rows.json)
+retains 22.98 ps of margin at the binding corner. The clock-pin sweep is open,
+and #551 tracks the extracted data-pin measurement. DR-0017 states the original
 T-24/T-25 trade. The forwarded-clock alignment (DLL) is out of scope.
 
 ## Receive split (#398): the data lanes take the supply-referenced receiver
@@ -130,8 +131,10 @@ lanes (and the spares, which are data-lane spares). The study's variant-d measur
 this split; the landed re-run reproduces it (below).
 
 **Recorded results on the #398 receiver split.** The channel, clock-path and RX skew
-simulations below used the antenna-diode pad. The DR-0031 data RX now peaks at 55.80 fF on T-24.
-The channel, clock and skew measurements on the promoted assembly await #435.
+simulations below used the antenna-diode pad. The DR-0031 data RX peaked at 55.80 fF on T-24.
+The [promoted-pad evidence review](../spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
+compares channel, clock and mismatch records on both later pads. On both pads, the T-15 and T-16
+controls with 500 fF behind `XResd` missed the seed.
 
 | Quantity | Result | Record |
 |---|---|---|

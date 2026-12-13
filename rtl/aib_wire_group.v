@@ -46,7 +46,7 @@ module aib_wire_group #(
     wire [N-1:0] tx_wire;
 
     aib_datapath #(.N(N)) u_datapath (
-        .clk(clk), .rx_clk(rx_clk), .rst_n(rst_n), .sdr(sdr), .l1(dig_loop),
+        .clk(clk), .rx_clk(rx_clk), .rst_n(rst_n), .sdr(sdr), .dig_loop(dig_loop),
         .tx_d0(tx_d0), .tx_d1(tx_d1), .tx_wire(tx_wire),
         .rx_wire(rx_pin), .rx_q0(rx_q0), .rx_q1(rx_q1));
 

@@ -9,8 +9,12 @@ python3 -I drops this directory from sys.path, hence the insert below (the
 check_record_not_ignored.py idiom).
 """
 import contextlib
+import gzip
 import io
 import json
+import os
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -200,6 +204,30 @@ class PvtFullTableTests(unittest.TestCase):
         self.assertEqual(e["name"], "ss")
         self.assertEqual(e["sections"][0], {"lib": self.pvt.LIB_MOS, "section": "mos_ss_mismatch"})
         self.assertEqual([s["section"] for s in e["sections"][1:]], ["res_wcs", "dio_ss"])
+
+    def test_pair_skew_resistor_mismatch_requests(self):
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        import gen_mc
+        files = gen_mc.outputs()
+        for row in ("t15", "t16"):
+            with self.subTest(row=row):
+                expected = json.loads(files[gen_mc.HERE / f"request_{row}.json"])
+                for corner in expected["corners"]["process"]:
+                    corner["sections"][1]["section"] += "_mismatch"
+                actual = json.loads(files[gen_mc.HERE / f"request_{row}_rmm.json"])
+                self.assertEqual(actual, expected)
+                self.assertEqual(self.pvt.check_corners(actual["corners"]), [])
+
+    def test_mismatch_sections_must_match_family_and_corner(self):
+        grid = self.pvt.corners(["vddio"], mismatch=True, res_mismatch=True, only=("ss",))
+        sections = grid["process"][0]["sections"]
+        sections[1]["section"] = "res_typ_mismatch"
+        self.assertTrue(self.pvt.check_corners(grid))
+        sections[1]["section"] = "res_wcs_mismatch"
+        sections[2]["section"] = "dio_ss_mismatch"
+        self.assertTrue(self.pvt.check_corners(grid))
+        with self.assertRaises(ValueError):
+            self.pvt.process(stat=True, res_mismatch=True)
 
     def test_diode_follows_the_mos_corner(self):
         # sim/README.md: the resistor and diode sections follow the MOS corner
@@ -663,11 +691,11 @@ class ClkPairStructureTests(unittest.TestCase):
     SCRIPT = REPO / "sim/clock-path/check_clk_pair.py"
     FILES = ("design/aib_tx_clk.spice", "design/aib_rx_clk.spice", "sim/clock-path/tb_clock_path.cir")
 
-    def check(self, rel=None, old=None, new=None, edits=()):
+    def check(self, rel=None, old=None, new=None, edits=(), error=None):
         edits = list(edits) + ([(rel, old, new)] if rel else [])
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
-            for f in self.FILES:
+            for f in set(self.FILES) | {r for r, _, _ in edits}:
                 (root / f).parent.mkdir(parents=True, exist_ok=True)
                 text = (REPO / f).read_text()
                 for r, o, n in edits:
@@ -675,7 +703,10 @@ class ClkPairStructureTests(unittest.TestCase):
                         self.assertIn(o, text)
                         text = text.replace(o, n)
                 (root / f).write_text(text)
-            return run(self.SCRIPT, "--root", root).returncode
+            result = run(self.SCRIPT, "--root", root)
+            if error:
+                self.assertIn(error, result.stderr)
+            return result.returncode
 
     def test_committed_netlists_pass(self):
         self.assertEqual(self.check(), 0)
@@ -719,6 +750,107 @@ class ClkPairStructureTests(unittest.TestCase):
             (self.TB, "vdd_rx 0 aib_rx_clk", "vdd_rx 0 aib_rx_clk m=1"),
             (self.TB, "Xlcb  txpcb rxpcb 0 link", "Xlcb  txpcb rxpc 0 link")]), 1)
 
+    def test_tc_loopback_decks_pass_and_detect_cut_leg(self):
+        for rel in ("sim/clock-path/tb_clock_path_l1.cir", "sim/clock-path/tb_clock_path_l2.cir"):
+            with tempfile.TemporaryDirectory() as t:
+                root = Path(t)
+                for f in (*self.FILES, rel):
+                    (root / f).parent.mkdir(parents=True, exist_ok=True)
+                    (root / f).write_text((REPO / f).read_text())
+                self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 0, rel)
+                text = (root / rel).read_text()
+                self.assertIn("Xlcb  txpcb rxpcb 0 link", text)
+                (root / rel).write_text(text.replace("Xlcb  txpcb rxpcb 0 link", "Xlcb  txpcb nc 0 link"))
+                self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 1, rel)
+
+    def test_open_path_inside_link_subckt_fails(self):
+        cases = (
+            ("l2_removed_lw2", "sim/clock-path/tb_clock_path_l2.cir",
+             (("Lw2   mid rxp 2n\n", ""),)),
+            ("l2_opened_lw2_node", "sim/clock-path/tb_clock_path_l2.cir",
+             (("Lw2   mid rxp 2n", "Lw2   mid nc 2n"),)),
+            ("l2_grounded_series_wires", "sim/clock-path/tb_clock_path_l2.cir",
+             (("Lw1   txp mid 2n", "Lw1   txp gnd 2n"),
+              ("Lw2   mid rxp 2n", "Lw2   gnd rxp 2n"))),
+            ("l1_cut_internal_channel", "sim/clock-path/tb_clock_path_l1.cir",
+             (("Xrt txp rxp gnd chan_rlc", "Xrt txp nc gnd chan_rlc"),)),
+        )
+        for label, rel, edits in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as t:
+                root = Path(t)
+                for f in (*self.FILES, rel):
+                    (root / f).parent.mkdir(parents=True, exist_ok=True)
+                    (root / f).write_text((REPO / f).read_text())
+                self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 0, label)
+                text = (root / rel).read_text()
+                for old, new in edits:
+                    self.assertIn(old, text, label)
+                    text = text.replace(old, new)
+                (root / rel).write_text(text)
+                self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 1, label)
+
+    def test_conditional_wiring_cannot_establish_continuity(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        for wire in ("Lw2   mid rxp 2n", "Xlcb  txpcb rxpcb 0 link"):
+            with self.subTest(wire=wire):
+                self.assertEqual(self.check(deck, wire, f".if (0)\n{wire}\n.endif",
+                                            error="unsupported conditional .if"), 1)
+
+    def test_parameterized_wire_section_needs_a_series_path(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        for params in ("r=1Meg", "params: r=1Meg", "r = 1Meg"):
+            for wire, expected in (("Lseries a b 2n\n", 0), ("", 1)):
+                with self.subTest(params=params, wire=wire):
+                    section = f".subckt section a b ref {params}\n{wire}Rsh b ref {{r}}\n.ends section"
+                    self.assertEqual(self.check(edits=[
+                        (deck, "Lw2   mid rxp 2n", f"Xw2 mid rxp gnd section {params}"),
+                        (deck, ".ends link", f".ends link\n{section}"),
+                    ]), expected)
+
+    def test_nested_wire_section_shadows_the_deck_definition(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        outer = ".subckt section a b ref\nLouter a b 2n\n.ends section"
+        for wire, expected in (("Linner a b 2n\n", 0), ("", 1)):
+            with self.subTest(wire=wire):
+                inner = f".subckt section a b ref\n{wire}Rsh b ref 1Meg\n.ends section"
+                self.assertEqual(self.check(edits=[
+                    (deck, "Lw2   mid rxp 2n", "Xw2 mid rxp gnd section"),
+                    (deck, ".ends link", f"{inner}\n.ends link\n{outer}"),
+                ]), expected)
+
+    def test_controlled_voltage_source_cannot_establish_wire_continuity(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        wire = "Lw2   mid rxp 2n"
+        for source in ("Ebuf mid gnd rxp gnd 1", "Ebuf rxp gnd mid gnd 1"):
+            with self.subTest(source=source):
+                self.assertEqual(self.check(deck, wire, source), 1)
+
+    def test_transmission_line_cannot_establish_wire_continuity(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        for rx_return in ("nc", "gnd"):
+            for line in (f"Twire mid gnd rxp {rx_return} Z0=50 TD=1n",
+                         f"Owire mid gnd rxp {rx_return} lossy\n.model lossy LTRA(R=1 L=1u C=1n LEN=1)"):
+                with self.subTest(line=line):
+                    self.assertEqual(self.check(deck, "Lw2   mid rxp 2n", line,
+                                                error="cannot verify continuity"), 1)
+
+    def test_unresolved_wire_section_cannot_establish_continuity(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        # L1 includes chan_rlc, but the standalone wire-bond model in L2 does not.
+        self.assertEqual(self.check(deck, "Lw2   mid rxp 2n", "Xw2 mid rxp gnd chan_rlc",
+                                    error="cannot verify continuity"), 1)
+
+    def test_inline_comments_preserve_link_ports_and_instances(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        for marker in (";", "$", "//"):
+            with self.subTest(marker=marker):
+                self.assertEqual(self.check(edits=[
+                    (deck, ".subckt link txp rxp gnd",
+                     f".subckt link txp rxp gnd {marker} txp drives rxp"),
+                    (deck, "Xlcb  txpcb rxpcb 0 link",
+                     f"Xlcb  txpcb rxpcb 0 {marker} clock leg\n+ link {marker} model"),
+                ]), 0)
+
 
 class TxSkewPadWiringTests(unittest.TestCase):
     """The top-level T-13/T-14 TX skew benches drive aib_pad_esd's PAD pin (the TX cells'
@@ -755,6 +887,180 @@ class TxSkewPadWiringTests(unittest.TestCase):
         tx, pad, padi = self.wiring(text)
         self.assertIn("padi_a", tx)
         self.assertNotIn("padi_a", pad)
+
+
+class BatchRecordLostShardTests(unittest.TestCase):
+    HARNESS = REPO / "sim/harness/batch_record.sh"
+
+    @staticmethod
+    def _ok_corner(corner_id="mos_tt/1.200V/27C"):
+        return {
+            "corner_id": corner_id,
+            "status": "pass",
+            "runtime_s": 12.0,
+            "engine_exit_code": 0,
+            "diagnostics": [],
+            "measurements": [
+                {
+                    "name": "t01_bit_errors",
+                    "status": "pass",
+                    "value": 0.0,
+                    "margin": 0.0,
+                },
+            ],
+        }
+
+    @staticmethod
+    def _err_corner(
+        code,
+        message,
+        corner_id="mos_ss/1.080V/125C",
+        engine_exit_code=None,
+        runtime_s=0.0,
+    ):
+        return {
+            "corner_id": corner_id,
+            "status": "error",
+            "runtime_s": runtime_s,
+            "engine_exit_code": engine_exit_code,
+            "diagnostics": [{"severity": "error", "code": code, "message": message}],
+            "measurements": [
+                {
+                    "name": "t01_bit_errors",
+                    "status": "error",
+                    "value": None,
+                    "margin": None,
+                },
+            ],
+        }
+
+    @contextlib.contextmanager
+    def _run_harness(self, corners, stub_rc=4):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdk = root / "pdk"
+            (pdk / "ihp-sg13g2/libs.tech/ngspice").mkdir(parents=True)
+            work_parent = root / "worktmp"
+            work_parent.mkdir()
+
+            fam = root / "fam"
+            fam.mkdir()
+            (fam / "request.json").write_text(json.dumps({
+                "netlist": "tb_stub.cir",
+                "measurements": [{"name": "t01_bit_errors", "spec_row": "T-01"}],
+            }))
+            (fam / "tb_stub.cir").write_text("* stub netlist\n")
+            (fam / "gen_stub.py").write_text("import sys; sys.exit(0)\n")
+
+            stub_report = root / "stub_report.json.gz"
+            report = {
+                "status": "fail",
+                "corner_count": len(corners),
+                "passed": sum(c["status"] == "pass" for c in corners),
+                "errored": sum(c["status"] == "error" for c in corners),
+                "environment": {
+                    "remote": {
+                        "job_id": "klt-sim-stub",
+                        "runner_klt_version": "0.10.0",
+                    },
+                },
+                "corners": corners,
+            }
+            with gzip.open(stub_report, "wt", encoding="utf-8") as fh:
+                json.dump(report, fh)
+
+            uvx = root / "uvx.sh"
+            uvx.write_text(
+                "set -euo pipefail\n"
+                "out_dir='' ; report_out='' ; prev=''\n"
+                "for a in \"$@\"; do\n"
+                "  [[ \"${prev}\" == '-o' ]] && out_dir=\"${a}\"\n"
+                "  [[ \"${prev}\" == '--report-out' ]] && report_out=\"${a}\"\n"
+                "  prev=\"${a}\"\n"
+                "done\n"
+                "if [[ -n \"${out_dir}\" ]]; then\n"
+                "  mkdir -p \"${out_dir}\"\n"
+                "  printf 'shard-state\\n' > \"${out_dir}/resume_state.json\"\n"
+                "fi\n"
+                "if [[ -n \"${report_out}\" ]]; then\n"
+                "  cp \"${STUB_REPORT}\" \"${report_out}\"\n"
+                "fi\n"
+                "exit \"${STUB_RC:-4}\"\n"
+            )
+            # Bash can read the stub even on a noexec temporary filesystem.
+            bash_env = root / "bash_env"
+            bash_env.write_text('uvx() { bash "$STUB_UVX" "$@"; }\n')
+
+            env = os.environ.copy()
+            env.pop("CHANNEL_EYE_WORK", None)
+            env.pop("CHANNEL_EYE_RESUME", None)
+            env["BASH_ENV"] = str(bash_env)
+            env["STUB_UVX"] = str(uvx)
+            env["PDK"] = "ihp-sg13g2"
+            env["PDK_ROOT"] = str(pdk)
+            env["TMPDIR"] = str(work_parent)
+            env["STUB_REPORT"] = str(stub_report)
+            env["STUB_RC"] = str(stub_rc)
+
+            proc = subprocess.run(
+                [
+                    "bash",
+                    str(self.HARNESS),
+                    "--self", "run_channel_eye.sh",
+                    "--dir", str(fam),
+                    "--record", "channel-eye",
+                    "--request", "request.json",
+                    "--generator", "gen_stub.py",
+                    "--post-label", "ch",
+                    "--record-suffix", "-ch",
+                    "--max-units-per-job", "1",
+                    "--env-prefix", "CHANNEL_EYE",
+                ],
+                check=False,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            yield proc, fam, work_parent
+
+    def test_lost_shard_corner_exits_6_keeps_work_dir_and_writes_no_record(self):
+        corners = [
+            self._ok_corner(),
+            self._err_corner("lost_shard", "shard lost: IMDSv2 credential timeout"),
+        ]
+        with self._run_harness(corners, stub_rc=4) as (proc, fam, _work_parent):
+            self.assertEqual(proc.returncode, 6, proc.stderr)
+            self.assertEqual(proc.stdout, "")
+            self.assertIn("lost_shard", proc.stderr)
+            retry_re = r"CHANNEL_EYE_WORK=(\S+) CHANNEL_EYE_RESUME=1"
+            match = re.search(retry_re, proc.stderr)
+            self.assertIsNotNone(match, proc.stderr)
+            workdir = Path(match.group(1))
+            self.assertTrue(workdir.is_dir(), f"work dir missing: {workdir}")
+            self.assertTrue((workdir / "out/resume_state.json").is_file())
+            records_dir = fam / "records"
+            records = list(records_dir.iterdir()) if records_dir.exists() else []
+            self.assertEqual(records, [])
+
+    def test_non_lost_shard_exit_4_still_writes_record(self):
+        cases = (
+            ("missing_include", "could not open tb_stub.cir", 1, 0.5),
+            ("batch_job_timeout", "batch job timed out", None, 0.0),
+        )
+        for code, msg, engine_rc, runtime_s in cases:
+            with self.subTest(code=code):
+                err_corner = self._err_corner(
+                    code, msg, engine_exit_code=engine_rc, runtime_s=runtime_s
+                )
+                corners = [self._ok_corner(), err_corner]
+                with self._run_harness(corners, stub_rc=4) as (proc, fam, work_parent):
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    self.assertNotIn("CHANNEL_EYE_RESUME=1", proc.stderr)
+                    records = list((fam / "records").iterdir())
+                    self.assertEqual(len(records), 1, records)
+                    rec = json.loads((records[0] / "record.json").read_text())
+                    self.assertEqual(rec["klt_exit_code"], 4)
+                    self.assertEqual(list(work_parent.iterdir()), [])
 
 
 if __name__ == "__main__":

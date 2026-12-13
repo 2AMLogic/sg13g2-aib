@@ -24,7 +24,7 @@
         "role": "testbench",
         "path": "verification/tb_datapath.v",
         "passed": true,
-        "content_hash": "sha256:5782a557360e1120a03872e1d9892d9a5cdde1dad3aff5a1d4782b408a10c803"
+        "content_hash": "sha256:7edcaa305c454835a41520f77b14d21f9d3223299af6e406380f81ee4a5612b3"
       },
       {
         "check": "present",
@@ -38,7 +38,7 @@
         "role": "testbench",
         "path": "verification/test_datapath.py",
         "passed": true,
-        "content_hash": "sha256:6b96f942a79816978cd4d363e89ae3dbfbdef0268434978c36f24c85bc42337a"
+        "content_hash": "sha256:679ec28ace3e2a5b39186015c8511152218e81e245c96436cd792fc705cf73eb"
       },
       {
         "check": "present",

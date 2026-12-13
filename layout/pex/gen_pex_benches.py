@@ -36,12 +36,10 @@ So this script writes, per extracted top:
 Nothing in design/ or sim/ is read for anything but its text, and nothing is
 hand-copied: --check rebuilds every file and fails on any difference.
 
-**These benches have never produced an extracted-side measurement.** `klt pex`
-cannot simulate an sg13g2 extraction today (two tool defects, both recorded with
-their reproductions in layout/pex/README.md and filed upstream). The schematic
-leg runs; the extracted leg dies at netlist load. The files are written anyway
-because they are the reproduction for those defects, and because the campaign is
-one `layout/pex/run_pex.sh` away once the tool is fixed.
+The delta campaign ran under klt 0.10.0 (`records/20261210T210852Z/`): both legs
+produce extracted-side measurements, and layout/pex/README.md states what they do
+and do not measure. The same files were the reproduction for the two klt 0.9.0
+defects that blocked it (`records/20261113T130846Z/`).
 
 From the repo root:
     python3 -I layout/pex/gen_pex_benches.py [--check]
