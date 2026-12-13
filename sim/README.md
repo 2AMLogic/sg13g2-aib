@@ -170,8 +170,9 @@ record; N = 8 function is covered by `verification/klt/datapath_n8.json`.
 
 ## Item 5 / analog: the declared row set
 
-The ten cited records cover twelve of the 18 declared analog SIM rows. Item 5
-reads `unmet` / `partial_coverage` with six declared gaps. Each record gives its backend and corner grid.
+The item 5 grader counts twelve of the 18 declared analog SIM rows as covered from ten
+cited records. Item 5 reads `unmet` / `partial_coverage` with six declared gaps. Each record
+gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
@@ -182,7 +183,7 @@ reads `unmet` / `partial_coverage` with six declared gaps. Each record gives its
 | channel-eye (CH, spread, declared 100 fF load) | `channel-eye/records/20261205T111232Z-ch-spread/report.json.gz` | T-16 |
 | clock-path (CH) | `clock-path/records/20261205T101615Z/report.json` | T-17 CH passes. The manifest retains its TC gap. |
 | clock-path (TC) | `clock-path/records/20261212T232548Z-l1/report.json.gz`, `clock-path/records/20261212T232407Z-l2/report.json.gz` | T-17 passes the modeled L1 and L2 sweeps. |
-| channel-eye (CH, sampled bits) | `channel-eye/records/20261212T210051Z-ch/report.json.gz`, `channel-eye/records/20261212T211433Z-ch-spread/report.json.gz` | T-01 at nominal R/C and across the spread |
+| channel-eye (CH, sampled bits) | `channel-eye/records/20261212T210051Z-ch/report.json.gz`, `channel-eye/records/20261212T211433Z-ch-spread/report.json.gz` | T-01 sampled-bit comparison at nominal R/C and across the spread |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
 derives their coverage from the envelope and catches a wrong `rows` entry. **The dc-static
@@ -855,9 +856,19 @@ corner per request, about 32 s each):
 
 The [landing screen](channel-eye/records/20261208T052926Z-t16-landing/rows.json) exercises
 the sampled-bit grade at one PVT and R/C corner with three landing loads.
-The December 12 [nominal](channel-eye/records/20261212T210051Z-ch/rows.json) and
-[spread](channel-eye/records/20261212T211433Z-ch-spread/rows.json) sampled-bit runs
-passed T-01 at all 45 and 180 corners, respectively. Item 5 cites both.
+The December 12 runs found a sampling phase with zero bit errors on both lanes at 1 Gb/s
+per wire at all 45 [nominal corners](channel-eye/records/20261212T210051Z-ch/rows.json) and
+180 [spread corners](channel-eye/records/20261212T211433Z-ch-spread/rows.json). The item 5
+grader counts T-01 as covered from these sampled-bit results. Both runs also pass the T-18
+far-end RX eye check. At every corner, at least 11 candidate 0.40 UI windows met the ±90 mV
+threshold around midrail. The smallest best-window clearance from midrail was 0.5390 V
+nominal and 0.5384 V across the spread.
+
+The [ratified T-01 SIM criterion](../spec/target-spec.md#table-1-rate-channel-signalling)
+references T-14 for the far-end RX eye. T-14 defines TX data-to-clock skew and fails its
+pooled SIM-MC gate. The cross-reference remains open pending a spec decision on whether
+T-01 should cite T-18.
+
 `test_channel_eye.py` requires `t01_bit_errors` for a current T-01 citation. Not probed: the DOUT lag at the
 `mos_tt`, `mos_sf` and `mos_fs` corners and in the physical receiver connection
 (`ch_device_load` 1, the T-16 grid's deck). The L2 loopback keeps the report-only count: it
