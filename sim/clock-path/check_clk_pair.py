@@ -18,14 +18,26 @@ import sys
 from pathlib import Path
 
 SUPPLY = {"0", "vss", "vdd_tx", "vdd_rx", "vddio", "gnd"}
+INLINE_COMMENT = re.compile(r";|//|(?<!\S)\$")
+CONDITIONAL = re.compile(r"^\.(?:if|elseif|else|endif)\b", re.IGNORECASE)
 
 
-def logical_lines(text):
+class UnsupportedConditional(ValueError):
+    """The static checker cannot determine which branch supplies the wiring."""
+
+
+def read_netlist(path):
+    """Strip comments from physical lines before joining their continuations."""
     out = []
-    for raw in text.splitlines():
-        s = raw.strip()
-        if not s or s[0] in "*;":
+    for number, raw in enumerate(path.read_text().splitlines(), 1):
+        s = INLINE_COMMENT.split(raw, maxsplit=1)[0].strip()
+        if not s or s.startswith("*"):
             continue
+        conditional = CONDITIONAL.match(s)
+        if conditional:
+            raise UnsupportedConditional(
+                f"{path.name}:{number}: unsupported conditional {conditional.group()}, cannot verify clock connectivity"
+            )
         if s[0] == "+" and out:
             out[-1] += " " + s[1:].strip()
         else:
@@ -45,10 +57,10 @@ def instance(ln):
     return (tok[0], [t.lower() for t in tok[1:-1]], tok[-1].lower())
 
 
-def subckt_body(text, name):
+def subckt_body(lines, name):
     """Instance lines of one .subckt, as (instance, nodes, model) with lower-cased nets."""
     inside, body = False, []
-    for ln in logical_lines(text):
+    for ln in lines:
         low = ln.lower()
         if low.startswith(".subckt"):
             inside = low.split()[1] == name.lower()
@@ -59,10 +71,10 @@ def subckt_body(text, name):
     return body
 
 
-def top_instances(text):
+def top_instances(lines):
     """Instances outside every .subckt: a subckt's own formal nets are not testbench nets."""
     depth, body = 0, []
-    for ln in logical_lines(text):
+    for ln in lines:
         low = ln.lower()
         if low.startswith(".subckt"):
             depth += 1
@@ -82,10 +94,10 @@ def subckt_ports(ln):
     return ports
 
 
-def subckt_defs(text):
-    """Top-level .subckt definitions in text, as {name: (ports, body_lines)}."""
+def subckt_defs(lines):
+    """Top-level .subckt definitions, as {name: (ports, body_lines)}."""
     defs, depth, cur = {}, 0, None
-    for ln in logical_lines(text):
+    for ln in lines:
         tok = ln.split()
         head = tok[0].lower()
         if head == ".subckt":
@@ -187,8 +199,8 @@ def check_tb(name, tb):
 def check(root):
     root = Path(root)
     errs = []
-    tx = (root / "design/aib_tx_clk.spice").read_text()
-    rx = (root / "design/aib_rx_clk.spice").read_text()
+    tx = read_netlist(root / "design/aib_tx_clk.spice")
+    rx = read_netlist(root / "design/aib_rx_clk.spice")
 
     drv = [i for i in subckt_body(tx, "aib_tx_clk") if i[2] == "aib_tx_data"]
     if len(drv) != 2:
@@ -210,18 +222,21 @@ def check(root):
     if any(i[2] == "aib_rx_data" for i in subckt_body(rx, "aib_rx_clk")):
         errs.append("aib_rx_clk: a data receiver (aib_rx_data) is instantiated in a clock leg")
 
-    errs += check_tb("tb_clock_path.cir", (root / "sim/clock-path/tb_clock_path.cir").read_text())
+    errs += check_tb("tb_clock_path.cir", read_netlist(root / "sim/clock-path/tb_clock_path.cir"))
     for opt in ("tb_clock_path_l1.cir", "tb_clock_path_l2.cir"):
         p = root / "sim/clock-path" / opt
         if p.is_file():
-            errs += check_tb(opt, p.read_text())
+            errs += check_tb(opt, read_netlist(p))
     return errs
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
-    errs = check(ap.parse_args().root)
+    try:
+        errs = check(ap.parse_args().root)
+    except UnsupportedConditional as exc:
+        errs = [str(exc)]
     for e in errs:
         print("FAIL:", e, file=sys.stderr)
     if not errs:

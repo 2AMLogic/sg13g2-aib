@@ -687,11 +687,11 @@ class ClkPairStructureTests(unittest.TestCase):
     SCRIPT = REPO / "sim/clock-path/check_clk_pair.py"
     FILES = ("design/aib_tx_clk.spice", "design/aib_rx_clk.spice", "sim/clock-path/tb_clock_path.cir")
 
-    def check(self, rel=None, old=None, new=None, edits=()):
+    def check(self, rel=None, old=None, new=None, edits=(), error=None):
         edits = list(edits) + ([(rel, old, new)] if rel else [])
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
-            for f in self.FILES:
+            for f in set(self.FILES) | {r for r, _, _ in edits}:
                 (root / f).parent.mkdir(parents=True, exist_ok=True)
                 text = (REPO / f).read_text()
                 for r, o, n in edits:
@@ -699,7 +699,10 @@ class ClkPairStructureTests(unittest.TestCase):
                         self.assertIn(o, text)
                         text = text.replace(o, n)
                 (root / f).write_text(text)
-            return run(self.SCRIPT, "--root", root).returncode
+            result = run(self.SCRIPT, "--root", root)
+            if error:
+                self.assertIn(error, result.stderr)
+            return result.returncode
 
     def test_committed_netlists_pass(self):
         self.assertEqual(self.check(), 0)
@@ -781,6 +784,24 @@ class ClkPairStructureTests(unittest.TestCase):
                     text = text.replace(old, new)
                 (root / rel).write_text(text)
                 self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 1, label)
+
+    def test_conditional_wiring_cannot_establish_continuity(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        for wire in ("Lw2   mid rxp 2n", "Xlcb  txpcb rxpcb 0 link"):
+            with self.subTest(wire=wire):
+                self.assertEqual(self.check(deck, wire, f".if (0)\n{wire}\n.endif",
+                                            error="unsupported conditional .if"), 1)
+
+    def test_inline_comments_preserve_link_ports_and_instances(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        for marker in (";", "$", "//"):
+            with self.subTest(marker=marker):
+                self.assertEqual(self.check(edits=[
+                    (deck, ".subckt link txp rxp gnd",
+                     f".subckt link txp rxp gnd {marker} txp drives rxp"),
+                    (deck, "Xlcb  txpcb rxpcb 0 link",
+                     f"Xlcb  txpcb rxpcb 0 {marker} clock leg\n+ link {marker} model"),
+                ]), 0)
 
 
 class TxSkewPadWiringTests(unittest.TestCase):
