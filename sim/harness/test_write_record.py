@@ -384,7 +384,25 @@ class EntryPointTests(unittest.TestCase):
         self.assertEqual(cfg["max_units_per_job"], "3")
         self.assertEqual(cfg["env_prefix"], "CLOCK_PATH")
         self.assertTrue(cfg["report_only_ranges"])
-        self.assert_matches_committed(cfg, *self.committed("clock-path"))
+        self.assert_matches_committed(cfg, *self.committed("clock-path", family=None))
+
+    def test_clock_path_l1(self):
+        cfg = self.dry_run(SIM / "clock-path/run_clock_path.sh", "l1")
+        self.assertEqual(cfg["record"], "clock-path")
+        self.assertEqual(cfg["record_suffix"], "-l1")
+        self.assertEqual(cfg["request"], "request_l1.json")
+        self.assertEqual(cfg["env_prefix"], "CLOCK_PATH")
+        self.assertTrue(cfg["report_only_ranges"])
+        self.assert_matches_committed(cfg, *self.committed("clock-path", family="l1"))
+
+    def test_clock_path_l2(self):
+        cfg = self.dry_run(SIM / "clock-path/run_clock_path.sh", "l2")
+        self.assertEqual(cfg["record"], "clock-path")
+        self.assertEqual(cfg["record_suffix"], "-l2")
+        self.assertEqual(cfg["request"], "request_l2.json")
+        self.assertEqual(cfg["env_prefix"], "CLOCK_PATH")
+        self.assertTrue(cfg["report_only_ranges"])
+        self.assert_matches_committed(cfg, *self.committed("clock-path", family="l2"))
 
     def test_redundancy_mux(self):
         cfg = self.dry_run(SIM / "redundancy-mux/run_redundancy_mux.sh")

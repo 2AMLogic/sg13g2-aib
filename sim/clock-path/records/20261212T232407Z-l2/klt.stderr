@@ -1,0 +1,24 @@
+klt sim: notice: splitting 45 units into 3 batch jobs of at most 15 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-02f6224d6cbd submitting to s3://<bucket>/jobs/klt-sim-02f6224d6cbd
+klt: batch job klt-sim-a71f7d25a758 submitting to s3://<bucket>/jobs/klt-sim-a71f7d25a758
+klt: batch job klt-sim-75b0401bf097 submitting to s3://<bucket>/jobs/klt-sim-75b0401bf097
+klt sim: batch job klt-sim-a71f7d25a758: submitted
+klt sim: shards 0/3 launched, 1 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-02f6224d6cbd: submitted
+klt sim: batch job klt-sim-75b0401bf097: submitted
+klt sim: batch job klt-sim-75b0401bf097 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-75b0401bf097`
+klt sim: batch job klt-sim-02f6224d6cbd launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-02f6224d6cbd`
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 0 collected; launch rate 1411.7/min, ETA 0m
+klt sim: batch job klt-sim-a71f7d25a758 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-a71f7d25a758`
+klt sim: batch job klt-sim-02f6224d6cbd state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-75b0401bf097 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-a71f7d25a758 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-02f6224d6cbd: running
+klt sim: batch job klt-sim-02f6224d6cbd state=running elapsed=31s
+klt sim: batch job klt-sim-75b0401bf097: running
+klt sim: batch job klt-sim-75b0401bf097 state=running elapsed=31s
+klt sim: batch job klt-sim-a71f7d25a758: running
+klt sim: batch job klt-sim-a71f7d25a758 state=running elapsed=31s
+klt sim: batch job klt-sim-02f6224d6cbd: done
+klt sim: batch job klt-sim-75b0401bf097: done
+klt sim: batch job klt-sim-a71f7d25a758: done

@@ -452,7 +452,7 @@
       "id": "T-17",
       "item": 5,
       "state": "gap",
-      "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z). TC coverage is still open for L1 (indirect observation through shmoo asymmetry) and the L2 wire-bond report. Tracked in #567",
+      "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z; worst -0.414% on CLK at mos_sf/1.08V/-40C, +2.586 pp margin). TC simulation on the DR-0034 pad also passes \u00b13% at all 225 L1 on-die RC corners (20261212T232548Z-l1; nominal and independent \u00b120% kr_l1/kc_l1, l_mm=0, cfar=0; worst -0.526% on CLK at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2, +2.474 pp margin) and all 45 L2 wire-bond corners reported separately under declared 4 nH / 0.5 pF-per-pin package assumptions (20261212T232407Z-l2; worst +2.157% on CLK at mos_sf/1.200V/125C, +0.843 pp margin, 0 exceedances). Kept open as a gap because L1 physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), planned L1 indirect silicon observation through DDR shmoo asymmetry is unverified (RX/datapath asymmetry adds to TX-pad DCD), and L2 uses declared placeholder package assumptions rather than shuttle package data.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -1784,6 +1784,20 @@
           "input_verified": true
         },
         {
+          "citation": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:1f10b645c2803f86958a789523a20bd624bb65e55dd6808d29df21ef5048d886",
+          "input_verified": true
+        },
+        {
+          "citation": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:465a1162d4f8c20bd3af3fcc2577c6a6e48a6ad1731e94ff789a7d3ff1a45c7b",
+          "input_verified": true
+        },
+        {
           "citation": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
           "rows": [
             "T-01"
@@ -1814,7 +1828,7 @@
           },
           {
             "id": "T-17",
-            "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z). TC coverage is still open for L1 (indirect observation through shmoo asymmetry) and the L2 wire-bond report. Tracked in #567"
+            "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z; worst -0.414% on CLK at mos_sf/1.08V/-40C, +2.586 pp margin). TC simulation on the DR-0034 pad also passes \u00b13% at all 225 L1 on-die RC corners (20261212T232548Z-l1; nominal and independent \u00b120% kr_l1/kc_l1, l_mm=0, cfar=0; worst -0.526% on CLK at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2, +2.474 pp margin) and all 45 L2 wire-bond corners reported separately under declared 4 nH / 0.5 pF-per-pin package assumptions (20261212T232407Z-l2; worst +2.157% on CLK at mos_sf/1.200V/125C, +0.843 pp margin, 0 exceedances). Kept open as a gap because L1 physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), planned L1 indirect silicon observation through DDR shmoo asymmetry is unverified (RX/datapath asymmetry adds to TX-pad DCD), and L2 uses declared placeholder package assumptions rather than shuttle package data."
           },
           {
             "id": "T-20",
@@ -2288,7 +2302,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:dc0ceccff7fea7fb3d379b03e5df7534a365ed68d46b86a049c5bf182ec5fc07",
+          "content_hash": "sha256:c325e0e133bd31e0fba0f8ad4b1329e5da420a8419cfca8e9f9312588e5e927e",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2313,7 +2327,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:dc0ceccff7fea7fb3d379b03e5df7534a365ed68d46b86a049c5bf182ec5fc07",
+          "content_hash": "sha256:c325e0e133bd31e0fba0f8ad4b1329e5da420a8419cfca8e9f9312588e5e927e",
           "input_verified": true,
           "exit_status": 0
         },
