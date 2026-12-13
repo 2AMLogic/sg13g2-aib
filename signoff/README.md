@@ -56,9 +56,11 @@ and accepted as declared signoff gaps under PDK v0.3.0 by the December 10 ruling
 on #542 (option `a`). #558 tracks the PDK follow-up. So the row cites nothing here (a row cannot
 both cite and declare a gap); its record stays cited from `measurements/row-evidence.json`.
 The December 5 10:32Z controls on DR-0034 detected the 1.5 pF load at the timed
-pad `rxp` in both rows, as did the December 8 runs. At 1,000 draws per corner,
-T-16 exceeds ±30 ps at two of 45 corners. At SS/1.08 V the binding one-sided
-95% upper bound on σ gives misses of 2.22 ps at 125 °C and 1.67 ps at 27 °C.
+pad `rxp` in both rows, as did the December 8 runs. All 45,000 nominal T-16
+draws (1,000 per corner) fell within ±30 ps. Using the binding one-sided 95%
+upper bound on σ, the per-corner 7σ window exceeds ±30 ps at two of 45 corners.
+Both are at SS/1.08 V, where the window misses by 2.22 ps at 125 °C and
+1.67 ps at 27 °C.
 The diagnostic point estimates miss by 1.18 ps and 0.68 ps, respectively. See
 [the per-corner results](../sim/mc/per_corner.md), DR-0035 and DR-0037. T-13 and T-14 cite
 the 2026-12-10 current-pad records (`sim/mc/records/20261210T000625Z-t13/`, `-t14/`, unloaded TX
