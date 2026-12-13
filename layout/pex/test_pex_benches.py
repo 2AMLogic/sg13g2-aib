@@ -9,6 +9,7 @@ to discover otherwise.
 """
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +19,9 @@ sys.path.insert(0, str(HERE))
 import delta_tables as dt  # noqa: E402
 import gen_pex_benches as g  # noqa: E402
 
-DELTA_RECORD = "20261210T210852Z"
+DELTA_RECORD = "20261210T210852Z"       # the pin legs' 45-corner delta campaign
+LINK_RECORD = "20261213T064802Z"        # the link legs' 45-corner delta campaign
+EXTRACT_RECORD = "20261123T093102Z"     # the four drawn cells, extraction only
 
 FAILURES = []
 
@@ -29,6 +32,16 @@ def check(name: str, ok: bool, detail: str = "") -> None:
         FAILURES.append(name)
 
 
+def _lvs_reference():
+    """layout/lvs/gen_reference.py, loaded for its own flattener and device forms."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "lvs_gen_reference", ROOT / "layout/lvs/gen_reference.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def main() -> int:
     # 1. The committed files are what the generator writes.
     for rel, text in g.files().items():
@@ -36,7 +49,7 @@ def main() -> int:
         check(f"fresh: {rel}", p.exists() and p.read_text() == text,
               "stale -- run python3 -I layout/pex/gen_pex_benches.py")
 
-    for top in g.TOPS:
+    for top in g.LEGS:
         bench = (HERE / f"benches/tb_dc_static_{top}.cir").read_text()
         dut = (HERE / f"benches/{top}.dut.spice").read_text()
         req = json.loads((HERE / f"benches/request_dc_static_{top}.json").read_text())
@@ -119,6 +132,113 @@ def main() -> int:
         # (README defect 1), so the field is load-bearing, not decoration.
         check(f"{top}: osdi_preload declared", bool(req["options"].get("osdi_preload")))
 
+    # 11b. The link legs: both ends of a link in one multi-top run. One DUT
+    #      declares every drawn cell; each family has one bench and one request.
+    dut = (HERE / "benches" / g.LINK_DUT).read_text()
+    ex = json.loads((HERE / "benches/extraction.json").read_text())
+    declared = {ln.split()[1].lower(): ln.split()[2:] for ln in dut.splitlines()
+                if ln.lower().startswith(".subckt")}
+    cells = {t.lower() for t in g.EXTRACT_TOPS}
+    item1 = {n.lower() for t in g.EXTRACT_TOPS for n in g.TOPS[t]["sources"]}
+    check("link.dut.spice declares every extracted cell and only the item 1 cells beside them",
+          cells | item1 == set(declared) and len(declared) == sum(
+              ln.lower().startswith(".subckt") for ln in dut.splitlines()), sorted(declared))
+    check("link.dut.spice has no .include of its own",
+          not any(ln.strip().lower().startswith((".include", ".inc "))
+                  for ln in dut.splitlines()))
+    shared = ex["links"]["channel_eye"]["pins"]
+    for top in g.EXTRACT_TOPS:
+        ref = g.ref_pins(top)
+        check(f"link.dut.spice: {top} declares the LVS reference's pins, in order",
+              declared.get(top.lower()) == ref, f"{declared.get(top.lower())} != {ref}")
+        check(f"the one --pins set keeps {top}'s reference order",
+              [p for p in shared if p in ref] == ref, shared)
+    # ... and each cell is the circuit its LVS reference compares the layout
+    # against, wiring included: flattened with layout/lvs/gen_reference.py's own
+    # flattener under the reference's instance labels, it reproduces the
+    # reference's device cards line for line.
+    gr = _lvs_reference()
+    subs = gr.load()
+
+    def flattened(top: str, text: str) -> list:
+        block, inside = [], False
+        for ln in text.splitlines():
+            t = ln.split()
+            if t and t[0].lower() == ".subckt" and t[1].lower() == top.lower():
+                inside = True
+            elif inside and t and t[0].lower() == ".ends":
+                break
+            elif inside and t and t[0].upper().startswith("X"):
+                block += [ln for card in gr.flatten(subs, t[-1], t[1:-1], t[0][1:] + "/")
+                          for ln in card.splitlines()]
+        return block
+
+    def reference(top: str) -> list:
+        block, inside = [], False
+        for ln in (ROOT / "layout/lvs" / f"{top}.ref.spice").read_text().splitlines():
+            t = ln.split()
+            if t and t[0].upper() == ".SUBCKT":
+                inside = True
+            elif inside and t and t[0].upper() == ".ENDS":
+                break
+            elif inside and t and not ln.startswith("*"):
+                block.append(ln)
+        return block
+
+    for top in g.EXTRACT_TOPS:
+        check(f"link.dut.spice: flattened, {top} is its LVS reference's circuit",
+              flattened(top, dut) == reference(top),
+              "the drawn cell's assembly differs from layout/lvs/gen_reference.py's")
+    for top in g.LEGS:
+        check(f"{top}.dut.spice: flattened, {top} is its LVS reference's circuit",
+              flattened(top, (HERE / f"benches/{top}.dut.spice").read_text()) == reference(top))
+
+    for name, spec in g.LINKS.items():
+        bench = (HERE / f"benches/tb_link_{name}.cir").read_text()
+        req = json.loads((HERE / f"benches/request_link_{name}.json").read_text())
+        incs = [ln for ln in bench.splitlines()
+                if ln.strip().lower().startswith((".include", ".inc "))]
+        check(f"{name}: exactly one .include", len(incs) == 1, f"found {len(incs)}")
+        check(f"{name}: .include names {g.LINK_DUT}", bool(incs) and g.LINK_DUT in incs[0])
+        used = {ln.split()[-1].lower() for ln in bench.splitlines()
+                if ln.split() and ln.split()[0].upper().startswith("X")}
+        check(f"{name}: every extracted cell is instantiated", cells <= used, sorted(cells - used))
+        check(f"{name}: the leg extracts every drawn cell behind the shared --pins",
+              ex["links"][name]["tops"] == g.EXTRACT_TOPS and ex["links"][name]["pins"] == shared)
+        for ln in bench.splitlines():
+            t = ln.split()
+            if t and t[0].upper().startswith("X") and t[-1].lower() in declared:
+                check(f"{name}: {t[0]} passes {len(declared[t[-1].lower()])} nodes",
+                      len(t) - 2 == len(declared[t[-1].lower()]),
+                      f"{len(t) - 2} nodes for {len(declared[t[-1].lower()])} pins")
+        # The channel is the declared model, inlined, and the family's request
+        # is its own builder's: nothing under sim/ or spec/ is restated here.
+        for rel in g.CHANNEL_MODEL:
+            check(f"{name}: {rel} is inlined verbatim", (ROOT / rel).read_text() in bench)
+        check(f"{name}: the schematic bench's channel .param is carried",
+              g._channel_param(spec["bench"]).strip() in bench.splitlines())
+        base = spec["builder"]()
+        for key in ("models", "corners", "analysis", "measurements", "stimulus"):
+            if key in base:
+                check(f"{name}: request {key} is {spec['family']}'s own", req.get(key) == base[key])
+        check(f"{name}: osdi_preload is the family's own",
+              req["options"]["osdi_preload"] == base["options"]["osdi_preload"])
+        cards = [ln for ln in (ROOT / spec["bench"]).read_text().splitlines()
+                 if ln.split() and ln.split()[0][0].upper() in "VB"]
+        check(f"{name}: every supply, driver and probe of the schematic bench is carried verbatim",
+              all(ln in bench.splitlines() for ln in cards),
+              f"missing: {[ln for ln in cards if ln not in bench.splitlines()]}")
+        # The fleet packs LINK_UNITS_PER_JOB corners per job only while the
+        # request's timeout stays under its ceiling (gen_channel_eye.py).
+        t = req["options"]["timeout_s"]
+        check(f"{name}: timeout {t} s packs {g.LINK_UNITS_PER_JOB} units per job",
+              (g.ce.FLEET_JOB_CEILING_S - g.ce.FLEET_JOB_OVERHEAD_S) // t >= g.LINK_UNITS_PER_JOB)
+        c = req["corners"]
+        n = len(c["process"]) * len(next(iter(c["supply_v"].values()))) * len(c["temperature_c"])
+        check(f"{name}: PVT-FULL, 45 corners", n == 45, f"{n} corners")
+        check(f"{name}: backend batch", req.get("backend") == "batch")
+        check(f"{name}: capacity_wait_s 600", (req.get("batch") or {}).get("capacity_wait_s") == 600)
+
     # 12. The split must preserve every DC measurement, including partial evidence
     #     such as data-pin capacitance while the clock-pin sweep is outstanding.
     manifest = json.loads((ROOT / "signoff/block-manifest.json").read_text())
@@ -160,15 +280,69 @@ def main() -> int:
                   for j in side["environment"]["remote"]["fleet"]),
               "a fleet job is missing or mismatched")
 
+    # 13. The link record: both ends of each link extracted, the families' own
+    #     measurement sets, on the fleet, on the shipped stream -- and the unit
+    #     cells extracted byte for byte as the pin legs extracted them.
+    link = HERE / "records" / LINK_RECORD
+    link_legs = dt.load(link)
+    check("the link record holds the two link families", sorted(link_legs) == sorted(g.LINKS),
+          sorted(link_legs))
+    drawn = {f.split(".")[0]: json.load(open(HERE / "records" / EXTRACT_RECORD / f))["extraction"]
+             for f in os.listdir(HERE / "records" / EXTRACT_RECORD)
+             if f.endswith(".extract.report.json")}
+    for top, leg in link_legs.items():
+        report = leg["report"]
+        names = report["testbenches"][0]["measurement_names"]
+        check(f"{top}: 45 corners, one delta row per (corner, measurement)",
+              report["corner_count"] == 45 and len(report["delta"]) == 45 * len(names),
+              f"{report['corner_count']} corners, {len(report['delta'])} rows, {len(names)} measurements")
+        family = json.loads((HERE / f"benches/request_link_{top}.json").read_text())
+        check(f"{top}: the measurement set is the family's request",
+              names == [m["name"] for m in family["measurements"]])
+        # An error row is tolerable only outside the rows the leg declares: the
+        # clock-path family's report-only T-02 measurements find no 6th DOUT
+        # crossing at one slow corner on the extracted side (README, "The link
+        # legs"). Nothing that grades a 7.analog row may be missing a value.
+        errored = [d["measurement"] for d in report["delta"] if d["status"] == "error"]
+        check(f"{top}: no declared row's measurement errored",
+              all(leg["limits"][("", n)].get("spec_row") not in g.LINKS[top]["rows"] for n in errored),
+              f"errored on a declared row: {errored}")
+        check(f"{top}: no leg left unfinished", report["unfinished"] == [], report["unfinished"])
+        check(f"{top}: every device body on a DC bias path",
+              report["body_bias"]["status"] == "biased", report["body_bias"]["status"])
+        check(f"{top}: the campaign ran on the shipped stream",
+              report["provenance"]["input"]["content_hash"] == gds,
+              report["provenance"]["input"]["content_hash"])
+        check(f"{top}: ran on the batch fleet with a matching runner",
+              all(j.get("runner_compatibility") == "match" and j.get("job_id")
+                  for side in report["testbenches"][0]["sides"].values()
+                  for j in side["environment"]["remote"]["fleet"]),
+              "a fleet job is missing or mismatched")
+        tops = {t["top"]: t["extraction"] for t in report["tops"]}
+        check(f"{top}: every drawn cell was extracted", sorted(tops) == sorted(g.EXTRACT_TOPS),
+              sorted(tops))
+        check(f"{top}: each cell's device count is the extraction-only record's",
+              all(tops[t]["device_count"] == drawn[t]["device_count"] for t in tops),
+              {t: (tops[t]["device_count"], drawn[t]["device_count"]) for t in tops
+               if tops[t]["device_count"] != drawn[t]["device_count"]})
+        check(f"{top}: the unit cells are the pin legs' extractions, byte for byte",
+              all(tops[t]["netlist_sha256"] == legs[t]["report"]["extraction"]["netlist_sha256"]
+                  for t in legs),
+              "aib_io_tx / aib_io_rx extracted differently from the pin-leg record")
+        check(f"{top}: the committed request ran in place",
+              (link / f"request_link_{top}.json").read_bytes()
+              == (HERE / f"benches/request_link_{top}.json").read_bytes())
+
     text = (HERE / "README.md").read_text()
-    rel = f"layout/pex/records/{DELTA_RECORD}"
-    want = dt.tables(record, legs)
-    span = dt.block_span(text, rel)
-    check("README carries exactly one result-table block for the cited record", span is not None,
-          f"no `{dt.BEGIN.format(rel)}` ... `{dt.END}` block")
-    got = text.split("\n")[span[0] + 1:span[1]] if span else []
-    check("README result tables reproduce from the delta record", got == want,
-          f"stale -- run python3 -I layout/pex/delta_tables.py {rel}")
+    for rec, rec_legs in ((record, legs), (link, link_legs)):
+        rel = f"layout/pex/records/{rec.name}"
+        want = dt.tables(rec, rec_legs)
+        span = dt.block_span(text, rel)
+        check(f"README carries exactly one result-table block for {rec.name}", span is not None,
+              f"no `{dt.BEGIN.format(rel)}` ... `{dt.END}` block")
+        got = text.split("\n")[span[0] + 1:span[1]] if span else []
+        check(f"README result tables reproduce from {rec.name}", got == want,
+              f"stale -- run python3 -I layout/pex/delta_tables.py {rel}")
     check("a README with no block for the record is rejected",
           dt.block_span("no tables here\n", rel) is None)
     seeded = list(got)

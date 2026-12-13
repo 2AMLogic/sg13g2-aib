@@ -130,6 +130,9 @@ if [ "$want_evidence" = 1 ]; then
   run "Check the layout/pex README result tables reproduce from the delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check
 
+  run "Check the layout/pex README result tables reproduce from the link delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T064802Z --check
+
   # The assembled I/O-cell LVS reference netlists AND the seeded negative
   # controls under layout/lvs/neg/. #202 made those controls derived rather
   # than hand-copied so that a change to a source is carried into the control;
