@@ -881,7 +881,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-17 (forwarded-clock duty-cycle distortion on clk and clkb) on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %). Binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (margin 2.586 %). The record declares CH (modeled channel CH-3MM-RC, nominal) with an ideal 50 % complementary 500 MHz stimulus; the spec row's scope is BOTH, so TC loading is not separately swept here."
+        "note": "Simulated, not measured; pre-layout. CH record (20261205T101615Z): DR-0034 pad (415582ef), CH-3MM-RC nominal, 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %); binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (+2.586 pp margin)."
       },
       {
         "record": "sim/clock-path/records/20261205T101615Z/rows.json",
@@ -891,7 +891,87 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-17 corner-measurements of 270 on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %). Binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (margin 2.586 %). The record declares CH (modeled channel CH-3MM-RC, nominal) with an ideal 50 % complementary 500 MHz stimulus; the spec row's scope is BOTH, so TC loading is not separately swept here."
+        "note": "Simulated, not measured; pre-layout. CH record (20261205T101615Z): DR-0034 pad (415582ef), CH-3MM-RC nominal, 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %); binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (+2.586 pp margin)."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232548Z-l1/rows.json",
+        "field": "rows.T-17.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners x 5 (kr_l1, kc_l1) L1 RC points (225 units)",
+        "scope": "TC",
+        "basis": "simulated, per-row verdict for T-17 on TC L1 on-die RC loopback (CLK and CLKB at TX pad, DR-0034 pad)",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232548Z-l1/rows.json",
+        "field": "rows.T-17.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners x 5 (kr_l1, kc_l1) L1 RC points (225 units)",
+        "scope": "TC",
+        "basis": "simulated, failing T-17 corner-measurements of 1350 on TC L1 on-die RC loopback",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+        "field": "measurements[name=t17_dcd_c].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.080V/-40C, kc_l1=0.8 / kr_l1=1.2 (L1 on-die RC loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L1 binding margin on CLK (t17_dcd_c) to +-3 % DDR limit, ratio",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+        "field": "measurements[name=t17_dcd_cb].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.080V/-40C, kc_l1=0.8 / kr_l1=1.2 (L1 on-die RC loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L1 binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit, ratio",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232407Z-l2/rows.json",
+        "field": "rows.T-17.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated, per-row verdict for T-17 on TC L2 wire-bond loopback (reported separately; CLK and CLKB at TX pad, DR-0034 pad)",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232407Z-l2/rows.json",
+        "field": "rows.T-17.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated, failing T-17 corner-measurements of 270 on TC L2 wire-bond loopback (reported separately)",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+        "field": "measurements[name=t17_dcd_c].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.200V/125C (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L2 binding margin on CLK (t17_dcd_c) to +-3 % DDR limit (reported separately), ratio",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+      },
+      {
+        "record": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+        "field": "measurements[name=t17_dcd_cb].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.200V/125C (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L2 binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit (reported separately), ratio",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
       }
     ],
     "T-18": [

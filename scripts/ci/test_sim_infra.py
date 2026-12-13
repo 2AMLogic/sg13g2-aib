@@ -743,6 +743,19 @@ class ClkPairStructureTests(unittest.TestCase):
             (self.TB, "vdd_rx 0 aib_rx_clk", "vdd_rx 0 aib_rx_clk m=1"),
             (self.TB, "Xlcb  txpcb rxpcb 0 link", "Xlcb  txpcb rxpc 0 link")]), 1)
 
+    def test_tc_loopback_decks_pass_and_detect_cut_leg(self):
+        for rel in ("sim/clock-path/tb_clock_path_l1.cir", "sim/clock-path/tb_clock_path_l2.cir"):
+            with tempfile.TemporaryDirectory() as t:
+                root = Path(t)
+                for f in (*self.FILES, rel):
+                    (root / f).parent.mkdir(parents=True, exist_ok=True)
+                    (root / f).write_text((REPO / f).read_text())
+                self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 0, rel)
+                text = (root / rel).read_text()
+                self.assertIn("Xlcb  txpcb rxpcb 0 link", text)
+                (root / rel).write_text(text.replace("Xlcb  txpcb rxpcb 0 link", "Xlcb  txpcb nc 0 link"))
+                self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 1, rel)
+
 
 class TxSkewPadWiringTests(unittest.TestCase):
     """The top-level T-13/T-14 TX skew benches drive aib_pad_esd's PAD pin (the TX cells'
