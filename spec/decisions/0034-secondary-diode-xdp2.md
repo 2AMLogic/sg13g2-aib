@@ -11,7 +11,8 @@ pull requests: `0032` is held by #485 and `0033` by #188, as `0019` is by #168 a
 #201. Evidence written under this number keeps it if the record is renumbered (DR-0031's rule).
 **Rows**: T-16, T-24, T-25. **Amends**: DR-0031's secondary stage only (its `XDp2`). No spec row
 or limit changes. T-22 and T-23 are not touched: the cell stays in the 55 µm class as design
-intent, and the layout that would measure it is not redrawn here (#435).
+intent. #523 tracks the redraw. The [December 12 evidence review](#evidence-review-2026-12-12--t-16-on-the-conducting-secondary-clamp)
+records the later channel and mismatch runs.
 
 ## Context
 
@@ -219,9 +220,9 @@ new cell only, so 23.42 ps is its own margin, not a difference; the cost is the 
 1.14 ps. For context, the historical #251 finalist (antenna-diode pad, earlier receiver,
 the #251 deck) recorded 19.92 ps.
 
-What this closes is T-16's single-instance `SIM` leg over the modeled channel, at the
-spread, on this cell. It is CH only. The `SIM-MC` leg on the promoted assembly is still
-#435's, as are the declared-load grid and the other channel rows.
+This grid measured T-16 over the modeled channel with the receiver connected.
+The dated review below compares it with the declared-load grid and records the
+item 5 citation on the review base.
 
 ## What is not shown
 
@@ -241,8 +242,33 @@ spread, on this cell. It is CH only. The `SIM-MC` leg on the promoted assembly i
   worth at the receiver gate under the real, sub-nanosecond tester waveform is not modelled.
 - **No `LAYOUT` leg.** No current-path width check, no ESD rules in the DRC deck
   (`2AMLogic/klayout-tools#3854`). The layout still carries the antenna diodes; LVS and PEX
-  are not re-run here (#435).
+  are not re-run here. #523 tracks the promoted-pad redraw and LVS.
 - **T-24 is the schematic estimate** on the data RX pad only: no pad landing, routing,
   package, or clock-pin sweep. T-12's 100 fF is the *total* far-end load.
-- **T-16 is the `SIM` leg, single instance, CH only.** No mismatch (`SIM-MC`) run on this
-  cell, no TC value, and no declared-load grid: `ch_device_load=0` is screened, not swept.
+- **T-16 scope of the original re-check.** It measured single-instance timing
+  on CH. The subsequent spread and mismatch runs are recorded below.
+
+## Evidence review (2026-12-12) — T-16 on the conducting secondary clamp
+
+Both spread reports pin the DR-0034 pad (`design/aib_pad_esd.spice`, SHA-256
+`415582ef…`). Each swept 45 PVT corners at all four channel R/C pairs. All
+1,440 T-16 measurements per fixture passed the 470–530 ps window. The same
+falling-data edge, `t16_df_cf_long`, binds in both.
+
+| Receiver fixture | Binding edge | Margin above 470 ps | Record |
+|---|---:|---:|---|
+| Physical receiver connected (`ch_device_load=1`), no added landing | 493.422 ps | 23.422 ps | [Physical grid](../../sim/channel-eye/records/20261205T075053Z-t16-xdp2-grid/rows.json) |
+| Declared 100 fF far-end load (`ch_device_load=0`), receiver senses a voltage copy | 493.000 ps | 23.000 ps | [Declared-load spread](../../sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json) |
+
+For T-16 SIM, the [item 5 manifest](../../signoff/block-manifest.json) cites the
+declared-load spread report, `20261205T111232Z-ch-spread/report.json.gz` (#528).
+The physical grid documents the effect of connecting the receiver directly.
+The [landing screen](../../sim/channel-eye/records/20261208T052926Z-t16-landing/rows.json)
+measured 492.978 ps with the estimated 108.9 fF total at one PVT and R/C corner.
+
+For item 6, the December 5 10:16Z T-15 and T-16 controls on this pad both
+reported `not_detected` for 500 fF at `rxi`, behind `XResd`. The 10:32Z
+controls detected the DR-0035 replacement load of 1.5 pF at the timed pad `rxp`.
+T-16 still misses its per-corner 7σ gate and T-15 retains statistical coverage
+gaps. The [DR-0031 evidence review](0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
+links the four yield reports, subsequent measurements and open trackers.

@@ -21,19 +21,24 @@ included, item 4 digital LVS, and digital corner and post-route verification
 record gives: `4.analog` `check_failed` and `11.analog` `lvs_did_not_pass` — the
 whole-column LVS re-run against the DR-0031 reference reads `mismatch` (4540 drawn
 devices against 4588 referenced). The GDS retains the antenna diode. The reference
-uses two simulation-model cards for `diodevdd_2kv`, and the pinned deck extracts zero
-devices from the PDK primitive. Issue #435 covers the redraw and LVS support.
-`5.analog` reads `partial_coverage`: no cited row fails, and four simulation
-records cover eight of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
-receiver-isolation screen with the conducting secondary clamp, T-16's single-instance SIM
-leg passes at the channel R/C spread, and the data RX schematic passes its 100 fF screen at
-86.57 fF; its post-layout leg is recorded under item 7. T-24 awaits the clock-pin sweep.
-Six gaps await the channel and clock reruns in #435, alongside T-20, T-21 and T-29.
-For `6.analog`, T-10 passes, T-15 passes its per-corner pair gate but keeps an item 6
-coverage gap (MOS mismatch only, no process Monte Carlo or array coverage), T-16 does not meet the 7σ mismatch gate
-(2 of 45 corners miss at 1000 draws per corner, on the point estimates and at a one-sided 95 % bound on σ; DR-0037),
-and T-19 fails. The T-15 and T-16 controls detect on the promoted pad
-(DR-0035). T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
+uses two simulation-model cards for `diodevdd_2kv`. Issue #523 covers the
+physical diode reference, redraw and LVS replay.
+`5.analog` reads `partial_coverage`: no cited row fails, and ten simulation
+records cover twelve of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
+receiver-isolation screen with the conducting secondary clamp. T-16 passes both
+CH spread fixtures, with 23.42 ps of margin on the physical receiver and 23.00 ps
+on the declared 100 fF load. Item 5 cites the declared-load spread for T-16.
+The data RX schematic passes its 100 fF screen at 86.57 fF. Its post-layout
+leg is recorded under item 7, and T-24 awaits the clock-pin sweep.
+For `6.analog`, T-10 passes and T-19 fails. On December 5, the T-15 and T-16
+controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`. The 10:32Z replacement
+controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
+draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate with gaps for
+resistor and diode mismatch (#524), extracted column skew (#541) and
+off-typical process statistics (DR-0038 and DR-0039, #558). With 1,000 draws
+per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
+corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C.
+T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
 `7.analog` `check_failed` — the four cited `klt pex` delta reports measure thirteen I/O rows
 post-layout, and T-24 (receiver-pin capacitance, 101.4–116.2 fF against ≤ 100 fF), T-08
 (driver output resistance at the slow corner, 83.5 Ω against ≤ 80 Ω) and T-01 (sampled-bit
@@ -41,7 +46,7 @@ transfer at `mos_ss/1.080V/-40C`, where no DOUT sampling phase is open post-layo
 bounds on the extracted side. T-24's extracted value is not yet a property of the pin: it depends
 on how the bench references the substrate (`layout/pex/README.md`). `8.analog` and `8.digital`
 `check_failed` —
-the item-8 aggregate envelopes read `fail` (10 pass, 5 fail, 15
+the item-8 aggregate envelopes read `fail` (13 pass, 5 fail, 12
 not-yet-measured, of 30 spec rows). The item-8 failing rows are T-09 in the L2
 wire-bond setup, T-13, T-14, T-16 and T-19. The thirteen post-layout rows are layout-extracted estimates on the layout as drawn, which is not the DR-0031 cell; every number here is simulated. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
@@ -116,8 +121,9 @@ modeled die-to-die channel (CH): the corrected channel-eye spread record
 ([`20261205T111232Z-ch-spread`](sim/channel-eye/records/20261205T111232Z-ch-spread/README.md))
 counts 57 DOUT transitions on each lane at all 180 corners — PVT-FULL at each of the four
 R/C pairs of CH-3MM-RC's ±20 % spread, with the declared 100 fF far-end load — 360 of 360
-passing. An edge count at the rate over the modeled channel, not a BER, not the test
-configuration, not silicon.
+passing. This historical check counted edges. The December 12 sampled-bit runs
+found a sampling phase with zero bit errors at every [nominal corner](sim/channel-eye/records/20261212T210051Z-ch/rows.json)
+and every [spread corner](sim/channel-eye/records/20261212T211433Z-ch-spread/rows.json).
 
 Maturity ladder: spec ratified → I/O cell simulated across PVT → channel
 simulated end to end over the channel model → I/O column DRC-clean →
@@ -125,9 +131,9 @@ assembled and LVS-clean → post-layout re-verification → shuttle seat →
 measured silicon. **Current position: spec ratified; digital data-path
 verification, PDK/synthesis smoke, analog I/O cells and a structurally checked
 I/O column stream — graded in the signoff record above. Column DRC passes within the deck's coverage.
-Analog column LVS reports a mismatch. The redraw and diode extraction are tracked in #435. Seven T1 rows read
+Analog column LVS reports a mismatch. The redraw and diode extraction are tracked in #523. Seven T1 rows read
 `unmet`. These include `4.analog` and `11.analog` on the LVS result,
-`5.analog` on its ten declared gaps, none a failing row (eight of 18 rows covered,
+`5.analog` on its six declared gaps, none a failing row (twelve of 18 rows covered,
 DR-0034), `6.analog` on the failed T-19
 capture-window measurement for T-19 (T-10 passes, T-15 passes its pair gate with a coverage gap open,
 T-13, T-14 and T-16 do not meet the 7σ gate), `7.analog` on T-24, T-08 and T-01 failing in the
