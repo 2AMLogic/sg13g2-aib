@@ -1353,7 +1353,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+        "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1362,7 +1362,7 @@
             "path": "layout/aib_io_column.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+          "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
           "source": "layout/aib_io_column.gds",
@@ -1374,7 +1374,7 @@
           },
           "regeneration": {
             "generator": "uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/gen_io_column.py -o layout/aib_io_column.gds",
-            "regenerated_hash": "sha256:b10e356c25dce92c6cefd4f1c7a22e2b15b1f858a629da37e21e42a9deb21c05",
+            "regenerated_hash": "sha256:6c6245b9b506eea26d84ad004984e6b70002973e969beadb701c6bb5ea4a164c",
             "executed_by_klt": false,
             "hash_kind": "geometry"
           }
@@ -1437,11 +1437,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/records/20261123T092956Z/drc_analog.json",
+        "file": "layout/records/20261213T155248Z/drc_analog.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+        "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -1452,7 +1452,6 @@
             "28/0",
             "30/1",
             "40/0",
-            "63/0",
             "99/31",
             "111/0",
             "126/1",
@@ -1478,6 +1477,7 @@
           "deck_scope": [
             "Act",
             "Cnt",
+            "Cont upper-landing containment (curated)",
             "Gat",
             "M1",
             "M2",
@@ -1486,6 +1486,7 @@
             "M5",
             "MIM",
             "NW",
+            "Offgrid",
             "TM1",
             "TM2",
             "TV1",
@@ -1494,6 +1495,10 @@
             "V2",
             "V3",
             "V4",
+            "Via1 upper-landing containment (curated)",
+            "Via2 upper-landing containment (curated)",
+            "Via3 upper-landing containment (curated)",
+            "Via4 upper-landing containment (curated)",
             "pSD"
           ]
         }
@@ -1586,7 +1591,7 @@
           "command": null,
           "kind": "lvs",
           "check_status": "mismatch",
-          "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+          "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2096,7 +2101,7 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json",
+          "citation": "layout/pex/records/20261213T160125Z/aib_io_tx.pex.report.json",
           "rows": [
             "T-06",
             "T-07",
@@ -2106,11 +2111,11 @@
           ],
           "status": "unmet",
           "reason": "check_failed",
-          "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-          "input_verified": null
+          "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+          "input_verified": true
         },
         {
-          "citation": "layout/pex/records/20261210T210852Z/aib_io_rx.pex.report.json",
+          "citation": "layout/pex/records/20261213T160125Z/aib_io_rx.pex.report.json",
           "rows": [
             "T-07",
             "T-11",
@@ -2118,11 +2123,22 @@
           ],
           "status": "unmet",
           "reason": "check_failed",
-          "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+          "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+          "input_verified": true
+        },
+        {
+          "citation": "layout/pex/records/20261213T160125Z/aib_io_tx_clk.pex.report.json",
+          "rows": [
+            "T-06",
+            "T-08"
+          ],
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
           "input_verified": null
         },
         {
-          "citation": "layout/pex/records/20261213T064802Z/channel_eye.pex.report.json",
+          "citation": "layout/pex/records/20261213T161444Z/channel_eye.pex.report.json",
           "rows": [
             "T-01",
             "T-09",
@@ -2133,53 +2149,53 @@
           ],
           "status": "unmet",
           "reason": "check_failed",
-          "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+          "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
           "input_verified": true
         },
         {
-          "citation": "layout/pex/records/20261213T064802Z/clock_path.pex.report.json",
+          "citation": "layout/pex/records/20261213T161444Z/clock_path.pex.report.json",
           "rows": [
             "T-17"
           ],
           "status": "unmet",
           "reason": "check_failed",
-          "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+          "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
           "input_verified": true
         }
       ],
       "detail": {
         "cited_evidence": {
-          "file": "layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json",
+          "file": "layout/pex/records/20261213T160125Z/aib_io_tx.pex.report.json",
           "command": null,
           "kind": "pex",
           "check_status": "fail",
-          "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-          "input_verified": null,
+          "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+          "input_verified": true,
           "exit_status": 0,
           "pex_inputs": [
             {
               "role": "testbenches[0].request",
-              "path": null,
+              "path": "layout/pex/benches/request_dc_static_aib_io_tx.json",
               "sha256": "sha256:6a283b3d2b11fcaae2283697f48748b69a13e7f569bb54a34e65033396295a75",
-              "status": "unverifiable"
+              "status": "verified"
             },
             {
               "role": "testbenches[0].netlist",
-              "path": null,
+              "path": "layout/pex/benches/tb_dc_static_aib_io_tx.cir",
               "sha256": "sha256:a2c8597b2b8e0493a4c5c0b91839170cefe30fbd35e01e560f537c1a694e9d9d",
-              "status": "unverifiable"
+              "status": "verified"
             },
             {
               "role": "testbenches[0].schematic_netlist",
-              "path": null,
+              "path": "layout/pex/benches/aib_io_tx.dut.spice",
               "sha256": "sha256:b6c1983e9d14e099fe3ce185ba86fa244532a5a77377eaa8f63abea030df8644",
-              "status": "unverifiable"
+              "status": "verified"
             },
             {
               "role": "reference_netlist",
-              "path": null,
+              "path": "layout/pex/benches/aib_io_tx.dut.spice",
               "sha256": "sha256:b6c1983e9d14e099fe3ce185ba86fa244532a5a77377eaa8f63abea030df8644",
-              "status": "unverifiable"
+              "status": "verified"
             }
           ],
           "body_bias": {
@@ -2190,10 +2206,10 @@
         },
         "content_hash_pin": "verified",
         "failed_citations": [
-          "layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json",
-          "layout/pex/records/20261210T210852Z/aib_io_rx.pex.report.json",
-          "layout/pex/records/20261213T064802Z/channel_eye.pex.report.json",
-          "layout/pex/records/20261213T064802Z/clock_path.pex.report.json"
+          "layout/pex/records/20261213T160125Z/aib_io_tx.pex.report.json",
+          "layout/pex/records/20261213T160125Z/aib_io_rx.pex.report.json",
+          "layout/pex/records/20261213T161444Z/channel_eye.pex.report.json",
+          "layout/pex/records/20261213T161444Z/clock_path.pex.report.json"
         ]
       }
     },

@@ -81,7 +81,7 @@ extract_args() {
 }
 
 # --- the legs -----------------------------------------------------------------
-PIN_LEGS=(aib_io_tx aib_io_rx)
+PIN_LEGS=(aib_io_tx aib_io_rx aib_io_tx_clk)
 LINK_LEGS=(channel_eye clock_path)
 LEGS=()
 case "${LEGSET}" in

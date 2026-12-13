@@ -1,0 +1,144 @@
+{
+  "record": "pex",
+  "mode": "delta",
+  "item": "7.analog",
+  "klt_version": "0.10.0",
+  "layout_sha256": "40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+  "generated_by": "layout/pex/run_pex.sh",
+  "reports": [
+    "channel_eye.pex.report.json",
+    "clock_path.pex.report.json"
+  ],
+  "legs": "links",
+  "request_modifications": {
+    "_comment": "What run_pex.sh changed in the committed benches/request_*.json before each run. Each request as it ran is pinned by request_<tag>.json.sha256: a delta request runs in place for every leg, and its pin is the committed file's own sha256; only a probe request is staged, rewritten.",
+    "named": {
+      "backend": "batch, as committed",
+      "flags": "--wait-for-capacity 600 --max-units-per-job 3"
+    }
+  },
+  "link_extraction": {
+    "channel_eye": {
+      "tops": [
+        "aib_io_tx",
+        "aib_io_rx",
+        "aib_io_tx_clk",
+        "aib_io_rx_clk"
+      ],
+      "pins": [
+        "DIN",
+        "DIN$1",
+        "OE",
+        "DOUT",
+        "DOUT$1",
+        "PAD",
+        "PAD$1",
+        "PD",
+        "PUN",
+        "VDDIO",
+        "VSS"
+      ],
+      "rows": [
+        "T-01",
+        "T-09",
+        "T-15",
+        "T-16",
+        "T-18",
+        "T-26"
+      ],
+      "flags": "--top aib_io_tx --top aib_io_rx --top aib_io_tx_clk --top aib_io_rx_clk --pins DIN,DIN$1,OE,DOUT,DOUT$1,PAD,PAD$1,PD,PUN,VDDIO,VSS --rename-declared-pins"
+    },
+    "clock_path": {
+      "tops": [
+        "aib_io_tx",
+        "aib_io_rx",
+        "aib_io_tx_clk",
+        "aib_io_rx_clk"
+      ],
+      "pins": [
+        "DIN",
+        "DIN$1",
+        "OE",
+        "DOUT",
+        "DOUT$1",
+        "PAD",
+        "PAD$1",
+        "PD",
+        "PUN",
+        "VDDIO",
+        "VSS"
+      ],
+      "rows": [
+        "T-17"
+      ],
+      "flags": "--top aib_io_tx --top aib_io_rx --top aib_io_tx_clk --top aib_io_rx_clk --pins DIN,DIN$1,OE,DOUT,DOUT$1,PAD,PAD$1,PD,PUN,VDDIO,VSS --rename-declared-pins"
+    }
+  },
+  "summary": {
+    "channel_eye.pex.report.json": {
+      "status": "fail",
+      "device_count": 550,
+      "net_count": 65,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+      "delta_rows": 4410,
+      "delta_errors": 0,
+      "tops": {
+        "aib_io_tx": {
+          "device_count": 138,
+          "net_count": 17,
+          "netlist_sha256": "322a8bd2d6a410cf201035d20a44ef3e3e8885eae377d908bd99a59b96745a42"
+        },
+        "aib_io_rx": {
+          "device_count": 52,
+          "net_count": 9,
+          "netlist_sha256": "0637114faf52dd8b20d196b73eb09905e92a66e238a6eecc006ac249dd75f0d5"
+        },
+        "aib_io_tx_clk": {
+          "device_count": 276,
+          "net_count": 29,
+          "netlist_sha256": "b13a338f3521b5d30ba3eb0cbd3634b9e5db98f007e4d0b73b4debfed21e56a0"
+        },
+        "aib_io_rx_clk": {
+          "device_count": 84,
+          "net_count": 10,
+          "netlist_sha256": "005f4fa2400d18f072662f9cc6cfdc3f500bdf15608dcc6701483703b906e462"
+        }
+      }
+    },
+    "clock_path.pex.report.json": {
+      "status": "error",
+      "device_count": 550,
+      "net_count": 65,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+      "delta_rows": 675,
+      "delta_errors": 4,
+      "tops": {
+        "aib_io_tx": {
+          "device_count": 138,
+          "net_count": 17,
+          "netlist_sha256": "322a8bd2d6a410cf201035d20a44ef3e3e8885eae377d908bd99a59b96745a42"
+        },
+        "aib_io_rx": {
+          "device_count": 52,
+          "net_count": 9,
+          "netlist_sha256": "0637114faf52dd8b20d196b73eb09905e92a66e238a6eecc006ac249dd75f0d5"
+        },
+        "aib_io_tx_clk": {
+          "device_count": 276,
+          "net_count": 29,
+          "netlist_sha256": "b13a338f3521b5d30ba3eb0cbd3634b9e5db98f007e4d0b73b4debfed21e56a0"
+        },
+        "aib_io_rx_clk": {
+          "device_count": 84,
+          "net_count": 10,
+          "netlist_sha256": "005f4fa2400d18f072662f9cc6cfdc3f500bdf15608dcc6701483703b906e462"
+        }
+      },
+      "delta_error_sides": [
+        "extracted:measurement"
+      ]
+    }
+  }
+}

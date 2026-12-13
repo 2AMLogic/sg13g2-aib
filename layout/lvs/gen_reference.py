@@ -36,10 +36,10 @@ DESIGN = os.path.join(ROOT, "design")
 OUT = os.path.join(ROOT, "layout", "lvs")
 PNR_V = os.path.join(ROOT, "layout", "pnr", ".klt", "place-and-route", "aib_channel_dir.v")
 SOURCES = ["aib_pad_esd", "aib_tx_data", "aib_rx_data", "aib_rx_inv", "aib_tx_clk", "aib_rx_clk"]
-CLK_DIN = ("DIN$1", "DIN")      # the DIN label that shares a unit with PAD, PAD$1 in the drawn tx pair
+CLK_DIN = ("DIN", "DIN$1")      # the DIN label that shares a unit with PAD, PAD$1 in the drawn tx pair
 CLK_DOUT = ("DOUT$1", "DOUT")    # same for the rx pair
-PAD_OF_DIN = {0: 1, 1: 3, 2: 5, 3: 7, 4: 9, 5: 11, 6: 13, 7: 15, 8: 17, 9: 19, 10: 21, 11: 23, 12: 0, 13: 2, 14: 4, 15: 6, 16: 8, 17: 10, 18: 12, 19: 14, 20: 16, 21: 18, 22: 20, 23: 22}
-PAD_OF_DOUT = {0: 24, 1: 26, 2: 27, 3: 28, 4: 29, 5: 31, 6: 32, 7: 33, 8: 34, 9: 35, 10: 36, 11: 37, 12: 38, 13: 39, 14: 40, 15: 41, 16: 42, 17: 43, 18: 44, 19: 45, 20: 46, 21: 47, 22: 25, 23: 30}
+PAD_OF_DIN = {0: 24, 1: 26, 2: 27, 3: 28, 4: 29, 5: 30, 6: 31, 7: 32, 8: 33, 9: 34, 10: 36, 11: 37, 12: 38, 13: 40, 14: 41, 15: 42, 16: 43, 17: 44, 18: 45, 19: 46, 20: 47, 21: 25, 22: 35, 23: 39}
+PAD_OF_DOUT = {0: 0, 1: 2, 2: 4, 3: 6, 4: 8, 5: 10, 6: 12, 7: 14, 8: 16, 9: 18, 10: 20, 11: 22, 12: 1, 13: 3, 14: 5, 15: 7, 16: 9, 17: 11, 18: 13, 19: 15, 20: 17, 21: 19, 22: 21, 23: 23}
 
 SUFFIX = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3}
 

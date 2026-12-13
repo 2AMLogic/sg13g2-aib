@@ -39,13 +39,13 @@ off-typical process statistics (DR-0038 and DR-0039, #558). With 1,000 draws
 per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
 corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C.
 T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
-`7.analog` `check_failed` — the four cited `klt pex` delta reports measure thirteen I/O rows
-post-layout, and T-24 (receiver-pin capacitance, 101.4–116.2 fF against ≤ 100 fF), T-08
-(driver output resistance at the slow corner, 83.5 Ω against ≤ 80 Ω) and T-01 (sampled-bit
-transfer at `mos_ss/1.080V/-40C`, where no DOUT sampling phase is open post-layout) miss their
-bounds on the extracted side. T-24's extracted value is not yet a property of the pin: it depends
-on how the bench references the substrate (`layout/pex/README.md`). `8.analog` and `8.digital`
-`check_failed` —
+`7.analog` `check_failed` — the five cited `klt pex` delta reports measure thirteen I/O rows
+post-layout: T-08 now passes across PVT-FULL on both data and clock TX pins (45.2–77.4 Ω pull-up,
+47.4–75.8 Ω pull-down against 40–80 Ω, DR-0040), while T-24 (receiver-pin capacitance,
+101.4–116.2 fF against ≤ 100 fF) and T-01 (sampled-bit transfer at `mos_ss/1.080V/-40C`, where no
+DOUT sampling phase is open post-layout) miss their bounds on the extracted side. T-24's extracted
+value is not yet a property of the pin: it depends on how the bench references the substrate
+(`layout/pex/README.md`). `8.analog` and `8.digital` `check_failed` —
 the item-8 aggregate envelopes read `fail` (13 pass, 5 fail, 12
 not-yet-measured, of 30 spec rows). The item-8 failing rows are T-09 in the L2
 wire-bond setup, T-13, T-14, T-16 and T-19. The thirteen post-layout rows are layout-extracted estimates on the layout as drawn, which is not the DR-0031 cell; every number here is simulated. DRC clean carries the deck's own disclosure:
@@ -136,8 +136,8 @@ Analog column LVS reports a mismatch. The redraw and diode extraction are tracke
 `5.analog` on its six declared gaps, none a failing row (twelve of 18 rows covered,
 DR-0034), `6.analog` on the failed T-19
 capture-window measurement for T-19 (T-10 passes, T-15 passes its pair gate with a coverage gap open,
-T-13, T-14 and T-16 do not meet the 7σ gate), `7.analog` on T-24, T-08 and T-01 failing in the
-cited `klt pex` delta reports, `8.analog`/`8.digital` aggregate envelopes
+T-13, T-14 and T-16 do not meet the 7σ gate), `7.analog` on T-24 and T-01 failing in the
+cited `klt pex` delta reports (T-08 passes post-layout on both data and clock TX pins since DR-0040), `8.analog`/`8.digital` aggregate envelopes
 reading `fail`. Thirteen analog I/O rows carry post-layout measurements — layout-extracted
 estimates on the layout as drawn, not silicon; every number is simulated.**
 

@@ -23,9 +23,9 @@ Xrx PADI DOUT VDDIO VSS aib_rx_data
 * cell aib_io_tx_clk
 .subckt aib_io_tx_clk DIN DIN$1 OE PAD PAD$1 PD PUN VDDIO VSS
 Xaesd PAD PADI_A VDDIO VSS aib_pad_esd
-Xatx DIN$1 OE PUN PD PAD VDDIO VSS aib_tx_data
+Xatx DIN OE PUN PD PAD VDDIO VSS aib_tx_data
 Xbesd PAD$1 PADI_B VDDIO VSS aib_pad_esd
-Xbtx DIN OE PUN PD PAD$1 VDDIO VSS aib_tx_data
+Xbtx DIN$1 OE PUN PD PAD$1 VDDIO VSS aib_tx_data
 .ends
 * cell aib_io_rx_clk
 .subckt aib_io_rx_clk DOUT DOUT$1 PAD PAD$1 VDDIO VSS

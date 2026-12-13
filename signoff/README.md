@@ -8,9 +8,9 @@ and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1
 "Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `4.analog` reads `unmet` / `check_failed` and `11.analog` `unmet` / `lvs_did_not_pass` (see "Item 4 (LVS)": the column LVS against the DR-0031 reference is a `mismatch`); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
 and `5.analog` `unmet` / `partial_coverage` (see "Item 5 / analog evidence" — no cited
 row fails, six declared gaps remain);
-`7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the four cited
-`klt pex` delta reports measure thirteen rows post-layout and three of them, T-24, T-08 and T-01,
-miss their bound on the extracted side);
+`7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the five cited
+`klt pex` delta reports measure thirteen rows post-layout; T-08 passes on both data and clock TX
+pins since DR-0040, while T-24 and T-01 miss their bound on the extracted side);
 `8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8"). The aggregate records
 five failures, T-09 peak overshoot in L2 and T-13, T-14, T-16 and T-19 at their
 statistical gates. Evidence paths resolve
@@ -374,28 +374,30 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-`7.analog` reads `unmet` / `check_failed`, citing the four `klt pex` delta reports of two
+`7.analog` reads `unmet` / `check_failed`, citing the five `klt pex` delta reports of two
 45-corner campaigns, both run on the batch fleet under the pinned klt 0.10.0 on the committed
-stream with `body_bias: "biased"` and the layout pin verified. The pin legs are in
-`layout/pex/records/20261210T210852Z/`: `aib_io_tx.pex.report.json` for T-06, T-07, T-08, T-24
-and T-28, and `aib_io_rx.pex.report.json` for T-07, T-11 and T-24 (1080 `delta[]` rows, 0 error
-rows). The link legs are in `layout/pex/records/20261213T064802Z/`: `channel_eye.pex.report.json`
-for T-01, T-09, T-15, T-16, T-18 and T-26, and `clock_path.pex.report.json` for T-17 (5085
-`delta[]` rows over the two, 4 error rows, all on report-only T-02 measurements at one corner).
-A link leg extracts every drawn cell in one run, so both ends of the link are post-layout.
-`check_failed` means what it says. On the extracted side **T-24 misses its 100 fF bound at every
-corner of both pin legs** (receiver pin 101.4–116.2 fF, TX pin 188.0–200.3 fF), **T-08 misses
-40–80 Ω at `ss/1.080V/125C`** (83.50 Ω pull-up, 83.41 Ω pull-down) and, pull-up only, at
-`ss/1.080V/27C` (80.39 Ω), and **T-01 misses its zero-bit-error bound at `mos_ss/1.080V/-40C`**,
+DR-0040 stream (`40c21f25…`) with `body_bias: "biased"` and the layout pin verified. The pin legs
+are in `layout/pex/records/20261213T160125Z/`: `aib_io_tx.pex.report.json` for T-06, T-07, T-08,
+T-24 and T-28, `aib_io_rx.pex.report.json` for T-07, T-11 and T-24, and
+`aib_io_tx_clk.pex.report.json` for T-06 and T-08 on both forwarded-clock TX pins (1620 `delta[]`
+rows, 0 error rows). The link legs are in `layout/pex/records/20261213T161444Z/`:
+`channel_eye.pex.report.json` for T-01, T-09, T-15, T-16, T-18 and T-26, and
+`clock_path.pex.report.json` for T-17 (5085 `delta[]` rows over the two, 4 error rows, all on
+report-only T-02 measurements at one corner). A link leg extracts every drawn cell in one run, so
+both ends of the link are post-layout. `check_failed` means what it says. On the extracted side
+**T-24 misses its 100 fF bound at every corner of both pin legs** (receiver pin 101.4–116.2 fF,
+TX pin 198.0–210.2 fF), and **T-01 misses its zero-bit-error bound at `mos_ss/1.080V/-40C`**,
 where no sampling phase of the DOUT eye is open (32 bit errors; the other 44 corners pass).
-T-06, T-07, T-11, T-28, T-09, T-15, T-16, T-17, T-18 and T-26 pass extracted on the legs that
-carry them. No spec bound is changed, and the three rows are tracked in #551, #552 and #577.
+**T-08 now passes extracted at all 45 corners on both data and clock TX pins** (45.2–77.4 Ω
+pull-up, 47.4–75.8 Ω pull-down against 40–80 Ω; DR-0040, #552), alongside T-06, T-07, T-11, T-28,
+T-09, T-15, T-16, T-17, T-18 and T-26. No spec bound is changed, and the remaining two failing rows
+are tracked in #551 and #577.
 
 The clock-path citation reads `check_failed` without a failing row. Its report's own status is
 `error`: the four report-only T-02 measurements of the family's request, which are not item 7
 rows (DR-0026) and carry no bound, find no 6th DOUT crossing of the data lane at
 `mos_ss/1.080V/-40C` on the extracted side. T-17, the row the report is cited for, passes at all
-45 corners (DCD −0.265 % … +0.714 % against ± 3 %). The grader reads the report, not the row,
+45 corners (DCD −0.196 % … +0.784 % against ± 3 %). The grader reads the report, not the row,
 and the measurements were kept as the family defines them.
 
 Three qualifications travel with those numbers, each measured and stated in

@@ -19,9 +19,11 @@ sys.path.insert(0, str(HERE))
 import delta_tables as dt  # noqa: E402
 import gen_pex_benches as g  # noqa: E402
 
-DELTA_RECORD = "20261210T210852Z"       # the pin legs' 45-corner delta campaign
-LINK_RECORD = "20261213T064802Z"        # the link legs' 45-corner delta campaign
+DELTA_RECORD = "20261213T160125Z"       # the pin legs' 45-corner delta campaign (#552 stream)
+LINK_RECORD = "20261213T161444Z"        # the link legs' 45-corner delta campaign (#552 stream)
 EXTRACT_RECORD = "20261123T093102Z"     # the four drawn cells, extraction only
+PREV_DELTA_RECORD = "20261210T210852Z"  # the pin-leg campaign on the pre-#552 stream: history
+PREV_LINK_RECORD = "20261213T064802Z"   # the link-leg campaign on the pre-#552 stream: history
 
 FAILURES = []
 
@@ -358,6 +360,7 @@ def main() -> int:
     record = HERE / "records" / DELTA_RECORD
     legs = dt.load(record)
     gds = "sha256:" + hashlib.sha256((ROOT / "layout/aib_io_column.gds").read_bytes()).hexdigest()
+    prev_gds = "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
     for top, leg in legs.items():
         report = leg["report"]
         names = report["testbenches"][0]["measurement_names"]
@@ -377,6 +380,13 @@ def main() -> int:
                   for side in report["testbenches"][0]["sides"].values()
                   for j in side["environment"]["remote"]["fleet"]),
               "a fleet job is missing or mismatched")
+    # The pre-#552 campaigns stay committed, append-only, and stay bound to the
+    # stream they ran on -- never re-labelled to the shipped one.
+    for prev in (PREV_DELTA_RECORD, PREV_LINK_RECORD):
+        for top, leg in dt.load(HERE / "records" / prev).items():
+            check(f"{prev} {top}: history, bound to its own stream",
+                  leg["report"]["provenance"]["input"]["content_hash"] == prev_gds,
+                  leg["report"]["provenance"]["input"]["content_hash"])
 
     # 13. The link record: both ends of each link extracted, the families' own
     #     measurement sets, on the fleet, on the shipped stream -- and the unit
@@ -432,14 +442,17 @@ def main() -> int:
               == (HERE / f"benches/request_link_{top}.json").read_bytes())
 
     text = (HERE / "README.md").read_text()
-    for rec, rec_legs in ((record, legs), (link, link_legs)):
+    want = {}
+    for rec in (record, link, HERE / "records" / PREV_DELTA_RECORD,
+                HERE / "records" / PREV_LINK_RECORD):
+        rec_legs = legs if rec == record else link_legs if rec == link else dt.load(rec)
         rel = f"layout/pex/records/{rec.name}"
-        want = dt.tables(rec, rec_legs)
+        want[rec.name] = dt.tables(rec, rec_legs)
         span = dt.block_span(text, rel)
         check(f"README carries exactly one result-table block for {rec.name}", span is not None,
               f"no `{dt.BEGIN.format(rel)}` ... `{dt.END}` block")
         got = text.split("\n")[span[0] + 1:span[1]] if span else []
-        check(f"README result tables reproduce from {rec.name}", got == want,
+        check(f"README result tables reproduce from {rec.name}", got == want[rec.name],
               f"stale -- run python3 -I layout/pex/delta_tables.py {rel}")
     check("a README with no block for the record is rejected",
           dt.block_span("no tables here\n", rel) is None)
@@ -448,7 +461,7 @@ def main() -> int:
         if " → " in line:
             seeded[i] = line.replace(" → ", " -> ", 1)
             break
-    check("a hand-edited table line differs from the record", seeded != want)
+    check("a hand-edited table line differs from the record", seeded != want[rel.split("/")[-1]])
     rx = legs["aib_io_rx"]
     i = next(i for i, d in enumerate(rx["report"]["delta"]) if d["status"] == "pass")
     changed = json.loads(json.dumps(rx["report"]))
@@ -456,7 +469,9 @@ def main() -> int:
     changed["delta"][i]["extracted_status"] = "fail"
     check("a changed delta row changes the tables",
           dt.tables(record, {"aib_io_rx": {"report": changed, "limits": rx["limits"]},
-                             "aib_io_tx": legs["aib_io_tx"]}) != want)
+                             "aib_io_tx": legs["aib_io_tx"],
+                             "aib_io_tx_clk": legs["aib_io_tx_clk"]})
+          != want[record.name])
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0

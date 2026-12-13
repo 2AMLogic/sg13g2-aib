@@ -68,7 +68,10 @@
         "VDDIO",
         "VSS"
       ],
-      "rows": []
+      "rows": [
+        "T-06",
+        "T-08"
+      ]
     },
     "aib_io_rx_clk": {
       "pins": [

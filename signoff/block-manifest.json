@@ -16,15 +16,15 @@
     },
     "2.analog": {
       "file": "signoff/attest/item2-analog.json",
-      "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+      "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08"
     },
     "2.digital": {
       "file": "signoff/attest/item2-digital.json",
       "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975"
     },
     "3.analog": {
-      "file": "layout/records/20261123T092956Z/drc_analog.json",
-      "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+      "file": "layout/records/20261213T155248Z/drc_analog.json",
+      "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08"
     },
     "3.digital": {
       "file": "layout/records/20261212T011500Z/drc_digital.json",
@@ -32,7 +32,7 @@
     },
     "4.analog": {
       "file": "layout/lvs/aib_io_column.report.json",
-      "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+      "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08"
     },
     "4.digital": {
       "file": "layout/lvs/digital.report.json",
@@ -177,8 +177,8 @@
     },
     "7.analog": [
       {
-        "file": "layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+        "file": "layout/pex/records/20261213T160125Z/aib_io_tx.pex.report.json",
+        "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
         "rows": [
           "T-06",
           "T-07",
@@ -188,8 +188,8 @@
         ]
       },
       {
-        "file": "layout/pex/records/20261210T210852Z/aib_io_rx.pex.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+        "file": "layout/pex/records/20261213T160125Z/aib_io_rx.pex.report.json",
+        "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
         "rows": [
           "T-07",
           "T-11",
@@ -197,8 +197,16 @@
         ]
       },
       {
-        "file": "layout/pex/records/20261213T064802Z/channel_eye.pex.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+        "file": "layout/pex/records/20261213T160125Z/aib_io_tx_clk.pex.report.json",
+        "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+        "rows": [
+          "T-06",
+          "T-08"
+        ]
+      },
+      {
+        "file": "layout/pex/records/20261213T161444Z/channel_eye.pex.report.json",
+        "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
         "rows": [
           "T-01",
           "T-09",
@@ -209,8 +217,8 @@
         ]
       },
       {
-        "file": "layout/pex/records/20261213T064802Z/clock_path.pex.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+        "file": "layout/pex/records/20261213T161444Z/clock_path.pex.report.json",
+        "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
         "rows": [
           "T-17"
         ]
@@ -247,11 +255,11 @@
     "11.analog": [
       {
         "file": "layout/erc/io_cells.erc-report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+        "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08"
       },
       {
         "file": "layout/lvs/aib_io_column.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+        "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08"
       }
     ],
     "11.digital": [
@@ -414,8 +422,8 @@
   "claims": {
     "3": {
       "analog": {
-        "report": "layout/records/20261123T092956Z/drc_analog.json",
-        "deck": "sg13g2 (curated) sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+        "report": "layout/records/20261213T155248Z/drc_analog.json",
+        "deck": "sg13g2 (curated) sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
         "status": "clean",
         "violation_count": 0,
         "coverage.layers_in_stream_without_rules": [
@@ -425,7 +433,6 @@
           "28/0",
           "30/1",
           "40/0",
-          "63/0",
           "99/31",
           "111/0",
           "126/1",
@@ -451,6 +458,7 @@
         "coverage.deck_scope": [
           "Act",
           "Cnt",
+          "Cont upper-landing containment (curated)",
           "Gat",
           "M1",
           "M2",
@@ -459,6 +467,7 @@
           "M5",
           "MIM",
           "NW",
+          "Offgrid",
           "TM1",
           "TM2",
           "TV1",
@@ -467,6 +476,10 @@
           "V2",
           "V3",
           "V4",
+          "Via1 upper-landing containment (curated)",
+          "Via2 upper-landing containment (curated)",
+          "Via3 upper-landing containment (curated)",
+          "Via4 upper-landing containment (curated)",
           "pSD"
         ]
       },
