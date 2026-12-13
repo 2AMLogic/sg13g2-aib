@@ -127,6 +127,12 @@ if [ "$want_evidence" = 1 ]; then
   run "Self-test the pex record runner's abort contract (stubbed klt pex)" \
     layout/pex/test_run_pex.sh
 
+  # The T-15 column-skew probe's bench builder (rail ladder from the drawn strip,
+  # the 24-slot plan, one crossing per lane), on a synthetic plan: no klayout, PDK
+  # or ngspice, so it belongs here like every checker above.
+  run "Self-test the T-15 column-skew probe's bench builder (synthetic plan)" \
+    python3 -I layout/pex/column_rail_probe.py --selftest
+
   run "Check the layout/pex README result tables reproduce from the current pin delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check
 
