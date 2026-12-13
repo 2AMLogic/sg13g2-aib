@@ -878,11 +878,8 @@ class BatchRecordLostShardTests(unittest.TestCase):
             with gzip.open(stub_report, "wt", encoding="utf-8") as fh:
                 json.dump(report, fh)
 
-            bin_dir = root / "bin"
-            bin_dir.mkdir()
-            uvx = bin_dir / "uvx"
+            uvx = root / "uvx.sh"
             uvx.write_text(
-                "#!/usr/bin/env bash\n"
                 "set -euo pipefail\n"
                 "out_dir='' ; report_out='' ; prev=''\n"
                 "for a in \"$@\"; do\n"
@@ -899,12 +896,15 @@ class BatchRecordLostShardTests(unittest.TestCase):
                 "fi\n"
                 "exit \"${STUB_RC:-4}\"\n"
             )
-            uvx.chmod(0o755)
+            # Bash can read the stub even on a noexec temporary filesystem.
+            bash_env = root / "bash_env"
+            bash_env.write_text('uvx() { bash "$STUB_UVX" "$@"; }\n')
 
             env = os.environ.copy()
             env.pop("CHANNEL_EYE_WORK", None)
             env.pop("CHANNEL_EYE_RESUME", None)
-            env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
+            env["BASH_ENV"] = str(bash_env)
+            env["STUB_UVX"] = str(uvx)
             env["PDK"] = "ihp-sg13g2"
             env["PDK_ROOT"] = str(pdk)
             env["TMPDIR"] = str(work_parent)
