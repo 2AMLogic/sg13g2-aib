@@ -889,7 +889,7 @@ class TxSkewPadWiringTests(unittest.TestCase):
         self.assertNotIn("padi_a", pad)
 
 
-class BatchRecordLostShardTests(unittest.TestCase):
+class BatchRecordExit4Tests(unittest.TestCase):
     HARNESS = REPO / "sim/harness/batch_record.sh"
 
     @staticmethod
@@ -953,11 +953,13 @@ class BatchRecordLostShardTests(unittest.TestCase):
             (fam / "gen_stub.py").write_text("import sys; sys.exit(0)\n")
 
             stub_report = root / "stub_report.json.gz"
+            passed = sum(c["status"] == "pass" for c in corners)
+            errored = sum(c["status"] == "error" for c in corners)
             report = {
-                "status": "fail",
+                "status": "error" if passed == 0 else "fail",
                 "corner_count": len(corners),
-                "passed": sum(c["status"] == "pass" for c in corners),
-                "errored": sum(c["status"] == "error" for c in corners),
+                "passed": passed,
+                "errored": errored,
                 "environment": {
                     "remote": {
                         "job_id": "klt-sim-stub",
@@ -1023,44 +1025,143 @@ class BatchRecordLostShardTests(unittest.TestCase):
             )
             yield proc, fam, work_parent
 
-    def test_lost_shard_corner_exits_6_keeps_work_dir_and_writes_no_record(self):
-        corners = [
-            self._ok_corner(),
-            self._err_corner("lost_shard", "shard lost: IMDSv2 credential timeout"),
-        ]
-        with self._run_harness(corners, stub_rc=4) as (proc, fam, _work_parent):
-            self.assertEqual(proc.returncode, 6, proc.stderr)
-            self.assertEqual(proc.stdout, "")
-            self.assertIn("lost_shard", proc.stderr)
-            retry_re = r"CHANNEL_EYE_WORK=(\S+) CHANNEL_EYE_RESUME=1"
-            match = re.search(retry_re, proc.stderr)
-            self.assertIsNotNone(match, proc.stderr)
-            workdir = Path(match.group(1))
-            self.assertTrue(workdir.is_dir(), f"work dir missing: {workdir}")
-            self.assertTrue((workdir / "out/resume_state.json").is_file())
-            records_dir = fam / "records"
-            records = list(records_dir.iterdir()) if records_dir.exists() else []
-            self.assertEqual(records, [])
-
-    def test_non_lost_shard_exit_4_still_writes_record(self):
+    def test_unrun_exit_4_diagnostics_exit_6_keep_resume_state_and_write_no_record(self):
+        failed_msg = "batch job klt-sim-stub finished 'failed' without a usable report"
+        lost_msg = "shard lost: IMDSv2 credential timeout"
         cases = (
-            ("missing_include", "could not open tb_stub.cir", 1, 0.5),
-            ("batch_job_timeout", "batch job timed out", None, 0.0),
+            (
+                "all-error",
+                "batch_job_failed",
+                [
+                    self._err_corner("batch_job_failed", failed_msg, corner_id="mos_tt/1.200V/27C"),
+                    self._err_corner("batch_job_failed", failed_msg, corner_id="mos_ss/1.080V/125C"),
+                ],
+            ),
+            (
+                "mixed",
+                "batch_job_failed",
+                [
+                    self._ok_corner(),
+                    self._err_corner("batch_job_failed", failed_msg),
+                ],
+            ),
+            (
+                "all-error",
+                "lost_shard",
+                [
+                    self._err_corner("lost_shard", lost_msg, corner_id="mos_tt/1.200V/27C"),
+                    self._err_corner("lost_shard", lost_msg, corner_id="mos_ss/1.080V/125C"),
+                ],
+            ),
+            (
+                "mixed",
+                "lost_shard",
+                [
+                    self._ok_corner(),
+                    self._err_corner("lost_shard", lost_msg),
+                ],
+            ),
         )
-        for code, msg, engine_rc, runtime_s in cases:
-            with self.subTest(code=code):
-                err_corner = self._err_corner(
-                    code, msg, engine_exit_code=engine_rc, runtime_s=runtime_s
+        for shape, code, corners in cases:
+            with (
+                self.subTest(shape=shape, code=code),
+                self._run_harness(corners, stub_rc=4) as (proc, fam, work_parent),
+            ):
+                self.assertEqual(proc.returncode, 6, proc.stderr)
+                self.assertEqual(proc.stdout, "")
+                self.assertIn(
+                    f"batch job failed before running; no record written ({code}).",
+                    proc.stderr,
                 )
-                corners = [self._ok_corner(), err_corner]
-                with self._run_harness(corners, stub_rc=4) as (proc, fam, work_parent):
-                    self.assertEqual(proc.returncode, 0, proc.stderr)
-                    self.assertNotIn("CHANNEL_EYE_RESUME=1", proc.stderr)
-                    records = list((fam / "records").iterdir())
-                    self.assertEqual(len(records), 1, records)
-                    rec = json.loads((records[0] / "record.json").read_text())
-                    self.assertEqual(rec["klt_exit_code"], 4)
-                    self.assertEqual(list(work_parent.iterdir()), [])
+                retry_re = r"CHANNEL_EYE_WORK=(\S+) CHANNEL_EYE_RESUME=1"
+                match = re.search(retry_re, proc.stderr)
+                self.assertIsNotNone(match, proc.stderr)
+                workdir = Path(match.group(1))
+                self.assertEqual(workdir.resolve().parent, work_parent.resolve())
+                self.assertTrue(workdir.is_dir(), f"work dir missing: {workdir}")
+                self.assertEqual(
+                    (workdir / "out/resume_state.json").read_text(),
+                    "shard-state\n",
+                )
+                records_dir = fam / "records"
+                records = list(records_dir.iterdir()) if records_dir.exists() else []
+                self.assertEqual(records, [])
+
+    def test_ordinary_exit_4_diagnostics_write_record_and_clean_work_dir(self):
+        cases = (
+            (
+                "all-error",
+                "missing_include",
+                [
+                    self._err_corner(
+                        "missing_include",
+                        "could not open tb_stub.cir",
+                        corner_id="mos_tt/1.200V/27C",
+                        engine_exit_code=1,
+                        runtime_s=0.5,
+                    ),
+                    self._err_corner(
+                        "missing_include",
+                        "could not open tb_stub.cir",
+                        corner_id="mos_ss/1.080V/125C",
+                        engine_exit_code=1,
+                        runtime_s=0.5,
+                    ),
+                ],
+                0,
+                2,
+            ),
+            (
+                "mixed",
+                "missing_include",
+                [
+                    self._ok_corner(),
+                    self._err_corner(
+                        "missing_include",
+                        "could not open tb_stub.cir",
+                        engine_exit_code=1,
+                        runtime_s=0.5,
+                    ),
+                ],
+                1,
+                1,
+            ),
+            (
+                "mixed",
+                "batch_job_timeout",
+                [
+                    self._ok_corner(),
+                    self._err_corner(
+                        "batch_job_timeout",
+                        "batch job timed out",
+                        engine_exit_code=None,
+                        runtime_s=0.0,
+                    ),
+                ],
+                1,
+                1,
+            ),
+        )
+        for shape, code, corners, expected_pass, expected_error in cases:
+            with (
+                self.subTest(shape=shape, code=code),
+                self._run_harness(corners, stub_rc=4) as (proc, fam, work_parent),
+            ):
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertNotIn("CHANNEL_EYE_RESUME=1", proc.stderr)
+                records = list((fam / "records").iterdir())
+                self.assertEqual(len(records), 1, records)
+                rec = json.loads((records[0] / "record.json").read_text())
+                self.assertEqual(rec["klt_exit_code"], 4)
+                self.assertEqual(rec["corners"], len(corners))
+                rows = rec["rows"]
+                self.assertTrue(rows, rows)
+                for row in rows.values():
+                    self.assertEqual(row["verdict"], "fail", rows)
+                    self.assertEqual(row["pass"], expected_pass, rows)
+                    self.assertEqual(row["fail"], 0, rows)
+                    self.assertEqual(row["error"], expected_error, rows)
+                self.assertEqual(list(work_parent.iterdir()), [])
 
 
 if __name__ == "__main__":
