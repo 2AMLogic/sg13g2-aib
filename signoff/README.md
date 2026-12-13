@@ -405,15 +405,18 @@ schematic side), so the deltas are not pure parasitic deltas and the legs are re
 redrawn GDS. T-24's extracted value is not yet a property of the pin: the deck's substrate net
 is a DC reference only, and the same netlist reads 71.04 fF or 133.30 fF at `tt/1.200V/27C` in
 a bench that does not, or does, hold it at AC ground. Pinning that reference is #551. And
-the grader records `input_verified: null` on both citations: `run_pex.sh` stages the request
-and the bench in a temporary directory, so their paths in the reports are `scope: "external"`
-and `klt signoff` cannot re-hash them (`pex_inputs[].status: "unverifiable"`). Their sha256
-pins do equal the committed files, which `test_pex_benches.py` checks byte for byte against
-`benches/`, but the grader's own check is the one to prefer. The link campaign handed `klt pex`
-the committed request in place, so its two citations record `input_verified: true`: all four
-schematic-side inputs (`request`, `netlist`, `schematic_netlist`, `reference_netlist`) re-hash
-to their pins from the committed `layout/pex/benches/` files. The link schematic legs reproduce
-item 5's cited `channel-eye` and `clock-path` records on every timing value
+the grader records `input_verified: null` on both citations: when that campaign ran,
+`run_pex.sh` staged the request and the bench in a temporary directory, so their paths in the
+reports are `scope: "external"` and `klt signoff` cannot re-hash them
+(`pex_inputs[].status: "unverifiable"`). Their sha256 pins do equal the committed files, but
+the grader's own check is the one to prefer. The link campaign handed `klt pex` the committed
+request in place, so its two citations record `input_verified: true`: all four schematic-side
+inputs (`request`, `netlist`, `schematic_netlist`, `reference_netlist`) re-hash to their pins
+from the committed `layout/pex/benches/` files. `run_pex.sh delta` now hands every leg's
+committed request to `klt pex` in place, pin and link alike (#583), and only `probe`, which
+rewrites the request, stages a copy. The archived pin-leg reports keep their external paths,
+so the two pin citations stay `null` until the pin campaign is re-run (#551). The link schematic
+legs reproduce item 5's cited `channel-eye` and `clock-path` records on every timing value
 ([`../layout/pex/README.md`](../layout/pex/README.md), "The link legs"), so the link deltas
 are the extraction's. In the link netlists the two unit cells are the pin legs' extractions
 byte for byte.
