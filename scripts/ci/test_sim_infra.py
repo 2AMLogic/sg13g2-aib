@@ -792,6 +792,41 @@ class ClkPairStructureTests(unittest.TestCase):
                 self.assertEqual(self.check(deck, wire, f".if (0)\n{wire}\n.endif",
                                             error="unsupported conditional .if"), 1)
 
+    def test_parameterized_wire_section_needs_a_series_path(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        for params in ("r=1Meg", "params: r=1Meg", "r = 1Meg"):
+            for wire, expected in (("Lseries a b 2n\n", 0), ("", 1)):
+                with self.subTest(params=params, wire=wire):
+                    section = f".subckt section a b ref {params}\n{wire}Rsh b ref {{r}}\n.ends section"
+                    self.assertEqual(self.check(edits=[
+                        (deck, "Lw2   mid rxp 2n", f"Xw2 mid rxp gnd section {params}"),
+                        (deck, ".ends link", f".ends link\n{section}"),
+                    ]), expected)
+
+    def test_nested_wire_section_shadows_the_deck_definition(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        outer = ".subckt section a b ref\nLouter a b 2n\n.ends section"
+        for wire, expected in (("Linner a b 2n\n", 0), ("", 1)):
+            with self.subTest(wire=wire):
+                inner = f".subckt section a b ref\n{wire}Rsh b ref 1Meg\n.ends section"
+                self.assertEqual(self.check(edits=[
+                    (deck, "Lw2   mid rxp 2n", "Xw2 mid rxp gnd section"),
+                    (deck, ".ends link", f"{inner}\n.ends link\n{outer}"),
+                ]), expected)
+
+    def test_controlled_voltage_source_cannot_establish_wire_continuity(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        wire = "Lw2   mid rxp 2n"
+        for source in ("Ebuf mid gnd rxp gnd 1", "Ebuf rxp gnd mid gnd 1"):
+            with self.subTest(source=source):
+                self.assertEqual(self.check(deck, wire, source), 1)
+
+    def test_unresolved_wire_section_cannot_establish_continuity(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        # L1 includes chan_rlc, but the standalone wire-bond model in L2 does not.
+        self.assertEqual(self.check(deck, "Lw2   mid rxp 2n", "Xw2 mid rxp gnd chan_rlc",
+                                    error="cannot verify continuity"), 1)
+
     def test_inline_comments_preserve_link_ports_and_instances(self):
         deck = "sim/clock-path/tb_clock_path_l2.cir"
         for marker in (";", "$", "//"):

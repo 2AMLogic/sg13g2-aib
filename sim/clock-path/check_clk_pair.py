@@ -13,6 +13,7 @@ lanes only and is rejected in a clock leg.
   python3 -I sim/clock-path/check_clk_pair.py [--root DIR]     exit 0 pass, 1 fail
 """
 import argparse
+import os.path
 import re
 import sys
 from pathlib import Path
@@ -20,6 +21,13 @@ from pathlib import Path
 SUPPLY = {"0", "vss", "vdd_tx", "vdd_rx", "vddio", "gnd"}
 INLINE_COMMENT = re.compile(r";|//|(?<!\S)\$")
 CONDITIONAL = re.compile(r"^\.(?:if|elseif|else|endif)\b", re.IGNORECASE)
+PARAM_START = re.compile(r"\s+(?:params:(?=\s|$)|[^\s=]+\s*=)", re.IGNORECASE)
+# First-two-pin connections supplied by the clock benches' external channel and pad models.
+EXTERNAL_CONNECTIONS = {
+    "../harness/channel_link.inc": "link",
+    "../../spec/channel/channel_rc.cir": "chan_rlc",
+    "../../design/aib_pad_esd.spice": "aib_pad_esd",
+}
 
 
 class UnsupportedConditional(ValueError):
@@ -45,15 +53,14 @@ def read_netlist(path):
     return out
 
 
-PARAM = re.compile(r"^[^=\s]+=\S*$")
+def positional_tokens(ln):
+    """Stop at PARAMS: or the first assignment, including 'key = value'."""
+    return PARAM_START.split(ln, maxsplit=1)[0].split()
 
 
 def instance(ln):
-    """(instance, nodes, model) of one X line, nets lower-cased. Trailing key=value
-    parameters are stripped first, so the model is the last positional token."""
-    tok = ln.split()
-    while len(tok) > 2 and PARAM.match(tok[-1]):
-        tok.pop()
+    """(instance, nodes, model) of one X line, nets and model lower-cased."""
+    tok = positional_tokens(ln)
     return (tok[0], [t.lower() for t in tok[1:-1]], tok[-1].lower())
 
 
@@ -85,32 +92,23 @@ def top_instances(lines):
     return body
 
 
-def subckt_ports(ln):
-    ports = []
-    for tok in ln.split()[2:]:
-        if tok.lower() == "params:" or PARAM.match(tok):
-            break
-        ports.append(tok.lower())
-    return ports
-
-
 def subckt_defs(lines):
-    """Top-level .subckt definitions, as {name: (ports, body_lines)}."""
-    defs, depth, cur = {}, 0, None
+    """Index definitions by enclosing names. Known included models have no local body."""
+    defs, scope = {}, ()
     for ln in lines:
         tok = ln.split()
         head = tok[0].lower()
-        if head == ".subckt":
-            if depth == 0 and len(tok) >= 2:
-                cur = (tok[1].lower(), subckt_ports(ln), [])
-            depth += 1
+        if head == ".subckt" and len(tok) >= 2:
+            scope += (tok[1].lower(),)
+            defs[scope] = ([port.lower() for port in positional_tokens(ln)[2:]], [])
         elif head == ".ends":
-            if depth == 1 and cur is not None:
-                defs[cur[0]] = (cur[1], cur[2])
-                cur = None
-            depth = max(depth - 1, 0)
-        elif depth == 1 and cur is not None:
-            cur[2].append(ln)
+            scope = scope[:-1]
+        elif scope:
+            defs[scope][1].append(ln)
+        elif head == ".include" and len(tok) == 2:
+            model = EXTERNAL_CONNECTIONS.get(os.path.normpath(tok[1].strip("\"'")))
+            if model:
+                defs.setdefault((model,), None)
     return defs
 
 
@@ -126,32 +124,39 @@ def reach(start, edges):
     return seen
 
 
-def subckt_connects(defs, name, seen=frozenset()):
+def subckt_connects(defs, name, scope=(), seen=frozenset()):
     """Whether .subckt `name` connects its first two ports without passing through
-    supply/reference nets. Subcircuits defined outside `defs` (via .include) are assumed
-    to pass through between their first two pins."""
-    if name not in defs:
+    supply/reference nets. Resolve the nearest visible definition before using
+    the pin contract of a known external model."""
+    while scope + (name,) not in defs:
+        if not scope:
+            return False
+        scope = scope[:-1]
+    path = scope + (name,)
+    if defs[path] is None:
         return True
-    if name in seen:
+    if path in seen:
         return False
-    ports, body = defs[name]
+    ports, body = defs[path]
     if len(ports) < 2 or ports[0] == ports[1]:
         return False
     src, dst = ports[0], ports[1]
     blocked = SUPPLY | set(ports[2:])
     if src in blocked or dst in blocked:
         return False
-    edges, next_seen = [], seen | {name}
+    edges, next_seen = [], seen | {path}
     for ln in body:
         tok = ln.split()
         kind = tok[0][0].lower()
         if kind in ("r", "l", "v") and len(tok) >= 3:
             a, b = tok[1].lower(), tok[2].lower()
-        elif kind in ("e", "t", "o") and len(tok) >= 5 and not any(PARAM.match(t) for t in tok[1:5]):
+        elif kind in ("t", "o") and len(tok) >= 5 and all("=" not in node for node in tok[1:5]):
+            # Transmission lines carry a signal between ports. An E source's
+            # high-impedance control input cannot establish wire continuity.
             a, b = tok[1].lower(), tok[3].lower()
         elif kind == "x":
             _, nodes, model = instance(ln)
-            if len(nodes) < 2 or not subckt_connects(defs, model, next_seen):
+            if len(nodes) < 2 or not subckt_connects(defs, model, path, next_seen):
                 continue
             a, b = nodes[0], nodes[1]
         else:
@@ -181,8 +186,8 @@ def check_tb(name, tb):
     if not {txc, txcb} <= (line_inputs & esd_pads):
         errs.append(f"{name}: both clock drivers must drive the channel and ESD PAD directly")
     defs = subckt_defs(tb)
-    if "link" in defs and not subckt_connects(defs, "link"):
-        errs.append(f"{name}: subckt link does not connect its signal pins")
+    if not subckt_connects(defs, "link"):
+        errs.append(f"{name}: cannot verify continuity between the signal pins of subckt link")
     edges = [(i[1][0], i[1][1]) for i in inst
              if i[2] not in ("aib_tx_clk", "aib_rx_clk", "aib_tx_data", "aib_rx_data")
              and len(i[1]) >= 2
