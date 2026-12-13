@@ -170,7 +170,7 @@ record; N = 8 function is covered by `verification/klt/datapath_n8.json`.
 
 ## Item 5 / analog: the declared row set
 
-The eight cited records cover twelve of the 18 declared analog SIM rows. Item 5
+The ten cited records cover twelve of the 18 declared analog SIM rows. Item 5
 reads `unmet` / `partial_coverage` with six declared gaps. Each record gives its backend and corner grid.
 
 | family | record | rows covered |
@@ -181,6 +181,7 @@ reads `unmet` / `partial_coverage` with six declared gaps. Each record gives its
 | channel-eye (CH, nominal) | `channel-eye/records/20261205T112338Z-ch/report.json` | T-15, T-18, T-26 |
 | channel-eye (CH, spread, declared 100 fF load) | `channel-eye/records/20261205T111232Z-ch-spread/report.json.gz` | T-16 |
 | clock-path (CH) | `clock-path/records/20261205T101615Z/report.json` | T-17 CH passes. The manifest retains its TC gap. |
+| clock-path (TC) | `clock-path/records/20261212T232548Z-l1/report.json.gz`, `clock-path/records/20261212T232407Z-l2/report.json.gz` | T-17 passes the modeled L1 and L2 sweeps. |
 | channel-eye (CH, sampled bits) | `channel-eye/records/20261212T210051Z-ch/report.json.gz`, `channel-eye/records/20261212T211433Z-ch-spread/report.json.gz` | T-01 at nominal R/C and across the spread |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
@@ -215,7 +216,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 | row | why no envelope covers it | issue |
 |---|---|---|
 | T-09 | CH passes. L1 needs a current-cell rerun and extracted routing. L2 exceeds the peak excursion limit at four pins. | #446, #182 |
-| T-17 | The [clock-path record](clock-path/records/20261205T101615Z/rows.json) passes across 45 CH corners. L1 and L2 duty-cycle coverage remains open. | #567 |
+| T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20261205T101615Z/rows.json), [225 modeled L1](clock-path/records/20261212T232548Z-l1/rows.json) and [45 modeled L2](clock-path/records/20261212T232407Z-l2/rows.json) corners. L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
 | T-24 | data RX schematic only (86.57 fF worst case with the DR-0034 secondary clamp), clock-pin sweep and total extracted pin load pending | #196 |
@@ -902,7 +903,8 @@ The DR-0031 and DR-0034 nominal-channel simulations used the declared 100 fF
 load. T-17 passed all 45 corners on each pad. The binding `t17_dcd_c` was
 −0.457% on [DR-0031](clock-path/records/20261205T092241Z/rows.json) and
 −0.414% on [DR-0034](clock-path/records/20261205T101615Z/rows.json) against
-the ±3% bound. Item 5 retains the T-17 gap for TC (#567).
+the ±3% bound. The [item 5 gap table](#item-5--analog-the-declared-row-set)
+records the subsequent L1 and L2 results and the remaining physical coverage gaps.
 
 `sim/clock-path/` is the PVT-FULL clock-path family of the T1 item 5 (analog) campaign
 (#42, #54): `aib_tx_clk` -> `aib_pad_esd` -> CH-3MM-RC -> `aib_pad_esd` -> `aib_rx_clk`, plus

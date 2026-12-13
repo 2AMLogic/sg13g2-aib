@@ -23,7 +23,7 @@ whole-column LVS re-run against the DR-0031 reference reads `mismatch` (4540 dra
 devices against 4588 referenced). The GDS retains the antenna diode. The reference
 uses two simulation-model cards for `diodevdd_2kv`. Issue #523 covers the
 physical diode reference, redraw and LVS replay.
-`5.analog` reads `partial_coverage`: no cited row fails, and eight simulation
+`5.analog` reads `partial_coverage`: no cited row fails, and ten simulation
 records cover twelve of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
 receiver-isolation screen with the conducting secondary clamp. T-16 passes both
 CH spread fixtures, with 23.42 ps of margin on the physical receiver and 23.00 ps

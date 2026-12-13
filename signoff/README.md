@@ -177,7 +177,7 @@ references.
 
 ## Item 5 / analog evidence
 
-`5.analog` lists eight `klt sim` reports, and
+`5.analog` lists ten `klt sim` reports, and
 `spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, twelve covered and
 six declared gaps. The item reads **`unmet` / `partial_coverage`** with
 `failed_rows: []` and `uncovered_rows: []`: every cited row passes and the gaps keep it
@@ -188,8 +188,10 @@ in both supply states with the conducting secondary clamp ([DR-0034](../spec/dec
 proposed; the q314 ruling): peak PADI is 2.338 V powered and 1.138 V unpowered, against
 6.346 V and 5.146 V on the antenna diode (`sim/esd-transient/records/20261203T175539Z/`).
 
-The December 5 CH records pass T-09 and T-17 on the promoted pad. Their TC
-legs keep both rows open (#446, #182 and #567). For T-16 SIM, the manifest
+The December 5 CH records pass T-09 and T-17 on the promoted pad. T-09
+retains TC gaps (#446, #182). T-17 also passes the modeled L1 and L2 sweeps.
+Its gap covers L1 route extraction (#182), indirect observation in silicon
+and the use of assumed L2 package parasitics. For T-16 SIM, the manifest
 cites the [declared 100 fF spread](../sim/channel-eye/records/20261205T111232Z-ch-spread/rows.json)
 (`ch_device_load=0`, binding edge 493.000 ps). The physical receiver grid
 also passes at 493.422 ps (`ch_device_load=1`).
@@ -217,6 +219,7 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 | `sim/channel-eye/records/20261205T112338Z-ch/report.json` | T-15, T-18, T-26 | All three pass at 45 nominal CH corners. |
 | `sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz` | T-16 | All 1,440 single-instance timing measurements pass on the declared 100 fF spread. |
 | `sim/clock-path/records/20261205T101615Z/report.json` | No assigned row | T-17 passes on CH and retains its TC gap. |
+| `sim/clock-path/records/20261212T232548Z-l1/report.json.gz`, `sim/clock-path/records/20261212T232407Z-l2/report.json.gz` | No assigned row | T-17 passes at all 225 modeled L1 corners and all 45 modeled L2 corners. |
 | `sim/channel-eye/records/20261212T210051Z-ch/report.json.gz`, `sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz` | T-01 | Sampled-bit comparison passes at all 45 nominal and 180 spread corners. |
 
 The declared row set is every row in `spec/target-spec.md` whose verification column has a
