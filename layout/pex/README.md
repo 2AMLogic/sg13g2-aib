@@ -14,27 +14,27 @@ output-path redraw): the committed TX, RX and clock-TX requests run as committed
 rows over 3 legs x 45 corners, 0 error rows, `body_bias: "biased"` on every report, and the input
 hash equal to the committed stream. Its predecessor `records/20261210T210852Z/` (2 legs, 1080 rows)
 is the same campaign on the pre-DR-0040 stream `d44ff0ab…` and stays committed as history. Issue #81
-closed with `7.analog` `unmet` because no `delta[]` row could exist. The rows exist now, and two
-spec rows miss their bound on the extracted side. The link campaign (`records/20261213T161444Z/`,
-"The link legs") adds the seven link rows with both ends of each link extracted in one run; a third
-row, T-01, misses its bound at one corner. Its predecessor `records/20261213T064802Z/` is the same
+closed with `7.analog` `unmet` because no `delta[]` row could exist. The pin campaign now records
+a miss on T-24. The link campaign (`records/20261213T161444Z/`, "The link legs") adds seven rows
+with both ends of each link extracted in one run. T-01 misses its bound at one corner.
+Its predecessor `records/20261213T064802Z/` is the same
 campaign on the pre-DR-0040 stream and stays committed as history too.
 
 | Row | Leg | Extracted value, PVT-FULL (bound) | Verdict |
 |---|---|---|---|
-| T-06 | `dc-static`, TX and clock TX | VOH droop 45.2–77.4 mV, VOL 47.4–75.8 mV at 1 mA (≤ 0.1 V) | pass, 180 / 180 |
+| T-06 | `dc-static`, loaded data TX, CLK and CLKB | VOH droop 45.21–77.45 mV, VOL 47.43–75.81 mV at 1 mA (≤ 0.1 V) | pass, 270 / 270 |
 | T-07 | `dc-static`, TX and RX | ≤ 0.842 µA (TX), ≤ 0.171 µA (RX), three pad biases each (≤ 1 µA) | pass, 270 / 270 |
-| T-08 | `dc-static`, TX and clock TX | 45.2–77.4 Ω pull-up, 47.4–75.8 Ω pull-down, both data pins and both clock pins, both polarities (40–80 Ω) | **pass**, 180 / 180 (DR-0040). Was 83.50 Ω / 83.41 Ω at `ss/1.080V/125C` on the pre-DR-0040 stream: `records/20261210T210852Z/` |
+| T-08 | `dc-static`, loaded data TX, CLK and CLKB | 45.21–77.45 Ω pull-up, 47.43–75.81 Ω pull-down (40–80 Ω) | **pass**, 270 / 270 (DR-0040). Data TX was 83.50 Ω / 83.41 Ω at `ss/1.080V/125C` on the pre-DR-0040 stream (`records/20261210T210852Z/`) |
 | T-11 | `dc-static`, RX | ≤ 0.0032 mV (≤ 60 mV) | pass, 45 / 45 |
-| T-24 | `dc-static`, RX pin (the row's measurement point); TX pin, supplementary | 101.4–116.2 fF (RX), 198.0–210.2 fF (TX), pad at 0, VDDIO/2 and VDDIO (≤ 100 fF) | **fail as recorded**, 270 / 270. The extracted value depends on the bench, not only on the pin: "What the campaign measured", point 2 |
+| T-24 | `dc-static`, data RX pin | 101.4–116.2 fF, pad at 0, VDDIO/2 and VDDIO (≤ 100 fF) | **fail as recorded**, 135 / 135 fail. See "What the campaign measured", point 2, for the substrate reference and supplementary TX readings. |
 | T-28 | `dc-static`, TX | 11.69–15.31 kΩ pull-up, 11.59–14.95 kΩ pull-down (10–20 kΩ) | pass, 90 / 90 |
 | T-01 | `channel-eye` link | 0 bit errors at 44 corners; **32** at `mos_ss/1.080V/-40C`, where no sampling phase is open (≤ 0) | **fail** at that one corner, 1124 / 1125 |
-| T-09 | `channel-eye` link | peak ≤ 0.01741 × VOS at four pins, every single excursion 0 s (≤ 0.25 × VOS, ≤ 0.4 ns) | pass, 720 / 720 |
-| T-15 | `channel-eye` link | −14.66 … +14.66 ps, four edge pairs (± 60 ps) | pass, 180 / 180 |
-| T-16 | `channel-eye` link | 491.3–507.0 ps, eight edges (470–530 ps) | pass, 360 / 360 |
+| T-09 | `channel-eye` link | peak ≤ 0.01965 × VOS at four pins, every single excursion 0 s (≤ 0.25 × VOS, ≤ 0.4 ns) | pass, 720 / 720 |
+| T-15 | `channel-eye` link | −16.06 … +15.96 ps, four edge pairs (± 60 ps) | pass, 180 / 180 |
+| T-16 | `channel-eye` link | 490.97–507.03 ps, eight edges (470–530 ps) | pass, 360 / 360 |
 | T-18 | `channel-eye` link | 0.5371–0.6590 V (≥ 90 mV) | pass, 1845 / 1845 |
 | T-26 | `channel-eye` link | 0.4484–0.7890 pJ per bit, simulated (≤ 1 pJ) | pass, 180 / 180 |
-| T-17 | `clock-path` link | −0.196 % … +0.784 % DCD on clk and clkb (± 3 %) | pass, 270 / 270; the report's own status is `error`, on four report-only T-02 rows ("The link legs") |
+| T-17 | `clock-path` link | −0.234 % … +0.784 % DCD on clk and clkb (± 3 %) | pass, 270 / 270. The report's status is `error` on four report-only T-02 rows ("The link legs"). |
 
 **Nothing in `spec/` is relaxed.** The T-08 change is a layout change (DR-0040: wide output-path
 metal and multi-via resistor straps), not a sizing one; no cell's netlist moved. T-24 and T-01 are
@@ -72,8 +72,9 @@ the fourth by the netlist's own cards. None is worked around here.
    drive sub-bench two more `aib_io_tx`. All of them share the global `vsubs`, so part of the
    measured pad's capacitance returns to ground through the other instances' pads.
    `layout/pex/t24_reference_probe.py` runs the recorded netlists at `tt/1.200V/27C` in four
-   benches (local, one corner; a diagnostic, not a record). Its first row is the record's own
-   extracted value at that corner, which is what says it runs the netlist the fleet ran:
+   benches. This table shows the local diagnostic on the pre-DR-0040 stream `d44ff0ab…`
+   (pin record `records/20261210T210852Z/`). The first row for each leg reproduces the fleet
+   reading at that corner.
 
    | Leg | Bench | `vsubs` | Pin capacitance at pad = 0 / VDDIO / 2 / VDDIO | Through the measured pad's `CPAD` |
    |---|---|---|---|---|
@@ -86,6 +87,11 @@ the fourth by the netlist's own cards. None is worked around here.
    | TX | pin sub-bench alone | 0 V AC | 213.58 / 215.01 / 220.03 fF | 98.44 / 98.44 / 98.44 fF |
    | TX | pin sub-bench alone, `CPAD` deleted | floating | 110.52 / 111.94 / 116.96 fF | — |
 
+   On the current DR-0040 stream the RX reading is unchanged. The supplementary TX bench
+   reads 200.23 / 201.66 / 206.68 fF at that corner and 198.0–210.2 fF across the campaign.
+   Those readings reflect the TX bench's shared floating substrate. The 100 fF T-24 limit
+   applies to the RX pin.
+
    The same extracted RX netlist reads 71.04 fF, which passes, or 133.30 fF, which fails by a
    third, depending on what holds `vsubs`. klt's guidance for a capacitance measurement on an
    extracted netlist is an explicit tie in the testbench (`Vvsubs vsubs 0 DC 0`); adding one is
@@ -94,7 +100,8 @@ the fourth by the netlist's own cards. None is worked around here.
    measured property of the pin. The DC rows (T-06, T-07, T-08, T-11, T-28) read no capacitor
    and are not affected.
 3. **What a tied substrate counts, and what the pad is.** With `vsubs` at 0 V AC the pad's own
-   capacitor counts in full: `CPAD`, 92.68 fF in the RX netlist and 98.44 fF in the TX one.
+   capacitor counts in full. On the pre-DR-0040 stream, `CPAD` is 92.68 fF in the RX netlist
+   and 98.44 fF in the TX one.
    `layout/gen_io_column.py` draws the PAD net as 43.0 × 43.2 µm plates on Metal3, Metal4 and
    Metal5 under a 44 × 44 µm TopMetal1 plate, and the deck's model charges every layer's own
    area and perimeter to ground. By the deck's coefficients (`klayout_tools/decks/sg13g2.py`,
@@ -128,9 +135,9 @@ those are representation, not missing devices. The reports also carry
 the flag reads `false`, so the parasitic R/C do not depend on the drift here. A replay of the
 records as committed adds `--with klayout==0.30.14`, as `layout/lvs/README.md` does.
 
-The two netlists are not kept in the record (the work tree is tens of MB), but each reproduces in
-one local extraction and is identified in its report by `extraction.netlist_sha256`: `7179e1d4…`
-(TX) and `0637114f…` (RX). The cards quoted above are read from those files:
+The current unit-cell netlists can be reproduced in one local extraction each. Their reports
+pin `extraction.netlist_sha256` to `322a8bd2…` (TX) and `0637114f…` (RX).
+The following commands read `CPAD` and the DR-0040 star resistors.
 
 ```bash
 K="uvx --from klayout-tools==$(cat signoff/KLT_VERSION) --with klayout==0.30.14"
@@ -141,8 +148,9 @@ $K klt pex layout/aib_io_column.gds --top aib_io_rx --pins DOUT,PAD,VDDIO,VSS $L
   --extract-only -o /tmp/aib_io_rx.spice                  # exit 4: extraction only, nothing graded
 $K klt pex layout/aib_io_column.gds --top aib_io_tx --pins DIN,OE,PAD,PD,PUN,VDDIO,VSS $L \
   --extract-only -o /tmp/aib_io_tx.spice
-sha256sum /tmp/aib_io_rx.spice /tmp/aib_io_tx.spice       # 0637114f… and 7179e1d4…
-grep -n '^CPAD \|^RPAD_t[34] \|^R_6_t0 \|^R_9_t0 ' /tmp/aib_io_*.spice
+sha256sum /tmp/aib_io_rx.spice /tmp/aib_io_tx.spice       # 0637114f… and 322a8bd2…
+grep -nE '^(CPAD|R_6_t0|RPAD_t2|R_11_t0|RPAD_t5) ' /tmp/aib_io_tx.spice
+grep -n '^CPAD ' /tmp/aib_io_rx.spice
 ```
 
 The schematic side is the circuit item 5 measured, which is what makes the deltas readable. At all
@@ -2554,7 +2562,7 @@ schematic side has 6 phases open, and the DOUT edge count falls from 57 to 31. A
 the open phases fall from 10 to 4 and the row still passes. Every other corner passes. The
 pre-layout row passes at all 45.
 
-**T-17 passes extracted at all 45 corners:** DCD −0.265 % … +0.714 % on clk and clkb against ± 3 %,
+**T-17 passes extracted at all 45 corners** with DCD −0.234 % … +0.784 % on clk and clkb against ± 3 %,
 from −0.414 % … +0.309 % on the schematic side, the largest extracted value at
 `mos_ss/1.080V/27C`. The clock-path report's own status is nevertheless `error`: its four
 report-only T-02 measurements, which are not item 7 rows (DR-0026) and carry no bound, find no 6th
@@ -2563,19 +2571,19 @@ the other 44 corners. The grader reads that as `check_failed` for the whole cita
 `clock_path.pex.report.json` is cited `unmet` / `check_failed` for a row that passes; T-01's
 failure at the same corner in the channel-eye leg (#577) is the same phenomenon. The measurements
 were kept as the family defines them: dropping them after seeing the result would be selecting the
-evidence. The report-only clock-path latency (`t04_latency_s`) is 216–492 ps extracted against
+evidence. The report-only clock-path latency (`t04_latency_s`) is 213–490 ps extracted against
 179–403 ps.
 
-**T-09, T-15, T-16, T-18 and T-26 pass extracted at every corner.** The pin peaks are at most
-0.01717 × VOS extracted (0.01545 × VOS schematic) against 0.25, with every single excursion 0 s
-against 0.4 ns; note that with `ch_device_load = 0` the pins are copies of the channel's far end, so
-these peaks carry the TX cells' extraction and the channel, not the RX cells'. Pair skew (T-15)
-grows from −9.70 … +9.65 ps to −14.91 … +14.81 ps against ± 60 ps. The data-to-clock offsets (T-16)
-run 491.4–506.4 ps extracted (494.6–505.3 ps schematic) against 470–530 ps, 21.4 ps from the nearer
-bound. The eye height (T-18) is 0.5363–0.6590 V against 90 mV, and the
+**T-09, T-15, T-16, T-18 and T-26 pass extracted at every corner.** The largest pin peak is
+0.01964 × VOS extracted (0.01896 × VOS schematic) against 0.25, with every single excursion 0 s
+against 0.4 ns. With `ch_device_load = 0` the pins are copies of the channel's far end, so these
+peaks reflect the TX cells' extraction and the channel. Pair skew (T-15) grows from
+−9.70 … +9.65 ps to −16.06 … +15.96 ps against ± 60 ps. The data-to-clock offsets (T-16)
+run 490.97–507.03 ps extracted (494.6–505.3 ps schematic) against 470–530 ps, 20.97 ps from the
+nearer bound. The eye height (T-18) is 0.5371–0.6590 V against 90 mV, and the
 number of open eye windows (report-only) is 11 or 12 at every corner on both sides. Energy per bit
-(T-26) is 0.4435–0.7801 pJ simulated and labelled so (0.3896–0.7071 pJ schematic) against 1 pJ; the
-largest value is at `mos_ff/1.320V/125C`.
+(T-26) is 0.4484–0.7890 pJ simulated (0.3896–0.7071 pJ schematic) against 1 pJ.
+The largest value is at `mos_ff/1.320V/125C`.
 
 ## The two defects (both fixed in klt 0.10.0; kept as the record of what blocked the item)
 
@@ -2726,8 +2734,8 @@ shared `VDDIO`/`VSS` rails, which join by abutment across the cells so that the 
 from the feed to lane *i* depends on where the feed enters, which `layout/` does not define;
 neighbour coupling at the column edges; and the route from the data path to each lane's
 `DIN` stub. Issue #541 owns the bench. Its 45-corner campaign has **not** been run; what is
-established so far is below. Every reading was taken under the pin, klt 0.10.0, on the
-committed stream `d44ff0ab…`.
+established so far is below. The original extraction and two-corner probe ran on the
+pre-DR-0040 stream `d44ff0ab…` with klt 0.10.0.
 
 **No extraction of the assembled column yields a usable rail.** `aib_io_column_tx` (3312
 devices, 293 nets) and `aib_io_column_rx` (1228 devices, 164 nets) both extract under the
@@ -2760,9 +2768,10 @@ composed in the bench, from what the stream draws.
 
 **The composed bench.** `column_rail_probe.py` builds the 24 slots of
 `layout/gen_io_column.py` (`D0..D10`, `CLK|CLKB`, `D11..D19`, `SP0`, `SP1`) from the four
-drawn cells, extracted with the pin-leg campaign's own arguments; the two unit cells must
-extract to the netlists that campaign simulated (`extraction.netlist_sha256`, checked) and
-they do. Between adjacent slots' rail pins it puts the drawn Metal3 strip: its width as
+drawn cells, extracted with the pin-leg campaign's own arguments. The probe checks the
+data TX, data RX and clock TX extractions against `extraction.netlist_sha256` from the
+current pin campaign (`records/20261213T160125Z/`). Between adjacent slots' rail pins it puts
+the drawn Metal3 strip. On the original stream its width as
 drawn, area over length, 1.8896 µm (the generator's 1.6 µm rectangle plus the router's
 anchors; the bare rectangle would read 3.025 Ω), the 55 µm pitch, and the deck's own 0.088
 Ω/□, read from the pinned deck at run time: **2.561 Ω per slot, 61.47 Ω end to end**. The
@@ -2776,8 +2785,8 @@ feed position on separate dies. The rails carry the capacitance of the extracted
 cell pins, and the substrate is at AC ground. A data lane's arrival is measured when
 its RX pad crosses its own receiver's mid-rail.
 
-**Local results.** The probe used the pinned klt 0.10.0 environment with KLayout 0.30.14
-and ngspice-47. Spread is the latest minus the earliest arrival over the 20 data
+**Local results on December 13, 2026 (pre-DR-0040, stream `d44ff0ab…`).** The probe used
+klt 0.10.0 with KLayout 0.30.14 and ngspice-47. Spread is the latest minus the earliest arrival over the 20 data
 lanes, D0..D19. T-15's pair limit is ±60 ps.
 
 | Corner | Feed | All 20 lanes rise | All 20 lanes fall | 10 rise, 10 fall | Min TX VDDIO at D19, all rise (V) |
@@ -2796,6 +2805,10 @@ and D0 at 211.35 ps. The centre feed gives the smallest spread at both corners
 for each pattern measured. Feeding both ends keeps D19's minimum `VDDIO` highest
 during the rising edge. Every measured spread exceeds the 60 ps magnitude of
 the T-15 pair limit.
+
+On the current DR-0040 stream (`40c21f25…`), a local `--feeds end --patterns all_rise`
+replay at `tt/1.200V/27C` measured all 20 crossings, with a spread of 874.99 ps and a
+minimum TX VDDIO of 0.6486 V at D19.
 
 **What this does not show.** It is a diagnostic, not a record: two corners, local, no Monte
 Carlo, and nothing here grades T-15. It has no inter-cell lateral coupling (unmodelled under
@@ -2973,8 +2986,8 @@ run on the antenna-diode references for that stream — `aib_io_tx` 138, `aib_io
 `layout/lvs/README.md` records for the whole column. On the committed stream (#398) the counts
 are 138 / 52 / 276 / 84, the "Drawn devices" column of that README's DR-0031 table.
 
-The pin-leg `delta` campaign was submitted once, on 2026-12-10, and is `records/20261210T210852Z`. It
-had not been submitted before: both defects were failures to *load* a netlist, so 45 corners x
+The first pin-leg `delta` campaign ran on 2026-12-10 (`records/20261210T210852Z`). Both defects
+had prevented the tool from loading a netlist, so 45 corners x
 2 legs x 2 sides of guaranteed load failure would have said what the one-corner probe says, at
 180 times the cost. `run_pex.sh delta` sent each side of each leg as 15 batch jobs of at most 3
 corners (`--backend batch --wait-for-capacity 600 --max-units-per-job 3`), 60 jobs in all, and
@@ -2984,8 +2997,8 @@ when one of its corners misses a limit — klt's own exit 3, a result, which is 
 read that way and the RX schematic side's 15 read `done`. There is no local loop and no
 fallback. The wall clock was 15 min 8 s for the two legs, fleet queue included.
 
-The link-leg campaign (`run_pex.sh delta links`) was submitted once, on 2026-12-13, and is
-`records/20261213T064802Z`: the same 15 batch jobs of at most 3 corners per side per leg, 60 jobs
+The first link-leg campaign (`run_pex.sh delta links`) ran on 2026-12-13
+(`records/20261213T064802Z`). It used the same 15 batch jobs of at most 3 corners per side per leg, 60 jobs
 in all, `--backend batch --wait-for-capacity 600 --max-units-per-job 3`, every job
 `runner_compatibility: match` on runner klt 0.10.0, `unfinished: []`. The extracted channel-eye
 corner is the expensive one: its jobs ran up to 344 s for three corners, against the request's
@@ -3000,8 +3013,10 @@ From the repo root, with the pinned grader (`signoff/KLT_VERSION`) and `PDK_ROOT
 ```bash
 python3 -I layout/pex/gen_pex_benches.py --check                        # benches are fresh
 python3 -I layout/pex/test_pex_benches.py                               # invariants hold (offline, PDK-free)
-python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check  # README tables, pin legs
-python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T064802Z --check  # README tables, link legs
+python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check  # README tables, current pin legs
+python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z --check  # README tables, current link legs
+python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check  # README tables, archived pin legs
+python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T064802Z --check  # README tables, archived link legs
 
 source sim/harness/env.sh
 layout/pex/run_pex.sh extract                      # four extractions, local, ~4 s
@@ -3009,14 +3024,13 @@ layout/pex/run_pex.sh probe                        # the two defects' reproducti
 layout/pex/run_pex.sh delta                        # the pin-leg campaign: PVT-FULL on the batch fleet, ~15 min
 layout/pex/run_pex.sh probe links                  # both link legs, one corner, local, ~5 min
 layout/pex/run_pex.sh delta links                  # the link-leg campaign: PVT-FULL on the batch fleet
-python3 -I layout/pex/t24_reference_probe.py       # the substrate-reference table, local, ~2 min
+python3 -I layout/pex/t24_reference_probe.py       # substrate-reference probe on the current GDS
 uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py   # T-15 column skew at tt/1.200V/27C
 uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py --process ss --supply-v 1.08 --temperature 125
 python3 -I layout/pex/delta_tables.py layout/pex/records/<new UTC>   # tables for a new delta record
 ```
 
 `run_pex.sh` refuses to overwrite a record directory and `--check`s the generator before it
-runs anything. The first four commands are what CI runs (`scripts/ci/check_local.sh evidence`);
-the rest need a PDK and are not CI-checked, the same arrangement as `layout/README.md`'s
-generator. A new delta record needs its own marker pair in this README before the last command
-will write into it.
+runs anything. CI runs the six offline commands above (`scripts/ci/check_local.sh evidence`).
+Set up the PDK to replay the extractions and simulations. A new delta record needs its own marker
+pair in this README before the last command will write into it.

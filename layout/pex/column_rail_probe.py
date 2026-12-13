@@ -64,10 +64,8 @@ WIRES = [f"D{i}" for i in range(DATA_LANES)] + ["CLK", "CLKB", "SP0", "SP1"]
 FEEDS = ("end", "centre", "both")
 PATTERNS = ("all_rise", "all_fall", "alternate")
 EDGE_NS, TRAN_NS = 2.0, 6.0    # one edge at 2 ns, 100 ps ramp, as sim/mc's single-edge benches
-# The two unit cells' extractions the pin-leg campaign simulated
-# (layout/pex/records/20261210T210852Z/, extraction.netlist_sha256).
-RECORDED_SHA256 = {"aib_io_tx": "7179e1d4fbac5db00cf9fa0cdc2418f9181ef9aa3b32e9ebb1966057a38b97d8",
-                   "aib_io_rx": "0637114faf52dd8b20d196b73eb09905e92a66e238a6eecc006ac249dd75f0d5"}
+PIN_CAMPAIGN = HERE / "records/20261213T160125Z"
+RECORDED_TOPS = ("aib_io_tx", "aib_io_rx", "aib_io_tx_clk")
 
 
 # --- the stream -----------------------------------------------------------------
@@ -149,8 +147,8 @@ def cell_bindings(pattern: str, slot: int, wire: str, side: str) -> tuple:
         clkb_slot = PAIR_SLOTS[1]
         clk_din = stimulus(pattern, 0)[0]
         clkb_din = "d_dn" if clk_din == "d_up" else "d_up"
-        # In the LVS references, PAD (CLK) pairs with DIN$1/DOUT$1.
-        bind.update({"PAD$1": f"{side}p{clkb_slot}", "DIN": clkb_din, "DIN$1": clk_din,
+        # In the LVS references, PAD (CLK) pairs with TX DIN and RX DOUT$1.
+        bind.update({"PAD$1": f"{side}p{clkb_slot}", "DIN": clk_din, "DIN$1": clkb_din,
                      "DOUT": f"dout{clkb_slot}", "DOUT$1": f"dout{slot}"})
         return f"aib_io_{side}_clk", bind
     lane = int(wire[2:] if wire.startswith("SP") else wire[1:])
@@ -217,7 +215,7 @@ def measure(deck: str, ngspice: str) -> dict:
     times = {int(k[3:]): v * 1e12 for k, v in got.items() if k.startswith("t_d")}
     if len(times) != DATA_LANES:
         raise SystemExit(f"column_rail_probe: {len(times)} of {DATA_LANES} lanes crossed\n"
-                         + "\n".join(run.stdout.splitlines()[-12:]))
+                         + "\n".join((run.stdout + "\n" + run.stderr).splitlines()[-20:]))
     t0 = min(times.values())
     return {"arrivals_ps": [round(times[i] - t0, 2) for i in range(DATA_LANES)],
             "spread_ps": round(max(times.values()) - t0, 2),
@@ -228,9 +226,13 @@ def measure(deck: str, ngspice: str) -> dict:
 def extract(work: Path, klt: list, extraction: dict) -> tuple:
     """The four drawn cells with the pin-leg campaign's own extraction arguments.
 
-    -> ({cell: netlist path}, {cell: pins}). The two unit cells must extract to the
-    netlists the pin-leg campaign simulated (extraction.netlist_sha256).
+    -> ({cell: netlist path}, {cell: pins}). The data cells and clock TX must
+    match the corresponding single-cell extractions in the pin-leg campaign.
     """
+    recorded_sha256 = {
+        top: json.loads((PIN_CAMPAIGN / f"{top}.pex.report.json").read_text())["extraction"]["netlist_sha256"]
+        for top in RECORDED_TOPS
+    }
     netlists, pins = {}, {}
     for top in sorted(extraction["tops"]):
         out = work / f"{top}.spice"
@@ -245,9 +247,9 @@ def extract(work: Path, klt: list, extraction: dict) -> tuple:
             raise SystemExit(f"column_rail_probe: {top} extraction failed (exit {run.returncode})\n"
                              + run.stderr[-2000:])
         digest = hashlib.sha256(out.read_bytes()).hexdigest()
-        if top in RECORDED_SHA256 and digest != RECORDED_SHA256[top]:
+        if top in recorded_sha256 and digest != recorded_sha256[top]:
             raise SystemExit(f"column_rail_probe: {top} extracts to {digest[:8]}..., not the netlist "
-                             f"the pin-leg campaign simulated ({RECORDED_SHA256[top][:8]}...)")
+                             f"the pin-leg campaign {PIN_CAMPAIGN.name} simulated ({recorded_sha256[top][:8]}...)")
         netlists[top], pins[top] = str(out), extraction["tops"][top]["pins"]
     return netlists, pins
 
@@ -336,7 +338,7 @@ def selftest() -> int:
                                                f"VSS_rx_s{slot}", "aib_io_rx"]
             clk = sources[pattern][0]
             clkb = "d_up" if pattern == "all_fall" else "d_dn"
-            assert cards["Xtx11"] == [clkb, clk, "vsup", "txp11", "txp12", "0", "vsup",
+            assert cards["Xtx11"] == [clk, clkb, "vsup", "txp11", "txp12", "0", "vsup",
                                       "VDDIO_tx_s11", "VSS_tx_s11", "aib_io_tx_clk"]
             assert cards["Xrx11"] == ["dout12", "dout11", "rxp11", "rxp12",
                                       "VDDIO_rx_s11", "VSS_rx_s11", "aib_io_rx_clk"]

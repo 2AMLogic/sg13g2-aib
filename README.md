@@ -19,8 +19,8 @@ Per the committed T1 signoff record
 included, item 4 digital LVS, and digital corner and post-route verification
 (`5.digital`, `7.digital`). Seven rows read `unmet`, each for the reason its
 record gives: `4.analog` `check_failed` and `11.analog` `lvs_did_not_pass` — the
-whole-column LVS re-run against the DR-0031 reference reads `mismatch` (4540 drawn
-devices against 4588 referenced). The GDS retains the antenna diode. The reference
+whole-column LVS rerun against the current reference reads `mismatch` (4,540 drawn
+devices against 4,636 reference devices). The GDS retains the antenna diode. The reference
 uses two simulation-model cards for `diodevdd_2kv`. Issue #523 covers the
 physical diode reference, redraw and LVS replay.
 `5.analog` reads `partial_coverage`: no cited row fails, and ten simulation
@@ -40,8 +40,8 @@ per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
 corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C.
 T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
 `7.analog` `check_failed` — the five cited `klt pex` delta reports measure thirteen I/O rows
-post-layout: T-08 now passes across PVT-FULL on both data and clock TX pins (45.2–77.4 Ω pull-up,
-47.4–75.8 Ω pull-down against 40–80 Ω, DR-0040), while T-24 (receiver-pin capacitance,
+post-layout: T-08 now passes across PVT-FULL on the data TX, CLK and CLKB pins (45.21–77.45 Ω pull-up,
+47.43–75.81 Ω pull-down against 40–80 Ω, DR-0040), while T-24 (receiver-pin capacitance,
 101.4–116.2 fF against ≤ 100 fF) and T-01 (sampled-bit transfer at `mos_ss/1.080V/-40C`, where no
 DOUT sampling phase is open post-layout) miss their bounds on the extracted side. T-24's extracted
 value is not yet a property of the pin: it depends on how the bench references the substrate
