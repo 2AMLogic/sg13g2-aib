@@ -18,7 +18,9 @@
 # to overwrite an existing one. `extract` and `probe` are single-unit local runs (one
 # extraction each, and for `probe` one corner), which is what the host rules allow to
 # stay off the fleet; `delta` is a 45-corner request per leg and is submitted with
-# `--backend batch --wait-for-capacity 600`, never a local loop.
+# `--backend batch --wait-for-capacity 600`, never a local loop. `delta` hands `klt pex`
+# the committed request in place, so a report's inputs are repo-scoped and the grader
+# can re-hash them; only `probe`, which rewrites the request, stages a copy.
 #
 # Everything the run needs beyond this file is generated: the benches, DUTs and
 # requests by layout/pex/gen_pex_benches.py, and the extraction arguments (layout,
@@ -128,7 +130,8 @@ extract)
   ;;
 probe|delta)
   # The delta legs. `probe` narrows the committed request to one corner and keeps
-  # it local; `delta` runs the committed 45-corner grid on the batch fleet.
+  # it local, staging the rewritten copy; `delta` runs the committed request in
+  # place, its 45-corner grid on the batch fleet.
   # `probe` runs each leg twice, which is what makes the record a reproduction of
   # both defects rather than just a failed run:
   #   named       the request as committed, with its `backend` field kept (narrowed
@@ -148,31 +151,34 @@ probe|delta)
     for variant in $(leg_variants "${leg}"); do
       tag="$(leg_tag "${leg}" "${variant}")"
       req="$(leg_request "${leg}")"
-      run_req="${WORK}/request_${tag}.json"
-      if [[ "${MODE}" == "delta" ]] && is_link "${leg}"; then
-        # The committed request in place, unmodified. The report then names a
-        # repo-scoped request the grader can re-hash; a staged copy under a
-        # temporary directory it can only call unverifiable (signoff/README.md,
-        # item 7).
+      if [[ "${MODE}" == "delta" ]]; then
+        # The committed request in place, unmodified, for every leg: `delta` changes
+        # no request field. The report then names repo-scoped inputs -- the request,
+        # and the bench and DUT beside it in benches/ -- that the grader can re-hash;
+        # a staged copy under a temporary directory it can only call unverifiable
+        # (signoff/README.md, item 7).
         run_req="${req}"
         sha256sum "${req}" | cut -d' ' -f1 > "${WORK}/request_${tag}.json.sha256"
       else
-        python3 -I - "${req}" "${run_req}" "${MODE}" "${variant}" <<'PY'
+        # `probe` rewrites the request, so it stages that copy with the bench and
+        # DUT beside it: the request's `netlist` and the bench's `.include` are
+        # relative paths.
+        run_req="${WORK}/request_${tag}.json"
+        python3 -I - "${req}" "${run_req}" "${variant}" <<'PY'
 import hashlib, json, sys
-src, dst, mode, variant = sys.argv[1:5]
+src, dst, variant = sys.argv[1:4]
 r = json.loads(open(src).read())
-if mode == "probe":
-    # The reproduction is one corner, local: both defects are failures to load a
-    # netlist, so they are corner-independent -- 45 of them would say exactly
-    # what one says, at 45 times the cost and on fleet capacity other sweeps need.
-    # The typical corner is `tt` for the dc-static requests and `mos_tt` for the
-    # link families', every supply at its nominal 1.200 V.
-    r["corners"]["process"] = [c for c in r["corners"]["process"] if c["name"].endswith("tt")]
-    r["corners"]["supply_v"] = {k: [1.2] for k in r["corners"]["supply_v"]}
-    r["corners"]["temperature_c"] = [27]
-    r["backend"] = "local"
-    r.pop("batch", None)
-    r["options"]["keep_artifacts"] = True   # the ngspice log is the evidence
+# The reproduction is one corner, local: both defects are failures to load a
+# netlist, so they are corner-independent -- 45 of them would say exactly
+# what one says, at 45 times the cost and on fleet capacity other sweeps need.
+# The typical corner is `tt` for the dc-static requests and `mos_tt` for the
+# link families', every supply at its nominal 1.200 V.
+r["corners"]["process"] = [c for c in r["corners"]["process"] if c["name"].endswith("tt")]
+r["corners"]["supply_v"] = {k: [1.2] for k in r["corners"]["supply_v"]}
+r["corners"]["temperature_c"] = [27]
+r["backend"] = "local"
+r.pop("batch", None)
+r["options"]["keep_artifacts"] = True   # the ngspice log is the evidence
 if variant == "envbackend":
     r.pop("backend", None)
     r.pop("batch", None)
@@ -180,9 +186,9 @@ text = json.dumps(r, indent=2) + "\n"
 open(dst, "w").write(text)
 open(dst + ".sha256", "w").write(hashlib.sha256(text.encode()).hexdigest() + "\n")
 PY
+        # shellcheck disable=SC2046
+        cp $(leg_stage "${leg}") "${WORK}/"
       fi
-      # shellcheck disable=SC2046
-      cp $(leg_stage "${leg}") "${WORK}/"
       echo "  delta ${tag} (${MODE})"
       if is_link "${leg}"; then mapfile -t args < <(extract_args_link "${leg}")
       else mapfile -t args < <(extract_args "${leg}"); fi
@@ -258,9 +264,10 @@ record = {
 if mode != "extract":
     record["request_modifications"] = {
         "_comment": "What run_pex.sh changed in the committed benches/request_*.json "
-                    "before each run. Each staged request as it ran is pinned by "
-                    "request_<tag>.json.sha256; a link leg's delta request runs in "
-                    "place, and its pin is the committed file's own sha256.",
+                    "before each run. Each request as it ran is pinned by "
+                    "request_<tag>.json.sha256: a delta request runs in place for "
+                    "every leg, and its pin is the committed file's own sha256; only "
+                    "a probe request is staged, rewritten.",
         **({"named": {"corners": "narrowed to the single typical corner, every "
                                  "supply 1.200 V, 27 C",
                       "backend": "local",

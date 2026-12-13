@@ -1616,12 +1616,12 @@ measured"), and whether the layout consumes that margin is answered under "Resul
 | `benches/tb_link_<family>.cir` | the link bench body of `channel_eye` and `clock_path`: the single `.include`, the declared channel inlined verbatim (`spec/channel/channel_rc.cir`, `sim/harness/channel_link.inc`), the family's stimulus, and the schematic link bench's cells swapped for the drawn cells |
 | `benches/request_link_<family>.json` | the family's own `klt sim` request (`sim/channel-eye/gen_channel_eye.py`, `sim/clock-path/gen_clock_path.py`) re-pointed at the link bench: corner grid, analysis, measurement names, limits and T-01's reference stimulus, never restated |
 | `benches/extraction.json` | layout, deck, PDK, `--label-layer` roles and the per-top `--pins` list, in one machine-readable place both the script and the record read |
-| `run_pex.sh` | `extract` / `probe` / `delta`; `probe` and `delta` take `pins` (default), `links` or `all`; writes one append-only record per run |
+| `run_pex.sh` | `extract` / `probe` / `delta`; `probe` and `delta` take `pins` (default), `links` or `all`; `delta` hands `klt pex` each committed request in place, `probe` a staged one-corner copy; writes one append-only record per run |
 | `records/<UTC>/` | append-only reports, `record.json`, and the log that names each outcome: the ngspice log for a local `probe`, `klt`'s stderr for a fleet `delta` |
 | `delta_tables.py` | derives the "Results" tables from a delta record; `--check` fails when the README block differs |
 | `t24_reference_probe.py` | the local one-corner diagnostic behind "What the campaign measured", points 2 and 3: the recorded netlists in four benches. Needs the PDK; not a record |
 | `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the two delta records the README cites, and of their tables |
-| `test_run_pex.sh` | offline self-test of the runner's abort contract and of the link legs' command line, against a stubbed `klt pex` |
+| `test_run_pex.sh` | offline self-test of the runner's abort contract, of both delta families' command line (`delta` in place, `probe` staged) and of the record's request pins, against a stubbed `klt pex` |
 
 `layout/lvs/<top>.ref.spice` is the LVS **comparison** form — plain `M …/X …/D …` element cards
 against device-class names (`nfet`, `rppd`, `dpantenna`). It is not simulatable, which is why
