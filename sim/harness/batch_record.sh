@@ -54,9 +54,9 @@
 # Exit codes: 2 bad usage, 4 stale generated files or a record dir that already exists,
 # 6 a batch/fleet error (no record is written), otherwise 0. klt sim's own 0 (every limit
 # met), 3 (some limit failed) and 4 (unmeasurable corners) are all results: the record is
-# written either way and carries the code as record.json's `klt_exit_code`. The one exit 4
-# that is not a result is a report whose corners carry a `batch_job_failed` diagnostic: the
-# batch job failed before any simulation ran, and that is a batch error (exit 6, #526).
+# written either way and carries the code as record.json's `klt_exit_code`. The exit-4
+# exception is a report with a `batch_job_failed` or `lost_shard` corner diagnostic: a
+# batch job failed or a shard was lost, which is a batch error (exit 6, #526, #570).
 # A failure after the record directory exists (the post-processor, write_record.py)
 # aborts with that command's exit code: the partial directory is removed and its
 # klt.stderr kept under sim/.work/aborted-*/ (gitignored) rather than left committable
@@ -188,20 +188,23 @@ if grep -q 'were submitted but never launched' "${REC}/klt.stderr"; then
   rm -rf "${REC}"
   exit 6
 fi
-# a batch job that failed before any simulation ran is not a result either, and klt reports it
-# as exit 4 with every corner an error (#525's batch_runner_version_mismatch): the same code
-# and the same all-error shape as a genuine unmeasurable result (unknown subcircuit, missing
-# include, solver abort), which ran an engine and is still recorded. Only the per-corner
-# diagnostic tells them apart: klt synthesizes each unrun corner with one `batch_job_failed`
-# diagnostic (engine_exit_code null, runtime_s 0.0), so that code is the discriminator and
-# `errored == corner_count` is not (#526). Any corner, not all: one failed shard is a partial grid.
-if python3 -I -c 'import gzip, json, sys
+# a batch job that failed before any simulation ran or a lost shard is not a result either,
+# and klt reports it as exit 4 (#525's batch_runner_version_mismatch, #564's IMDSv2
+# lost_shard): the same code and error shape as a genuine unmeasurable result (unknown
+# subcircuit, missing include, solver abort), which ran an engine and is still recorded. Only
+# the per-corner diagnostic tells them apart: klt synthesizes each unrun corner with one
+# `batch_job_failed` or `lost_shard` diagnostic (engine_exit_code null, runtime_s 0.0), so
+# that code set is the discriminator and `errored == corner_count` is not (#526, #570). Any
+# corner, not all: one failed or lost shard is a partial grid.
+unrun_codes="$(python3 -I -c 'import gzip, json, sys
 with gzip.open(sys.argv[1], "rt", encoding="utf-8") as fh:
-    corners = json.load(fh).get("corners", [])
-sys.exit(0 if any(d.get("code") == "batch_job_failed"
-                   for c in corners for d in c.get("diagnostics") or []) else 1)' \
-    "${REC}/report.json.gz"; then
-  echo "${SELF}: batch job failed before running; no record written." >&2
+    corners = json.load(fh).get("corners") or []
+codes = sorted({d.get("code") for c in corners for d in c.get("diagnostics") or []
+                if d.get("code") in {"batch_job_failed", "lost_shard"}})
+if codes:
+    print(",".join(codes))' "${REC}/report.json.gz")"
+if [[ -n "${unrun_codes}" ]]; then
+  echo "${SELF}: batch job failed before running; no record written (${unrun_codes})." >&2
   echo "${RETRY}" >&2
   rm -rf "${REC}"
   exit 6

@@ -9,8 +9,12 @@ python3 -I drops this directory from sys.path, hence the insert below (the
 check_record_not_ignored.py idiom).
 """
 import contextlib
+import gzip
 import io
 import json
+import os
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -792,6 +796,180 @@ class TxSkewPadWiringTests(unittest.TestCase):
         tx, pad, padi = self.wiring(text)
         self.assertIn("padi_a", tx)
         self.assertNotIn("padi_a", pad)
+
+
+class BatchRecordLostShardTests(unittest.TestCase):
+    HARNESS = REPO / "sim/harness/batch_record.sh"
+
+    @staticmethod
+    def _ok_corner(corner_id="mos_tt/1.200V/27C"):
+        return {
+            "corner_id": corner_id,
+            "status": "pass",
+            "runtime_s": 12.0,
+            "engine_exit_code": 0,
+            "diagnostics": [],
+            "measurements": [
+                {
+                    "name": "t01_bit_errors",
+                    "status": "pass",
+                    "value": 0.0,
+                    "margin": 0.0,
+                },
+            ],
+        }
+
+    @staticmethod
+    def _err_corner(
+        code,
+        message,
+        corner_id="mos_ss/1.080V/125C",
+        engine_exit_code=None,
+        runtime_s=0.0,
+    ):
+        return {
+            "corner_id": corner_id,
+            "status": "error",
+            "runtime_s": runtime_s,
+            "engine_exit_code": engine_exit_code,
+            "diagnostics": [{"severity": "error", "code": code, "message": message}],
+            "measurements": [
+                {
+                    "name": "t01_bit_errors",
+                    "status": "error",
+                    "value": None,
+                    "margin": None,
+                },
+            ],
+        }
+
+    @contextlib.contextmanager
+    def _run_harness(self, corners, stub_rc=4):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdk = root / "pdk"
+            (pdk / "ihp-sg13g2/libs.tech/ngspice").mkdir(parents=True)
+            work_parent = root / "worktmp"
+            work_parent.mkdir()
+
+            fam = root / "fam"
+            fam.mkdir()
+            (fam / "request.json").write_text(json.dumps({
+                "netlist": "tb_stub.cir",
+                "measurements": [{"name": "t01_bit_errors", "spec_row": "T-01"}],
+            }))
+            (fam / "tb_stub.cir").write_text("* stub netlist\n")
+            (fam / "gen_stub.py").write_text("import sys; sys.exit(0)\n")
+
+            stub_report = root / "stub_report.json.gz"
+            report = {
+                "status": "fail",
+                "corner_count": len(corners),
+                "passed": sum(c["status"] == "pass" for c in corners),
+                "errored": sum(c["status"] == "error" for c in corners),
+                "environment": {
+                    "remote": {
+                        "job_id": "klt-sim-stub",
+                        "runner_klt_version": "0.10.0",
+                    },
+                },
+                "corners": corners,
+            }
+            with gzip.open(stub_report, "wt", encoding="utf-8") as fh:
+                json.dump(report, fh)
+
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            uvx = bin_dir / "uvx"
+            uvx.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                "out_dir='' ; report_out='' ; prev=''\n"
+                "for a in \"$@\"; do\n"
+                "  [[ \"${prev}\" == '-o' ]] && out_dir=\"${a}\"\n"
+                "  [[ \"${prev}\" == '--report-out' ]] && report_out=\"${a}\"\n"
+                "  prev=\"${a}\"\n"
+                "done\n"
+                "if [[ -n \"${out_dir}\" ]]; then\n"
+                "  mkdir -p \"${out_dir}\"\n"
+                "  printf 'shard-state\\n' > \"${out_dir}/resume_state.json\"\n"
+                "fi\n"
+                "if [[ -n \"${report_out}\" ]]; then\n"
+                "  cp \"${STUB_REPORT}\" \"${report_out}\"\n"
+                "fi\n"
+                "exit \"${STUB_RC:-4}\"\n"
+            )
+            uvx.chmod(0o755)
+
+            env = os.environ.copy()
+            env.pop("CHANNEL_EYE_WORK", None)
+            env.pop("CHANNEL_EYE_RESUME", None)
+            env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
+            env["PDK"] = "ihp-sg13g2"
+            env["PDK_ROOT"] = str(pdk)
+            env["TMPDIR"] = str(work_parent)
+            env["STUB_REPORT"] = str(stub_report)
+            env["STUB_RC"] = str(stub_rc)
+
+            proc = subprocess.run(
+                [
+                    "bash",
+                    str(self.HARNESS),
+                    "--self", "run_channel_eye.sh",
+                    "--dir", str(fam),
+                    "--record", "channel-eye",
+                    "--request", "request.json",
+                    "--generator", "gen_stub.py",
+                    "--post-label", "ch",
+                    "--record-suffix", "-ch",
+                    "--max-units-per-job", "1",
+                    "--env-prefix", "CHANNEL_EYE",
+                ],
+                check=False,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            yield proc, fam, work_parent
+
+    def test_lost_shard_corner_exits_6_keeps_work_dir_and_writes_no_record(self):
+        corners = [
+            self._ok_corner(),
+            self._err_corner("lost_shard", "shard lost: IMDSv2 credential timeout"),
+        ]
+        with self._run_harness(corners, stub_rc=4) as (proc, fam, _work_parent):
+            self.assertEqual(proc.returncode, 6, proc.stderr)
+            self.assertEqual(proc.stdout, "")
+            self.assertIn("lost_shard", proc.stderr)
+            retry_re = r"CHANNEL_EYE_WORK=(\S+) CHANNEL_EYE_RESUME=1"
+            match = re.search(retry_re, proc.stderr)
+            self.assertIsNotNone(match, proc.stderr)
+            workdir = Path(match.group(1))
+            self.assertTrue(workdir.is_dir(), f"work dir missing: {workdir}")
+            self.assertTrue((workdir / "out/resume_state.json").is_file())
+            records_dir = fam / "records"
+            records = list(records_dir.iterdir()) if records_dir.exists() else []
+            self.assertEqual(records, [])
+
+    def test_non_lost_shard_exit_4_still_writes_record(self):
+        cases = (
+            ("missing_include", "could not open tb_stub.cir", 1, 0.5),
+            ("batch_job_timeout", "batch job timed out", None, 0.0),
+        )
+        for code, msg, engine_rc, runtime_s in cases:
+            with self.subTest(code=code):
+                err_corner = self._err_corner(
+                    code, msg, engine_exit_code=engine_rc, runtime_s=runtime_s
+                )
+                corners = [self._ok_corner(), err_corner]
+                with self._run_harness(corners, stub_rc=4) as (proc, fam, work_parent):
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    self.assertNotIn("CHANNEL_EYE_RESUME=1", proc.stderr)
+                    records = list((fam / "records").iterdir())
+                    self.assertEqual(len(records), 1, records)
+                    rec = json.loads((records[0] / "record.json").read_text())
+                    self.assertEqual(rec["klt_exit_code"], 4)
+                    self.assertEqual(list(work_parent.iterdir()), [])
 
 
 if __name__ == "__main__":
