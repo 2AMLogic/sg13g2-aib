@@ -69,9 +69,9 @@
 # 6 a tool/fleet error or (on local) an incomplete 1-corner report (no record is written),
 # otherwise 0. klt sim's own 0 (every limit met) and 3 (some limit failed) are results on
 # both backends and carry the code as record.json's `klt_exit_code`. On batch, exit 4
-# (unmeasurable corners) is also a result unless any corner carries a `batch_job_failed`
-# diagnostic (exit 6, #526). On local, check_report_complete.py decides whether the single
-# corner ran completely (exit 6 if incomplete). A failure after the record directory exists
+# (unmeasurable corners) is also a result unless a corner carries `batch_job_failed` or
+# `lost_shard` (exit 6, #526, #570). On local, check_report_complete.py validates that
+# the single corner ran completely (exit 6 if incomplete). A failure after record creation
 # (the post-processor, write_record.py) aborts with that command's exit code and removes
 # the partial directory; on batch its scrubbed klt.stderr is kept under sim/.work/aborted-*/
 # (gitignored) rather than left committable with no record.json (#276).
@@ -256,20 +256,18 @@ else
     rm -rf "${REC}"
     exit 6
   fi
-  # a batch job that failed before any simulation ran is not a result either, and klt reports it
-  # as exit 4 with every corner an error (#525's batch_runner_version_mismatch): the same code
-  # and the same all-error shape as a genuine unmeasurable result (unknown subcircuit, missing
-  # include, solver abort), which ran an engine and is still recorded. Only the per-corner
-  # diagnostic tells them apart: klt synthesizes each unrun corner with one `batch_job_failed`
-  # diagnostic (engine_exit_code null, runtime_s 0.0), so that code is the discriminator and
-  # `errored == corner_count` is not (#526). Any corner, not all: one failed shard is a partial grid.
-  if python3 -I -c 'import gzip, json, sys
+  # Klt uses exit 4 for both unmeasurable results and corners that never ran. For unrun
+  # corners it emits `batch_job_failed` (#525, #526) or `lost_shard` (#564, #570).
+  # A single corner with either diagnostic means the grid is incomplete and can be resumed.
+  unrun_codes="$(python3 -I -c 'import gzip, json, sys
 with gzip.open(sys.argv[1], "rt", encoding="utf-8") as fh:
-    corners = json.load(fh).get("corners", [])
-sys.exit(0 if any(d.get("code") == "batch_job_failed"
-                   for c in corners for d in c.get("diagnostics") or []) else 1)' \
-      "${REC}/report.json.gz"; then
-    echo "${SELF}: batch job failed before running; no record written." >&2
+    corners = json.load(fh).get("corners") or []
+codes = sorted({d.get("code") for c in corners for d in c.get("diagnostics") or []
+                if d.get("code") in {"batch_job_failed", "lost_shard"}})
+if codes:
+    print(",".join(codes))' "${REC}/report.json.gz")"
+  if [[ -n "${unrun_codes}" ]]; then
+    echo "${SELF}: batch job failed before running; no record written (${unrun_codes})." >&2
     echo "${RETRY}" >&2
     rm -rf "${REC}"
     exit 6
