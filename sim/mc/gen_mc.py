@@ -3,7 +3,8 @@
 
 Stdlib only. `python3 -I sim/mc/gen_mc.py [--check]` writes (or checks) one
 `request_<row>.json` and `request_<row>_ctl.json` per campaign in sim/mc/, plus the
-T-10 control bench `tb_t10_ctl.cir` (see `tb_t10_ctl`), the T-15 / T-16 control benches
+T-10 control bench `tb_t10_ctl.cir` (see `tb_t10_ctl`), the T-13 / T-14 control benches
+`tb_t1{3,4}_ctl.cir` (see `tx_ctl`), the T-15 / T-16 control benches
 `tb_t1{5,6}_ctl.cir` (see `lane_ctl`) and the T-15 / T-16 negative-control sizing sweep
 (`tb_t1{5,6}_ctl_sizing.cir`, `request_t1{5,6}_ctl_sizing.json`; see `sizing_deck`). The
 45-corner PVT-FULL grid comes
@@ -239,6 +240,48 @@ ROWS["t14"] = {
              "limits": {"min": -20, "max": 20, "target_sigma": 7}}],
 }
 
+TX_CTL = {
+    "t13": (
+        "* tb_t13_ctl.cir -- T-13 data-to-data skew at the TX output; NEGATIVE CONTROL: lane B pad loaded with an extra 2 pF (not design evidence)",
+        "padb",
+    ),
+    "t14": (
+        "* tb_t14_ctl.cir -- T-14 data-to-clock skew at the TX output; NEGATIVE CONTROL: data lane pad loaded with an extra 2 pF (not design evidence)",
+        "pada",
+    ),
+}
+
+
+def tx_ctl(row: str) -> str:
+    """The nominal bench of `row` as its negative control: the header's first line replaced
+    with the control header and a 2 pF capacitor appended on the degraded TX pad node. The
+    body is copied verbatim, so the control follows the nominal bench."""
+    spec = ROWS[row]
+    what = spec["ctl_netlist"]
+    header, pad = TX_CTL[row]
+    lines = (HERE / spec["netlist"]).read_text().splitlines()
+    prefix = f"* {spec['netlist']} -- "
+    if not lines or not lines[0].startswith(prefix):
+        raise SystemExit(f"{what}: anchor {prefix!r} matched 0 times at start of first line, expected 1")
+    body = lines[1:]
+    pad_esd_matches = sum(
+        1
+        for line in body
+        if not line.lstrip().startswith("*")
+        and (tok := line.split())
+        and tok[0][0] in "Xx"
+        and tok[-1] == "aib_pad_esd"
+        and len(tok) > 2
+        and tok[1] == pad
+    )
+    if pad_esd_matches != 1:
+        raise SystemExit(f"{what}: aib_pad_esd pad anchor {pad!r} matched {pad_esd_matches} times in its source, expected 1")
+    if any(not line.lstrip().startswith("*") and (tok := line.split()) and tok[0].lower() == "cdeg" for line in body):
+        raise SystemExit(f"{what}: source {spec['netlist']} already defines Cdeg")
+    if any(not line.lstrip().startswith("*") and (tok := line.split()) and tok[0].lower() == ".end" for line in body):
+        raise SystemExit(f"{what}: source {spec['netlist']} contains .end; cannot append Cdeg")
+    return "\n".join([header, *body, f"Cdeg {pad} 0 2p"]) + "\n"
+
 # --- T-15 process Monte Carlo and four-lane edge coverage (#520) -----------------------------
 # Two more requests close the item 6 coverage gaps #495 left open, both on the nominal channel
 # (CH-3MM-RC) and the DR-0035 pad, neither with a negative control of its own (the DR-0035 control
@@ -399,6 +442,8 @@ def outputs() -> dict:
     # Reuse the graded MOS-only campaigns, including seeds, limits and draw counts.
     for row in ("t15", "t16"):
         out[HERE / f"request_{row}_rmm.json"] = json.dumps(request(row, False, res_mismatch=True), indent=2) + "\n"
+    for row in TX_CTL:
+        out[HERE / ROWS[row]["ctl_netlist"]] = tx_ctl(row)
     for row in LANE_CTL:
         out[HERE / ROWS[row]["ctl_netlist"]] = lane_ctl(row)
     for row in SIZING_ROWS:
