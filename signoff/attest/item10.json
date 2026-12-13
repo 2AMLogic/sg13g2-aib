@@ -31,7 +31,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:e220d5b01d46360674b7fd517b8ea4739cee39b0c5c2980cdabc4d597e321237"
+        "content_hash": "sha256:c982cca280e94eac14f9ed79e7464f4b44693598cb385bcf17a0f5dd8520139c"
       },
       {
         "check": "command",

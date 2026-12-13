@@ -2,11 +2,13 @@
 """Write (or --check) the result tables `layout/pex/README.md` carries for a delta record.
 
 The README's "Results" section states every (corner, measurement) pair of the delta
-record it cites: one summary row per measurement and four per-corner tables. All of
-it is derived here from the record's own `delta[]` and from the request the record
-keeps beside it (limits, units, corner order), so the prose cannot drift from the
-evidence it cites: a hand edit to a table, or a README that names a record whose
-block is missing, is a `--check` failure rather than a quiet misstatement.
+record it cites: one summary row per measurement and, for a pin-leg record, four
+per-corner tables; for a link-leg record (the `channel-eye` and `clock-path`
+families), one table per spec row and measurement column. All of it is derived here
+from the record's own `delta[]` and from the request the record keeps beside it
+(limits, units, corner order), so the prose cannot drift from the evidence it
+cites: a hand edit to a table, or a README that names a record whose block is
+missing, is a `--check` failure rather than a quiet misstatement.
 
 The script owns only the lines between two README markers,
 `<!-- delta-tables:layout/pex/records/<UTC> -->` and `<!-- /delta-tables -->`,
@@ -28,8 +30,12 @@ ROOT = HERE.parent.parent
 README = HERE / "README.md"
 BEGIN = "<!-- delta-tables:{} -->"
 END = "<!-- /delta-tables -->"
-ROWS = ("T-06", "T-07", "T-08", "T-11", "T-24", "T-28", "")
-LEG_LABEL = {"aib_io_tx": "TX leg", "aib_io_rx": "RX leg"}
+ROWS = ("T-01", "T-02", "T-04", "T-06", "T-07", "T-08", "T-09", "T-11", "T-15", "T-16", "T-17",
+        "T-18", "T-24", "T-26", "T-28", "")
+LEG_LABEL = {"aib_io_tx": "TX leg", "aib_io_rx": "RX leg",
+             "channel_eye": "channel-eye link leg", "clock_path": "clock-path link leg"}
+LINKS = ("channel_eye", "clock_path")
+LINK_COLUMNS = 12         # measurement columns per per-corner table of a link leg
 BIAS = (("cap_0", "pad at 0"), ("cap_5", "pad at VDDIO/2"), ("cap_10", "pad at VDDIO"))
 LK = (("lk_0", "pad at 0"), ("lk_5", "pad at VDDIO/2"), ("lk_10", "pad at VDDIO"))
 
@@ -56,6 +62,12 @@ CORNER_TABLES = (
       ("Hysteresis", "aib_io_rx", "t11_hyst_mv"))),
 )
 
+LINK_LEGEND = ("Each cell of a link leg's tables is `schematic → extracted (Δ)`, Δ the "
+               "absolute difference in the column's unit, and **bold** marks a side that "
+               "misses its own limit. A column with no limit (`—` in the summary) is a "
+               "report-only measurement: both sides read `pass` whatever their value, so "
+               "its number is an observation, never a verdict. The corner id names the "
+               "family's supplies (`vdd_*`), which the grid sweeps together.")
 LEGEND = ("Each cell is `schematic → extracted (delta %)` and **bold** marks a side that "
           "misses its own limit. `delta %` is `klt pex`'s `100 (extracted − schematic) / "
           "|schematic|`, so it is noise where the schematic value is near zero (leakage at "
@@ -91,9 +103,13 @@ def load(record: Path) -> dict:
     legs = {}
     for name in meta["reports"]:
         top = name.split(".")[0]
-        request = json.loads((record / f"request_dc_static_{top}.json").read_text())
+        # A pin leg keeps its dc-static request, a link leg its family's.
+        path = record / f"request_dc_static_{top}.json"
+        if not path.exists():
+            path = record / f"request_link_{top}.json"
+        request = json.loads(path.read_text())
         limits = {(s["name"], m["name"]): m
-                  for s in request["analysis_steps"] for m in s["measurements"]}
+                  for s in request.get("analysis_steps") or [] for m in s["measurements"]}
         limits.update({("", m["name"]): m for m in request.get("measurements") or []})
         legs[top] = {"report": json.loads((record / name).read_text()), "limits": limits}
     return legs
@@ -110,6 +126,11 @@ def _limit_text(m: dict) -> str:
     return f"{'≤' if lim.get('max') is not None else '≥'} {num(bound)}{unit}"
 
 
+def _row(key: tuple, m: dict) -> str:
+    """The spec row a delta key grades: the request's `spec_row` tag, else the name's `tNN_`."""
+    return m.get("spec_row") or row_of(key[1]) or ""
+
+
 def _binding(rows: list, m: dict) -> dict:
     """The delta row whose extracted value sits closest to its limit."""
     lim = m.get("limits")
@@ -122,7 +143,8 @@ def _binding(rows: list, m: dict) -> dict:
             gaps.append(d["extracted_value"] - lim["min"])
         return min(gaps)
 
-    return min(rows, key=margin)
+    # An error row carries no value on the side that failed to measure.
+    return min((d for d in rows if d["extracted_value"] is not None), key=margin, default={})
 
 
 def _cell(d: dict) -> str:
@@ -143,10 +165,11 @@ def _summary(leg: dict) -> list:
     out = ["| Row | Measurement | Limit | Pass | Fail | Error | Schematic min … max | "
            "Extracted min … max | Δ min … max | Binding corner (extracted) |",
            "|---|---|---|---:|---:|---:|---|---|---|---|"]
-    for key in sorted(by, key=lambda k: (ROWS.index(row_of(k[1])), order.get(k, 0))):
+    for key in sorted(by, key=lambda k: (ROWS.index(_row(k, leg["limits"][k])),
+                                           order.get(k, 0))):
         rows, m = by[key], leg["limits"][key]
-        sch = [d["schematic_value"] for d in rows]
-        ext = [d["extracted_value"] for d in rows]
+        sch = [d["schematic_value"] for d in rows if d["schematic_value"] is not None]
+        ext = [d["extracted_value"] for d in rows if d["extracted_value"] is not None]
         pct = [d["delta_pct"] or 0.0 for d in rows]
         b = _binding(rows, m)
         bind = "—"
@@ -156,7 +179,7 @@ def _summary(leg: dict) -> list:
                 v = f"**{v}**"
             unit = f" {m['unit']}" if m.get("unit") else ""
             bind = f"{b['corner_id']} ({v}{unit})"
-        out.append(f"| {row_of(key[1]) or '—'} | `{'.'.join(x for x in key if x)}` | "
+        out.append(f"| {_row(key, m) or '—'} | `{'.'.join(x for x in key if x)}` | "
                    f"{_limit_text(m)} | {sum(d['status'] == 'pass' for d in rows)} | "
                    f"{sum(d['status'] == 'fail' for d in rows)} | "
                    f"{sum(d['status'] == 'error' for d in rows)} | "
@@ -177,6 +200,58 @@ def _corner_table(title: str, columns: tuple, legs: dict, corners: list) -> list
     for c in corners:
         cells = [_cell(lookup[(top, spec_row, c)]) for _, top, spec_row in columns]
         out.append(f"| `{c}` | " + " | ".join(cells) + " |")
+    return out
+
+
+def _cell_abs(d: dict) -> str:
+    """`schematic → extracted (Δ)`, the absolute difference, a side that misses its limit in bold.
+
+    A side that produced no value (an error row) reads `—`, and so does the difference.
+    """
+    s, e = num(d["schematic_value"]), num(d["extracted_value"])
+    if d["schematic_status"] == "fail":
+        s = f"**{s}**"
+    if d["extracted_status"] == "fail":
+        e = f"**{e}**"
+    delta = (None if d["schematic_value"] is None or d["extracted_value"] is None
+             else d["extracted_value"] - d["schematic_value"])
+    return f"{s} → {e} (+{num(delta)})" if delta is not None else f"{s} → {e} (—)"
+
+
+def _link_tables(top: str, leg: dict) -> list:
+    """Per-corner tables of a link leg: every measurement, grouped by its spec row.
+
+    A link leg's measurements are the family's own top-level list, so they carry
+    their `spec_row` tag in the request; they are tabled per row, in request
+    order, `LINK_COLUMNS` to a table. A limit-free measurement is tabled like any
+    other: the block states every (corner, measurement) pair of the record. The
+    corners are the leg's own, in its record order: each family names its own
+    supplies in the corner id.
+    """
+    corners = []
+    for d in leg["report"]["delta"]:
+        if d["corner_id"] not in corners:
+            corners.append(d["corner_id"])
+    by_row, order = {}, {k: i for i, k in enumerate(leg["limits"])}
+    for key in leg["limits"]:
+        if not key[0]:
+            by_row.setdefault(_row(key, leg["limits"][key]), []).append(key[1])
+    lookup = {(top, d["spec_row"], d["corner_id"]): d for d in leg["report"]["delta"]}
+    out = []
+    for row in sorted(by_row, key=lambda r: ROWS.index(r) if r in ROWS else len(ROWS)):
+        names = by_row[row]
+        for i in range(0, len(names), LINK_COLUMNS):
+            chunk = names[i:i + LINK_COLUMNS]
+            head = [f"`{n}` ({leg['limits'][('', n)]['unit']})" for n in chunk]
+            where = (f", columns {i + 1}–{i + len(chunk)} of {len(names)}"
+                     if len(names) > LINK_COLUMNS else "")
+            out += [f"### {LEG_LABEL[top]}: {row}{where}", "",
+                    "| Corner | " + " | ".join(head) + " |",
+                    "|---|" + "---|" * len(chunk)]
+            for c in corners:
+                out.append(f"| `{c}` | "
+                           + " | ".join(_cell_abs(lookup[(top, n, c)]) for n in chunk) + " |")
+            out.append("")
     return out
 
 
@@ -202,10 +277,15 @@ def tables(record: Path, legs: dict = None) -> list:
                 f"on the extracted side; `schematic_failed` is {report['schematic_failed']}.", ""]
         out += _summary(legs[top])
         out.append("")
-    for title, columns in CORNER_TABLES:
-        out += _corner_table(title, columns, legs, corners)
-        out.append("")
-    out += [LEGEND]
+    if any(t in LINKS for t in tops):
+        for top in tops:
+            out += _link_tables(top, legs[top])
+        out += [LINK_LEGEND]
+    else:
+        for title, columns in CORNER_TABLES:
+            out += _corner_table(title, columns, legs, corners)
+            out.append("")
+        out += [LEGEND]
     return out
 
 
