@@ -17,6 +17,11 @@ equals the record's extracted value at that corner, which is what says the probe
 netlist the fleet ran. It is a diagnostic for reading `layout/pex/README.md`, not a record:
 one extraction per leg, one corner, local ngspice.
 
+The pin capacitance is the committed T-24 measurement: the single-point AC sweep and the
+current-to-femtofarad conversion, for the pad's own current and for the share through the
+measured pad's `CPAD`, are `gen_common.cap_ac` -- the same frequency the committed PEX
+requests sweep at (#513), so the first row stays the record's value when that moves.
+
     source sim/harness/env.sh
     python3 -I layout/pex/t24_reference_probe.py
 """
@@ -31,6 +36,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "sim"))
+import gen_common  # noqa: E402
+
 PD = Path(os.environ.get("PDK_ROOT", "")) / "ihp-sg13g2/libs.tech/ngspice"
 MEASURED = {"aib_io_rx": "Xrx_p", "aib_io_tx": "Xtx_p"}
 SPLIT = {"aib_io_rx": "* -- hysteresis", "aib_io_tx": "* -- tristated pin"}
@@ -83,11 +91,12 @@ def benches(top: str) -> dict:
 def simulate(work: Path, net: Path, body: str, top: str, vpf: float) -> dict:
     bench = work / "tb.cir"
     bench.write_text(f"Vddio vddio 0 dc 1.2\n.include {net}\n{body}\n")
-    scale = "vecmax(imag(-i({})))/(2*pi*500e6)*1e15"
+    ac, ctot = gen_common.cap_ac("vacp")
+    _, cpad = gen_common.cap_ac(f"v.{MEASURED[top].lower()}.vsense")
     ctrl = [".control", *[f"pre_osdi {PD}/osdi/{n}.osdi" for n in OSDI],
-            "op", f"alter Vpf={vpf}", "alter Vacp ac = 1", "setplot new", "ac lin 1 500meg 500meg",
-            f"let ctot = {scale.format('vacp')}", "print ctot",
-            f"let cpad = {scale.format(f'v.{MEASURED[top].lower()}.vsense')}", "print cpad",
+            "op", f"alter Vpf={vpf}", "alter Vacp ac = 1", "setplot new", f"{ac['kind']} {ac['args']}",
+            f"let ctot = {ctot}", "print ctot",
+            f"let cpad = {cpad}", "print cpad",
             "quit", ".endc"]
     deck = work / "deck.cir"
     deck.write_text("\n".join([f'.lib "{PD}/models/{f}" {s}' for f, s in LIBS]
