@@ -148,12 +148,10 @@ def subckt_connects(defs, name, scope=(), seen=frozenset()):
     for ln in body:
         tok = ln.split()
         kind = tok[0][0].lower()
+        # A T or O transmission line needs a verified return path, which this
+        # signal-only graph cannot establish.
         if kind in ("r", "l", "v") and len(tok) >= 3:
             a, b = tok[1].lower(), tok[2].lower()
-        elif kind in ("t", "o") and len(tok) >= 5 and all("=" not in node for node in tok[1:5]):
-            # Transmission lines carry a signal between ports. An E source's
-            # high-impedance control input cannot establish wire continuity.
-            a, b = tok[1].lower(), tok[3].lower()
         elif kind == "x":
             _, nodes, model = instance(ln)
             if len(nodes) < 2 or not subckt_connects(defs, model, path, next_seen):

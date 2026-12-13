@@ -821,6 +821,15 @@ class ClkPairStructureTests(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual(self.check(deck, wire, source), 1)
 
+    def test_transmission_line_cannot_establish_wire_continuity(self):
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        for rx_return in ("nc", "gnd"):
+            for line in (f"Twire mid gnd rxp {rx_return} Z0=50 TD=1n",
+                         f"Owire mid gnd rxp {rx_return} lossy\n.model lossy LTRA(R=1 L=1u C=1n LEN=1)"):
+                with self.subTest(line=line):
+                    self.assertEqual(self.check(deck, "Lw2   mid rxp 2n", line,
+                                                error="cannot verify continuity"), 1)
+
     def test_unresolved_wire_section_cannot_establish_continuity(self):
         deck = "sim/clock-path/tb_clock_path_l2.cir"
         # L1 includes chan_rlc, but the standalone wire-bond model in L2 does not.
