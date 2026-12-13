@@ -1,7 +1,7 @@
 # DR-0040: TX output-path metalization for post-layout T-08 (issue #552)
 
 **Status**: proposed; ratified by the merge of the pull request that carries it (DR-0001, issue #552).
-**Rows**: T-08 (and T-06 loaded). **Amends**: nothing. No spec row or limit changes; T-08 stays 40–80 Ω at VOH/VOL across PVT-FULL.
+**Rows**: T-08 (and T-06 loaded). T-08 stays 40–80 Ω at VOH/VOL across PVT-FULL. The source-matching rationale in [DR-0004](0004-signalling.md), the target table, and the channel model now gives the correct offsets from 50 Ω (−20 % and +60 %).
 
 ## Context
 
@@ -15,13 +15,13 @@ The first 45-corner `klt pex` pin-leg campaign (`layout/pex/records/20261210T210
 
 No schematic-side value failed. At `ss/1.080V/125C`, the schematic margin below 80 Ω was 4.90 Ω pull-up and 7.25 Ω pull-down; the extracted interconnect consumed it.
 
-Inspection of the extracted netlist (`extraction.netlist_sha256` `7179e1d4…`) showed that the entire delta came from high-resistance output-path metalization in `layout/gen_io_column.py`:
+The extracted netlist (`extraction.netlist_sha256` `7179e1d4…`) identifies high-resistance output-path metalization in `layout/gen_io_column.py`:
 
 1. **`Mp` (54 fingers), `Mn` (22 fingers), and `Mn1` (10 fingers) M1 drain buses** were drawn at minimum width (0.30 µm), forming high-aspect-ratio comb polygons (`$6` M1 = 42.44 Ω, `$9` M1 = 18.58 Ω, `PAD` M1 on `Mn1` = 9.93 Ω).
 2. **`Rsp` and `Rsn` (10 µm wide `rppd` series legs)** had a single `Via1` at the centre of each 9.8 µm tall M1 head, charging each head along its long axis (~2.4 Ω × 4 heads).
 3. **`DP`, `DN`, and `PAD` routes** ran on minimum-width 0.30 µm M2/M3 maze-router wires (`DP` M2+M3 = 10.12 Ω, `DN` M2+M3 = 5.66 Ω, `PAD` M2+M3 = 32.24 Ω).
 
-Under the deck's lumped-star resistance model, those net totals placed `R_6_t0` = 3.19 Ω and `RPAD_t3` = 5.17 Ω (+8.37 Ω) in the pull-up leg and `R_9_t0` = 4.61 Ω and `RPAD_t4` = 5.99 Ω (+10.59 Ω) in the pull-down leg.
+The two lumped-star resistors on each series leg account for most of the measured increase at `ss/1.080V/125C`. On pull-up, `R_6_t0` and `RPAD_t3` sum to 8.37 Ω of the 8.40 Ω increase. On pull-down, `R_9_t0` and `RPAD_t4` sum to 10.59 Ω of the 10.66 Ω increase. The PEX report also flags a model mismatch. The schematic uses `diodevdd_2kv` for `Dp1` and `Dp2`, and the extracted deck uses `dpantenna`. [Pre-redraw data TX PEX report](../../layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json)
 
 ## Decision
 
@@ -38,6 +38,8 @@ Under the deck's lumped-star resistance model, those net totals placed `R_6_t0` 
 
 On `aib_io_tx` (`extraction.netlist_sha256` `322a8bd2…`), the extracted star resistors on the series legs drop to `R_6_t0` = 0.74 Ω + `RPAD_t2` = 1.59 Ω (+2.33 Ω pull-up) and `R_11_t0` = 1.17 Ω + `RPAD_t5` = 1.84 Ω (+3.01 Ω pull-down). `aib_io_tx_clk` (`b13a338f…`) extracts the same values on both halves (`PAD` and `PAD$1`). `aib_io_rx` (`0637114f…`) is byte-identical to the pre-DR-0040 extraction.
 
+At `ss/1.080V/125C`, the extracted data TX pull-down improved from 83.41 Ω to 75.80 Ω and the pull-up from 83.50 Ω to 77.45 Ω. [Current data TX PEX report](../../layout/pex/records/20261213T160125Z/aib_io_tx.pex.report.json)
+
 | Leg | Measurement | Limit | Pass / Total | Extracted min … max | Binding corner (extracted) |
 |---|---|---|---|---|---|
 | `aib_io_tx` | `drv_ld.t08_rout_up_ohm` | 40–80 Ω | 45 / 45 | 45.21 … 77.45 Ω | `ss/1.080V/125C` (77.45 Ω; +2.55 Ω margin) |
@@ -47,17 +49,19 @@ On `aib_io_tx` (`extraction.netlist_sha256` `322a8bd2…`), the extracted star r
 | `aib_io_tx_clk` | `drv_ld_b.t08_rout_up_ohm` (CLKB) | 40–80 Ω | 45 / 45 | 45.21 … 77.45 Ω | `ss/1.080V/125C` (77.45 Ω; +2.55 Ω margin) |
 | `aib_io_tx_clk` | `drv_ld_b.t08_rout_dn_ohm` (CLK) | 40–80 Ω | 45 / 45 | 47.44 … 75.81 Ω | `ss/1.080V/125C` (75.81 Ω; +4.19 Ω margin) |
 
-All 270 T-08 extracted measurements (90 on `aib_io_tx` and 180 on `aib_io_tx_clk`) and all 270 T-06 measurements pass across PVT-FULL (`layout/pex/records/20261213T160125Z/`). On the re-run link legs (`layout/pex/records/20261213T161444Z/`), T-09, T-15, T-16, T-17, T-18, and T-26 continue to pass 45/45; T-01 keeps its single-corner failure at `mos_ss/1.080V/-40C` (#577).
+All 270 loaded T-08 extracted measurements (90 on `aib_io_tx` and 180 on `aib_io_tx_clk`) and all 270 loaded T-06 measurements pass the project limits across PVT-FULL. T-08 is the project's driver-impedance target for its modeled 50 Ω channel. The loaded T-06 pass is for full-rail CMOS at VDDIO (1.2 V nominal), which requires a receiver compatible with that swing. AIB 1.2 specifies 0.7–0.9 V output swing. [Pin campaign](../../layout/pex/records/20261213T160125Z/) · [DR-0004](0004-signalling.md)
+
+The deterministic link replay passes T-09, T-15, T-16, T-17, T-18, and T-26 at 45/45 corners. The replay omits lateral pad coupling. Statistical skew coverage is tracked in item 6, and layout-dependent column skew is tracked in #541. T-01 keeps its single-corner failure at `mos_ss/1.080V/-40C` (#577). [Link campaign](../../layout/pex/records/20261213T161444Z/) · [Item 6 coverage](../../signoff/README.md#item-6-monte-carlo)
 
 ## Alternatives rejected
 
-- **Shrinking `XRsp` / `XRsn` in `design/aib_tx_data.spice` without fixing layout routing.** Schematic pull-up at `ff/1.320V/-40C` is already 42.86 Ω (2.86 Ω above the 40 Ω lower bound). Lowering `XRsp` enough to absorb +8.4 Ω of thin-wire parasitics pushes the schematic fast corner below 40 Ω, breaking item 5 T-08. Compensating by widening `XMp`/`XMn` adds pin capacitance against T-24, shifts driver edges/DCD/skew, and invalidates all item 5 and item 6 analog records without fixing the underlying 0.30 µm output routing.
+- **Lowering `XRsp` / `XRsn` in `design/aib_tx_data.spice`.** At `ff/1.320V/-40C`, the schematic pull-up and pull-down are 42.86 Ω and 44.38 Ω, leaving only 2.86 Ω and 4.38 Ω above the 40 Ω minimum. Reducing `XRsp` by the 3.50 Ω needed at the extracted slow/hot corner would already exhaust the schematic pull-up margin. Widening `XMp` or `XMn` lowers on-resistance further and consumes more of that margin. Repairing the routing removes the dominant extracted series resistance while preserving the schematic operating points.
 - **Relaxing T-08 above 80 Ω or invoking the 30–120 Ω fallback.** Rejected; spec bounds are not relaxed when a straightforward layout fix meets the ratified target with margin.
 - **Switching the extraction model (`--resistance-graph` / `--resistance-network`) without changing the layout.** The curated deck's resistance-graph pass falls back to the legacy model on `DP`, `DN`, and `PAD` (`graph_too_large` / `via_resistance_unknown`), and routing a high-current I/O driver on 0.30 µm minimum-width wires with single vias is a genuine layout defect regardless of extractor model.
 
 ## Caveats and effects on other work
 
 - **No item 5 or item 6 re-runs are required.** `design/*.spice` is unchanged, so every item 5 and item 6 netlist closure remains exact (`scripts/ci/check_netlist_closure.py` passes with an empty allowlist).
-- **DR-0031 pad redraw (#523).** This stream still draws the 4.5 µm `dpantenna` primary diode (`model_mismatch: model_set` on the PEX reports, `4.analog` mismatch). At DC (1 mA drive, T-08), the reverse-biased primary diode carries sub-µA leakage and does not affect T-08, but #523 will regenerate the stream again when `diodevdd_2kv` is drawn and must preserve the wide TX output-path buses.
+- **DR-0031 pad redraw (#523).** Both extracted campaigns use the drawn `dpantenna` devices for `Dp1` and `Dp2`. The T-08 improvement is measured on that diode layout. The `diodevdd_2kv` redraw tracked in #523 must preserve the wide TX output-path buses and recheck T-08 on the resulting stream.
 - **Supplementary TX capacitance.** After the `PAD` bus redraw, the TX bench with a shared floating substrate reads about 9.9 fF higher (188.0–200.3 fF → 198.0–210.2 fF). The T-24 limit applies to the receiver pin (`aib_io_rx`). Its extraction is bit-identical and the receiver result is tracked in #551.
 - **Simulated / extracted estimate, not silicon.** All numbers here are layout-extracted ngspice simulations under klt 0.10.0's lumped-star RC model; no silicon measurement exists.
