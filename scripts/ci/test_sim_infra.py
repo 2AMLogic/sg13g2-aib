@@ -756,6 +756,32 @@ class ClkPairStructureTests(unittest.TestCase):
                 (root / rel).write_text(text.replace("Xlcb  txpcb rxpcb 0 link", "Xlcb  txpcb nc 0 link"))
                 self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 1, rel)
 
+    def test_open_path_inside_link_subckt_fails(self):
+        cases = (
+            ("l2_removed_lw2", "sim/clock-path/tb_clock_path_l2.cir",
+             (("Lw2   mid rxp 2n\n", ""),)),
+            ("l2_opened_lw2_node", "sim/clock-path/tb_clock_path_l2.cir",
+             (("Lw2   mid rxp 2n", "Lw2   mid nc 2n"),)),
+            ("l2_grounded_series_wires", "sim/clock-path/tb_clock_path_l2.cir",
+             (("Lw1   txp mid 2n", "Lw1   txp gnd 2n"),
+              ("Lw2   mid rxp 2n", "Lw2   gnd rxp 2n"))),
+            ("l1_cut_internal_channel", "sim/clock-path/tb_clock_path_l1.cir",
+             (("Xrt txp rxp gnd chan_rlc", "Xrt txp nc gnd chan_rlc"),)),
+        )
+        for label, rel, edits in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as t:
+                root = Path(t)
+                for f in (*self.FILES, rel):
+                    (root / f).parent.mkdir(parents=True, exist_ok=True)
+                    (root / f).write_text((REPO / f).read_text())
+                self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 0, label)
+                text = (root / rel).read_text()
+                for old, new in edits:
+                    self.assertIn(old, text, label)
+                    text = text.replace(old, new)
+                (root / rel).write_text(text)
+                self.assertEqual(run(self.SCRIPT, "--root", root).returncode, 1, label)
+
 
 class TxSkewPadWiringTests(unittest.TestCase):
     """The top-level T-13/T-14 TX skew benches drive aib_pad_esd's PAD pin (the TX cells'

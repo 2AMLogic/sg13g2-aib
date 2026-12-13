@@ -73,6 +73,35 @@ def top_instances(text):
     return body
 
 
+def subckt_ports(ln):
+    ports = []
+    for tok in ln.split()[2:]:
+        if tok.lower() == "params:" or PARAM.match(tok):
+            break
+        ports.append(tok.lower())
+    return ports
+
+
+def subckt_defs(text):
+    """Top-level .subckt definitions in text, as {name: (ports, body_lines)}."""
+    defs, depth, cur = {}, 0, None
+    for ln in logical_lines(text):
+        tok = ln.split()
+        head = tok[0].lower()
+        if head == ".subckt":
+            if depth == 0 and len(tok) >= 2:
+                cur = (tok[1].lower(), subckt_ports(ln), [])
+            depth += 1
+        elif head == ".ends":
+            if depth == 1 and cur is not None:
+                defs[cur[0]] = (cur[1], cur[2])
+                cur = None
+            depth = max(depth - 1, 0)
+        elif depth == 1 and cur is not None:
+            cur[2].append(ln)
+    return defs
+
+
 def reach(start, edges):
     seen, todo = {start}, [start]
     while todo:
@@ -83,6 +112,41 @@ def reach(start, edges):
                     seen.add(y)
                     todo.append(y)
     return seen
+
+
+def subckt_connects(defs, name, seen=frozenset()):
+    """Whether .subckt `name` connects its first two ports without passing through
+    supply/reference nets. Subcircuits defined outside `defs` (via .include) are assumed
+    to pass through between their first two pins."""
+    if name not in defs:
+        return True
+    if name in seen:
+        return False
+    ports, body = defs[name]
+    if len(ports) < 2 or ports[0] == ports[1]:
+        return False
+    src, dst = ports[0], ports[1]
+    blocked = SUPPLY | set(ports[2:])
+    if src in blocked or dst in blocked:
+        return False
+    edges, next_seen = [], seen | {name}
+    for ln in body:
+        tok = ln.split()
+        kind = tok[0][0].lower()
+        if kind in ("r", "l", "v") and len(tok) >= 3:
+            a, b = tok[1].lower(), tok[2].lower()
+        elif kind in ("e", "t", "o") and len(tok) >= 5 and not any(PARAM.match(t) for t in tok[1:5]):
+            a, b = tok[1].lower(), tok[3].lower()
+        elif kind == "x":
+            _, nodes, model = instance(ln)
+            if len(nodes) < 2 or not subckt_connects(defs, model, next_seen):
+                continue
+            a, b = nodes[0], nodes[1]
+        else:
+            continue
+        if a not in blocked and b not in blocked:
+            edges.append((a, b))
+    return dst in reach(src, edges)
 
 
 def check_tb(name, tb):
@@ -104,9 +168,13 @@ def check_tb(name, tb):
     esd_pads = {nodes[0] for _, nodes, model in inst if model == "aib_pad_esd"}
     if not {txc, txcb} <= (line_inputs & esd_pads):
         errs.append(f"{name}: both clock drivers must drive the channel and ESD PAD directly")
+    defs = subckt_defs(tb)
+    if "link" in defs and not subckt_connects(defs, "link"):
+        errs.append(f"{name}: subckt link does not connect its signal pins")
     edges = [(i[1][0], i[1][1]) for i in inst
              if i[2] not in ("aib_tx_clk", "aib_rx_clk", "aib_tx_data", "aib_rx_data")
-             and len(i[1]) >= 2]
+             and len(i[1]) >= 2
+             and subckt_connects(defs, i[2])]
     for a, b, other, leg in ((txc, rxc, rxcb, "clk"), (txcb, rxcb, rxc, "clkb")):
         r = reach(a, edges)
         if b not in r:
