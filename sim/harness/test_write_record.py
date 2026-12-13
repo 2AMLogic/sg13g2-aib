@@ -37,7 +37,7 @@ JOB_FIELDS = {"batch_job_id", "batch_job_ids", "runner_klt_version"}
 
 # the families sim/harness/batch_record.sh drives; the other sim/ record families
 # (mc, pdk-smoke, rtl-synth, the T-16 attribution probes) follow a different procedure.
-FAMILIES = ("channel-eye", "clock-path", "redundancy-mux")
+FAMILIES = ("channel-eye", "clock-path", "esd-transient", "redundancy-mux")
 
 
 def committed_records(families=FAMILIES):
@@ -101,7 +101,7 @@ class ReplayTests(unittest.TestCase):
         No minimum count is asserted: the copies go away when that grader bug is fixed, and a
         record with no `report.json` excludes nothing, so there is nothing to check there.
         """
-        for rec in committed_records((*FAMILIES, "dc-static", "esd-transient")):
+        for rec in committed_records((*FAMILIES, "dc-static")):
             copy = rec / "report.json"
             if not copy.is_file():
                 continue
@@ -302,12 +302,18 @@ class NoDriftTests(unittest.TestCase):
     """The duplication this harness replaced must not grow back."""
 
     ENTRY_POINTS = (SIM / "channel-eye/run_channel_eye.sh", SIM / "clock-path/run_clock_path.sh",
+                    SIM / "esd-transient/run_esd_transient.sh",
                     SIM / "redundancy-mux/run_redundancy_mux.sh")
 
     def test_only_the_shared_script_submits_to_the_fleet(self):
         for p in self.ENTRY_POINTS:
-            self.assertNotIn("--backend batch", p.read_text(),
+            text = p.read_text()
+            self.assertNotIn("--backend batch", text,
                              f"{p.name} submits its own request; the shared procedure should")
+            self.assertNotIn("write_record.py", text,
+                             f"{p.name} writes its own record; the shared procedure should")
+            self.assertNotIn("row_summary.py", text,
+                             f"{p.name} summarizes its own rows; the shared procedure should")
         self.assertIn("--backend batch", (HERE / "batch_record.sh").read_text())
 
     def test_the_never_launched_match_is_the_summary_sentence_only(self):
@@ -403,6 +409,18 @@ class EntryPointTests(unittest.TestCase):
         self.assertEqual(cfg["env_prefix"], "CLOCK_PATH")
         self.assertTrue(cfg["report_only_ranges"])
         self.assert_matches_committed(cfg, *self.committed("clock-path", family="l2"))
+
+    def test_esd_transient(self):
+        cfg = self.dry_run(SIM / "esd-transient/run_esd_transient.sh")
+        self.assertEqual(cfg["record"], "esd-transient")
+        self.assertEqual(cfg["record_suffix"], "")
+        self.assertEqual(cfg["backend"], "local")
+        self.assertEqual(cfg["max_units_per_job"], "")
+        self.assertEqual(cfg["env_prefix"], "")
+        self.assertTrue(cfg["plain_report"])
+        self.assertFalse(cfg["report_only_ranges"])
+        self.assertEqual(cfg["row_map"], {"t25_": "T-25"})
+        self.assert_matches_committed(cfg, *self.committed("esd-transient"))
 
     def test_redundancy_mux(self):
         cfg = self.dry_run(SIM / "redundancy-mux/run_redundancy_mux.sh")
