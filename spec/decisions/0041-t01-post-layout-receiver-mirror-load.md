@@ -66,11 +66,13 @@ committed request's own measurements. Every case below ran on 2026-12-14 on that
    in the schematic. Either forwarded-clock cell on its own retains phases 03–08.
 2. **Mirror-node loading.** `C_7` adds 2.288725 fF at `d2`, the mirror's diode-connected node.
    `C_8` adds 2.706568 fF at `d1`, the differential pair output that drives the DOUT inverter.
-   Removing `C_8` alone reopens phases 05–08, as does removing the pair. Removing only
+   Removing `C_8` alone reopens phases 05–08. Each of those phases read all 127 UIs correctly
+   on both lanes. Removing the pair reopens the same four phases. Removing only
    `C_7` leaves the 32-error minimum and zero open phases. Removing `C_4` at PADI
    raises the best-phase error count from 32 to 40, with zero open phases and 31 edges per
    lane in both cases. The pad, supply, output, `vrn`, star-resistance and diode controls
    also leave the eye closed when tested as shown.
+   [Measured counts for all 20 phases](../../layout/pex/README.md#the-t-01-failure-which-cells-parasitics-close-the-eye)
 3. **Schematic margin.** Adding those capacitances to ground in the schematic reduces the
    error-free window from six sampled phases to one (0.30 to 0.05 UI on this grid). The
    mirror charges `d1`, so a current-limited pull-up there could slow a falling DOUT edge.
@@ -93,13 +95,18 @@ committed request's own measurements. Every case below ran on 2026-12-14 on that
      capacitors and closes the eye with them. The receiver change needs its own tests.
    - A design change brings the item 5 re-runs and a new link campaign; both belong with the
      redraw's own re-run, once.
-3. **What closes the row:** a receiver change shown to hold `t01_bit_errors = 0` at all 45
-   PVT-FULL corners with #591's 5.1 fF pre-layout load split between `d1` and `d2`
-   (the two extracted cards total 4.995293 fF), then a live `layout/pex/run_pex.sh delta links`
-   record on the redrawn GDS that reads 0 at all 45 corners
-   with both ends extracted, committed, cited in `signoff/block-manifest.json` and re-graded
-   with the pinned grader. The acceptance list is #591's.
-4. **Retain the zero-error bound at 1 Gb/s per wire.** The 32 errors at the failing corner
+3. **Close the extracted bit-error failure.** First show that the revised receiver holds
+   `t01_bit_errors = 0` at all 45 PVT-FULL corners with #591's 5.1 fF pre-layout load split
+   between `d1` and `d2` (the two extracted cards total 4.995293 fF).
+   Then repeat `layout/pex/run_pex.sh delta links`
+   on the redrawn GDS with both ends extracted. #591 requires zero bit errors at all 45 corners,
+   a committed record cited in `signoff/block-manifest.json` and a re-grade with the pinned grader.
+   This test chooses the best of 20 absolute sampling phases. Data can still have an error-free
+   phase when its skew relative to the forwarded clock exceeds the limit. Full T-01 closure
+   also requires evidence for the revised design against T-14's TX data-to-forwarded-clock skew
+   limit of 0.02 UI (20 ps at 1 Gb/s), under its PVT-FULL `SIM-MC` and `PEX` criteria in
+   [the target specification](../target-spec.md).
+4. **Retain the zero-error bound for the 1 Gb/s per-wire target.** The 32 errors at the failing corner
    are the minimum count over the 20 phases of the simulated pattern. Qualifying the 500 Mb/s fallback
    would need a separate measurement at that rate (DR-0002).
 

@@ -16,7 +16,8 @@ to the one corner and the local backend exactly as `run_pex.sh probe` narrows it
 of the archived `tb_link_channel_eye.cir` whose one `.include` points at the staged DUT. The four
 drawn cells are extracted here once, single-top, with the archived `extraction.json` arguments,
 and each must hash to the netlist the campaign simulated (record.json, `tops[].netlist_sha256`);
-the layout must hash to the campaign's `layout_sha256`. Nothing is restated: the wire capacitor
+the layout must hash to the campaign's `layout_sha256`. Each case also measures the sample count
+at each phase and requires 127 per phase and 2,540 overall. The wire capacitor
 values the schematic cases add are read from the extracted netlist's own `C_7` / `C_8` cards.
 
 It is a diagnostic for reading layout/pex/README.md and DR-0041, not a record: one corner, local
@@ -42,6 +43,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "sim"))
 import pvt_full  # noqa: E402  (the one PVT-FULL bundle definition; stdlib only)
+sys.path.insert(0, str(ROOT / "sim" / "channel-eye"))
+import gen_channel_eye as ce  # noqa: E402
 
 RECORD = HERE / "records" / "20261213T064802Z"      # the link-leg delta campaign
 REQUEST = RECORD / "request_link_channel_eye.json"
@@ -50,7 +53,7 @@ CELLS = ("aib_io_tx", "aib_io_rx", "aib_io_tx_clk", "aib_io_rx_clk")
 RX = "aib_io_rx"
 CORNER = dict(process="ss", supply_v=1.08, temperature_c=-40)   # the campaign's failing corner
 TIMEOUT_S = 900
-PHASES = 20                                            # t01_phases() of gen_channel_eye.py
+PHASES = len(ce.t01_phases())
 MIRROR = r"(XMl[pn] [^\n]*?)w=4u l=0.25u ng=4"           # aib_rx_data's PMOS mirror load
 NETLIST_MOS = "sg13_lv_nmos"
 
@@ -204,6 +207,14 @@ def stage(work: Path, dut: str) -> Path:
     shutil.copy(RECORD / "tb_link_channel_eye.cir", d / "tb_link_channel_eye.cir")
     (d / "link.dut.spice").write_text(dut)
     r = json.loads(REQUEST.read_text())
+    # Count the same samples used by each archived error expression. Refuse a
+    # different generator before using its phase selectors on this archive.
+    archived = {m["name"]: m for m in r["measurements"]}
+    for m in ce.t01_bit_compare(count_each_phase=True):
+        if m["name"].startswith("t01_samples_ph"):
+            r["measurements"].append(m)
+        elif m != archived.get(m["name"]):
+            raise SystemExit(f"t01_localization_probe: {m['name']} differs from the archived request")
     r["corners"]["process"] = [c for c in r["corners"]["process"]
                                if c["name"] == f"mos_{CORNER['process']}"]
     r["corners"]["supply_v"] = {k: [CORNER["supply_v"]] for k in r["corners"]["supply_v"]}
@@ -216,17 +227,41 @@ def stage(work: Path, dut: str) -> Path:
     return d
 
 
-def measure(d: Path, klt: list) -> dict:
-    """One `klt sim` run: {t01 measurement name: value} of the one corner."""
+def sample_counts(case: str, measured: dict) -> list:
+    """Require one sample per UI at every phase as well as the archived total."""
+    def checked(name, expected):
+        m = measured.get(name, {})
+        if m.get("status") != "pass" or m.get("value") != expected:
+            raise SystemExit(f"t01_localization_probe: {case}: {name}={m.get('value')} "
+                             f"({m.get('status')}), expected {expected} samples")
+        return int(m["value"])
+
+    checked("t01_samples_compared", ce.PERIOD * PHASES)
+    return [checked(f"t01_samples_ph{k:02d}", ce.PERIOD) for k in range(PHASES)]
+
+
+def measure(d: Path, klt: list, case: str) -> dict:
+    """Run one corner and return the T-01 counts only with complete sampling coverage."""
     run = subprocess.run(klt + ["sim", str(d / "request.json"), "--backend", "local", "--format", "json",
                                 "-o", str(d / "out")], capture_output=True, text=True, check=False,
                          timeout=TIMEOUT_S + 120)
+    # Exit 3 includes the measured bit-error failure this probe investigates.
+    if run.returncode not in (0, 3):
+        raise SystemExit(f"t01_localization_probe: {case}: klt sim failed (exit {run.returncode})\n"
+                         + run.stderr[-2000:])
     try:
         report = json.loads(run.stdout)
-        corner = report["corners"][0]
-        return {m["name"]: m["value"] for m in corner["measurements"]}
-    except (ValueError, KeyError, IndexError) as e:
-        raise SystemExit(f"t01_localization_probe: klt sim gave no measurements (exit {run.returncode})\n"
+        corner, = report["corners"]
+        measured = {m["name"]: m for m in corner["measurements"]}
+        counts = sample_counts(case, measured)
+        return {"t01_bit_errors": int(measured["t01_bit_errors"]["value"]),
+                "t01_open_phases": int(measured["t01_open_phases"]["value"]),
+                "t01_dout_edges_a": int(measured["t01_dout_edges_a"]["value"]),
+                "t01_dout_edges_b": int(measured["t01_dout_edges_b"]["value"]),
+                "t01_bit_err_ph": [int(measured[f"t01_bit_err_ph{k:02d}"]["value"]) for k in range(PHASES)],
+                "t01_samples_ph": counts, "t01_samples_compared": measured["t01_samples_compared"]["value"]}
+    except (ValueError, KeyError, TypeError) as e:
+        raise SystemExit(f"t01_localization_probe: {case}: incomplete klt sim results (exit {run.returncode})\n"
                          + run.stderr[-2000:]) from e
 
 
@@ -255,16 +290,11 @@ def run(args) -> int:
                 staged = hybrid(dut, {RX: spec})
             else:
                 staged = spec
-            m = measure(stage(work, staged), klt)
-            errs = [int(m[f"t01_bit_err_ph{k:02d}"]) for k in range(PHASES)]
-            row = {"group": group, "t01_bit_errors": int(m["t01_bit_errors"]),
-                   "t01_open_phases": int(m["t01_open_phases"]),
-                   "t01_dout_edges_a": int(m["t01_dout_edges_a"]), "t01_dout_edges_b": int(m["t01_dout_edges_b"]),
-                   "t01_bit_err_ph": errs, "t01_samples_compared": m["t01_samples_compared"]}
+            row = {"group": group, **measure(stage(work, staged), klt, name)}
             results[name] = row
             print(f"{name:38s} {row['t01_bit_errors']:6d} {row['t01_open_phases']:4d} "
                   f"{row['t01_dout_edges_a']:4d}/{row['t01_dout_edges_b']:<5d} "
-                  + " ".join(f"{e:2d}" for e in errs), flush=True)
+                  + " ".join(f"{e:2d}" for e in row["t01_bit_err_ph"]), flush=True)
         if args.json:
             ok = (CORNER["supply_v"] in pvt_full.SUPPLY_V
                   and CORNER["temperature_c"] in pvt_full.TEMPERATURE_C
@@ -275,6 +305,7 @@ def run(args) -> int:
                    "request_sha256": hashlib.sha256(REQUEST.read_bytes()).hexdigest(),
                    "request_modifications": {"corners": "narrowed to mos_ss, every supply 1.080 V, -40 C",
                                              "backend": "local", "batch": "removed",
+                                             "measurements_added": "t01_samples_ph00 through t01_samples_ph19",
                                              "options.keep_artifacts": True, "options.timeout_s": TIMEOUT_S},
                    "netlist_sha256": {t: hashlib.sha256(texts[t].encode()).hexdigest() for t in sorted(texts)},
                    "corner": CORNER, "corner_is_pvt_full": ok, "cases": results}
@@ -284,8 +315,7 @@ def run(args) -> int:
 
 # --- the offline self-test -------------------------------------------------------
 def selftest() -> int:
-    """The hybrid builder and the ablations on the committed bench text and a synthetic
-    extraction: no klt, PDK or ngspice."""
+    """Exercise the DUT builder, ablations and sample coverage without klt, PDK or ngspice."""
     dut = (RECORD / "link.dut.spice").read_text()
     fake = {top: f".SUBCKT {top} P1 P2\nX$1 a b c d {NETLIST_MOS} L=0.13U W=1U\nC_7 n7 vsubs 2.0e-15\n"
                  f"C_8 n8 vsubs 3.0e-15\nCPAD P1 vsubs 9e-14\nR_7_t0 n7__t0 n7 0.5\n"
@@ -337,6 +367,28 @@ def selftest() -> int:
     names = list(table)
     assert len(names) == len(set(names)) and "schematic + C_7 / C_8" in names
     assert "Cprobe_d2 d2 0 2e-15\nCprobe_d1 d1 0 3e-15" in table["schematic + C_7 / C_8"][1]
+
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = json.loads((stage(Path(tmp), dut) / "request.json").read_text())
+    original = json.loads(REQUEST.read_text())["measurements"]
+    assert staged["measurements"][:len(original)] == original
+    counters = staged["measurements"][len(original):]
+    assert [m["name"] for m in counters] == [f"t01_samples_ph{k:02d}" for k in range(20)]
+    samples = {m["name"]: {"status": "pass", "value": 127.0} for m in counters}
+    samples["t01_samples_compared"] = {"status": "pass", "value": 2540.0}
+    assert sample_counts(RX, samples) == [127] * 20
+    # A short phase and a long phase can still give the expected total.
+    for bad in ({"t01_samples_compared": {"status": "fail", "value": 2540}},
+                {"t01_samples_compared": {"status": "pass", "value": 2539}},
+                {"t01_samples_ph05": {"status": "pass", "value": 126},
+                 "t01_samples_ph06": {"status": "pass", "value": 128}},
+                {"t01_samples_ph08": {}}):
+        try:
+            sample_counts(RX, {**samples, **bad})
+        except SystemExit as exc:
+            assert RX in str(exc) and next(iter(bad)) in str(exc)
+        else:
+            raise AssertionError(f"accepted incomplete coverage: {bad}")
     print(f"t01_localization_probe.py --selftest: ok ({len(table)} cases, "
           f"{sum(1 for g, _ in table.values() if g == 'receiver')} receiver ablations)")
     return 0

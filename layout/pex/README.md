@@ -1365,7 +1365,10 @@ largest value is at `mos_ff/1.320V/125C`.
 (`mos_ss/1.080V/-40C`) in local ngspice. It reads the request, bench, schematic DUT,
 extraction arguments and klt version (0.10.0) from `records/20261213T064802Z/`.
 It verifies the GDS and the four single-top netlist hashes against `record.json`,
-then stages the DUT for each case. The 45-corner campaign supplies the T-01 signoff grade.
+then stages the DUT for each case. Before reporting bit errors, the probe requires a
+passing `t01_samples_compared` of 2,540 and 127 measured samples at each of the 20 phases.
+The `--json` output pairs `t01_bit_err_ph` and `t01_samples_ph` by phase index (00–19).
+The 45-corner campaign supplies the T-01 signoff grade.
 
 | Case | `t01_bit_errors` | `t01_open_phases` | DOUT edges, lanes A / B |
 |---|---:|---:|---|
@@ -1406,6 +1409,16 @@ one short of the schematic's six. The star resistances and extracted devices bot
 in that control. Removing only the
 PADI capacitor (`C_4`) raises the minimum error count from 32 to 40 while both lanes still
 give 31 edges and no phase passes.
+
+With only `C_8` removed, the probe compared both lanes at 2,540 sampling instants.
+Each entry below applies to every phase in its range.
+
+| Phase index | UIs compared per phase | Bit errors per phase, lanes A + B |
+|---|---:|---:|
+| 00–04 | 127 | 64 |
+| 05–08 | 127 | 0 |
+| 09 | 127 | 32 |
+| 10–19 | 127 | 64 |
 
 In the schematic, adding both capacitors to ground leaves one of the original six phases
 open. Doubling the mirror width in this loaded schematic closes the last phase. In the
