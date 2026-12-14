@@ -50,7 +50,7 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   pass extracted on the pin legs; T-24 and T-08 miss their bounds, and T-24's
   extracted value depends on how the bench references the substrate. T-09, T-15,
   T-16, T-17, T-18 and T-26 pass extracted on the link legs; T-01 misses its bound
-  at `mos_ss/1.080V/-40C` (#577). Every post-layout number is a layout-extracted
+  at `mos_ss/1.080V/-40C` (#591, DR-0041). Every post-layout number is a layout-extracted
   estimate on the layout as drawn, which is not the DR-0031 cell, and no record
   models anything between the cells.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
@@ -101,10 +101,12 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
 
 ## Later
 
-- **Post-layout T-01** (#577): with both ends of the link extracted, the data
-  receiver closes the DOUT sampling eye at `mos_ss/1.080V/-40C`. Question: which
-  cell's parasitics do it, the receiver's input behind the ESD resistor, its
-  output, or the forwarded clock's timing?
+- **Post-layout T-01** (#591, diagnosed in DR-0041): with both ends of the link
+  extracted, the data receiver closes the DOUT sampling eye at
+  `mos_ss/1.080V/-40C`. The parasitics are named: the PMOS mirror load's two
+  nodes carry 5.1 fF of wiring (`C_7` on `d2`, `C_8` on `d1`) on a stack that is
+  starved at that corner, and the pre-layout margin (0.30 UI) is smaller than
+  what they cost. Open: the receiver change, to land with the DR-0031 redraw.
 - **Post-layout T-24 and T-08** (#551, #552): T-24's `PEX` leg needs a
   bench that pins the substrate reference before its verdict is read, and the
   driver's extracted output resistance exceeds 80 Ω at the slow corner.

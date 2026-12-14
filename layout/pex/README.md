@@ -26,7 +26,7 @@ extracted in one run; a third row, T-01, misses its bound at one corner.
 | T-11 | `dc-static`, RX | ≤ 0.0032 mV (≤ 60 mV) | pass, 45 / 45 |
 | T-24 | `dc-static`, RX pin (the row's measurement point); TX pin, supplementary | 101.4–116.2 fF (RX), 188.0–200.3 fF (TX), pad at 0, VDDIO/2 and VDDIO (≤ 100 fF) | **fail as recorded**, 270 / 270. The extracted value depends on the bench, not only on the pin: "What the campaign measured", point 2 |
 | T-28 | `dc-static`, TX | 11.70–15.32 kΩ pull-up, 11.59–14.95 kΩ pull-down (10–20 kΩ) | pass, 90 / 90 |
-| T-01 | `channel-eye` link | 0 bit errors at 44 corners; **32** at `mos_ss/1.080V/-40C`, where no sampling phase is open (≤ 0) | **fail** at that one corner, 1124 / 1125 |
+| T-01 | `channel-eye` link | 0 bit errors at 44 corners; **32** at `mos_ss/1.080V/-40C`, where no sampling phase is open (≤ 0) | **fail** at that one corner, 1124 / 1125. Located in the receiver's mirror-load wiring (`C_7`, `C_8`): "The T-01 failure", DR-0041 |
 | T-09 | `channel-eye` link | peak ≤ 0.01717 × VOS at four pins, every single excursion 0 s (≤ 0.25 × VOS, ≤ 0.4 ns) | pass, 720 / 720 |
 | T-15 | `channel-eye` link | −14.91 … +14.81 ps, four edge pairs (± 60 ps) | pass, 180 / 180 |
 | T-16 | `channel-eye` link | 491.4–506.4 ps, eight edges (470–530 ps) | pass, 360 / 360 |
@@ -35,7 +35,7 @@ extracted in one run; a third row, T-01, misses its bound at one corner.
 | T-17 | `clock-path` link | −0.265 % … +0.714 % DCD on clk and clkb (± 3 %) | pass, 270 / 270; the report's own status is `error`, on four report-only T-02 rows ("The link legs") |
 
 **Nothing in `spec/` is relaxed and no cell is changed.** T-24 and T-08 are recorded failing and
-tracked in #551 and #552, and T-01 in #577. Every value here is a layout-extracted estimate, not silicon,
+tracked in #551 and #552, and T-01 in #591 (diagnosed, DR-0041). Every value here is a layout-extracted estimate, not silicon,
 and it is taken on the layout as drawn, which is not the DR-0031 cell: read "What the campaign
 measured" before quoting one.
 
@@ -1329,11 +1329,12 @@ schematic legs reproduce: `channel_eye` matches `sim/channel-eye/records/2026121
 differ are exactly the two T-04 `pin` levels at all 45 corners, which read another node by design.
 T-17's six measurements are identical at every corner. So a delta below is the extraction's.
 
-**T-01 fails extracted at one corner** and is tracked in #577. At `mos_ss/1.080V/-40C` no sampling
+**T-01 fails extracted at one corner** and is tracked in #591, diagnosed in DR-0041. At
+`mos_ss/1.080V/-40C` no sampling
 phase of the twenty reads all 127 period bits of both lanes: the best phase misreads 32, where the
 schematic side has 6 phases open, and the DOUT edge count falls from 57 to 31. At `mos_ss/1.080V/27C`
 the open phases fall from 10 to 4 and the row still passes. Every other corner passes. The
-pre-layout row passes at all 45.
+pre-layout row passes at all 45. Which cell and which parasitics do it is "The T-01 failure" below.
 
 **T-17 passes extracted at all 45 corners:** DCD −0.265 % … +0.714 % on clk and clkb against ± 3 %,
 from −0.414 % … +0.309 % on the schematic side, the largest extracted value at
@@ -1342,7 +1343,7 @@ report-only T-02 measurements, which are not item 7 rows (DR-0026) and carry no 
 DOUT crossing of the data lane on the extracted side at `mos_ss/1.080V/-40C` and produce a value at
 the other 44 corners. The grader reads that as `check_failed` for the whole citation, so
 `clock_path.pex.report.json` is cited `unmet` / `check_failed` for a row that passes; T-01's
-failure at the same corner in the channel-eye leg (#577) is the same phenomenon. The measurements
+failure at the same corner in the channel-eye leg ("The T-01 failure", DR-0041) is the same phenomenon. The measurements
 were kept as the family defines them: dropping them after seeing the result would be selecting the
 evidence. The report-only clock-path latency (`t04_latency_s`) is 216–492 ps extracted against
 179–403 ps.
@@ -1357,6 +1358,65 @@ bound. The eye height (T-18) is 0.5363–0.6590 V against 90 mV, and the
 number of open eye windows (report-only) is 11 or 12 at every corner on both sides. Energy per bit
 (T-26) is 0.4435–0.7801 pJ simulated and labelled so (0.3896–0.7071 pJ schematic) against 1 pJ; the
 largest value is at `mos_ff/1.320V/125C`.
+
+### The T-01 failure: which cell's parasitics close the eye
+
+`layout/pex/t01_localization_probe.py` takes the link record's one failing corner apart, locally:
+the committed link request narrowed to `mos_ss/1.080V/-40C` (as `run_pex.sh probe` narrows a
+request), run case by case on a staged bench whose DUT the probe composes from the committed
+schematic assembly and the four extracted netlists. It extracts the four drawn cells itself,
+single-top, and refuses unless each hashes to the netlist the campaign simulated
+(`records/20261213T064802Z/record.json`, `tops[].netlist_sha256`) and the GDS to the campaign's
+`layout_sha256`. One corner, local ngspice, klt 0.10.0, about one minute per case: a diagnostic
+for this section and DR-0041, not a record. T-01's grade of record is the campaign's.
+
+| Case | `t01_bit_errors` | `t01_open_phases` | DOUT edges, lanes A / B |
+|---|---:|---:|---|
+| **Swaps.** The link bench with these drawn cells extracted | | | |
+| none: the schematic side | 0 | 6 | 57 / 57 |
+| all four: the record's configuration | **32** | **0** | 31 / 31 |
+| `aib_io_rx` | **32** | **0** | 31 / 31 |
+| `aib_io_tx` | 0 | 6 | 57 / 57 |
+| `aib_io_rx_clk` | 0 | 6 | 57 / 57 |
+| `aib_io_tx_clk` | 0 | 6 | 57 / 57 |
+| **Receiver.** `aib_io_rx` extracted alone, one class of its parasitic cards removed | | | |
+| as extracted | **32** | **0** | 31 / 31 |
+| every capacitor | 0 | 5 | 57 / 57 |
+| every star resistor, set to 1 mΩ | **32** | **0** | 31 / 31 |
+| `C_7` and `C_8` only | 0 | 4 | 57 / 57 |
+| `CPAD` only (92.68 fF) | **32** | **0** | 31 / 31 |
+| `C_4` (PADI) only | **40** | **0** | 31 / 31 |
+| `C_6` (`vrn`) only | **32** | **0** | 31 / 31 |
+| `CDOUT` only | **32** | **0** | 31 / 31 |
+| `CVDDIO` and `CVSS` | **32** | **0** | 31 / 31 |
+| the antenna diodes replaced by the DR-0031 `diodevdd_2kv` | **32** | **0** | 31 / 31 |
+| **Schematic.** The schematic receiver with what the extraction adds | | | |
+| `C_7` and `C_8` as lumped capacitors to ground | 0 | 1 | 57 / 57 |
+| the PMOS mirror load widened 2x | 0 | 1 | 57 / 57 |
+| both | **64** | **0** | 31 / 31 |
+
+1. **The cell is the receiver.** Its extraction alone reproduces the record's failure to the
+   phase, open phases 03 to 08 of the schematic included; each of the other three drawn cells,
+   extracted alone, leaves the eye where the schematic has it. The forwarded-clock cells are not
+   involved, and neither is the TX cell's 98 fF pad.
+2. **The parasitics are two wire capacitors on the mirror load's nodes.** `C_7` (2.348 fF on `d2`,
+   the diode-connected gate of `XMlp`/`XMln`) and `C_8` (2.738 fF on `d1`, the diff pair's output
+   and the output inverter's input) are the only cards whose removal reopens the eye. Removing
+   `C_4` alone does not (40 at the best phase): the input side is not what closes the eye.
+3. **The margin was the mirror's already.** At this corner the receiver's stack is starved on
+   both sides of the extraction (`vrn` 0.540 V, tail node `s1` 13 mV): the pull-up at `d1` when
+   the input falls is the mirror's few microamperes, so the DOUT falling edge is the slow
+   direction, and the schematic's 6 open phases are 0.30 UI. The same 5.1 fF added to the
+   schematic as lumped capacitors leaves 1. Widening the mirror load is not the fix: at 2x it
+   leaves 1 open phase alone and closes the eye with the capacitors.
+4. **The rest is representation.** With every capacitor removed the extraction still reads 4 open
+   phases against the schematic's 6: the per-finger device cards with their layout-derived
+   junction areas (`instance_params_not_carried` above), not a parasitic.
+
+The disposition is DR-0041's: the row stays failing and cited until the receiver is changed
+(#591), which waits for the DR-0031 redraw of the GDS, since a schematic change has no layout to
+extract on the committed stream. The probe's substrate-tie case is not listed: it did not
+converge.
 
 ## The two defects (both fixed in klt 0.10.0; kept as the record of what blocked the item)
 
@@ -1695,6 +1755,7 @@ measured"), and whether the layout consumes that margin is answered under "Resul
 | `delta_tables.py` | derives the "Results" tables from a delta record; `--check` fails when the README block differs |
 | `t24_reference_probe.py` | the local one-corner diagnostic behind "What the campaign measured", points 2 and 3: the recorded netlists in four benches. Needs the PDK; not a record |
 | `column_rail_probe.py` | local diagnostic for the 24 drawn slots on the Metal3 rails with three feed positions. Needs the PDK and the pinned deck. `--selftest` checks the generated deck without either dependency |
+| `t01_localization_probe.py` | local one-corner diagnostic behind "The T-01 failure": the link record's failing corner with one drawn cell at a time replaced by its verified extraction, the receiver's extraction with one class of parasitic cards removed at a time, and the schematic receiver with what the extraction adds. Needs the PDK; not a record. `--selftest` checks the DUT builder and the ablations without it |
 | `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the two delta records the README cites, and of their tables |
 | `test_run_pex.sh` | offline self-test of the runner's abort contract, of both delta families' command line (`delta` in place, `probe` staged) and of the record's request pins, against a stubbed `klt pex` |
 

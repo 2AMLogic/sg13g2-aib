@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""Local one-corner diagnostic for T-01 post-layout (issue #577): which cell's parasitics close the eye.
+
+The link-leg campaign (layout/pex/records/20261213T064802Z/) records `t01_bit_errors` = 32 at
+mos_ss / 1.080 V / -40 C with every drawn cell extracted, where the schematic reads 0. This probe
+reproduces that corner locally and takes the extraction apart:
+
+  swaps      the committed link bench with one drawn cell at a time replaced by its extraction
+             (and with all four, the record's own configuration, and with none, its schematic side);
+  receiver   the receiver cell's extraction with one class of parasitic cards removed at a time,
+             or with the DR-0031 diodes in place of the antenna diodes the GDS still draws;
+  schematic  the schematic receiver with the diagnosed wire capacitors added as lumped capacitors.
+
+Each case is one `klt sim` run of the committed `benches/request_link_channel_eye.json`, narrowed
+to the one corner and the local backend exactly as `run_pex.sh probe` narrows it, on a staged copy
+of `benches/tb_link_channel_eye.cir` whose one `.include` points at the staged DUT. The four
+drawn cells are extracted here once, single-top, with `benches/extraction.json`'s own arguments,
+and each must hash to the netlist the campaign simulated (record.json, `tops[].netlist_sha256`);
+the layout must hash to the campaign's `layout_sha256`. Nothing is restated: the wire capacitor
+values the schematic cases add are read from the extracted netlist's own `C_7` / `C_8` cards.
+
+It is a diagnostic for reading layout/pex/README.md and DR-0040, not a record: one corner, local
+ngspice, about one minute per case. T-01's grade of record is the campaign's.
+
+From the repo root, with `PDK_ROOT` set (sim/README.md) and uvx on PATH:
+
+    python3 -I layout/pex/t01_localization_probe.py [--case NAME ...] [--json OUT]
+    python3 -I layout/pex/t01_localization_probe.py --selftest     # no klt, PDK or ngspice
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "sim"))
+import pvt_full  # noqa: E402  (the one PVT-FULL bundle definition; stdlib only)
+
+RECORD = HERE / "records" / "20261213T064802Z"      # the link-leg delta campaign
+BENCHES = HERE / "benches"
+LAYOUT = HERE.parent / "aib_io_column.gds"
+CELLS = ("aib_io_tx", "aib_io_rx", "aib_io_tx_clk", "aib_io_rx_clk")
+RX = "aib_io_rx"
+CORNER = dict(process="ss", supply_v=1.08, temperature_c=-40)   # the campaign's failing corner
+TIMEOUT_S = 900
+PHASES = 20                                            # t01_phases() of gen_channel_eye.py
+MIRROR = r"(XMl[pn] [^\n]*?)w=4u l=0.25u ng=4"           # aib_rx_data's PMOS mirror load
+NETLIST_MOS = "sg13_lv_nmos"
+
+
+# --- netlist text ----------------------------------------------------------------
+def extracted_block(text: str, top: str) -> str:
+    """The one `.SUBCKT <top> ... .ENDS <top>` block of an extracted netlist."""
+    m = re.search(rf"^\.SUBCKT {re.escape(top)} .*?^\.ENDS {re.escape(top)}\n", text, re.S | re.M)
+    if not m:
+        raise SystemExit(f"t01_localization_probe: no .SUBCKT {top} in the extracted netlist")
+    return m.group(0)
+
+
+def hybrid(dut: str, blocks: dict) -> str:
+    """`benches/link.dut.spice` with the drawn cells named in `blocks` replaced by their extraction."""
+    out = dut
+    for top, block in blocks.items():
+        if top not in CELLS:
+            raise SystemExit(f"t01_localization_probe: {top} is not a drawn cell of the link bench")
+        pat = rf"^\.subckt {re.escape(top)} .*?^\.ends[ \t]*\n"
+        out, n = re.subn(pat, lambda _m, b=block: b, out, flags=re.S | re.M)
+        if n != 1:
+            raise SystemExit(f"t01_localization_probe: {n} schematic blocks for {top}, expected 1")
+    return (".GLOBAL vsubs\n" if blocks else "") + out
+
+
+def ablate(block: str, drop=(), no_caps=False, short_res=False, diodes=False, short="1e-3") -> str:
+    """An extracted receiver block with parasitic cards removed.
+
+    `drop`: regexes the capacitor cards' names must match to be deleted; `no_caps`: every
+    capacitor; `short_res`: every star resistor set to `short` ohm; `diodes`: the antenna
+    diodes the GDS draws replaced by the DR-0031 `diodevdd_2kv` the schematic instantiates.
+    """
+    out = []
+    for ln in block.splitlines(True):
+        if re.match(r"^C", ln) and (no_caps or any(re.match(p, ln) for p in drop)):
+            continue
+        if short_res and re.match(r"^R(?!vsubs)", ln):
+            ln = re.sub(r" [-\d.e+]+\n$", f" {short}\n", ln)
+        if diodes and "dpantenna l=4.5U" in ln:
+            ln = "XDp1 VDDIO__t10 PAD__t0 VSS diodevdd_2kv m=1\n"
+        elif diodes and "dpantenna l=2U" in ln:
+            ln = "XDp2 VDDIO__t9 \\$4__t0 VSS diodevdd_2kv m=1\n"
+        out.append(ln)
+    return "".join(out)
+
+
+def wire_cap(block: str, card: str) -> float:
+    """Farads of the extracted block's ground capacitor `card` (e.g. `C_7`)."""
+    m = re.search(rf"^{re.escape(card)} \S+ vsubs ([^\s]+)", block, re.M)
+    if not m:
+        raise SystemExit(f"t01_localization_probe: no {card} card in the extracted receiver")
+    return float(m.group(1))
+
+
+def schematic_receiver(dut: str, caps: dict, mirror_mult: int = 1) -> str:
+    """The schematic receiver with `caps` {node: farads} added to ground inside aib_rx_data, and
+    its PMOS mirror load widened by `mirror_mult`."""
+    m = re.search(r"^\.subckt aib_rx_data .*?^\.ends[ \t]*\n", dut, re.S | re.M)
+    if not m:
+        raise SystemExit("t01_localization_probe: no schematic aib_rx_data in the DUT")
+    orig, blk = m.group(0), m.group(0)
+    if mirror_mult != 1:
+        blk, n = re.subn(MIRROR, rf"\1w={4 * mirror_mult}u l=0.25u ng={4 * mirror_mult}", blk)
+        if n != 2:
+            raise SystemExit(f"t01_localization_probe: {n} mirror-load cards matched, expected 2")
+    added = "".join(f"Cprobe_{node} {node} 0 {f:g}\n" for node, f in caps.items())
+    return dut.replace(orig, blk.replace(".ends", added + ".ends"))
+
+
+# --- the cases -------------------------------------------------------------------
+def drop(*cards):
+    return tuple(rf"^{c} " for c in cards)
+
+
+def cases(rx_block: str) -> dict:
+    """{name: (group, DUT text)}; `dut` is the committed schematic assembly."""
+    dut = (BENCHES / "link.dut.spice").read_text()
+    c7, c8 = wire_cap(rx_block, "C_7"), wire_cap(rx_block, "C_8")
+    out = {"schematic": ("swaps", ())}
+    for top in CELLS:
+        out[top] = ("swaps", (top,))
+    out["link (all four)"] = ("swaps", CELLS)
+    rx = lambda **kw: ablate(rx_block, **kw)  # noqa: E731
+    out.update({
+        "receiver, as extracted": ("receiver", rx()),
+        "receiver, no capacitor": ("receiver", rx(no_caps=True)),
+        "receiver, no star resistance": ("receiver", rx(short_res=True)),
+        "receiver, no C_7 / C_8": ("receiver", rx(drop=drop("C_7", "C_8"))),
+        "receiver, no CPAD": ("receiver", rx(drop=drop("CPAD"))),
+        "receiver, no C_4 (PADI)": ("receiver", rx(drop=drop("C_4"))),
+        "receiver, no C_6 (vrn)": ("receiver", rx(drop=drop("C_6"))),
+        "receiver, no CDOUT": ("receiver", rx(drop=drop("CDOUT"))),
+        "receiver, no CVDDIO / CVSS": ("receiver", rx(drop=drop("CVDDIO", "CVSS"))),
+        "receiver, DR-0031 diodes": ("receiver", rx(diodes=True)),
+        "schematic + C_7 / C_8": ("schematic", schematic_receiver(dut, {"d2": c7, "d1": c8})),
+        "schematic, mirror x2": ("schematic", schematic_receiver(dut, {}, mirror_mult=2)),
+        "schematic + C_7 / C_8, mirror x2": ("schematic",
+                                            schematic_receiver(dut, {"d2": c7, "d1": c8}, mirror_mult=2)),
+    })
+    return out
+
+
+# --- what runs -------------------------------------------------------------------
+def extract(work: Path, klt: list, ex: dict, record: dict) -> dict:
+    """The four drawn cells, single-top, with the campaign's extraction arguments, verified
+    against record.json: {cell: netlist text}."""
+    want_layout = record["layout_sha256"]
+    got_layout = hashlib.sha256(LAYOUT.read_bytes()).hexdigest()
+    if got_layout != want_layout:
+        raise SystemExit(f"t01_localization_probe: layout/aib_io_column.gds is {got_layout[:8]}..., not the "
+                         f"stream the campaign extracted ({want_layout[:8]}...)")
+    want = {t: v["netlist_sha256"] for t, v in record["summary"]["channel_eye.pex.report.json"]["tops"].items()}
+    labels = [x for role, (layer, dtype) in ex["label_layers"].items()
+              for x in ("--label-layer", f"{role}={layer}/{dtype}")]
+    texts = {}
+    for top in sorted(ex["tops"]):
+        out = work / f"{top}.spice"
+        run = subprocess.run(klt + ["pex", str(LAYOUT), "--deck", ex["deck"], "--pdk", ex["pdk"],
+                                    "--top", top, "--pins", ",".join(ex["tops"][top]["pins"]),
+                                    "--tie-declared-pins", "--rename-declared-pins", *labels,
+                                    "--extract-only", "--outdir", str(work / "klt"), "-o", str(out)],
+                             capture_output=True, text=True, check=False, timeout=900)
+        if run.returncode not in (0, 3, 4) or not out.exists():
+            raise SystemExit(f"t01_localization_probe: {top} extraction failed (exit {run.returncode})\n"
+                             + run.stderr[-2000:])
+        got = hashlib.sha256(out.read_bytes()).hexdigest()
+        if got != want[top]:
+            raise SystemExit(f"t01_localization_probe: {top} extracts to {got[:8]}..., not the netlist "
+                             f"the campaign simulated ({want[top][:8]}...)")
+        texts[top] = out.read_text()
+    return texts
+
+
+def stage(work: Path, dut: str) -> Path:
+    """A bench directory holding the committed bench, the DUT, and the request narrowed to the corner."""
+    d = work / "stage"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir()
+    shutil.copy(BENCHES / "tb_link_channel_eye.cir", d / "tb_link_channel_eye.cir")
+    (d / "link.dut.spice").write_text(dut)
+    r = json.loads((BENCHES / "request_link_channel_eye.json").read_text())
+    r["corners"]["process"] = [c for c in r["corners"]["process"]
+                               if c["name"] == f"mos_{CORNER['process']}"]
+    r["corners"]["supply_v"] = {k: [CORNER["supply_v"]] for k in r["corners"]["supply_v"]}
+    r["corners"]["temperature_c"] = [CORNER["temperature_c"]]
+    r["backend"] = "local"
+    r.pop("batch", None)
+    r["options"]["keep_artifacts"] = True
+    r["options"]["timeout_s"] = TIMEOUT_S
+    (d / "request.json").write_text(json.dumps(r, indent=2) + "\n")
+    return d
+
+
+def measure(d: Path, klt: list) -> dict:
+    """One `klt sim` run: {t01 measurement name: value} of the one corner."""
+    run = subprocess.run(klt + ["sim", str(d / "request.json"), "--backend", "local", "--format", "json",
+                                "-o", str(d / "out")], capture_output=True, text=True, check=False,
+                         timeout=TIMEOUT_S + 120)
+    try:
+        report = json.loads(run.stdout)
+        corner = report["corners"][0]
+        return {m["name"]: m["value"] for m in corner["measurements"]}
+    except (ValueError, KeyError, IndexError) as e:
+        raise SystemExit(f"t01_localization_probe: klt sim gave no measurements (exit {run.returncode})\n"
+                         + run.stderr[-2000:]) from e
+
+
+def klt_argv() -> list:
+    pin = (ROOT / "signoff/KLT_VERSION").read_text().strip()
+    return ["uvx", "--from", f"klayout-tools=={pin}", "klt"]
+
+
+def run(args) -> int:
+    if not (Path(os.environ.get("PDK_ROOT", "")) / "ihp-sg13g2/libs.tech/ngspice").is_dir():
+        print("t01_localization_probe.py: no sg13g2 PDK under PDK_ROOT; source sim/harness/env.sh",
+              file=sys.stderr)
+        return 2
+    record = json.loads((RECORD / "record.json").read_text())
+    ex = json.loads((BENCHES / "extraction.json").read_text())
+    klt = klt_argv()
+    with tempfile.TemporaryDirectory(prefix="t01-localization-") as tmp:
+        work = Path(tmp)
+        texts = extract(work, klt, ex, record)
+        table = cases(extracted_block(texts[RX], RX))
+        results = {}
+        print(f"layout {record['layout_sha256'][:8]}..., klt {record['klt_version']}, corner "
+              f"mos_{CORNER['process']} / {CORNER['supply_v']:g} V / {CORNER['temperature_c']:g} C; "
+              f"errors per sampling phase 00..{PHASES - 1}")
+        print(f"{'case':38s} {'errors':>6s} {'open':>4s} {'edges a/b':>10s}  phases")
+        dut = (BENCHES / "link.dut.spice").read_text()
+        for name, (group, spec) in table.items():
+            if args.case and name not in args.case:
+                continue
+            if group == "swaps":
+                staged = hybrid(dut, {t: extracted_block(texts[t], t) for t in spec})
+            elif group == "receiver":
+                staged = hybrid(dut, {RX: spec})
+            else:
+                staged = spec
+            m = measure(stage(work, staged), klt)
+            errs = [int(m[f"t01_bit_err_ph{k:02d}"]) for k in range(PHASES)]
+            row = {"group": group, "t01_bit_errors": int(m["t01_bit_errors"]),
+                   "t01_open_phases": int(m["t01_open_phases"]),
+                   "t01_dout_edges_a": int(m["t01_dout_edges_a"]), "t01_dout_edges_b": int(m["t01_dout_edges_b"]),
+                   "t01_bit_err_ph": errs, "t01_samples_compared": m["t01_samples_compared"]}
+            results[name] = row
+            print(f"{name:38s} {row['t01_bit_errors']:6d} {row['t01_open_phases']:4d} "
+                  f"{row['t01_dout_edges_a']:4d}/{row['t01_dout_edges_b']:<5d} "
+                  + " ".join(f"{e:2d}" for e in errs), flush=True)
+        if args.json:
+            ok = (CORNER["supply_v"] in pvt_full.SUPPLY_V
+                  and CORNER["temperature_c"] in pvt_full.TEMPERATURE_C
+                  and f"mos_{CORNER['process']}" in {p["name"] for p in pvt_full.process()})
+            doc = {"record": "t01-localization-probe", "item": "7.analog", "diagnostic": True,
+                   "klt_version": record["klt_version"], "layout_sha256": record["layout_sha256"],
+                   "request": "layout/pex/benches/request_link_channel_eye.json",
+                   "request_sha256": hashlib.sha256((BENCHES / "request_link_channel_eye.json").read_bytes()).hexdigest(),
+                   "request_modifications": {"corners": "narrowed to mos_ss, every supply 1.080 V, -40 C",
+                                             "backend": "local", "options.keep_artifacts": True},
+                   "netlist_sha256": {t: hashlib.sha256(texts[t].encode()).hexdigest() for t in sorted(texts)},
+                   "corner": CORNER, "corner_is_pvt_full": ok, "cases": results}
+            Path(args.json).write_text(json.dumps(doc, indent=2) + "\n")
+    return 0
+
+
+# --- the offline self-test -------------------------------------------------------
+def selftest() -> int:
+    """The hybrid builder and the ablations on the committed bench text and a synthetic
+    extraction: no klt, PDK or ngspice."""
+    dut = (BENCHES / "link.dut.spice").read_text()
+    fake = {top: f".SUBCKT {top} P1 P2\nX$1 a b c d {NETLIST_MOS} L=0.13U W=1U\nC_7 n7 vsubs 2.0e-15\n"
+                 f"C_8 n8 vsubs 3.0e-15\nCPAD P1 vsubs 9e-14\nR_7_t0 n7__t0 n7 0.5\n"
+                 f"X$49 P1__t0 VDDIO__t10 dpantenna l=4.5U w=4.5U\nX$48 P2__t0 VDDIO__t9 dpantenna l=2U w=2U\n"
+                 f"Rvsubs_dctie vsubs 0 1e+12\n.ENDS {top}\n" for top in CELLS}
+    h = hybrid(dut, {})
+    assert h == dut, "no cell selected: the schematic assembly, byte for byte"
+    h = hybrid(dut, {RX: fake[RX]})
+    assert h.startswith(".GLOBAL vsubs\n") and h.count(".GLOBAL vsubs") == 1
+    assert fake[RX] in h and ".subckt aib_io_rx DOUT PAD" not in h
+    assert all(f".subckt {t} " in h for t in CELLS if t != RX), "the other drawn cells stay schematic"
+    assert h.count(".subckt aib_pad_esd ") == 1 and h.count(".subckt aib_rx_data ") == 1, "item 1 cells untouched"
+    h = hybrid(dut, fake)
+    assert h.count(".SUBCKT ") == 4 and ".subckt aib_io_" not in h
+    try:
+        hybrid(dut, {"aib_pad_esd": ""})
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("a cell that is not a drawn cell must be refused")
+    a = ablate(fake[RX])
+    assert a == fake[RX], "no switch: the block as given"
+    a = ablate(fake[RX], no_caps=True)
+    assert not any(ln.startswith("C") for ln in a.splitlines()) and "R_7_t0 n7__t0 n7 0.5" in a
+    a = ablate(fake[RX], drop=drop("C_7", "C_8"))
+    assert "CPAD P1 vsubs 9e-14" in a and "C_7 " not in a and "C_8 " not in a
+    a = ablate(fake[RX], short_res=True)
+    assert "R_7_t0 n7__t0 n7 1e-3\n" in a and "Rvsubs_dctie vsubs 0 1e+12" in a, "the DC tie is not a star resistor"
+    a = ablate(fake[RX], diodes=True)
+    assert "diodevdd_2kv" in a and "dpantenna" not in a
+    assert wire_cap(fake[RX], "C_7") == 2e-15 and wire_cap(fake[RX], "C_8") == 3e-15
+    s = schematic_receiver(dut, {"d1": 3e-15})
+    assert "Cprobe_d1 d1 0 3e-15\n.ends" in s and s.count("Cprobe_") == 1 and s != dut
+    s = schematic_receiver(dut, {}, mirror_mult=2)
+    assert s.count("w=8u l=0.25u ng=8") == 2 and s != dut
+    table = cases(fake[RX])
+    assert {g for g, _ in table.values()} == {"swaps", "receiver", "schematic"}
+    names = list(table)
+    assert len(names) == len(set(names)) and "schematic + C_7 / C_8" in names
+    assert "Cprobe_d2 d2 0 2e-15\nCprobe_d1 d1 0 3e-15" in table["schematic + C_7 / C_8"][1]
+    print(f"t01_localization_probe.py --selftest: ok ({len(table)} cases, "
+          f"{sum(1 for g, _ in table.values() if g == 'receiver')} receiver ablations)")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--case", action="append", help="run only the named case(s); default: every case")
+    ap.add_argument("--json", help="also write the results and their provenance to this path")
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args(argv)
+    return selftest() if args.selftest else run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
