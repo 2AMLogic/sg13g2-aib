@@ -4,6 +4,35 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-14
+
+- **PR #582**: test(sim): consolidate exit-4 batch recorder tests in Python
+- **Issue #580** (closed): Consolidate exit-4 simulation recorder tests in one fixture
+
+### 2026-12-13
+
+- **PR #589**: refactor(pex): reuse gen_common.cap_ac in T-24 substrate probe
+- **PR #587**: refactor(sim): derive T-13/T-14 control decks from nominal benches
+- **PR #585**: docs(pex): record the T-15 column rail findings and two-corner probe
+- **PR #584**: refactor(pex): run every delta leg on its committed request in place
+- **PR #581**: fix: resolve schematic bench includes in PEX link card check
+- **PR #578**: feat(pex): add both-ends-extracted link legs and record their 45-corner campaign
+- **PR #576**: refactor(sim): share record lifecycle with local T-25 runner
+- **PR #575**: fix(sim): check internal link subcircuit continuity in clock checker
+- **PR #574**: fix(sim): discard batch records with lost_shard diagnostics
+- **PR #571**: feat(sim): archive T-17 TC loopback clock-path runs and signoff
+- **PR #566**: docs(signoff): reconcile promoted-pad timing and skew evidence
+- **Issue #588** (closed): Reuse the shared T-24 AC measurement in the substrate probe
+- **Issue #586** (closed): Generate the T-13 and T-14 TX-skew controls from their nominal benches
+- **Issue #583** (closed): Use committed PEX requests directly for batch pin legs
+- **Issue #579** (closed): test_pex_benches.py's supply/driver/probe check is vacuous for the channel-eye link leg
+- **Issue #573** (closed): Share the simulation record lifecycle with the local T-25 runner
+- **Issue #572** (closed): Detect an open wire inside the L2 clock loopback subcircuit
+- **Issue #570** (closed): sim/harness: a lost_shard corner still deletes ${WORK} and writes a partial record (reproduced on the #564 fleet run)
+- **Issue #562** (closed): docs(spec,signoff): reconcile DR-0031/DR-0034 and signoff prose with landed #549 MC records
+- **Issue #435** (closed): Re-run channel-eye, clock-path and Monte Carlo records on the promoted diodevdd_2kv pad netlist (DR-0030 follow-up)
+- **Issue #226** (closed): T1 item 7 (analog): submit the committed 45-corner pex delta campaign and record delta[] once klt pex can simulate an sg13g2 extraction
+
 ### 2026-12-12
 
 - **PR #565**: fix(signoff): cite landed CH and clock-path records under item 5
@@ -11,6 +40,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #561**: rtl: rename datapath and channel_dir l1 port to dig_loop
 - **Issue #548** (closed): sim(mc): land #496's 94 append-only channel-eye, clock-path and skew MC records in a records-only PR
 - **Issue #181** (closed): rtl: aib_datapath's `l1` port names the digital select, not the spec's L1 electrical path
+- **PR #568**: feat(sim): record sampled-bit CH runs and cite T-01 under item 5
+- **PR #556**: docs(spec): record the T-15 item 6 operator ruling (DR-0039 addendum)
+- **Issue #558** (closed): T-15 item 6: decide PDK v.0.4.0 pin bump and off-typical statistics request (successor to #542)
+- **Issue #542** (closed): T-15 item 6: process sigma off typical mean is unevidenceable under PDK v0.3.0 — evidence or operator ruling (split from #535)
 
 ### 2026-12-11
 
