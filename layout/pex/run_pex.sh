@@ -79,7 +79,11 @@ mkdir -p "${WORK}/out"
 # After the stream, one argument per line, from extraction_args.py: --deck, --pdk,
 # --top, one --label-layer per role, --pins in the manifest's order, then
 # --tie-declared-pins and --rename-declared-pins.
-extract_args() { python3 -I "${HERE}/extraction_args.py" options "${1}"; }
+load_single_top_args() {
+  # A standalone command lets errexit catch a failure before mapfile reads any partial output.
+  python3 -I "${HERE}/extraction_args.py" options "$1" > "${WORK}/options"
+  mapfile -t args < "${WORK}/options"
+}
 
 # --- the legs -----------------------------------------------------------------
 PIN_LEGS=(aib_io_tx aib_io_rx)
@@ -117,7 +121,7 @@ extract)
   # by contract because it graded nothing. That is a result, not a failure.
   for top in "${TOPS[@]}"; do
     echo "  extract-only ${top}"
-    mapfile -t args < <(extract_args "${top}")
+    load_single_top_args "${top}"
     "${K[@]}" pex "${LAYOUT}" "${args[@]}" --extract-only --format json \
       -o "${WORK}/out/${top}.extracted.spice" \
       > "${WORK}/out/${top}.extract.report.json" 2> "${WORK}/out/${top}.extract.stderr" || status=$?
@@ -191,8 +195,11 @@ PY
         cp $(leg_stage "${leg}") "${WORK}/"
       fi
       echo "  delta ${tag} (${MODE})"
-      if is_link "${leg}"; then mapfile -t args < <(extract_args_link "${leg}")
-      else mapfile -t args < <(extract_args "${leg}"); fi
+      if is_link "${leg}"; then
+        mapfile -t args < <(extract_args_link "${leg}")
+      else
+        load_single_top_args "${leg}"
+      fi
       backend=()
       [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
       "${K[@]}" pex "${LAYOUT}" "${run_req}" "${args[@]}" "${backend[@]}" \

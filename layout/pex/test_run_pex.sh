@@ -37,6 +37,8 @@
 #      stream; an `extract` record pins `layout_sha256` to that stream. The list is
 #      derived here from the manifest alone, as run_pex.sh derives it through
 #      extraction_args.py, which test_pex_benches.py checks against the two probes.
+#   7. a single-top argument failure stops extract, probe and delta before klt runs
+#      or a record is written, even when the helper emitted a partial argument list.
 set -euo pipefail
 shopt -s nullglob
 
@@ -155,7 +157,7 @@ run_pex() {
   rm -f "${TMP}/calls.jsonl"
   rc=0
   STUB_REPORT='{}' STUB_RC=3 STUB_CALLS="${TMP}/calls.jsonl" \
-    "${TREE}/layout/pex/run_pex.sh" "$1" "$2" > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
+    "${TREE}/layout/pex/run_pex.sh" "$@" > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
   records=("${TREE}/layout/pex/records"/*/)
 }
 
@@ -368,6 +370,24 @@ PY
   want "extract: each call carries the manifest's single-top arguments, and the record pins that stream" \
     extract_contract
 fi
+
+echo "case 7: single-top argument generation fails"
+cat > "${TREE}/layout/pex/extraction_args.py" <<'PY'
+import sys
+from pathlib import Path
+
+if sys.argv[1] == "options":
+    print("--deck")
+    sys.exit(19)
+assert sys.argv[1:] == ["layout"]
+print(Path(__file__).parent.parent / "aib_io_column.gds")
+PY
+for mode in extract probe delta; do
+  run_pex "${mode}"
+  check "${mode}: returns the options helper's error" "${rc}" "19"
+  want "${mode}: no klt invocation" test ! -e "${TMP}/calls.jsonl"
+  check "${mode}: no record directory was written" "${#records[@]}" "0"
+done
 
 echo
 if [[ "${FAILED}" -eq 0 ]]; then echo "test_run_pex.sh: OK"; else echo "test_run_pex.sh: FAILED" >&2; fi

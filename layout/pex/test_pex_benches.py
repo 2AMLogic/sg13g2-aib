@@ -634,6 +634,29 @@ def main() -> int:
         check("column_rail_probe.extract: still refuses a netlist that is not the pin-leg "
               "campaign's", "not the netlist" in refused, refused or "no SystemExit")
 
+        # Follow one alternate manifest through run() to both geometry calls and
+        # the first real extraction command, stopping at the subprocess boundary.
+        (work / "benches").mkdir()
+        (work / "benches/extraction.json").write_text(json.dumps(alt))
+        klayout = mock.Mock()
+        with (
+            mock.patch.dict(sys.modules, {"klayout": klayout, "klayout.db": klayout.db}),
+            mock.patch.object(column, "HERE", work),
+            mock.patch.object(args, "HERE", work),
+            mock.patch.object(column, "slot_plan", return_value={"pitch_um": 55, "slots": {}}) as slots,
+            mock.patch.object(column, "rail_width_um", return_value=2.0) as rail,
+            mock.patch.object(column, "metal3_sheet_ohm_sq", return_value=0.088),
+            mock.patch.object(column, "corner_decks", return_value=("", "", [])),
+        ):
+            got = klt_argv(lambda: column.main([]))
+        expected_stream = work / alt["layout"]
+        for name, geometry in (("slot_plan", slots), ("rail_width_um", rail)):
+            check(f"column_rail_probe.run: {name} receives the alternate manifest stream",
+                  geometry.call_args_list == [mock.call(klayout.db, expected_stream)],
+                  str(geometry.call_args_list))
+        check("column_rail_probe.run: klt pex receives the alternate manifest stream",
+              got[0] == str(expected_stream), got[0])
+
     for name in ("slot_plan", "rail_width_um"):
         for manifest, path in ((ex, stream), (alt, alt_stream)):
             got = streams_read(getattr(column, name), manifest)
