@@ -1,4 +1,4 @@
-# DR-0041: T-01 post-layout — the receiver's mirror-load wiring closes the DOUT eye at mos_ss/1.080V/-40C; the row stays failing until the receiver is changed and the link campaign is re-run
+# DR-0041: T-01 post-layout failure at mos_ss/1.080V/-40C and the receiver mirror load
 
 **Status**: proposed, for ratification by the merge of the pull request that carries it
 (DR-0001; the disposition of issue #577). The builder does not ratify it.
@@ -22,14 +22,11 @@ the schematic side has 6 phases open, and the DOUT edge count falls from 57 to 3
 corner passes, and the pre-layout row passes at all 45. The record did not say which cell or
 which parasitics do it.
 
-The diagnostic is `layout/pex/t01_localization_probe.py`: the committed link request
-(`benches/request_link_channel_eye.json`) narrowed to that one corner and the local backend, run
-case by case on a staged bench whose one `.include` points at a DUT the probe composes. Before
-anything runs it extracts the four drawn cells single-top with `benches/extraction.json`'s own
-arguments and refuses unless each hashes to the netlist the campaign simulated
-(`record.json`, `tops[].netlist_sha256`: `7179e1d4…`, `0637114f…`, `0ad0023c…`, `005f4fa2…`) and
-`layout/aib_io_column.gds` hashes to the campaign's `layout_sha256` (`d44ff0ab…`). It is a
-diagnostic, not a record: one corner, local ngspice, klt 0.10.0.
+`layout/pex/t01_localization_probe.py` reads the link request, bench, schematic DUT, extraction
+arguments and klt version from the campaign archive. It narrows the request to the failing corner
+and runs local ngspice on each staged DUT. The probe checks the GDS against the campaign's
+`layout_sha256` (`d44ff0ab…`) and the four single-top extractions against the netlist hashes in
+`record.json` before simulation. The campaign supplies the 45-corner signoff grade.
 
 ## Diagnosis
 
@@ -49,7 +46,9 @@ committed request's own measurements. Every case below ran on 2026-12-14 on that
 | as extracted | **32** | **0** | 31 / 31 |
 | every capacitor | 0 | 5 | 57 / 57 |
 | every star resistor (set to 1 mΩ) | **32** | **0** | 31 / 31 |
-| `C_7` and `C_8` only | 0 | 4 | 57 / 57 |
+| `C_7` only | **32** | **0** | 31 / 31 |
+| `C_8` only | 0 | 4 | 57 / 57 |
+| `C_7` and `C_8` together | 0 | 4 | 57 / 57 |
 | `CPAD` only | **32** | **0** | 31 / 31 |
 | `C_4` (PADI) only | **40** | **0** | 31 / 31 |
 | `C_6` (`vrn`) only | **32** | **0** | 31 / 31 |
@@ -61,59 +60,63 @@ committed request's own measurements. Every case below ran on 2026-12-14 on that
 | PMOS mirror load widened 2x | 0 | 1 | 57 / 57 |
 | both | **64** | **0** | 31 / 31 |
 
-1. **The cell is the receiver.** Its extraction alone reproduces the record's failure to the
-   phase; each of the other three drawn cells, extracted alone, leaves the eye exactly where the
-   schematic has it (6 phases, phases 03 to 08). The forwarded-clock cells are not involved.
-2. **The parasitics are two wire capacitors on the mirror load's nodes.** `C_7` (2.348 fF on `d2`,
-   the diode-connected gate of `XMlp`/`XMln`) and `C_8` (2.738 fF on `d1`, the diff pair's output
-   and the output inverter's input) are the only cards whose removal reopens the eye. The
-   pad's 92.68 fF, the supply and output capacitors, the PADI and `vrn` capacitors, every star
-   resistor and the diode model the GDS still draws change nothing at this corner.
-3. **The margin was already the mirror's.** At `mos_ss/1.080V/-40C` the receiver's stack is
-   starved on both sides of the extraction: the divider reference `vrn` sits at 0.540 V and the
-   tail node `s1` at 13 mV, so the pull-up at `d1` when the input falls is the mirror's few
-   microamperes and the DOUT falling edge is the slow direction. The same 5.1 fF added to the
-   schematic as lumped capacitors takes 6 open phases to 1: the pre-layout margin at this corner
-   (0.30 UI) is smaller than what the mirror nodes' own wiring costs.
-4. **The rest is representation.** With every capacitor gone the extraction still reads 4 open
-   phases against the schematic's 6: the per-finger device cards with their layout-derived
-   junction areas (`layout/pex/README.md`, `instance_params_not_carried`), not a parasitic.
+1. **Receiver localization.** Extracting just `aib_io_rx` reproduces the failed grade, zero
+   open phases and 31 edges per lane. Its best phase is 10, one step earlier than phase 11
+   in the all-extracted campaign. The TX-only window moves to phases 04–09 from 03–08
+   in the schematic. Either forwarded-clock cell on its own retains phases 03–08.
+2. **Mirror-node loading.** `C_7` adds 2.288725 fF at `d2`, the mirror's diode-connected node.
+   `C_8` adds 2.706568 fF at `d1`, the differential pair output that drives the DOUT inverter.
+   Removing `C_8` alone reopens phases 05–08, as does removing the pair. Removing only
+   `C_7` leaves the 32-error minimum and zero open phases. Removing `C_4` at PADI
+   raises the best-phase error count from 32 to 40, with zero open phases and 31 edges per
+   lane in both cases. The pad, supply, output, `vrn`, star-resistance and diode controls
+   also leave the eye closed when tested as shown.
+3. **Schematic margin.** Adding those capacitances to ground in the schematic reduces the
+   error-free window from six sampled phases to one (0.30 to 0.05 UI on this grid). The
+   mirror charges `d1`, so a current-limited pull-up there could slow a falling DOUT edge.
+   Testing that mechanism would require node-voltage, current and rise/fall measurements.
+4. **Residual difference.** Removing every explicit capacitor from the extracted receiver
+   restores five phases, one short of the schematic's six. This run retains the star
+   resistances and extracted device models, including layout-derived junction areas. Their
+   individual effects on that last phase are unresolved.
 
 ## Decision
 
-1. **T-01's post-layout failure is located and named:** the receiver cell, its PMOS mirror
-   load's two nodes, 5.1 fF of wiring. The row is not closed as passing. `7.analog` keeps
-   `unmet` / `check_failed` on the link record and its citation; no manifest entry moves.
-2. **The design change is routed, not made here, and #591 carries it.** Three reasons:
+1. **Keep T-01 open.** The receiver extraction reproduces the failure, and its mirror-node
+   capacitances contribute under the recorded substrate model. `7.analog` retains the
+   `unmet` / `check_failed` grade on the cited link campaign.
+2. **Track the receiver change in #591.**
    - The committed GDS is not the DR-0031 cell (`model_mismatch` on every report,
      DR-0031): a receiver changed in the schematic today has no layout to extract, and the
      45-corner campaign would run on a stream that is to be redrawn.
-   - The obvious sizing goes the wrong way. Widening the mirror load 2x leaves 1 open phase
-     without the capacitors and closes the eye with them (the table's last two rows); the
-     change is a study of the output stage (less capacitance or more current at `d1` and
-     `d2`), not a one-line edit.
+   - Doubling the mirror width in the schematic leaves one open phase without the extra
+     capacitors and closes the eye with them. The receiver change needs its own tests.
    - A design change brings the item 5 re-runs and a new link campaign; both belong with the
      redraw's own re-run, once.
 3. **What closes the row:** a receiver change shown to hold `t01_bit_errors = 0` at all 45
-   PVT-FULL corners with the diagnosed 5.1 fF on `d1`/`d2` pre-layout, then a live
-   `layout/pex/run_pex.sh delta links` record on the redrawn GDS that reads 0 at all 45 corners
+   PVT-FULL corners with #591's 5.1 fF pre-layout load split between `d1` and `d2`
+   (the two extracted cards total 4.995293 fF), then a live `layout/pex/run_pex.sh delta links`
+   record on the redrawn GDS that reads 0 at all 45 corners
    with both ends extracted, committed, cited in `signoff/block-manifest.json` and re-graded
    with the pinned grader. The acceptance list is #591's.
-4. **Nothing here is a relaxation.** The bound (≤ 0) and the grade (DR-0033) are unchanged, the
-   failure stays visible in signoff, and the corner's extracted value of record stays 32.
+4. **Retain the zero-error bound at 1 Gb/s per wire.** The 32 errors at the failing corner
+   are the minimum count over the 20 phases of the simulated pattern. Qualifying the 500 Mb/s fallback
+   would need a separate measurement at that rate (DR-0002).
 
-## Alternatives rejected
+## Alternatives considered
 
-- **Relax the bound or accept the corner.** A limit moves only by a record that names the
-  evidence; the evidence here names a fixable node, not a limit.
-- **Widen the mirror load now.** Measured worse (above).
-- **Read the failure as an extraction artifact.** The two capacitors are wiring the deck
-  extracts from drawn metal, and the schematic with them added nearly closes too; the only
-  artifact is the 2-phase representation margin of finding 4, which is disclosed, not a pass.
-- **Tie the substrate in the bench.** Not tried to a result: the probe's tie case did not
-  converge (`timestep too small` at the transient operating point) and is not in its case list.
-  The two capacitors act on the mirror nodes whether `vsubs` is tied or not, which the lumped
-  schematic cases show.
+- **Accept the failing corner.** The measured 32 errors exceed the bound of zero.
+- **Widen the mirror load now.** Doubling its width in the schematic leaves one phase open
+  unloaded and none with the two added capacitors.
+- **Discount the failure as an extraction artifact.** Removing the two extracted capacitors
+  together reopens the eye. Their values also narrow the schematic window when added to
+  ground. The cause of the remaining one-phase difference after removing every capacitor
+  from the extraction is open.
+- **Tie the substrate in the bench.** The extracted capacitors return to `vsubs`, which
+  has a 1 TΩ DC tie to ground in the receiver. Their currents depend on the rate of change of
+  each node's voltage relative to that reference. The attempted hard tie failed to converge
+  (`timestep too small` at the transient operating point). Its effect on T-01 remains unmeasured. The lumped
+  schematic control uses ground as its return.
 
 ## Evidence
 

@@ -26,7 +26,7 @@ extracted in one run; a third row, T-01, misses its bound at one corner.
 | T-11 | `dc-static`, RX | ≤ 0.0032 mV (≤ 60 mV) | pass, 45 / 45 |
 | T-24 | `dc-static`, RX pin (the row's measurement point); TX pin, supplementary | 101.4–116.2 fF (RX), 188.0–200.3 fF (TX), pad at 0, VDDIO/2 and VDDIO (≤ 100 fF) | **fail as recorded**, 270 / 270. The extracted value depends on the bench, not only on the pin: "What the campaign measured", point 2 |
 | T-28 | `dc-static`, TX | 11.70–15.32 kΩ pull-up, 11.59–14.95 kΩ pull-down (10–20 kΩ) | pass, 90 / 90 |
-| T-01 | `channel-eye` link | 0 bit errors at 44 corners; **32** at `mos_ss/1.080V/-40C`, where no sampling phase is open (≤ 0) | **fail** at that one corner, 1124 / 1125. Located in the receiver's mirror-load wiring (`C_7`, `C_8`): "The T-01 failure", DR-0041 |
+| T-01 | `channel-eye` link | 0 bit errors at 44 corners; **32** at `mos_ss/1.080V/-40C`, where no sampling phase is open (≤ 0) | **fail** at that one corner, 1124 / 1125. The receiver alone reproduces the failure. Removing `C_8` on its mirror output reopens four phases. See "The T-01 failure", DR-0041 |
 | T-09 | `channel-eye` link | peak ≤ 0.01717 × VOS at four pins, every single excursion 0 s (≤ 0.25 × VOS, ≤ 0.4 ns) | pass, 720 / 720 |
 | T-15 | `channel-eye` link | −14.91 … +14.81 ps, four edge pairs (± 60 ps) | pass, 180 / 180 |
 | T-16 | `channel-eye` link | 491.4–506.4 ps, eight edges (470–530 ps) | pass, 360 / 360 |
@@ -1361,14 +1361,11 @@ largest value is at `mos_ff/1.320V/125C`.
 
 ### The T-01 failure: which cell's parasitics close the eye
 
-`layout/pex/t01_localization_probe.py` takes the link record's one failing corner apart, locally:
-the committed link request narrowed to `mos_ss/1.080V/-40C` (as `run_pex.sh probe` narrows a
-request), run case by case on a staged bench whose DUT the probe composes from the committed
-schematic assembly and the four extracted netlists. It extracts the four drawn cells itself,
-single-top, and refuses unless each hashes to the netlist the campaign simulated
-(`records/20261213T064802Z/record.json`, `tops[].netlist_sha256`) and the GDS to the campaign's
-`layout_sha256`. One corner, local ngspice, klt 0.10.0, about one minute per case: a diagnostic
-for this section and DR-0041, not a record. T-01's grade of record is the campaign's.
+`layout/pex/t01_localization_probe.py` runs the link campaign's failing corner
+(`mos_ss/1.080V/-40C`) in local ngspice. It reads the request, bench, schematic DUT,
+extraction arguments and klt version (0.10.0) from `records/20261213T064802Z/`.
+It verifies the GDS and the four single-top netlist hashes against `record.json`,
+then stages the DUT for each case. The 45-corner campaign supplies the T-01 signoff grade.
 
 | Case | `t01_bit_errors` | `t01_open_phases` | DOUT edges, lanes A / B |
 |---|---:|---:|---|
@@ -1383,7 +1380,9 @@ for this section and DR-0041, not a record. T-01's grade of record is the campai
 | as extracted | **32** | **0** | 31 / 31 |
 | every capacitor | 0 | 5 | 57 / 57 |
 | every star resistor, set to 1 mΩ | **32** | **0** | 31 / 31 |
-| `C_7` and `C_8` only | 0 | 4 | 57 / 57 |
+| `C_7` only | **32** | **0** | 31 / 31 |
+| `C_8` only | 0 | 4 | 57 / 57 |
+| `C_7` and `C_8` together | 0 | 4 | 57 / 57 |
 | `CPAD` only (92.68 fF) | **32** | **0** | 31 / 31 |
 | `C_4` (PADI) only | **40** | **0** | 31 / 31 |
 | `C_6` (`vrn`) only | **32** | **0** | 31 / 31 |
@@ -1395,28 +1394,26 @@ for this section and DR-0041, not a record. T-01's grade of record is the campai
 | the PMOS mirror load widened 2x | 0 | 1 | 57 / 57 |
 | both | **64** | **0** | 31 / 31 |
 
-1. **The cell is the receiver.** Its extraction alone reproduces the record's failure to the
-   phase, open phases 03 to 08 of the schematic included; each of the other three drawn cells,
-   extracted alone, leaves the eye where the schematic has it. The forwarded-clock cells are not
-   involved, and neither is the TX cell's 98 fF pad.
-2. **The parasitics are two wire capacitors on the mirror load's nodes.** `C_7` (2.348 fF on `d2`,
-   the diode-connected gate of `XMlp`/`XMln`) and `C_8` (2.738 fF on `d1`, the diff pair's output
-   and the output inverter's input) are the only cards whose removal reopens the eye. Removing
-   `C_4` alone does not (40 at the best phase): the input side is not what closes the eye.
-3. **The margin was the mirror's already.** At this corner the receiver's stack is starved on
-   both sides of the extraction (`vrn` 0.540 V, tail node `s1` 13 mV): the pull-up at `d1` when
-   the input falls is the mirror's few microamperes, so the DOUT falling edge is the slow
-   direction, and the schematic's 6 open phases are 0.30 UI. The same 5.1 fF added to the
-   schematic as lumped capacitors leaves 1. Widening the mirror load is not the fix: at 2x it
-   leaves 1 open phase alone and closes the eye with the capacitors.
-4. **The rest is representation.** With every capacitor removed the extraction still reads 4 open
-   phases against the schematic's 6: the per-finger device cards with their layout-derived
-   junction areas (`instance_params_not_carried` above), not a parasitic.
+The receiver alone reproduces the complete extraction's 32 errors and 31 edges per lane. Its
+best phase is 10, one step earlier than phase 11 in the campaign. The TX-only window shifts
+from the schematic's phases 03–08 to 04–09. Each forwarded-clock cell alone retains 03–08.
 
-The disposition is DR-0041's: the row stays failing and cited until the receiver is changed
-(#591), which waits for the DR-0031 redraw of the GDS, since a schematic change has no layout to
-extract on the committed stream. The probe's substrate-tie case is not listed: it did not
-converge.
+The PMOS mirror nodes carry `C_7` (2.288725 fF at `d2`, the diode-connected node) and `C_8`
+(2.706568 fF at `d1`, the output inverter's input). Removing `C_8` alone reopens phases
+05–08 with `C_7` present. Removing both gives the same result, while removing only `C_7`
+leaves 32 errors and zero open phases. Removing every explicit capacitor reopens five phases,
+one short of the schematic's six. The star resistances and extracted devices both remain
+in that control. Removing only the
+PADI capacitor (`C_4`) raises the minimum error count from 32 to 40 while both lanes still
+give 31 edges and no phase passes.
+
+In the schematic, adding both capacitors to ground leaves one of the original six phases
+open. Doubling the mirror width in this loaded schematic closes the last phase. In the
+extraction the capacitors return to `vsubs` with a 1 TΩ DC tie to ground. The hard-tied
+substrate trial failed to converge, so its effect remains open.
+
+DR-0041 keeps T-01 failing in signoff. Issue #591 tracks the receiver change and the
+45-corner extracted-link rerun on the DR-0031 redraw.
 
 ## The two defects (both fixed in klt 0.10.0; kept as the record of what blocked the item)
 

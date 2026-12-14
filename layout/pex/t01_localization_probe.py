@@ -11,15 +11,15 @@ reproduces that corner locally and takes the extraction apart:
              or with the DR-0031 diodes in place of the antenna diodes the GDS still draws;
   schematic  the schematic receiver with the diagnosed wire capacitors added as lumped capacitors.
 
-Each case is one `klt sim` run of the committed `benches/request_link_channel_eye.json`, narrowed
+Each case uses the campaign's klt version and archived `request_link_channel_eye.json`, narrowed
 to the one corner and the local backend exactly as `run_pex.sh probe` narrows it, on a staged copy
-of `benches/tb_link_channel_eye.cir` whose one `.include` points at the staged DUT. The four
-drawn cells are extracted here once, single-top, with `benches/extraction.json`'s own arguments,
+of the archived `tb_link_channel_eye.cir` whose one `.include` points at the staged DUT. The four
+drawn cells are extracted here once, single-top, with the archived `extraction.json` arguments,
 and each must hash to the netlist the campaign simulated (record.json, `tops[].netlist_sha256`);
 the layout must hash to the campaign's `layout_sha256`. Nothing is restated: the wire capacitor
 values the schematic cases add are read from the extracted netlist's own `C_7` / `C_8` cards.
 
-It is a diagnostic for reading layout/pex/README.md and DR-0040, not a record: one corner, local
+It is a diagnostic for reading layout/pex/README.md and DR-0041, not a record: one corner, local
 ngspice, about one minute per case. T-01's grade of record is the campaign's.
 
 From the repo root, with `PDK_ROOT` set (sim/README.md) and uvx on PATH:
@@ -44,7 +44,7 @@ sys.path.insert(0, str(ROOT / "sim"))
 import pvt_full  # noqa: E402  (the one PVT-FULL bundle definition; stdlib only)
 
 RECORD = HERE / "records" / "20261213T064802Z"      # the link-leg delta campaign
-BENCHES = HERE / "benches"
+REQUEST = RECORD / "request_link_channel_eye.json"
 LAYOUT = HERE.parent / "aib_io_column.gds"
 CELLS = ("aib_io_tx", "aib_io_rx", "aib_io_tx_clk", "aib_io_rx_clk")
 RX = "aib_io_rx"
@@ -99,7 +99,7 @@ def ablate(block: str, drop=(), no_caps=False, short_res=False, diodes=False, sh
 
 
 def wire_cap(block: str, card: str) -> float:
-    """Farads of the extracted block's ground capacitor `card` (e.g. `C_7`)."""
+    """Farads of the extracted block's capacitor `card` returned to vsubs (e.g. `C_7`)."""
     m = re.search(rf"^{re.escape(card)} \S+ vsubs ([^\s]+)", block, re.M)
     if not m:
         raise SystemExit(f"t01_localization_probe: no {card} card in the extracted receiver")
@@ -117,7 +117,7 @@ def schematic_receiver(dut: str, caps: dict, mirror_mult: int = 1) -> str:
         blk, n = re.subn(MIRROR, rf"\1w={4 * mirror_mult}u l=0.25u ng={4 * mirror_mult}", blk)
         if n != 2:
             raise SystemExit(f"t01_localization_probe: {n} mirror-load cards matched, expected 2")
-    added = "".join(f"Cprobe_{node} {node} 0 {f:g}\n" for node, f in caps.items())
+    added = "".join(f"Cprobe_{node} {node} 0 {farads}\n" for node, farads in caps.items())
     return dut.replace(orig, blk.replace(".ends", added + ".ends"))
 
 
@@ -126,9 +126,8 @@ def drop(*cards):
     return tuple(rf"^{c} " for c in cards)
 
 
-def cases(rx_block: str) -> dict:
+def cases(dut: str, rx_block: str) -> dict:
     """{name: (group, DUT text)}; `dut` is the committed schematic assembly."""
-    dut = (BENCHES / "link.dut.spice").read_text()
     c7, c8 = wire_cap(rx_block, "C_7"), wire_cap(rx_block, "C_8")
     out = {"schematic": ("swaps", ())}
     for top in CELLS:
@@ -139,6 +138,8 @@ def cases(rx_block: str) -> dict:
         "receiver, as extracted": ("receiver", rx()),
         "receiver, no capacitor": ("receiver", rx(no_caps=True)),
         "receiver, no star resistance": ("receiver", rx(short_res=True)),
+        "receiver, no C_7": ("receiver", rx(drop=drop("C_7"))),
+        "receiver, no C_8": ("receiver", rx(drop=drop("C_8"))),
         "receiver, no C_7 / C_8": ("receiver", rx(drop=drop("C_7", "C_8"))),
         "receiver, no CPAD": ("receiver", rx(drop=drop("CPAD"))),
         "receiver, no C_4 (PADI)": ("receiver", rx(drop=drop("C_4"))),
@@ -152,6 +153,15 @@ def cases(rx_block: str) -> dict:
                                             schematic_receiver(dut, {"d2": c7, "d1": c8}, mirror_mult=2)),
     })
     return out
+
+
+def select_cases(table: dict, names) -> dict:
+    if not names:
+        return table
+    unknown = sorted(set(names) - table.keys())
+    if unknown:
+        raise SystemExit("t01_localization_probe: unknown case(s): " + ", ".join(unknown))
+    return {name: spec for name, spec in table.items() if name in names}
 
 
 # --- what runs -------------------------------------------------------------------
@@ -191,9 +201,9 @@ def stage(work: Path, dut: str) -> Path:
     if d.exists():
         shutil.rmtree(d)
     d.mkdir()
-    shutil.copy(BENCHES / "tb_link_channel_eye.cir", d / "tb_link_channel_eye.cir")
+    shutil.copy(RECORD / "tb_link_channel_eye.cir", d / "tb_link_channel_eye.cir")
     (d / "link.dut.spice").write_text(dut)
-    r = json.loads((BENCHES / "request_link_channel_eye.json").read_text())
+    r = json.loads(REQUEST.read_text())
     r["corners"]["process"] = [c for c in r["corners"]["process"]
                                if c["name"] == f"mos_{CORNER['process']}"]
     r["corners"]["supply_v"] = {k: [CORNER["supply_v"]] for k in r["corners"]["supply_v"]}
@@ -220,32 +230,25 @@ def measure(d: Path, klt: list) -> dict:
                          + run.stderr[-2000:]) from e
 
 
-def klt_argv() -> list:
-    pin = (ROOT / "signoff/KLT_VERSION").read_text().strip()
-    return ["uvx", "--from", f"klayout-tools=={pin}", "klt"]
-
-
 def run(args) -> int:
     if not (Path(os.environ.get("PDK_ROOT", "")) / "ihp-sg13g2/libs.tech/ngspice").is_dir():
         print("t01_localization_probe.py: no sg13g2 PDK under PDK_ROOT; source sim/harness/env.sh",
               file=sys.stderr)
         return 2
     record = json.loads((RECORD / "record.json").read_text())
-    ex = json.loads((BENCHES / "extraction.json").read_text())
-    klt = klt_argv()
+    ex = json.loads((RECORD / "extraction.json").read_text())
+    klt = ["uvx", "--from", f"klayout-tools=={record['klt_version']}", "klt"]
+    dut = (RECORD / "link.dut.spice").read_text()
     with tempfile.TemporaryDirectory(prefix="t01-localization-") as tmp:
         work = Path(tmp)
         texts = extract(work, klt, ex, record)
-        table = cases(extracted_block(texts[RX], RX))
+        table = select_cases(cases(dut, extracted_block(texts[RX], RX)), args.case)
         results = {}
         print(f"layout {record['layout_sha256'][:8]}..., klt {record['klt_version']}, corner "
               f"mos_{CORNER['process']} / {CORNER['supply_v']:g} V / {CORNER['temperature_c']:g} C; "
               f"errors per sampling phase 00..{PHASES - 1}")
         print(f"{'case':38s} {'errors':>6s} {'open':>4s} {'edges a/b':>10s}  phases")
-        dut = (BENCHES / "link.dut.spice").read_text()
         for name, (group, spec) in table.items():
-            if args.case and name not in args.case:
-                continue
             if group == "swaps":
                 staged = hybrid(dut, {t: extracted_block(texts[t], t) for t in spec})
             elif group == "receiver":
@@ -268,10 +271,11 @@ def run(args) -> int:
                   and f"mos_{CORNER['process']}" in {p["name"] for p in pvt_full.process()})
             doc = {"record": "t01-localization-probe", "item": "7.analog", "diagnostic": True,
                    "klt_version": record["klt_version"], "layout_sha256": record["layout_sha256"],
-                   "request": "layout/pex/benches/request_link_channel_eye.json",
-                   "request_sha256": hashlib.sha256((BENCHES / "request_link_channel_eye.json").read_bytes()).hexdigest(),
+                   "request": REQUEST.relative_to(ROOT).as_posix(),
+                   "request_sha256": hashlib.sha256(REQUEST.read_bytes()).hexdigest(),
                    "request_modifications": {"corners": "narrowed to mos_ss, every supply 1.080 V, -40 C",
-                                             "backend": "local", "options.keep_artifacts": True},
+                                             "backend": "local", "batch": "removed",
+                                             "options.keep_artifacts": True, "options.timeout_s": TIMEOUT_S},
                    "netlist_sha256": {t: hashlib.sha256(texts[t].encode()).hexdigest() for t in sorted(texts)},
                    "corner": CORNER, "corner_is_pvt_full": ok, "cases": results}
             Path(args.json).write_text(json.dumps(doc, indent=2) + "\n")
@@ -282,7 +286,7 @@ def run(args) -> int:
 def selftest() -> int:
     """The hybrid builder and the ablations on the committed bench text and a synthetic
     extraction: no klt, PDK or ngspice."""
-    dut = (BENCHES / "link.dut.spice").read_text()
+    dut = (RECORD / "link.dut.spice").read_text()
     fake = {top: f".SUBCKT {top} P1 P2\nX$1 a b c d {NETLIST_MOS} L=0.13U W=1U\nC_7 n7 vsubs 2.0e-15\n"
                  f"C_8 n8 vsubs 3.0e-15\nCPAD P1 vsubs 9e-14\nR_7_t0 n7__t0 n7 0.5\n"
                  f"X$49 P1__t0 VDDIO__t10 dpantenna l=4.5U w=4.5U\nX$48 P2__t0 VDDIO__t9 dpantenna l=2U w=2U\n"
@@ -313,11 +317,22 @@ def selftest() -> int:
     a = ablate(fake[RX], diodes=True)
     assert "diodevdd_2kv" in a and "dpantenna" not in a
     assert wire_cap(fake[RX], "C_7") == 2e-15 and wire_cap(fake[RX], "C_8") == 3e-15
-    s = schematic_receiver(dut, {"d1": 3e-15})
-    assert "Cprobe_d1 d1 0 3e-15\n.ends" in s and s.count("Cprobe_") == 1 and s != dut
+    s = schematic_receiver(dut, {"d1": 2.706568e-15})
+    assert "Cprobe_d1 d1 0 2.706568e-15\n.ends" in s and s.count("Cprobe_") == 1 and s != dut
     s = schematic_receiver(dut, {}, mirror_mult=2)
     assert s.count("w=8u l=0.25u ng=8") == 2 and s != dut
-    table = cases(fake[RX])
+    table = cases(dut, fake[RX])
+    for removed, retained in (("C_7", "C_8"), ("C_8", "C_7")):
+        block = table[f"receiver, no {removed}"][1]
+        assert removed + " " not in block and retained + " " in block
+    assert select_cases(table, None) == table
+    assert list(select_cases(table, [RX])) == [RX]
+    try:
+        select_cases(table, [RX, "receiver, no capacitors"])
+    except SystemExit as exc:
+        assert "receiver, no capacitors" in str(exc)
+    else:
+        raise AssertionError("unknown cases must fail even alongside valid names")
     assert {g for g, _ in table.values()} == {"swaps", "receiver", "schematic"}
     names = list(table)
     assert len(names) == len(set(names)) and "schematic + C_7 / C_8" in names

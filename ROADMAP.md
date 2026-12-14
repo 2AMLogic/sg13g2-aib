@@ -101,12 +101,11 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
 
 ## Later
 
-- **Post-layout T-01** (#591, diagnosed in DR-0041): with both ends of the link
-  extracted, the data receiver closes the DOUT sampling eye at
-  `mos_ss/1.080V/-40C`. The parasitics are named: the PMOS mirror load's two
-  nodes carry 5.1 fF of wiring (`C_7` on `d2`, `C_8` on `d1`) on a stack that is
-  starved at that corner, and the pre-layout margin (0.30 UI) is smaller than
-  what they cost. Open: the receiver change, to land with the DR-0031 redraw.
+- **Post-layout T-01** (#591, DR-0041). The extracted receiver alone reproduces the
+  32-error failure at `mos_ss/1.080V/-40C`. Removing the mirror-output capacitor
+  (`C_8` on `d1`) reopens four phases. Removing `C_7` on `d2` alone leaves the eye closed.
+  Adding the pair to ground in the schematic leaves one of six phases open. #591 tracks
+  the receiver change and the 45-corner link campaign on the DR-0031 redraw.
 - **Post-layout T-24 and T-08** (#551, #552): T-24's `PEX` leg needs a
   bench that pins the substrate reference before its verdict is read, and the
   driver's extracted output resistance exceeds 80 Ω at the slow corner.
