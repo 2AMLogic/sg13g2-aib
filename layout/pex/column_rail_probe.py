@@ -16,9 +16,11 @@ the lanes are the drawn cells `klt pex` extracts (`aib_io_tx`, `aib_io_rx`, and 
 clk pair cells for the two centre slots), each with its own parasitics, and the rail
 between them is built in the bench from what the stream draws: the strip's measured
 width, the slot pitch and the deck's own Metal3 sheet resistance. Nothing is
-restated: the slot order and the rail width are read from the committed stream, the
-sheet resistance from the pinned deck, the pin lists and extraction arguments from
-benches/extraction.json, the PVT bundle from sim/pvt_full.py.
+restated: the slot order and the rail width are read from the stream
+benches/extraction.json names, the sheet resistance from the pinned deck, the pin
+lists and the extraction arguments from that manifest as well -- through the one
+translation of it into `klt pex` arguments, `extraction_args.py`, which `run_pex.sh`
+and `t24_reference_probe.py` use too -- and the PVT bundle from sim/pvt_full.py.
 
 Feed assumptions, all declared. `layout/` defines no feed or power strap (DR-0038),
 so three feeds are probed, each with zero feed impedance: one end, the centre, and
@@ -51,9 +53,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "sim"))
+sys.path.insert(0, str(HERE))
+import extraction_args  # noqa: E402  (benches/extraction.json -> `klt pex` arguments; stdlib only)
 import pvt_full  # noqa: E402  (the one PVT-FULL bundle definition; stdlib only)
 
-LAYOUT = HERE.parent / "aib_io_column.gds"
 COLUMN_CELL = "aib_io_column_tx"      # both columns carry the same slot order
 UNIT_CELL = "aib_io_tx"
 SLOT_LABEL, RAIL_LABEL, RAIL_LAYER = (126, 1), (30, 1), (30, 0)   # TM1lbl, M3lbl, Metal3
@@ -71,19 +74,19 @@ RECORDED_SHA256 = {"aib_io_tx": "7179e1d4fbac5db00cf9fa0cdc2418f9181ef9aa3b32e9e
 
 
 # --- the stream -----------------------------------------------------------------
-def _layout(db):
+def _layout(db, stream: Path):
     ly = db.Layout()
-    ly.read(str(LAYOUT))
+    ly.read(str(stream))
     return ly
 
 
-def slot_plan(db) -> dict:
-    """{"pitch_um", "slots": {slot: (wire, attach_x_um)}} of the column, as drawn.
+def slot_plan(db, stream: Path) -> dict:
+    """{"pitch_um", "slots": {slot: (wire, attach_x_um)}} of the column in `stream`, as drawn.
 
     The slot labels `<role>_<wire>` sit at each slot's centre. The clk | clkb pair
     is one two-slot cell, so its rail pin attaches at the column centre.
     """
-    ly = _layout(db)
+    ly = _layout(db, stream)
     labels = sorted((s.text.x * ly.dbu, s.text.string.split("_", 1)[1])
                     for s in ly.cell(COLUMN_CELL).each_shape(ly.find_layer(*SLOT_LABEL)) if s.is_text())
     wires = [w for _, w in labels]
@@ -94,7 +97,7 @@ def slot_plan(db) -> dict:
     return {"pitch_um": labels[1][0] - labels[0][0], "slots": plan}
 
 
-def rail_width_um(db) -> float:
+def rail_width_um(db, stream: Path) -> float:
     """The area-equivalent width of the unit cell's `VDDIO` rail, as drawn on Metal3.
 
     The strip is the full-cell-width Metal3 polygon carrying the cell's `VDDIO`
@@ -102,7 +105,7 @@ def rail_width_um(db) -> float:
     the router anchors that widen it are counted and a bounding box is not read
     as a rectangle.
     """
-    ly = _layout(db)
+    ly = _layout(db, stream)
     cell = ly.cell(UNIT_CELL)
     label_y = [s.text.y for s in cell.each_shape(ly.find_layer(*RAIL_LABEL))
                if s.is_text() and s.text.string == "VDDIO"]
@@ -226,7 +229,8 @@ def measure(deck: str, ngspice: str) -> dict:
 
 # --- what runs ------------------------------------------------------------------
 def extract(work: Path, klt: list, extraction: dict) -> tuple:
-    """The four drawn cells with the pin-leg campaign's own extraction arguments.
+    """The four drawn cells with the pin-leg campaign's own extraction arguments, which
+    `extraction_args.py` derives from `extraction` -- the stream it names included.
 
     -> ({cell: netlist path}, {cell: pins}). The two unit cells must extract to the
     netlists the pin-leg campaign simulated (extraction.netlist_sha256).
@@ -234,13 +238,10 @@ def extract(work: Path, klt: list, extraction: dict) -> tuple:
     netlists, pins = {}, {}
     for top in sorted(extraction["tops"]):
         out = work / f"{top}.spice"
-        args = [str(LAYOUT), "--deck", extraction["deck"], "--pdk", extraction["pdk"], "--top", top]
-        for role, (layer, datatype) in extraction["label_layers"].items():
-            args.append(f"--label-layer={role}={layer}/{datatype}")
-        args += ["--pins", ",".join(extraction["tops"][top]["pins"]), "--tie-declared-pins",
-                 "--rename-declared-pins", "--extract-only", "--outdir", str(work / "klt" / top),
-                 "-o", str(out)]
-        run = subprocess.run(klt + ["pex"] + args, capture_output=True, text=True, timeout=900)
+        run = subprocess.run(klt + ["pex", *extraction_args.single_top(extraction, top),
+                                    "--extract-only", "--outdir", str(work / "klt" / top),
+                                    "-o", str(out)],
+                             capture_output=True, text=True, timeout=900)
         if run.returncode not in (0, 3, 4) or not out.exists():
             raise SystemExit(f"column_rail_probe: {top} extraction failed (exit {run.returncode})\n"
                              + run.stderr[-2000:])
@@ -270,7 +271,9 @@ def run(args) -> int:
     import klayout.db as db
     if args.supply_v not in pvt_full.SUPPLY_V or args.temperature not in pvt_full.TEMPERATURE_C:
         raise SystemExit("column_rail_probe: --supply-v and --temperature must be PVT-FULL points")
-    plan, width = slot_plan(db), rail_width_um(db)
+    extraction = json.loads((HERE / "benches/extraction.json").read_text())
+    stream = extraction_args.layout(extraction)
+    plan, width = slot_plan(db, stream), rail_width_um(db, stream)
     sheet = metal3_sheet_ohm_sq()
     per_slot = sheet * plan["pitch_um"] / width
     print(f"rail: Metal3 strip {width:.4f} um wide (area over length) at a {plan['pitch_um']:g} um "
@@ -281,7 +284,6 @@ def run(args) -> int:
           f"from the earliest lane, D0..D19; VDDIO min and VSS max at D19's slot")
     print(f"{'feed':8s} {'pattern':10s} {'spread ps':>9s} {'VDDIO min':>9s} {'VSS max':>8s}  arrivals ps")
     models, channel, osdi = corner_decks(args.process)
-    extraction = json.loads((HERE / "benches/extraction.json").read_text())
     with tempfile.TemporaryDirectory(prefix="column-rail-probe-") as tmp:
         netlists, pins = extract(Path(tmp), [str(Path(sys.executable).with_name("klt"))], extraction)
         for feed in args.feeds:

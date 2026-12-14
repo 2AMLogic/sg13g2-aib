@@ -8,7 +8,8 @@ shares `vsubs`. Another instance of the extracted cell in the same bench, with a
 own at AC ground, returns part of the measured pad's capacitance to ground. The committed
 T-24 benches hold two RX instances and three TX instances, and neither states a substrate tie.
 
-For each leg this extracts the committed stream once (the flags of `benches/extraction.json`),
+For each leg this extracts the committed stream once (the single-top arguments
+`benches/extraction.json` gives, through `extraction_args.py` as `run_pex.sh` has them),
 then runs the same netlist at tt / 1.200 V / 27 C in four benches and prints the pin
 capacitance each reads, with the share that flows through the measured pad's own ground
 capacitor `CPAD`: the committed bench as recorded; the pin sub-bench alone; the pin sub-bench
@@ -37,6 +38,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "sim"))
+sys.path.insert(0, str(HERE))
+import extraction_args  # noqa: E402
 import gen_common  # noqa: E402
 
 PD = Path(os.environ.get("PDK_ROOT", "")) / "ihp-sg13g2/libs.tech/ngspice"
@@ -53,16 +56,12 @@ OSDI = ("psp103", "psp103_nqs", "r3_cmc", "mosvar")
 
 
 def extract(top: str, out: Path, ex: dict) -> Path:
-    """One local `klt pex --extract-only` with the `benches/extraction.json` flags (exit 4)."""
+    """One local `klt pex --extract-only` with the `benches/extraction.json` arguments (exit 4)."""
     pin = (ROOT / "signoff/KLT_VERSION").read_text().strip()
     klt = ["uvx", "--from", f"klayout-tools=={pin}", "klt"]
-    labels = [x for role, (layer, dtype) in ex["label_layers"].items()
-              for x in ("--label-layer", f"{role}={layer}/{dtype}")]
     netlist = out / f"{top}.spice"
-    subprocess.run(klt + ["pex", str(HERE / ex["layout"]), "--deck", ex["deck"], "--pdk", ex["pdk"],
-                          "--top", top, "--pins", ",".join(ex["tops"][top]["pins"]),
-                          "--tie-declared-pins", "--rename-declared-pins", *labels,
-                          "--outdir", str(out / "klt"), "--extract-only", "-o", str(netlist)],
+    subprocess.run(klt + ["pex", *extraction_args.single_top(ex, top), "--outdir", str(out / "klt"),
+                          "--extract-only", "-o", str(netlist)],
                    capture_output=True, text=True, check=False, timeout=600)
     return netlist
 

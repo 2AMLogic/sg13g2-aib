@@ -5,10 +5,10 @@
 #
 # No PDK, no klayout-tools and no network: PDK_ROOT points at an empty tree with the
 # one directory sim/harness/env.sh probes for, and a stub `uvx` on PATH answers every
-# `klt pex` call. The run happens in a throwaway tree holding only the runner, the
-# generator and the benches out of layout/pex, over an empty records/ (everything
-# else is linked): nothing under layout/pex/records/ is written and no archived
-# record is copied (#476).
+# `klt pex` call. The run happens in a throwaway tree holding only the runner, its
+# argument module, the generator and the benches out of layout/pex, over an empty
+# records/ (everything else is linked): nothing under layout/pex/records/ is written
+# and no archived record is copied (#476).
 #
 # What it pins down (issue #315; the reproduction in the issue is the shape of case 2):
 #   1. a clean extract run writes ONE record -- record.json plus the four reports --
@@ -28,7 +28,17 @@
 #   5. `probe` alone stages: each request narrowed to the one typical corner and the
 #      local backend (the pin legs' `envbackend` variant with no `backend` field), its
 #      bench and DUT beside it, no batch flag on the command line, and each staged
-#      request pinned in the record by the sha256 of the bytes `klt pex` was handed.
+#      request pinned in the record by the sha256 of the bytes `klt pex` was handed;
+#   6. a pin leg of `probe` and `delta`, and every call of `extract`, hands `klt pex`
+#      the manifest's single-top arguments whole and in order -- the stream
+#      benches/extraction.json names, --deck, --pdk, --top, one --label-layer per
+#      role, --pins in the manifest's order, --tie-declared-pins and
+#      --rename-declared-pins -- with the request, where there is one, after the
+#      stream; an `extract` record pins `layout_sha256` to that stream. The list is
+#      derived here from the manifest alone, as run_pex.sh derives it through
+#      extraction_args.py, which test_pex_benches.py checks against the two probes.
+#   7. a single-top argument failure stops extract, probe and delta before klt runs
+#      or a record is written, even when the helper emitted a partial argument list.
 set -euo pipefail
 shopt -s nullglob
 
@@ -44,10 +54,11 @@ fail() { echo "  FAIL -- $1" >&2; FAILED=1; }
 check() { if [[ "$2" == "$3" ]]; then ok "$1"; else fail "$1: expected '$3', got '$2'"; fi; }
 want() { local m="$1"; shift; if "$@"; then ok "${m}"; else fail "${m}"; fi; }
 
-# --- a throwaway tree: runner, generator and benches staged, the rest linked ---------
+# --- a throwaway tree: runner, argument module, generator and benches staged, the rest linked
 TREE="${TMP}/tree"
 mkdir -p "${TREE}/layout/pex/records"
-cp "${REPO}/layout/pex/run_pex.sh" "${REPO}/layout/pex/gen_pex_benches.py" "${TREE}/layout/pex/"
+cp "${REPO}/layout/pex/run_pex.sh" "${REPO}/layout/pex/extraction_args.py" \
+   "${REPO}/layout/pex/gen_pex_benches.py" "${TREE}/layout/pex/"
 cp -r "${REPO}/layout/pex/benches" "${TREE}/layout/pex/benches"
 ln -s "${REPO}/sim" "${TREE}/sim"
 ln -s "${REPO}/design" "${TREE}/design"
@@ -146,7 +157,7 @@ run_pex() {
   rm -f "${TMP}/calls.jsonl"
   rc=0
   STUB_REPORT='{}' STUB_RC=3 STUB_CALLS="${TMP}/calls.jsonl" \
-    "${TREE}/layout/pex/run_pex.sh" "$1" "$2" > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
+    "${TREE}/layout/pex/run_pex.sh" "$@" > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
   records=("${TREE}/layout/pex/records"/*/)
 }
 
@@ -156,8 +167,16 @@ import hashlib, json, os, sys
 tree, rec, calls_path, mode, legset = sys.argv[1:6]
 BENCHES = f"{tree}/layout/pex/benches"
 ex = json.load(open(f"{BENCHES}/extraction.json"))
+stream = os.path.realpath(f"{tree}/layout/pex/{ex['layout']}")
 pins = [t for t, s in ex["tops"].items() if s["rows"]]
 legs = {"pins": pins, "links": list(ex["links"]), "all": pins + list(ex["links"])}[legset]
+
+
+def single_top(top):
+    """The manifest's single-top arguments: the stream, then what follows it."""
+    return [stream, "--deck", ex["deck"], "--pdk", ex["pdk"], "--top", top,
+            *(f"--label-layer={r}={l}/{dt}" for r, (l, dt) in ex["label_layers"].items()),
+            "--pins", ",".join(ex["tops"][top]["pins"]), "--tie-declared-pins", "--rename-declared-pins"]
 
 
 def spec(leg):
@@ -205,6 +224,12 @@ for call, (leg, variant) in zip(calls, runs):
     assert value(rest, "--deck") == ex["deck"] and value(rest, "--pdk") == ex["pdk"], rest
     assert sorted(v.split("=", 1)[1] for v in rest if v.startswith("--label-layer=")) == sorted(
         f"{r}={l}/{dt}" for r, (l, dt) in ex["label_layers"].items()), rest
+    if s["tie"]:
+        # A pin leg's extraction is the manifest's single-top arguments, whole and in
+        # order (extraction_args.py): the stream, the request, then the rest.
+        want = single_top(leg)
+        assert os.path.realpath(layout) == stream, layout
+        assert rest[:len(want) - 1] == want[1:], rest[:len(want) - 1]
     # The backend: `delta` on the batch fleet with the mandatory capacity wait,
     # `probe` local, with no batch flag on the command line.
     batch = {"--backend": "batch", "--wait-for-capacity": "600", "--max-units-per-job": "3"}
@@ -294,6 +319,74 @@ for legset in pins links all; do
     want "${ctx}: each klt pex call and the record match the staged-request contract" \
       leg_contract probe "${legset}"
   fi
+done
+
+# --- 6. `extract`: every call carries the manifest's single-top arguments -----------
+echo "case 6: extract's single-top arguments"
+rm -rf "${TREE}/layout/pex/records"
+rm -f "${TMP}/calls.jsonl"
+rc=0
+STUB_REPORT='{}' STUB_RC=4 STUB_CALLS="${TMP}/calls.jsonl" \
+  "${TREE}/layout/pex/run_pex.sh" extract > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
+records=("${TREE}/layout/pex/records"/*/)
+check "extract: exit code is 0" "${rc}" "0"
+check "extract: exactly one record directory was written" "${#records[@]}" "1"
+if (( ${#records[@]} == 1 )); then
+  REC="${records[0]}"
+  # shellcheck disable=SC2317  # invoked indirectly, through want() below
+  extract_contract() { python3 -I - "${TREE}" "${REC}" "${TMP}/calls.jsonl" <<'PY'
+import hashlib, json, os, sys
+tree, rec, calls_path = sys.argv[1:4]
+ex = json.load(open(f"{tree}/layout/pex/benches/extraction.json"))
+stream = os.path.realpath(f"{tree}/layout/pex/{ex['layout']}")
+
+
+def single_top(top):
+    """The manifest's single-top arguments: the stream, then what follows it."""
+    return [stream, "--deck", ex["deck"], "--pdk", ex["pdk"], "--top", top,
+            *(f"--label-layer={r}={l}/{dt}" for r, (l, dt) in ex["label_layers"].items()),
+            "--pins", ",".join(ex["tops"][top]["pins"]), "--tie-declared-pins", "--rename-declared-pins"]
+
+
+calls = [json.loads(ln) for ln in open(calls_path) if ln.strip()]
+assert len(calls) == len(ex["tops"]), f"{len(calls)} klt pex calls for {len(ex['tops'])} drawn cells"
+for call, top in zip(calls, ex["tops"]):
+    # One call per drawn cell, in the manifest's order: the stream, the single-top
+    # arguments whole and in order, then the extraction-only tail of run_pex.sh.
+    a = call["argv"]
+    i = a.index("pex")
+    want = single_top(top)
+    rest = a[i + 2:]
+    assert os.path.realpath(a[i + 1]) == stream, a[i + 1]
+    assert rest[:len(want) - 1] == want[1:], rest
+    assert rest[len(want) - 1:-1] == ["--extract-only", "--format", "json", "-o"], rest
+    assert rest[-1].endswith(f"/out/{top}.extracted.spice"), rest
+    assert call["request"] is None, call
+r = json.load(open(f"{rec}/record.json"))
+assert r["mode"] == "extract", r
+assert r["layout_sha256"] == hashlib.sha256(open(stream, "rb").read()).hexdigest(), r
+PY
+  }
+  want "extract: each call carries the manifest's single-top arguments, and the record pins that stream" \
+    extract_contract
+fi
+
+echo "case 7: single-top argument generation fails"
+cat > "${TREE}/layout/pex/extraction_args.py" <<'PY'
+import sys
+from pathlib import Path
+
+if sys.argv[1] == "options":
+    print("--deck")
+    sys.exit(19)
+assert sys.argv[1:] == ["layout"]
+print(Path(__file__).parent.parent / "aib_io_column.gds")
+PY
+for mode in extract probe delta; do
+  run_pex "${mode}"
+  check "${mode}: returns the options helper's error" "${rc}" "19"
+  want "${mode}: no klt invocation" test ! -e "${TMP}/calls.jsonl"
+  check "${mode}: no record directory was written" "${#records[@]}" "0"
 done
 
 echo

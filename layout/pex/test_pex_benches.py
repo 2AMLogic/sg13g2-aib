@@ -19,7 +19,9 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
+import column_rail_probe as column  # noqa: E402
 import delta_tables as dt  # noqa: E402
+import extraction_args as args  # noqa: E402
 import gen_pex_benches as g  # noqa: E402
 import t24_reference_probe as probe  # noqa: E402
 
@@ -523,6 +525,143 @@ def main() -> int:
                       and not any("500meg" in ln or "500e6" in ln for ln in ctrl)
                       for ctrl in controls400),
               f"expected {ac400_cmd!r} and 400e6 in both expressions")
+
+    # 14. One translation of benches/extraction.json into `klt pex`'s single-top
+    #     arguments (extraction_args.py), and every single-top caller on it: the
+    #     argv interface run_pex.sh reads, and both local probes, which hand `klt
+    #     pex` the same list. The stream is the manifest's, and the column probe
+    #     reads its geometry from that same resolved path, so an alternate stream
+    #     the manifest names reaches the geometry and the extraction alike.
+    ex = json.loads((HERE / "benches/extraction.json").read_text())
+    stream, alt = HERE / ex["layout"], {**ex, "layout": "../alternate-column.gds"}
+    alt_stream = HERE / alt["layout"]
+
+    def single_top(manifest: dict, top: str, path: Path) -> list:
+        """The manifest's single-top arguments, read straight from its fields."""
+        return [str(path), "--deck", manifest["deck"], "--pdk", manifest["pdk"], "--top", top,
+                *(f"--label-layer={role}={layer}/{datatype}"
+                  for role, (layer, datatype) in manifest["label_layers"].items()),
+                "--pins", ",".join(manifest["tops"][top]["pins"]),
+                "--tie-declared-pins", "--rename-declared-pins"]
+
+    class Stop(Exception):
+        pass
+
+    def klt_argv(call) -> list:
+        """`call()` with its `klt pex` subprocess captured instead of run: that call's
+        argv after `pex`."""
+        cmds = []
+
+        def capture(cmd, **_kwargs):
+            cmds.append(cmd)
+            raise Stop
+
+        with mock.patch.object(subprocess, "run", side_effect=capture):
+            try:
+                call()
+            except Stop:
+                pass
+        assert len(cmds) == 1, f"{len(cmds)} klt pex calls"
+        return cmds[0][cmds[0].index("pex") + 1:]
+
+    def streams_read(geometry, manifest: dict) -> list:
+        """The streams `geometry` reads for `manifest`: a klayout.db stand-in records what
+        `Layout.read` is given, then stops it."""
+        read = []
+
+        class Layout:
+            def read(self, path):
+                read.append(path)
+                raise Stop
+
+        try:
+            geometry(type("Db", (), {"Layout": Layout}), args.layout(manifest))
+        except Stop:
+            pass
+        return read
+
+    for top in ex["tops"]:
+        want = single_top(ex, top, stream)
+        got = args.single_top(ex, top)
+        check(f"extraction_args.single_top {top}: stream, deck, PDK, --top, label layers, pins in "
+              "order, tie/rename", got == want, str(got))
+        check(f"extraction_args.single_top {top}: an alternate manifest stream leads the list",
+              args.single_top(alt, top) == single_top(alt, top, alt_stream),
+              str(args.single_top(alt, top)))
+        cli = subprocess.run([sys.executable, "-I", str(HERE / "extraction_args.py"), "options", top],
+                             capture_output=True, text=True, check=False)
+        check(f"extraction_args.py options {top}: the argv interface prints what follows the "
+              "stream, one argument per line",
+              cli.returncode == 0 and cli.stdout == "".join(a + "\n" for a in want[1:]),
+              cli.stderr or cli.stdout)
+    cli = subprocess.run([sys.executable, "-I", str(HERE / "extraction_args.py"), "layout"],
+                         capture_output=True, text=True, check=False)
+    check("extraction_args.py layout: the argv interface prints the manifest's stream",
+          cli.returncode == 0 and cli.stdout == f"{stream}\n", cli.stderr or cli.stdout)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        for top in probe.MEASURED:
+            got = klt_argv(lambda: probe.extract(top, work, ex))
+            want = single_top(ex, top, stream)
+            check(f"t24_reference_probe.extract {top}: hands klt pex the shared single-top arguments",
+                  got[:len(want)] == want, str(got))
+            got = klt_argv(lambda: probe.extract(top, work, alt))
+            check(f"t24_reference_probe.extract {top}: an alternate manifest stream reaches klt pex",
+                  got[0] == str(alt_stream), str(got[:1]))
+        for top in ex["tops"]:
+            def one(manifest: dict, top=top) -> dict:
+                return {**manifest, "tops": {top: manifest["tops"][top]}}
+            got = klt_argv(lambda: column.extract(work, ["/nonexistent/klt"], one(ex)))
+            want = single_top(ex, top, stream)
+            check(f"column_rail_probe.extract {top}: hands klt pex the shared single-top arguments",
+                  got[:len(want)] == want, str(got))
+            got = klt_argv(lambda: column.extract(work, ["/nonexistent/klt"], one(alt)))
+            check(f"column_rail_probe.extract {top}: an alternate manifest stream reaches klt pex",
+                  got[0] == str(alt_stream), str(got[:1]))
+
+        def wrong_netlist(cmd, **_kwargs):
+            Path(cmd[-1]).write_text("* not the netlist the pin-leg campaign simulated\n")
+            return subprocess.CompletedProcess(cmd, 4, "", "")
+
+        tx = {**ex, "tops": {"aib_io_tx": ex["tops"]["aib_io_tx"]}}
+        with mock.patch.object(subprocess, "run", side_effect=wrong_netlist):
+            try:
+                column.extract(work, ["/nonexistent/klt"], tx)
+                refused = ""
+            except SystemExit as e:
+                refused = str(e)
+        check("column_rail_probe.extract: still refuses a netlist that is not the pin-leg "
+              "campaign's", "not the netlist" in refused, refused or "no SystemExit")
+
+        # Follow one alternate manifest through run() to both geometry calls and
+        # the first real extraction command, stopping at the subprocess boundary.
+        (work / "benches").mkdir()
+        (work / "benches/extraction.json").write_text(json.dumps(alt))
+        klayout = mock.Mock()
+        with (
+            mock.patch.dict(sys.modules, {"klayout": klayout, "klayout.db": klayout.db}),
+            mock.patch.object(column, "HERE", work),
+            mock.patch.object(args, "HERE", work),
+            mock.patch.object(column, "slot_plan", return_value={"pitch_um": 55, "slots": {}}) as slots,
+            mock.patch.object(column, "rail_width_um", return_value=2.0) as rail,
+            mock.patch.object(column, "metal3_sheet_ohm_sq", return_value=0.088),
+            mock.patch.object(column, "corner_decks", return_value=("", "", [])),
+        ):
+            got = klt_argv(lambda: column.main([]))
+        expected_stream = work / alt["layout"]
+        for name, geometry in (("slot_plan", slots), ("rail_width_um", rail)):
+            check(f"column_rail_probe.run: {name} receives the alternate manifest stream",
+                  geometry.call_args_list == [mock.call(klayout.db, expected_stream)],
+                  str(geometry.call_args_list))
+        check("column_rail_probe.run: klt pex receives the alternate manifest stream",
+              got[0] == str(expected_stream), got[0])
+
+    for name in ("slot_plan", "rail_width_um"):
+        for manifest, path in ((ex, stream), (alt, alt_stream)):
+            got = streams_read(getattr(column, name), manifest)
+            check(f"column_rail_probe.{name}: reads the stream the manifest names "
+                  f"({manifest['layout']})", got == [str(path)], str(got))
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0

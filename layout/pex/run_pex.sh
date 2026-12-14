@@ -27,6 +27,8 @@
 # deck, label layers, per-top pin lists) by the same script into
 # benches/extraction.json -- so this script and the committed record cannot disagree
 # about what was run. The generator is checked for staleness before anything runs.
+# A single top's arguments reach `klt pex` through layout/pex/extraction_args.py, the
+# one translation of that manifest, which the two local probes import as well.
 #
 # Needs PDK_ROOT (see sim/README.md) and uvx. The grader is the pin in
 # signoff/KLT_VERSION, never the host klt.
@@ -64,7 +66,7 @@ WORK="$(mktemp -d)"
 # so the EXIT trap also clears ${REC} unless the record completed.
 trap 'rm -rf "${WORK}"; [[ -f "${REC}/record.json" ]] || rm -rf "${REC}"' EXIT
 
-LAYOUT="${HERE}/$(json 'print(d["layout"])')"
+LAYOUT="$(python3 -I "${HERE}/extraction_args.py" layout)"
 DECK="$(json 'print(d["deck"])')"
 PDKNAME="$(json 'print(d["pdk"])')"
 mapfile -t LABEL_ARGS < <(json 'print("\n".join(f"--label-layer={r}={l}/{dt}" for r,(l,dt) in d["label_layers"].items()))')
@@ -74,10 +76,13 @@ echo "run_pex.sh: mode=${MODE} klt=${KLT_VERSION} record=${REC#"${ROOT}/"}"
 mkdir -p "${WORK}/out"
 
 # --- extraction arguments shared by every mode -------------------------------
-pins_of() { json "print(','.join(d['tops']['${1}']['pins']))"; }
-extract_args() {
-  printf '%s\n' --deck "${DECK}" --pdk "${PDKNAME}" --top "${1}" \
-    "${LABEL_ARGS[@]}" --pins "$(pins_of "${1}")" --tie-declared-pins --rename-declared-pins
+# After the stream, one argument per line, from extraction_args.py: --deck, --pdk,
+# --top, one --label-layer per role, --pins in the manifest's order, then
+# --tie-declared-pins and --rename-declared-pins.
+load_single_top_args() {
+  # A standalone command lets errexit catch a failure before mapfile reads any partial output.
+  python3 -I "${HERE}/extraction_args.py" options "$1" > "${WORK}/options"
+  mapfile -t args < "${WORK}/options"
 }
 
 # --- the legs -----------------------------------------------------------------
@@ -116,7 +121,7 @@ extract)
   # by contract because it graded nothing. That is a result, not a failure.
   for top in "${TOPS[@]}"; do
     echo "  extract-only ${top}"
-    mapfile -t args < <(extract_args "${top}")
+    load_single_top_args "${top}"
     "${K[@]}" pex "${LAYOUT}" "${args[@]}" --extract-only --format json \
       -o "${WORK}/out/${top}.extracted.spice" \
       > "${WORK}/out/${top}.extract.report.json" 2> "${WORK}/out/${top}.extract.stderr" || status=$?
@@ -190,8 +195,11 @@ PY
         cp $(leg_stage "${leg}") "${WORK}/"
       fi
       echo "  delta ${tag} (${MODE})"
-      if is_link "${leg}"; then mapfile -t args < <(extract_args_link "${leg}")
-      else mapfile -t args < <(extract_args "${leg}"); fi
+      if is_link "${leg}"; then
+        mapfile -t args < <(extract_args_link "${leg}")
+      else
+        load_single_top_args "${leg}"
+      fi
       backend=()
       [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
       "${K[@]}" pex "${LAYOUT}" "${run_req}" "${args[@]}" "${backend[@]}" \
