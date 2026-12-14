@@ -6,13 +6,13 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-12T20:15:08Z (snapshot; compare against live labels)_
+_Generated: 2026-12-14T19:15:36Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion ratification hold)*
-- **#556**: docs(spec): record the T-15 item 6 operator ruling (DR-0039 addendum) *(held: champion ratification hold)*
+- **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion merge-risk hold)*
+- **#590**: fix(layout): widen TX output metalization to close post-layout T-08 *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -26,8 +26,8 @@ _None._
 
 - **#194**: T-20 SIM leg: no end-to-end sampling-margin confirmation exists, and two of its inputs are open *(held)*
 - **#195**: T-21 SIM half of the forwarded-clock alignment contract is still a gap after #175 *(held)*
-- **#226**: T1 item 7 (analog): submit the committed 45-corner pex delta campaign and record delta[] once klt pex can simulate an sg13g2 extraction
-- **#552**: T-08 fails post-layout at the slow corner: extracted driver output resistance is 83.5 Ω at ss/1.08 V against 40–80 Ω *(held)*
+- **#552**: T-08 fails post-layout at the slow corner: extracted driver output resistance is 83.5 Ω at ss/1.08 V against 40–80 Ω
+- **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted
 
 ## Ready
 
@@ -47,9 +47,9 @@ Issues currently being built (`loom:building`).
 
 - **#29**: spec: decide the T-05 shift-redundancy layout (AIB 1.2 shifts two signals, shared spares)
 - **#177**: RX receiver buffer adds up to 0.103 UI of DDR half-period off-centring after the pin, where T-16 is graded
-- **#435**: Re-run channel-eye, clock-path and Monte Carlo records on the promoted diodevdd_2kv pad netlist (DR-0030 follow-up)
 - **#523**: Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23)
-- **#542**: T-15 item 6: process sigma off typical mean is unevidenceable under PDK v0.3.0 — evidence or operator ruling (split from #535)
+- **#552**: T-08 fails post-layout at the slow corner: extracted driver output resistance is 83.5 Ω at ss/1.08 V against 40–80 Ω
+- **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted
 
 ## PRs Awaiting Review
 
@@ -61,8 +61,8 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion ratification hold)*
-- **#556**: docs(spec): record the T-15 item 6 operator ruling (DR-0039 addendum) — closes #542 *(held: champion ratification hold)*
+- **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion merge-risk hold)*
+- **#590**: fix(layout): widen TX output metalization to close post-layout T-08 — closes #552 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -73,13 +73,14 @@ Issues carrying `loom:curated`.
 - **#29**: spec: decide the T-05 shift-redundancy layout (AIB 1.2 shifts two signals, shared spares) *(curated)*
 - **#177**: RX receiver buffer adds up to 0.103 UI of DDR half-period off-centring after the pin, where T-16 is graded *(curated)*
 - **#195**: T-21 SIM half of the forwarded-clock alignment contract is still a gap after #175 *(curated)* *(held)*
-- **#226**: T1 item 7 (analog): submit the committed 45-corner pex delta campaign and record delta[] once klt pex can simulate an sg13g2 extraction *(curated)*
-- **#435**: Re-run channel-eye, clock-path and Monte Carlo records on the promoted diodevdd_2kv pad netlist (DR-0030 follow-up) *(curated)*
 - **#467**: rtl/aib_channel_dir.v:8 header comment is stale after the #247 re-synthesis (fold into the next re-synthesis) *(curated)* *(held)*
 - **#523**: Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23) *(curated)*
 - **#524**: T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread *(curated)* *(held)*
-- **#542**: T-15 item 6: process sigma off typical mean is unevidenceable under PDK v0.3.0 — evidence or operator ruling (split from #535) *(curated)*
-- **#552**: T-08 fails post-layout at the slow corner: extracted driver output resistance is 83.5 Ω at ss/1.08 V against 40–80 Ω *(curated)* *(held)*
+- **#541**: T-15 item 6: extracted 20-lane column-skew link bench has no owner (split from #535) *(curated)*
+- **#552**: T-08 fails post-layout at the slow corner: extracted driver output resistance is 83.5 Ω at ss/1.08 V against 40–80 Ω *(curated)*
+- **#564**: sim/channel-eye: run PVT-FULL CH campaign with sampled-bit T-01 grade and cite under item 5 *(curated)* *(held)*
+- **#567**: Measure T-17 forwarded-clock duty-cycle distortion under TC loopback loading *(curated)* *(held)*
+- **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -98,10 +99,10 @@ _None._
 | Important | 4 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 5 |
-| Held, no other bucket | 8 |
+| Held, no other bucket | 7 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 2 |
-| Curated | 12 |
+| Curated | 13 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
