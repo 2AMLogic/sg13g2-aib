@@ -18,10 +18,17 @@
 #      behind -- before the guard that run json.load-ed the empty file, crashed, and
 #      abandoned the partial directory to the append-only freeze;
 #   3. a tool/usage exit (2) stops the run with exit 6 and leaves no record either;
-#   4. `delta links` hands `klt pex` the committed link request in place, one --top
-#      per drawn cell and the one --pins set for all of them, without
-#      --tie-declared-pins (refused with two or more --top), on the batch backend
-#      with the fleet's mandatory capacity wait -- and records both link legs.
+#   4. `delta` hands `klt pex` the committed request in place for every leg, pin and
+#      link alike, and stages nothing: a pin leg with its own --top, --pins and
+#      --tie-declared-pins; a link leg with one --top per drawn cell behind the one
+#      --pins set and no --tie-declared-pins (refused with two or more --top); both on
+#      the batch backend with the fleet's mandatory capacity wait -- and records every
+#      leg, its request pin being the committed file's own sha256 and its request,
+#      bench and DUT archived beside the reports;
+#   5. `probe` alone stages: each request narrowed to the one typical corner and the
+#      local backend (the pin legs' `envbackend` variant with no `backend` field), its
+#      bench and DUT beside it, no batch flag on the command line, and each staged
+#      request pinned in the record by the sha256 of the bytes `klt pex` was handed.
 set -euo pipefail
 shopt -s nullglob
 
@@ -109,62 +116,185 @@ STUB_RC=2 run_extract
 check "exit code is 6" "${rc}" "6"
 check "no record directory is left behind" "${#records[@]}" "0"
 
-# --- 4. the link legs: one multi-top run per family, the committed request in place --
-echo "case 4: delta links"
+# --- 4. `delta`: every leg runs its committed request in place ------------------------
+# A stub that also records each call: its argv, and the request it was handed -- the
+# sha256 of the bytes, the parsed content and the files beside it. The work tree is
+# deleted before the record is read, so a staged request can be inspected only here.
+echo "case 4: delta pins, links and all"
 rm -rf "${TREE}/layout/pex/records"
 cat > "${TMP}/bin/uvx" <<'UVX'
 #!/usr/bin/env bash
-python3 -I -c 'import json,sys;print(json.dumps(sys.argv[1:]))' "$@" >> "${STUB_ARGV}"
+python3 -I - "$@" <<'PY' >> "${STUB_CALLS}"
+import hashlib, json, os, sys
+a = sys.argv[1:]
+i = a.index("pex")
+req = a[i + 2] if i + 2 < len(a) and a[i + 2].endswith(".json") else None
+call = {"argv": a, "request": None}
+if req:
+    raw = open(req, "rb").read()
+    call["request"] = {"path": req, "sha256": hashlib.sha256(raw).hexdigest(),
+                       "content": json.loads(raw),
+                       "beside": sorted(os.listdir(os.path.dirname(req)))}
+print(json.dumps(call))
+PY
 [[ -z "${STUB_REPORT:-}" ]] || printf '%s\n' "${STUB_REPORT}"
 exit "${STUB_RC:-0}"
 UVX
-rc=0
-STUB_REPORT='{}' STUB_RC=3 STUB_ARGV="${TMP}/argv.jsonl" \
-  "${TREE}/layout/pex/run_pex.sh" delta links > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
-records=("${TREE}/layout/pex/records"/*/)
-check "exit code is 0" "${rc}" "0"
-check "exactly one record directory was written" "${#records[@]}" "1"
-if (( ${#records[@]} == 1 )); then
-  REC="${records[0]}"
-  # shellcheck disable=SC2317  # invoked indirectly, through want() below
-  link_contract() { python3 -I - "${TREE}" "${REC}" "${TMP}/argv.jsonl" <<'PY'
+
+run_pex() {
+  rm -rf "${TREE}/layout/pex/records"
+  rm -f "${TMP}/calls.jsonl"
+  rc=0
+  STUB_REPORT='{}' STUB_RC=3 STUB_CALLS="${TMP}/calls.jsonl" \
+    "${TREE}/layout/pex/run_pex.sh" "$1" "$2" > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
+  records=("${TREE}/layout/pex/records"/*/)
+}
+
+# shellcheck disable=SC2317  # invoked indirectly, through want() below
+leg_contract() { python3 -I - "${TREE}" "${REC}" "${TMP}/calls.jsonl" "$1" "$2" <<'PY'
 import hashlib, json, os, sys
-tree, rec, argv_path = sys.argv[1:4]
-ex = json.load(open(f"{tree}/layout/pex/benches/extraction.json"))["links"]
-calls = [json.loads(ln) for ln in open(argv_path) if ln.strip()]
-assert len(calls) == len(ex), f"{len(calls)} klt pex calls for {len(ex)} link legs"
-for a in calls:
+tree, rec, calls_path, mode, legset = sys.argv[1:6]
+BENCHES = f"{tree}/layout/pex/benches"
+ex = json.load(open(f"{BENCHES}/extraction.json"))
+pins = [t for t, s in ex["tops"].items() if s["rows"]]
+legs = {"pins": pins, "links": list(ex["links"]), "all": pins + list(ex["links"])}[legset]
+
+
+def spec(leg):
+    """The leg's committed request, its extraction's tops and pins, and its archived inputs."""
+    if leg in ex["links"]:
+        s = ex["links"][leg]
+        return dict(request=f"request_link_{leg}.json", tops=s["tops"], pins=s["pins"], tie=False,
+                    inputs=[f"request_link_{leg}.json", f"tb_link_{leg}.cir", "link.dut.spice"])
+    s = ex["tops"][leg]
+    return dict(request=f"request_dc_static_{leg}.json", tops=[leg], pins=s["pins"], tie=True,
+                inputs=[f"request_dc_static_{leg}.json", f"tb_dc_static_{leg}.cir",
+                        f"{leg}.dut.spice"])
+
+
+def sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def value(rest, flag):
+    return rest[rest.index(flag) + 1]
+
+
+runs = [(leg, "named") for leg in legs]
+if mode == "probe":
+    # The `envbackend` variant exists to reproduce defect 1; that reproduction is
+    # the pin legs', so a link leg is probed once.
+    runs = [(leg, v) for leg in legs
+            for v in (("named", "envbackend") if leg in pins else ("named",))]
+calls = [json.loads(ln) for ln in open(calls_path) if ln.strip()]
+assert len(calls) == len(runs), f"{len(calls)} klt pex calls for {len(runs)} {legset} runs"
+
+for call, (leg, variant) in zip(calls, runs):
+    s = spec(leg)
+    tag = leg if mode == "delta" else f"{leg}.{variant}"
+    a = call["argv"]
     i = a.index("pex")
     layout, request, rest = a[i + 1], a[i + 2], a[i + 3:]
-    name = os.path.basename(request).removeprefix("request_link_").removesuffix(".json")
-    assert name in ex, request
-    assert request == f"{tree}/layout/pex/benches/request_link_{name}.json", request
-    assert os.path.isfile(request), "the committed request was not handed over in place"
     assert os.path.realpath(layout).endswith("/layout/aib_io_column.gds"), layout
-    assert [rest[k + 1] for k, v in enumerate(rest) if v == "--top"] == ex[name]["tops"], rest
-    assert rest.count("--pins") == 1, rest
-    assert rest[rest.index("--pins") + 1] == ",".join(ex[name]["pins"]), rest
-    assert "--rename-declared-pins" in rest and "--tie-declared-pins" not in rest, rest
-    for flag, want in (("--backend", "batch"), ("--wait-for-capacity", "600"),
-                       ("--max-units-per-job", "3")):
-        assert rest[rest.index(flag) + 1] == want, (flag, rest)
-r = json.loads(open(f"{rec}/record.json").read())
-assert r["mode"] == "delta" and r["legs"] == "links", r
-assert r["reports"] == ["channel_eye.pex.report.json", "clock_path.pex.report.json"], r["reports"]
+    # The extraction, from benches/extraction.json: this leg's tops behind this
+    # leg's pins, tied only where one --top makes --tie-declared-pins legal.
+    assert [rest[k + 1] for k, v in enumerate(rest) if v == "--top"] == s["tops"], rest
+    assert rest.count("--pins") == 1 and value(rest, "--pins") == ",".join(s["pins"]), rest
+    assert rest.count("--tie-declared-pins") == int(s["tie"]), rest
+    assert "--rename-declared-pins" in rest, rest
+    assert value(rest, "--deck") == ex["deck"] and value(rest, "--pdk") == ex["pdk"], rest
+    assert sorted(v.split("=", 1)[1] for v in rest if v.startswith("--label-layer=")) == sorted(
+        f"{r}={l}/{dt}" for r, (l, dt) in ex["label_layers"].items()), rest
+    # The backend: `delta` on the batch fleet with the mandatory capacity wait,
+    # `probe` local, with no batch flag on the command line.
+    batch = {"--backend": "batch", "--wait-for-capacity": "600", "--max-units-per-job": "3"}
+    if mode == "delta":
+        for flag, wanted in batch.items():
+            assert rest.count(flag) == 1 and value(rest, flag) == wanted, (flag, rest)
+    else:
+        assert not set(rest) & set(batch), rest
+    committed = f"{BENCHES}/{s['request']}"
+    handed = call["request"]
+    assert handed, request
+    if mode == "delta":
+        # In place: the committed file itself, unmodified, so the report names a
+        # repo-scoped request the grader can re-hash.
+        assert request == committed, request
+        assert handed["sha256"] == sha(committed), (handed["sha256"], sha(committed))
+    else:
+        # Staged: a rewritten copy in the work tree, its bench and DUT beside it
+        # (the request's `netlist` and the bench's `.include` are relative paths).
+        assert os.path.basename(request) == f"request_{tag}.json", request
+        assert os.path.dirname(request) != BENCHES, "a probe ran a committed file in place"
+        assert set(s["inputs"][1:]) <= set(handed["beside"]), handed["beside"]
+        got, c = handed["content"], json.load(open(committed))
+        corners = got["corners"]
+        assert [p["name"] for p in corners["process"]] == [
+            p["name"] for p in c["corners"]["process"] if p["name"].endswith("tt")], corners
+        assert corners["supply_v"] == {k: [1.2] for k in c["corners"]["supply_v"]}, corners
+        assert corners["temperature_c"] == [27], corners
+        if variant == "envbackend":
+            assert "backend" not in got, got
+        else:
+            assert got["backend"] == "local", got
+        assert "batch" not in got, got
+        assert got["options"].get("keep_artifacts") is True, got["options"]
+        # ... and nothing else differs from the committed request.
+        def fields(d):
+            return {k: v for k, v in d.items() if k not in ("corners", "backend", "batch", "options")}
+        def options(d):
+            return {k: v for k, v in d["options"].items() if k != "keep_artifacts"}
+        assert fields(got) == fields(c) and options(got) == options(c), \
+            "more than the corner grid and the backend changed"
+    # The record pins the bytes `klt pex` read, and archives the committed inputs.
+    assert open(f"{rec}/request_{tag}.json.sha256").read().strip() == handed["sha256"], tag
+    for f in s["inputs"]:
+        assert os.path.isfile(os.path.join(rec, f)), f"not archived with the record: {f}"
+        assert open(f"{rec}/{f}", "rb").read() == open(f"{BENCHES}/{f}", "rb").read(), f
+
+r = json.load(open(f"{rec}/record.json"))
+tags = [leg if mode == "delta" else f"{leg}.{v}" for leg, v in runs]
+assert r["mode"] == mode and r["legs"] == legset, r
+assert r["reports"] == sorted(f"{t}.pex.report.json" for t in tags), r["reports"]
 assert all(os.path.isfile(os.path.join(rec, f)) for f in r["reports"]), r["reports"]
-assert set(r["link_extraction"]) == set(ex), r["link_extraction"]
-for name in ex:
-    want = hashlib.sha256(open(f"{tree}/layout/pex/benches/request_link_{name}.json", "rb").read()).hexdigest()
-    got = open(f"{rec}/request_{name}.json.sha256").read().strip()
-    assert got == want, (name, got, want)
-    for f in (f"request_link_{name}.json", f"tb_link_{name}.cir"):
-        assert os.path.isfile(os.path.join(rec, f)), f
-assert os.path.isfile(os.path.join(rec, "link.dut.spice"))
-assert not os.path.exists(os.path.join(rec, "aib_io_tx.pex.report.json")), "a pin leg ran"
+assert ("link_extraction" in r) == (legset in ("links", "all")), sorted(r)
+assert set(r["request_modifications"]) == (
+    {"_comment", "named", "envbackend"} if mode == "probe" else {"_comment", "named"}), \
+    r["request_modifications"]
+# ... and nothing of a leg outside this leg set is in it.
+archived = {f for f in os.listdir(rec) if f.startswith("request_") or f.endswith((".cir", ".spice"))}
+assert archived == ({f for leg in legs for f in spec(leg)["inputs"]}
+                    | {f"request_{t}.json.sha256" for t in tags}), sorted(archived)
 PY
-  }
-  want "each klt pex call and the record match the link-leg contract" link_contract
-fi
+}
+
+for legset in pins links all; do
+  ctx="delta ${legset}"
+  echo "  ${ctx}"
+  run_pex delta "${legset}"
+  check "${ctx}: exit code is 0" "${rc}" "0"
+  check "${ctx}: exactly one record directory was written" "${#records[@]}" "1"
+  if (( ${#records[@]} == 1 )); then
+    REC="${records[0]}"
+    want "${ctx}: each klt pex call and the record match the in-place contract" \
+      leg_contract delta "${legset}"
+  fi
+done
+
+# --- 5. `probe`: one rewritten, staged request per leg and variant ---------------------
+echo "case 5: probe pins, links and all"
+for legset in pins links all; do
+  ctx="probe ${legset}"
+  echo "  ${ctx}"
+  run_pex probe "${legset}"
+  check "${ctx}: exit code is 0" "${rc}" "0"
+  check "${ctx}: exactly one record directory was written" "${#records[@]}" "1"
+  if (( ${#records[@]} == 1 )); then
+    REC="${records[0]}"
+    want "${ctx}: each klt pex call and the record match the staged-request contract" \
+      leg_contract probe "${legset}"
+  fi
+done
 
 echo
 if [[ "${FAILED}" -eq 0 ]]; then echo "test_run_pex.sh: OK"; else echo "test_run_pex.sh: FAILED" >&2; fi

@@ -10,14 +10,18 @@ to discover otherwise.
 import hashlib
 import json
 import os
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 import delta_tables as dt  # noqa: E402
 import gen_pex_benches as g  # noqa: E402
+import t24_reference_probe as probe  # noqa: E402
 
 DELTA_RECORD = "20261210T210852Z"       # the pin legs' 45-corner delta campaign
 LINK_RECORD = "20261213T064802Z"        # the link legs' 45-corner delta campaign
@@ -40,6 +44,113 @@ def _lvs_reference():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def _include_target(ln: str):
+    parts = ln.split(";", 1)[0].strip().split(None, 1)
+    if len(parts) != 2 or parts[0].lower() not in (".include", ".inc"):
+        return None
+    rest = parts[1].strip()
+    if rest and rest[0] in "\"'":
+        end = rest.find(rest[0], 1)
+        return rest[1:end] if end > 1 else None
+    return rest.split()[0] if rest else None
+
+
+def _source_cards_and_includes(text: str) -> tuple[list[str], list[str]]:
+    """Collect top-level V/B cards with their verbatim continuation lines."""
+    sources, includes = [], []
+    depth = 0
+    source_lines = None
+    for line in text.splitlines():
+        content = line.lstrip()
+        if not content or content.startswith(("*", "$", "//")):
+            continue
+        if content.startswith("+"):
+            if source_lines is not None:
+                source_lines.append(line)
+            continue
+
+        source_lines = None
+        head = content.split(None, 1)[0].partition(";")[0].lower()
+        if head == ".subckt":
+            depth += 1
+        elif head == ".ends":
+            depth = max(depth - 1, 0)
+        elif depth == 0:
+            if head.startswith(("v", "b")):
+                source_lines = [line]
+                sources.append(source_lines)
+            elif head in (".include", ".inc"):
+                includes.append(line)
+    return ["\n".join(lines) for lines in sources], includes
+
+
+def _schematic_cards(path: Path) -> tuple:
+    cards, unresolved, seen = [], [], set()
+    root_dir = path.resolve().parent
+
+    def walk(p: Path) -> None:
+        resolved = p.resolve()
+        if resolved in seen:
+            return
+        seen.add(resolved)
+        sources, includes = _source_cards_and_includes(resolved.read_text())
+        cards.extend(sources)
+        for line in includes:
+            inc = _include_target(line)
+            if inc is None:
+                unresolved.append(f"{resolved.name}: {line.strip()}")
+                continue
+            target = resolved.parent / inc
+            if not target.is_file():
+                target = root_dir / inc
+            if target.is_file():
+                walk(target)
+            else:
+                unresolved.append(f"{resolved.name}: {inc}")
+
+    walk(path)
+    return cards, unresolved
+
+
+def _cards_carried(cards: list, bench: str, unresolved=()) -> tuple:
+    if unresolved:
+        return False, f"unresolved .include: {unresolved}"
+    if not cards:
+        return False, "no V*/B* cards found in schematic bench"
+    generated, _ = _source_cards_and_includes(bench)
+    missing = [card for card in cards if card not in generated]
+    return not missing, f"missing: {missing}"
+
+
+def _probe_controls(top: str) -> list:
+    sample = (
+        f".SUBCKT {top} PAD\n"
+        "CPAD PAD vsubs 90f\n"
+        "Rvsubs_dctie vsubs 0 1e+12\n"
+        f".ENDS {top}\n"
+    )
+    bodies = probe.benches(top)
+    controls = []
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        net = work / "net.cir"
+
+        def fake_run(cmd, **_kwargs):
+            lines = Path(cmd[-1]).read_text().splitlines()
+            start = lines.index(".control")
+            end = lines.index(".endc", start)
+            controls.append(lines[start:end + 1])
+            return subprocess.CompletedProcess(cmd, 0, "ctot = 1.0\ncpad = 0.5\n", "")
+
+        with mock.patch.object(probe.subprocess, "run", side_effect=fake_run):
+            for bench_name, _how, tie, nocap in probe.CASES:
+                net.write_text(probe.netlist_text(sample, top, tie, nocap))
+                body = bodies[bench_name.split(",")[0]]
+                for vpf in probe.BIASES:
+                    probe.simulate(work, net, body, top, vpf)
+    return controls
 
 
 def main() -> int:
@@ -223,11 +334,15 @@ def main() -> int:
                 check(f"{name}: request {key} is {spec['family']}'s own", req.get(key) == base[key])
         check(f"{name}: osdi_preload is the family's own",
               req["options"]["osdi_preload"] == base["options"]["osdi_preload"])
-        cards = [ln for ln in (ROOT / spec["bench"]).read_text().splitlines()
-                 if ln.split() and ln.split()[0][0].upper() in "VB"]
+        cards, unresolved = _schematic_cards(ROOT / spec["bench"])
+        ok, detail = _cards_carried(cards, bench, unresolved)
         check(f"{name}: every supply, driver and probe of the schematic bench is carried verbatim",
-              all(ln in bench.splitlines() for ln in cards),
-              f"missing: {[ln for ln in cards if ln not in bench.splitlines()]}")
+              ok, detail)
+        if name == "channel_eye":
+            body = (ROOT / "sim/channel-eye/tb_body.inc").read_text()
+            body_cards, _ = _source_cards_and_includes(body)
+            check("channel_eye: schematic walk includes every top-level source in tb_body.inc",
+                  bool(body_cards) and all(card in cards for card in body_cards))
         # The fleet packs LINK_UNITS_PER_JOB corners per job only while the
         # request's timeout stays under its ceiling (gen_channel_eye.py).
         t = req["options"]["timeout_s"]
@@ -238,6 +353,22 @@ def main() -> int:
         check(f"{name}: PVT-FULL, 45 corners", n == 45, f"{n} corners")
         check(f"{name}: backend batch", req.get("backend") == "batch")
         check(f"{name}: capacity_wait_s 600", (req.get("batch") or {}).get("capacity_wait_s") == 600)
+
+    driver = "Bdrive out 0 V = v(in)"
+    continued = driver + "\n+ * 0.5"
+    continued_cards, _ = _source_cards_and_includes(continued)
+    check("an empty schematic card list fails the link card comparison",
+          not _cards_carried([], driver)[0])
+    check("an unresolved schematic .include fails the link card comparison",
+          not _cards_carried([driver], driver, ["tb.cir: missing.inc"])[0])
+    check("a changed driver expression fails the link card comparison",
+          not _cards_carried([driver], "Bdrive out 0 V = v(ref)")[0])
+    check("a matching continued driver passes the link card comparison",
+          _cards_carried(continued_cards, continued)[0])
+    check("a schematic-only driver continuation fails the link card comparison",
+          not _cards_carried(continued_cards, driver)[0])
+    check("a generated-only driver continuation fails the link card comparison",
+          not _cards_carried([driver], continued)[0])
 
     # 12. The split must preserve every DC measurement, including partial evidence
     #     such as data-pin capacitance while the clock-pin sweep is outstanding.
@@ -359,6 +490,39 @@ def main() -> int:
     check("a changed delta row changes the tables",
           dt.tables(record, {"aib_io_rx": {"report": changed, "limits": rx["limits"]},
                              "aib_io_tx": legs["aib_io_tx"]}) != want)
+
+    for top in probe.MEASURED:
+        req = json.loads((HERE / f"benches/request_dc_static_{top}.json").read_text())
+        ac, ctot = g.gen_common.cap_ac("vacp")
+        _, cpad = g.gen_common.cap_ac(f"v.{probe.MEASURED[top].lower()}.vsense")
+        ac_cmd = f"{ac['kind']} {ac['args']}"
+        cap_steps = {s["alter"]["Vpf"]: s for s in req["analysis_steps"]
+                     if s["name"].startswith("cap_")}
+        check(f"t24_reference_probe {top}: committed pin request matches shared cap_ac at all 3 biases",
+              set(cap_steps) == set(probe.BIASES)
+              and all(s["analysis"] == ac
+                      and [m["expr"] for m in s["measurements"]] == [ctot]
+                      for s in cap_steps.values()))
+        controls = _probe_controls(top)
+        check(f"t24_reference_probe {top}: emits shared cap_ac across all 12 case/bias decks",
+              len(controls) == len(probe.CASES) * len(probe.BIASES)
+              and all(ac_cmd in ctrl
+                      and f"let ctot = {ctot}" in ctrl
+                      and f"let cpad = {cpad}" in ctrl
+                      for ctrl in controls))
+        with mock.patch.object(g.gen_common, "CAP_AC_MHZ", 400):
+            ac400, ctot400 = g.gen_common.cap_ac("vacp")
+            _, cpad400 = g.gen_common.cap_ac(f"v.{probe.MEASURED[top].lower()}.vsense")
+            ac400_cmd = f"{ac400['kind']} {ac400['args']}"
+            controls400 = _probe_controls(top)
+        check(f"t24_reference_probe {top}: follows CAP_AC_MHZ=400 in sweep and both conversions",
+              len(controls400) == len(probe.CASES) * len(probe.BIASES)
+              and all(ac400_cmd in ctrl
+                      and f"let ctot = {ctot400}" in ctrl
+                      and f"let cpad = {cpad400}" in ctrl
+                      and not any("500meg" in ln or "500e6" in ln for ln in ctrl)
+                      for ctrl in controls400),
+              f"expected {ac400_cmd!r} and 400e6 in both expressions")
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0

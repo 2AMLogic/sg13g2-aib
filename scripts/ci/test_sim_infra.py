@@ -581,6 +581,131 @@ class LaneControlBenchTests(unittest.TestCase):
                 self.assertNotIn(f"{lane} lane", lines)
 
 
+class TxSkewControlBenchTests(unittest.TestCase):
+    """sim/mc/gen_mc.py derives the T-13 / T-14 negative controls from their nominal benches (#586)."""
+
+    EDIT_TAG = " ; stimulus edited"
+
+    def setUp(self):
+        import shutil
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        import gen_mc
+        self.mc = gen_mc
+        self.shutil = shutil
+
+    def stimulus_edit(self, row: str) -> tuple:
+        text = (self.mc.HERE / self.mc.ROWS[row]["netlist"]).read_text()
+        cards = [ln + "\n" for ln in text.splitlines() if ln.startswith("Vpa ")]
+        self.assertEqual(len(cards), 1, row)
+        return cards[0], cards[0].rstrip("\n") + self.EDIT_TAG + "\n"
+
+    def scratch(self, root: Path, **edits: tuple) -> Path:
+        for row in self.mc.TX_CTL:
+            text = (self.mc.HERE / self.mc.ROWS[row]["netlist"]).read_text()
+            for old, new in edits.get(row, ()):
+                self.assertEqual(text.count(old), 1, old)
+                text = text.replace(old, new)
+            (root / self.mc.ROWS[row]["netlist"]).write_text(text)
+        return root
+
+    def scratch_mc_dir(self, root: Path) -> Path:
+        for pattern in ("*.cir", "*.inc", "*.json"):
+            for src in self.mc.HERE.glob(pattern):
+                self.shutil.copy2(src, root / src.name)
+        cw = root / "capture_window"
+        cw.mkdir()
+        for src in (self.mc.HERE / "capture_window").glob("*.json"):
+            self.shutil.copy2(src, cw / src.name)
+        return root
+
+    def test_outputs_include_tx_controls_matching_committed_bytes(self):
+        outs = self.mc.outputs()
+        for row in self.mc.TX_CTL:
+            ctl_path = self.mc.HERE / self.mc.ROWS[row]["ctl_netlist"]
+            self.assertIn(ctl_path, outs, row)
+            self.assertEqual(outs[ctl_path], ctl_path.read_text(), row)
+            self.assertEqual(self.mc.tx_ctl(row), ctl_path.read_text(), row)
+
+    def test_stimulus_edit_triggers_stale_check_and_propagates_on_regeneration(self):
+        edits = {row: self.stimulus_edit(row) for row in self.mc.TX_CTL}
+        with tempfile.TemporaryDirectory() as t:
+            here = self.scratch_mc_dir(Path(t))
+            before_ctl = {
+                row: (here / self.mc.ROWS[row]["ctl_netlist"]).read_text()
+                for row in self.mc.TX_CTL
+            }
+            for row, (old, new) in edits.items():
+                nom_path = here / self.mc.ROWS[row]["netlist"]
+                nom_text = nom_path.read_text()
+                self.assertEqual(nom_text.count(old), 1, row)
+                nom_path.write_text(nom_text.replace(old, new))
+
+            with mock.patch.object(self.mc, "HERE", here):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    rc = self.mc.gen_common.write_or_check(self.mc.outputs(), ["--check"])
+                self.assertEqual(rc, 1)
+                stale_lines = err.getvalue().splitlines()
+                self.assertEqual(len(stale_lines), len(self.mc.TX_CTL), stale_lines)
+                for row in self.mc.TX_CTL:
+                    ctl_name = self.mc.ROWS[row]["ctl_netlist"]
+                    self.assertTrue(any(ctl_name in ln for ln in stale_lines), stale_lines)
+                    self.assertEqual((here / ctl_name).read_text(), before_ctl[row], row)
+
+                rc = self.mc.gen_common.write_or_check(self.mc.outputs(), [])
+                self.assertEqual(rc, 0)
+                err2 = io.StringIO()
+                with contextlib.redirect_stderr(err2):
+                    rc2 = self.mc.gen_common.write_or_check(self.mc.outputs(), ["--check"])
+                self.assertEqual(rc2, 0)
+                self.assertEqual(err2.getvalue(), "")
+
+            for row, (old, new) in edits.items():
+                with self.subTest(row=row):
+                    header, pad = self.mc.TX_CTL[row]
+                    nom_lines = (here / self.mc.ROWS[row]["netlist"]).read_text().splitlines()
+                    ctl_text = (here / self.mc.ROWS[row]["ctl_netlist"]).read_text()
+                    ctl_lines = ctl_text.splitlines()
+                    self.assertIn(new, ctl_text)
+                    self.assertNotIn(old, ctl_text)
+                    self.assertEqual(ctl_lines[0], header)
+                    self.assertEqual(ctl_lines[1:-1], nom_lines[1:])
+                    self.assertEqual(ctl_lines[-1], f"Cdeg {pad} 0 2p")
+
+    def test_a_moved_anchor_stops_the_generator_naming_the_control(self):
+        for row in self.mc.TX_CTL:
+            netlist = self.mc.ROWS[row]["netlist"]
+            ctl_name = self.mc.ROWS[row]["ctl_netlist"]
+            _, pad = self.mc.TX_CTL[row]
+            esd_lines = [
+                ln + "\n"
+                for ln in (self.mc.HERE / netlist).read_text().splitlines()
+                if not ln.lstrip().startswith("*")
+                and (tok := ln.split())
+                and tok[0][0] in "Xx"
+                and tok[-1] == "aib_pad_esd"
+                and tok[1] == pad
+            ]
+            self.assertEqual(len(esd_lines), 1, row)
+            esd_card = esd_lines[0]
+            cases = (
+                ("renamed header", (f"* {netlist} -- ", f"* {netlist[:-4]}_bench.cir -- "), "matched 0 times"),
+                ("displaced header prefix", (f"* {netlist} -- ", f"* previously * {netlist} -- "), "matched 0 times"),
+                ("renamed degraded pad", (esd_card, esd_card.replace(f" {pad} ", " pad_other ", 1)), "matched 0 times"),
+                ("commented degraded pad", (esd_card, f"* {esd_card}"), "matched 0 times"),
+                ("duplicate degraded pad", (esd_card, esd_card * 2), "matched 2 times"),
+                ("existing Cdeg card", (esd_card, f"{esd_card}Cdeg {pad} 0 1p\n"), "already defines Cdeg"),
+                ("embedded .end card", (esd_card, f"{esd_card}.end\n"), "contains .end"),
+            )
+            for label, edit, expected in cases:
+                with self.subTest(row=row, case=label), tempfile.TemporaryDirectory() as t:
+                    here = self.scratch(Path(t), **{row: (edit,)})
+                    with mock.patch.object(self.mc, "HERE", here), self.assertRaises(SystemExit) as cm:
+                        self.mc.tx_ctl(row)
+                    self.assertIn(ctl_name, str(cm.exception))
+                    self.assertIn(expected, str(cm.exception))
+
+
 class PerCornerNativeWindowTests(unittest.TestCase):
     """sim/mc/gen_per_corner.py checks `klt sim`'s native per-corner windows and the bound
     grade block of `record.json` against what it computes from the same draws (#518, DR-0037).

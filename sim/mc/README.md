@@ -45,8 +45,9 @@ graded margin (`limit − |mean| − 7 × upper_sigma`, DR-0037).
 ## Method
 
 `gen_mc.py` writes one nominal and one negative-control `klt sim` request per row, the
-T-10 control bench `tb_t10_ctl.cir`, the T-15 / T-16 control benches `tb_t1{5,6}_ctl.cir` and the
-T-15 / T-16 control sizing sweep (`--check` for staleness; CI runs it). The T-13 / T-14 control decks `tb_t1{3,4}_ctl.cir` are hand-maintained: `--check` does not cover them. Each request is the
+T-10 control bench `tb_t10_ctl.cir`, the T-13 / T-14 control benches `tb_t1{3,4}_ctl.cir`,
+the T-15 / T-16 control benches `tb_t1{5,6}_ctl.cir` and the
+T-15 / T-16 control sizing sweep (`--check` for staleness; CI runs it). Each request is the
 45-corner PVT-FULL grid of `sim/pvt_full.py` with `mos_<corner>_mismatch` process sections (the
 PDK's per-instance mismatch sections), `monte_carlo.vary: mismatch`, a recorded seed, and goes to
 the batch fleet; the negative control is a bench copy of the cell with a seeded degradation. The
@@ -219,6 +220,13 @@ yield half-width requires 183 pooled samples. DR-0019 gives the separate uncerta
 on per-corner sigma distance and the basis for sizing a future per-corner campaign. Negative control: an extra 2 pF on one pad (`tb_t13_ctl.cir`,
 `tb_t14_ctl.cir`, not design evidence), 0 of 900 pass, detected. Both ran on the batch fleet
 (`--wait-for-capacity 600`); job ids are in each `record.json`.
+
+`tb_t13_ctl.cir` and `tb_t14_ctl.cir` are generated from their nominal benches, not kept as
+hand-edited copies (#586): `gen_mc.py` replaces the header's first line and appends the 2 pF
+pad load (`Cdeg padb 0 2p` in T-13, `Cdeg pada 0 2p` in T-14); the rest is copied verbatim.
+A stimulus edit therefore reaches the control on regeneration, and one that is not regenerated
+fails `gen_mc.py --check` on the control instead of moving the yield comparison by something
+other than the seeded defect.
 
 **Results: both fail the 7-sigma gate** (no draw is outside the limit; the row fails on the tail). T-13: mean +2.5 ps,
 sigma 6.2 ps, sigma-to-spec 6.08 (lower bound 5.79) against 7, worst draw 18.3 ps. T-14: mean +1.0 ps, sigma 3.3 ps,
