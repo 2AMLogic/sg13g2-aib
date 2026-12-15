@@ -10,10 +10,13 @@
 #                                        (records/20261210T210852Z is the pin-leg campaign)
 #
 # `probe` and `delta` name their legs with a second argument:
-#   pins   the two dc-static pin legs, one extracted --top each (the default)
-#   links  the two link families (channel-eye, clock-path): every drawn cell in one
-#          multi-top run, `--top` being repeatable since klt 0.10.0
-#   all    both sets, in that order
+#   pins    the two dc-static pin legs, one extracted --top each (the default)
+#   links   the two link families (channel-eye, clock-path): every drawn cell in one
+#           multi-top run, `--top` being repeatable since klt 0.10.0
+#   column  the T-15 column-skew leg (#541): the 24 drawn slots of the I/O column on
+#           their composed rails, every drawn cell in one multi-top run, the feed and the
+#           switching pattern set by the request's analysis steps
+#   all     all three sets, in that order
 # Each mode writes ONE append-only record under layout/pex/records/<UTC>/ and refuses
 # to overwrite an existing one. `extract` and `probe` are single-unit local runs (one
 # extraction each, and for `probe` one corner), which is what the host rules allow to
@@ -36,10 +39,10 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../.." && pwd)"
-MODE="${1:?usage: run_pex.sh extract|probe|delta [pins|links|all]}"
+MODE="${1:?usage: run_pex.sh extract|probe|delta [pins|links|column|all]}"
 case "${MODE}" in extract|probe|delta) ;; *) echo "run_pex.sh: unknown mode '${MODE}'" >&2; exit 2 ;; esac
 LEGSET="${2:-pins}"
-case "${LEGSET}" in pins|links|all) ;; *) echo "run_pex.sh: unknown leg set '${LEGSET}' (pins, links or all)" >&2; exit 2 ;; esac
+case "${LEGSET}" in pins|links|column|all) ;; *) echo "run_pex.sh: unknown leg set '${LEGSET}' (pins, links, column or all)" >&2; exit 2 ;; esac
 if [[ "${MODE}" == "extract" && "$#" -ge 2 ]]; then
   echo "run_pex.sh: extract takes no leg set" >&2; exit 2; fi
 
@@ -87,12 +90,16 @@ load_single_top_args() {
 
 # --- the legs -----------------------------------------------------------------
 PIN_LEGS=(aib_io_tx aib_io_rx)
-LINK_LEGS=(channel_eye clock_path)
+FAMILY_LEGS=(channel_eye clock_path)
+COLUMN_LEGS=(column_skew)
+# Every leg extracted in one multi-top run: the families and the column leg alike.
+LINK_LEGS=("${FAMILY_LEGS[@]}" "${COLUMN_LEGS[@]}")
 LEGS=()
 case "${LEGSET}" in
-  pins)  LEGS=("${PIN_LEGS[@]}") ;;
-  links) LEGS=("${LINK_LEGS[@]}") ;;
-  all)   LEGS=("${PIN_LEGS[@]}" "${LINK_LEGS[@]}") ;;
+  pins)   LEGS=("${PIN_LEGS[@]}") ;;
+  links)  LEGS=("${FAMILY_LEGS[@]}") ;;
+  column) LEGS=("${COLUMN_LEGS[@]}") ;;
+  all)    LEGS=("${PIN_LEGS[@]}" "${FAMILY_LEGS[@]}" "${COLUMN_LEGS[@]}") ;;
 esac
 is_link() { local leg; for leg in "${LINK_LEGS[@]}"; do [[ "${leg}" == "$1" ]] && return 0; done; return 1; }
 leg_request() { if is_link "$1"; then echo "${HERE}/benches/request_link_$1.json"; else echo "${HERE}/benches/request_dc_static_$1.json"; fi; }
@@ -255,9 +262,12 @@ fi
 # host paths out of every JSON report before the record is committed (#437)
 python3 -I "${ROOT}/sim/harness/write_record.py" "${REC}" --scrub-only
 
-python3 -I - "${REC}" "${MODE}" "${KLT_VERSION}" "${LAYOUT}" "${LEGSET}" "${EX}" <<'PY'
+# The multi-top legs among those that ran, for the record's link_extraction block.
+RAN_LINKS=()
+for leg in "${LEGS[@]}"; do is_link "${leg}" && RAN_LINKS+=("${leg}"); done
+python3 -I - "${REC}" "${MODE}" "${KLT_VERSION}" "${LAYOUT}" "${LEGSET}" "${EX}" "$(IFS=,; echo "${RAN_LINKS[*]-}")" <<'PY'
 import hashlib, json, os, sys
-rec, mode, klt_version, layout, legset, extraction_json = sys.argv[1:7]
+rec, mode, klt_version, layout, legset, extraction_json, link_legs = sys.argv[1:8]
 link = json.load(open(extraction_json))["links"]
 record = {
     "record": "pex",
@@ -289,18 +299,19 @@ if mode != "extract":
            {"named": {"backend": "batch, as committed",
                       "flags": "--wait-for-capacity 600 --max-units-per-job 3"}}),
     }
-    if legset in ("links", "all"):
-        # What the link legs' extraction took on the command line, from the
+    ran_links = [name for name in link_legs.split(",") if name]
+    if ran_links:
+        # What the multi-top legs' extraction took on the command line, from the
         # generated benches/extraction.json: one --top per drawn cell, one --pins
         # set for all of them, and no --tie-declared-pins (single-top by
         # construction; see run_pex.sh, extract_args_link).
         record["link_extraction"] = {
-            name: {"tops": spec["tops"], "pins": spec["pins"],
-                   "rows": spec["rows"],
-                   "flags": " ".join(f"--top {t}" for t in spec["tops"])
-                            + " --pins " + ",".join(spec["pins"])
+            name: {"tops": link[name]["tops"], "pins": link[name]["pins"],
+                   "rows": link[name]["rows"],
+                   "flags": " ".join(f"--top {t}" for t in link[name]["tops"])
+                            + " --pins " + ",".join(link[name]["pins"])
                             + " --rename-declared-pins"}
-            for name, spec in link.items()}
+            for name in ran_links}
 for name in record["reports"]:
     r = json.load(open(os.path.join(rec, name)))
     e = r.get("extraction") or {}

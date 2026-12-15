@@ -1,0 +1,125 @@
+{
+  "_comment": "Measured on the stream by column_rail_probe.py --write-plan; gen_pex_benches.py builds the column_skew leg from it and --check fails when layout_sha256 is no longer the stream's",
+  "layout_sha256": "d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+  "klt_version": "0.10.0",
+  "pitch_um": 55.0,
+  "slots": [
+    {
+      "slot": 0,
+      "wire": "D0",
+      "attach_x_um": 27.5
+    },
+    {
+      "slot": 1,
+      "wire": "D1",
+      "attach_x_um": 82.5
+    },
+    {
+      "slot": 2,
+      "wire": "D2",
+      "attach_x_um": 137.5
+    },
+    {
+      "slot": 3,
+      "wire": "D3",
+      "attach_x_um": 192.5
+    },
+    {
+      "slot": 4,
+      "wire": "D4",
+      "attach_x_um": 247.5
+    },
+    {
+      "slot": 5,
+      "wire": "D5",
+      "attach_x_um": 302.5
+    },
+    {
+      "slot": 6,
+      "wire": "D6",
+      "attach_x_um": 357.5
+    },
+    {
+      "slot": 7,
+      "wire": "D7",
+      "attach_x_um": 412.5
+    },
+    {
+      "slot": 8,
+      "wire": "D8",
+      "attach_x_um": 467.5
+    },
+    {
+      "slot": 9,
+      "wire": "D9",
+      "attach_x_um": 522.5
+    },
+    {
+      "slot": 10,
+      "wire": "D10",
+      "attach_x_um": 577.5
+    },
+    {
+      "slot": 11,
+      "wire": "CLK|CLKB",
+      "attach_x_um": 660.0
+    },
+    {
+      "slot": 13,
+      "wire": "D11",
+      "attach_x_um": 742.5
+    },
+    {
+      "slot": 14,
+      "wire": "D12",
+      "attach_x_um": 797.5
+    },
+    {
+      "slot": 15,
+      "wire": "D13",
+      "attach_x_um": 852.5
+    },
+    {
+      "slot": 16,
+      "wire": "D14",
+      "attach_x_um": 907.5
+    },
+    {
+      "slot": 17,
+      "wire": "D15",
+      "attach_x_um": 962.5
+    },
+    {
+      "slot": 18,
+      "wire": "D16",
+      "attach_x_um": 1017.5
+    },
+    {
+      "slot": 19,
+      "wire": "D17",
+      "attach_x_um": 1072.5
+    },
+    {
+      "slot": 20,
+      "wire": "D18",
+      "attach_x_um": 1127.5
+    },
+    {
+      "slot": 21,
+      "wire": "D19",
+      "attach_x_um": 1182.5
+    },
+    {
+      "slot": 22,
+      "wire": "SP0",
+      "attach_x_um": 1237.5
+    },
+    {
+      "slot": 23,
+      "wire": "SP1",
+      "attach_x_um": 1292.5
+    }
+  ],
+  "rail_width_um": 1.8896363636363636,
+  "metal3_sheet_ohm_sq": 0.088
+}
