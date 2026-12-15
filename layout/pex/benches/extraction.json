@@ -138,6 +138,30 @@
       "rows": [
         "T-17"
       ]
+    },
+    "column_skew": {
+      "tops": [
+        "aib_io_tx",
+        "aib_io_rx",
+        "aib_io_tx_clk",
+        "aib_io_rx_clk"
+      ],
+      "pins": [
+        "DIN",
+        "DIN$1",
+        "OE",
+        "DOUT",
+        "DOUT$1",
+        "PAD",
+        "PAD$1",
+        "PD",
+        "PUN",
+        "VDDIO",
+        "VSS"
+      ],
+      "rows": [
+        "T-15"
+      ]
     }
   }
 }

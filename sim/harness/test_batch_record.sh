@@ -22,12 +22,10 @@
 # designed abort, issue #276) leaves no record directory behind and keeps the aborted
 # run's klt.stderr outside records/, and `--allow-empty-rows` (#281) is what lets a leg
 # ungraded by construction -- dc-static's esd-diode -- write its deliberately empty rows.
-# Cases 11 and 12 tell apart the two exit-4 reports that differ in nothing a count can see
-# (#526): a corner carrying a `batch_job_failed` diagnostic never ran -- the batch job failed
-# before any simulation -- and writes no record (exit 6, work dir kept), while the same
-# all-error shape with an ordinary measurement error ran an engine and is still a result.
+# Exit-4 batch diagnostic classification (`batch_job_failed`, `lost_shard` vs ordinary errors,
+# #526, #570) is tested in scripts/ci/test_sim_infra.py (BatchRecordExit4Tests).
 #
-# Cases 13 to 17 cover the narrowly scoped single-corner local path (`--backend local`,
+# Cases 11 to 15 cover the narrowly scoped single-corner local path (`--backend local`,
 # used by sim/esd-transient/run_esd_transient.sh for T-25, #573): dry-run configuration and
 # flag validation, local-only simulator arguments, complete T-25 record matching the
 # committed record (plus scrubbed plain report.json), acceptance of a measured limit failure
@@ -363,90 +361,8 @@ PY
   rm -rf "${FAM}/records"
 fi
 
-# --- 11. a batch job that failed before running is not a result (#526) ------------------
-echo "case 11: klt exit 4 with batch_job_failed corners (the batch job failed before running)"
-# klt reports a job that failed before any simulation ran as exit 4 with every corner an error:
-# the same exit code and the same all-error shape as a genuine unmeasurable result, which ran
-# an engine and is still a result (case 12). Only the per-corner diagnostic tells them apart
-# (sim_remote._unrun_corner_report: status error, engine_exit_code null, runtime_s 0.0, one
-# batch_job_failed diagnostic), so the two reports differ in nothing but that.
-python3 -I - "${SRC_REC}/report.json.gz" "${TMP}" <<'PY'
-import gzip, json, sys
-rep = json.load(gzip.open(sys.argv[1], "rt"))
-def errored(corner, code, message, engine_exit_code, runtime_s):
-    c = json.loads(json.dumps(corner))
-    c.update(status="error", engine_exit_code=engine_exit_code, runtime_s=runtime_s)
-    c["diagnostics"] = [{"severity": "error", "code": code, "message": message}]
-    for m in c["measurements"]:
-        m.update(status="error", value=None, margin=None)
-    return c
-def report(corners):
-    out = dict(rep, corners=corners)
-    out["errored"] = sum(c["status"] == "error" for c in corners)
-    out["passed"] = len(corners) - out["errored"]
-    out["status"] = "error" if out["passed"] == 0 else "fail"
-    return out
-FAILED = ("batch_job_failed", "batch job klt-sim-abc finished 'failed' without a usable report")
-docs = {
-    "unrun.json.gz": report([errored(c, *FAILED, None, 0.0) for c in rep["corners"]]),
-    # one failed shard of the 15 (--max-units-per-job 3): a partial grid is not a result either
-    "partly-unrun.json.gz": report([errored(c, *FAILED, None, 0.0) for c in rep["corners"][:3]]
-                                   + rep["corners"][3:]),
-    # every corner ran ngspice and could not measure: an ordinary error, still a result
-    "ran-errored.json.gz": report([errored(c, "missing_include", "could not open tb_clock_path.cir", 1, 0.5)
-                                   for c in rep["corners"]]),
-}
-for name, doc in docs.items():
-    with gzip.open(f"{sys.argv[2]}/{name}", "wt") as f:
-        json.dump(doc, f)
-PY
-unrun_is_refused() {  # unrun_is_refused <report>: exit 6, no record directory, the work dir kept
-  local what="${1##*/}" rc workdir
-  # a regressed guard leaves a record behind, and the next run would then collide with it on
-  # the one-second STAMP (exit 4) instead of reporting its own behaviour
-  rm -rf "${FAM}/records"
-  rc="$(STUB_RC=4 STUB_REPORT="$1" run_harness)"
-  check "${what}: exit code is 6" "${rc}" "6"
-  check "${what}: no record directory is left behind" "$(latest_record)" ""
-  want "${what}: the error says the batch job failed before running" \
-    grep -q 'batch job failed before running; no record written' "${TMP}/stderr"
-  want "${what}: the retry line names the work dir and resume flag" \
-    grep -q 'TESTFAM_WORK=.* TESTFAM_RESUME=1' "${TMP}/stderr"
-  workdir="$(sed -n 's/.*TESTFAM_WORK=\([^ ]*\) .*/\1/p' "${TMP}/stderr" | tail -1)"
-  want "${what}: the work dir survives for the retry" test -d "${workdir}"
-}
-unrun_is_refused "${TMP}/unrun.json.gz"
-unrun_is_refused "${TMP}/partly-unrun.json.gz"
-
-# --- 12. a genuine exit 4 (an engine ran, nothing could be measured) is a result --------
-echo "case 12: klt exit 4 with ordinary measurement errors still records"
-rm -rf "${FAM}/records"
-rc="$(STUB_RC=4 STUB_REPORT="${TMP}/ran-errored.json.gz" run_harness)"
-check "exit code is 0" "${rc}" "0"
-REC4="$(latest_record)"
-if [[ -z "${REC4}" ]]; then
-  fail "an unmeasurable run is still a record"
-else
-  ok "an unmeasurable run is still a record"
-  check "klt_exit_code is recorded" \
-    "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["klt_exit_code"])' "${REC4}/record.json")" "4"
-  # shellcheck disable=SC2317  # invoked indirectly, through want() below
-  rows_are_all_error() { python3 -I - "${REC4}" <<'PY'
-import json, sys
-rows = json.loads(open(f"{sys.argv[1]}/record.json").read())["rows"]
-assert rows, rows
-# the very shape that must not be the discriminator: every row all-error, nothing passed
-assert all(r["verdict"] == "fail" and r["pass"] == 0 and r["fail"] == 0 and r["error"] > 0
-           for r in rows.values()), rows
-PY
-  }
-  want "every row is an all-error fail, and it is a record: the diagnostic was the discriminator" \
-    rows_are_all_error
-  rm -rf "${FAM}/records"
-fi
-
-# --- 13. the esd-transient entry point and --backend local flag checks (#573) -----------
-echo "case 13: the esd-transient entry point (--dry-run) and --backend local validation"
+# --- 11. the esd-transient entry point and --backend local flag checks (#573) -----------
+echo "case 11: the esd-transient entry point (--dry-run) and --backend local validation"
 ESD_RUNNER="${SIM_DIR}/esd-transient/run_esd_transient.sh"
 ESD_DRY="$("${ESD_RUNNER}" --dry-run)"
 # shellcheck disable=SC2317  # invoked indirectly, through want() below
@@ -484,8 +400,8 @@ rc=0
   --dry-run >/dev/null 2>&1 || rc=$?
 check "--backend local refuses --env-prefix with exit 2" "${rc}" "2"
 
-# --- 14. local single-corner path on the T-25 fixture (complete report) ----------------
-echo "case 14: --backend local writes a complete T-25 record and scrubbed plain report"
+# --- 12. local single-corner path on the T-25 fixture (complete report) ----------------
+echo "case 12: --backend local writes a complete T-25 record and scrubbed plain report"
 SRC_T25="${SIM_DIR}/esd-transient/records/20261205T073253Z"
 FAM_T25="${TMP}/sim/esd-transient"
 mkdir -p "${FAM_T25}"
@@ -569,8 +485,8 @@ PY
   rm -rf "${FAM_T25}/records"
 fi
 
-# --- 15. local single-corner path accepts a measured limit failure (klt exit 3) --------
-echo "case 15: --backend local accepts a measured limit failure (klt exit 3)"
+# --- 13. local single-corner path accepts a measured limit failure (klt exit 3) --------
+echo "case 13: --backend local accepts a measured limit failure (klt exit 3)"
 python3 -I - "${SRC_T25}/report.json.gz" "${TMP}/t25-limit-fail.json.gz" <<'PY'
 import gzip, json, sys
 rep = json.load(gzip.open(sys.argv[1], "rt", encoding="utf-8"))
@@ -615,8 +531,8 @@ PY
   rm -rf "${FAM_T25}/records"
 fi
 
-# --- 16. local single-corner path refuses incomplete reports and tool errors (exit 6) --
-echo "case 16: --backend local exits 6 with no record for incomplete reports or tool errors"
+# --- 14. local single-corner path refuses incomplete reports and tool errors (exit 6) --
+echo "case 14: --backend local exits 6 with no record for incomplete reports or tool errors"
 python3 -I - "${SRC_T25}/report.json.gz" "${TMP}/t25-missing-meas.json.gz" "${TMP}/t25-errored.json.gz" <<'PY'
 import gzip, json, sys
 rep = json.load(gzip.open(sys.argv[1], "rt", encoding="utf-8"))
@@ -673,8 +589,8 @@ check "backend override: entry point rejects batch options with exit 2" "${rc}" 
 want_not "backend override: simulator was never invoked" test -e "${TMP}/override-argv"
 check "backend override: no incomplete T-25 record was written" "$(latest_t25_record)" ""
 
-# --- 17. local post-processing abort deletes partial record and work dir ---------------
-echo "case 17: --backend local post-processing abort discards record and work dir"
+# --- 15. local post-processing abort deletes partial record and work dir ---------------
+echo "case 15: --backend local post-processing abort discards record and work dir"
 FAM_T25_ABORT="${TMP}/t25abort"
 mkdir -p "${FAM_T25_ABORT}"
 cp "${SIM_DIR}/esd-transient/tb_esd_transient.cir" "${FAM_T25_ABORT}/"

@@ -10,14 +10,21 @@ to discover otherwise.
 import hashlib
 import json
 import os
+import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
+import column_rail_probe as column  # noqa: E402
 import delta_tables as dt  # noqa: E402
+import extraction_args as args  # noqa: E402
 import gen_pex_benches as g  # noqa: E402
+import t24_reference_probe as probe  # noqa: E402
 
 DELTA_RECORD = "20261213T160125Z"       # the pin legs' 45-corner delta campaign (#552 stream)
 LINK_RECORD = "20261213T161444Z"        # the link legs' 45-corner delta campaign (#552 stream)
@@ -120,6 +127,35 @@ def _cards_carried(cards: list, bench: str, unresolved=()) -> tuple:
     generated, _ = _source_cards_and_includes(bench)
     missing = [card for card in cards if card not in generated]
     return not missing, f"missing: {missing}"
+
+
+def _probe_controls(top: str) -> list:
+    sample = (
+        f".SUBCKT {top} PAD\n"
+        "CPAD PAD vsubs 90f\n"
+        "Rvsubs_dctie vsubs 0 1e+12\n"
+        f".ENDS {top}\n"
+    )
+    bodies = probe.benches(top)
+    controls = []
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        net = work / "net.cir"
+
+        def fake_run(cmd, **_kwargs):
+            lines = Path(cmd[-1]).read_text().splitlines()
+            start = lines.index(".control")
+            end = lines.index(".endc", start)
+            controls.append(lines[start:end + 1])
+            return subprocess.CompletedProcess(cmd, 0, "ctot = 1.0\ncpad = 0.5\n", "")
+
+        with mock.patch.object(probe.subprocess, "run", side_effect=fake_run):
+            for bench_name, _how, tie, nocap in probe.CASES:
+                net.write_text(probe.netlist_text(sample, top, tie, nocap))
+                body = bodies[bench_name.split(",")[0]]
+                for vpf in probe.BIASES:
+                    probe.simulate(work, net, body, top, vpf)
+    return controls
 
 
 def main() -> int:
@@ -472,6 +508,323 @@ def main() -> int:
                              "aib_io_tx": legs["aib_io_tx"],
                              "aib_io_tx_clk": legs["aib_io_tx_clk"]})
           != want[record.name])
+
+    for top in probe.MEASURED:
+        req = json.loads((HERE / f"benches/request_dc_static_{top}.json").read_text())
+        ac, ctot = g.gen_common.cap_ac("vacp")
+        _, cpad = g.gen_common.cap_ac(f"v.{probe.MEASURED[top].lower()}.vsense")
+        ac_cmd = f"{ac['kind']} {ac['args']}"
+        cap_steps = {s["alter"]["Vpf"]: s for s in req["analysis_steps"]
+                     if s["name"].startswith("cap_")}
+        check(f"t24_reference_probe {top}: committed pin request matches shared cap_ac at all 3 biases",
+              set(cap_steps) == set(probe.BIASES)
+              and all(s["analysis"] == ac
+                      and [m["expr"] for m in s["measurements"]] == [ctot]
+                      for s in cap_steps.values()))
+        controls = _probe_controls(top)
+        check(f"t24_reference_probe {top}: emits shared cap_ac across all 12 case/bias decks",
+              len(controls) == len(probe.CASES) * len(probe.BIASES)
+              and all(ac_cmd in ctrl
+                      and f"let ctot = {ctot}" in ctrl
+                      and f"let cpad = {cpad}" in ctrl
+                      for ctrl in controls))
+        with mock.patch.object(g.gen_common, "CAP_AC_MHZ", 400):
+            ac400, ctot400 = g.gen_common.cap_ac("vacp")
+            _, cpad400 = g.gen_common.cap_ac(f"v.{probe.MEASURED[top].lower()}.vsense")
+            ac400_cmd = f"{ac400['kind']} {ac400['args']}"
+            controls400 = _probe_controls(top)
+        check(f"t24_reference_probe {top}: follows CAP_AC_MHZ=400 in sweep and both conversions",
+              len(controls400) == len(probe.CASES) * len(probe.BIASES)
+              and all(ac400_cmd in ctrl
+                      and f"let ctot = {ctot400}" in ctrl
+                      and f"let cpad = {cpad400}" in ctrl
+                      and not any("500meg" in ln or "500e6" in ln for ln in ctrl)
+                      for ctrl in controls400),
+              f"expected {ac400_cmd!r} and 400e6 in both expressions")
+
+    # 14. One translation of benches/extraction.json into `klt pex`'s single-top
+    #     arguments (extraction_args.py), and every single-top caller on it: the
+    #     argv interface run_pex.sh reads, and both local probes, which hand `klt
+    #     pex` the same list. The stream is the manifest's, and the column probe
+    #     reads its geometry from that same resolved path, so an alternate stream
+    #     the manifest names reaches the geometry and the extraction alike.
+    ex = json.loads((HERE / "benches/extraction.json").read_text())
+    stream, alt = HERE / ex["layout"], {**ex, "layout": "../alternate-column.gds"}
+    alt_stream = HERE / alt["layout"]
+
+    def single_top(manifest: dict, top: str, path: Path) -> list:
+        """The manifest's single-top arguments, read straight from its fields."""
+        return [str(path), "--deck", manifest["deck"], "--pdk", manifest["pdk"], "--top", top,
+                *(f"--label-layer={role}={layer}/{datatype}"
+                  for role, (layer, datatype) in manifest["label_layers"].items()),
+                "--pins", ",".join(manifest["tops"][top]["pins"]),
+                "--tie-declared-pins", "--rename-declared-pins"]
+
+    class Stop(Exception):
+        pass
+
+    def klt_argv(call) -> list:
+        """`call()` with its `klt pex` subprocess captured instead of run: that call's
+        argv after `pex`."""
+        cmds = []
+
+        def capture(cmd, **_kwargs):
+            cmds.append(cmd)
+            raise Stop
+
+        with mock.patch.object(subprocess, "run", side_effect=capture):
+            try:
+                call()
+            except Stop:
+                pass
+        assert len(cmds) == 1, f"{len(cmds)} klt pex calls"
+        return cmds[0][cmds[0].index("pex") + 1:]
+
+    def streams_read(geometry, manifest: dict) -> list:
+        """The streams `geometry` reads for `manifest`: a klayout.db stand-in records what
+        `Layout.read` is given, then stops it."""
+        read = []
+
+        class Layout:
+            def read(self, path):
+                read.append(path)
+                raise Stop
+
+        try:
+            geometry(type("Db", (), {"Layout": Layout}), args.layout(manifest))
+        except Stop:
+            pass
+        return read
+
+    for top in ex["tops"]:
+        want = single_top(ex, top, stream)
+        got = args.single_top(ex, top)
+        check(f"extraction_args.single_top {top}: stream, deck, PDK, --top, label layers, pins in "
+              "order, tie/rename", got == want, str(got))
+        check(f"extraction_args.single_top {top}: an alternate manifest stream leads the list",
+              args.single_top(alt, top) == single_top(alt, top, alt_stream),
+              str(args.single_top(alt, top)))
+        cli = subprocess.run([sys.executable, "-I", str(HERE / "extraction_args.py"), "options", top],
+                             capture_output=True, text=True, check=False)
+        check(f"extraction_args.py options {top}: the argv interface prints what follows the "
+              "stream, one argument per line",
+              cli.returncode == 0 and cli.stdout == "".join(a + "\n" for a in want[1:]),
+              cli.stderr or cli.stdout)
+    cli = subprocess.run([sys.executable, "-I", str(HERE / "extraction_args.py"), "layout"],
+                         capture_output=True, text=True, check=False)
+    check("extraction_args.py layout: the argv interface prints the manifest's stream",
+          cli.returncode == 0 and cli.stdout == f"{stream}\n", cli.stderr or cli.stdout)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        for top in probe.MEASURED:
+            got = klt_argv(lambda: probe.extract(top, work, ex))
+            want = single_top(ex, top, stream)
+            check(f"t24_reference_probe.extract {top}: hands klt pex the shared single-top arguments",
+                  got[:len(want)] == want, str(got))
+            got = klt_argv(lambda: probe.extract(top, work, alt))
+            check(f"t24_reference_probe.extract {top}: an alternate manifest stream reaches klt pex",
+                  got[0] == str(alt_stream), str(got[:1]))
+        for top in ex["tops"]:
+            def one(manifest: dict, top=top) -> dict:
+                return {**manifest, "tops": {top: manifest["tops"][top]}}
+            got = klt_argv(lambda: column.extract(work, ["/nonexistent/klt"], one(ex)))
+            want = single_top(ex, top, stream)
+            check(f"column_rail_probe.extract {top}: hands klt pex the shared single-top arguments",
+                  got[:len(want)] == want, str(got))
+            got = klt_argv(lambda: column.extract(work, ["/nonexistent/klt"], one(alt)))
+            check(f"column_rail_probe.extract {top}: an alternate manifest stream reaches klt pex",
+                  got[0] == str(alt_stream), str(got[:1]))
+
+        def wrong_netlist(cmd, **_kwargs):
+            Path(cmd[-1]).write_text("* not the netlist the pin-leg campaign simulated\n")
+            return subprocess.CompletedProcess(cmd, 4, "", "")
+
+        tx = {**ex, "tops": {"aib_io_tx": ex["tops"]["aib_io_tx"]}}
+        with mock.patch.object(subprocess, "run", side_effect=wrong_netlist):
+            try:
+                column.extract(work, ["/nonexistent/klt"], tx)
+                refused = ""
+            except SystemExit as e:
+                refused = str(e)
+        check("column_rail_probe.extract: still refuses a netlist that is not the pin-leg "
+              "campaign's", "not the netlist" in refused, refused or "no SystemExit")
+
+        # Follow one alternate manifest through run() to both geometry calls and
+        # the first real extraction command, stopping at the subprocess boundary.
+        (work / "benches").mkdir()
+        (work / "benches/extraction.json").write_text(json.dumps(alt))
+        klayout = mock.Mock()
+        with (
+            mock.patch.dict(sys.modules, {"klayout": klayout, "klayout.db": klayout.db}),
+            mock.patch.object(column, "HERE", work),
+            mock.patch.object(args, "HERE", work),
+            mock.patch.object(column, "slot_plan", return_value={"pitch_um": 55, "slots": {}}) as slots,
+            mock.patch.object(column, "rail_width_um", return_value=2.0) as rail,
+            mock.patch.object(column, "metal3_sheet_ohm_sq", return_value=0.088),
+            mock.patch.object(column, "corner_decks", return_value=("", "", [])),
+        ):
+            got = klt_argv(lambda: column.main([]))
+        expected_stream = work / alt["layout"]
+        for name, geometry in (("slot_plan", slots), ("rail_width_um", rail)):
+            check(f"column_rail_probe.run: {name} receives the alternate manifest stream",
+                  geometry.call_args_list == [mock.call(klayout.db, expected_stream)],
+                  str(geometry.call_args_list))
+        check("column_rail_probe.run: klt pex receives the alternate manifest stream",
+              got[0] == str(expected_stream), got[0])
+
+    for name in ("slot_plan", "rail_width_um"):
+        for manifest, path in ((ex, stream), (alt, alt_stream)):
+            got = streams_read(getattr(column, name), manifest)
+            check(f"column_rail_probe.{name}: reads the stream the manifest names "
+                  f"({manifest['layout']})", got == [str(path)], str(got))
+
+    # 15. The T-15 column-skew leg (#541): the plan is the shipped stream's, the bench is
+    #     the probe's column on the composed rails, the request's steps set the feed and
+    #     the switching in full, and T-15's limits are the channel-eye family's own.
+    plan = json.loads((HERE / "benches" / g.COLUMN_PLAN).read_text())
+    gds_bytes = (ROOT / "layout/aib_io_column.gds").read_bytes()
+    check("column_plan.json is measured on the shipped stream",
+          plan["layout_sha256"] == hashlib.sha256(gds_bytes).hexdigest())
+    check("column_plan.json carries the 24 wires over 23 attach points at one pitch",
+          sorted(g.column_wires(plan)) == sorted(column.WIRES) and len(plan["slots"]) == column.SLOTS - 1
+          and column.lane_slots({s["slot"]: s["wire"] for s in plan["slots"]})[19] == 21,
+          str(plan["slots"][:2]))
+    with tempfile.TemporaryDirectory() as tmp:
+        other = Path(tmp)
+        (other / g.COLUMN_PLAN).write_text(json.dumps({**plan, "layout_sha256": "0" * 64}))
+        with mock.patch.object(g, "BENCHES", other):
+            try:
+                g.column_plan()
+                refused = ""
+            except SystemExit as e:
+                refused = str(e)
+        check("a plan measured on another stream is refused, naming the probe",
+              "column_rail_probe.py --write-plan" in refused, refused or "no SystemExit")
+
+    bench = (HERE / f"benches/tb_link_{g.COLUMN}.cir").read_text()
+    lines = bench.splitlines()
+    incs = [ln for ln in lines if ln.strip().lower().startswith((".include", ".inc "))]
+    check(f"{g.COLUMN}: exactly one .include", len(incs) == 1, f"found {len(incs)}")
+    check(f"{g.COLUMN}: .include names {g.LINK_DUT}", bool(incs) and g.LINK_DUT in incs[0])
+    for rel in g.CHANNEL_MODEL:
+        check(f"{g.COLUMN}: {rel} is inlined verbatim", (ROOT / rel).read_text() in bench)
+    check(f"{g.COLUMN}: the single-edge bench's channel .param is carried",
+          g._channel_param(g.COLUMN_STIMULUS).strip() in lines
+          and g._channel_param(g.COLUMN_STIMULUS).strip().endswith("ch_device_load=1"))
+    check(f"{g.COLUMN}: the single-edge bench's two stimulus cards are carried verbatim",
+          all(card in lines for card in g._stim_cards()) and len(g._stim_cards()) == 2)
+    defined = {ln.split()[0] for ln in lines if ln.split() and ln.split()[0][0].upper() in "VIBRCL"}
+    cards = {ln.split()[0]: ln.split()[1:] for ln in lines if ln.split() and ln.split()[0][0] in "RVBCX"}
+    width, sheet, pitch = plan["rail_width_um"], plan["metal3_sheet_ohm_sq"], plan["pitch_um"]
+    want_strip = sheet * pitch * column.SLOTS / width
+    for rail in ("VDDIO_tx", "VDDIO_rx", "VSS_tx", "VSS_rx"):
+        segs = {k: float(v[2]) for k, v in cards.items() if k.startswith(f"R{rail}_") and not k.startswith("Rf_")}
+        check(f"{g.COLUMN}: the {rail} rail is the drawn strip, {column.SLOTS} segments end to end",
+              len(segs) == column.SLOTS and abs(sum(segs.values()) - want_strip) < 1e-9 * want_strip,
+              f"{len(segs)} segments summing to {sum(segs.values()):.6g}, want {want_strip:.6g}")
+        ladder = g.column_ladder(plan)
+        check(f"{g.COLUMN}: the {rail} rail is the probe's ladder (2.561 ohm slots, half slots at the ends, the pair cell's 1.5)",
+              all(abs(segs[f"R{rail}_{a}_{b}"] - r) <= 1e-9 * r for a, b, r in ladder))
+    check(f"{g.COLUMN}: the probe's deck and the committed bench put the same rail between the same nodes",
+          [(a, b) for a, b, _ in g.column_ladder(plan)] == [(a, b) for a, b, _ in column.rail_ladder(
+              {f"s{s['slot']}": s["attach_x_um"] for s in plan["slots"]}, pitch * column.SLOTS, width, sheet)])
+    feeds = {k[3:]: (float(v[2]), v[0], v[1]) for k, v in cards.items() if k.startswith("Rf_")}
+    check(f"{g.COLUMN}: twelve feed resistors, one per tap of each rail and column, fed from the supply or from ground",
+          sorted(feeds) == sorted(f"{n}_{s}_{t}" for n, s, t in g.feed_resistors("end"))
+          and all(v[0] == (g.FEED_ON_OHM if k.endswith("_end0") else g.FEED_OFF_OHM)
+                  and v[1] == g.FEED_SOURCE[k.split("_")[0]] and v[2] == k for k, v in feeds.items()),
+          str(sorted(feeds.items())[:2]))
+    check(f"{g.COLUMN}: the VSS rail is fed from ground and the VDDIO rail from the supply, as the probe feeds them",
+          g.FEED_SOURCE == {"VDDIO": g.COLUMN_SUPPLY, "VSS": "0"})
+    pols = {k: v for k, v in cards.items() if k.startswith("Vpol_")}
+    dins = {k: v for k, v in cards.items() if k.startswith("Bdin_")}
+    wire_of = {w.lower(): w for w in column.WIRES}
+    check(f"{g.COLUMN}: one polarity control and one driven DIN per wire, the first step's as netlist defaults",
+          sorted(pols) == sorted(f"Vpol_{w}" for w in wire_of) and sorted(dins) == sorted("Bdin_" + k[5:] for k in pols)
+          and all(v == [f"pol_{k[5:]}", "0", "DC", str(column.polarities("all_rise")[wire_of[k[5:]]])]
+                  for k, v in pols.items())
+          and all(dins["Bdin_" + k[5:]] == [f"din_{k[5:]}", "0", "V", "=",
+                                            f"v(pol_{k[5:]})*v(d_up)", "+", f"(1-v(pol_{k[5:]}))*v(d_dn)"]
+                  for k in pols), str(sorted(pols.items())[:1]))
+    for s in plan["slots"]:
+        slot, wire = s["slot"], s["wire"]
+        tx, rx = cards[f"Xtx{slot}"], cards[f"Xrx{slot}"]
+        check(f"{g.COLUMN}: slot {slot} ({wire}) instantiates the drawn cells with the LVS pin counts on its own rail nodes",
+              tx[-1] == ("aib_io_tx_clk" if wire == "CLK|CLKB" else "aib_io_tx")
+              and rx[-1] == ("aib_io_rx_clk" if wire == "CLK|CLKB" else "aib_io_rx")
+              and len(tx) == len(g.ref_pins(tx[-1])) + 1 and len(rx) == len(g.ref_pins(rx[-1])) + 1
+              and [n for n in tx if n.startswith("din_")] == (["din_clk", "din_clkb"] if wire == "CLK|CLKB"
+                                                              else [f"din_{wire.lower()}"])
+              and {f"VDDIO_tx_s{slot}", f"VSS_tx_s{slot}", f"txp{slot}"} <= set(tx)
+              and {f"VDDIO_rx_s{slot}", f"VSS_rx_s{slot}", f"rxp{slot}"} <= set(rx), f"{tx} / {rx}")
+    check(f"{g.COLUMN}: every wire crosses its own channel to a 5 fF load",
+          all(cards[f"Xlnk{i}"] == [f"txp{i}", f"rxp{i}", "0", "link"]
+              and cards[f"Cdout{i}"] == [f"dout{i}", "0", "5f"] for i in range(column.SLOTS)))
+    lanes = column.lane_slots({s["slot"]: s["wire"] for s in plan["slots"]})
+    check(f"{g.COLUMN}: a zero-crossing probe per data lane against its own receiver's rails",
+          all(cards[f"Bds{l}"] == [f"ds{l}", "0", "V", "=",
+                                   f"v(rxp{s})-0.5*(v(VDDIO_rx_s{s})+v(VSS_rx_s{s}))"]
+              for l, s in lanes.items()), str(cards.get("Bds0")))
+    check(f"{g.COLUMN}: every extracted cell is instantiated",
+          {v[-1].lower() for k, v in cards.items() if k.startswith("X")} >= {t.lower() for t in g.EXTRACT_TOPS})
+    check("extraction.json carries the column leg as a multi-top leg behind the shared --pins",
+          ex["links"][g.COLUMN] == {"tops": g.EXTRACT_TOPS, "pins": shared, "rows": ["T-15"]})
+
+    req = json.loads((HERE / f"benches/request_link_{g.COLUMN}.json").read_text())
+    check(f"{g.COLUMN}: the request names the generated bench", req["netlist"] == f"tb_link_{g.COLUMN}.cir")
+    c = req["corners"]
+    n = len(c["process"]) * len(c["supply_v"]["vsup"]) * len(c["temperature_c"])
+    check(f"{g.COLUMN}: PVT-FULL, 45 corners", n == 45 and c == g.pvt_full.corners(("vsup",)), f"{n} corners")
+    check(f"{g.COLUMN}: backend batch", req.get("backend") == "batch")
+    check(f"{g.COLUMN}: capacity_wait_s 600", (req.get("batch") or {}).get("capacity_wait_s") == 600)
+    check(f"{g.COLUMN}: osdi_preload declared", bool(req["options"].get("osdi_preload")))
+    t = req["options"]["timeout_s"]
+    check(f"{g.COLUMN}: timeout {t} s packs {g.LINK_UNITS_PER_JOB} units per job",
+          (g.ce.FLEET_JOB_CEILING_S - g.ce.FLEET_JOB_OVERHEAD_S) // t >= g.LINK_UNITS_PER_JOB)
+    family_t15 = {json.dumps(m["limits"], sort_keys=True) for m in g.ce.measurements("ch")
+                  if m.get("spec_row") == "T-15"}
+    check(f"{g.COLUMN}: T-15's limits are imported from the channel-eye family, not restated",
+          len(family_t15) == 1 and g.t15_limits() == json.loads(family_t15.pop())
+          and all(m["limits"] == g.t15_limits() and m["spec_row"] == "T-15" for m in req["measurements"]))
+    steps = req["analysis_steps"]
+    want_steps = [g.column_step(f, p) for f in column.FEEDS for p in column.PATTERNS]
+    check(f"{g.COLUMN}: one step per feed and pattern, in the probe's order",
+          [s["name"] for s in steps] == want_steps and len({s["name"].lower() for s in steps}) == len(steps))
+    alterable = {k for k in defined if k.startswith(("Rf_", "Vpol_"))} | {"Vsup"}
+    for s in steps:
+        feed, pattern = s["name"].split("_", 1)
+        a = s["alter"]
+        check(f"{g.COLUMN}/{s['name']}: the step sets every feed resistor and polarity control, nothing else",
+              set(a) == {k for k in defined if k.startswith(("Rf_", "Vpol_"))}
+              and a == {**g.column_feed_alter(feed), **{f"Vpol_{w.lower()}": p for w, p in column.polarities(pattern).items()}},
+              str(sorted(set(a) ^ set(alterable))))
+        on = sorted(k for k, v in a.items() if k.startswith("Rf_") and v == g.FEED_ON_OHM)
+        check(f"{g.COLUMN}/{s['name']}: exactly the {feed} taps are fed, {column.feed_taps(feed)}",
+              on == sorted(f"Rf_{n}_{side}_{tap}" for n in ("VDDIO", "VSS") for side in ("tx", "rx")
+                           for tap in column.feed_taps(feed)), str(on))
+        names = [m["name"] for m in s["measurements"]]
+        check(f"{g.COLUMN}/{s['name']}: 20 lane crossings with the pattern's polarity, then the rail at D19",
+              names == [f"t_d{l}" for l in range(20)] + ["vddio_min_d19", "vss_max_d19"]
+              and all(s["measurements"][l]["spice"] == f".meas tran t_d{l} WHEN v(ds{l})=0 {column.stimulus(pattern, l)[1]}=1"
+                      for l in range(20)) and "VDDIO_tx_s21" in s["measurements"][20]["spice"]
+              and s["analysis"] == {"kind": "tran", "args": g.COLUMN_TRAN} and s.get("reset") is True)
+    by_step = {s["name"]: s for s in steps}
+    for m in req["measurements"]:
+        s = m["name"].removeprefix("t15_column_")
+        refs = re.findall(r"(\w+)\.t_d\d+", m["expr"])
+        check(f"{g.COLUMN}: {m['name']} is the spread of its own step's 20 arrivals",
+              s in by_step and refs == [s] * 40 and m["expr"].startswith("max(") and " - min(" in m["expr"]
+              and m["unit"] == "s" and all(len(c.split(",")) == 2 for c in re.findall(r"(?:max|min)\(([^()]*)\)", m["expr"]))
+              and len(re.findall(r"max\(", m["expr"])) + len(re.findall(r"min\(", m["expr"])) == 38)
+    check("a changed feed tap changes the step's alter", g.column_feed_alter("end") != g.column_feed_alter("both")
+          and g.column_feed_alter("centre") != g.column_feed_alter("both"))
+    # ngspice's max and min take two arguments: the spread is a balanced binary tree over
+    # the 20 arrivals (19 calls each), never a wider call.
+    tree = g._extreme("max", [f"x{i}" for i in range(20)])
+    check("the spread's extreme is a balanced tree of two-argument calls",
+          tree.count("max(") == 19 and tree.count(",") == 19 and g._extreme("min", ["a", "b"]) == "min(a, b)"
+          and g._extreme("max", ["a"]) == "a")
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0

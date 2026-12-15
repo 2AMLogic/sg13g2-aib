@@ -8,7 +8,8 @@ shares `vsubs`. Another instance of the extracted cell in the same bench, with a
 own at AC ground, returns part of the measured pad's capacitance to ground. The committed
 T-24 benches hold two RX instances and three TX instances, and neither states a substrate tie.
 
-For each leg this extracts the committed stream once (the flags of `benches/extraction.json`),
+For each leg this extracts the committed stream once (the single-top arguments
+`benches/extraction.json` gives, through `extraction_args.py` as `run_pex.sh` has them),
 then runs the same netlist at tt / 1.200 V / 27 C in four benches and prints the pin
 capacitance each reads, with the share that flows through the measured pad's own ground
 capacitor `CPAD`: the committed bench as recorded; the pin sub-bench alone; the pin sub-bench
@@ -16,6 +17,11 @@ with `vsubs` held at 0 V AC; and the pin sub-bench alone with `CPAD` deleted. Th
 equals the record's extracted value at that corner, which is what says the probe runs the
 netlist the fleet ran. It is a diagnostic for reading `layout/pex/README.md`, not a record:
 one extraction per leg, one corner, local ngspice.
+
+The pin capacitance is the committed T-24 measurement: the single-point AC sweep and the
+current-to-femtofarad conversion, for the pad's own current and for the share through the
+measured pad's `CPAD`, are `gen_common.cap_ac` -- the same frequency the committed PEX
+requests sweep at (#513), so the first row stays the record's value when that moves.
 
     source sim/harness/env.sh
     python3 -I layout/pex/t24_reference_probe.py
@@ -31,6 +37,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "sim"))
+sys.path.insert(0, str(HERE))
+import extraction_args  # noqa: E402
+import gen_common  # noqa: E402
+
 PD = Path(os.environ.get("PDK_ROOT", "")) / "ihp-sg13g2/libs.tech/ngspice"
 MEASURED = {"aib_io_rx": "Xrx_p", "aib_io_tx": "Xtx_p"}
 SPLIT = {"aib_io_rx": "* -- hysteresis", "aib_io_tx": "* -- tristated pin"}
@@ -45,16 +56,12 @@ OSDI = ("psp103", "psp103_nqs", "r3_cmc", "mosvar")
 
 
 def extract(top: str, out: Path, ex: dict) -> Path:
-    """One local `klt pex --extract-only` with the `benches/extraction.json` flags (exit 4)."""
+    """One local `klt pex --extract-only` with the `benches/extraction.json` arguments (exit 4)."""
     pin = (ROOT / "signoff/KLT_VERSION").read_text().strip()
     klt = ["uvx", "--from", f"klayout-tools=={pin}", "klt"]
-    labels = [x for role, (layer, dtype) in ex["label_layers"].items()
-              for x in ("--label-layer", f"{role}={layer}/{dtype}")]
     netlist = out / f"{top}.spice"
-    subprocess.run(klt + ["pex", str(HERE / ex["layout"]), "--deck", ex["deck"], "--pdk", ex["pdk"],
-                          "--top", top, "--pins", ",".join(ex["tops"][top]["pins"]),
-                          "--tie-declared-pins", "--rename-declared-pins", *labels,
-                          "--outdir", str(out / "klt"), "--extract-only", "-o", str(netlist)],
+    subprocess.run(klt + ["pex", *extraction_args.single_top(ex, top), "--outdir", str(out / "klt"),
+                          "--extract-only", "-o", str(netlist)],
                    capture_output=True, text=True, check=False, timeout=600)
     return netlist
 
@@ -83,11 +90,12 @@ def benches(top: str) -> dict:
 def simulate(work: Path, net: Path, body: str, top: str, vpf: float) -> dict:
     bench = work / "tb.cir"
     bench.write_text(f"Vddio vddio 0 dc 1.2\n.include {net}\n{body}\n")
-    scale = "vecmax(imag(-i({})))/(2*pi*500e6)*1e15"
+    ac, ctot = gen_common.cap_ac("vacp")
+    _, cpad = gen_common.cap_ac(f"v.{MEASURED[top].lower()}.vsense")
     ctrl = [".control", *[f"pre_osdi {PD}/osdi/{n}.osdi" for n in OSDI],
-            "op", f"alter Vpf={vpf}", "alter Vacp ac = 1", "setplot new", "ac lin 1 500meg 500meg",
-            f"let ctot = {scale.format('vacp')}", "print ctot",
-            f"let cpad = {scale.format(f'v.{MEASURED[top].lower()}.vsense')}", "print cpad",
+            "op", f"alter Vpf={vpf}", "alter Vacp ac = 1", "setplot new", f"{ac['kind']} {ac['args']}",
+            f"let ctot = {ctot}", "print ctot",
+            f"let cpad = {cpad}", "print cpad",
             "quit", ".endc"]
     deck = work / "deck.cir"
     deck.write_text("\n".join([f'.lib "{PD}/models/{f}" {s}' for f, s in LIBS]

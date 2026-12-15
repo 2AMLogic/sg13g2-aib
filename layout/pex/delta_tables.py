@@ -4,7 +4,10 @@
 The README's "Results" section states every (corner, measurement) pair of the delta
 record it cites: one summary row per measurement and, for a pin-leg record, four
 per-corner tables; for a link-leg record (the `channel-eye` and `clock-path`
-families), one table per spec row and measurement column. All of it is derived here
+families), one table per spec row and measurement column; for the column-skew leg
+(`column_skew`, the T-15 bench on the composed rails), the nine T-15 spreads together and,
+per feed and switching pattern, the twenty lane arrivals relative to the earliest lane and
+the rail at D19's slot. All of it is derived here
 from the record's own `delta[]` and from the request the record keeps beside it
 (limits, units, corner order), so the prose cannot drift from the evidence it
 cites: a hand edit to a table, or a README that names a record whose block is
@@ -33,9 +36,12 @@ END = "<!-- /delta-tables -->"
 ROWS = ("T-01", "T-02", "T-04", "T-06", "T-07", "T-08", "T-09", "T-11", "T-15", "T-16", "T-17",
         "T-18", "T-24", "T-26", "T-28", "")
 LEG_LABEL = {"aib_io_tx": "TX leg", "aib_io_rx": "RX leg", "aib_io_tx_clk": "Clock TX leg",
-             "channel_eye": "channel-eye link leg", "clock_path": "clock-path link leg"}
+             "channel_eye": "channel-eye link leg", "clock_path": "clock-path link leg",
+             "column_skew": "column-skew leg"}
 LINKS = ("channel_eye", "clock_path")
 LINK_COLUMNS = 12         # measurement columns per per-corner table of a link leg
+COLUMN = "column_skew"
+COLUMN_LANES = 20         # arrival columns per per-corner table of the column-skew leg
 BIAS = (("cap_0", "pad at 0"), ("cap_5", "pad at VDDIO/2"), ("cap_10", "pad at VDDIO"))
 LK = (("lk_0", "pad at 0"), ("lk_5", "pad at VDDIO/2"), ("lk_10", "pad at VDDIO"))
 
@@ -80,6 +86,14 @@ LINK_LEGEND = ("Each cell of a link leg's tables is `schematic → extracted (Δ
                "report-only measurement: both sides read `pass` whatever their value, so "
                "its number is an observation, never a verdict. The corner id names the "
                "family's supplies (`vdd_*`), which the grid sweeps together.")
+COLUMN_LEGEND = ("Each cell is `schematic → extracted` and **bold** marks a side that misses "
+                 "its own limit. The spreads are the nine T-15 measurements of the leg, latest "
+                 "minus earliest arrival over the 20 data lanes in ps for each feed and switching "
+                 "pattern, graded at the channel-eye family's pair limit. The arrivals are each "
+                 "lane's crossing in ps relative to that side's earliest lane, so a column reads "
+                 "as the skew from its first lane; the rails are the TX VDDIO minimum and VSS "
+                 "maximum at D19's slot during the edge. The corner id names the leg's one "
+                 "supply (`vsup`).")
 LEGEND = ("Each cell is `schematic → extracted (delta %)` and **bold** marks a side that "
           "misses its own limit. `delta %` is `klt pex`'s `100 (extracted − schematic) / "
           "|schematic|`, so it is noise where the schematic value is near zero (leakage at "
@@ -267,6 +281,71 @@ def _link_tables(top: str, leg: dict) -> list:
     return out
 
 
+def _pair(d: dict, scale: float = 1.0) -> str:
+    """`schematic → extracted` times `scale`, a side that misses its own limit in bold, `—` where a side produced no value."""
+    s, e = (None if d[k] is None else d[k] * scale for k in ("schematic_value", "extracted_value"))
+    s = "—" if s is None else num(s)
+    e = "—" if e is None else num(e)
+    if d["schematic_status"] == "fail":
+        s = f"**{s}**"
+    if d["extracted_status"] == "fail":
+        e = f"**{e}**"
+    return f"{s} → {e}"
+
+
+def _column_tables(top: str, leg: dict) -> list:
+    """Per-corner tables of the column-skew leg: the T-15 spreads, then each step's arrivals and rail.
+
+    The leg's graded measurements are the nine top-level spreads, tabled together. Each
+    step's twenty lane arrivals are tabled relative to that side's earliest lane, so the
+    skew reads off a row, with the TX rails at D19's slot in their own table. Everything
+    is the record's own `delta[]`, in the request's order.
+    """
+    limits = leg["limits"]
+    steps = list(dict.fromkeys(k[0] for k in limits if k[0]))
+    derived = [k[1] for k in limits if not k[0]]
+    corners = []
+    for d in leg["report"]["delta"]:
+        if d["corner_id"] not in corners:
+            corners.append(d["corner_id"])
+    lookup = {(d["spec_row"], d["corner_id"]): d for d in leg["report"]["delta"]}
+
+    def table(title: str, columns: list, cell=_pair) -> list:
+        head = [f"{label} ({unit})" for label, unit, _ in columns]
+        out = [f"### {LEG_LABEL[top]}: {title}", "",
+               "| Corner | " + " | ".join(head) + " |", "|---|" + "---|" * len(columns)]
+        for c in corners:
+            out.append(f"| `{c}` | " + " | ".join(cell(lookup[(sr, c)]) for _, _, sr in columns) + " |")
+        return out + [""]
+
+    def relative(ref: list):
+        """A cell of each side's value less that side's earliest arrival among `ref`, in ps."""
+        def cell(d: dict) -> str:
+            def rel(side: str):
+                if d[f"{side}_value"] is None:
+                    return None
+                base = min(x[f"{side}_value"] for x in (lookup[(r, d["corner_id"])] for r in ref)
+                           if x[f"{side}_value"] is not None)
+                return (d[f"{side}_value"] - base) * 1e12
+            s, e = rel("schematic"), rel("extracted")
+            return f"{'—' if s is None else num(s)} → {'—' if e is None else num(e)}"
+        return cell
+
+    out = table("T-15 arrival spread, latest minus earliest data lane, per feed and switching pattern",
+                [(n.removeprefix("t15_column_"), "ps", n) for n in derived],
+                lambda d: _pair(d, 1e12))
+    for s in steps:
+        lanes = [f"{s}.t_d{i}" for i in range(sum(1 for k in limits if k[0] == s) - 2)]
+        for i in range(0, len(lanes), COLUMN_LANES):
+            chunk = lanes[i:i + COLUMN_LANES]
+            where = f", lanes D{i} to D{i + len(chunk) - 1}" if len(chunk) < len(lanes) else ""
+            out += table(f"arrivals, {s}, relative to that side's earliest lane{where}",
+                         [(f"D{i + k}", "ps", n) for k, n in enumerate(chunk)], relative(lanes))
+        out += table(f"the TX rails at D19's slot during the edge, {s}",
+                     [("VDDIO min", "V", f"{s}.vddio_min_d19"), ("VSS max", "V", f"{s}.vss_max_d19")])
+    return out
+
+
 def tables(record: Path, legs: dict = None) -> list:
     """The README block for `record` as a list of lines (between the two markers)."""
     legs = legs or load(record)
@@ -291,9 +370,13 @@ def tables(record: Path, legs: dict = None) -> list:
         out.append("")
     if any(t in LINKS for t in tops):
         for top in tops:
-            out += _link_tables(top, legs[top])
+            if top in LINKS:
+                out += _link_tables(top, legs[top])
         out += [LINK_LEGEND]
-    else:
+    if COLUMN in tops:
+        out += _column_tables(COLUMN, legs[COLUMN])
+        out += [COLUMN_LEGEND]
+    if not any(t in LINKS or t == COLUMN for t in tops):
         for title, columns in CORNER_TABLES:
             out += _corner_table(title, columns, legs, corners)
             out.append("")
