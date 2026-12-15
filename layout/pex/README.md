@@ -1362,10 +1362,24 @@ largest value is at `mos_ff/1.320V/125C`.
 ### The T-01 failure: which cell's parasitics close the eye
 
 `layout/pex/t01_localization_probe.py` runs the link campaign's failing corner
-(`mos_ss/1.080V/-40C`) in local ngspice. It reads the request, bench, schematic DUT,
-extraction arguments and klt version (0.10.0) from `records/20261213T064802Z/`.
-It verifies the GDS and the four single-top netlist hashes against `record.json`,
-then stages the DUT for each case. Before reporting bit errors, the probe requires a
+(`mos_ss/1.080V/-40C`) in local ngspice. It reads the request, bench, schematic DUT
+and tool versions (klt 0.10.0 and KLayout 0.30.14) from `records/20261213T064802Z/`.
+The four single-top SPICE decks in `replay/20261213T064802Z/` reproduce the campaign
+netlists byte for byte. The probe verifies all four SHA-256 hashes and the GDS hash
+against `record.json` before staging any case. To regenerate the decks from the GDS
+using the archived extraction arguments, add `--reextract` to the same command.
+
+To replay the receiver-only case and the single-capacitor removal from the repository
+root, use ngspice-47, uvx and the SG13G2 v0.3.0 PDK and OSDI models built with the
+[simulation setup](../../sim/README.md#reproduce).
+
+```bash
+source sim/harness/env.sh
+python3 -I layout/pex/t01_localization_probe.py \
+  --case aib_io_rx --case 'receiver, no C_8' --json /tmp/t01-replay.json
+```
+
+Before reporting bit errors, the probe requires a
 passing `t01_samples_compared` of 2,540 and 127 measured samples at each of the 20 phases.
 The `--json` output pairs `t01_bit_err_ph` and `t01_samples_ph` by phase index (00–19).
 The 45-corner campaign supplies the T-01 signoff grade.

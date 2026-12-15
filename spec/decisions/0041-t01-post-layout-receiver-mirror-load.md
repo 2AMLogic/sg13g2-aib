@@ -22,11 +22,12 @@ the schematic side has 6 phases open, and the DOUT edge count falls from 57 to 3
 corner passes, and the pre-layout row passes at all 45. The record did not say which cell or
 which parasitics do it.
 
-`layout/pex/t01_localization_probe.py` reads the link request, bench, schematic DUT, extraction
-arguments and klt version from the campaign archive. It narrows the request to the failing corner
-and runs local ngspice on each staged DUT. The probe checks the GDS against the campaign's
-`layout_sha256` (`d44ff0ab…`) and the four single-top extractions against the netlist hashes in
-`record.json` before simulation. The campaign supplies the 45-corner signoff grade.
+`layout/pex/t01_localization_probe.py` reads the link request, bench, schematic DUT and tool
+versions from the campaign archive. It checks the GDS against the campaign's `layout_sha256`
+(`d44ff0ab…`) and all four decks in `layout/pex/replay/20261213T064802Z/` against the
+netlist hashes in `record.json` before simulating the failing corner in local ngspice.
+The `--reextract` option repeats the single-top extractions and applies the same checks.
+The campaign supplies the 45-corner signoff grade.
 
 ## Diagnosis
 
@@ -96,8 +97,11 @@ committed request's own measurements. Every case below ran on 2026-12-14 on that
    - A design change brings the item 5 re-runs and a new link campaign; both belong with the
      redraw's own re-run, once.
 3. **Close the extracted bit-error failure.** First show that the revised receiver holds
-   `t01_bit_errors = 0` at all 45 PVT-FULL corners with #591's 5.1 fF pre-layout load split
-   between `d1` and `d2` (the two extracted cards total 4.995293 fF).
+   `t01_bit_errors = 0` at all 45 PVT-FULL corners with two added capacitors in the
+   pre-layout receiver for #591. Connect **2.76 fF from `d1` to SPICE ground (`0`)** and
+   **2.34 fF from `d2` to the same ground**. This 5.10 fF fixture scales the extracted
+   pair (2.706568 and 2.288725 fF, respectively) in proportion and rounds to 0.01 fF.
+   The extracted-link run uses the deck's own capacitor values and substrate return.
    Then repeat `layout/pex/run_pex.sh delta links`
    on the redrawn GDS with both ends extracted. #591 requires zero bit errors at all 45 corners,
    a committed record cited in `signoff/block-manifest.json` and a re-grade with the pinned grader.

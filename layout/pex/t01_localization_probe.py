@@ -13,10 +13,10 @@ reproduces that corner locally and takes the extraction apart:
 
 Each case uses the campaign's klt version and archived `request_link_channel_eye.json`, narrowed
 to the one corner and the local backend exactly as `run_pex.sh probe` narrows it, on a staged copy
-of the archived `tb_link_channel_eye.cir` whose one `.include` points at the staged DUT. The four
-drawn cells are extracted here once, single-top, with the archived `extraction.json` arguments,
-and each must hash to the netlist the campaign simulated (record.json, `tops[].netlist_sha256`);
-the layout must hash to the campaign's `layout_sha256`. Each case also measures the sample count
+of the archived `tb_link_channel_eye.cir` whose one `.include` points at the staged DUT. By default
+it loads the four extracted decks from `replay/20261213T064802Z/`. With `--reextract` it generates
+them from the GDS using the archived extraction arguments. Both paths verify the GDS and all four
+decks against the campaign's `layout_sha256` and `netlist_sha256` pins. Each case measures the sample count
 at each phase and requires 127 per phase and 2,540 overall. The wire capacitor
 values the schematic cases add are read from the extracted netlist's own `C_7` / `C_8` cards.
 
@@ -47,6 +47,7 @@ sys.path.insert(0, str(ROOT / "sim" / "channel-eye"))
 import gen_channel_eye as ce  # noqa: E402
 
 RECORD = HERE / "records" / "20261213T064802Z"      # the link-leg delta campaign
+REPLAY = HERE / "replay" / RECORD.name
 REQUEST = RECORD / "request_link_channel_eye.json"
 LAYOUT = HERE.parent / "aib_io_column.gds"
 CELLS = ("aib_io_tx", "aib_io_rx", "aib_io_tx_clk", "aib_io_rx_clk")
@@ -168,18 +169,18 @@ def select_cases(table: dict, names) -> dict:
 
 
 # --- what runs -------------------------------------------------------------------
-def extract(work: Path, klt: list, ex: dict, record: dict) -> dict:
-    """The four drawn cells, single-top, with the campaign's extraction arguments, verified
-    against record.json: {cell: netlist text}."""
+def verify_layout(record: dict) -> None:
     want_layout = record["layout_sha256"]
     got_layout = hashlib.sha256(LAYOUT.read_bytes()).hexdigest()
     if got_layout != want_layout:
         raise SystemExit(f"t01_localization_probe: layout/aib_io_column.gds is {got_layout[:8]}..., not the "
                          f"stream the campaign extracted ({want_layout[:8]}...)")
-    want = {t: v["netlist_sha256"] for t, v in record["summary"]["channel_eye.pex.report.json"]["tops"].items()}
+
+
+def extract(work: Path, klt: list, ex: dict) -> None:
+    """Regenerate the four decks in work using the campaign's extraction arguments."""
     labels = [x for role, (layer, dtype) in ex["label_layers"].items()
               for x in ("--label-layer", f"{role}={layer}/{dtype}")]
-    texts = {}
     for top in sorted(ex["tops"]):
         out = work / f"{top}.spice"
         run = subprocess.run(klt + ["pex", str(LAYOUT), "--deck", ex["deck"], "--pdk", ex["pdk"],
@@ -190,11 +191,22 @@ def extract(work: Path, klt: list, ex: dict, record: dict) -> dict:
         if run.returncode not in (0, 3, 4) or not out.exists():
             raise SystemExit(f"t01_localization_probe: {top} extraction failed (exit {run.returncode})\n"
                              + run.stderr[-2000:])
-        got = hashlib.sha256(out.read_bytes()).hexdigest()
-        if got != want[top]:
-            raise SystemExit(f"t01_localization_probe: {top} extracts to {got[:8]}..., not the netlist "
-                             f"the campaign simulated ({want[top][:8]}...)")
-        texts[top] = out.read_text()
+
+
+def verified_netlists(directory: Path, record: dict) -> dict:
+    tops = record["summary"]["channel_eye.pex.report.json"]["tops"]
+    texts = {}
+    for top in CELLS:
+        path = directory / f"{top}.spice"
+        try:
+            deck = path.read_bytes()
+        except OSError as exc:
+            raise SystemExit(f"t01_localization_probe: cannot read {path}: {exc}") from exc
+        got = hashlib.sha256(deck).hexdigest()
+        want = tops[top]["netlist_sha256"]
+        if got != want:
+            raise SystemExit(f"t01_localization_probe: {path} hashes to {got}, expected {want}")
+        texts[top] = deck.decode("ascii")
     return texts
 
 
@@ -271,12 +283,19 @@ def run(args) -> int:
               file=sys.stderr)
         return 2
     record = json.loads((RECORD / "record.json").read_text())
-    ex = json.loads((RECORD / "extraction.json").read_text())
-    klt = ["uvx", "--from", f"klayout-tools=={record['klt_version']}", "klt"]
+    verify_layout(record)
+    report = json.loads((RECORD / "channel_eye.pex.report.json").read_text())
+    klayout_version = report["provenance"]["klayout_version"]
+    klt = ["uvx", "--from", f"klayout-tools=={record['klt_version']}",
+           "--with", f"klayout=={klayout_version}", "klt"]
     dut = (RECORD / "link.dut.spice").read_text()
     with tempfile.TemporaryDirectory(prefix="t01-localization-") as tmp:
         work = Path(tmp)
-        texts = extract(work, klt, ex, record)
+        directory = REPLAY
+        if args.reextract:
+            extract(work, klt, json.loads((RECORD / "extraction.json").read_text()))
+            directory = work
+        texts = verified_netlists(directory, record)
         table = select_cases(cases(dut, extracted_block(texts[RX], RX)), args.case)
         results = {}
         print(f"layout {record['layout_sha256'][:8]}..., klt {record['klt_version']}, corner "
@@ -300,7 +319,9 @@ def run(args) -> int:
                   and CORNER["temperature_c"] in pvt_full.TEMPERATURE_C
                   and f"mos_{CORNER['process']}" in {p["name"] for p in pvt_full.process()})
             doc = {"record": "t01-localization-probe", "item": "7.analog", "diagnostic": True,
-                   "klt_version": record["klt_version"], "layout_sha256": record["layout_sha256"],
+                   "klt_version": record["klt_version"], "klayout_version": klayout_version,
+                   "layout_sha256": record["layout_sha256"],
+                   "netlist_source": "reextracted" if args.reextract else REPLAY.relative_to(ROOT).as_posix(),
                    "request": REQUEST.relative_to(ROOT).as_posix(),
                    "request_sha256": hashlib.sha256(REQUEST.read_bytes()).hexdigest(),
                    "request_modifications": {"corners": "narrowed to mos_ss, every supply 1.080 V, -40 C",
@@ -370,6 +391,20 @@ def selftest() -> int:
 
     with tempfile.TemporaryDirectory() as tmp:
         staged = json.loads((stage(Path(tmp), dut) / "request.json").read_text())
+        record = json.loads((RECORD / "record.json").read_text())
+        decks = verified_netlists(REPLAY, record)
+        for top, deck in decks.items():
+            (Path(tmp) / f"{top}.spice").write_text(deck)
+        # Even a receiver-only replay must reject a changed clock deck.
+        changed = Path(tmp) / "aib_io_tx_clk.spice"
+        with changed.open("a") as f:
+            f.write("* changed\n")
+        try:
+            verified_netlists(Path(tmp), record)
+        except SystemExit as exc:
+            assert changed.name in str(exc) and "hashes to" in str(exc)
+        else:
+            raise AssertionError("accepted a deck that differs from the link campaign")
     original = json.loads(REQUEST.read_text())["measurements"]
     assert staged["measurements"][:len(original)] == original
     counters = staged["measurements"][len(original):]
@@ -397,6 +432,7 @@ def selftest() -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--case", action="append", help="run only the named case(s); default: every case")
+    ap.add_argument("--reextract", action="store_true", help="regenerate the replay decks from the GDS in a temporary directory")
     ap.add_argument("--json", help="also write the results and their provenance to this path")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args(argv)
