@@ -1566,7 +1566,7 @@ two pad nets run alongside each other over a 55 µm pitch — the array-skew ris
 — so no skew claim may be read from these records: a campaign that wants one declares
 `--critical-net` on the pad nets first.
 
-### The T-15 column-skew bench (item 6): what the pinned grader can extract, and a two-corner probe
+### The T-15 column-skew bench (item 6): what the pinned grader can extract, the composed bench, and its `klt pex` leg
 
 Item 6 gives a conditional extrapolation of the 20-lane T-15 exceedance probability
 from the pair statistics (`sim/mc/README.md`). The bound assumes independent, identically
@@ -1576,9 +1576,9 @@ not covered in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-dispositio
 shared `VDDIO`/`VSS` rails, which join by abutment across the cells so that the impedance
 from the feed to lane *i* depends on where the feed enters, which `layout/` does not define;
 neighbour coupling at the column edges; and the route from the data path to each lane's
-`DIN` stub. Issue #541 owns the bench. Its 45-corner campaign has **not** been run; what is
-established so far is below. Every reading was taken under the pin, klt 0.10.0, on the
-committed stream `d44ff0ab…`.
+`DIN` stub. Issue #541 owns the bench: the `klt pex` leg is below ("The `klt pex` leg"),
+its 45-corner campaign has not completed yet ("The 45-corner campaign"). Every reading was
+taken under the pin, klt 0.10.0, on the committed stream `d44ff0ab…`.
 
 **No extraction of the assembled column yields a usable rail.** `aib_io_column_tx` (3312
 devices, 293 nets) and `aib_io_column_rx` (1228 devices, 164 nets) both extract under the
@@ -1627,7 +1627,7 @@ feed position on separate dies. The rails carry the capacitance of the extracted
 cell pins, and the substrate is at AC ground. A data lane's arrival is measured when
 its RX pad crosses its own receiver's mid-rail.
 
-**Local results.** The probe used the pinned klt 0.10.0 environment with KLayout 0.30.14
+**The two-corner probe.** The probe used the pinned klt 0.10.0 environment with KLayout 0.30.14
 and ngspice-47. Spread is the latest minus the earliest arrival over the 20 data
 lanes, D0..D19. T-15's pair limit is ±60 ps.
 
@@ -1648,13 +1648,59 @@ for each pattern measured. Feeding both ends keeps D19's minimum `VDDIO` highest
 during the rising edge. Every measured spread exceeds the 60 ps magnitude of
 the T-15 pair limit.
 
-**What this does not show.** It is a diagnostic, not a record: two corners, local, no Monte
-Carlo, and nothing here grades T-15. It has no inter-cell lateral coupling (unmodelled under
-the pin, above), no feed, strap or decoupling impedance, one rail node per cell, and the
-route from the data path to each `DIN` is not in `layout/`. The cells are the antenna-diode
-layout, not the DR-0031 cell ("What the campaign measured", point 1). The manifest gap
-stays declared. The remaining step is the `klt pex` leg and its 45-corner campaign on the
-batch fleet (#541).
+**What the probe is.** A diagnostic, not a record: two corners, local, no Monte Carlo, and
+nothing in it grades T-15.
+
+**The `klt pex` leg.** `gen_pex_benches.py` writes the leg as `column_skew`
+(`benches/tb_link_column_skew.cir`, `benches/request_link_column_skew.json`), and
+`run_pex.sh probe|delta column` runs it. The four drawn cells extract in one multi-top run
+behind the link legs' `--pins` set, as for the two families; every slot is its own instance,
+and the rails between the slots are the probe's ladder. The generator is klayout-free, so
+the plan it builds from -- slot order, pitch, the strip's width, the deck's sheet
+resistance -- is measured on the stream by `column_rail_probe.py --write-plan` into
+`benches/column_plan.json`, with the stream's sha256: `gen_pex_benches.py --check` fails the
+moment the stream moves, and the probe's own run refuses a plan that is not what it measures.
+The switching and the rail model are the probe's functions, imported, so the diagnostic and
+the committed bench cannot disagree. What the leg adds over the probe is the feed and the
+switching pattern as **analysis steps**: every tap is a resistor (1 mΩ where a step feeds
+the rail, 1 GΩ where it does not; a VDDIO tap from the supply, a VSS tap from ground, as
+the probe's zero-volt sources), every TX wire has a polarity control that selects the
+rising or the falling stimulus for its `DIN`, and each of the nine steps (one end, the
+centre, both ends × all rise, all fall, alternate) resets the circuit and sets all thirty-six
+in full. Without the reset a later step inherits the previous transient's solver state and
+loses its crossings; with it, each step is its own deck. Each step measures the twenty data
+lanes' crossings (`t_d0..t_d19`, when its RX pad crosses its own receiver's mid-rail) and
+the TX VDDIO minimum and VSS maximum at D19's slot; the top-level measurement
+`t15_column_<step>` is the latest minus the earliest arrival, graded at the **channel-eye
+family's own T-15 limits** (`gen_channel_eye.py`, read, not restated): a spread within
+±60 ps is exactly every pair of lanes within it. The two clk lanes and the two spares
+switch with the data lanes but are not measured, as in the probe.
+
+**The leg's one-corner check on the fleet.** The committed request narrowed to
+`mos_tt/1.200V/27C` ran as one batch job per side under klt 0.10.0: 207 `delta[]` rows, 0
+error rows, every step's twenty crossings present on both sides, and the nine spreads
+missing the ±60 ps limit on both. Its extracted spreads are the probe's at this corner to
+within 0.03 ps: 863.46 / 940.23 / 959.22 ps from one end,
+211.37 / 234.73 / 237.46 ps from the centre and
+218.37 / 251.55 / 256.03 ps from both ends, with the minimum TX `VDDIO`
+at D19's slot 0.6503 V from one end, all lanes rising, against the
+probe's 0.6503 V; the schematic side reads 681.57 ps for the
+same step, so the rail's skew is there before any parasitic. That check is what found the
+leg's own defects before any campaign: a VSS feed wired to the supply instead of ground
+(every cell without a supply, and crossings at noise level), a twenty-argument `max`
+(ngspice's take two; the spread is a balanced tree now), the missing `reset`, and
+`fail_on_diagnostic: ["nonconvergence"]` grading a corner inconclusive whose operating
+point had recovered through a second homotopy, which is why the request, like the link
+legs', carries none. This worker's local ngspice-47 dies on every OSDI deck with
+`internal error -- illegal instruction`, the committed clock-path bench included, so the
+check ran on the fleet rather than as `run_pex.sh probe column`.
+
+**The 45-corner campaign.** `run_pex.sh delta column` (the committed request in place,
+PVT-FULL, batch fleet) was submitted on 2026-12-15. Two of its shards were spot-interrupted
+and it had not completed when this was written, so no campaign record is committed here
+yet, the T-15 gap text in `signoff/block-manifest.json` still quotes the probe, and both
+stay open on #541's checklist. A record is committed only complete: `unfinished: []`, every
+corner measured.
 
 ### `body_bias`: `biased`, checked, on every report
 
@@ -1759,15 +1805,19 @@ measured"), and whether the layout consumes that margin is answered under "Resul
 | `benches/link.dut.spice` | the one schematic DUT of the two link benches: a `.subckt` for every drawn cell (`--top` is repeatable, so all four extract into one netlist), then the item 1 cells inlined verbatim |
 | `benches/tb_link_<family>.cir` | the link bench body of `channel_eye` and `clock_path`: the single `.include`, the declared channel inlined verbatim (`spec/channel/channel_rc.cir`, `sim/harness/channel_link.inc`), the family's stimulus, and the schematic link bench's cells swapped for the drawn cells |
 | `benches/request_link_<family>.json` | the family's own `klt sim` request (`sim/channel-eye/gen_channel_eye.py`, `sim/clock-path/gen_clock_path.py`) re-pointed at the link bench: corner grid, analysis, measurement names, limits and T-01's reference stimulus, never restated |
-| `benches/extraction.json` | layout, deck, PDK, `--label-layer` roles and the per-top `--pins` list, in one machine-readable place both the script and the record read |
-| `run_pex.sh` | `extract` / `probe` / `delta`; `probe` and `delta` take `pins` (default), `links` or `all`; `delta` hands `klt pex` each committed request in place, `probe` a staged one-corner copy; writes one append-only record per run |
+| `benches/column_plan.json` | what the `column_skew` leg is built from, measured on the stream by `column_rail_probe.py --write-plan`: the slot order and pitch, the rail strip's width, the deck's sheet resistance and the stream's sha256. `gen_pex_benches.py --check` fails the moment the hash is no longer the stream's |
+| `benches/tb_link_column_skew.cir` | the T-15 column bench body: the single `.include` of the link DUT, the declared channel inlined, the 24 slots of the column as instances of the four drawn cells, the composed VDDIO/VSS rails between them, and the feed taps as resistors the request's steps set |
+| `benches/request_link_column_skew.json` | the column leg's request: PVT-FULL on the one supply `vsup`, nine analysis steps (three feeds × three switching patterns), each step's twenty lane crossings and the TX rails at D19's slot, and nine T-15 spreads graded at the channel-eye family's own limits |
+| `benches/extraction.json` | layout, deck, PDK, `--label-layer` roles and the per-top `--pins` list, in one machine-readable place the script, both local probes and the record read |
+| `extraction_args.py` | the manifest's single-top `klt pex` arguments, translated once: `run_pex.sh` reads them off its command line (`layout`, `options <top>`), and both local probes import it. The multi-top link arguments stay in `run_pex.sh` |
+| `run_pex.sh` | `extract` / `probe` / `delta`; `probe` and `delta` take `pins` (default), `links`, `column` or `all`; `delta` hands `klt pex` each committed request in place, `probe` a staged one-corner copy; writes one append-only record per run |
 | `records/<UTC>/` | append-only reports, `record.json`, and the log that names each outcome: the ngspice log for a local `probe`, `klt`'s stderr for a fleet `delta` |
-| `delta_tables.py` | derives the "Results" tables from a delta record; `--check` fails when the README block differs |
+| `delta_tables.py` | derives the "Results" tables from a delta record; `--check` fails when the README block differs. For a column-skew record: the nine spreads, each step's lane arrivals relative to the earliest lane, and the rails |
 | `t24_reference_probe.py` | the local one-corner diagnostic behind "What the campaign measured", points 2 and 3: the recorded netlists in four benches. Needs the PDK; not a record |
-| `column_rail_probe.py` | local diagnostic for the 24 drawn slots on the Metal3 rails with three feed positions. Needs the PDK and the pinned deck. `--selftest` checks the generated deck without either dependency |
+| `column_rail_probe.py` | local diagnostic for the 24 drawn slots on the Metal3 rails with three feed positions; reads its geometry and extracts its cells from the stream `benches/extraction.json` names. `--write-plan` measures the same into `benches/column_plan.json` for the generator, and a run refuses a plan that is not what the stream measures. Needs the PDK and the pinned deck. `--selftest` checks the generated deck without either dependency |
 | `t01_localization_probe.py` | local one-corner diagnostic behind "The T-01 failure": the link record's failing corner with one drawn cell at a time replaced by its verified extraction, the receiver's extraction with one class of parasitic cards removed at a time, and the schematic receiver with what the extraction adds. Needs the PDK; not a record. `--selftest` checks the DUT builder and the ablations without it |
-| `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the two delta records the README cites, and of their tables |
-| `test_run_pex.sh` | offline self-test of the runner's abort contract, of both delta families' command line (`delta` in place, `probe` staged) and of the record's request pins, against a stubbed `klt pex` |
+| `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the column-skew leg (the plan is the shipped stream's, the bench is the probe's column, every step sets the feed and the switching in full, T-15's limits are the family's), of the two delta records the README cites and of their tables, and of the one translation of the manifest into single-top arguments: the runner's command line and both local probes carry it, the manifest's stream included |
+| `test_run_pex.sh` | offline self-test of the runner's abort contract, of `extract`'s and every delta leg's command line (`delta` in place, `probe` staged), of the record's request pins and of the single-top arguments every `extract` call and pin leg carries, against a stubbed `klt pex` |
 
 `layout/lvs/<top>.ref.spice` is the LVS **comparison** form — plain `M …/X …/D …` element cards
 against device-class names (`nfet`, `rppd`, `dpantenna`). It is not simulatable, which is why
@@ -1859,10 +1909,13 @@ layout/pex/run_pex.sh probe                        # the two defects' reproducti
 layout/pex/run_pex.sh delta                        # the pin-leg campaign: PVT-FULL on the batch fleet, ~15 min
 layout/pex/run_pex.sh probe links                  # both link legs, one corner, local, ~5 min
 layout/pex/run_pex.sh delta links                  # the link-leg campaign: PVT-FULL on the batch fleet
+layout/pex/run_pex.sh probe column                  # the T-15 column-skew leg, one corner, local
+layout/pex/run_pex.sh delta column                  # the column-skew campaign: PVT-FULL on the batch fleet
 python3 -I layout/pex/t24_reference_probe.py       # the substrate-reference table, local, ~2 min
 uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py   # T-15 column skew at tt/1.200V/27C
 uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py --process ss --supply-v 1.08 --temperature 125
 python3 -I layout/pex/delta_tables.py layout/pex/records/<new UTC>   # tables for a new delta record
+uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py --write-plan   # after the stream moves: measure the plan again, then gen_pex_benches.py
 ```
 
 `run_pex.sh` refuses to overwrite a record directory and `--check`s the generator before it

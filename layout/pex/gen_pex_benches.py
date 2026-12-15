@@ -62,8 +62,10 @@ import gen_dc_static as dc  # noqa: E402  (path set above; stdlib-only module)
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
 sys.path.insert(0, str(ROOT / "sim" / "channel-eye"))
 sys.path.insert(0, str(ROOT / "sim" / "clock-path"))
+sys.path.insert(0, str(HERE))
 import gen_channel_eye as ce  # noqa: E402  (the CH link bench's request builder)
 import gen_clock_path as cp  # noqa: E402  (the clock-path link bench's request builder)
+import column_rail_probe as column  # noqa: E402  (the T-15 column bench's rail and switching model; stdlib only)
 
 # --- the drawn cells, as layout/README.md "Assembly choice" assembles them ----
 # The pin list and order are NOT restated here: they are read from
@@ -136,6 +138,9 @@ LABEL_LAYERS_FROM = "aib_io_tx.request.json"
 # link legs below, every cell in one multi-top run, and on their own by
 # `klt pex --extract-only` (`run_pex.sh extract`).
 EXTRACT_TOPS = ["aib_io_tx", "aib_io_rx", "aib_io_tx_clk", "aib_io_rx_clk"]
+
+# The stream every extraction reads, relative to layout/pex/ (benches/extraction.json `layout`).
+EXTRACTION_LAYOUT = "../aib_io_column.gds"
 
 
 def subckt_pins(path: Path, name: str) -> list:
@@ -385,7 +390,7 @@ def bench_text(top: str, dut: str = None) -> str:
     the DUT) and the whole reason the item 5 benches cannot be handed to it.
     It is the line `klt pex` re-points at the extracted netlist.
     """
-    body = LEGS[top]["body"] if top in LEGS else link_body(top)
+    body = LEGS[top]["body"] if top in LEGS else link_body(top) if top in LINKS else column_body()
     head, _, rest = body.partition("\n\n")
     # Line-anchored, like klt's own: the inlined channel model's header quotes an
     # `.include` inside a comment, which is no directive.
@@ -553,6 +558,257 @@ def _inlined(rel: str) -> str:
             f"(sha256:{hashlib.sha256(p.read_bytes()).hexdigest()}) ----\n" + p.read_text())
 
 
+# --- the T-15 column-skew leg: the 24 drawn slots on their composed rails -----------------
+# Item 6's T-15 bound is a conditional extrapolation over lane delays on ideal rails; the
+# skew the shared VDDIO/VSS rails add across the physical column is the part DR-0038
+# declares not covered (#541). Under the pin no extraction of the assembled column yields
+# a usable rail (layout/pex/README.md, "The T-15 column-skew bench"), so the rail is
+# composed here from the drawn strip and the cells are the four drawn ones a link leg
+# extracts, one instance per slot -- the multi-top rules of a link leg (LINK_DUT,
+# link_pins). The plan (slot order, pitch, strip width, sheet resistance) is measured on
+# the stream by column_rail_probe.py --write-plan: this generator runs without klayout.
+COLUMN = "column_skew"
+COLUMN_PLAN = "column_plan.json"
+COLUMN_ROWS = ["T-15"]
+COLUMN_SUPPLY = "vsup"
+# sim/mc's single-edge bench: the channel card (ch_device_load = 1) and the two stimulus
+# cards this leg carries verbatim -- one edge at 2 ns, 100 ps ramp, normalised 0..1 levels.
+COLUMN_STIMULUS = "sim/mc/tb_t15_arr.cir"
+COLUMN_STIM_CARDS = ("Vpa", "Vpb")
+COLUMN_TRAN = "5p 6n 0 5p"            # 6 ns at a 5 ps step, the probe's deck
+COLUMN_RAIL_WINDOW = "FROM=1.8n TO=4n"   # around the edge, where the rails move
+# The feed as an analysis step: every tap is a resistor, and a step sets each of the twelve
+# to FEED_ON_OHM where it feeds the rail (1 mOhm: the probe's ideal feed) or FEED_OFF_OHM.
+FEED_ON_OHM, FEED_OFF_OHM = 1e-3, 1e9
+FEED_TAPS = ("end0", f"s{column.PAIR_SLOTS[0]}", "end1")   # every tap a feed may use
+
+
+def column_wires(plan: dict) -> list:
+    """The 24 wires in slot order, the clk | clkb pair as its two (plan JSON: a list of slots)."""
+    return [w for s in plan["slots"] for w in s["wire"].split("|")]
+
+
+FEED_SOURCE = {"VDDIO": COLUMN_SUPPLY, "VSS": "0"}   # where each rail is fed from: the supply, and ground
+
+
+def feed_resistors(feed: str) -> dict:
+    """{(net, side, tap): ohms} of the twelve feed resistors under `feed`: FEED_ON_OHM at a fed tap, FEED_OFF_OHM elsewhere.
+
+    A VDDIO tap feeds from the supply, a VSS tap from ground (FEED_SOURCE), as the probe's
+    zero-volt feed sources do.
+    """
+    return {(net, side, tap): FEED_ON_OHM if tap in column.feed_taps(feed) else FEED_OFF_OHM
+            for net in FEED_SOURCE for side in ("tx", "rx") for tap in FEED_TAPS}
+
+
+def column_feed_alter(feed: str) -> dict:
+    """The `alter` of the twelve feed resistors under `feed`, by element name."""
+    return {f"Rf_{net}_{side}_{tap}": ohm for (net, side, tap), ohm in feed_resistors(feed).items()}
+
+
+def column_plan() -> dict:
+    """benches/column_plan.json, refused when it is not the shipped stream's.
+
+    The plan carries the stream's sha256, which is the one field this klayout-free
+    generator can check: a stream that moved makes every generated file stale here, which
+    is when the probe has to measure it again (`--write-plan`).
+    """
+    plan = json.loads((BENCHES / COLUMN_PLAN).read_text())
+    stream = (HERE / EXTRACTION_LAYOUT).resolve()
+    digest = hashlib.sha256(stream.read_bytes()).hexdigest()
+    if plan.get("layout_sha256") != digest:
+        raise SystemExit(f"{COLUMN_PLAN}: measured on a stream {str(plan.get('layout_sha256'))[:8]}..., "
+                         f"but the shipped one is {digest[:8]}...; run column_rail_probe.py --write-plan")
+    wires = column_wires(plan)
+    if (sorted(wires) != sorted(column.WIRES) or len(plan["slots"]) != column.SLOTS - 1
+            or len(wires) != len(column.WIRES)):
+        raise SystemExit(f"{COLUMN_PLAN}: carries {len(plan['slots'])} attach points over {wires}, "
+                         f"not the {column.SLOTS - 1} of the {len(column.WIRES)} wires of the column")
+    return plan
+
+
+def _stim_cards() -> list:
+    """The cards COLUMN_STIM_CARDS of the committed single-edge bench, verbatim and in that order."""
+    found = {}
+    for ln in (ROOT / COLUMN_STIMULUS).read_text().splitlines():
+        t = ln.split()
+        if t and t[0] in COLUMN_STIM_CARDS:
+            found[t[0]] = ln
+    if sorted(found) != sorted(COLUMN_STIM_CARDS):
+        raise SystemExit(f"{COLUMN_STIMULUS}: expected the cards {COLUMN_STIM_CARDS}, found {sorted(found)}")
+    return [found[n] for n in COLUMN_STIM_CARDS]
+
+
+def column_ladder(plan: dict) -> list:
+    """[(node_a, node_b, ohms)] of one rail, column end to end, a node per cell pin (column_rail_probe.rail_ladder)."""
+    attach = {f"s{s['slot']}": s["attach_x_um"] for s in plan["slots"]}
+    return column.rail_ladder(attach, plan["pitch_um"] * column.SLOTS,
+                              plan["rail_width_um"], plan["metal3_sheet_ohm_sq"])
+
+
+def column_head(per_slot: float) -> str:
+    """What the bench is and every assumption it makes, as the head paragraph before the DUT `.include`."""
+    return f"""\
+* T-15 column skew with both ends drawn cells: the {column.SLOTS} slots of the I/O column on
+* their rails, for `klt pex` (T1 item 6; the layout-dependent skew DR-0038 declares not
+* covered). Each TX is the drawn aib_io_tx and each RX the drawn aib_io_rx, the clk | clkb
+* pair the drawn aib_io_tx_clk / aib_io_rx_clk, in the slot order layout/gen_io_column.py
+* draws (D0..D10, CLK|CLKB, D11..D19, SP0, SP1; benches/{COLUMN_PLAN}, measured on the
+* stream). Between adjacent slots' rail pins sits the drawn Metal3 strip at the deck's own
+* sheet resistance, {per_slot:.4f} ohm per slot: composed here, because no extraction of the
+* assembled column yields a usable rail under the pin (layout/pex/README.md, "The T-15
+* column-skew bench"). Every wire crosses the declared channel (ch_device_load = 1, as
+* sim/mc's single-edge benches) to its receiver pad, with 5 fF on each receiver output, and
+* switches at 2 ns with a 100 ps ramp between ground and the supply. The request's steps
+* set where the rails are fed (one end, the centre, both ends; {FEED_ON_OHM:g} ohm, the
+* probe's ideal feed) and which way each wire switches (all rise, all fall, alternate: CLK
+* follows D0, CLKB switches opposite to CLK, SP0 follows D0 and SP1 follows D1). A lane
+* arrives when its RX pad crosses its own receiver's mid-rail; T-15 is graded on the latest
+* minus the earliest arrival over the 20 data lanes, which exceeds the pair limit exactly
+* when some pair of lanes does. Row: T-15. No TC (wire-bond) rows here."""
+
+
+def column_body() -> str:
+    """The column bench body without its DUT `.include`: head, the declared channel, then the column."""
+    plan = column_plan()
+    per_slot = plan["metal3_sheet_ohm_sq"] * plan["pitch_um"] / plan["rail_width_um"]
+    wires = column_wires(plan)
+
+    def din_of(wire: str) -> str:
+        return f"din_{wire.lower()}"
+
+    L = ["* Supplies: one ideal source for every cell of both columns and for the feeds; corners.supply_v sweeps it.",
+         "Vsup vsup 0 DC 1.2", "",
+         "* full-rail drivers scaled by the supply (stimulus; their current is not counted)",
+         "Bd_up d_up 0 V = v(pa)*v(vsup)", "Bd_dn d_dn 0 V = v(pb)*v(vsup)",
+         "* the substrate at AC ground, as layout/pex/README.md notes for an extracted netlist",
+         "Vvsubs vsubs 0 DC 0", "",
+         "* One polarity control per TX wire, set by the request's steps: 1 switches with the",
+         "* rising edge, 0 with the falling one. The netlist defaults are the first step's."]
+    for w in wires:
+        L += [f"Vpol_{w.lower()} pol_{w.lower()} 0 DC {column.polarities('all_rise')[w]}",
+              f"Bdin_{w.lower()} din_{w.lower()} 0 V = v(pol_{w.lower()})*v(d_up) + (1-v(pol_{w.lower()}))*v(d_dn)"]
+    L.append("")
+    for net in ("VDDIO", "VSS"):
+        L.append(f"* the {net} rail of each column: the drawn Metal3 strip, {per_slot:.6g} ohm per slot, a node per cell pin")
+        for side in ("tx", "rx"):
+            L += [f"R{net}_{side}_{a}_{b} {net}_{side}_{a} {net}_{side}_{b} {ohm:.10g}"
+                  for a, b, ohm in column_ladder(plan)]
+    L += ["", f"* the feeds: one resistor per tap, {FEED_ON_OHM:g} ohm where a step feeds the rail "
+              f"and {FEED_OFF_OHM:g} ohm where it does not (netlist defaults: the one-end feed)"]
+    L += [f"Rf_{net}_{side}_{tap} {FEED_SOURCE[net]} {net}_{side}_{tap} {_ohms(ohm)}"
+          for (net, side, tap), ohm in feed_resistors("end").items()]
+    L += ["", "* the cells and their channels; 5 fF on each receiver output (an RTL flop input; "
+              "no PDK or layout value behind it)"]
+    for s in plan["slots"]:
+        slot, wire = s["slot"], s["wire"]
+        for side in ("tx", "rx"):
+            cell, bind = column.cell_bindings("all_rise", slot, wire, side, din_of)
+            L.append(f"X{side}{slot} " + " ".join(bind[p] for p in ref_pins(cell)) + f" {cell}")
+    # One channel and one load per wire, the pair cell's two included.
+    L += [card for slot in range(column.SLOTS)
+          for card in (f"Xlnk{slot} txp{slot} rxp{slot} 0 link", f"Cdout{slot} dout{slot} 0 5f")]
+    L.append("* zero-crossing probes against each lane's own receiver supplies")
+    L += [f"Bds{lane} ds{lane} 0 V = v(rxp{slot})-0.5*(v(VDDIO_rx_s{slot})+v(VSS_rx_s{slot}))"
+          for lane, slot in sorted(column.lane_slots({s["slot"]: s["wire"] for s in plan["slots"]}).items())]
+    model, link = CHANNEL_MODEL
+    return (column_head(per_slot) + "\n\n"
+            + _inlined(model) + _channel_param(COLUMN_STIMULUS) + _inlined(link)
+            + "* ---- the single-edge stimulus of " + COLUMN_STIMULUS + ", its cards verbatim ----\n"
+            + "\n".join(_stim_cards()) + "\n\n" + "\n".join(L) + "\n")
+
+
+def _ohms(value: float) -> str:
+    """A resistance as ngspice reads it without a scale suffix: 0.001, 1e9."""
+    return f"{value:g}".replace("e+0", "e")
+
+
+def column_step(feed: str, pattern: str) -> str:
+    return f"{feed}_{pattern}"
+
+
+def t15_limits() -> dict:
+    """The channel-eye family's T-15 limits, read from its own measurement list, never restated."""
+    limits = {json.dumps(m["limits"], sort_keys=True)
+              for m in ce.measurements("ch") if m.get("spec_row") == "T-15"}
+    if len(limits) != 1:
+        raise SystemExit(f"the channel-eye family's T-15 measurements carry {len(limits)} different "
+                         "limits sets; the column leg cannot import one of them")
+    return json.loads(limits.pop())
+
+
+def column_steps() -> list:
+    """One transient per (feed, pattern).
+
+    Every step sets all twelve feed resistors and all twenty-four polarity controls and
+    resets the circuit first, so each transient starts from its own operating point and is
+    fully determined by the corner's supply and its own `alter`. Without the reset a later
+    step inherits the previous transient's solver state, and its crossings go missing.
+    """
+    plan = column_plan()
+    wires = column_wires(plan)
+    far = column.lane_slots({s["slot"]: s["wire"] for s in plan["slots"]})[column.DATA_LANES - 1]
+    steps = []
+    for feed in column.FEEDS:
+        for pattern in column.PATTERNS:
+            pol = column.polarities(pattern)
+            meas = [{"name": f"t_d{lane}", "unit": "s",
+                     "spice": f".meas tran t_d{lane} WHEN v(ds{lane})=0 {column.stimulus(pattern, lane)[1]}=1"}
+                    for lane in range(column.DATA_LANES)]
+            meas += [{"name": "vddio_min_d19", "unit": "V",
+                      "spice": f".meas tran vddio_min_d19 MIN v(VDDIO_tx_s{far}) {COLUMN_RAIL_WINDOW}"},
+                     {"name": "vss_max_d19", "unit": "V",
+                      "spice": f".meas tran vss_max_d19 MAX v(VSS_tx_s{far}) {COLUMN_RAIL_WINDOW}"}]
+            steps.append({"name": column_step(feed, pattern),
+                          "analysis": {"kind": "tran", "args": COLUMN_TRAN},
+                          "reset": True,
+                          "alter": {**column_feed_alter(feed), **{f"Vpol_{w.lower()}": pol[w] for w in wires}},
+                          "measurements": meas})
+    return steps
+
+
+def column_measurements() -> list:
+    """T-15 per step: the latest minus the earliest data-lane arrival, graded at the family's limits."""
+    out = []
+    for feed in column.FEEDS:
+        for pattern in column.PATTERNS:
+            s = column_step(feed, pattern)
+            t = [f"{s}.t_d{lane}" for lane in range(column.DATA_LANES)]
+            out.append({"name": f"t15_column_{s}", "unit": "s", "spec_row": "T-15",
+                        "expr": f"{_extreme('max', t)} - {_extreme('min', t)}", "limits": t15_limits()})
+    return out
+
+
+def _extreme(fn: str, names: list) -> str:
+    """`max`/`min` over every name as a balanced tree of two-argument calls.
+
+    ngspice's `max` and `min` take two arguments and no more (a 20-argument call
+    evaluates to nothing), and a left-nested chain of them costs 2^depth
+    (sim/channel-eye/gen_channel_eye.py, `_min_tree`).
+    """
+    while len(names) > 1:
+        names = [f"{fn}({names[k]}, {names[k + 1]})" if k + 1 < len(names) else names[k]
+                 for k in range(0, len(names), 2)]
+    return names[0]
+
+
+def column_request() -> dict:
+    """The `klt sim` request of the column leg: PVT-FULL on one supply, nine steps, nine graded spreads."""
+    return {"engine": "ngspice",
+            "models": {"pdk": "ihp-sg13g2", "lib": pvt_full.LIB_MOS},
+            "netlist": f"tb_link_{COLUMN}.cir",
+            "backend": "batch",
+            "corners": pvt_full.corners((COLUMN_SUPPLY,)),
+            "analysis_steps": column_steps(),
+            "measurements": column_measurements(),
+            # No fail_on_diagnostic here, as in the link legs: on the extracted netlist a
+            # step's operating point now and then needs a second homotopy after "Dynamic
+            # gmin stepping failed" and recovers, and grading that nonconvergence would
+            # mark a corner inconclusive whose crossings are all present.
+            "options": {"osdi_preload": pvt_full.osdi_preload(), "timeout_s": LINK_TIMEOUT_S},
+            "batch": {"capacity_wait_s": dc.CAPACITY_WAIT_S}}
+
+
 def _channel_param(bench: str) -> str:
     """The schematic link bench's channel `.param` card, read from it, not restated."""
     found = re.findall(r"^\.param ch_\S+.*$", (ROOT / bench).read_text(), re.M)
@@ -679,11 +935,16 @@ def files() -> dict:
         out[f"benches/tb_link_{name}.cir"] = bench_text(name, LINK_DUT)
         out[f"benches/request_link_{name}.json"] = (
             json.dumps(link_request(name), indent=2) + "\n")
+    # The T-15 column-skew leg: the same four drawn cells and the one link DUT, so it is a
+    # `links` entry run_pex.sh extracts like a link leg.
+    out[f"benches/tb_link_{COLUMN}.cir"] = bench_text(COLUMN, LINK_DUT)
+    out[f"benches/request_link_{COLUMN}.json"] = (
+        json.dumps(column_request(), indent=2) + "\n")
     # The extraction arguments, in one machine-readable place: run_pex.sh reads
     # them so the committed record and the script cannot disagree about which
     # pins, label layers or tops a run used.
     out["benches/extraction.json"] = json.dumps(
-        {"layout": "../aib_io_column.gds",
+        {"layout": EXTRACTION_LAYOUT,
          "deck": "sg13g2",
          "pdk": "ihp-sg13g2",
          "label_layers": label_layers(),
@@ -691,9 +952,10 @@ def files() -> dict:
                       "rows": LEGS[t]["rows"] if t in LEGS else []}
                   for t in EXTRACT_TOPS},
          # The link legs: every drawn cell in one multi-top run, one --pins set.
-         "links": {name: {"tops": EXTRACT_TOPS, "pins": link_pins(),
-                          "rows": spec["rows"]}
-                   for name, spec in LINKS.items()}},
+         "links": {**{name: {"tops": EXTRACT_TOPS, "pins": link_pins(),
+                             "rows": spec["rows"]}
+                    for name, spec in LINKS.items()},
+                   COLUMN: {"tops": EXTRACT_TOPS, "pins": link_pins(), "rows": COLUMN_ROWS}}},
         indent=2) + "\n"
     return out
 
