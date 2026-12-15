@@ -6,7 +6,8 @@
 # No PDK, no klayout-tools and no network: PDK_ROOT points at an empty tree with the
 # one directory sim/harness/env.sh probes for, and a stub `uvx` on PATH answers every
 # `klt pex` call. The run happens in a throwaway tree holding only the runner, its
-# argument module, the generator and the benches out of layout/pex, over an empty
+# argument module, the generator, the column probe the generator builds the column leg
+# from, and the benches out of layout/pex, over an empty
 # records/ (everything else is linked): nothing under layout/pex/records/ is written
 # and no archived record is copied (#476).
 #
@@ -18,13 +19,13 @@
 #      behind -- before the guard that run json.load-ed the empty file, crashed, and
 #      abandoned the partial directory to the append-only freeze;
 #   3. a tool/usage exit (2) stops the run with exit 6 and leaves no record either;
-#   4. `delta` hands `klt pex` the committed request in place for every leg, pin and
-#      link alike, and stages nothing: a pin leg with its own --top, --pins and
-#      --tie-declared-pins; a link leg with one --top per drawn cell behind the one
-#      --pins set and no --tie-declared-pins (refused with two or more --top); both on
-#      the batch backend with the fleet's mandatory capacity wait -- and records every
-#      leg, its request pin being the committed file's own sha256 and its request,
-#      bench and DUT archived beside the reports;
+#   4. `delta` hands `klt pex` the committed request in place for every leg, pin,
+#      link and column alike, and stages nothing: a pin leg with its own --top, --pins
+#      and --tie-declared-pins; a link or column leg with one --top per drawn cell
+#      behind the one --pins set and no --tie-declared-pins (refused with two or more
+#      --top); both on the batch backend with the fleet's mandatory capacity wait -- and
+#      records every leg, its request pin being the committed file's own sha256 and its
+#      request, bench and DUT archived beside the reports;
 #   5. `probe` alone stages: each request narrowed to the one typical corner and the
 #      local backend (the pin legs' `envbackend` variant with no `backend` field), its
 #      bench and DUT beside it, no batch flag on the command line, and each staged
@@ -58,7 +59,7 @@ want() { local m="$1"; shift; if "$@"; then ok "${m}"; else fail "${m}"; fi; }
 TREE="${TMP}/tree"
 mkdir -p "${TREE}/layout/pex/records"
 cp "${REPO}/layout/pex/run_pex.sh" "${REPO}/layout/pex/extraction_args.py" \
-   "${REPO}/layout/pex/gen_pex_benches.py" "${TREE}/layout/pex/"
+   "${REPO}/layout/pex/gen_pex_benches.py" "${REPO}/layout/pex/column_rail_probe.py" "${TREE}/layout/pex/"
 cp -r "${REPO}/layout/pex/benches" "${TREE}/layout/pex/benches"
 ln -s "${REPO}/sim" "${TREE}/sim"
 ln -s "${REPO}/design" "${TREE}/design"
@@ -131,7 +132,7 @@ check "no record directory is left behind" "${#records[@]}" "0"
 # A stub that also records each call: its argv, and the request it was handed -- the
 # sha256 of the bytes, the parsed content and the files beside it. The work tree is
 # deleted before the record is read, so a staged request can be inspected only here.
-echo "case 4: delta pins, links and all"
+echo "case 4: delta pins, links, column and all"
 rm -rf "${TREE}/layout/pex/records"
 cat > "${TMP}/bin/uvx" <<'UVX'
 #!/usr/bin/env bash
@@ -169,7 +170,12 @@ BENCHES = f"{tree}/layout/pex/benches"
 ex = json.load(open(f"{BENCHES}/extraction.json"))
 stream = os.path.realpath(f"{tree}/layout/pex/{ex['layout']}")
 pins = [t for t, s in ex["tops"].items() if s["rows"]]
-legs = {"pins": pins, "links": list(ex["links"]), "all": pins + list(ex["links"])}[legset]
+# The multi-top legs: the link families with a scalar analysis, the column leg with steps.
+multi = list(ex["links"])
+column = [n for n in multi if "analysis_steps" in json.load(open(f"{BENCHES}/request_link_{n}.json"))]
+links = [n for n in multi if n not in column]
+assert len(column) == 1, column
+legs = {"pins": pins, "links": links, "column": column, "all": pins + links + column}[legset]
 
 
 def single_top(top):
@@ -282,7 +288,8 @@ tags = [leg if mode == "delta" else f"{leg}.{v}" for leg, v in runs]
 assert r["mode"] == mode and r["legs"] == legset, r
 assert r["reports"] == sorted(f"{t}.pex.report.json" for t in tags), r["reports"]
 assert all(os.path.isfile(os.path.join(rec, f)) for f in r["reports"]), r["reports"]
-assert ("link_extraction" in r) == (legset in ("links", "all")), sorted(r)
+assert ("link_extraction" in r) == any(leg in multi for leg in legs), sorted(r)
+assert set(r.get("link_extraction", {})) == {leg for leg in legs if leg in multi}, r.get("link_extraction")
 assert set(r["request_modifications"]) == (
     {"_comment", "named", "envbackend"} if mode == "probe" else {"_comment", "named"}), \
     r["request_modifications"]
@@ -293,7 +300,7 @@ assert archived == ({f for leg in legs for f in spec(leg)["inputs"]}
 PY
 }
 
-for legset in pins links all; do
+for legset in pins links column all; do
   ctx="delta ${legset}"
   echo "  ${ctx}"
   run_pex delta "${legset}"
@@ -307,8 +314,8 @@ for legset in pins links all; do
 done
 
 # --- 5. `probe`: one rewritten, staged request per leg and variant ---------------------
-echo "case 5: probe pins, links and all"
-for legset in pins links all; do
+echo "case 5: probe pins, links, column and all"
+for legset in pins links column all; do
   ctx="probe ${legset}"
   echo "  ${ctx}"
   run_pex probe "${legset}"
@@ -372,15 +379,18 @@ PY
 fi
 
 echo "case 7: single-top argument generation fails"
+# A failing helper. It is imported as well as run (the column probe the generator
+# imports uses it), so it fails only as a script, the way the real module would.
 cat > "${TREE}/layout/pex/extraction_args.py" <<'PY'
 import sys
 from pathlib import Path
 
-if sys.argv[1] == "options":
-    print("--deck")
-    sys.exit(19)
-assert sys.argv[1:] == ["layout"]
-print(Path(__file__).parent.parent / "aib_io_column.gds")
+if __name__ == "__main__":
+    if sys.argv[1] == "options":
+        print("--deck")
+        sys.exit(19)
+    assert sys.argv[1:] == ["layout"]
+    print(Path(__file__).parent.parent / "aib_io_column.gds")
 PY
 for mode in extract probe delta; do
   run_pex "${mode}"

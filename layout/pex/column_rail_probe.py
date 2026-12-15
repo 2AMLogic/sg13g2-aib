@@ -39,6 +39,14 @@ the pinned grader's environment (it supplies klayout and the deck):
 
 `--selftest` exercises the bench builder on a synthetic plan: no klayout, PDK, klt
 or ngspice.
+
+`--write-plan` measures what the `klt pex` column leg (`gen_pex_benches.py`, `column_skew`)
+is built from and writes it to benches/column_plan.json: the slot order and pitch, the rail
+width, the deck's sheet resistance and the stream's sha256. The generator is PDK-free and
+klayout-free, so it cannot measure the stream itself; it rebuilds the bench from the plan and
+`--check` fails when the stream's hash moves, which is when the plan has to be written again.
+`stimulus`, `wire_lane`, `polarities` and `rail_ladder` are that leg's switching and rail
+model too, imported by the generator so the probe and the committed bench cannot disagree.
 """
 import argparse
 import hashlib
@@ -63,6 +71,7 @@ SLOT_LABEL, RAIL_LABEL, RAIL_LAYER = (126, 1), (30, 1), (30, 0)   # TM1lbl, M3lb
 METAL3 = 2          # klayout_tools/decks/sg13g2.py PARASITICS.metals, in stack order Metal1..TopMetal2
 DATA_LANES, SLOTS = 20, 24
 PAIR_SLOTS = (11, 12)          # the clk | clkb pair sits at the column centre (DR-0010)
+PLAN = "benches/column_plan.json"   # the measured plan the `klt pex` column leg is built from
 WIRES = [f"D{i}" for i in range(DATA_LANES)] + ["CLK", "CLKB", "SP0", "SP1"]
 FEEDS = ("end", "centre", "both")
 PATTERNS = ("all_rise", "all_fall", "alternate")
@@ -125,6 +134,69 @@ def metal3_sheet_ohm_sq() -> float:
     return sg13g2.PARASITICS.metals[METAL3].sheet_res_ohm_sq
 
 
+def measured_plan(plan: dict, width: float, sheet: float, stream: Path, klt_version: str) -> dict:
+    """The `klt pex` column leg's plan as measured on `stream`: the shape of benches/column_plan.json.
+
+    The slot order and attach points as drawn, the rail strip's width, the deck's sheet
+    resistance, and the stream's own sha256 -- the one field a klayout-free reader can check
+    against the stream, which is how gen_pex_benches.py --check knows the plan is stale.
+    """
+    return {"_comment": "Measured on the stream by column_rail_probe.py --write-plan; "
+                        "gen_pex_benches.py builds the column_skew leg from it and --check "
+                        "fails when layout_sha256 is no longer the stream's",
+            "layout_sha256": hashlib.sha256(stream.read_bytes()).hexdigest(),
+            "klt_version": klt_version,
+            "pitch_um": plan["pitch_um"],
+            "slots": [{"slot": slot, "wire": wire, "attach_x_um": x}
+                      for slot, (wire, x) in sorted(plan["slots"].items())],
+            "rail_width_um": width,
+            "metal3_sheet_ohm_sq": sheet}
+
+
+def plan_of(db, stream: Path, klt_version: str) -> dict:
+    """The plan measured on `stream` with klayout and the pinned deck: what --write-plan records."""
+    return measured_plan(slot_plan(db, stream), rail_width_um(db, stream), metal3_sheet_ohm_sq(),
+                         stream, klt_version)
+
+
+def klt_version() -> str:
+    """The klt this process runs under, whose deck the sheet resistance came from."""
+    import importlib.metadata
+    try:
+        return importlib.metadata.version("klayout-tools")
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def check_plan(measured: dict, plan: dict) -> str:
+    """Why `plan` is not what the stream measures, or "" when it is.
+
+    The stream's hash first, since that is the one field a reader without klayout can
+    check; then the geometry, for a plan written by an older probe or a different deck.
+    """
+    if plan.get("layout_sha256") != measured["layout_sha256"]:
+        return "layout_sha256 is not the stream's"
+    for key in ("pitch_um", "slots", "metal3_sheet_ohm_sq"):
+        if plan.get(key) != measured[key]:
+            return f"{key} differs"
+    if abs(plan.get("rail_width_um", 0) - measured["rail_width_um"]) > 1e-9 * measured["rail_width_um"]:
+        return "rail_width_um differs"
+    return ""
+
+
+def write_plan() -> int:
+    """Measure the stream and write benches/column_plan.json for gen_pex_benches.py."""
+    import klayout.db as db
+    extraction = json.loads((HERE / "benches/extraction.json").read_text())
+    plan = plan_of(db, extraction_args.layout(extraction), klt_version())
+    path = HERE / PLAN
+    path.write_text(json.dumps(plan, indent=2) + "\n")
+    print(f"column_rail_probe: wrote {PLAN}: {len(plan['slots'])} slots at a {plan['pitch_um']:g} um "
+          f"pitch, rail {plan['rail_width_um']:.4f} um wide, sheet {plan['metal3_sheet_ohm_sq']:g} "
+          f"ohm/sq, stream {plan['layout_sha256'][:8]}..., deck klt {plan['klt_version']}")
+    return 0
+
+
 # --- the bench ------------------------------------------------------------------
 def rail_ladder(attach_x: dict, column_um: float, width: float, sheet: float) -> list:
     """[(node_a, node_b, ohms)]: one rail from column end to end, a node per cell pin.
@@ -137,6 +209,11 @@ def rail_ladder(attach_x: dict, column_um: float, width: float, sheet: float) ->
     return [(a, b, sheet * (xb - xa) / width) for (a, xa), (b, xb) in zip(nodes, nodes[1:])]
 
 
+def wire_lane(wire: str) -> int:
+    """The data lane a slot's switching follows: D<i> is lane i, SP0 follows D0 and SP1 D1."""
+    return int(wire[2:] if wire.startswith("SP") else wire[1:])
+
+
 def stimulus(pattern: str, lane: int) -> tuple:
     """(supply-scaled source node, crossing) for the given lane's edge."""
     if pattern == "all_rise" or (pattern == "alternate" and lane % 2 == 0):
@@ -144,20 +221,50 @@ def stimulus(pattern: str, lane: int) -> tuple:
     return "d_dn", "FALL"
 
 
-def cell_bindings(pattern: str, slot: int, wire: str, side: str) -> tuple:
-    """(cell, {pin: net}) of the drawn cell at `slot` on side `tx` or `rx`."""
+def polarities(pattern: str) -> dict:
+    """{wire: 1 | 0} over the 24 wires: 1 switches with the rising edge, 0 with the falling one.
+
+    The switching assumption of every deck here: a spare follows its data lane, the clock
+    follows D0 and clkb switches opposite to the clock.
+    """
+    pol = {w: int(stimulus(pattern, wire_lane(w))[0] == "d_up")
+           for w in WIRES if not w.startswith("CLK")}
+    pol["CLK"] = pol["D0"]
+    pol["CLKB"] = 1 - pol["CLK"]
+    return pol
+
+
+def feed_taps(feed: str) -> tuple:
+    """The rail nodes the ideal supply is connected to under `feed` (each of VDDIO and VSS)."""
+    return {"end": ("end0",), "centre": (f"s{PAIR_SLOTS[0]}",), "both": ("end0", "end1")}[feed]
+
+
+def lane_slots(slots: dict) -> dict:
+    """{lane: slot} of the data wires in `slots`, a {slot: wire} map of the column."""
+    lanes = {int(w[1:]): s for s, w in slots.items() if re.fullmatch(r"D\d+", w)}
+    if sorted(lanes) != list(range(DATA_LANES)):
+        raise SystemExit(f"column_rail_probe: data lanes {sorted(lanes)}, expected 0..{DATA_LANES - 1}")
+    return lanes
+
+
+def cell_bindings(pattern: str, slot: int, wire: str, side: str, din_of=None) -> tuple:
+    """(cell, {pin: net}) of the drawn cell at `slot` on side `tx` or `rx`.
+
+    A TX cell's DIN nets are the supply-scaled stimulus its lane's edge selects under
+    `pattern`; `din_of(wire)` names them instead, for a bench whose request steps set the
+    switching (`gen_pex_benches.py`, the `klt pex` column leg).
+    """
     bind = {"PAD": f"{side}p{slot}", "OE": "vsup", "PD": "0", "PUN": "vsup",
             "VDDIO": f"VDDIO_{side}_s{slot}", "VSS": f"VSS_{side}_s{slot}"}
+    pol = polarities(pattern)
+    din = (lambda w: din_of(w)) if din_of else (lambda w: "d_up" if pol[w] else "d_dn")
     if wire == "CLK|CLKB":
         clkb_slot = PAIR_SLOTS[1]
-        clk_din = stimulus(pattern, 0)[0]
-        clkb_din = "d_dn" if clk_din == "d_up" else "d_up"
         # In the LVS references, PAD (CLK) pairs with DIN$1/DOUT$1.
-        bind.update({"PAD$1": f"{side}p{clkb_slot}", "DIN": clkb_din, "DIN$1": clk_din,
+        bind.update({"PAD$1": f"{side}p{clkb_slot}", "DIN": din("CLKB"), "DIN$1": din("CLK"),
                      "DOUT": f"dout{clkb_slot}", "DOUT$1": f"dout{slot}"})
         return f"aib_io_{side}_clk", bind
-    lane = int(wire[2:] if wire.startswith("SP") else wire[1:])
-    bind.update({"DIN": stimulus(pattern, lane)[0], "DOUT": f"dout{slot}"})
+    bind.update({"DIN": din(wire), "DOUT": f"dout{slot}"})
     return f"aib_io_{side}", bind
 
 
@@ -166,10 +273,7 @@ def bench(plan: dict, rail_w: float, sheet: float, feed: str, pattern: str,
           channel: str, models: str, osdi: list) -> str:
     """The ngspice deck. `netlists`/`pins`: per drawn cell its extracted netlist and its
     pin order (benches/extraction.json, the LVS reference order the extraction keeps)."""
-    lanes = {int(wire[1:]): slot for slot, (wire, _) in plan["slots"].items()
-             if re.fullmatch(r"D\d+", wire)}
-    if sorted(lanes) != list(range(DATA_LANES)):
-        raise SystemExit(f"column_rail_probe: data lanes {sorted(lanes)}, expected 0..{DATA_LANES - 1}")
+    lanes = lane_slots({slot: wire for slot, (wire, _) in plan["slots"].items()})
     attach = {f"s{slot}": x for slot, (_, x) in plan["slots"].items()}
     column_um = plan["pitch_um"] * SLOTS
     ramp = f"{EDGE_NS:g}n 0 {EDGE_NS + 0.1:g}n 1 {TRAN_NS:g}n 1)"
@@ -184,8 +288,7 @@ def bench(plan: dict, rail_w: float, sheet: float, feed: str, pattern: str,
         for net in ("VDDIO", "VSS"):
             L += [f"R{net}_{side}_{a}_{b} {net}_{side}_{a} {net}_{side}_{b} {ohm:.6g}"
                   for a, b, ohm in rail_ladder(attach, column_um, rail_w, sheet)]
-        for tap in {"end": ("end0",), "centre": (f"s{PAIR_SLOTS[0]}",),
-                    "both": ("end0", "end1")}[feed]:
+        for tap in feed_taps(feed):
             L += [f"Vf_VDDIO_{side}_{tap} vsup VDDIO_{side}_{tap} DC 0",
                   f"Vf_VSS_{side}_{tap} VSS_{side}_{tap} 0 DC 0"]
     for slot, (wire, _) in sorted(plan["slots"].items()):
@@ -275,6 +378,16 @@ def run(args) -> int:
     stream = extraction_args.layout(extraction)
     plan, width = slot_plan(db, stream), rail_width_um(db, stream)
     sheet = metal3_sheet_ohm_sq()
+    # The committed plan is what the `klt pex` column leg was built from; this run has
+    # just measured the same stream, so it is also the check that the plan is current.
+    path = HERE / PLAN
+    if path.exists():
+        why = check_plan(measured_plan(plan, width, sheet, stream, klt_version()),
+                         json.loads(path.read_text()))
+        if why:
+            raise SystemExit(f"column_rail_probe: {PLAN} is stale ({why}); run --write-plan "
+                             "and gen_pex_benches.py before the column leg is run again")
+        print(f"plan: {PLAN} is what the stream measures")
     per_slot = sheet * plan["pitch_um"] / width
     print(f"rail: Metal3 strip {width:.4f} um wide (area over length) at a {plan['pitch_um']:g} um "
           f"slot pitch, sheet {sheet:g} ohm/sq -> {per_slot:.4g} ohm per slot, "
@@ -367,7 +480,11 @@ def main(argv=None) -> int:
     ap.add_argument("--patterns", nargs="+", choices=PATTERNS, default=list(PATTERNS))
     ap.add_argument("--ngspice", default="ngspice")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--write-plan", action="store_true",
+                    help="measure the stream and write benches/column_plan.json, then stop")
     args = ap.parse_args(argv)
+    if args.write_plan:
+        return write_plan()
     return selftest() if args.selftest else run(args)
 
 

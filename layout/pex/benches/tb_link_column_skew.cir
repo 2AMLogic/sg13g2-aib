@@ -1,0 +1,388 @@
+* T-15 column skew with both ends drawn cells: the 24 slots of the I/O column on
+* their rails, for `klt pex` (T1 item 6; the layout-dependent skew DR-0038 declares not
+* covered). Each TX is the drawn aib_io_tx and each RX the drawn aib_io_rx, the clk | clkb
+* pair the drawn aib_io_tx_clk / aib_io_rx_clk, in the slot order layout/gen_io_column.py
+* draws (D0..D10, CLK|CLKB, D11..D19, SP0, SP1; benches/column_plan.json, measured on the
+* stream). Between adjacent slots' rail pins sits the drawn Metal3 strip at the deck's own
+* sheet resistance, 2.5613 ohm per slot: composed here, because no extraction of the
+* assembled column yields a usable rail under the pin (layout/pex/README.md, "The T-15
+* column-skew bench"). Every wire crosses the declared channel (ch_device_load = 1, as
+* sim/mc's single-edge benches) to its receiver pad, with 5 fF on each receiver output, and
+* switches at 2 ns with a 100 ps ramp between ground and the supply. The request's steps
+* set where the rails are fed (one end, the centre, both ends; 0.001 ohm, the
+* probe's ideal feed) and which way each wire switches (all rise, all fall, alternate: CLK
+* follows D0, CLKB switches opposite to CLK, SP0 follows D0 and SP1 follows D1). A lane
+* arrives when its RX pad crosses its own receiver's mid-rail; T-15 is graded on the latest
+* minus the earliest arrival over the 20 data lanes, which exceeds the pair limit exactly
+* when some pair of lanes does. Row: T-15. No TC (wire-bond) rows here.
+.include "link.dut.spice"
+
+* ---- spec/channel/channel_rc.cir, inlined verbatim (sha256:260eaf4695050d0f3d3ddba448614de5e2bb2855d58dffff1d66a7c322ca33cd) ----
+* channel_rc.cir -- declared die-to-die channel model, CH-3MM-RC (spec/channel-model.md)
+*
+* A declared model, not a measured one. Per-mm values and their provenance are in
+* spec/channel-model.md. This file is the form the simulations include.
+*
+*   .include channel_rc.cir
+*   Xch tx_pin rx_pin gnd chan_rlc
+*
+* Parameters (override with .param before the .include, or per instance):
+*   len_mm  channel length in mm                       3 (CH-3MM-RC); 1 (CH-1MM); 5 (CH-5MM)
+*   r_mm    series resistance per mm, ohm/mm           5.5
+*   c_mm    shunt capacitance per mm, F/mm             0.20p
+*   l_mm    series inductance per mm, H/mm             0.5n
+*   kr kc   process spread multipliers on R and C      1 (use 0.8 and 1.2 for the +-20 % corners)
+*   cfar    far-end load at the rx pin, F              0.1p
+*
+* Ten uniform RLC pi-sections. Each section is len_mm/10 long (0.3 mm at 3 mm,
+* about 3 ps of delay), so the ladder is valid far above the signal bandwidth.
+* The far-end load cfar is part of the model so that every simulation sees the
+* same receiver-side loading; do not add it again in the testbench.
+
+.subckt chan_rlc tx rx gnd params: len_mm=3 r_mm=5.5 c_mm=0.20p l_mm=0.5n kr=1 kc=1 cfar=0.1p
+.param seg_r={kr*r_mm*len_mm/10} seg_l={l_mm*len_mm/10} seg_c={kc*c_mm*len_mm/10}
+C0  n0  gnd {seg_c/2}
+R1  n0  m1  {seg_r}
+L1  m1  n1  {seg_l}
+C1  n1  gnd {seg_c}
+R2  n1  m2  {seg_r}
+L2  m2  n2  {seg_l}
+C2  n2  gnd {seg_c}
+R3  n2  m3  {seg_r}
+L3  m3  n3  {seg_l}
+C3  n3  gnd {seg_c}
+R4  n3  m4  {seg_r}
+L4  m4  n4  {seg_l}
+C4  n4  gnd {seg_c}
+R5  n4  m5  {seg_r}
+L5  m5  n5  {seg_l}
+C5  n5  gnd {seg_c}
+R6  n5  m6  {seg_r}
+L6  m6  n6  {seg_l}
+C6  n6  gnd {seg_c}
+R7  n6  m7  {seg_r}
+L7  m7  n7  {seg_l}
+C7  n7  gnd {seg_c}
+R8  n7  m8  {seg_r}
+L8  m8  n8  {seg_l}
+C8  n8  gnd {seg_c}
+R9  n8  m9  {seg_r}
+L9  m9  n9  {seg_l}
+C9  n9  gnd {seg_c}
+R10 n9  m10 {seg_r}
+L10 m10 n10 {seg_l}
+C10 n10 gnd {seg_c/2}
+Cfar n10 gnd {cfar}
+* zero-volt sources: current probes, i(Xch.vtx0) is the TX-pin current
+Vtx0 tx n0 0
+Vrx0 n10 rx 0
+.ends chan_rlc
+.param ch_kr=1 ch_kc=1 ch_device_load=1
+* ---- sim/harness/channel_link.inc, inlined verbatim (sha256:d1a5d0a04c6a95ec453266eb5a774cc6e79b0caef1a91bf3a3d88f34243690d1) ----
+* CH-3MM-RC with a receiver attached. ch_kr and ch_kc scale the line only.
+* ch_device_load=0 exercises T-12's declared 100 fF total at the far pin.
+* The unity-gain source supplies the RX and ESD current while copying the pin
+* voltage to their input. Their admittance therefore adds no second load.
+* ch_device_load=1 connects the RX and ESD directly for device-loading and
+* mismatch studies. The termination then follows the cell's bias and PVT.
+.subckt link txp rxp gnd
+.if (ch_device_load)
+Xch txp rxp gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc} cfar=0
+.else
+Xch txp far gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc} cfar=100f
+Epin rxp gnd far gnd 1
+.endif
+.ends link
+* ---- the single-edge stimulus of sim/mc/tb_t15_arr.cir, its cards verbatim ----
+Vpa pa 0 dc 0 pwl(0 0 2n 0 2.1n 1 6n 1)
+Vpb pb 0 dc 1 pwl(0 1 2n 1 2.1n 0 6n 0)
+
+* Supplies: one ideal source for every cell of both columns and for the feeds; corners.supply_v sweeps it.
+Vsup vsup 0 DC 1.2
+
+* full-rail drivers scaled by the supply (stimulus; their current is not counted)
+Bd_up d_up 0 V = v(pa)*v(vsup)
+Bd_dn d_dn 0 V = v(pb)*v(vsup)
+* the substrate at AC ground, as layout/pex/README.md notes for an extracted netlist
+Vvsubs vsubs 0 DC 0
+
+* One polarity control per TX wire, set by the request's steps: 1 switches with the
+* rising edge, 0 with the falling one. The netlist defaults are the first step's.
+Vpol_d0 pol_d0 0 DC 1
+Bdin_d0 din_d0 0 V = v(pol_d0)*v(d_up) + (1-v(pol_d0))*v(d_dn)
+Vpol_d1 pol_d1 0 DC 1
+Bdin_d1 din_d1 0 V = v(pol_d1)*v(d_up) + (1-v(pol_d1))*v(d_dn)
+Vpol_d2 pol_d2 0 DC 1
+Bdin_d2 din_d2 0 V = v(pol_d2)*v(d_up) + (1-v(pol_d2))*v(d_dn)
+Vpol_d3 pol_d3 0 DC 1
+Bdin_d3 din_d3 0 V = v(pol_d3)*v(d_up) + (1-v(pol_d3))*v(d_dn)
+Vpol_d4 pol_d4 0 DC 1
+Bdin_d4 din_d4 0 V = v(pol_d4)*v(d_up) + (1-v(pol_d4))*v(d_dn)
+Vpol_d5 pol_d5 0 DC 1
+Bdin_d5 din_d5 0 V = v(pol_d5)*v(d_up) + (1-v(pol_d5))*v(d_dn)
+Vpol_d6 pol_d6 0 DC 1
+Bdin_d6 din_d6 0 V = v(pol_d6)*v(d_up) + (1-v(pol_d6))*v(d_dn)
+Vpol_d7 pol_d7 0 DC 1
+Bdin_d7 din_d7 0 V = v(pol_d7)*v(d_up) + (1-v(pol_d7))*v(d_dn)
+Vpol_d8 pol_d8 0 DC 1
+Bdin_d8 din_d8 0 V = v(pol_d8)*v(d_up) + (1-v(pol_d8))*v(d_dn)
+Vpol_d9 pol_d9 0 DC 1
+Bdin_d9 din_d9 0 V = v(pol_d9)*v(d_up) + (1-v(pol_d9))*v(d_dn)
+Vpol_d10 pol_d10 0 DC 1
+Bdin_d10 din_d10 0 V = v(pol_d10)*v(d_up) + (1-v(pol_d10))*v(d_dn)
+Vpol_clk pol_clk 0 DC 1
+Bdin_clk din_clk 0 V = v(pol_clk)*v(d_up) + (1-v(pol_clk))*v(d_dn)
+Vpol_clkb pol_clkb 0 DC 0
+Bdin_clkb din_clkb 0 V = v(pol_clkb)*v(d_up) + (1-v(pol_clkb))*v(d_dn)
+Vpol_d11 pol_d11 0 DC 1
+Bdin_d11 din_d11 0 V = v(pol_d11)*v(d_up) + (1-v(pol_d11))*v(d_dn)
+Vpol_d12 pol_d12 0 DC 1
+Bdin_d12 din_d12 0 V = v(pol_d12)*v(d_up) + (1-v(pol_d12))*v(d_dn)
+Vpol_d13 pol_d13 0 DC 1
+Bdin_d13 din_d13 0 V = v(pol_d13)*v(d_up) + (1-v(pol_d13))*v(d_dn)
+Vpol_d14 pol_d14 0 DC 1
+Bdin_d14 din_d14 0 V = v(pol_d14)*v(d_up) + (1-v(pol_d14))*v(d_dn)
+Vpol_d15 pol_d15 0 DC 1
+Bdin_d15 din_d15 0 V = v(pol_d15)*v(d_up) + (1-v(pol_d15))*v(d_dn)
+Vpol_d16 pol_d16 0 DC 1
+Bdin_d16 din_d16 0 V = v(pol_d16)*v(d_up) + (1-v(pol_d16))*v(d_dn)
+Vpol_d17 pol_d17 0 DC 1
+Bdin_d17 din_d17 0 V = v(pol_d17)*v(d_up) + (1-v(pol_d17))*v(d_dn)
+Vpol_d18 pol_d18 0 DC 1
+Bdin_d18 din_d18 0 V = v(pol_d18)*v(d_up) + (1-v(pol_d18))*v(d_dn)
+Vpol_d19 pol_d19 0 DC 1
+Bdin_d19 din_d19 0 V = v(pol_d19)*v(d_up) + (1-v(pol_d19))*v(d_dn)
+Vpol_sp0 pol_sp0 0 DC 1
+Bdin_sp0 din_sp0 0 V = v(pol_sp0)*v(d_up) + (1-v(pol_sp0))*v(d_dn)
+Vpol_sp1 pol_sp1 0 DC 1
+Bdin_sp1 din_sp1 0 V = v(pol_sp1)*v(d_up) + (1-v(pol_sp1))*v(d_dn)
+
+* the VDDIO rail of each column: the drawn Metal3 strip, 2.56134 ohm per slot, a node per cell pin
+RVDDIO_tx_end0_s0 VDDIO_tx_end0 VDDIO_tx_s0 1.280669682
+RVDDIO_tx_s0_s1 VDDIO_tx_s0 VDDIO_tx_s1 2.561339363
+RVDDIO_tx_s1_s2 VDDIO_tx_s1 VDDIO_tx_s2 2.561339363
+RVDDIO_tx_s2_s3 VDDIO_tx_s2 VDDIO_tx_s3 2.561339363
+RVDDIO_tx_s3_s4 VDDIO_tx_s3 VDDIO_tx_s4 2.561339363
+RVDDIO_tx_s4_s5 VDDIO_tx_s4 VDDIO_tx_s5 2.561339363
+RVDDIO_tx_s5_s6 VDDIO_tx_s5 VDDIO_tx_s6 2.561339363
+RVDDIO_tx_s6_s7 VDDIO_tx_s6 VDDIO_tx_s7 2.561339363
+RVDDIO_tx_s7_s8 VDDIO_tx_s7 VDDIO_tx_s8 2.561339363
+RVDDIO_tx_s8_s9 VDDIO_tx_s8 VDDIO_tx_s9 2.561339363
+RVDDIO_tx_s9_s10 VDDIO_tx_s9 VDDIO_tx_s10 2.561339363
+RVDDIO_tx_s10_s11 VDDIO_tx_s10 VDDIO_tx_s11 3.842009045
+RVDDIO_tx_s11_s13 VDDIO_tx_s11 VDDIO_tx_s13 3.842009045
+RVDDIO_tx_s13_s14 VDDIO_tx_s13 VDDIO_tx_s14 2.561339363
+RVDDIO_tx_s14_s15 VDDIO_tx_s14 VDDIO_tx_s15 2.561339363
+RVDDIO_tx_s15_s16 VDDIO_tx_s15 VDDIO_tx_s16 2.561339363
+RVDDIO_tx_s16_s17 VDDIO_tx_s16 VDDIO_tx_s17 2.561339363
+RVDDIO_tx_s17_s18 VDDIO_tx_s17 VDDIO_tx_s18 2.561339363
+RVDDIO_tx_s18_s19 VDDIO_tx_s18 VDDIO_tx_s19 2.561339363
+RVDDIO_tx_s19_s20 VDDIO_tx_s19 VDDIO_tx_s20 2.561339363
+RVDDIO_tx_s20_s21 VDDIO_tx_s20 VDDIO_tx_s21 2.561339363
+RVDDIO_tx_s21_s22 VDDIO_tx_s21 VDDIO_tx_s22 2.561339363
+RVDDIO_tx_s22_s23 VDDIO_tx_s22 VDDIO_tx_s23 2.561339363
+RVDDIO_tx_s23_end1 VDDIO_tx_s23 VDDIO_tx_end1 1.280669682
+RVDDIO_rx_end0_s0 VDDIO_rx_end0 VDDIO_rx_s0 1.280669682
+RVDDIO_rx_s0_s1 VDDIO_rx_s0 VDDIO_rx_s1 2.561339363
+RVDDIO_rx_s1_s2 VDDIO_rx_s1 VDDIO_rx_s2 2.561339363
+RVDDIO_rx_s2_s3 VDDIO_rx_s2 VDDIO_rx_s3 2.561339363
+RVDDIO_rx_s3_s4 VDDIO_rx_s3 VDDIO_rx_s4 2.561339363
+RVDDIO_rx_s4_s5 VDDIO_rx_s4 VDDIO_rx_s5 2.561339363
+RVDDIO_rx_s5_s6 VDDIO_rx_s5 VDDIO_rx_s6 2.561339363
+RVDDIO_rx_s6_s7 VDDIO_rx_s6 VDDIO_rx_s7 2.561339363
+RVDDIO_rx_s7_s8 VDDIO_rx_s7 VDDIO_rx_s8 2.561339363
+RVDDIO_rx_s8_s9 VDDIO_rx_s8 VDDIO_rx_s9 2.561339363
+RVDDIO_rx_s9_s10 VDDIO_rx_s9 VDDIO_rx_s10 2.561339363
+RVDDIO_rx_s10_s11 VDDIO_rx_s10 VDDIO_rx_s11 3.842009045
+RVDDIO_rx_s11_s13 VDDIO_rx_s11 VDDIO_rx_s13 3.842009045
+RVDDIO_rx_s13_s14 VDDIO_rx_s13 VDDIO_rx_s14 2.561339363
+RVDDIO_rx_s14_s15 VDDIO_rx_s14 VDDIO_rx_s15 2.561339363
+RVDDIO_rx_s15_s16 VDDIO_rx_s15 VDDIO_rx_s16 2.561339363
+RVDDIO_rx_s16_s17 VDDIO_rx_s16 VDDIO_rx_s17 2.561339363
+RVDDIO_rx_s17_s18 VDDIO_rx_s17 VDDIO_rx_s18 2.561339363
+RVDDIO_rx_s18_s19 VDDIO_rx_s18 VDDIO_rx_s19 2.561339363
+RVDDIO_rx_s19_s20 VDDIO_rx_s19 VDDIO_rx_s20 2.561339363
+RVDDIO_rx_s20_s21 VDDIO_rx_s20 VDDIO_rx_s21 2.561339363
+RVDDIO_rx_s21_s22 VDDIO_rx_s21 VDDIO_rx_s22 2.561339363
+RVDDIO_rx_s22_s23 VDDIO_rx_s22 VDDIO_rx_s23 2.561339363
+RVDDIO_rx_s23_end1 VDDIO_rx_s23 VDDIO_rx_end1 1.280669682
+* the VSS rail of each column: the drawn Metal3 strip, 2.56134 ohm per slot, a node per cell pin
+RVSS_tx_end0_s0 VSS_tx_end0 VSS_tx_s0 1.280669682
+RVSS_tx_s0_s1 VSS_tx_s0 VSS_tx_s1 2.561339363
+RVSS_tx_s1_s2 VSS_tx_s1 VSS_tx_s2 2.561339363
+RVSS_tx_s2_s3 VSS_tx_s2 VSS_tx_s3 2.561339363
+RVSS_tx_s3_s4 VSS_tx_s3 VSS_tx_s4 2.561339363
+RVSS_tx_s4_s5 VSS_tx_s4 VSS_tx_s5 2.561339363
+RVSS_tx_s5_s6 VSS_tx_s5 VSS_tx_s6 2.561339363
+RVSS_tx_s6_s7 VSS_tx_s6 VSS_tx_s7 2.561339363
+RVSS_tx_s7_s8 VSS_tx_s7 VSS_tx_s8 2.561339363
+RVSS_tx_s8_s9 VSS_tx_s8 VSS_tx_s9 2.561339363
+RVSS_tx_s9_s10 VSS_tx_s9 VSS_tx_s10 2.561339363
+RVSS_tx_s10_s11 VSS_tx_s10 VSS_tx_s11 3.842009045
+RVSS_tx_s11_s13 VSS_tx_s11 VSS_tx_s13 3.842009045
+RVSS_tx_s13_s14 VSS_tx_s13 VSS_tx_s14 2.561339363
+RVSS_tx_s14_s15 VSS_tx_s14 VSS_tx_s15 2.561339363
+RVSS_tx_s15_s16 VSS_tx_s15 VSS_tx_s16 2.561339363
+RVSS_tx_s16_s17 VSS_tx_s16 VSS_tx_s17 2.561339363
+RVSS_tx_s17_s18 VSS_tx_s17 VSS_tx_s18 2.561339363
+RVSS_tx_s18_s19 VSS_tx_s18 VSS_tx_s19 2.561339363
+RVSS_tx_s19_s20 VSS_tx_s19 VSS_tx_s20 2.561339363
+RVSS_tx_s20_s21 VSS_tx_s20 VSS_tx_s21 2.561339363
+RVSS_tx_s21_s22 VSS_tx_s21 VSS_tx_s22 2.561339363
+RVSS_tx_s22_s23 VSS_tx_s22 VSS_tx_s23 2.561339363
+RVSS_tx_s23_end1 VSS_tx_s23 VSS_tx_end1 1.280669682
+RVSS_rx_end0_s0 VSS_rx_end0 VSS_rx_s0 1.280669682
+RVSS_rx_s0_s1 VSS_rx_s0 VSS_rx_s1 2.561339363
+RVSS_rx_s1_s2 VSS_rx_s1 VSS_rx_s2 2.561339363
+RVSS_rx_s2_s3 VSS_rx_s2 VSS_rx_s3 2.561339363
+RVSS_rx_s3_s4 VSS_rx_s3 VSS_rx_s4 2.561339363
+RVSS_rx_s4_s5 VSS_rx_s4 VSS_rx_s5 2.561339363
+RVSS_rx_s5_s6 VSS_rx_s5 VSS_rx_s6 2.561339363
+RVSS_rx_s6_s7 VSS_rx_s6 VSS_rx_s7 2.561339363
+RVSS_rx_s7_s8 VSS_rx_s7 VSS_rx_s8 2.561339363
+RVSS_rx_s8_s9 VSS_rx_s8 VSS_rx_s9 2.561339363
+RVSS_rx_s9_s10 VSS_rx_s9 VSS_rx_s10 2.561339363
+RVSS_rx_s10_s11 VSS_rx_s10 VSS_rx_s11 3.842009045
+RVSS_rx_s11_s13 VSS_rx_s11 VSS_rx_s13 3.842009045
+RVSS_rx_s13_s14 VSS_rx_s13 VSS_rx_s14 2.561339363
+RVSS_rx_s14_s15 VSS_rx_s14 VSS_rx_s15 2.561339363
+RVSS_rx_s15_s16 VSS_rx_s15 VSS_rx_s16 2.561339363
+RVSS_rx_s16_s17 VSS_rx_s16 VSS_rx_s17 2.561339363
+RVSS_rx_s17_s18 VSS_rx_s17 VSS_rx_s18 2.561339363
+RVSS_rx_s18_s19 VSS_rx_s18 VSS_rx_s19 2.561339363
+RVSS_rx_s19_s20 VSS_rx_s19 VSS_rx_s20 2.561339363
+RVSS_rx_s20_s21 VSS_rx_s20 VSS_rx_s21 2.561339363
+RVSS_rx_s21_s22 VSS_rx_s21 VSS_rx_s22 2.561339363
+RVSS_rx_s22_s23 VSS_rx_s22 VSS_rx_s23 2.561339363
+RVSS_rx_s23_end1 VSS_rx_s23 VSS_rx_end1 1.280669682
+
+* the feeds: one resistor per tap, 0.001 ohm where a step feeds the rail and 1e+09 ohm where it does not (netlist defaults: the one-end feed)
+Rf_VDDIO_tx_end0 vsup VDDIO_tx_end0 0.001
+Rf_VDDIO_tx_s11 vsup VDDIO_tx_s11 1e9
+Rf_VDDIO_tx_end1 vsup VDDIO_tx_end1 1e9
+Rf_VDDIO_rx_end0 vsup VDDIO_rx_end0 0.001
+Rf_VDDIO_rx_s11 vsup VDDIO_rx_s11 1e9
+Rf_VDDIO_rx_end1 vsup VDDIO_rx_end1 1e9
+Rf_VSS_tx_end0 0 VSS_tx_end0 0.001
+Rf_VSS_tx_s11 0 VSS_tx_s11 1e9
+Rf_VSS_tx_end1 0 VSS_tx_end1 1e9
+Rf_VSS_rx_end0 0 VSS_rx_end0 0.001
+Rf_VSS_rx_s11 0 VSS_rx_s11 1e9
+Rf_VSS_rx_end1 0 VSS_rx_end1 1e9
+
+* the cells and their channels; 5 fF on each receiver output (an RTL flop input; no PDK or layout value behind it)
+Xtx0 din_d0 vsup txp0 0 vsup VDDIO_tx_s0 VSS_tx_s0 aib_io_tx
+Xrx0 dout0 rxp0 VDDIO_rx_s0 VSS_rx_s0 aib_io_rx
+Xtx1 din_d1 vsup txp1 0 vsup VDDIO_tx_s1 VSS_tx_s1 aib_io_tx
+Xrx1 dout1 rxp1 VDDIO_rx_s1 VSS_rx_s1 aib_io_rx
+Xtx2 din_d2 vsup txp2 0 vsup VDDIO_tx_s2 VSS_tx_s2 aib_io_tx
+Xrx2 dout2 rxp2 VDDIO_rx_s2 VSS_rx_s2 aib_io_rx
+Xtx3 din_d3 vsup txp3 0 vsup VDDIO_tx_s3 VSS_tx_s3 aib_io_tx
+Xrx3 dout3 rxp3 VDDIO_rx_s3 VSS_rx_s3 aib_io_rx
+Xtx4 din_d4 vsup txp4 0 vsup VDDIO_tx_s4 VSS_tx_s4 aib_io_tx
+Xrx4 dout4 rxp4 VDDIO_rx_s4 VSS_rx_s4 aib_io_rx
+Xtx5 din_d5 vsup txp5 0 vsup VDDIO_tx_s5 VSS_tx_s5 aib_io_tx
+Xrx5 dout5 rxp5 VDDIO_rx_s5 VSS_rx_s5 aib_io_rx
+Xtx6 din_d6 vsup txp6 0 vsup VDDIO_tx_s6 VSS_tx_s6 aib_io_tx
+Xrx6 dout6 rxp6 VDDIO_rx_s6 VSS_rx_s6 aib_io_rx
+Xtx7 din_d7 vsup txp7 0 vsup VDDIO_tx_s7 VSS_tx_s7 aib_io_tx
+Xrx7 dout7 rxp7 VDDIO_rx_s7 VSS_rx_s7 aib_io_rx
+Xtx8 din_d8 vsup txp8 0 vsup VDDIO_tx_s8 VSS_tx_s8 aib_io_tx
+Xrx8 dout8 rxp8 VDDIO_rx_s8 VSS_rx_s8 aib_io_rx
+Xtx9 din_d9 vsup txp9 0 vsup VDDIO_tx_s9 VSS_tx_s9 aib_io_tx
+Xrx9 dout9 rxp9 VDDIO_rx_s9 VSS_rx_s9 aib_io_rx
+Xtx10 din_d10 vsup txp10 0 vsup VDDIO_tx_s10 VSS_tx_s10 aib_io_tx
+Xrx10 dout10 rxp10 VDDIO_rx_s10 VSS_rx_s10 aib_io_rx
+Xtx11 din_clkb din_clk vsup txp11 txp12 0 vsup VDDIO_tx_s11 VSS_tx_s11 aib_io_tx_clk
+Xrx11 dout12 dout11 rxp11 rxp12 VDDIO_rx_s11 VSS_rx_s11 aib_io_rx_clk
+Xtx13 din_d11 vsup txp13 0 vsup VDDIO_tx_s13 VSS_tx_s13 aib_io_tx
+Xrx13 dout13 rxp13 VDDIO_rx_s13 VSS_rx_s13 aib_io_rx
+Xtx14 din_d12 vsup txp14 0 vsup VDDIO_tx_s14 VSS_tx_s14 aib_io_tx
+Xrx14 dout14 rxp14 VDDIO_rx_s14 VSS_rx_s14 aib_io_rx
+Xtx15 din_d13 vsup txp15 0 vsup VDDIO_tx_s15 VSS_tx_s15 aib_io_tx
+Xrx15 dout15 rxp15 VDDIO_rx_s15 VSS_rx_s15 aib_io_rx
+Xtx16 din_d14 vsup txp16 0 vsup VDDIO_tx_s16 VSS_tx_s16 aib_io_tx
+Xrx16 dout16 rxp16 VDDIO_rx_s16 VSS_rx_s16 aib_io_rx
+Xtx17 din_d15 vsup txp17 0 vsup VDDIO_tx_s17 VSS_tx_s17 aib_io_tx
+Xrx17 dout17 rxp17 VDDIO_rx_s17 VSS_rx_s17 aib_io_rx
+Xtx18 din_d16 vsup txp18 0 vsup VDDIO_tx_s18 VSS_tx_s18 aib_io_tx
+Xrx18 dout18 rxp18 VDDIO_rx_s18 VSS_rx_s18 aib_io_rx
+Xtx19 din_d17 vsup txp19 0 vsup VDDIO_tx_s19 VSS_tx_s19 aib_io_tx
+Xrx19 dout19 rxp19 VDDIO_rx_s19 VSS_rx_s19 aib_io_rx
+Xtx20 din_d18 vsup txp20 0 vsup VDDIO_tx_s20 VSS_tx_s20 aib_io_tx
+Xrx20 dout20 rxp20 VDDIO_rx_s20 VSS_rx_s20 aib_io_rx
+Xtx21 din_d19 vsup txp21 0 vsup VDDIO_tx_s21 VSS_tx_s21 aib_io_tx
+Xrx21 dout21 rxp21 VDDIO_rx_s21 VSS_rx_s21 aib_io_rx
+Xtx22 din_sp0 vsup txp22 0 vsup VDDIO_tx_s22 VSS_tx_s22 aib_io_tx
+Xrx22 dout22 rxp22 VDDIO_rx_s22 VSS_rx_s22 aib_io_rx
+Xtx23 din_sp1 vsup txp23 0 vsup VDDIO_tx_s23 VSS_tx_s23 aib_io_tx
+Xrx23 dout23 rxp23 VDDIO_rx_s23 VSS_rx_s23 aib_io_rx
+Xlnk0 txp0 rxp0 0 link
+Cdout0 dout0 0 5f
+Xlnk1 txp1 rxp1 0 link
+Cdout1 dout1 0 5f
+Xlnk2 txp2 rxp2 0 link
+Cdout2 dout2 0 5f
+Xlnk3 txp3 rxp3 0 link
+Cdout3 dout3 0 5f
+Xlnk4 txp4 rxp4 0 link
+Cdout4 dout4 0 5f
+Xlnk5 txp5 rxp5 0 link
+Cdout5 dout5 0 5f
+Xlnk6 txp6 rxp6 0 link
+Cdout6 dout6 0 5f
+Xlnk7 txp7 rxp7 0 link
+Cdout7 dout7 0 5f
+Xlnk8 txp8 rxp8 0 link
+Cdout8 dout8 0 5f
+Xlnk9 txp9 rxp9 0 link
+Cdout9 dout9 0 5f
+Xlnk10 txp10 rxp10 0 link
+Cdout10 dout10 0 5f
+Xlnk11 txp11 rxp11 0 link
+Cdout11 dout11 0 5f
+Xlnk12 txp12 rxp12 0 link
+Cdout12 dout12 0 5f
+Xlnk13 txp13 rxp13 0 link
+Cdout13 dout13 0 5f
+Xlnk14 txp14 rxp14 0 link
+Cdout14 dout14 0 5f
+Xlnk15 txp15 rxp15 0 link
+Cdout15 dout15 0 5f
+Xlnk16 txp16 rxp16 0 link
+Cdout16 dout16 0 5f
+Xlnk17 txp17 rxp17 0 link
+Cdout17 dout17 0 5f
+Xlnk18 txp18 rxp18 0 link
+Cdout18 dout18 0 5f
+Xlnk19 txp19 rxp19 0 link
+Cdout19 dout19 0 5f
+Xlnk20 txp20 rxp20 0 link
+Cdout20 dout20 0 5f
+Xlnk21 txp21 rxp21 0 link
+Cdout21 dout21 0 5f
+Xlnk22 txp22 rxp22 0 link
+Cdout22 dout22 0 5f
+Xlnk23 txp23 rxp23 0 link
+Cdout23 dout23 0 5f
+* zero-crossing probes against each lane's own receiver supplies
+Bds0 ds0 0 V = v(rxp0)-0.5*(v(VDDIO_rx_s0)+v(VSS_rx_s0))
+Bds1 ds1 0 V = v(rxp1)-0.5*(v(VDDIO_rx_s1)+v(VSS_rx_s1))
+Bds2 ds2 0 V = v(rxp2)-0.5*(v(VDDIO_rx_s2)+v(VSS_rx_s2))
+Bds3 ds3 0 V = v(rxp3)-0.5*(v(VDDIO_rx_s3)+v(VSS_rx_s3))
+Bds4 ds4 0 V = v(rxp4)-0.5*(v(VDDIO_rx_s4)+v(VSS_rx_s4))
+Bds5 ds5 0 V = v(rxp5)-0.5*(v(VDDIO_rx_s5)+v(VSS_rx_s5))
+Bds6 ds6 0 V = v(rxp6)-0.5*(v(VDDIO_rx_s6)+v(VSS_rx_s6))
+Bds7 ds7 0 V = v(rxp7)-0.5*(v(VDDIO_rx_s7)+v(VSS_rx_s7))
+Bds8 ds8 0 V = v(rxp8)-0.5*(v(VDDIO_rx_s8)+v(VSS_rx_s8))
+Bds9 ds9 0 V = v(rxp9)-0.5*(v(VDDIO_rx_s9)+v(VSS_rx_s9))
+Bds10 ds10 0 V = v(rxp10)-0.5*(v(VDDIO_rx_s10)+v(VSS_rx_s10))
+Bds11 ds11 0 V = v(rxp13)-0.5*(v(VDDIO_rx_s13)+v(VSS_rx_s13))
+Bds12 ds12 0 V = v(rxp14)-0.5*(v(VDDIO_rx_s14)+v(VSS_rx_s14))
+Bds13 ds13 0 V = v(rxp15)-0.5*(v(VDDIO_rx_s15)+v(VSS_rx_s15))
+Bds14 ds14 0 V = v(rxp16)-0.5*(v(VDDIO_rx_s16)+v(VSS_rx_s16))
+Bds15 ds15 0 V = v(rxp17)-0.5*(v(VDDIO_rx_s17)+v(VSS_rx_s17))
+Bds16 ds16 0 V = v(rxp18)-0.5*(v(VDDIO_rx_s18)+v(VSS_rx_s18))
+Bds17 ds17 0 V = v(rxp19)-0.5*(v(VDDIO_rx_s19)+v(VSS_rx_s19))
+Bds18 ds18 0 V = v(rxp20)-0.5*(v(VDDIO_rx_s20)+v(VSS_rx_s20))
+Bds19 ds19 0 V = v(rxp21)-0.5*(v(VDDIO_rx_s21)+v(VSS_rx_s21))

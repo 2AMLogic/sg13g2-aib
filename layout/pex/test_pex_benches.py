@@ -10,6 +10,7 @@ to discover otherwise.
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -662,6 +663,153 @@ def main() -> int:
             got = streams_read(getattr(column, name), manifest)
             check(f"column_rail_probe.{name}: reads the stream the manifest names "
                   f"({manifest['layout']})", got == [str(path)], str(got))
+
+    # 15. The T-15 column-skew leg (#541): the plan is the shipped stream's, the bench is
+    #     the probe's column on the composed rails, the request's steps set the feed and
+    #     the switching in full, and T-15's limits are the channel-eye family's own.
+    plan = json.loads((HERE / "benches" / g.COLUMN_PLAN).read_text())
+    gds_bytes = (ROOT / "layout/aib_io_column.gds").read_bytes()
+    check("column_plan.json is measured on the shipped stream",
+          plan["layout_sha256"] == hashlib.sha256(gds_bytes).hexdigest())
+    check("column_plan.json carries the 24 wires over 23 attach points at one pitch",
+          sorted(g.column_wires(plan)) == sorted(column.WIRES) and len(plan["slots"]) == column.SLOTS - 1
+          and column.lane_slots({s["slot"]: s["wire"] for s in plan["slots"]})[19] == 21,
+          str(plan["slots"][:2]))
+    with tempfile.TemporaryDirectory() as tmp:
+        other = Path(tmp)
+        (other / g.COLUMN_PLAN).write_text(json.dumps({**plan, "layout_sha256": "0" * 64}))
+        with mock.patch.object(g, "BENCHES", other):
+            try:
+                g.column_plan()
+                refused = ""
+            except SystemExit as e:
+                refused = str(e)
+        check("a plan measured on another stream is refused, naming the probe",
+              "column_rail_probe.py --write-plan" in refused, refused or "no SystemExit")
+
+    bench = (HERE / f"benches/tb_link_{g.COLUMN}.cir").read_text()
+    lines = bench.splitlines()
+    incs = [ln for ln in lines if ln.strip().lower().startswith((".include", ".inc "))]
+    check(f"{g.COLUMN}: exactly one .include", len(incs) == 1, f"found {len(incs)}")
+    check(f"{g.COLUMN}: .include names {g.LINK_DUT}", bool(incs) and g.LINK_DUT in incs[0])
+    for rel in g.CHANNEL_MODEL:
+        check(f"{g.COLUMN}: {rel} is inlined verbatim", (ROOT / rel).read_text() in bench)
+    check(f"{g.COLUMN}: the single-edge bench's channel .param is carried",
+          g._channel_param(g.COLUMN_STIMULUS).strip() in lines
+          and g._channel_param(g.COLUMN_STIMULUS).strip().endswith("ch_device_load=1"))
+    check(f"{g.COLUMN}: the single-edge bench's two stimulus cards are carried verbatim",
+          all(card in lines for card in g._stim_cards()) and len(g._stim_cards()) == 2)
+    defined = {ln.split()[0] for ln in lines if ln.split() and ln.split()[0][0].upper() in "VIBRCL"}
+    cards = {ln.split()[0]: ln.split()[1:] for ln in lines if ln.split() and ln.split()[0][0] in "RVBCX"}
+    width, sheet, pitch = plan["rail_width_um"], plan["metal3_sheet_ohm_sq"], plan["pitch_um"]
+    want_strip = sheet * pitch * column.SLOTS / width
+    for rail in ("VDDIO_tx", "VDDIO_rx", "VSS_tx", "VSS_rx"):
+        segs = {k: float(v[2]) for k, v in cards.items() if k.startswith(f"R{rail}_") and not k.startswith("Rf_")}
+        check(f"{g.COLUMN}: the {rail} rail is the drawn strip, {column.SLOTS} segments end to end",
+              len(segs) == column.SLOTS and abs(sum(segs.values()) - want_strip) < 1e-9 * want_strip,
+              f"{len(segs)} segments summing to {sum(segs.values()):.6g}, want {want_strip:.6g}")
+        ladder = g.column_ladder(plan)
+        check(f"{g.COLUMN}: the {rail} rail is the probe's ladder (2.561 ohm slots, half slots at the ends, the pair cell's 1.5)",
+              all(abs(segs[f"R{rail}_{a}_{b}"] - r) <= 1e-9 * r for a, b, r in ladder))
+    check(f"{g.COLUMN}: the probe's deck and the committed bench put the same rail between the same nodes",
+          [(a, b) for a, b, _ in g.column_ladder(plan)] == [(a, b) for a, b, _ in column.rail_ladder(
+              {f"s{s['slot']}": s["attach_x_um"] for s in plan["slots"]}, pitch * column.SLOTS, width, sheet)])
+    feeds = {k[3:]: (float(v[2]), v[0], v[1]) for k, v in cards.items() if k.startswith("Rf_")}
+    check(f"{g.COLUMN}: twelve feed resistors, one per tap of each rail and column, fed from the supply or from ground",
+          sorted(feeds) == sorted(f"{n}_{s}_{t}" for n, s, t in g.feed_resistors("end"))
+          and all(v[0] == (g.FEED_ON_OHM if k.endswith("_end0") else g.FEED_OFF_OHM)
+                  and v[1] == g.FEED_SOURCE[k.split("_")[0]] and v[2] == k for k, v in feeds.items()),
+          str(sorted(feeds.items())[:2]))
+    check(f"{g.COLUMN}: the VSS rail is fed from ground and the VDDIO rail from the supply, as the probe feeds them",
+          g.FEED_SOURCE == {"VDDIO": g.COLUMN_SUPPLY, "VSS": "0"})
+    pols = {k: v for k, v in cards.items() if k.startswith("Vpol_")}
+    dins = {k: v for k, v in cards.items() if k.startswith("Bdin_")}
+    wire_of = {w.lower(): w for w in column.WIRES}
+    check(f"{g.COLUMN}: one polarity control and one driven DIN per wire, the first step's as netlist defaults",
+          sorted(pols) == sorted(f"Vpol_{w}" for w in wire_of) and sorted(dins) == sorted("Bdin_" + k[5:] for k in pols)
+          and all(v == [f"pol_{k[5:]}", "0", "DC", str(column.polarities("all_rise")[wire_of[k[5:]]])]
+                  for k, v in pols.items())
+          and all(dins["Bdin_" + k[5:]] == [f"din_{k[5:]}", "0", "V", "=",
+                                            f"v(pol_{k[5:]})*v(d_up)", "+", f"(1-v(pol_{k[5:]}))*v(d_dn)"]
+                  for k in pols), str(sorted(pols.items())[:1]))
+    for s in plan["slots"]:
+        slot, wire = s["slot"], s["wire"]
+        tx, rx = cards[f"Xtx{slot}"], cards[f"Xrx{slot}"]
+        check(f"{g.COLUMN}: slot {slot} ({wire}) instantiates the drawn cells with the LVS pin counts on its own rail nodes",
+              tx[-1] == ("aib_io_tx_clk" if wire == "CLK|CLKB" else "aib_io_tx")
+              and rx[-1] == ("aib_io_rx_clk" if wire == "CLK|CLKB" else "aib_io_rx")
+              and len(tx) == len(g.ref_pins(tx[-1])) + 1 and len(rx) == len(g.ref_pins(rx[-1])) + 1
+              and [n for n in tx if n.startswith("din_")] == (["din_clkb", "din_clk"] if wire == "CLK|CLKB"
+                                                              else [f"din_{wire.lower()}"])
+              and {f"VDDIO_tx_s{slot}", f"VSS_tx_s{slot}", f"txp{slot}"} <= set(tx)
+              and {f"VDDIO_rx_s{slot}", f"VSS_rx_s{slot}", f"rxp{slot}"} <= set(rx), f"{tx} / {rx}")
+    check(f"{g.COLUMN}: every wire crosses its own channel to a 5 fF load",
+          all(cards[f"Xlnk{i}"] == [f"txp{i}", f"rxp{i}", "0", "link"]
+              and cards[f"Cdout{i}"] == [f"dout{i}", "0", "5f"] for i in range(column.SLOTS)))
+    lanes = column.lane_slots({s["slot"]: s["wire"] for s in plan["slots"]})
+    check(f"{g.COLUMN}: a zero-crossing probe per data lane against its own receiver's rails",
+          all(cards[f"Bds{l}"] == [f"ds{l}", "0", "V", "=",
+                                   f"v(rxp{s})-0.5*(v(VDDIO_rx_s{s})+v(VSS_rx_s{s}))"]
+              for l, s in lanes.items()), str(cards.get("Bds0")))
+    check(f"{g.COLUMN}: every extracted cell is instantiated",
+          {v[-1].lower() for k, v in cards.items() if k.startswith("X")} >= {t.lower() for t in g.EXTRACT_TOPS})
+    check("extraction.json carries the column leg as a multi-top leg behind the shared --pins",
+          ex["links"][g.COLUMN] == {"tops": g.EXTRACT_TOPS, "pins": shared, "rows": ["T-15"]})
+
+    req = json.loads((HERE / f"benches/request_link_{g.COLUMN}.json").read_text())
+    check(f"{g.COLUMN}: the request names the generated bench", req["netlist"] == f"tb_link_{g.COLUMN}.cir")
+    c = req["corners"]
+    n = len(c["process"]) * len(c["supply_v"]["vsup"]) * len(c["temperature_c"])
+    check(f"{g.COLUMN}: PVT-FULL, 45 corners", n == 45 and c == g.pvt_full.corners(("vsup",)), f"{n} corners")
+    check(f"{g.COLUMN}: backend batch", req.get("backend") == "batch")
+    check(f"{g.COLUMN}: capacity_wait_s 600", (req.get("batch") or {}).get("capacity_wait_s") == 600)
+    check(f"{g.COLUMN}: osdi_preload declared", bool(req["options"].get("osdi_preload")))
+    t = req["options"]["timeout_s"]
+    check(f"{g.COLUMN}: timeout {t} s packs {g.LINK_UNITS_PER_JOB} units per job",
+          (g.ce.FLEET_JOB_CEILING_S - g.ce.FLEET_JOB_OVERHEAD_S) // t >= g.LINK_UNITS_PER_JOB)
+    family_t15 = {json.dumps(m["limits"], sort_keys=True) for m in g.ce.measurements("ch")
+                  if m.get("spec_row") == "T-15"}
+    check(f"{g.COLUMN}: T-15's limits are imported from the channel-eye family, not restated",
+          len(family_t15) == 1 and g.t15_limits() == json.loads(family_t15.pop())
+          and all(m["limits"] == g.t15_limits() and m["spec_row"] == "T-15" for m in req["measurements"]))
+    steps = req["analysis_steps"]
+    want_steps = [g.column_step(f, p) for f in column.FEEDS for p in column.PATTERNS]
+    check(f"{g.COLUMN}: one step per feed and pattern, in the probe's order",
+          [s["name"] for s in steps] == want_steps and len({s["name"].lower() for s in steps}) == len(steps))
+    alterable = {k for k in defined if k.startswith(("Rf_", "Vpol_"))} | {"Vsup"}
+    for s in steps:
+        feed, pattern = s["name"].split("_", 1)
+        a = s["alter"]
+        check(f"{g.COLUMN}/{s['name']}: the step sets every feed resistor and polarity control, nothing else",
+              set(a) == {k for k in defined if k.startswith(("Rf_", "Vpol_"))}
+              and a == {**g.column_feed_alter(feed), **{f"Vpol_{w.lower()}": p for w, p in column.polarities(pattern).items()}},
+              str(sorted(set(a) ^ set(alterable))))
+        on = sorted(k for k, v in a.items() if k.startswith("Rf_") and v == g.FEED_ON_OHM)
+        check(f"{g.COLUMN}/{s['name']}: exactly the {feed} taps are fed, {column.feed_taps(feed)}",
+              on == sorted(f"Rf_{n}_{side}_{tap}" for n in ("VDDIO", "VSS") for side in ("tx", "rx")
+                           for tap in column.feed_taps(feed)), str(on))
+        names = [m["name"] for m in s["measurements"]]
+        check(f"{g.COLUMN}/{s['name']}: 20 lane crossings with the pattern's polarity, then the rail at D19",
+              names == [f"t_d{l}" for l in range(20)] + ["vddio_min_d19", "vss_max_d19"]
+              and all(s["measurements"][l]["spice"] == f".meas tran t_d{l} WHEN v(ds{l})=0 {column.stimulus(pattern, l)[1]}=1"
+                      for l in range(20)) and "VDDIO_tx_s21" in s["measurements"][20]["spice"]
+              and s["analysis"] == {"kind": "tran", "args": g.COLUMN_TRAN} and s.get("reset") is True)
+    by_step = {s["name"]: s for s in steps}
+    for m in req["measurements"]:
+        s = m["name"].removeprefix("t15_column_")
+        refs = re.findall(r"(\w+)\.t_d\d+", m["expr"])
+        check(f"{g.COLUMN}: {m['name']} is the spread of its own step's 20 arrivals",
+              s in by_step and refs == [s] * 40 and m["expr"].startswith("max(") and " - min(" in m["expr"]
+              and m["unit"] == "s" and all(len(c.split(",")) == 2 for c in re.findall(r"(?:max|min)\(([^()]*)\)", m["expr"]))
+              and len(re.findall(r"max\(", m["expr"])) + len(re.findall(r"min\(", m["expr"])) == 38)
+    check("a changed feed tap changes the step's alter", g.column_feed_alter("end") != g.column_feed_alter("both")
+          and g.column_feed_alter("centre") != g.column_feed_alter("both"))
+    # ngspice's max and min take two arguments: the spread is a balanced binary tree over
+    # the 20 arrivals (19 calls each), never a wider call.
+    tree = g._extreme("max", [f"x{i}" for i in range(20)])
+    check("the spread's extreme is a balanced tree of two-argument calls",
+          tree.count("max(") == 19 and tree.count(",") == 19 and g._extreme("min", ["a", "b"]) == "min(a, b)"
+          and g._extreme("max", ["a"]) == "a")
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0
