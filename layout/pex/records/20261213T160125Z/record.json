@@ -1,0 +1,50 @@
+{
+  "record": "pex",
+  "mode": "delta",
+  "item": "7.analog",
+  "klt_version": "0.10.0",
+  "layout_sha256": "40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+  "generated_by": "layout/pex/run_pex.sh",
+  "reports": [
+    "aib_io_rx.pex.report.json",
+    "aib_io_tx.pex.report.json",
+    "aib_io_tx_clk.pex.report.json"
+  ],
+  "legs": "pins",
+  "request_modifications": {
+    "_comment": "What run_pex.sh changed in the committed benches/request_*.json before each run. Each request as it ran is pinned by request_<tag>.json.sha256: a delta request runs in place for every leg, and its pin is the committed file's own sha256; only a probe request is staged, rewritten.",
+    "named": {
+      "backend": "batch, as committed",
+      "flags": "--wait-for-capacity 600 --max-units-per-job 3"
+    }
+  },
+  "summary": {
+    "aib_io_rx.pex.report.json": {
+      "status": "fail",
+      "device_count": 52,
+      "net_count": 9,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+      "delta_rows": 450,
+      "delta_errors": 0
+    },
+    "aib_io_tx.pex.report.json": {
+      "status": "fail",
+      "device_count": 138,
+      "net_count": 17,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+      "delta_rows": 630,
+      "delta_errors": 0
+    },
+    "aib_io_tx_clk.pex.report.json": {
+      "status": "pass",
+      "device_count": 276,
+      "net_count": 29,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+      "delta_rows": 540,
+      "delta_errors": 0
+    }
+  }
+}

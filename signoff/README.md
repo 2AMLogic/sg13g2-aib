@@ -8,9 +8,9 @@ and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1
 "Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `4.analog` reads `unmet` / `check_failed` and `11.analog` `unmet` / `lvs_did_not_pass` (see "Item 4 (LVS)": the column LVS against the DR-0031 reference is a `mismatch`); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
 and `5.analog` `unmet` / `partial_coverage` (see "Item 5 / analog evidence" — no cited
 row fails, six declared gaps remain);
-`7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the four cited
-`klt pex` delta reports measure thirteen rows post-layout and three of them, T-24, T-08 and T-01,
-miss their bound on the extracted side);
+`7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the five cited
+`klt pex` delta reports measure thirteen rows post-layout; T-08 passes on both data and clock TX
+pins since DR-0040, while T-24 and T-01 miss their bound on the extracted side);
 `8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8"). The aggregate records
 five failures, T-09 peak overshoot in L2 and T-13, T-14, T-16 and T-19 at their
 statistical gates. Evidence paths resolve
@@ -162,18 +162,17 @@ two layout differences behind the earlier mismatch, and the commands are in
 current directory, so `--check` runs from `layout/lvs/`; the grader runs from the repo root and
 re-hashes the same files. Re-run after any change to `layout/pnr/` or `design/`, then regenerate the record.
 
-The column rerun counts 4540 drawn and 4588 reference devices. The GDS still
-contains the antenna diode. Each DR-0031 reference represents `diodevdd_2kv`
+The column rerun counts 4,540 drawn and 4,636 reference devices. The GDS still
+contains the antenna diode. The reference represents each `diodevdd_2kv`
 with two simulation-model placeholder cards. Independently, the pinned klt deck
 extracts zero devices from the PDK diode cell, which the PDK LVS rule models as
 one three-terminal device. Issue #523 covers the redraw and the work to align
 the extractor and reference with that device. A passing comparison of the shipped primitive and its
 three terminals is the positive control for LVS of the redrawn cells and column.
-DR-0034 (#196) made the secondary diode `Dp2` the same PDK subcircuit, and the references
-were regenerated for it: each I/O unit carries one more placeholder card than the cited
-reports compared. The LVS reports were not re-run for that change (out of scope there; the
-verdict is a `mismatch` on either reference), so the cited counts describe the DR-0031
-references.
+DR-0034 (#196) made the secondary diode `Dp2` the same PDK subcircuit, adding one reference
+device per I/O unit. The cited whole-column report replays LVS against that regenerated
+reference (`environment.reference_sha256` is `12cdcc44…`), with 48 more reference devices
+than the earlier report. The comparison still reads `mismatch`.
 
 ## Item 5 / analog evidence
 
@@ -374,28 +373,31 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-`7.analog` reads `unmet` / `check_failed`, citing the four `klt pex` delta reports of two
+`7.analog` reads `unmet` / `check_failed`, citing the five `klt pex` delta reports of two
 45-corner campaigns, both run on the batch fleet under the pinned klt 0.10.0 on the committed
-stream with `body_bias: "biased"` and the layout pin verified. The pin legs are in
-`layout/pex/records/20261210T210852Z/`: `aib_io_tx.pex.report.json` for T-06, T-07, T-08, T-24
-and T-28, and `aib_io_rx.pex.report.json` for T-07, T-11 and T-24 (1080 `delta[]` rows, 0 error
-rows). The link legs are in `layout/pex/records/20261213T064802Z/`: `channel_eye.pex.report.json`
-for T-01, T-09, T-15, T-16, T-18 and T-26, and `clock_path.pex.report.json` for T-17 (5085
-`delta[]` rows over the two, 4 error rows, all on report-only T-02 measurements at one corner).
-A link leg extracts every drawn cell in one run, so both ends of the link are post-layout.
-`check_failed` means what it says. On the extracted side **T-24 misses its 100 fF bound at every
-corner of both pin legs** (receiver pin 101.4–116.2 fF, TX pin 188.0–200.3 fF), **T-08 misses
-40–80 Ω at `ss/1.080V/125C`** (83.50 Ω pull-up, 83.41 Ω pull-down) and, pull-up only, at
-`ss/1.080V/27C` (80.39 Ω), and **T-01 misses its zero-bit-error bound at `mos_ss/1.080V/-40C`**,
+DR-0040 stream (`40c21f25…`) with `body_bias: "biased"` and the layout pin verified. The pin legs
+are in `layout/pex/records/20261213T160125Z/`: `aib_io_tx.pex.report.json` for T-06, T-07, T-08
+and T-28 (plus supplementary TX capacitance), `aib_io_rx.pex.report.json` for T-07, T-11 and T-24, and
+`aib_io_tx_clk.pex.report.json` for T-06 and T-08 on both forwarded-clock TX pins (1620 `delta[]`
+rows, 0 error rows). The link legs are in `layout/pex/records/20261213T161444Z/`:
+`channel_eye.pex.report.json` for T-01, T-09, T-15, T-16, T-18 and T-26, and
+`clock_path.pex.report.json` for T-17 (5085 `delta[]` rows over the two, 4 error rows, all on
+report-only T-02 measurements at one corner). A link leg extracts every drawn cell in one run, so
+both ends of the link are post-layout. On the extracted side
+**T-24 misses its 100 fF bound in all 135 data RX readings** (three biases at each of 45 corners,
+101.4–116.2 fF). The supplementary TX bench reads 198.0–210.2 fF with its shared floating
+substrate. **T-01 misses its zero-bit-error bound at `mos_ss/1.080V/-40C`**,
 where no sampling phase of the DOUT eye is open (32 bit errors; the other 44 corners pass).
-T-06, T-07, T-11, T-28, T-09, T-15, T-16, T-17, T-18 and T-26 pass extracted on the legs that
-carry them. No spec bound is changed, and the three rows are tracked in #551, #552 and #577.
+**Loaded T-08 and T-06 each pass 270/270 measurements** (two rails on data TX, CLK and CLKB
+at 45 corners). T-08 spans 45.21–77.45 Ω pull-up and 47.43–75.81 Ω pull-down against 40–80 Ω
+(DR-0040, #552). T-07, T-11, T-28, T-09, T-15, T-16, T-17, T-18 and T-26 also pass.
+The remaining two failing rows are tracked in #551 and #577.
 
 The clock-path citation reads `check_failed` without a failing row. Its report's own status is
 `error`: the four report-only T-02 measurements of the family's request, which are not item 7
 rows (DR-0026) and carry no bound, find no 6th DOUT crossing of the data lane at
 `mos_ss/1.080V/-40C` on the extracted side. T-17, the row the report is cited for, passes at all
-45 corners (DCD −0.265 % … +0.714 % against ± 3 %). The grader reads the report, not the row,
+45 corners (DCD −0.234 % … +0.784 % against ± 3 %). The grader reads the report, not the row,
 and the measurements were kept as the family defines them.
 
 Three qualifications travel with those numbers, each measured and stated in
@@ -405,17 +407,13 @@ schematic side), so the deltas are not pure parasitic deltas and the legs are re
 redrawn GDS. T-24's extracted value is not yet a property of the pin: the deck's substrate net
 is a DC reference only, and the same netlist reads 71.04 fF or 133.30 fF at `tt/1.200V/27C` in
 a bench that does not, or does, hold it at AC ground. Pinning that reference is #551. And
-the grader records `input_verified: null` on both citations: when that campaign ran,
-`run_pex.sh` staged the request and the bench in a temporary directory, so their paths in the
-reports are `scope: "external"` and `klt signoff` cannot re-hash them
-(`pex_inputs[].status: "unverifiable"`). Their sha256 pins do equal the committed files, but
-the grader's own check is the one to prefer. The link campaign handed `klt pex` the committed
-request in place, so its two citations record `input_verified: true`: all four schematic-side
-inputs (`request`, `netlist`, `schematic_netlist`, `reference_netlist`) re-hash to their pins
-from the committed `layout/pex/benches/` files. `run_pex.sh delta` now hands every leg's
-committed request to `klt pex` in place, pin and link alike (#583), and only `probe`, which
-rewrites the request, stages a copy. The archived pin-leg reports keep their external paths,
-so the two pin citations stay `null` until the pin campaign is re-run (#551). The link schematic
+the pin and link campaigns both handed `klt pex` the committed request in place, so all
+three pin citations and both link citations record `input_verified: true`: all four
+schematic-side inputs (`request`, `netlist`, `schematic_netlist`, `reference_netlist`)
+re-hash to their pins from the committed `layout/pex/benches/` files. `run_pex.sh delta`
+hands every leg's committed request to `klt pex` in place, pin and link alike (#583), and
+only `probe`, which rewrites the request, stages a copy. The superseded archived pin-leg
+reports keep their external paths and are not cited. The link schematic
 legs reproduce item 5's cited `channel-eye` and `clock-path` records on every timing value
 ([`../layout/pex/README.md`](../layout/pex/README.md), "The link legs"), so the link deltas
 are the extraction's. In the link netlists the two unit cells are the pin legs' extractions

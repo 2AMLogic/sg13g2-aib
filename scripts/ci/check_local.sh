@@ -133,10 +133,16 @@ if [ "$want_evidence" = 1 ]; then
   run "Self-test the T-15 column-skew probe's bench builder (synthetic plan)" \
     python3 -I layout/pex/column_rail_probe.py --selftest
 
-  run "Check the layout/pex README result tables reproduce from the delta record" \
+  run "Check the layout/pex README result tables reproduce from the current pin delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check
+
+  run "Check the layout/pex README result tables reproduce from the current link delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z --check
+
+  run "Check the layout/pex README result tables reproduce from the superseded pin delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check
 
-  run "Check the layout/pex README result tables reproduce from the link delta record" \
+  run "Check the layout/pex README result tables reproduce from the superseded link delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T064802Z --check
 
   # The assembled I/O-cell LVS reference netlists AND the seeded negative

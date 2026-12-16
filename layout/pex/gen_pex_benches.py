@@ -98,18 +98,18 @@ TOPS = {
     # (layout/lvs/gen_reference.py, "Assembly choice"). The clock legs keep the
     # committed inverter receiver (#398). klt names the repeated labels DIN,
     # DIN$1 / PAD, PAD$1 in its own extraction order; which DIN shares a unit
-    # with which PAD is the LVS reference's, so PAD carries DIN$1 and drives
-    # DOUT$1, and PAD$1 carries DIN and drives DOUT.
+    # with which PAD is the LVS reference's, so TX PAD carries DIN and PAD$1
+    # carries DIN$1, while RX PAD drives DOUT$1 and PAD$1 drives DOUT.
     "aib_io_tx_clk": {
         "sources": ["aib_pad_esd", "aib_tx_data"],
         "parts": [
             ("Xaesd", "aib_pad_esd", {"PAD": "PAD", "PADI": "PADI_A",
                                       "VDDIO": "VDDIO", "VSS": "VSS"}),
-            ("Xatx", "aib_tx_data", {"DIN": "DIN$1", "OE": "OE", "PUN": "PUN", "PD": "PD",
+            ("Xatx", "aib_tx_data", {"DIN": "DIN", "OE": "OE", "PUN": "PUN", "PD": "PD",
                                      "PAD": "PAD", "VDDIO": "VDDIO", "VSS": "VSS"}),
             ("Xbesd", "aib_pad_esd", {"PAD": "PAD$1", "PADI": "PADI_B",
                                       "VDDIO": "VDDIO", "VSS": "VSS"}),
-            ("Xbtx", "aib_tx_data", {"DIN": "DIN", "OE": "OE", "PUN": "PUN", "PD": "PD",
+            ("Xbtx", "aib_tx_data", {"DIN": "DIN$1", "OE": "OE", "PUN": "PUN", "PD": "PD",
                                      "PAD": "PAD$1", "VDDIO": "VDDIO", "VSS": "VSS"}),
         ],
     },
@@ -294,6 +294,29 @@ Xrx_r dout_r pad_r vddio 0 aib_io_rx
 Bdn dnorm 0 V=v(dout_r)/v(vddio)
 """,
     },
+    "aib_io_tx_clk": {
+        "sources": {"Ih", "Il", "Ihb", "Ilb"},
+        "rows": ["T-06", "T-08"],
+        "body": """\
+* T-06 / T-08 on the drawn forwarded-clock TX pair `aib_io_tx_clk`: two abutted
+* `aib_io_tx` units sharing OE/PUN/PD and the VDDIO/VSS rails (unit A / PAD is
+* CLK driven by DIN; unit B / PAD$1 is CLKB driven by DIN$1). Two instances
+* exercise both pins on both rails in complementary differential drive:
+* Xclk_a drives CLK (PAD) high and CLKB (PAD$1) low; Xclk_b drives CLKB high
+* and CLK low.
+Vddio vddio 0 dc 1.2
+
+* -- polarity A: CLK (PAD) pull-up (pad_h), CLKB (PAD$1) pull-down (pad_l) --
+Xclk_a vddio 0 vddio pad_h pad_l 0 vddio vddio 0 aib_io_tx_clk
+Ih pad_h 0 dc 0
+Il vddio pad_l dc 0
+
+* -- polarity B: CLKB (PAD$1) pull-up (pad_hb), CLK (PAD) pull-down (pad_lb) --
+Xclk_b 0 vddio vddio pad_lb pad_hb 0 vddio vddio 0 aib_io_tx_clk
+Ihb pad_hb 0 dc 0
+Ilb vddio pad_lb dc 0
+""",
+    },
 }
 
 
@@ -361,6 +384,18 @@ def leg_steps(top: str) -> tuple:
         steps.append({**s,
                       "alter": {k: v for k, v in s["alter"].items() if k in have},
                       "measurements": kept})
+    if {"Ihb", "Ilb"} <= have:
+        for base_name in ("drv_nl", "drv_ld"):
+            src = next(s for s in steps if s["name"] == base_name)
+            steps.append({
+                **src,
+                "name": f"{base_name}_b",
+                "alter": {f"{k}b": v for k, v in src["alter"].items()},
+                "measurements": [
+                    {**m, "expr": m["expr"].replace("pad_h", "pad_hb").replace("pad_l", "pad_lb")}
+                    for m in src["measurements"]
+                ],
+            })
     names = {(s["name"], m["name"]) for s in steps for m in s["measurements"]}
     tops = [m for m in dc.DC_TOP
             if _requires(m["name"]) <= have
@@ -480,9 +515,10 @@ Cdout dout 0 5f
 Xa  da  douta  rxa  vdd_atx vdd_arx lane
 Xb  db  doutb  rxb  vdd_btx vdd_brx lane
 
-* The clock pair: unit A (PAD) carries DIN$1 and drives DOUT$1, unit B (PAD$1)
-* carries DIN and drives DOUT -- the LVS references' pairing. Lane C is clk, CB clkb.
-Xtxc dcn dcp vdd_ctx txpc txpcb 0 vdd_ctx vdd_ctx 0 aib_io_tx_clk
+* The clock pair: TX unit A (PAD) carries DIN and unit B (PAD$1) carries DIN$1;
+* RX unit A (PAD) drives DOUT$1 and unit B (PAD$1) drives DOUT -- the LVS
+* references' pairing. Lane C is clk, CB clkb.
+Xtxc dcp dcn vdd_ctx txpc txpcb 0 vdd_ctx vdd_ctx 0 aib_io_tx_clk
 Xlc  txpc rxc 0 link
 Xlcb txpcb rxcb 0 link
 Xrxc doutcn doutcp rxc rxcb vdd_crx 0 aib_io_rx_clk
@@ -525,7 +561,7 @@ Bdd  dd_ 0 V = v(pd_)*v(vdd_tx)
 Boe  oe  0 V = v(vdd_tx)
 
 * clock pair: TX pads txpc/txpcb drive the channel, RX pads rxc/rxcb, RX outputs cko/ckbo
-Xtxc ckn ckp oe txpc txpcb 0 oe vdd_tx 0 aib_io_tx_clk
+Xtxc ckp ckn oe txpc txpcb 0 oe vdd_tx 0 aib_io_tx_clk
 Xlc  txpc rxc 0 link
 Xlcb txpcb rxcb 0 link
 Xrxc ckbo cko rxc rxcb vdd_rx 0 aib_io_rx_clk

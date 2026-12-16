@@ -10,6 +10,7 @@
   "dbu_um": 0.001,
   "density_windows": null,
   "file": "layout/aib_io_column.gds",
+  "geometry_digest": null,
   "layers": [
     {
       "annotation": false,

@@ -304,7 +304,7 @@ def nodes_in_bar(x0, x1, yc, d=None, need_extend=True):
     return [(cm, row)], (min(x0, gxc - 0.15), max(x1, gxc + 0.15))
 
 
-def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None):
+def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0):
     """Multi-finger MOS. Fingers run vertically, S/D regions alternate (S first).
 
     x0: left edge of Activ. rs: grid row of the source bus (Metal1, horizontal).
@@ -346,7 +346,8 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None):
         nodes, ext = nodes_in_bar(bx0, bx1, bus_y)
         if ext:
             bx0, bx1 = ext
-        d.rect("M1", bx0, bus_y - 0.15, bx1, bus_y + 0.15)
+        extra = drain_extra if pin == "D" else 0.0
+        d.rect("M1", bx0, bus_y - 0.15, bx1, bus_y + 0.15 + extra)
         ctx.add_term(Term(nets[pin], nodes, f"{name}.{pin}"))
     # Implants and well.
     if kind == "pmos":
@@ -386,7 +387,7 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None):
     return r3(txx + 0.5 + (0.31 if kind == "pmos" else 0)), rd
 
 
-def rppd(ctx, name, w, l, x0, row, net_a, net_b):
+def rppd(ctx, name, w, l, x0, row, net_a, net_b, strap_rows=None):
     """Horizontal P+ poly resistor (rppd) body x0..x0+l at grid row `row`; heads at both ends."""
     d = ctx.d
     yc = gy(row)
@@ -406,12 +407,20 @@ def rppd(ctx, name, w, l, x0, row, net_a, net_b):
             d.rect("Cont", cx, cyk, cx + 0.16, cyk + 0.16)
         mx0, mx1 = cx - 0.15, cx + 0.31
         my = max(span / 2 + 0.07, 0.3)
-        d.rect("M1", mx0, yc - my, mx1, yc + my)
-        # M1 stub to the nearest grid column on the same row.
         c = col_of(cx + 0.08)
         xs = gx(c)
-        d.rect("M1", min(xs - 0.15, mx0), yc - 0.15, max(xs + 0.15, mx1), yc + 0.15)
-        ctx.add_term(Term(net, [(c, row)], f"{name}.{side}"))
+        if strap_rows:
+            r0, r1 = strap_rows
+            hx0, hx1 = min(xs - 0.15, mx0), max(xs + 0.15, mx1)
+            d.rect("M1", hx0, yc - my, hx1, yc + my)
+            for rr in range(r0, r1 + 1):
+                d.rect_c("V1", xs, gy(rr), VIA / 2)
+            ctx.add_term(Term(net, [(c, rr) for rr in range(r0, r1 + 1)], f"{name}.{side}"))
+        else:
+            d.rect("M1", mx0, yc - my, mx1, yc + my)
+            # M1 stub to the nearest grid column on the same row.
+            d.rect("M1", min(xs - 0.15, mx0), yc - 0.15, max(xs + 0.15, mx1), yc + 0.15)
+            ctx.add_term(Term(net, [(c, row)], f"{name}.{side}"))
     return x0 + l + hl + 0.5
 
 
@@ -664,9 +673,9 @@ def build_unit(layout, name, tx, rxbuild=None):
     # placement (x, source row, gate row) is local to the drawing.
     esd_diode = {e[0]: e for e in ESD_DIODES}
 
-    def put_esd_mos(entry, x0, rs, grow):
+    def put_esd_mos(entry, x0, rs, grow, drain_extra=0.0):
         nm, typ, w, l, ng, nets = entry
-        return mos(ctx, typ, w, l, ng, x0, rs, nets, nm, gate_row=grow)
+        return mos(ctx, typ, w, l, ng, x0, rs, nets, nm, gate_row=grow, drain_extra=drain_extra)
 
     def put_esd_diode(nm, cx_col, cy_row):
         _, kind, size, net_a, net_c = esd_diode[nm]
@@ -677,7 +686,7 @@ def build_unit(layout, name, tx, rxbuild=None):
     c_dn1 = col_of(3.2 + 5.8)
     r_dn1 = band_row + 8
     # Mn1: grounded-gate nmos (D=PAD, G=S=B=VSS), the PAD-to-VSS drain-junction diode.
-    put_esd_mos(ESD_MN1, 4.4, band_row + 5, band_row + 8)
+    put_esd_mos(ESD_MN1, 4.4, band_row + 5, band_row + 8, drain_extra=2.0 if tx else 0.0)
     c_dp1 = col_of(gx(c_dn1) + 5.8 + 1.6 + 3.3)
     put_esd_diode("Dp1", c_dp1, r_dn1)
     xr = gx(c_dp1) + 3.65
@@ -712,21 +721,36 @@ def build_unit(layout, name, tx, rxbuild=None):
     return cell
 
 
+def wide_bus(ctx, router, net, layer, c0, c1, r0, r1):
+    lay = "M2" if layer == 0 else "M3"
+    ctx.d.rect(lay, gx(c0) - WIRE / 2, gy(r0) - WIRE / 2, gx(c1) + WIRE / 2, gy(r1) + WIRE / 2)
+    for c in range(c0, c1 + 1):
+        for r in range(r0, r1 + 1):
+            router.own(net, layer, c, r)
+            ctx.anchor(net, layer, c, r)
+
+
+def via_grid(d, layer, c0, c1, r0, r1):
+    for c in range(c0, c1 + 1):
+        for r in range(r0, r1 + 1):
+            d.rect_c(layer, gx(c), gy(r), VIA / 2)
+
+
 def build_tx(ctx, router):
     dev = {n: (t, w, l, ng, nets) for n, t, w, l, ng, nets in TX_DEVICES}
     res = {n: (w, l, a, b) for n, w, l, a, b in TX_RES}
     add_pin(ctx, router, "DIN", col_of(4.0), 0)
 
-    def put(nm, x, row, grow=None):
+    def put(nm, x, row, grow=None, drain_extra=0.0):
         t, w, l, ng, nets = dev[nm]
-        return mos(ctx, t, w, l, ng, r3(x), row, nets, nm, gate_row=grow)[0]
+        return mos(ctx, t, w, l, ng, r3(x), row, nets, nm, gate_row=grow, drain_extra=drain_extra)[0]
 
-    def put_res(nm, x, row):
+    def put_res(nm, x, row, strap_rows=None):
         w, l, a, b = res[nm]
-        return rppd(ctx, nm, w, l, x, row, a, b)
+        return rppd(ctx, nm, w, l, x, row, a, b, strap_rows=strap_rows)
 
-    put("Mp", 5.0, 25, 27)
-    put("Mn", 28.0, 33)
+    put("Mp", 5.0, 25, 27, drain_extra=2.0)
+    put("Mn", 28.0, 33, drain_extra=2.0)
     # Row 33 holds the four predriver pmos, then Mn at x = 28.0. The ng = 4
     # pull-ups Mnr1p / Mnr2p (#164) are 1.14 um wider each, so with the 2.0 um
     # device gap this row used, Mnr2p's nwell bulk tap landed on Mn and shorted
@@ -743,8 +767,45 @@ def build_tx(ctx, router):
         x = put(nm, x + 1.5, 53)
     put_res("Rpu", 28.0, 56)
     put_res("Rpd", 28.0, 58)
-    put_res("Rsp", 45.0, 41)
-    put_res("Rsn", 50.5, 41)
+    put_res("Rsp", 45.0, 41, strap_rows=(35, 47))
+    put_res("Rsn", 50.5, 41, strap_rows=(35, 47))
+
+    d = ctx.d
+    # Wide M2/M3 output buses for DP, DN and PAD (T-08 post-layout resistance).
+    # DP: Mp drain (c=22..40, r=28..30) -> Rsp.L (c=53..54, r=28..47).
+    wide_bus(ctx, router, "DP", 0, 22, 40, 28, 30)
+    via_grid(d, "V1", 22, 40, 28, 30)
+    wide_bus(ctx, router, "DP", 1, 22, 54, 28, 30)
+    via_grid(d, "V2", 22, 40, 28, 30)
+    wide_bus(ctx, router, "DP", 0, 53, 54, 28, 47)
+    via_grid(d, "V2", 53, 54, 28, 30)
+
+    # DN: Mn drain (c=35..48, r=36..38) -> Rsn.L (c=60..61, r=35..47).
+    wide_bus(ctx, router, "DN", 0, 35, 48, 36, 38)
+    via_grid(d, "V1", 35, 48, 36, 38)
+    wide_bus(ctx, router, "DN", 1, 35, 61, 36, 38)
+    via_grid(d, "V2", 35, 48, 36, 38)
+    wide_bus(ctx, router, "DN", 0, 60, 61, 35, 47)
+    via_grid(d, "V2", 60, 61, 36, 38)
+
+    # PAD: Rsp.R / Rsn.R -> PAD_PLATE (r=66) and ESD (Mn1.D, Dp1.plate, Resd.L).
+    wide_bus(ctx, router, "PAD", 0, 56, 58, 13, 66)
+    via_grid(d, "V2", 56, 58, 66, 66)
+    wide_bus(ctx, router, "PAD", 0, 63, 64, 35, 47)
+    wide_bus(ctx, router, "PAD", 1, 56, 64, 41, 43)
+    via_grid(d, "V2", 56, 58, 41, 43)
+    via_grid(d, "V2", 63, 64, 41, 43)
+    wide_bus(ctx, router, "PAD", 1, 6, 58, 13, 15)
+    via_grid(d, "V2", 56, 58, 13, 15)
+    wide_bus(ctx, router, "PAD", 0, 6, 10, 14, 15)
+    via_grid(d, "V1", 6, 10, 14, 15)
+    via_grid(d, "V2", 6, 10, 14, 15)
+    wide_bus(ctx, router, "PAD", 0, 21, 25, 13, 15)
+    via_grid(d, "V1", 21, 25, 13, 15)
+    via_grid(d, "V2", 21, 25, 13, 15)
+    wide_bus(ctx, router, "PAD", 0, 29, 29, 13, 20)
+    via_grid(d, "V2", 29, 29, 13, 15)
+    via_grid(d, "V1", 29, 29, 20, 20)
 
 
 def build_rx_inv(ctx, router):

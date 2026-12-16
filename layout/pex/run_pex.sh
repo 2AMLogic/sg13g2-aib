@@ -89,7 +89,7 @@ load_single_top_args() {
 }
 
 # --- the legs -----------------------------------------------------------------
-PIN_LEGS=(aib_io_tx aib_io_rx)
+PIN_LEGS=(aib_io_tx aib_io_rx aib_io_tx_clk)
 FAMILY_LEGS=(channel_eye clock_path)
 COLUMN_LEGS=(column_skew)
 # Every leg extracted in one multi-top run: the families and the column leg alike.

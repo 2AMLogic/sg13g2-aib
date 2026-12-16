@@ -293,7 +293,7 @@ Xtx9 din_d9 vsup txp9 0 vsup VDDIO_tx_s9 VSS_tx_s9 aib_io_tx
 Xrx9 dout9 rxp9 VDDIO_rx_s9 VSS_rx_s9 aib_io_rx
 Xtx10 din_d10 vsup txp10 0 vsup VDDIO_tx_s10 VSS_tx_s10 aib_io_tx
 Xrx10 dout10 rxp10 VDDIO_rx_s10 VSS_rx_s10 aib_io_rx
-Xtx11 din_clkb din_clk vsup txp11 txp12 0 vsup VDDIO_tx_s11 VSS_tx_s11 aib_io_tx_clk
+Xtx11 din_clk din_clkb vsup txp11 txp12 0 vsup VDDIO_tx_s11 VSS_tx_s11 aib_io_tx_clk
 Xrx11 dout12 dout11 rxp11 rxp12 VDDIO_rx_s11 VSS_rx_s11 aib_io_rx_clk
 Xtx13 din_d11 vsup txp13 0 vsup VDDIO_tx_s13 VSS_tx_s13 aib_io_tx
 Xrx13 dout13 rxp13 VDDIO_rx_s13 VSS_rx_s13 aib_io_rx

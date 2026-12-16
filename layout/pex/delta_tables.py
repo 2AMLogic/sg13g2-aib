@@ -35,7 +35,7 @@ BEGIN = "<!-- delta-tables:{} -->"
 END = "<!-- /delta-tables -->"
 ROWS = ("T-01", "T-02", "T-04", "T-06", "T-07", "T-08", "T-09", "T-11", "T-15", "T-16", "T-17",
         "T-18", "T-24", "T-26", "T-28", "")
-LEG_LABEL = {"aib_io_tx": "TX leg", "aib_io_rx": "RX leg",
+LEG_LABEL = {"aib_io_tx": "TX leg", "aib_io_rx": "RX leg", "aib_io_tx_clk": "Clock TX leg",
              "channel_eye": "channel-eye link leg", "clock_path": "clock-path link leg",
              "column_skew": "column-skew leg"}
 LINKS = ("channel_eye", "clock_path")
@@ -66,6 +66,18 @@ CORNER_TABLES = (
       ("Threshold, falling", "aib_io_rx", "rx_dn.vth_dn"),
       ("VDDIO at the crossing", "aib_io_rx", "rx_up.vddio_v"),
       ("Hysteresis", "aib_io_rx", "t11_hyst_mv"))),
+)
+
+CLK_TX_TABLE = (
+    "Drive levels and output resistance, clock TX pair (T-06, T-08; clock TX leg)",
+    (("CLK VOH droop at 1 mA", "aib_io_tx_clk", "drv_ld.t06_voh_droop_v"),
+     ("CLKB VOL at 1 mA", "aib_io_tx_clk", "drv_ld.t06_vol_v"),
+     ("CLK pull-up resistance", "aib_io_tx_clk", "drv_ld.t08_rout_up_ohm"),
+     ("CLKB pull-down resistance", "aib_io_tx_clk", "drv_ld.t08_rout_dn_ohm"),
+     ("CLKB VOH droop at 1 mA", "aib_io_tx_clk", "drv_ld_b.t06_voh_droop_v"),
+     ("CLK VOL at 1 mA", "aib_io_tx_clk", "drv_ld_b.t06_vol_v"),
+     ("CLKB pull-up resistance", "aib_io_tx_clk", "drv_ld_b.t08_rout_up_ohm"),
+     ("CLK pull-down resistance", "aib_io_tx_clk", "drv_ld_b.t08_rout_dn_ohm")),
 )
 
 LINK_LEGEND = ("Each cell of a link leg's tables is `schematic → extracted (Δ)`, Δ the "
@@ -367,6 +379,9 @@ def tables(record: Path, legs: dict = None) -> list:
     if not any(t in LINKS or t == COLUMN for t in tops):
         for title, columns in CORNER_TABLES:
             out += _corner_table(title, columns, legs, corners)
+            out.append("")
+        if "aib_io_tx_clk" in legs:
+            out += _corner_table(CLK_TX_TABLE[0], CLK_TX_TABLE[1], legs, corners)
             out.append("")
         out += [LEGEND]
     return out

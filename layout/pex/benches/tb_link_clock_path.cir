@@ -105,7 +105,7 @@ Bdd  dd_ 0 V = v(pd_)*v(vdd_tx)
 Boe  oe  0 V = v(vdd_tx)
 
 * clock pair: TX pads txpc/txpcb drive the channel, RX pads rxc/rxcb, RX outputs cko/ckbo
-Xtxc ckn ckp oe txpc txpcb 0 oe vdd_tx 0 aib_io_tx_clk
+Xtxc ckp ckn oe txpc txpcb 0 oe vdd_tx 0 aib_io_tx_clk
 Xlc  txpc rxc 0 link
 Xlcb txpcb rxcb 0 link
 Xrxc ckbo cko rxc rxcb vdd_rx 0 aib_io_rx_clk

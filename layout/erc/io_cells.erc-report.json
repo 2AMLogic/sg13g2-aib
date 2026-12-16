@@ -4,6 +4,7 @@
     "path": "layout/aib_io_column.gds",
     "scope": "repo"
   },
+  "top": "aib_io_column",
   "spec": "layout/erc/io_cells.erc-spec.json",
   "pdk": null,
   "findings_only": true,
@@ -45,13 +46,15 @@
     "skipped": [
       {
         "id": "antenna:[]",
-        "reason": "findings_only"
+        "reason": "findings_only",
+        "count": 1351
       }
     ],
     "inapplicable": [
       {
         "id": "antenna:[\"gate_reference_level\"]",
-        "reason": "gate_reference_level"
+        "reason": "gate_reference_level",
+        "count": 193
       }
     ],
     "unknown": [],
@@ -70,15 +73,12 @@
       "erc.missing_tie:[\"nwell_vddio\"]",
       "erc.missing_tie:[\"psub_vss\"]",
       "erc.net_connectivity:[\"VDDIO\"]",
-      "erc.net_connectivity:[\"VSS\"]"
+      "erc.net_connectivity:[\"VSS\"]",
+      "erc.supply_short",
+      "erc.supply_short.substrate"
     ],
     "skipped": [],
-    "inapplicable": [
-      {
-        "id": "erc.supply_short",
-        "reason": "substrate_continuity_not_modelled"
-      }
-    ],
+    "inapplicable": [],
     "unknown": [],
     "nothing_checked": false,
     "nothing_checked_reasons": [],
@@ -96,18 +96,18 @@
   },
   "ties_disclosure": null,
   "provenance": {
-    "klt_version": "0.9.0",
-    "klt_git_commit": "5dbbad05ff42265c92a6f3d2f20d1bbcd2957d49",
-    "klt_reinstall_spec": "klayout-tools==0.9.0",
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
       "name": "sg13g2",
-      "content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+      "content_hash": "sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
       "released": true
     },
     "input": {
-      "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
+      "content_hash": "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
       "role": "layout"
     },
     "spec": {
@@ -139,6 +139,2353 @@
         "name": "topmetal1",
         "label_layer": "126/1",
         "label_text_count": 96
+      }
+    ],
+    "substrate_bodies": [
+      {
+        "kind": "substrate",
+        "id": "vsubs",
+        "ties": [
+          "psub_vss"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1000100,28090,1003900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1003290,44090,1007100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1004900,28090,1010300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1006310,8710,1012890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "100900,28090,104810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "10100,28090,13900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1011300,28090,1016700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "102500,44090,105810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1039560,5960,1043640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1046360,5960,1050440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1061300,21690,1095310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1073300,28090,1078700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1077110,8710,1083690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1079700,28090,1085100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1082900,44090,1086710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1086100,28090,1089900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1090900,28090,1094810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1092500,44090,1095810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1104190,44090,1107500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1104690,21690,1138700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1105190,28090,1109100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1110100,28090,1113900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1113290,44090,1117100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1114900,28090,1120300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1116310,8710,1122890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1121300,28090,1126700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "114190,44090,117500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "114690,21690,148700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1149560,5960,1153640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "115190,28090,119100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1156360,5960,1160440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1171300,21690,1205310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1183300,28090,1188700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1187110,8710,1193690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1189700,28090,1195100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1192900,44090,1196710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1196100,28090,1199900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1200900,28090,1204810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "120100,28090,123900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1202500,44090,1205810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1214190,44090,1217500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1214690,21690,1248700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1215190,28090,1219100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1220100,28090,1223900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1223290,44090,1227100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1224900,28090,1230300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1226310,8710,1232890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1231300,28090,1236700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "123290,44090,127100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "124900,28090,130300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1259560,5960,1263640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "126310,8710,132890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1266360,5960,1270440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1281300,21690,1315310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1293300,28090,1298700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1297110,8710,1303690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1299700,28090,1305100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1302900,44090,1306710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1306100,28090,1309900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1310900,28090,1314810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1312500,44090,1315810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "131300,28090,136700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1325190,24890,1330700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "13290,44090,17100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1333100,24890,1338700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1336310,8710,1342890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1341100,24890,1344300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1369560,5960,1373640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1376360,5960,1380440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1405700,24890,1408900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1407110,8710,1413690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1411300,24890,1416900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1419300,24890,1424810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1435190,24890,1440700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1443100,24890,1448700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1446310,8710,1452890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1451100,24890,1454300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1479560,5960,1483640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1486360,5960,1490440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14900,28090,20300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1515700,24890,1518900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1517110,8710,1523690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1521300,24890,1526900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1529300,24890,1534810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1545190,24890,1550700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1553100,24890,1558700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1556310,8710,1562890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1561100,24890,1564300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1589560,5960,1593640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "159560,5960,163640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1596360,5960,1600440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1625700,24890,1628900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1627110,8710,1633690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "16310,8710,22890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1631300,24890,1636900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1639300,24890,1644810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1655190,24890,1660700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1663100,24890,1668700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "166360,5960,170440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1666310,8710,1672890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1671100,24890,1674300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1699560,5960,1703640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1706360,5960,1710440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1735700,24890,1738900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1737110,8710,1743690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1741300,24890,1746900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1749300,24890,1754810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1765190,24890,1770700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1773100,24890,1778700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1776310,8710,1782890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1781100,24890,1784300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1809560,5960,1813640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "181300,21690,215310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1816360,5960,1820440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1845700,24890,1848900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1847110,8710,1853690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1851300,24890,1856900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1859300,24890,1864810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1875190,24890,1880700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1883100,24890,1888700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1886310,8710,1892890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1891100,24890,1894300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1919560,5960,1923640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1926360,5960,1930440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "193300,28090,198700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1957110,8710,1963690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1965300,28090,1969100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1970900,28090,1974810,29960",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "197110,8710,203690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1985190,28090,1989100,29960",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1990900,28090,1994700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1996310,8710,2002890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "199700,28090,205100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "202900,44090,206710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2029560,5960,2033640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2036360,5960,2040440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "206100,28090,209900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2065700,24890,2068900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2067110,8710,2073690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2071300,24890,2076900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2079300,24890,2084810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2095190,24890,2100700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2103100,24890,2108700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2106310,8710,2112890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "210900,28090,214810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2111100,24890,2114300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "212500,44090,215810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "21300,28090,26700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2139560,5960,2143640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2146360,5960,2150440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2175700,24890,2178900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2177110,8710,2183690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2181300,24890,2186900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2189300,24890,2194810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2205190,24890,2210700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2213100,24890,2218700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2216310,8710,2222890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2221100,24890,2224300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "224190,44090,227500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "224690,21690,258700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2249560,5960,2253640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "225190,28090,229100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2256360,5960,2260440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2285700,24890,2288900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2287110,8710,2293690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2291300,24890,2296900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2299300,24890,2304810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "230100,28090,233900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2315190,24890,2320700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2323100,24890,2328700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2326310,8710,2332890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2331100,24890,2334300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "233290,44090,237100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "234900,28090,240300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2359560,5960,2363640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "236310,8710,242890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2366360,5960,2370440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2395700,24890,2398900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2397110,8710,2403690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2401300,24890,2406900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2409300,24890,2414810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "241300,28090,246700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2425190,24890,2430700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2433100,24890,2438700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2436310,8710,2442890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2441100,24890,2444300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2469560,5960,2473640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2476360,5960,2480440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2505700,24890,2508900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2507110,8710,2513690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2511300,24890,2516900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2519300,24890,2524810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2535190,24890,2540700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2543100,24890,2548700,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2546310,8710,2552890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2551100,24890,2554300,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2579560,5960,2583640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2586360,5960,2590440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2615700,24890,2618900,27510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2617110,8710,2623690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2621300,24890,2626900,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "2629300,24890,2634810,26510",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "269560,5960,273640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "276360,5960,280440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "291300,21690,325310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "303300,28090,308700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "307110,8710,313690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "309700,28090,315100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "312900,44090,316710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "316100,28090,319900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "320900,28090,324810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "322500,44090,325810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "334190,44090,337500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "334690,21690,368700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "335190,28090,339100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "340100,28090,343900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "343290,44090,347100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "344900,28090,350300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "346310,8710,352890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "351300,28090,356700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "379560,5960,383640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "386360,5960,390440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "401300,21690,435310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "413300,28090,418700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "417110,8710,423690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4190,44090,7500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "419700,28090,425100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "422900,44090,426710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "426100,28090,429900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "430900,28090,434810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "432500,44090,435810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "444190,44090,447500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "444690,21690,478700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "445190,28090,449100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "450100,28090,453900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "453290,44090,457100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "454900,28090,460300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "456310,8710,462890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "461300,28090,466700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "4690,21690,38700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "489560,5960,493640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "49560,5960,53640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "496360,5960,500440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "511300,21690,545310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "5190,28090,9100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "523300,28090,528700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "527110,8710,533690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "529700,28090,535100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "532900,44090,536710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "536100,28090,539900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "540900,28090,544810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "542500,44090,545810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "554190,44090,557500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "554690,21690,588700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "555190,28090,559100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "560100,28090,563900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "563290,44090,567100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "56360,5960,60440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "564900,28090,570300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "566310,8710,572890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "571300,28090,576700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "599560,5960,603640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "606360,5960,610440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "621300,21690,655310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "633300,28090,638700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "637110,8710,643690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "639700,28090,645100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "642900,44090,646710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "646100,28090,649900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "650900,28090,654810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "652500,44090,655810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "664190,44090,667500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "664690,21690,698700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "665190,28090,669100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "670100,28090,673900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "673290,44090,677100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "674900,28090,680300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "676310,8710,682890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "681300,28090,686700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "709560,5960,713640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "71300,21690,105310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "716360,5960,720440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "731300,21690,765310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "743300,28090,748700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "747110,8710,753690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "749700,28090,755100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "752900,44090,756710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "756100,28090,759900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "760900,28090,764810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "762500,44090,765810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "774190,44090,777500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "774690,21690,808700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "775190,28090,779100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "780100,28090,783900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "783290,44090,787100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "784900,28090,790300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "786310,8710,792890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "791300,28090,796700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "819560,5960,823640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "826360,5960,830440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "83300,28090,88700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "841300,21690,875310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "853300,28090,858700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "857110,8710,863690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "859700,28090,865100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "862900,44090,866710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "866100,28090,869900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "870900,28090,874810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "87110,8710,93690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "872500,44090,875810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "884190,44090,887500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "884690,21690,918700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "885190,28090,889100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "890100,28090,893900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "893290,44090,897100,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "894900,28090,900300,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "896310,8710,902890,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "89700,28090,95100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "901300,28090,906700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "92900,44090,96710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "929560,5960,933640,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "936360,5960,940440,10040",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "951300,21690,985310,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "96100,28090,99900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "963300,28090,968700,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "967110,8710,973690,15290",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "969700,28090,975100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "972900,44090,976710,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "976100,28090,979900,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "980900,28090,984810,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "982500,44090,985810,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "994190,44090,997500,46710",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "994690,21690,1028700,23310",
+        "ties": [
+          "nwell_vddio"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "995190,28090,999100,30710",
+        "ties": [
+          "nwell_vddio"
+        ]
       }
     ]
   },

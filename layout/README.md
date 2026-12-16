@@ -8,10 +8,10 @@ The committed stream regenerates and passes structural checks. Digital LVS match
 The four analog cells and the whole column mismatch against the DR-0031 references.
 The archived per-cell matches used the antenna-diode references. [LVS results](lvs/README.md)
 
-The DRC records cover the drawn stream. The 45-corner `klt pex` delta campaign
-ran on the drawn TX and RX cells under klt 0.10.0: T-06, T-07, T-11 and T-28 pass
-extracted, T-24 and T-08 miss their bounds, so `7.analog` stays
-`unmet`. [DRC records](#drc-records) · [PEX results](pex/README.md)
+The DRC records cover the drawn stream. The 45-corner `klt pex` delta campaigns
+ran on the drawn cells under klt 0.10.0: T-06, T-07, T-08 (both data and clock TX pins,
+DR-0040), T-11, T-28, T-09, T-15, T-16, T-17, T-18 and T-26 pass extracted, while T-24 and
+T-01 miss their bounds, so `7.analog` stays `unmet`. [DRC records](#drc-records) · [PEX results](pex/README.md)
 
 The digital partition's routed stream (`klt place-and-route` of the synthesized data path) is
 in [`pnr/`](pnr/README.md).
@@ -257,6 +257,7 @@ a re-run, never edit an old one. Each is cited under `3.analog` / `3.digital` in
 | `20261113T231304Z` | `drc_analog.json` | `aib_io_column.gds` (analog; regenerated for the DR-0016 spare placement, #248) | clean, 0 violations |
 | `20261120T202314Z` | `drc_analog.json` | `aib_io_column.gds` (analog; regenerated for the `Resd` `l = 1 um` resize, #387) | clean, 0 violations |
 | `20261123T092956Z` | `drc_analog.json` | `aib_io_column.gds` (analog; regenerated for the #398 receive split: `aib_io_rx` draws the adopted supply-referenced receiver, new `aib_io_rx_inv` unit for the clock pair) | clean, 0 violations |
+| `20261213T155248Z` | `drc_analog.json` | `aib_io_column.gds` (analog; regenerated for DR-0040 / #552 TX output-path metalization: widened M1 drain bars, multi-via `Rsp`/`Rsn` head straps, wide M2/M3 `DP`/`DN`/`PAD` buses in `aib_io_tx`) | clean, 0 violations |
 | `20261027T063033Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_datapath.gds` (digital; the pre-remap `aib_datapath` top, superseded by #247) | clean, 0 violations |
 | `20261201T014547Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` (digital; the DR-0024 wrapper with the T-05 remap, re-placed-and-routed for #247) | clean, 0 violations |
 | `20261212T011500Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` after the `dig_loop` port rename (#181) | clean, 0 violations |

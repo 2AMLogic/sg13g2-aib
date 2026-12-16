@@ -7,7 +7,7 @@ gate-level netlist.
 | Partition | Result | Row |
 |---|---|---|
 | Digital (`aib_channel_dir`, the DR-0024 wrapper with the T-05 remap; re-run for #247) | `status: match`, `power_connectivity.status: match` | `4.digital` reads `met` |
-| Analog, whole stream (`aib_io_column`, 24 TX + 24 RX units) | `mismatch`, 4540 drawn / 4588 reference devices | `4.analog` reads `unmet` / `check_failed` on `aib_io_column.report.json` |
+| Analog, whole stream (`aib_io_column`, 24 TX + 24 RX units) | `mismatch`, 4,540 drawn / 4,636 reference devices | `4.analog` reads `unmet` / `check_failed` on `aib_io_column.report.json` |
 | Analog, per cell | All four DR-0031 comparisons return `mismatch` (exit 3). The four archived `match` reports used the antenna-diode references from #398. | Diagnostic only. Item 4 takes one report per partition (2AMLogic/klayout-tools#4354). |
 
 ## DR-0031 per-cell comparisons
