@@ -494,6 +494,26 @@ def main() -> int:
           dt.tables(record, {"aib_io_rx": {"report": changed, "limits": rx["limits"]},
                              "aib_io_tx": legs["aib_io_tx"]}) != want)
 
+    # Change the shared bundle so a private copy of today's tt values fails this check.
+    with (
+        tempfile.TemporaryDirectory() as tmp,
+        mock.patch.dict(g.pvt_full.PROCESS, tt=("res_probe", "dio_probe")),
+        mock.patch.object(g.pvt_full, "OSDI", [*g.pvt_full.OSDI, "probe_extra"]),
+        mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "", "")),
+    ):
+        work = Path(tmp)
+        probe.simulate(work, work / "net.cir", "", "aib_io_rx", 0)
+        lines = (work / "deck.cir").read_text().splitlines()
+        model_lines = [line for line in lines if line.startswith((".lib ", "pre_osdi "))]
+        root = Path(os.environ.get("PDK_ROOT", ""))
+        pdk = root / "ihp-sg13g2"
+        tt = g.pvt_full.process(style="explicit", only=["tt"])[0]
+        expected = [f'.lib "{pdk / s["lib"]}" {s["section"]}' for s in tt["sections"]]
+        expected += [f"pre_osdi {Path(path.replace('$PDK_ROOT', str(root)))}"
+                     for path in g.pvt_full.osdi_preload()]
+        check("t24_reference_probe: deck follows the shared tt libraries and OSDI preloads",
+              model_lines == expected, str(model_lines))
+
     for top in probe.MEASURED:
         req = json.loads((HERE / f"benches/request_dc_static_{top}.json").read_text())
         ac, ctot = g.gen_common.cap_ac("vacp")
