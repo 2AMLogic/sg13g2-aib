@@ -4,6 +4,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-16
+
+- **PR #599**: refactor: use shared tt models in the T-24 reference probe
+- **PR #590**: fix(layout): widen TX output metalization to close post-layout T-08
+- **Issue #598** (closed): Dedupe PDK model/OSDI set in t24_reference_probe via sim/pvt_full
+- **Issue #552** (closed): T-08 fails post-layout at the slow corner: extracted driver output resistance is 83.5 Ω at ss/1.08 V against 40–80 Ω
+
 ### 2026-12-15
 
 - **PR #596**: feat(pex): add the T-15 column-skew leg to klt pex benches and runner
