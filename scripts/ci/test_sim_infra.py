@@ -581,6 +581,131 @@ class LaneControlBenchTests(unittest.TestCase):
                 self.assertNotIn(f"{lane} lane", lines)
 
 
+class TxSkewControlBenchTests(unittest.TestCase):
+    """sim/mc/gen_mc.py derives the T-13 / T-14 negative controls from their nominal benches (#586)."""
+
+    EDIT_TAG = " ; stimulus edited"
+
+    def setUp(self):
+        import shutil
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        import gen_mc
+        self.mc = gen_mc
+        self.shutil = shutil
+
+    def stimulus_edit(self, row: str) -> tuple:
+        text = (self.mc.HERE / self.mc.ROWS[row]["netlist"]).read_text()
+        cards = [ln + "\n" for ln in text.splitlines() if ln.startswith("Vpa ")]
+        self.assertEqual(len(cards), 1, row)
+        return cards[0], cards[0].rstrip("\n") + self.EDIT_TAG + "\n"
+
+    def scratch(self, root: Path, **edits: tuple) -> Path:
+        for row in self.mc.TX_CTL:
+            text = (self.mc.HERE / self.mc.ROWS[row]["netlist"]).read_text()
+            for old, new in edits.get(row, ()):
+                self.assertEqual(text.count(old), 1, old)
+                text = text.replace(old, new)
+            (root / self.mc.ROWS[row]["netlist"]).write_text(text)
+        return root
+
+    def scratch_mc_dir(self, root: Path) -> Path:
+        for pattern in ("*.cir", "*.inc", "*.json"):
+            for src in self.mc.HERE.glob(pattern):
+                self.shutil.copy2(src, root / src.name)
+        cw = root / "capture_window"
+        cw.mkdir()
+        for src in (self.mc.HERE / "capture_window").glob("*.json"):
+            self.shutil.copy2(src, cw / src.name)
+        return root
+
+    def test_outputs_include_tx_controls_matching_committed_bytes(self):
+        outs = self.mc.outputs()
+        for row in self.mc.TX_CTL:
+            ctl_path = self.mc.HERE / self.mc.ROWS[row]["ctl_netlist"]
+            self.assertIn(ctl_path, outs, row)
+            self.assertEqual(outs[ctl_path], ctl_path.read_text(), row)
+            self.assertEqual(self.mc.tx_ctl(row), ctl_path.read_text(), row)
+
+    def test_stimulus_edit_triggers_stale_check_and_propagates_on_regeneration(self):
+        edits = {row: self.stimulus_edit(row) for row in self.mc.TX_CTL}
+        with tempfile.TemporaryDirectory() as t:
+            here = self.scratch_mc_dir(Path(t))
+            before_ctl = {
+                row: (here / self.mc.ROWS[row]["ctl_netlist"]).read_text()
+                for row in self.mc.TX_CTL
+            }
+            for row, (old, new) in edits.items():
+                nom_path = here / self.mc.ROWS[row]["netlist"]
+                nom_text = nom_path.read_text()
+                self.assertEqual(nom_text.count(old), 1, row)
+                nom_path.write_text(nom_text.replace(old, new))
+
+            with mock.patch.object(self.mc, "HERE", here):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    rc = self.mc.gen_common.write_or_check(self.mc.outputs(), ["--check"])
+                self.assertEqual(rc, 1)
+                stale_lines = err.getvalue().splitlines()
+                self.assertEqual(len(stale_lines), len(self.mc.TX_CTL), stale_lines)
+                for row in self.mc.TX_CTL:
+                    ctl_name = self.mc.ROWS[row]["ctl_netlist"]
+                    self.assertTrue(any(ctl_name in ln for ln in stale_lines), stale_lines)
+                    self.assertEqual((here / ctl_name).read_text(), before_ctl[row], row)
+
+                rc = self.mc.gen_common.write_or_check(self.mc.outputs(), [])
+                self.assertEqual(rc, 0)
+                err2 = io.StringIO()
+                with contextlib.redirect_stderr(err2):
+                    rc2 = self.mc.gen_common.write_or_check(self.mc.outputs(), ["--check"])
+                self.assertEqual(rc2, 0)
+                self.assertEqual(err2.getvalue(), "")
+
+            for row, (old, new) in edits.items():
+                with self.subTest(row=row):
+                    header, pad = self.mc.TX_CTL[row]
+                    nom_lines = (here / self.mc.ROWS[row]["netlist"]).read_text().splitlines()
+                    ctl_text = (here / self.mc.ROWS[row]["ctl_netlist"]).read_text()
+                    ctl_lines = ctl_text.splitlines()
+                    self.assertIn(new, ctl_text)
+                    self.assertNotIn(old, ctl_text)
+                    self.assertEqual(ctl_lines[0], header)
+                    self.assertEqual(ctl_lines[1:-1], nom_lines[1:])
+                    self.assertEqual(ctl_lines[-1], f"Cdeg {pad} 0 2p")
+
+    def test_a_moved_anchor_stops_the_generator_naming_the_control(self):
+        for row in self.mc.TX_CTL:
+            netlist = self.mc.ROWS[row]["netlist"]
+            ctl_name = self.mc.ROWS[row]["ctl_netlist"]
+            _, pad = self.mc.TX_CTL[row]
+            esd_lines = [
+                ln + "\n"
+                for ln in (self.mc.HERE / netlist).read_text().splitlines()
+                if not ln.lstrip().startswith("*")
+                and (tok := ln.split())
+                and tok[0][0] in "Xx"
+                and tok[-1] == "aib_pad_esd"
+                and tok[1] == pad
+            ]
+            self.assertEqual(len(esd_lines), 1, row)
+            esd_card = esd_lines[0]
+            cases = (
+                ("renamed header", (f"* {netlist} -- ", f"* {netlist[:-4]}_bench.cir -- "), "matched 0 times"),
+                ("displaced header prefix", (f"* {netlist} -- ", f"* previously * {netlist} -- "), "matched 0 times"),
+                ("renamed degraded pad", (esd_card, esd_card.replace(f" {pad} ", " pad_other ", 1)), "matched 0 times"),
+                ("commented degraded pad", (esd_card, f"* {esd_card}"), "matched 0 times"),
+                ("duplicate degraded pad", (esd_card, esd_card * 2), "matched 2 times"),
+                ("existing Cdeg card", (esd_card, f"{esd_card}Cdeg {pad} 0 1p\n"), "already defines Cdeg"),
+                ("embedded .end card", (esd_card, f"{esd_card}.end\n"), "contains .end"),
+            )
+            for label, edit, expected in cases:
+                with self.subTest(row=row, case=label), tempfile.TemporaryDirectory() as t:
+                    here = self.scratch(Path(t), **{row: (edit,)})
+                    with mock.patch.object(self.mc, "HERE", here), self.assertRaises(SystemExit) as cm:
+                        self.mc.tx_ctl(row)
+                    self.assertIn(ctl_name, str(cm.exception))
+                    self.assertIn(expected, str(cm.exception))
+
+
 class PerCornerNativeWindowTests(unittest.TestCase):
     """sim/mc/gen_per_corner.py checks `klt sim`'s native per-corner windows and the bound
     grade block of `record.json` against what it computes from the same draws (#518, DR-0037).
@@ -889,7 +1014,7 @@ class TxSkewPadWiringTests(unittest.TestCase):
         self.assertNotIn("padi_a", pad)
 
 
-class BatchRecordLostShardTests(unittest.TestCase):
+class BatchRecordExit4Tests(unittest.TestCase):
     HARNESS = REPO / "sim/harness/batch_record.sh"
 
     @staticmethod
@@ -953,11 +1078,13 @@ class BatchRecordLostShardTests(unittest.TestCase):
             (fam / "gen_stub.py").write_text("import sys; sys.exit(0)\n")
 
             stub_report = root / "stub_report.json.gz"
+            passed = sum(c["status"] == "pass" for c in corners)
+            errored = sum(c["status"] == "error" for c in corners)
             report = {
-                "status": "fail",
+                "status": "error" if passed == 0 else "fail",
                 "corner_count": len(corners),
-                "passed": sum(c["status"] == "pass" for c in corners),
-                "errored": sum(c["status"] == "error" for c in corners),
+                "passed": passed,
+                "errored": errored,
                 "environment": {
                     "remote": {
                         "job_id": "klt-sim-stub",
@@ -1023,44 +1150,143 @@ class BatchRecordLostShardTests(unittest.TestCase):
             )
             yield proc, fam, work_parent
 
-    def test_lost_shard_corner_exits_6_keeps_work_dir_and_writes_no_record(self):
-        corners = [
-            self._ok_corner(),
-            self._err_corner("lost_shard", "shard lost: IMDSv2 credential timeout"),
-        ]
-        with self._run_harness(corners, stub_rc=4) as (proc, fam, _work_parent):
-            self.assertEqual(proc.returncode, 6, proc.stderr)
-            self.assertEqual(proc.stdout, "")
-            self.assertIn("lost_shard", proc.stderr)
-            retry_re = r"CHANNEL_EYE_WORK=(\S+) CHANNEL_EYE_RESUME=1"
-            match = re.search(retry_re, proc.stderr)
-            self.assertIsNotNone(match, proc.stderr)
-            workdir = Path(match.group(1))
-            self.assertTrue(workdir.is_dir(), f"work dir missing: {workdir}")
-            self.assertTrue((workdir / "out/resume_state.json").is_file())
-            records_dir = fam / "records"
-            records = list(records_dir.iterdir()) if records_dir.exists() else []
-            self.assertEqual(records, [])
-
-    def test_non_lost_shard_exit_4_still_writes_record(self):
+    def test_unrun_exit_4_diagnostics_exit_6_keep_resume_state_and_write_no_record(self):
+        failed_msg = "batch job klt-sim-stub finished 'failed' without a usable report"
+        lost_msg = "shard lost: IMDSv2 credential timeout"
         cases = (
-            ("missing_include", "could not open tb_stub.cir", 1, 0.5),
-            ("batch_job_timeout", "batch job timed out", None, 0.0),
+            (
+                "all-error",
+                "batch_job_failed",
+                [
+                    self._err_corner("batch_job_failed", failed_msg, corner_id="mos_tt/1.200V/27C"),
+                    self._err_corner("batch_job_failed", failed_msg, corner_id="mos_ss/1.080V/125C"),
+                ],
+            ),
+            (
+                "mixed",
+                "batch_job_failed",
+                [
+                    self._ok_corner(),
+                    self._err_corner("batch_job_failed", failed_msg),
+                ],
+            ),
+            (
+                "all-error",
+                "lost_shard",
+                [
+                    self._err_corner("lost_shard", lost_msg, corner_id="mos_tt/1.200V/27C"),
+                    self._err_corner("lost_shard", lost_msg, corner_id="mos_ss/1.080V/125C"),
+                ],
+            ),
+            (
+                "mixed",
+                "lost_shard",
+                [
+                    self._ok_corner(),
+                    self._err_corner("lost_shard", lost_msg),
+                ],
+            ),
         )
-        for code, msg, engine_rc, runtime_s in cases:
-            with self.subTest(code=code):
-                err_corner = self._err_corner(
-                    code, msg, engine_exit_code=engine_rc, runtime_s=runtime_s
+        for shape, code, corners in cases:
+            with (
+                self.subTest(shape=shape, code=code),
+                self._run_harness(corners, stub_rc=4) as (proc, fam, work_parent),
+            ):
+                self.assertEqual(proc.returncode, 6, proc.stderr)
+                self.assertEqual(proc.stdout, "")
+                self.assertIn(
+                    f"batch job failed before running; no record written ({code}).",
+                    proc.stderr,
                 )
-                corners = [self._ok_corner(), err_corner]
-                with self._run_harness(corners, stub_rc=4) as (proc, fam, work_parent):
-                    self.assertEqual(proc.returncode, 0, proc.stderr)
-                    self.assertNotIn("CHANNEL_EYE_RESUME=1", proc.stderr)
-                    records = list((fam / "records").iterdir())
-                    self.assertEqual(len(records), 1, records)
-                    rec = json.loads((records[0] / "record.json").read_text())
-                    self.assertEqual(rec["klt_exit_code"], 4)
-                    self.assertEqual(list(work_parent.iterdir()), [])
+                retry_re = r"CHANNEL_EYE_WORK=(\S+) CHANNEL_EYE_RESUME=1"
+                match = re.search(retry_re, proc.stderr)
+                self.assertIsNotNone(match, proc.stderr)
+                workdir = Path(match.group(1))
+                self.assertEqual(workdir.resolve().parent, work_parent.resolve())
+                self.assertTrue(workdir.is_dir(), f"work dir missing: {workdir}")
+                self.assertEqual(
+                    (workdir / "out/resume_state.json").read_text(),
+                    "shard-state\n",
+                )
+                records_dir = fam / "records"
+                records = list(records_dir.iterdir()) if records_dir.exists() else []
+                self.assertEqual(records, [])
+
+    def test_ordinary_exit_4_diagnostics_write_record_and_clean_work_dir(self):
+        cases = (
+            (
+                "all-error",
+                "missing_include",
+                [
+                    self._err_corner(
+                        "missing_include",
+                        "could not open tb_stub.cir",
+                        corner_id="mos_tt/1.200V/27C",
+                        engine_exit_code=1,
+                        runtime_s=0.5,
+                    ),
+                    self._err_corner(
+                        "missing_include",
+                        "could not open tb_stub.cir",
+                        corner_id="mos_ss/1.080V/125C",
+                        engine_exit_code=1,
+                        runtime_s=0.5,
+                    ),
+                ],
+                0,
+                2,
+            ),
+            (
+                "mixed",
+                "missing_include",
+                [
+                    self._ok_corner(),
+                    self._err_corner(
+                        "missing_include",
+                        "could not open tb_stub.cir",
+                        engine_exit_code=1,
+                        runtime_s=0.5,
+                    ),
+                ],
+                1,
+                1,
+            ),
+            (
+                "mixed",
+                "batch_job_timeout",
+                [
+                    self._ok_corner(),
+                    self._err_corner(
+                        "batch_job_timeout",
+                        "batch job timed out",
+                        engine_exit_code=None,
+                        runtime_s=0.0,
+                    ),
+                ],
+                1,
+                1,
+            ),
+        )
+        for shape, code, corners, expected_pass, expected_error in cases:
+            with (
+                self.subTest(shape=shape, code=code),
+                self._run_harness(corners, stub_rc=4) as (proc, fam, work_parent),
+            ):
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertNotIn("CHANNEL_EYE_RESUME=1", proc.stderr)
+                records = list((fam / "records").iterdir())
+                self.assertEqual(len(records), 1, records)
+                rec = json.loads((records[0] / "record.json").read_text())
+                self.assertEqual(rec["klt_exit_code"], 4)
+                self.assertEqual(rec["corners"], len(corners))
+                rows = rec["rows"]
+                self.assertTrue(rows, rows)
+                for row in rows.values():
+                    self.assertEqual(row["verdict"], "fail", rows)
+                    self.assertEqual(row["pass"], expected_pass, rows)
+                    self.assertEqual(row["fail"], 0, rows)
+                    self.assertEqual(row["error"], expected_error, rows)
+                self.assertEqual(list(work_parent.iterdir()), [])
 
 
 if __name__ == "__main__":

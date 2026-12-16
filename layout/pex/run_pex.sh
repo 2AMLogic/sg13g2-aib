@@ -3,22 +3,35 @@
 #
 #   layout/pex/run_pex.sh extract        extraction only, all four drawn cells, local
 #                                        (`klt pex --extract-only`: no measurement leg)
-#   layout/pex/run_pex.sh probe          the one-corner local reproduction of the two
-#                                        tool defects that block the delta legs
+#   layout/pex/run_pex.sh probe          the one-corner local runs: the reproduction of the
+#                                        two tool defects that blocked the delta legs (pins),
+#                                        and the link legs before a submit
 #   layout/pex/run_pex.sh delta          the PVT-FULL delta campaign on the batch fleet
-#                                        (records/20261210T210852Z is the campaign)
+#                                        (records/20261210T210852Z is the pin-leg campaign)
 #
+# `probe` and `delta` name their legs with a second argument:
+#   pins    the two dc-static pin legs, one extracted --top each (the default)
+#   links   the two link families (channel-eye, clock-path): every drawn cell in one
+#           multi-top run, `--top` being repeatable since klt 0.10.0
+#   column  the T-15 column-skew leg (#541): the 24 drawn slots of the I/O column on
+#           their composed rails, every drawn cell in one multi-top run, the feed and the
+#           switching pattern set by the request's analysis steps
+#   all     all three sets, in that order
 # Each mode writes ONE append-only record under layout/pex/records/<UTC>/ and refuses
 # to overwrite an existing one. `extract` and `probe` are single-unit local runs (one
 # extraction each, and for `probe` one corner), which is what the host rules allow to
 # stay off the fleet; `delta` is a 45-corner request per leg and is submitted with
-# `--backend batch --wait-for-capacity 600`, never a local loop.
+# `--backend batch --wait-for-capacity 600`, never a local loop. `delta` hands `klt pex`
+# the committed request in place, so a report's inputs are repo-scoped and the grader
+# can re-hash them; only `probe`, which rewrites the request, stages a copy.
 #
 # Everything the run needs beyond this file is generated: the benches, DUTs and
 # requests by layout/pex/gen_pex_benches.py, and the extraction arguments (layout,
 # deck, label layers, per-top pin lists) by the same script into
 # benches/extraction.json -- so this script and the committed record cannot disagree
 # about what was run. The generator is checked for staleness before anything runs.
+# A single top's arguments reach `klt pex` through layout/pex/extraction_args.py, the
+# one translation of that manifest, which the two local probes import as well.
 #
 # Needs PDK_ROOT (see sim/README.md) and uvx. The grader is the pin in
 # signoff/KLT_VERSION, never the host klt.
@@ -26,8 +39,12 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../.." && pwd)"
-MODE="${1:?usage: run_pex.sh extract|probe|delta}"
+MODE="${1:?usage: run_pex.sh extract|probe|delta [pins|links|column|all]}"
 case "${MODE}" in extract|probe|delta) ;; *) echo "run_pex.sh: unknown mode '${MODE}'" >&2; exit 2 ;; esac
+LEGSET="${2:-pins}"
+case "${LEGSET}" in pins|links|column|all) ;; *) echo "run_pex.sh: unknown leg set '${LEGSET}' (pins, links, column or all)" >&2; exit 2 ;; esac
+if [[ "${MODE}" == "extract" && "$#" -ge 2 ]]; then
+  echo "run_pex.sh: extract takes no leg set" >&2; exit 2; fi
 
 # shellcheck source=/dev/null
 source "${ROOT}/sim/harness/env.sh"
@@ -52,7 +69,7 @@ WORK="$(mktemp -d)"
 # so the EXIT trap also clears ${REC} unless the record completed.
 trap 'rm -rf "${WORK}"; [[ -f "${REC}/record.json" ]] || rm -rf "${REC}"' EXIT
 
-LAYOUT="${HERE}/$(json 'print(d["layout"])')"
+LAYOUT="$(python3 -I "${HERE}/extraction_args.py" layout)"
 DECK="$(json 'print(d["deck"])')"
 PDKNAME="$(json 'print(d["pdk"])')"
 mapfile -t LABEL_ARGS < <(json 'print("\n".join(f"--label-layer={r}={l}/{dt}" for r,(l,dt) in d["label_layers"].items()))')
@@ -62,11 +79,46 @@ echo "run_pex.sh: mode=${MODE} klt=${KLT_VERSION} record=${REC#"${ROOT}/"}"
 mkdir -p "${WORK}/out"
 
 # --- extraction arguments shared by every mode -------------------------------
-pins_of() { json "print(','.join(d['tops']['${1}']['pins']))"; }
-extract_args() {
-  printf '%s\n' --deck "${DECK}" --pdk "${PDKNAME}" --top "${1}" \
-    "${LABEL_ARGS[@]}" --pins "$(pins_of "${1}")" --tie-declared-pins --rename-declared-pins
+# After the stream, one argument per line, from extraction_args.py: --deck, --pdk,
+# --top, one --label-layer per role, --pins in the manifest's order, then
+# --tie-declared-pins and --rename-declared-pins.
+load_single_top_args() {
+  # A standalone command lets errexit catch a failure before mapfile reads any partial output.
+  python3 -I "${HERE}/extraction_args.py" options "$1" > "${WORK}/options"
+  mapfile -t args < "${WORK}/options"
 }
+
+# --- the legs -----------------------------------------------------------------
+PIN_LEGS=(aib_io_tx aib_io_rx aib_io_tx_clk)
+FAMILY_LEGS=(channel_eye clock_path)
+COLUMN_LEGS=(column_skew)
+# Every leg extracted in one multi-top run: the families and the column leg alike.
+LINK_LEGS=("${FAMILY_LEGS[@]}" "${COLUMN_LEGS[@]}")
+LEGS=()
+case "${LEGSET}" in
+  pins)   LEGS=("${PIN_LEGS[@]}") ;;
+  links)  LEGS=("${FAMILY_LEGS[@]}") ;;
+  column) LEGS=("${COLUMN_LEGS[@]}") ;;
+  all)    LEGS=("${PIN_LEGS[@]}" "${FAMILY_LEGS[@]}" "${COLUMN_LEGS[@]}") ;;
+esac
+is_link() { local leg; for leg in "${LINK_LEGS[@]}"; do [[ "${leg}" == "$1" ]] && return 0; done; return 1; }
+leg_request() { if is_link "$1"; then echo "${HERE}/benches/request_link_$1.json"; else echo "${HERE}/benches/request_dc_static_$1.json"; fi; }
+leg_bench() { if is_link "$1"; then echo "tb_link_$1.cir link.dut.spice"; else echo "tb_dc_static_$1.cir $1.dut.spice"; fi; }
+leg_stage() { local f; for f in $(leg_bench "$1"); do echo "${HERE}/benches/${f}"; done; }
+# A link leg extracts every drawn cell in one run behind the one --pins set
+# gen_pex_benches.py orders for all of them. --tie-declared-pins is single-top by
+# construction and refused with two or more --top; it tied nothing on the pin legs
+# (no report there carries `pin_ties`) and the two unit cells' extractions are
+# byte-identical without it, which test_pex_benches.py checks against the pin-leg
+# record.
+extract_args_link() {
+  local top
+  printf '%s\n' --deck "${DECK}" --pdk "${PDKNAME}" "${LABEL_ARGS[@]}" \
+    --pins "$(json "print(','.join(d['links']['${1}']['pins']))")" --rename-declared-pins
+  while read -r top; do printf '%s\n' --top "${top}"; done < <(json "print('\n'.join(d['links']['${1}']['tops']))")
+}
+leg_variants() { if [[ "${MODE}" == "probe" ]] && ! is_link "$1"; then echo "named envbackend"; else echo "named"; fi; }
+leg_tag() { local tag="$1"; [[ "${MODE}" == "probe" ]] && tag="$1.$2"; echo "${tag}"; }
 
 status=0
 case "${MODE}" in
@@ -76,7 +128,7 @@ extract)
   # by contract because it graded nothing. That is a result, not a failure.
   for top in "${TOPS[@]}"; do
     echo "  extract-only ${top}"
-    mapfile -t args < <(extract_args "${top}")
+    load_single_top_args "${top}"
     "${K[@]}" pex "${LAYOUT}" "${args[@]}" --extract-only --format json \
       -o "${WORK}/out/${top}.extracted.spice" \
       > "${WORK}/out/${top}.extract.report.json" 2> "${WORK}/out/${top}.extract.stderr" || status=$?
@@ -90,7 +142,8 @@ extract)
   ;;
 probe|delta)
   # The delta legs. `probe` narrows the committed request to one corner and keeps
-  # it local; `delta` runs the committed 45-corner grid on the batch fleet.
+  # it local, staging the rewritten copy; `delta` runs the committed request in
+  # place, its 45-corner grid on the batch fleet.
   # `probe` runs each leg twice, which is what makes the record a reproduction of
   # both defects rather than just a failed run:
   #   named       the request as committed, with its `backend` field kept (narrowed
@@ -104,27 +157,40 @@ probe|delta)
   #               "Unknown model type psp103va".
   # `delta` only ever runs `named`: every committed request states its backend, so
   # defect 1 does not bite the campaign and there is no workaround to carry.
-  variants=(named)
-  [[ "${MODE}" == "probe" ]] && variants=(named envbackend)
-  for top in aib_io_tx aib_io_rx; do
-   for variant in "${variants[@]}"; do
-    tag="${top}"
-    [[ "${MODE}" == "probe" ]] && tag="${top}.${variant}"
-    req="${HERE}/benches/request_dc_static_${top}.json"
-    python3 -I - "${req}" "${WORK}/request_${tag}.json" "${MODE}" "${variant}" <<'PY'
+  for leg in "${LEGS[@]}"; do
+    # A link leg has no `envbackend` variant: that one exists to reproduce
+    # defect 1, and its reproduction is the pin legs' committed record.
+    for variant in $(leg_variants "${leg}"); do
+      tag="$(leg_tag "${leg}" "${variant}")"
+      req="$(leg_request "${leg}")"
+      if [[ "${MODE}" == "delta" ]]; then
+        # The committed request in place, unmodified, for every leg: `delta` changes
+        # no request field. The report then names repo-scoped inputs -- the request,
+        # and the bench and DUT beside it in benches/ -- that the grader can re-hash;
+        # a staged copy under a temporary directory it can only call unverifiable
+        # (signoff/README.md, item 7).
+        run_req="${req}"
+        sha256sum "${req}" | cut -d' ' -f1 > "${WORK}/request_${tag}.json.sha256"
+      else
+        # `probe` rewrites the request, so it stages that copy with the bench and
+        # DUT beside it: the request's `netlist` and the bench's `.include` are
+        # relative paths.
+        run_req="${WORK}/request_${tag}.json"
+        python3 -I - "${req}" "${run_req}" "${variant}" <<'PY'
 import hashlib, json, sys
-src, dst, mode, variant = sys.argv[1:5]
+src, dst, variant = sys.argv[1:4]
 r = json.loads(open(src).read())
-if mode == "probe":
-    # The reproduction is one corner, local: both defects are failures to load a
-    # netlist, so they are corner-independent -- 45 of them would say exactly
-    # what one says, at 45 times the cost and on fleet capacity other sweeps need.
-    r["corners"]["process"] = [c for c in r["corners"]["process"] if c["name"] == "tt"]
-    r["corners"]["supply_v"]["vddio"] = [1.2]
-    r["corners"]["temperature_c"] = [27]
-    r["backend"] = "local"
-    r.pop("batch", None)
-    r["options"]["keep_artifacts"] = True   # the ngspice log is the evidence
+# The reproduction is one corner, local: both defects are failures to load a
+# netlist, so they are corner-independent -- 45 of them would say exactly
+# what one says, at 45 times the cost and on fleet capacity other sweeps need.
+# The typical corner is `tt` for the dc-static requests and `mos_tt` for the
+# link families', every supply at its nominal 1.200 V.
+r["corners"]["process"] = [c for c in r["corners"]["process"] if c["name"].endswith("tt")]
+r["corners"]["supply_v"] = {k: [1.2] for k in r["corners"]["supply_v"]}
+r["corners"]["temperature_c"] = [27]
+r["backend"] = "local"
+r.pop("batch", None)
+r["options"]["keep_artifacts"] = True   # the ngspice log is the evidence
 if variant == "envbackend":
     r.pop("backend", None)
     r.pop("batch", None)
@@ -132,19 +198,25 @@ text = json.dumps(r, indent=2) + "\n"
 open(dst, "w").write(text)
 open(dst + ".sha256", "w").write(hashlib.sha256(text.encode()).hexdigest() + "\n")
 PY
-    cp "${HERE}/benches/tb_dc_static_${top}.cir" "${HERE}/benches/${top}.dut.spice" "${WORK}/"
-    echo "  delta ${tag} (${MODE})"
-    mapfile -t args < <(extract_args "${top}")
-    backend=()
-    [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
-    "${K[@]}" pex "${LAYOUT}" "${WORK}/request_${tag}.json" "${args[@]}" "${backend[@]}" \
-      --format json --outdir "${WORK}/out/${tag}" -o "${WORK}/out/${tag}/extracted.spice" \
-      > "${WORK}/out/${tag}.pex.report.json" 2> "${WORK}/out/${tag}.pex.stderr" || status=$?
-    # klt pex's own 0 (every delta row within tolerance), 3 (a row failed) and 4
-    # (a row could not be measured) are all results and are recorded. Anything
-    # else is a tool or fleet error: no record is written.
-    [[ ${status} -eq 0 || ${status} -eq 3 || ${status} -eq 4 ]] || { echo "run_pex.sh: ${tag} pex failed (exit ${status})" >&2
-                               cat "${WORK}/out/${tag}.pex.stderr" >&2; exit 6; }
+        # shellcheck disable=SC2046
+        cp $(leg_stage "${leg}") "${WORK}/"
+      fi
+      echo "  delta ${tag} (${MODE})"
+      if is_link "${leg}"; then
+        mapfile -t args < <(extract_args_link "${leg}")
+      else
+        load_single_top_args "${leg}"
+      fi
+      backend=()
+      [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
+      "${K[@]}" pex "${LAYOUT}" "${run_req}" "${args[@]}" "${backend[@]}" \
+        --format json --outdir "${WORK}/out/${tag}" -o "${WORK}/out/${tag}/extracted.spice" \
+        > "${WORK}/out/${tag}.pex.report.json" 2> "${WORK}/out/${tag}.pex.stderr" || status=$?
+      # klt pex's own 0 (every delta row within tolerance), 3 (a row failed) and 4
+      # (a row could not be measured) are all results and are recorded. Anything
+      # else is a tool or fleet error: no record is written.
+      [[ ${status} -eq 0 || ${status} -eq 3 || ${status} -eq 4 ]] || { echo "run_pex.sh: ${tag} pex failed (exit ${status})" >&2
+                                 cat "${WORK}/out/${tag}.pex.stderr" >&2; exit 6; }
     echo "${status}" > "${WORK}/out/${tag}.pex.exit"
     status=0
    done
@@ -174,12 +246,11 @@ cp "${EX}" "${REC}/extraction.json"
 # The decisive ngspice output of each leg, which is what names the defect. The
 # whole work tree is not kept: it is tens of MB of staged model inputs.
 if [[ "${MODE}" != "extract" ]]; then
-  for top in aib_io_tx aib_io_rx; do
-    cp "${HERE}/benches/tb_dc_static_${top}.cir" "${HERE}/benches/${top}.dut.spice" \
-       "${HERE}/benches/request_dc_static_${top}.json" "${REC}/"
-    for variant in "${variants[@]}"; do
-      tag="${top}"
-      [[ "${MODE}" == "probe" ]] && tag="${top}.${variant}"
+  for leg in "${LEGS[@]}"; do
+    # shellcheck disable=SC2046
+    cp $(leg_stage "${leg}") "$(leg_request "${leg}")" "${REC}/"
+    for variant in $(leg_variants "${leg}"); do
+      tag="$(leg_tag "${leg}" "${variant}")"
       for side in schematic extracted; do
         log="$(find "${WORK}/out/${tag}" -path "*/${side}/*" -name ngspice.log -print -quit 2>/dev/null || true)"
         [[ -n "${log}" ]] && cp "${log}" "${REC}/${tag}.${side}.ngspice.log"
@@ -191,9 +262,13 @@ fi
 # host paths out of every JSON report before the record is committed (#437)
 python3 -I "${ROOT}/sim/harness/write_record.py" "${REC}" --scrub-only
 
-python3 -I - "${REC}" "${MODE}" "${KLT_VERSION}" "${LAYOUT}" <<'PY'
+# The multi-top legs among those that ran, for the record's link_extraction block.
+RAN_LINKS=()
+for leg in "${LEGS[@]}"; do is_link "${leg}" && RAN_LINKS+=("${leg}"); done
+python3 -I - "${REC}" "${MODE}" "${KLT_VERSION}" "${LAYOUT}" "${LEGSET}" "${EX}" "$(IFS=,; echo "${RAN_LINKS[*]-}")" <<'PY'
 import hashlib, json, os, sys
-rec, mode, klt_version, layout = sys.argv[1:5]
+rec, mode, klt_version, layout, legset, extraction_json, link_legs = sys.argv[1:8]
+link = json.load(open(extraction_json))["links"]
 record = {
     "record": "pex",
     "mode": mode,
@@ -202,16 +277,21 @@ record = {
     "layout_sha256": hashlib.sha256(open(layout, "rb").read()).hexdigest(),
     "generated_by": "layout/pex/run_pex.sh",
     "reports": sorted(f for f in os.listdir(rec) if f.endswith(".report.json")),
+    "legs": legset,
 }
 if mode != "extract":
     record["request_modifications"] = {
-        "_comment": "What run_pex.sh changed in the committed "
-                    "benches/request_dc_static_<top>.json before each run. Each "
-                    "request as it ran is pinned by request_<tag>.json.sha256.",
-        **({"named": {"corners": "narrowed to the single corner tt/1.200V/27C",
+        "_comment": "What run_pex.sh changed in the committed benches/request_*.json "
+                    "before each run. Each request as it ran is pinned by "
+                    "request_<tag>.json.sha256: a delta request runs in place for "
+                    "every leg, and its pin is the committed file's own sha256; only "
+                    "a probe request is staged, rewritten.",
+        **({"named": {"corners": "narrowed to the single typical corner, every "
+                                 "supply 1.200 V, 27 C",
                       "backend": "local",
                       "options.keep_artifacts": True},
-            "envbackend": {"corners": "narrowed to the single corner tt/1.200V/27C",
+            "envbackend": {"corners": "narrowed to the single typical corner, every "
+                                      "supply 1.200 V, 27 C",
                            "backend": "field deleted, so it resolves from "
                                       "$KLT_SIM_BACKEND (defect 1 reproduction)",
                            "options.keep_artifacts": True}}
@@ -219,6 +299,19 @@ if mode != "extract":
            {"named": {"backend": "batch, as committed",
                       "flags": "--wait-for-capacity 600 --max-units-per-job 3"}}),
     }
+    ran_links = [name for name in link_legs.split(",") if name]
+    if ran_links:
+        # What the multi-top legs' extraction took on the command line, from the
+        # generated benches/extraction.json: one --top per drawn cell, one --pins
+        # set for all of them, and no --tie-declared-pins (single-top by
+        # construction; see run_pex.sh, extract_args_link).
+        record["link_extraction"] = {
+            name: {"tops": link[name]["tops"], "pins": link[name]["pins"],
+                   "rows": link[name]["rows"],
+                   "flags": " ".join(f"--top {t}" for t in link[name]["tops"])
+                            + " --pins " + ",".join(link[name]["pins"])
+                            + " --rename-declared-pins"}
+            for name in ran_links}
 for name in record["reports"]:
     r = json.load(open(os.path.join(rec, name)))
     e = r.get("extraction") or {}
@@ -232,6 +325,12 @@ for name in record["reports"]:
         "delta_rows": len(delta),
         "delta_errors": sum(1 for row in delta if row.get("status") == "error"),
     }
+    # A multi-top run reports each cell's own extraction under `tops`; the
+    # combined counts above are their sum.
+    if r.get("tops"):
+        summary["tops"] = {t["top"]: {k: (t.get("extraction") or {}).get(k)
+                                      for k in ("device_count", "net_count", "netlist_sha256")}
+                           for t in r["tops"]}
     errs = {(row["error"]["side"], row["error"]["code"]) for row in delta
             if row.get("error")}
     if errs:

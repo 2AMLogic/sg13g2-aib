@@ -10,6 +10,7 @@
   "dbu_um": 0.001,
   "density_windows": null,
   "file": "layout/aib_io_column.gds",
+  "geometry_digest": null,
   "layers": [
     {
       "annotation": false,
@@ -55,17 +56,17 @@
     },
     {
       "annotation": false,
-      "area_um2": 157.5506,
+      "area_um2": 256.3938,
       "datatype": 0,
-      "density": 0.028645563636363638,
-      "flattened_polygon_count": 248,
-      "flattened_vertex_count": 992,
+      "density": 0.04661705454545455,
+      "flattened_polygon_count": 244,
+      "flattened_vertex_count": 976,
       "layer": 8,
-      "merged_area_um2": 148.88660000000002,
-      "merged_density": 0.02707029090909091,
+      "merged_area_um2": 248.28180000000003,
+      "merged_density": 0.04514214545454545,
       "name": null,
-      "polygon_count": 248,
-      "vertex_count": 992
+      "polygon_count": 244,
+      "vertex_count": 976
     },
     {
       "annotation": false,
@@ -83,17 +84,17 @@
     },
     {
       "annotation": false,
-      "area_um2": 203.025,
+      "area_um2": 563.695,
       "datatype": 0,
-      "density": 0.036913636363636364,
-      "flattened_polygon_count": 723,
-      "flattened_vertex_count": 2892,
+      "density": 0.10249,
+      "flattened_polygon_count": 1390,
+      "flattened_vertex_count": 5560,
       "layer": 10,
-      "merged_area_um2": 142.275,
-      "merged_density": 0.025868181818181818,
+      "merged_area_um2": 298.825,
+      "merged_density": 0.05433181818181818,
       "name": null,
-      "polygon_count": 723,
-      "vertex_count": 2892
+      "polygon_count": 1390,
+      "vertex_count": 5560
     },
     {
       "annotation": false,
@@ -139,17 +140,17 @@
     },
     {
       "annotation": false,
-      "area_um2": 2.9602000000000004,
+      "area_um2": 9.3499,
       "datatype": 0,
-      "density": 0.0005382181818181819,
-      "flattened_polygon_count": 82,
-      "flattened_vertex_count": 328,
+      "density": 0.0016999818181818182,
+      "flattened_polygon_count": 259,
+      "flattened_vertex_count": 1036,
       "layer": 19,
-      "merged_area_um2": 2.9602000000000004,
-      "merged_density": 0.0005382181818181819,
+      "merged_area_um2": 9.025,
+      "merged_density": 0.0016409090909090909,
       "name": null,
-      "polygon_count": 82,
-      "vertex_count": 328
+      "polygon_count": 259,
+      "vertex_count": 1036
     },
     {
       "annotation": false,
@@ -167,31 +168,31 @@
     },
     {
       "annotation": false,
-      "area_um2": 2.527,
+      "area_um2": 14.079,
       "datatype": 0,
-      "density": 0.00045945454545454545,
-      "flattened_polygon_count": 70,
-      "flattened_vertex_count": 280,
+      "density": 0.0025598181818181818,
+      "flattened_polygon_count": 390,
+      "flattened_vertex_count": 1560,
       "layer": 29,
-      "merged_area_um2": 2.527,
-      "merged_density": 0.00045945454545454545,
+      "merged_area_um2": 8.086400000000001,
+      "merged_density": 0.0014702545454545455,
       "name": null,
-      "polygon_count": 70,
-      "vertex_count": 280
+      "polygon_count": 390,
+      "vertex_count": 1560
     },
     {
       "annotation": false,
-      "area_um2": 2507.84,
+      "area_um2": 2867.35,
       "datatype": 0,
-      "density": 0.4559709090909091,
-      "flattened_polygon_count": 1344,
-      "flattened_vertex_count": 5376,
+      "density": 0.5213363636363636,
+      "flattened_polygon_count": 1999,
+      "flattened_vertex_count": 7996,
       "layer": 30,
-      "merged_area_um2": 2201.795,
-      "merged_density": 0.40032636363636365,
+      "merged_area_um2": 2359.03,
+      "merged_density": 0.42891454545454544,
       "name": null,
-      "polygon_count": 1344,
-      "vertex_count": 5376
+      "polygon_count": 1999,
+      "vertex_count": 7996
     },
     {
       "annotation": false,
@@ -407,13 +408,13 @@
   "schema_version": 1,
   "top_cell": "aib_io_tx",
   "total": {
-    "area_um2": 16832.43846,
-    "density": 3.060443356363636,
-    "flattened_polygon_count": 7673,
-    "flattened_vertex_count": 30692,
-    "merged_area_um2": 16453.112425,
-    "merged_density": 2.9914749863636363,
-    "polygon_count": 7673,
-    "vertex_count": 30692
+    "area_um2": 17669.40336,
+    "density": 3.2126187927272727,
+    "flattened_polygon_count": 9488,
+    "flattened_vertex_count": 37952,
+    "merged_area_um2": 16877.916825,
+    "merged_density": 3.06871215,
+    "polygon_count": 9488,
+    "vertex_count": 37952
   }
 }

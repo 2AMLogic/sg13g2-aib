@@ -74,7 +74,7 @@ it. The extracted pin-load measurement and its substrate reference are tracked i
 | Characteristic impedance Z0 | 50 Ω | √(L/C) |
 | Flight time | 10 ps/mm, 30 ps total | √(LC) × length |
 | Total load on the driver | 0.70 pF | line C + far-end load |
-| Source-match target (T-08) | 40–80 Ω | Z0 ± 40 % |
+| Source-match target (T-08) | 40–80 Ω | 0.8 × Z0 to 1.6 × Z0 |
 
 At a 100–300 ps edge the flight time (30 ps) is a small fraction of the edge, so
 the channel behaves as an RC line with an inductance that matters mainly for

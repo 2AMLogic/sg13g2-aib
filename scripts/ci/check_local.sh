@@ -127,8 +127,23 @@ if [ "$want_evidence" = 1 ]; then
   run "Self-test the pex record runner's abort contract (stubbed klt pex)" \
     layout/pex/test_run_pex.sh
 
-  run "Check the layout/pex README result tables reproduce from the delta record" \
+  # The T-15 column-skew probe's bench builder (rail ladder from the drawn strip,
+  # the 24-slot plan, one crossing per lane), on a synthetic plan: no klayout, PDK
+  # or ngspice, so it belongs here like every checker above.
+  run "Self-test the T-15 column-skew probe's bench builder (synthetic plan)" \
+    python3 -I layout/pex/column_rail_probe.py --selftest
+
+  run "Check the layout/pex README result tables reproduce from the current pin delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check
+
+  run "Check the layout/pex README result tables reproduce from the current link delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z --check
+
+  run "Check the layout/pex README result tables reproduce from the superseded pin delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check
+
+  run "Check the layout/pex README result tables reproduce from the superseded link delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T064802Z --check
 
   # The assembled I/O-cell LVS reference netlists AND the seeded negative
   # controls under layout/lvs/neg/. #202 made those controls derived rather

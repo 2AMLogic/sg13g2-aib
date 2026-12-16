@@ -68,7 +68,10 @@
         "VDDIO",
         "VSS"
       ],
-      "rows": []
+      "rows": [
+        "T-06",
+        "T-08"
+      ]
     },
     "aib_io_rx_clk": {
       "pins": [
@@ -80,6 +83,85 @@
         "VSS"
       ],
       "rows": []
+    }
+  },
+  "links": {
+    "channel_eye": {
+      "tops": [
+        "aib_io_tx",
+        "aib_io_rx",
+        "aib_io_tx_clk",
+        "aib_io_rx_clk"
+      ],
+      "pins": [
+        "DIN",
+        "DIN$1",
+        "OE",
+        "DOUT",
+        "DOUT$1",
+        "PAD",
+        "PAD$1",
+        "PD",
+        "PUN",
+        "VDDIO",
+        "VSS"
+      ],
+      "rows": [
+        "T-01",
+        "T-09",
+        "T-15",
+        "T-16",
+        "T-18",
+        "T-26"
+      ]
+    },
+    "clock_path": {
+      "tops": [
+        "aib_io_tx",
+        "aib_io_rx",
+        "aib_io_tx_clk",
+        "aib_io_rx_clk"
+      ],
+      "pins": [
+        "DIN",
+        "DIN$1",
+        "OE",
+        "DOUT",
+        "DOUT$1",
+        "PAD",
+        "PAD$1",
+        "PD",
+        "PUN",
+        "VDDIO",
+        "VSS"
+      ],
+      "rows": [
+        "T-17"
+      ]
+    },
+    "column_skew": {
+      "tops": [
+        "aib_io_tx",
+        "aib_io_rx",
+        "aib_io_tx_clk",
+        "aib_io_rx_clk"
+      ],
+      "pins": [
+        "DIN",
+        "DIN$1",
+        "OE",
+        "DOUT",
+        "DOUT$1",
+        "PAD",
+        "PAD$1",
+        "PD",
+        "PUN",
+        "VDDIO",
+        "VSS"
+      ],
+      "rows": [
+        "T-15"
+      ]
     }
   }
 }

@@ -7,7 +7,7 @@ gate-level netlist.
 | Partition | Result | Row |
 |---|---|---|
 | Digital (`aib_channel_dir`, the DR-0024 wrapper with the T-05 remap; re-run for #247) | `status: match`, `power_connectivity.status: match` | `4.digital` reads `met` |
-| Analog, whole stream (`aib_io_column`, 24 TX + 24 RX units) | `mismatch`, 4540 drawn / 4588 reference devices | `4.analog` reads `unmet` / `check_failed` on `aib_io_column.report.json` |
+| Analog, whole stream (`aib_io_column`, 24 TX + 24 RX units) | `mismatch`, 4,540 drawn / 4,636 reference devices | `4.analog` reads `unmet` / `check_failed` on `aib_io_column.report.json` |
 | Analog, per cell | All four DR-0031 comparisons return `mismatch` (exit 3). The four archived `match` reports used the antenna-diode references from #398. | Diagnostic only. Item 4 takes one report per partition (2AMLogic/klayout-tools#4354). |
 | PDK `diodevdd_2kv` positive control (`klayout-runset` on the PDK's own runset) | `match`, 1 device, 3 pins, PAD / VDDIO / VSS each paired with its own name | `pdk_diodevdd_2kv.report.json`: the promoted primitive agrees with its card on the PDK's extractor; the redraw's prerequisite (#523, open) |
 
@@ -132,8 +132,8 @@ the tool tracker.
   engines read by default. That is one stream change: DRC, ERC, `stats/`, the item 2 attestation
   and the `klt pex` records re-run with it, as they did for #398.
 - **Grade.** `4.analog` stays `unmet` / `check_failed` on `aib_io_column.report.json` until
-  then. That report pins the DR-0031 reference (`3b453ab0…`, 4540 / 4588 devices, 1108 matched);
-  DR-0034 regenerated the column reference (`a6d1fc11…`) without re-running it. The control is
+  then. That report was re-run against the DR-0034 regenerated reference (`12cdcc44…`,
+  4,540 / 4,636 devices, 1104 matched). The control is
   not cited by the manifest: item 4 takes one report per partition (2AMLogic/klayout-tools#4354).
 
 ## Files
