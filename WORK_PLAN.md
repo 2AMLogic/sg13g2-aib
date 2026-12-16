@@ -6,13 +6,14 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-14T19:15:36Z (snapshot; compare against live labels)_
+_Generated: 2026-12-16T04:36:38Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion merge-risk hold)*
 - **#590**: fix(layout): widen TX output metalization to close post-layout T-08 *(held: champion ratification hold)*
+- **#592**: docs(pex): localize the T-01 failure to the extracted receiver *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -63,6 +64,7 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 
 - **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held: champion merge-risk hold)*
 - **#590**: fix(layout): widen TX output metalization to close post-layout T-08 — closes #552 *(held: champion ratification hold)*
+- **#592**: docs(pex): localize the T-01 failure to the extracted receiver — closes #577 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -76,7 +78,7 @@ Issues carrying `loom:curated`.
 - **#467**: rtl/aib_channel_dir.v:8 header comment is stale after the #247 re-synthesis (fold into the next re-synthesis) *(curated)* *(held)*
 - **#523**: Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23) *(curated)*
 - **#524**: T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread *(curated)* *(held)*
-- **#541**: T-15 item 6: extracted 20-lane column-skew link bench has no owner (split from #535) *(curated)*
+- **#541**: T-15 item 6: extracted 20-lane column-skew link bench has no owner (split from #535) *(curated)* *(held)*
 - **#552**: T-08 fails post-layout at the slow corner: extracted driver output resistance is 83.5 Ω at ss/1.08 V against 40–80 Ω *(curated)*
 - **#564**: sim/channel-eye: run PVT-FULL CH campaign with sampled-bit T-01 grade and cite under item 5 *(curated)* *(held)*
 - **#567**: Measure T-17 forwarded-clock duty-cycle distortion under TC loopback loading *(curated)* *(held)*
@@ -94,14 +96,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 3 |
 | Very important | 0 |
 | Important | 4 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 5 |
 | Held, no other bucket | 7 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 2 |
+| Approved PRs awaiting merge | 3 |
 | Curated | 13 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |

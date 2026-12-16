@@ -4,9 +4,15 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-15
+
+- **PR #596**: feat(pex): add the T-15 column-skew leg to klt pex benches and runner
+
 ### 2026-12-14
 
+- **PR #595**: refactor(pex): share single-top extraction arguments in one module
 - **PR #582**: test(sim): consolidate exit-4 batch recorder tests in Python
+- **Issue #594** (closed): Share manifest-driven single-top PEX arguments across the runner and probes
 - **Issue #580** (closed): Consolidate exit-4 simulation recorder tests in one fixture
 
 ### 2026-12-13
