@@ -133,6 +133,12 @@ if [ "$want_evidence" = 1 ]; then
   run "Self-test the T-15 column-skew probe's bench builder (synthetic plan)" \
     python3 -I layout/pex/column_rail_probe.py --selftest
 
+  # The T-01 localization probe's DUT builder (one drawn cell swapped at a time) and its
+  # parasitic ablations, on the committed bench text and a synthetic extraction: no klt,
+  # PDK or ngspice, so it belongs here like every checker above.
+  run "Self-test the T-01 localization probe's DUT builder and ablations" \
+    python3 -I layout/pex/t01_localization_probe.py --selftest
+
   run "Check the layout/pex README result tables reproduce from the delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check
 

@@ -312,7 +312,7 @@ def _min_tree(names):
     return names[0]
 
 
-def t01_bit_compare():
+def t01_bit_compare(*, count_each_phase=False):
     """T-01's grade (#499): each lane's sampled DOUT against its own launched stream, per sampling phase.
 
     `t01_bit_err_ph<k>`: bits of the period that phase k misreads, lanes A and B summed, over
@@ -333,6 +333,9 @@ def t01_bit_compare():
         names.append(f"t01_bit_err_ph{k:02d}")
         sels.append(sel)
         m.append(meas(names[-1], spec_row="T-01", unit="count", expr=f"mean(({wrong})*{sel}*{win})*({n}-1)"))
+        if count_each_phase:
+            m.append(meas(f"t01_samples_ph{k:02d}", spec_row="T-01", unit="count",
+                          expr=f"mean({sel}*{win})*({n}-1)"))
     best = _min_tree(names)
     want = PERIOD * len(names)
     m.append(meas("t01_bit_errors", spec_row="T-01", unit="count", expr=best, limits={"max": 0}))

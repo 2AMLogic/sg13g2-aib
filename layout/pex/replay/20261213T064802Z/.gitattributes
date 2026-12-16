@@ -1,0 +1,2 @@
+# The campaign hashes cover KLayout's original line endings and trailing spaces.
+*.spice -text whitespace=-blank-at-eol linguist-generated=true

@@ -389,7 +389,9 @@ corner of both pin legs** (receiver pin 101.4–116.2 fF, TX pin 188.0–200.3 f
 `ss/1.080V/27C` (80.39 Ω), and **T-01 misses its zero-bit-error bound at `mos_ss/1.080V/-40C`**,
 where no sampling phase of the DOUT eye is open (32 bit errors; the other 44 corners pass).
 T-06, T-07, T-11, T-28, T-09, T-15, T-16, T-17, T-18 and T-26 pass extracted on the legs that
-carry them. No spec bound is changed, and the three rows are tracked in #551, #552 and #577.
+carry them. No spec bound is changed, and the three rows are tracked in #551, #552 and #591
+(DR-0041 reproduces the T-01 failure with the receiver alone and measures the effect of its
+mirror-node capacitances).
 
 The clock-path citation reads `check_failed` without a failing row. Its report's own status is
 `error`: the four report-only T-02 measurements of the family's request, which are not item 7
