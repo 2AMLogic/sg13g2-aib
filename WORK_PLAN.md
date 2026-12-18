@@ -6,7 +6,7 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-16T07:22:15Z (snapshot; compare against live labels)_
+_Generated: 2026-12-18T17:28:05Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -52,7 +52,7 @@ Issues currently being built (`loom:building`).
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset *(held)*
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -95,7 +95,7 @@ _None._
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 4 |
 | Held, no other bucket | 7 |
-| PRs awaiting review | 1 |
+| PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
 | Curated | 12 |
 | Architect / Hermit proposals | 0 |
