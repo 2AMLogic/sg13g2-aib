@@ -1,8 +1,8 @@
 # layout/lvs: LVS for T1 item 4 (both partitions)
 
-`klt lvs` (recorded with klt 0.9.0, engine `klayout` with the `sg13g2` extraction deck) of the
-drawn I/O cells against the item 1 analog netlists, and of the routed data path against its as-built
-gate-level netlist.
+`klt lvs` compares the drawn I/O cells with the item 1 analog netlists and the routed data
+path with its as-built gate-level netlist. Both use the `klayout` engine with the `sg13g2`
+extraction deck.
 
 | Partition | Result | Row |
 |---|---|---|
@@ -15,8 +15,9 @@ gate-level netlist.
 
 The GDS still contains the 4.5 µm antenna diode (and DR-0034's 2 µm secondary one). Each pad in
 the promoted schematic carries `diodevdd_2kv` twice (`XDp1`, `XDp2`), and the cell references
-model each as two placeholder cards. The per-cell requests give these results with klt 0.9.0 and
-KLayout 0.30.14 on the committed GDS (`d44ff0ab…`), re-run for #523 on the DR-0034 references:
+model each as two placeholder cards. The #523 per-cell runs used klt 0.9.0 and KLayout 0.30.14 with
+the DR-0034 references on the earlier stream (`d44ff0ab…`). Replaying the four requests on the
+reviewed `layout/aib_io_column.gds` (`40c21f25…`) gave the same device counts and mismatches.
 
 | Cell | Drawn devices | Reference devices | Matched | Result |
 |---|---:|---:|---:|---|
@@ -183,13 +184,16 @@ item 1 hashes are unchanged. Assembly follows `layout/README.md` ("Assembly choi
 
 ## Reproduce
 
-Start from the repo root. This replay pins klt 0.9.0 to match the recorded reports, including
-both primitive controls. Those controls used the KLayout 0.30.12 executable on `PATH` and the
-0.30.14 Python module. Run each request and report check from the directory containing its file
-so its relative paths resolve.
+Start from the repo root. The per-cell replay and both diode controls use klt 0.9.0. The digital
+LVS and extraction reports use the repository pin in `signoff/KLT_VERSION` (0.10.0). With the
+PDK loaded, the digital report check prints `[OK] provenance.pin_order_sources[0].sha256` for
+the standard-cell pin-order source. The diode controls used the KLayout 0.30.12 executable
+on `PATH` and the 0.30.14 Python module. Run each request and report check from the directory
+containing its file so its relative paths resolve.
 
 ```bash
-K="uvx --from klayout-tools==0.9.0 --with klayout==0.30.14"
+analog=(uvx --from klayout-tools==0.9.0 --with klayout==0.30.14)
+digital=(uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" --with klayout==0.30.14)
 python3 -I layout/lvs/gen_reference.py --check
 source sim/harness/env.sh   # PDK_ROOT for the primitive and digital checks
 cd layout/lvs
@@ -197,29 +201,29 @@ cd layout/lvs
 out=$(mktemp -d)
 for top in aib_io_rx aib_io_tx aib_io_rx_clk aib_io_tx_clk; do
   rc=0
-  $K klt lvs "$top.request.json" --format json > "$out/$top.json" || rc=$?
+  "${analog[@]}" klt lvs "$top.request.json" --format json > "$out/$top.json" || rc=$?
   test "$rc" -eq 3 || exit 1
   jq -e 'select(.status == "mismatch") | .counts.devices' "$out/$top.json" || exit 1
 done
-$K klt lvs digital.request.json --format json > "$out/digital.json"   # exit 0, match
-$K klt lvs --check digital.report.json
-$K klt extract "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds" \
+"${digital[@]}" klt lvs digital.request.json --format json > "$out/digital.json"   # exit 0, match
+"${digital[@]}" klt lvs --check digital.report.json
+"${analog[@]}" klt extract "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_pr/gds/sg13g2_pr.gds" \
   --top diodevdd_2kv --deck sg13g2 --no-netlist --format json | jq .device_count  # 0: the curated deck recognises no ESD device
 # The DR-0031 positive control and its seeded swap, on the PDK's own runset. The request names the
 # runset under the repo-local PDK (sim/harness/common/fetch-pdk.sh puts it at sim/build/pdk); each
 # --check runs from the directory its report's paths are relative to.
-$K klt lvs pdk_diodevdd_2kv.request.json --format json > "$out/pdk_diodevdd_2kv.json"   # exit 0, match, 1 device
-$K klt lvs --check pdk_diodevdd_2kv.report.json
-(cd neg && $K klt lvs pdk_diodevdd_2kv.neg.request.json --format json > "$out/pdk_diodevdd_2kv.neg.json"
- $K klt lvs --check pdk_diodevdd_2kv.neg.report.json)   # also match: read net_correspondence, not status
+"${analog[@]}" klt lvs pdk_diodevdd_2kv.request.json --format json > "$out/pdk_diodevdd_2kv.json"   # exit 0, match, 1 device
+"${analog[@]}" klt lvs --check pdk_diodevdd_2kv.report.json
+(cd neg && "${analog[@]}" klt lvs pdk_diodevdd_2kv.neg.request.json --format json > "$out/pdk_diodevdd_2kv.neg.json"
+ "${analog[@]}" klt lvs --check pdk_diodevdd_2kv.neg.report.json)   # also match: read net_correspondence, not status
 python3 -I check_pdk_control.py        # the committed reports bind their files and pair the pins by name
-$K python -I gen_pdk_control.py --check   # PDK and pinned klt needed: the stream is the PDK's own diodevdd_2kv cell (not run in CI)
+"${analog[@]}" python -I gen_pdk_control.py --check   # PDK and pinned klt needed: the stream is the PDK's own diodevdd_2kv cell (not run in CI)
 ```
 
 The digital layout netlist is regenerated with:
 
 ```bash
-$K klt extract ../pnr/.klt/place-and-route/aib_channel_dir.gds --deck sg13g2 --top aib_channel_dir \
+"${digital[@]}" klt extract ../pnr/.klt/place-and-route/aib_channel_dir.gds --deck sg13g2 --top aib_channel_dir \
   --abstract-cells 'sg13g2_*' --def-net-names --pdk ihp-sg13g2 -o aib_channel_dir.gate.spice --format json \
   > aib_channel_dir.extract.report.json
 ```
