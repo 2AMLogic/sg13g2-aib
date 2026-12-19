@@ -31,7 +31,7 @@ build exits 1, so it can never satisfy a control without the bench running.
 `scripts/ci/check_local.sh rtl` runs all sixteen this way (`KLT=klt` to use a klt on
 PATH instead of fetching the pin); the CI `rtl` job installs the pinned klt with the extra.
 
-- `test_shift_redundancy.py`: T-05 `RTL` row, all 40 single-fault cases (20 positions x 2 channel directions) plus no-fault, with a TX bit-to-wire bijection check per position.
+- `test_shift_redundancy.py`: T-05 `RTL` row, all 40 single-fault cases (20 positions x 2 channel directions, both vacated wires faulted) plus no-fault, with a TX bit-to-wire bijection check per position.
 - `tb_top.v`: bench top with fault injection (X, stuck-0, stuck-1) on the wires.
 - `test_datapath.py` checks T-02 modes and T-27 cycle counts. Its PRBS-7 round trips
   and decoy on `rx_wire` provide supporting evidence for the internal digital bypass.
