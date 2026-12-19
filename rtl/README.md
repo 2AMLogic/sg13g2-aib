@@ -8,24 +8,43 @@ repair on a real channel is CH and is not shown here, DR-0003). They follow DR-0
 with no fault, wires 20 and 21 = the two spares. Inputs `en` (0 = no fault) and `pos`
 (0..19, the wire that is faulty). A fault at `pos` moves bits `pos..19` up two wires
 (bit k to wire k + 2); bits below `pos` stay put; the faulty wire `pos` and wire
-`pos + 1` are undriven (TX) / ignored (RX). There is no direction input.
+`pos + 1` are vacated: the TX remap outputs 0 on them and the RX remap ignores them.
+There is no direction input.
 
 ### Case-count definition (T-05 "20 x 2 cases per direction")
 
 Read as 20 fault positions x 2 channel directions (TX->RX and RX->TX) = 40, plus the
 no-fault case = 41 tests. Faults on a spare wire and double faults are outside the 40
-(DR-0003, DR-0016). The bench also checks, per position, from the TX wires, that the
-bit-to-wire map is injective, stays inside wires 0..21 and avoids wires `pos` and
-`pos + 1`.
+(DR-0003, DR-0016). In every fault case the bench forces X, stuck-0 and stuck-1, in
+turn, on both vacated wires, `pos` and `pos + 1`, so the RX side is shown to ignore
+each one for any value it carries, not only for the 0 the TX remap outputs there. The
+bench also checks, per position, from the TX wires, that the bit-to-wire map is
+injective, stays inside wires 0..21 and avoids wires `pos` and `pos + 1`.
 
 ### Relation to AIB 1.2 section 3.3.1
 
 Read against AIB 1.2 at pin `096a970` (`spec/README.md`): section 3.3.1 reroutes a
 faulty signal two signals away toward the spares, and DR-0016 adopts that two-signal
 shift with both spares at one end of the channel. This module implements DR-0016. No
-conformance is claimed. Section 3.3.1.1 (neighbour cells can take a rerouted signal;
-spares configurable as input or output) is cell-level behaviour and is not exercised
-by this mux; neither is RX input-disable or TX standby on the vacated wires.
+conformance is claimed.
+
+**Declared deviation, spare count (DR-0016).** AIB 1.2 section 3.3.1 provides two
+spares per channel, shared by both directions. This layout has two spares per channel
+*direction*, four per channel: 44 bumps per 40 signals instead of 42, and repair is per
+direction. Section 3.3.1.1 (neighbour cells can take a rerouted signal; spares
+configurable as input or output) is cell-level behaviour and is not exercised by this
+mux.
+
+### Requirement on LAYOUT: vacated wires
+
+A vacated wire is not left floating at the receiver (DR-0016): the cell disables the
+RX input on a vacated wire or holds it at a defined level, and puts the TX output in
+standby (section 3.3.1.1), so no CMOS input sits at mid-rail. This is a cell-level
+requirement, and LAYOUT carries it together with the two spare cells and their
+neighbour-cell capability at the spares' end of the column (DR-0016, Consequences).
+The mux models only the TX side's output of 0 on a vacated wire; it does not model the
+RX input-disable or the TX standby, and the T-05 `RTL` evidence says nothing about
+them.
 
 **Scope of the evidence.** This is the `RTL` leg of T-05 only, in the test
 configuration: it shows the mux function, not repair on a real channel, and not the

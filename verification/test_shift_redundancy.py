@@ -3,10 +3,10 @@
 DR-0016 layout: wires 0..19 carry bits 0..19, wires 20/21 are the two spares, and a
 fault at `pos` moves bits pos..19 up two wires. Cases: 2 channel directions (ab, ba)
 x 20 fault positions = 40, plus the no-fault case = 41 tests. For each, every data bit
-must reach the same far-end output through TX remap -> wires (faulty wire forced to X,
-stuck-0 and stuck-1 in turn) -> RX remap, and the TX bit-to-wire map must be a
-bijection that avoids the faulty wire `pos` and the wire `pos + 1`. Mux function only
-(test configuration).
+must reach the same far-end output through TX remap -> wires (both vacated wires, `pos`
+and `pos + 1`, forced to X, stuck-0 and stuck-1 in turn) -> RX remap, and the TX
+bit-to-wire map must be a bijection that avoids the faulty wire `pos` and the wire
+`pos + 1`. Mux function only (test configuration).
 """
 
 import cocotb
@@ -77,7 +77,10 @@ async def no_fault(dut):
 @cocotb.parametrize(link=("ab", "ba"), pos=tuple(range(20)))
 async def single_fault(dut, link, pos):
     # The faulty wire is `pos`, the wire that carries data bit `pos` when there is no fault.
-    await _check(dut, link, 1, pos, 1 << pos)
+    # The repair vacates it and the wire after it; both are corrupted, so the RX side is
+    # shown to ignore wire `pos + 1` for any value it carries, not only the 0 the TX
+    # drives on it.
+    await _check(dut, link, 1, pos, (1 << pos) | (1 << (pos + 1)))
 
 
 single_fault = cocotb.test()(single_fault)
