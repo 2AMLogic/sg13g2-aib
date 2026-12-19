@@ -562,10 +562,12 @@ def main() -> int:
                       for ctrl in controls400),
               f"expected {ac400_cmd!r} and 400e6 in both expressions")
 
-    # 14. One translation of benches/extraction.json into `klt pex`'s single-top
-    #     arguments (extraction_args.py), and every single-top caller on it: the
-    #     argv interface run_pex.sh reads, and both local probes, which hand `klt
-    #     pex` the same list. The stream is the manifest's, and the column probe
+    # 14. One translation of benches/extraction.json into `klt pex`'s arguments
+    #     (extraction_args.py): a single top's, and every single-top caller on it
+    #     -- the argv interface run_pex.sh reads, and both local probes, which hand
+    #     `klt pex` the same list -- and a link leg's, the multi-top arguments
+    #     behind the same deck, PDK and label-layer formatting, through the same
+    #     argv interface. The stream is the manifest's, and the column probe
     #     reads its geometry from that same resolved path, so an alternate stream
     #     the manifest names reaches the geometry and the extraction alike.
     ex = json.loads((HERE / "benches/extraction.json").read_text())
@@ -579,6 +581,16 @@ def main() -> int:
                   for role, (layer, datatype) in manifest["label_layers"].items()),
                 "--pins", ",".join(manifest["tops"][top]["pins"]),
                 "--tie-declared-pins", "--rename-declared-pins"]
+
+    def link_options(manifest: dict, leg: str) -> list:
+        """The manifest's arguments for one multi-top link leg, read straight from its
+        fields: what follows the stream."""
+        link = manifest["links"][leg]
+        return ["--deck", manifest["deck"], "--pdk", manifest["pdk"],
+                *(f"--label-layer={role}={layer}/{datatype}"
+                  for role, (layer, datatype) in manifest["label_layers"].items()),
+                "--pins", ",".join(link["pins"]), "--rename-declared-pins",
+                *(arg for top in link["tops"] for arg in ("--top", top))]
 
     class Stop(Exception):
         pass
@@ -634,6 +646,27 @@ def main() -> int:
                          capture_output=True, text=True, check=False)
     check("extraction_args.py layout: the argv interface prints the manifest's stream",
           cli.returncode == 0 and cli.stdout == f"{stream}\n", cli.stderr or cli.stdout)
+
+    for leg in ex["links"]:
+        want = link_options(ex, leg)
+        got = args.link_options(ex, leg)
+        check(f"extraction_args.link_options {leg}: deck, PDK, label layers, the shared pins, "
+              "rename, then one --top per drawn cell in order, no tie", got == want, str(got))
+        cli = subprocess.run([sys.executable, "-I", str(HERE / "extraction_args.py"), "link", leg],
+                             capture_output=True, text=True, check=False)
+        check(f"extraction_args.py link {leg}: the argv interface prints what follows the "
+              "stream, one argument per line",
+              cli.returncode == 0 and cli.stdout == "".join(a + "\n" for a in want),
+              cli.stderr or cli.stdout)
+    # One formatting for both contracts: a manifest's own deck, PDK, label layers,
+    # link tops and pins are what its link options carry, not this manifest's.
+    leg = next(iter(ex["links"]))
+    other = {**ex, "deck": "other", "pdk": "other-pdk", "label_layers": {"metal9": [999, 7]},
+             "links": {leg: {"tops": list(reversed(ex["links"][leg]["tops"])),
+                             "pins": list(reversed(ex["links"][leg]["pins"]))}}}
+    check("extraction_args.link_options: an alternate manifest's deck, PDK, label layers, tops "
+          "and pins are its own", args.link_options(other, leg) == link_options(other, leg),
+          str(args.link_options(other, leg)))
 
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
