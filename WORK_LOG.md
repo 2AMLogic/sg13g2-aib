@@ -8,6 +8,18 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-19
+
+- **PR #605**: refactor(pex): share link argument formatting and check its producer
+- **PR #604**: test(verification): fault both vacated wires in the T-05 shift bench
+- **Issue #603** (closed): Share PEX argument formatting with the multi-top link runner
+- **Issue #27** (closed): Pin down AIB 1.2 §3.3.1 shift pattern against rtl/shift_redundancy.v (T-05)
+- **Issue #29** (closed): spec: decide the T-05 shift-redundancy layout (AIB 1.2 shifts two signals, shared spares)
+
+### 2026-12-17
+
+- **PR #601**: Bump Repo Skills 0.26.1 -> 0.29.20
+
 ### 2026-12-16
 
 - **PR #599**: refactor: use shared tt models in the T-24 reference probe
@@ -579,11 +591,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 ### 2026-10-21
 
 - **PR #17**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **PR #7**: ci: add signoff record and evidence-format/append-only checks
-- **Issue #5** (closed): T1 item 10: add a block manifest, a committed signoff record and a PDK-free CI that keeps evidence formats valid
-- **PR #12**: docs(spec): record sibling spec-review comment in DR-0014
-- **PR #11**: docs(spec): propose DR-0014 on finer forwarded-clock alignment
 
