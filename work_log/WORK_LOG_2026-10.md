@@ -2,6 +2,13 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-20
+
+- **PR #7**: ci: add signoff record and evidence-format/append-only checks
+- **Issue #5** (closed): T1 item 10: add a block manifest, a committed signoff record and a PDK-free CI that keeps evidence formats valid
+- **PR #12**: docs(spec): record sibling spec-review comment in DR-0014
+- **PR #11**: docs(spec): propose DR-0014 on finer forwarded-clock alignment
+
 ### 2026-10-17
 
 - **PR #8**: docs(spec): ratify target spec, channel model, test configuration, DLL interface
