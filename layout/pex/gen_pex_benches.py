@@ -57,7 +57,7 @@ BENCHES = HERE / "benches"
 
 sys.path.insert(0, str(ROOT / "sim"))
 sys.path.insert(0, str(ROOT / "sim" / "dc-static"))
-import gen_common  # noqa: E402  (the one write-or-check implementation)
+import gen_common  # noqa: E402  (the one write-or-check implementation; the fleet job budget)
 import gen_dc_static as dc  # noqa: E402  (path set above; stdlib-only module)
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
 sys.path.insert(0, str(ROOT / "sim" / "channel-eye"))
@@ -459,12 +459,12 @@ def bench_text(top: str, dut: str = None) -> str:
 LINK_DUT = "link.dut.spice"
 CHANNEL_MODEL = ("spec/channel/channel_rc.cir", "sim/harness/channel_link.inc")
 # run_pex.sh delta submits with --max-units-per-job 3, and the fleet refuses a job
-# whose unit cap exceeds floor((3600 - 120) / options.timeout_s) -- the rule
-# sim/channel-eye/gen_channel_eye.py pins (FLEET_JOB_*). The CH request's 2400 s
-# packs 1, so its link request takes the largest timeout that still packs 3. The
-# clock-path request already carries 1100 s, under the same bound.
+# whose unit cap exceeds floor((3600 - 120) / options.timeout_s) -- the rule over the
+# FLEET_JOB_* pair sim/gen_common.py owns. The CH request's 2400 s packs 1, so its link
+# request takes the largest timeout that still packs 3. The clock-path request already
+# carries 1100 s, under the same bound.
 LINK_UNITS_PER_JOB = 3
-LINK_TIMEOUT_S = ((ce.FLEET_JOB_CEILING_S - ce.FLEET_JOB_OVERHEAD_S)
+LINK_TIMEOUT_S = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                   // LINK_UNITS_PER_JOB)
 LINKS = {
     "channel_eye": {

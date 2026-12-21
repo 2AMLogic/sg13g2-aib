@@ -19,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
-import gen_common  # noqa: E402  (write_or_check and the PWL stimulus builders)
+import gen_common  # noqa: E402  (write_or_check, the PWL stimulus builders and the fleet job budget)
 UI_PS = 1000
 TR_PS = 100
 NUI = 24                  # stimulus length in UI (12 clock periods)
@@ -29,14 +29,13 @@ END_PS = NUI * UI_PS      # stimulus end time, held out to by every PWL card
 # L1 route build tolerance: nominal plus all four independent +-20 % (kr_l1, kc_l1) box corners
 # (spec/test-configuration.md, DR-0009; R and C spread independently).
 L1_RC_PAIRS = [(0.8, 0.8), (0.8, 1.2), (1.0, 1.0), (1.2, 0.8), (1.2, 1.2)]
-# Batch fleet packing rule (same constants as sim/channel-eye/gen_channel_eye.py):
-# max_units_per_job = floor((3600 - 120) / timeout_s). Clock-path corners run in ~4-5 s on the
-# fleet (20261205T101615Z max 5.12 s), so 220 s gives >40x margin and packs 15 units per job
+# Batch fleet packing rule, max_units_per_job = floor((3600 - 120) / timeout_s), over the
+# FLEET_JOB_* pair sim/gen_common.py owns. Clock-path corners run in ~4-5 s on the fleet
+# (20261205T101615Z max 5.12 s), so 220 s gives >40x margin and packs 15 units per job
 # (15 jobs for L1's 225 corners, 3 jobs for L2's 45 corners). CH request.json keeps 1100 s.
-FLEET_JOB_CEILING_S = 3600
-FLEET_JOB_OVERHEAD_S = 120
 TC_TIMEOUT_S = 220
-TC_UNITS_PER_JOB = (FLEET_JOB_CEILING_S - FLEET_JOB_OVERHEAD_S) // TC_TIMEOUT_S
+TC_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
+                    // TC_TIMEOUT_S)
 
 
 def stim_include():

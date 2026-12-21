@@ -349,10 +349,11 @@ def main() -> int:
             check("channel_eye: schematic walk includes every top-level source in tb_body.inc",
                   bool(body_cards) and all(card in cards for card in body_cards))
         # The fleet packs LINK_UNITS_PER_JOB corners per job only while the
-        # request's timeout stays under its ceiling (gen_channel_eye.py).
+        # request's timeout stays under its ceiling (sim/gen_common.py).
         t = req["options"]["timeout_s"]
         check(f"{name}: timeout {t} s packs {g.LINK_UNITS_PER_JOB} units per job",
-              (g.ce.FLEET_JOB_CEILING_S - g.ce.FLEET_JOB_OVERHEAD_S) // t >= g.LINK_UNITS_PER_JOB)
+              (g.gen_common.FLEET_JOB_CEILING_S - g.gen_common.FLEET_JOB_OVERHEAD_S)
+              // t >= g.LINK_UNITS_PER_JOB)
         c = req["corners"]
         n = len(c["process"]) * len(next(iter(c["supply_v"].values()))) * len(c["temperature_c"])
         check(f"{name}: PVT-FULL, 45 corners", n == 45, f"{n} corners")
@@ -834,7 +835,8 @@ def main() -> int:
     check(f"{g.COLUMN}: osdi_preload declared", bool(req["options"].get("osdi_preload")))
     t = req["options"]["timeout_s"]
     check(f"{g.COLUMN}: timeout {t} s packs {g.LINK_UNITS_PER_JOB} units per job",
-          (g.ce.FLEET_JOB_CEILING_S - g.ce.FLEET_JOB_OVERHEAD_S) // t >= g.LINK_UNITS_PER_JOB)
+          (g.gen_common.FLEET_JOB_CEILING_S - g.gen_common.FLEET_JOB_OVERHEAD_S)
+          // t >= g.LINK_UNITS_PER_JOB)
     family_t15 = {json.dumps(m["limits"], sort_keys=True) for m in g.ce.measurements("ch")
                   if m.get("spec_row") == "T-15"}
     check(f"{g.COLUMN}: T-15's limits are imported from the channel-eye family, not restated",

@@ -129,7 +129,8 @@ class GeneratorTests(unittest.TestCase):
         # max_units_per_job = floor((max_job_seconds - 120) / options.timeout_s)
         self.assertLessEqual(
             gen.SPREAD_UNITS_PER_JOB,
-            (gen.FLEET_JOB_CEILING_S - gen.FLEET_JOB_OVERHEAD_S) // gen.SPREAD_TIMEOUT_S)
+            (gen.gen_common.FLEET_JOB_CEILING_S - gen.gen_common.FLEET_JOB_OVERHEAD_S)
+            // gen.SPREAD_TIMEOUT_S)
         self.assertGreater(gen.SPREAD_UNITS_PER_JOB, 1, "the point is to pack more than one")
         # and the timeout must still leave real margin over the measured per-corner cost
         self.assertGreater(gen.SPREAD_TIMEOUT_S, 10 * 22)
@@ -145,7 +146,7 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(gen.L1_UNITS_PER_JOB, 7)
         self.assertGreater(gen.L1_UNITS_PER_JOB, 1, "the point is to pack more than one")
         self.assertLessEqual(gen.L1_UNITS_PER_JOB * gen.L1_TIMEOUT_S,
-                             gen.FLEET_JOB_CEILING_S - gen.FLEET_JOB_OVERHEAD_S)
+                             gen.gen_common.FLEET_JOB_CEILING_S - gen.gen_common.FLEET_JOB_OVERHEAD_S)
         # the script hands the fleet the generator's cap, not a literal of its own
         # (--dry-run: no PDK, no fleet)
         cfg = subprocess.run([str(HERE / "run_channel_eye.sh"), "l1", "--dry-run"],
