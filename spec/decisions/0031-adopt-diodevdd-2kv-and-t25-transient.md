@@ -78,20 +78,24 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      `sim/dc-static/records/20261203T200536Z/`. The 44.20 fF difference is the budget for loads omitted from the data RX schematic.
      Each clock RX pin drives a different input and needs its own bias and PVT sweep.
      For scale, the preceding stream had a 43.0 × 43.2 µm landing (about 22.3 fF by
-     area, the figure behind the first-order sum below). The redrawn landing measures
-     32.7 × 33.2 µm (M4/M5 1085.64 µm² on stream `bb8237d6…` and
-     on the subsequent TopMetal2 stack `f7d8fda0…`). Stream `bcaa6882…` retains
-     the M3/M4 footprint and expands M5 to 35.2 × 35.2 µm. This area estimate
-     covers the bottom plate's contribution.
-     The nominal M3 area coefficient in the v0.3.0 PDK's
-     `ihp-sg13g2-extract.tech` is 11.994 aF/µm². Over bare substrate the
-     redrawn bottom plate alone contributes about 13.0 fF by area
+     area, the figure behind the first-order sum below). The redrawn landing's
+     bottom plate is Metal3 (30/0), drawn 32.7 × 33.2 µm (1085.64 µm²) with a
+     Metal4 (50/0) plate of the same footprint above it
+     (`layout/gen_io_column.py`, `PAD_PLATE`). Stream `bcaa6882…` keeps that
+     footprint and draws Metal5, TopMetal1 and TopMetal2 at 35.2 × 35.2 µm
+     (1239.04 µm², `PAD_UPPER`), so 153.4 µm² of Metal5 overhangs the bottom
+     plate (EE-key F5, 2026-12-21).
+     The nominal area coefficients in the v0.3.0 PDK's
+     `ihp-sg13g2-extract.tech` are 11.994 aF/µm² for Metal3 and 7.136 aF/µm²
+     for Metal5. Taking both over bare substrate, the Metal3 plate contributes
+     about 13.0 fF and the Metal5 overhang about 1.1 fF, about 14.1 fF by area
      (the preceding landing: 22.3 fF). With q314's estimated
      26–34 fF secondary-clamp increment, the redrawn first-order sum is about
-     95–103 fF (about 99.6 fF at the 108.9 fF point; the preceding landing gave
+     96–104 fF (about 100.7 fF at the 108.9 fF point; the preceding landing gave
      104–112 fF) before fringe, routing and package contributions. It is not a
-     measurement: the first-order sum sits at the 100 fF limit, so it neither
-     passes nor fails T-24. The old-landing sum does not apply to the redraw.
+     measurement. The first-order sum lands just over the 100 fF limit, so it
+     gives no support for a T-24 pass, and the row stays `not-yet-measured`
+     until extraction. The old-landing sum does not apply to the redraw.
      The redrawn cell needs extraction at the receiver pin. The 110.89 fF in
      `20261123T211634Z` included a tristated TX at the same pad; DR-0018's 108.92 fF
      predates the #398 receiver. T-12 defines 100 fF as the **total** far-end load (RX, pad

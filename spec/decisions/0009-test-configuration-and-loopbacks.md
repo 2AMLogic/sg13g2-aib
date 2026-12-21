@@ -48,6 +48,17 @@ the opening because bonding pressure can damage cuts beneath Passiv.
 | Pad.eR, Pad.fR | The recommendations are 7 µm each for exit width and length. The modular deck reports zero Pad.fR markers on all seven metals. Neither deck implements Pad.eR. Measuring the connected PAD metal at the dfpad boundary gives 48 M2 exits and 24 TX M3 exits only 0.30 µm wide. |
 | Pad.d, Pad.dR | Actual opening-to-EdgeSeal spacing depends on die integration. IHP specifies a 7.50 µm minimum and recommends 25 µm for wedge-wedge bonding. The scratch ring exercises Pas.c only as evidence for seal-dependent enclosure. |
 
+**Pad.d1R is a departure, not a pass (EE-key F4, 2026-12-21).** The sibling
+`sg13g2-io-ring` (`spec/io-ring.md` at `adcf82ac`) holds the same PDK
+recommendation as row CELL.6, no Activ within 11.2 µm of the opening, and its
+SIGN.3 keeps a cell unsigned while such a rule is unchecked. This cell is
+checked and does not meet it: the clamp Activ sits 3.42 µm from the opening,
+7.78 µm short, at all 336 marked sites. Moving the devices clear would need
+about that much more cell height or pitch, which T-22 and T-23 do not have:
+both pass at zero margin on the drawn 55 × 100 µm bounding box. Their `pass`
+grades that box only and carries this departure in its note. No bonding
+damage data supports the 3.42 µm clearance.
+
 The regression checks track the open Pad.d1R and Pad.eR shortfalls. L2 bond
 map release requires die-level clearance checks and assembly-provider
 confirmation of the opening geometry, bonding process and disposition of

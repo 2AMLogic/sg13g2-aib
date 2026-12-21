@@ -291,6 +291,31 @@ DR-0009 records the remaining spacing, exit-width and packaging limits.
 [Foundry marker counts](records/20261221T155624Z/pad_stack_pdk_drc.json) ·
 [Shuttle bonding geometry](../spec/decisions/0009-test-configuration-and-loopbacks.md#shuttle-bonding-geometry)
 
+**All 11,760 maximum-deck markers by rule (EE-key F6, 2026-12-21).** The deck
+reports 272 rule categories and five have markers:
+
+| Rule | Markers on `bcaa6882…` | On main (`40c21f25…`) | Rule text |
+|---|---|---|---|
+| M1.c1 | 7,466 | 7,466 | Metal1 endcap enclosure of Cont |
+| pSD.i | 3,676 | 3,676 | pSD enclosure of PFET gate, 0.30 µm |
+| Pad.d1R | 336 | 0 (no dfpad) | Recommended pad to Activ space, 11.20 µm |
+| M2.d | 258 | 284 | Metal2 area, 0.144 µm² |
+| LU.a | 24 | 24 | P+Activ in NWell to an nSD-NWell tie, 20 µm |
+
+M1.c1, pSD.i, M2.d and LU.a are mandatory rules that the curated deck does
+not check, so its `clean` status does not cover them. Main carries them
+too, with 96 Cnt.b1 and 192 Slt.c markers that this redraw cleared. They are
+open, and none has been waived.
+[Counts by rule](records/20261221T170154Z/maximal_drc_by_rule.json)
+
+**NW.b1 has no net-aware run (EE-key F3).** Neither deck implements the
+1.80 µm different-net well rule. `check_nwell_spacing.py` counts 334 merged
+NWell regions with 72 pairs 1.00 µm apart and none under the 0.62 µm same-net
+limit. The LVS-matched column reference ties all 1,838 PMOS bulks and all 96
+`diodevdd_2kv` wells to VDDIO, so no different-net pair was found among
+device wells. That is a census read against LVS, not a foundry check.
+[NWell census](records/20261221T170154Z/nwell_spacing.json)
+
 Replay from the repository root with the PDK pinned in `sim/pdk.json`
 and the KLayout 0.30.12 application:
 

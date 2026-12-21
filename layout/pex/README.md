@@ -20,6 +20,24 @@ crossed and D0 led D19 by 851.78 ps against the 60 ps T-15 limit.
 The preceding stack (`f7d8fda0…`) measured 847.84 ps in the same test.
 [Earlier extraction record](records/20261221T152948Z/record.json)
 
+**No simulated leg binds the shipped stream (EE-key F2, 2026-12-21).** Every
+record below with delta rows ran on `bb8237d6…`, the pad stack before the
+TopMetal2 redraw. They are superseded for the shipped geometry and are kept
+as evidence of that stream only.
+
+| Record | Leg | Stream | Standing |
+|---|---|---|---|
+| `records/20261221T034702Z` | extraction only | `bb8237d6…` | superseded |
+| `records/20261221T034805Z` | channel eye, clock path | `bb8237d6…` | superseded |
+| `records/20261221T034914Z` | data RX, data TX and clock TX pins | `bb8237d6…` | superseded |
+| `records/20261221T035111Z` | column skew, fails T-15 | `bb8237d6…` | superseded, graded under T-15 |
+| `records/20261221T152948Z` | extraction only | `f7d8fda0…` | superseded |
+| `records/20261221T155625Z` | extraction only, zero delta rows | `bcaa6882…` | current |
+
+The column-skew record is cited in `measurements/row-evidence.json`, so the
+characterization report grades T-15 `fail`. The rerun of these legs on
+`bcaa6882…` is open.
+
 T-15 and T-16 remediation is tracked separately.
 [Receive-skew follow-up](https://github.com/2AMLogic/sg13g2-aib/issues/609)
 

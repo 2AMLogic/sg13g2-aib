@@ -45,7 +45,7 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   and a defined substrate reference. The preceding stream's 45-corner pin and link
   campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  15 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 10 are `not-yet-measured`.
+  15 pass, 6 fail (T-09 in L2, T-13, T-14, T-15 on the extracted column, T-16 and T-19) and 9 are `not-yet-measured`.
 
 Both promoted pads have pre-layout channel simulations over CH-3MM-RC at
 nominal R/C and across the ±20 % spread. Column DRC reads `met`. The promoted layout meets T-22 and T-23 at their target limits.

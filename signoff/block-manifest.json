@@ -199,11 +199,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:3877f09182d1e3e045c268c530ea3826555babec22bc92ff0df34b0ad83d46ed"
+      "content_hash": "sha256:e90db48f3bbbb0b18052e2bf362baad52a9b3745dadaf0ffbfd801a008427aa9"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:3877f09182d1e3e045c268c530ea3826555babec22bc92ff0df34b0ad83d46ed"
+      "content_hash": "sha256:e90db48f3bbbb0b18052e2bf362baad52a9b3745dadaf0ffbfd801a008427aa9"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",

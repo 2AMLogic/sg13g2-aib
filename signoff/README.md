@@ -505,12 +505,12 @@ while already being cited for item 5 and item 6 (issue #230). The map may still
 carry extra entries the manifest does not cite; the check is one-directional.
 
 **Item 8 reads `unmet` / `check_failed`.** The aggregate records 15 passes,
-5 failures and 10 `not-yet-measured` rows. T-19 fails on the adopted receiver
+6 failures and 9 `not-yet-measured` rows. T-19 fails on the adopted receiver
 (`sim/mc/records/20261123T094302Z-t19/`). T-09 exceeds the peak limit in the direct-drive L2
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
 duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
 and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
-T-15 passes the MOS-only pair gate on the same pad and retains an item 6 coverage gap. T-10 passes on the adopted receiver and T-25 passes
+T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap. The report grades T-15 `fail` on the extracted column probe (`layout/pex/records/20261221T035111Z/`, single corner, preceding stream `bb8237d6…`): all nine column-spread checks exceed 60 ps, up to 929.39 ps. T-10 passes on the adopted receiver and T-25 passes
 on the DR-0034 cell.
 
 ## Item 9 attestation
