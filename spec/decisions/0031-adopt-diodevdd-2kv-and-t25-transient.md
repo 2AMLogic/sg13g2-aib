@@ -77,13 +77,19 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      0, VDDIO/2 and VDDIO; `ff/1.080V/125C` at full bias binds) in
      `sim/dc-static/records/20261203T200536Z/`. The 44.20 fF difference is the budget for loads omitted from the data RX schematic.
      Each clock RX pin drives a different input and needs its own bias and PVT sweep.
-     For scale, the preceding stream had a 43.0 × 43.2 µm landing.
+     For scale, the preceding stream had a 43.0 × 43.2 µm landing (about 22.3 fF by
+     area, the figure behind the first-order sum below). The redrawn landing measures
+     32.7 × 33.2 µm (M4/M5 1085.64 µm² on stream `bb8237d6…`).
      The nominal M3 area coefficient in the v0.3.0 PDK's
      `ihp-sg13g2-extract.tech` is 11.994 aF/µm². Over bare substrate the
-     bottom plate alone contributes about 22.3 fF by area. With q314's estimated
-     26–34 fF secondary-clamp increment, the sum is about 104–112 fF before
-     fringe, routing and package contributions. This estimate assumes the old
-     landing dimensions. The redrawn cell needs extraction at the receiver pin. The 110.89 fF in
+     redrawn bottom plate alone contributes about 13.0 fF by area
+     (the preceding landing: 22.3 fF). With q314's estimated
+     26–34 fF secondary-clamp increment, the redrawn first-order sum is about
+     95–103 fF (about 99.6 fF at the 108.9 fF point; the preceding landing gave
+     104–112 fF) before fringe, routing and package contributions. It is not a
+     measurement: the first-order sum sits at the 100 fF limit, so it neither
+     passes nor fails T-24. The old-landing sum does not apply to the redraw.
+     The redrawn cell needs extraction at the receiver pin. The 110.89 fF in
      `20261123T211634Z` included a tristated TX at the same pad; DR-0018's 108.92 fF
      predates the #398 receiver. T-12 defines 100 fF as the **total** far-end load (RX, pad
      and ESD). A 200 fF allowance would need an independent timing justification and a
@@ -464,6 +470,25 @@ pins. The clamp-gate and PAD/VSS label-swap controls both mismatch. The
 0.10.9 LVS producer independently counts all 96 native diode cards in the
 reference source. Re-grading with the pinned klt 0.10.0 gives **4.analog met**
 and **11.analog met**.
+### Pad opening departures (EE-key F2, F3)
+
+- **TopMetal1 enclosure of the opening.** TopMetal1 (6,54)–(40,88) encloses the
+  passivation opening (8,56)–(38,86) by exactly 2.00 µm on each side. No rule in
+  the curated deck checks this: it carries no `Pad.*` rule and none on layer 9/0. The only
+  sourced SG13G2 figure in the sibling family is `sg13g2-io-ring` CELL.4, which cites
+  `Pas.c` ≥ 2.10 µm enclosure of Passiv. This redraw is **0.10 µm under that figure**, and
+  this record cites no rule that makes 2.00 µm legal for a TopMetal1 pad. The enclosure is
+  an unverified design choice. Resolving it means either citing the governing PDK rule
+  or growing TopMetal1, which regenerates the stream and every binding report. It is
+  left open rather than patched here.
+- **Opening size and pad stack.** The opening drops from 40 × 40 to 30 × 30 µm to seat the
+  two promoted diodes. That is below `sg13g2-io-ring`'s fallback (50 × 50 µm, target
+  60 × 60 µm) on the same PDK, and the pad sits on TopMetal1 rather than the PDK's
+  TopMetal2 pad stack. DR-0007's 30 µm is the PDK's recommended minimum, not a target.
+  This is a recorded departure. No bond process is validated for a 30 µm opening here, and
+  DR-0009, which owns shuttle pad geometry, is not updated by this PR. Reconciling the
+  opening with DR-0009 and the shuttle's bonding requirements is open.
+
 The T-24 limit is 100 fF. The curated
 PEX deck omits the physical ESD devices, so the redraw has no total-pin
 capacitance reading. [LVS results](../../layout/lvs/README.md) ·
