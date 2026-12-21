@@ -28,7 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
-import gen_common  # noqa: E402  (write_or_check and the PWL stimulus builders)
+import gen_common  # noqa: E402  (write_or_check, the PWL stimulus builders and the fleet job budget)
 UI_PS = 1000
 TR_PS = 100
 WARM = 14                 # warm-up bits (cyclic prefix), excluded from every window
@@ -58,22 +58,18 @@ GRADED = {
 # R and C spread independently and which combination binds differs by row, so all four are
 # run: the two diagonal corners alone cannot bound a row whose worst case is off-diagonal.
 CH_SPREAD = [(0.8, 0.8), (0.8, 1.2), (1.2, 0.8), (1.2, 1.2)]
-# The batch fleet refuses a submit whose per-job unit cap exceeds what its whole-job ceiling
-# allows (`batch_max_units_per_job_invalid`). The rule is the fleet's own, quoted from that
-# refusal: max_units_per_job = floor((max_job_seconds - 120) / options.timeout_s), i.e. a
-# 120 s per-job overhead off a 3600 s ceiling. Neither constant is queryable from the client,
-# so they are pinned here rather than rediscovered by a rejected submit each time (the
-# ceiling is undocumented: 2AMLogic/klayout-tools#4675, still open). The ceiling itself
-# assumes the units of a job run serially while the runner runs them concurrently, which is
-# why a correct job shape has to be bought with a shorter timeout: #5544, also open.
-FLEET_JOB_CEILING_S = 3600
-FLEET_JOB_OVERHEAD_S = 120
+# The batch fleet's per-job rule, max_units_per_job = floor((max_job_seconds - 120) /
+# options.timeout_s), refuses a larger cap outright (`batch_max_units_per_job_invalid`). Its
+# ceiling and overhead are gen_common's FLEET_JOB_* pair, with the rule's rationale; each
+# (timeout_s, units per job) pair here is chosen against them so no request is refused.
 SPREAD_TIMEOUT_S = 400                                  # ~18x the measured ~22 s per corner
-SPREAD_UNITS_PER_JOB = (FLEET_JOB_CEILING_S - FLEET_JOB_OVERHEAD_S) // SPREAD_TIMEOUT_S
+SPREAD_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
+                        // SPREAD_TIMEOUT_S)
 # The l1 pair (timeout_s, units per job) is chosen together the same way and pinned by the
 # same test: `run_channel_eye.sh l1` reads L1_UNITS_PER_JOB from here (#457).
 L1_TIMEOUT_S = 480
-L1_UNITS_PER_JOB = (FLEET_JOB_CEILING_S - FLEET_JOB_OVERHEAD_S) // L1_TIMEOUT_S
+L1_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
+                    // L1_TIMEOUT_S)
 # T-01 (#494). The DOUT crossing of an edge launched at bit i lands at i UI + lag, and the
 # lag (channel, then receiver) depends on corner and polarity: 0.26 ns for the fastest rise,
 # 1.17 ns for the slowest fall over 24 probed corners (mos_ss and mos_ff, 1.08 and 1.32 V,

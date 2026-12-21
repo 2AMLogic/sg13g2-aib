@@ -26,6 +26,13 @@ by. The DC-static and PDK I/O-cell generators each carried their own 500 MHz swe
 own `500e6` in that conversion; editing the sweep alone would have scaled every reported
 capacitance, the graded T-24 included, by the ratio of the two frequencies. Both spellings
 now come from the one `CAP_AC_MHZ` here.
+
+`FLEET_JOB_CEILING_S` and `FLEET_JOB_OVERHEAD_S` are here because the batch fleet's job
+budget is one policy that every generator packs its requests against (#615): the channel-eye,
+clock-path and channel-model generators each pinned the same 3600 s / 120 s pair, and the PEX
+generator took the channel-eye copy as its own to time its link benches. A fleet policy
+change was three coordinated edits, and changing one left the other families' caps, or a
+timeout derived from them, on the old budget.
 """
 import argparse
 import sys
@@ -141,3 +148,15 @@ def cap_ac(probe: str) -> tuple:
     """
     return ({"kind": "ac", "args": f"lin 1 {CAP_AC_MHZ}meg {CAP_AC_MHZ}meg"},
             f"vecmax(imag(-i({probe})))/(2*pi*{CAP_AC_MHZ}e6)*1e15")
+
+
+# The batch fleet refuses a submit whose per-job unit cap exceeds what its whole-job ceiling
+# allows (`batch_max_units_per_job_invalid`). The rule is the fleet's own, quoted from that
+# refusal: max_units_per_job = floor((max_job_seconds - 120) / options.timeout_s), i.e. a
+# 120 s per-job overhead off a 3600 s ceiling. Neither constant is queryable from the client,
+# so they are pinned here rather than rediscovered by a rejected submit each time (the
+# ceiling is undocumented: 2AMLogic/klayout-tools#4675, still open). The ceiling itself
+# assumes the units of a job run serially while the runner runs them concurrently, which is
+# why a correct job shape has to be bought with a shorter timeout: #5544, also open.
+FLEET_JOB_CEILING_S = 3600
+FLEET_JOB_OVERHEAD_S = 120
