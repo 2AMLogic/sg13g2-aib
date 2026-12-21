@@ -10,6 +10,7 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-21
 
+- **PR #527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset
 - **Issue #564** (closed): sim/channel-eye: run PVT-FULL CH campaign with sampled-bit T-01 grade and cite under item 5
 - **Issue #567** (closed): Measure T-17 forwarded-clock duty-cycle distortion under TC loopback loading
 
