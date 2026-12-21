@@ -408,7 +408,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "bcaa68822e54e8378ec2733ec344f7f2eae1aab8f1f952442a774facd11a8317",
+    "layout_sha256": "9014c385e9ac7879c750e81a0b2db37df3d1938070d860270aca8ae0ebb43725",
     "reference_sha256": "4d2e84f21857ce13e049d7e21fbc506576133e9d1eb463c2f6a325a6e71aaf2c",
     "reference_netlist_closure": [
       {
@@ -431,7 +431,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:bcaa68822e54e8378ec2733ec344f7f2eae1aab8f1f952442a774facd11a8317",
+      "content_hash": "sha256:9014c385e9ac7879c750e81a0b2db37df3d1938070d860270aca8ae0ebb43725",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",

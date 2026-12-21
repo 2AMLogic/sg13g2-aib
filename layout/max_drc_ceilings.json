@@ -1,0 +1,14 @@
+{
+  "_comment": "Ceilings and pinned provenance for layout/check_max_drc.py (#614). The four rules are mandatory SG13G2 rules that the curated `sg13g2` deck does not evaluate, so the curated `clean` says nothing about them. Ceilings are the verified counts of the stream the record layout/records/<stamp>/maximal_drc.json was written on (see layout/README.md, 'Maximum-deck rules the curated deck omits'); lower them when defects are fixed, never raise them to pass. runset_sha256 is the sha256 of the pinned PDK release's rule_decks/sg13g2_maximal.drc (sim/pdk.json); a PDK pin bump that changes the deck fails here until it is re-baselined. klayout_version is the `klayout -v` string the counts were verified with.",
+  "top": "aib_io_column",
+  "runset": "sg13g2_maximal.drc",
+  "runset_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+  "run_mode": "flat",
+  "klayout_version": "KLayout 0.30.12",
+  "ceilings": {
+    "M1.c1": 0,
+    "pSD.i": 0,
+    "M2.d": 0,
+    "LU.a": 0
+  }
+}
