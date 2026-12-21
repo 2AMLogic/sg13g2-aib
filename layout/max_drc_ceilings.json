@@ -5,6 +5,7 @@
   "runset_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
   "run_mode": "flat",
   "klayout_version": "KLayout 0.30.12",
+  "deck_categories": 272,
   "ceilings": {
     "M1.c1": 0,
     "pSD.i": 0,

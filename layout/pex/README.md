@@ -8,18 +8,18 @@ about post-layout behaviour.
 
 ## Bond pads with perimeter TopVia2
 
-The four current extraction-only reports bind stream `9014c385…`.
+The four current extraction-only reports bind stream `b5fe8a73…`.
 They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
-[Current extraction record](records/20261221T204027Z/record.json)
+[Current extraction record](records/20261221T211917Z/record.json)
 
 The standalone `column_rail_probe.py --feeds end --patterns all_rise`
 replay matched all four netlist hashes. At TT, 1.2 V and 27 °C, all 20 lanes
-crossed and D0 led D19 by 852.86 ps against the 60 ps T-15 limit. The preceding
-stream (`bcaa6882…`, before the #614 Metal1, pSD, Metal2 and well-tie
-corrections, which move no rail) measured 851.78 ps in the same test, and the
-stack before it (`f7d8fda0…`) 847.84 ps.
+crossed and D0 led D19 by 852.38 ps against the 60 ps T-15 limit. The initial
+#614 stream (`9014c385…`, with a floating right-hand Mp tap) measured
+852.86 ps. The preceding stream (`bcaa6882…`) measured 851.78 ps in the
+same test, and the stack before it (`f7d8fda0…`) 847.84 ps.
 [Earlier extraction record](records/20261221T155625Z/record.json)
 
 **No simulated leg binds the shipped stream (EE-key F2, 2026-12-21).** Every
@@ -35,11 +35,12 @@ as evidence of that stream only.
 | `records/20261221T035111Z` | column skew, fails T-15 | `bb8237d6…` | superseded, graded under T-15 |
 | `records/20261221T152948Z` | extraction only | `f7d8fda0…` | superseded |
 | `records/20261221T155625Z` | extraction only, zero delta rows | `bcaa6882…` | superseded |
-| `records/20261221T204027Z` | extraction only, zero delta rows | `9014c385…` | current |
+| `records/20261221T204027Z` | extraction only, zero delta rows | `9014c385…` | superseded |
+| `records/20261221T211917Z` | extraction only, zero delta rows | `b5fe8a73…` | current |
 
 The column-skew record is cited in `measurements/row-evidence.json`, so the
 characterization report grades T-15 `fail`. The rerun of these legs on
-`9014c385…` is open.
+`b5fe8a73…` is open.
 
 T-15 and T-16 remediation is tracked separately.
 [Receive-skew follow-up](https://github.com/2AMLogic/sg13g2-aib/issues/609)
@@ -84,7 +85,7 @@ minimum was 0.6512 V and the TX VSS maximum was 0.1644 V. This run used klt
 From the repo root with the pinned PDK installed, this Bash example reads the GDS,
 label layers and pin lists from `benches/extraction.json`. The expected RX header
 has four pins and the TX header has seven. Their current netlist hashes start
-with `0beaf747` and `69b6979d`, respectively. [Extraction record](records/20261221T204027Z/record.json)
+with `0beaf747` and `720755ee`, respectively. [Extraction record](records/20261221T211917Z/record.json)
 
 ```bash
 source sim/harness/env.sh

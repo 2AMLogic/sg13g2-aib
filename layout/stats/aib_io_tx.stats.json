@@ -98,17 +98,17 @@
     },
     {
       "annotation": false,
-      "area_um2": 1220.406,
+      "area_um2": 1223.036,
       "datatype": 0,
-      "density": 0.221892,
-      "flattened_polygon_count": 1440,
-      "flattened_vertex_count": 5800,
+      "density": 0.22237018181818183,
+      "flattened_polygon_count": 1449,
+      "flattened_vertex_count": 5836,
       "layer": 10,
-      "merged_area_um2": 939.7235000000001,
-      "merged_density": 0.1708588181818182,
+      "merged_area_um2": 941.6035,
+      "merged_density": 0.17120063636363636,
       "name": null,
-      "polygon_count": 1438,
-      "vertex_count": 5772
+      "polygon_count": 1447,
+      "vertex_count": 5808
     },
     {
       "annotation": false,
@@ -154,17 +154,17 @@
     },
     {
       "annotation": false,
-      "area_um2": 24.3675,
+      "area_um2": 24.403600000000004,
       "datatype": 0,
-      "density": 0.004430454545454546,
-      "flattened_polygon_count": 675,
-      "flattened_vertex_count": 2700,
+      "density": 0.004437018181818182,
+      "flattened_polygon_count": 676,
+      "flattened_vertex_count": 2704,
       "layer": 19,
-      "merged_area_um2": 24.0787,
-      "merged_density": 0.0043779454545454545,
+      "merged_area_um2": 24.1148,
+      "merged_density": 0.004384509090909091,
       "name": null,
-      "polygon_count": 459,
-      "vertex_count": 1836
+      "polygon_count": 460,
+      "vertex_count": 1840
     },
     {
       "annotation": false,
@@ -182,31 +182,31 @@
     },
     {
       "annotation": false,
-      "area_um2": 13.6097,
+      "area_um2": 13.645800000000001,
       "datatype": 0,
-      "density": 0.002474490909090909,
-      "flattened_polygon_count": 377,
-      "flattened_vertex_count": 1508,
+      "density": 0.0024810545454545456,
+      "flattened_polygon_count": 378,
+      "flattened_vertex_count": 1512,
       "layer": 29,
-      "merged_area_um2": 8.1586,
-      "merged_density": 0.0014833818181818183,
+      "merged_area_um2": 8.194700000000001,
+      "merged_density": 0.0014899454545454546,
       "name": null,
-      "polygon_count": 377,
-      "vertex_count": 1508
+      "polygon_count": 378,
+      "vertex_count": 1512
     },
     {
       "annotation": false,
-      "area_um2": 2096.71,
+      "area_um2": 2101.75,
       "datatype": 0,
-      "density": 0.38122,
-      "flattened_polygon_count": 1987,
-      "flattened_vertex_count": 7948,
+      "density": 0.38213636363636366,
+      "flattened_polygon_count": 2003,
+      "flattened_vertex_count": 8012,
       "layer": 30,
-      "merged_area_um2": 1589.4850000000001,
-      "merged_density": 0.2889972727272727,
+      "merged_area_um2": 1593.085,
+      "merged_density": 0.2896518181818182,
       "name": null,
-      "polygon_count": 1987,
-      "vertex_count": 7948
+      "polygon_count": 2003,
+      "vertex_count": 8012
     },
     {
       "annotation": false,
@@ -478,13 +478,13 @@
   "schema_version": 1,
   "top_cell": "aib_io_tx",
   "total": {
-    "area_um2": 19891.88886,
-    "density": 3.6167070654545452,
-    "flattened_polygon_count": 10274,
-    "flattened_vertex_count": 41196,
-    "merged_area_um2": 19085.470425,
-    "merged_density": 3.470085531818182,
-    "polygon_count": 8964,
-    "vertex_count": 35906
+    "area_um2": 19899.63106,
+    "density": 3.618114738181818,
+    "flattened_polygon_count": 10301,
+    "flattened_vertex_count": 41304,
+    "merged_area_um2": 19091.022625,
+    "merged_density": 3.4710950227272725,
+    "polygon_count": 8991,
+    "vertex_count": 36014
   }
 }

@@ -140,6 +140,13 @@ def main(path):
         multi = sorted("/".join(sorted(v)) for v in labels.values() if len(v) > 1)
         check(f"{cn}: no two differently labelled nets share a metal cluster", not multi, ",".join(multi))
         rail_clusters = {c for c, v in labels.items() if v & set(RAIL_LABELS)}
+        if cn == "aib_io_tx":
+            # Mp's two well taps must each reach the labelled VDDIO rail via
+            # metal and cuts. The NWell itself cannot bridge a floating plate.
+            for x, y in ((3.6, 22.4), (38.0, 22.4)):
+                cluster = cluster_at(l2n, r, x, y)
+                check(f"{cn}: Mp well tap at ({x}, {y}) um connected to VDDIO",
+                      labels.get(cluster) == {"VDDIO"})
         bad = []
         divider = []   # aib_io_rx only: the two long VDDIO/2 divider legs (#398), rail-tied by design
         res = db.Region(cell.begin_shapes_rec(ly.find_layer(128, 0)))

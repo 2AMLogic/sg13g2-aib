@@ -31,14 +31,15 @@ from pathlib import Path
 
 RULES = ("M1.c1", "pSD.i", "M2.d", "LU.a")
 LIMITS = Path(__file__).resolve().with_name("max_drc_ceilings.json")
+PDK_PIN = LIMITS.parent.parent / "sim/pdk.json"
 DECK = "ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc"
 COUNTING_METHOD = ("one marker per <item> of the flat-mode .lyrdb report, counted by <category>; "
                    "the deck's stdout total and per-rule lines must equal the XML counts")
-PINNED = ("top", "runset", "runset_sha256", "run_mode", "klayout_version")
+PINNED = ("top", "runset", "runset_sha256", "run_mode", "klayout_version", "deck_categories")
 REQUIRED = ("stream_sha256", "klayout_version", "top", "runset", "runset_sha256", "run_mode",
             "pdk_release_tag", "deck_categories", "rules_reported", "deck_reported_total",
             "deck_rules_printed", "total_markers", "markers_by_rule", "rule_text",
-            "other_markers_by_rule", "counting_method")
+            "other_markers_by_rule", "counting_method", "xml_counts_by_rule", "stdout_counts_by_rule")
 
 
 def load_limits(path=LIMITS):
@@ -46,6 +47,8 @@ def load_limits(path=LIMITS):
     for key in PINNED + ("ceilings",):
         if key not in limits:
             raise ValueError(f"{Path(path).name}: no {key}")
+    if not is_count(limits["deck_categories"]) or limits["deck_categories"] < len(RULES):
+        raise ValueError("deck_categories must pin the complete deck category count")
     ceilings = limits["ceilings"]
     if set(ceilings) != set(RULES):
         raise ValueError(f"{Path(path).name}: ceilings must cover exactly {list(RULES)}")
@@ -87,19 +90,21 @@ def parse_report(report, stdout, top):
     lines = Counter()
     for rule, n in re.findall(r"^Rule (\S+): (\d+) error\(s\)\s*$", stdout, re.M):
         lines[rule] += int(n)
-    for rule, n in counts.items():
-        if lines.get(rule) != n:
-            raise ValueError(f"{rule}: {n} markers in the report, {lines.get(rule)} on the deck's stdout")
+    if set(lines) != set(categories):
+        raise ValueError(f"rule coverage differs: missing on stdout {sorted(set(categories) - set(lines))}, "
+                         f"missing in XML {sorted(set(lines) - set(categories))}")
+    for rule in categories:
+        if lines[rule] != counts[rule]:
+            raise ValueError(f"{rule}: {counts[rule]} markers in the report, {lines[rule]} on the deck's stdout")
     if int(totals[0]) != sum(counts.values()):
         raise ValueError(f"{sum(counts.values())} markers in the report, deck total {totals[0]}")
-    return categories, counts, int(totals[0]), len(lines)
+    return categories, counts, int(totals[0]), lines
 
 
 def make_record(stream, deck, stdout, report_path, limits):
-    categories, counts, deck_total, rule_lines = parse_report(report_path, stdout, limits["top"])
+    categories, counts, deck_total, stdout_counts = parse_report(report_path, stdout, limits["top"])
     version = subprocess.check_output(["klayout", "-v"], text=True).strip()
-    pdk_json = Path(__file__).resolve().parent.parent / "sim" / "pdk.json"
-    release = json.loads(pdk_json.read_text())["release_tag"]
+    release = json.loads(PDK_PIN.read_text())["release_tag"]
     record = {
         "stream_sha256": hashlib.sha256(stream.read_bytes()).hexdigest(),
         "klayout_version": version,
@@ -111,7 +116,9 @@ def make_record(stream, deck, stdout, report_path, limits):
         "deck_categories": len(categories),
         "rules_reported": sorted(set(RULES) & set(categories)),
         "deck_reported_total": deck_total,
-        "deck_rules_printed": rule_lines,
+        "deck_rules_printed": len(stdout_counts),
+        "xml_counts_by_rule": {rule: counts[rule] for rule in sorted(categories)},
+        "stdout_counts_by_rule": dict(sorted(stdout_counts.items())),
         "total_markers": sum(counts.values()),
         "markers_by_rule": {rule: counts[rule] for rule in RULES},
         "rule_text": {rule: categories.get(rule, "") for rule in RULES},
@@ -135,8 +142,9 @@ def check_record(record, stream_sha256, limits):
                          f"the stream hashes to {stream_sha256[:8]}")
     if record["counting_method"] != COUNTING_METHOD:
         raise ValueError(f"counting_method is {record['counting_method']!r}, not the verified method")
-    if not isinstance(record["pdk_release_tag"], str) or not record["pdk_release_tag"]:
-        raise ValueError("record names no PDK release")
+    release = json.loads(PDK_PIN.read_text())["release_tag"]
+    if record["pdk_release_tag"] != release:
+        raise ValueError(f"pdk_release_tag is {record['pdk_release_tag']!r}, pinned {release!r}")
     if sorted(record["rules_reported"]) != sorted(RULES):
         missing = sorted(set(RULES) - set(record["rules_reported"]))
         raise ValueError(f"the deck reported no category for {missing}: the run is incomplete "
@@ -144,8 +152,18 @@ def check_record(record, stream_sha256, limits):
     for key in ("deck_categories", "deck_reported_total", "deck_rules_printed", "total_markers"):
         if not is_count(record[key]):
             raise ValueError(f"{key} is {record[key]!r}, not a count")
-    if record["deck_categories"] < len(RULES) or record["deck_rules_printed"] < len(RULES):
-        raise ValueError("the deck declared too few rules: the run is incomplete")
+    xml_counts, stdout_counts = record["xml_counts_by_rule"], record["stdout_counts_by_rule"]
+    for name, counts, expected in (("XML", xml_counts, record["deck_categories"]),
+                                   ("stdout", stdout_counts, record["deck_rules_printed"])):
+        if not isinstance(counts, dict) or len(counts) != expected or not all(
+                isinstance(rule, str) and rule and is_count(n) for rule, n in counts.items()):
+            raise ValueError(f"{name} rule counts do not cover all {expected} declared rules")
+    if set(xml_counts) != set(stdout_counts) or not set(RULES) <= set(xml_counts):
+        raise ValueError("XML and stdout rule coverage differs or a gated rule is missing")
+    if xml_counts != stdout_counts:
+        raise ValueError("XML and stdout rule counts disagree")
+    if record["deck_rules_printed"] != record["deck_categories"]:
+        raise ValueError("the deck did not print every declared rule: the run is incomplete")
     if record["total_markers"] != record["deck_reported_total"]:
         raise ValueError(f"record counts {record['total_markers']} markers, the deck reported "
                          f"{record['deck_reported_total']}")
@@ -158,6 +176,9 @@ def check_record(record, stream_sha256, limits):
     counted = sum(v for v in list(markers.values()) + list(others.values()) if is_count(v))
     if counted != record["total_markers"] or not all(is_count(v) for v in list(markers.values()) + list(others.values())):
         raise ValueError(f"per-rule counts sum to {counted}, not {record['total_markers']}")
+    if ({rule: xml_counts[rule] for rule in RULES} != markers
+            or {rule: n for rule, n in xml_counts.items() if rule not in RULES and n} != others):
+        raise ValueError("record marker counts disagree with the full deck rule counts")
     if set(record["rule_text"]) != set(RULES) or not all(
             isinstance(t, str) and t for t in record["rule_text"].values()):
         raise ValueError("rule_text must quote the deck's description of each gated rule")

@@ -226,7 +226,7 @@ EXEMPT = {
         "needs the KLayout application (run as `klayout -b -r`, imports klayout.db) and has no "
         "pass/fail verdict: it prints a net-blind NWell spacing census for NW.b1, which no deck "
         "here checks. No CI job re-derives its committed output, "
-        "layout/records/20261221T202610Z/nwell_spacing.json; it is run by hand after a redraw",
+        "layout/records/20261221T211900Z/nwell_spacing.json; it is run by hand after a redraw",
     "layout/lvs/gen_pdk_control.py":
         "needs the pinned klt environment and the PDK (imports klayout.db, reads the PDK's "
         "sg13g2_pr.gds); its --check rebuilds the stream from the PDK's own diodevdd_2kv cell "

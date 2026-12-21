@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 import check_max_drc as m  # noqa: E402
 
 ROOT = HERE.parent
-RECORD = HERE / "records/20261221T202610Z/maximal_drc.json"
+RECORD = HERE / "records/20261221T211900Z/maximal_drc.json"
 STREAM = HERE / "aib_io_column.gds"
 CHECKER = HERE / "check_max_drc.py"
 STREAM_SHA = hashlib.sha256(STREAM.read_bytes()).hexdigest()
@@ -51,10 +51,12 @@ def good():
         "runset_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
         "run_mode": "flat",
         "pdk_release_tag": "v0.3.0",
-        "deck_categories": 272,
+        "deck_categories": 5,
         "rules_reported": sorted(m.RULES),
         "deck_reported_total": 5,
-        "deck_rules_printed": 272,
+        "deck_rules_printed": 5,
+        "xml_counts_by_rule": {**counts, "Pad.d1R": 1},
+        "stdout_counts_by_rule": {**counts, "Pad.d1R": 1},
         "total_markers": 5,
         "markers_by_rule": counts,
         "rule_text": {rule: f"description of {rule}" for rule in m.RULES},
@@ -66,7 +68,7 @@ def good():
 def limits():
     return {"top": "aib_io_column", "runset": "sg13g2_maximal.drc", "run_mode": "flat",
             "runset_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
-            "klayout_version": "KLayout 0.30.12", "ceilings": {rule: 1 for rule in m.RULES}}
+            "klayout_version": "KLayout 0.30.12", "deck_categories": 5, "ceilings": {rule: 1 for rule in m.RULES}}
 
 
 def run_checker(*args):
@@ -90,6 +92,8 @@ class RecordTests(unittest.TestCase):
             with self.subTest(rule=rule):
                 record = good()
                 record["markers_by_rule"][rule] += 1
+                record["xml_counts_by_rule"][rule] += 1
+                record["stdout_counts_by_rule"][rule] += 1
                 record["total_markers"] += 1
                 record["deck_reported_total"] += 1
                 message = self.verdict(record)
@@ -99,6 +103,8 @@ class RecordTests(unittest.TestCase):
     def test_a_lower_count_passes_and_the_ceiling_decides(self):
         record = good()
         record["markers_by_rule"]["M2.d"] = 0
+        record["xml_counts_by_rule"]["M2.d"] = 0
+        record["stdout_counts_by_rule"]["M2.d"] = 0
         record["total_markers"] -= 1
         record["deck_reported_total"] -= 1
         self.assertIsNone(self.verdict(record))
@@ -120,7 +126,7 @@ class RecordTests(unittest.TestCase):
         for key, value in (("stream_sha256", "0" * 64), ("runset_sha256", "f" * 64),
                            ("run_mode", "deep"), ("top", "aib_io_tx"),
                            ("klayout_version", "KLayout 0.29.0"), ("runset", "sg13g2.drc"),
-                           ("counting_method", "hierarchical items")):
+                           ("counting_method", "hierarchical items"), ("pdk_release_tag", "v0.2.0")):
             with self.subTest(key=key):
                 record = good()
                 record[key] = value
@@ -142,6 +148,9 @@ class RecordTests(unittest.TestCase):
             "emptyRuleText": lambda r: r["rule_text"].update({"M2.d": ""}),
             "noPdkRelease": lambda r: r.update(pdk_release_tag=""),
             "tooFewRules": lambda r: r.update(deck_categories=2),
+            "tooFewPrintedRules": lambda r: r.update(deck_rules_printed=4),
+            "missingZeroRule": lambda r: r["stdout_counts_by_rule"].pop("LU.a"),
+            "contradictoryRule": lambda r: r["stdout_counts_by_rule"].update({"LU.a": 0}),
         }
         for name, seed in seeds.items():
             with self.subTest(seed=name):
@@ -181,6 +190,8 @@ class CommittedRecordTests(unittest.TestCase):
         record = json.loads(RECORD.read_text())
         ceiling = m.load_limits()["ceilings"]["M2.d"]
         record["markers_by_rule"]["M2.d"] = ceiling + 1
+        record["xml_counts_by_rule"]["M2.d"] = ceiling + 1
+        record["stdout_counts_by_rule"]["M2.d"] = ceiling + 1
         record["total_markers"] += 1
         record["deck_reported_total"] += 1
         with tempfile.TemporaryDirectory() as tmp:
@@ -189,6 +200,16 @@ class CommittedRecordTests(unittest.TestCase):
             r = run_checker("--check-record", path, STREAM)
         self.assertEqual(r.returncode, 1, r.stderr)
         self.assertIn(f"M2.d has {ceiling + 1} markers, ceiling {ceiling}", r.stderr)
+
+    def test_cli_incomplete_rule_coverage(self):
+        record = json.loads(RECORD.read_text())
+        record["deck_rules_printed"] = 4
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "incomplete.json"
+            path.write_text(json.dumps(record))
+            r = run_checker("--check-record", path, STREAM)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("stdout rule counts", r.stderr)
 
     def test_cli_negative_control_another_stream(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -212,7 +233,8 @@ class ParseTests(unittest.TestCase):
     def test_counts_come_from_the_items_by_category(self):
         categories, counts, total, lines = self.parse()
         self.assertEqual(dict(counts), {"M2.d": 1, "Pad.d1R": 2})
-        self.assertEqual((total, lines), (3, 5))
+        self.assertEqual(total, 3)
+        self.assertEqual(dict(lines), {"M1.c1": 0, "pSD.i": 0, "M2.d": 1, "LU.a": 0, "Pad.d1R": 2})
         self.assertEqual(categories["M2.d"], "d3")
 
     def test_a_rule_the_deck_prints_twice_is_the_sum_of_its_lines(self):
@@ -233,6 +255,14 @@ class ParseTests(unittest.TestCase):
                        .replace("set: 3", "set: 2"))
         with self.assertRaisesRegex(ValueError, "M2.d: 1 markers in the report, 0 on the deck"):
             self.parse(stdout=STDOUT.replace("M2.d: 1", "M2.d: 0"))
+
+    def test_missing_or_contradictory_zero_rule_fails(self):
+        with self.assertRaisesRegex(ValueError, "missing on stdout .*LU.a"):
+            self.parse(stdout=STDOUT.replace("Rule LU.a: 0 error(s)\n", ""))
+        with self.assertRaisesRegex(ValueError, "LU.a: 0 markers in the report, 1 on the deck"):
+            self.parse(stdout=STDOUT.replace("LU.a: 0", "LU.a: 1"))
+        with self.assertRaisesRegex(ValueError, "missing in XML .*Unknown.a"):
+            self.parse(stdout=STDOUT + "Rule Unknown.a: 0 error(s)\n")
 
     def test_a_wrong_top_cell_or_undeclared_category_fails(self):
         with self.assertRaisesRegex(ValueError, "top cell is 'aib_io_tx'"):

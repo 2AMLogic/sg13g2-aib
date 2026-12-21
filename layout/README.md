@@ -154,7 +154,8 @@ Placement: the two pull-ups are 1.14 um wider each, and with the 2.0 um device g
 `each resistor's two ends are on separate metal clusters, neither on a rail (50.50,34.40)` (the
 `Rsn` leg, whose `DN` end was then on the `VDDIO` cluster). The fix is placement only: `Mnd1p`
 keeps its x and the three gaps behind it close from 2.0 um to 1.2 um, which ends the row-33 pmos
-chain at 26.81 um, clear of `Mn`. Nothing in `design/`, `spec/` or either checker was changed.
+chain at 26.81 um, clear of `Mn`. The schematic and specification are unchanged. The structural checker verifies both
+`Mp` well-tap plates reach VDDIO through metal and vias.
 
 T-22 / T-23, `LAYOUT` evidence (layout-measured, pre-extraction): unchanged. Over the device
 layers (`Activ`, `GatPoly`, `NWell`, `pSD`, `M1`, `PolyRes`) the x extent of `aib_io_tx` is still
@@ -256,7 +257,8 @@ curated deck does not check ([below](#mandatory-rules-the-curated-deck-omits-614
 them drawing style in `mos()` and `Router.emit()`: Metal1 stripes and tap plates with no
 endcap beyond their contacts, a pSD halo of 0.18 µm where pSD.i asks 0.30, 0.09 µm² Metal2
 via landings, and one n-well tie for the 31 µm `Mp`. Each is corrected at its source and
-all four rules now report zero. Nothing in `design/`, `spec/` or either checker was changed.
+all four rules now report zero. The schematic and specification are unchanged. The structural checker verifies both
+`Mp` well-tap plates reach VDDIO through metal and vias.
 
 Nothing moved. The cell is still 55 × 100 µm: `stats/t22-t23.json` re-measures a 55.0 µm
 pitch and 5500 µm² per wire, both still met with no margin, and over the device layers
@@ -264,18 +266,19 @@ pitch and 5500 µm² per wire, both still met with no margin, and over the devic
 unchanged at 2.63 .. 53.77 µm. The corrections grow shapes inside their rows, so the 80 µm
 fallback (DR-0008) is not invoked and no spec row was touched.
 
-Downstream, all re-run on stream `9014c385…`: structural checks clean
-(`check_io_column.py` exit 0, 93/93), whole-cell DRC clean
-(`records/20261221T202610Z`), the four cells and the column `match` on the PDK runset with
+Downstream, all re-run on stream `b5fe8a73…`: structural checks clean
+(`check_io_column.py` exit 0, 95/95), whole-cell DRC clean
+(`records/20261221T211900Z`), the four cells and the column `match` on the PDK runset with
 the same counts as before (15 / 24 / 19 / 47 devices per cell; 879 / 455 / 101 in the
 column) and the seeded column defect still `mismatch` (`lvs/README.md`), the analog ERC
 report re-binds the stream (`erc_status: clean`, 0 findings; its spec gained the 24 new
 `Mp` tie boxes), the pad-stack record is unchanged (336 Pad.d1R, zero elsewhere),
 `signoff/attest/item2-analog.json` and `signoff/block-manifest.signoff.json` were
 regenerated with all 22 verdicts unchanged (16 / 22 T1 `met`), and the four `klt pex`
-extractions were re-run as `pex/records/20261221T204027Z/` with unchanged device and net
+extractions were re-run as `pex/records/20261221T211917Z/` with unchanged device and net
 counts (50 / 80 / 136 / 272 devices, 9 / 10 / 17 / 29 nets). The standalone column-skew
-probe on this stream gives 852.86 ps for end feed, all-rise (851.78 ps on `bcaa6882…`), so
+probe on this stream gives 852.38 ps for end feed, all-rise (852.86 ps on `9014c385…`
+and 851.78 ps on `bcaa6882…`), so
 T-15 stays open (#609).
 
 ## DRC records
@@ -299,7 +302,8 @@ a re-run, never edit an old one. Each is cited under `3.analog` / `3.digital` in
 | `20261221T034641Z` | `drc_analog.json` | promoted primary and secondary PDK diodes, stream `bb8237d6…` | clean, 0 violations |
 | `20261221T152947Z` | `drc_analog.json` | connected TopMetal2 pad stack, stream `f7d8fda0…` | clean, 0 violations |
 | `20261221T155624Z` | `drc_analog.json` | recognized bond pads with perimeter TopVia2, stream `bcaa6882…` | clean, 0 curated violations |
-| `20261221T202610Z` | `drc_analog.json` | regenerated for the #614 M1.c1, pSD.i, M2.d and LU.a corrections, stream `9014c385…` | clean, 0 curated violations |
+| `20261221T202610Z` | `drc_analog.json` | initial #614 corrections, stream `9014c385…` (superseded; original Mp tie not routed) | clean, 0 curated violations |
+| `20261221T211900Z` | `drc_analog.json` | #614 review fix connecting both Mp ties, stream `b5fe8a73…` | clean, 0 curated violations |
 | `20261027T063033Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_datapath.gds` (digital; the pre-remap `aib_datapath` top, superseded by #247) | clean, 0 violations |
 | `20261201T014547Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` (digital; the DR-0024 wrapper with the T-05 remap, re-placed-and-routed for #247) | clean, 0 violations |
 | `20261212T011500Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` after the `dig_loop` port rename (#181) | clean, 0 violations |
@@ -315,32 +319,34 @@ report with `klt drc --check <report>`.
 The SG13G2 v0.3.0 maximum deck ran in flat mode on the shipped column.
 The previous stream (`f7d8fda0…`) produced 48 Slt.c.TM2 markers. Marking
 only the old plates as dfpad cleared the width markers but exposed 6,912
-Pad.kR and 2,688 Pad.gR markers. On `bcaa6882…` and on `9014c385…` all three
+Pad.kR and 2,688 Pad.gR markers. On `bcaa6882…` and on `b5fe8a73…` all three
 counts are zero.
 The 35.2 µm square upper plates enclose Passiv by 2.60 µm. Each opening has
 12 TopVia2 cuts along each side, outside the bond footprint.
 
-The maximum run on `9014c385…` reports 336 Pad.d1R markers and 336 markers in
+The maximum run on `b5fe8a73…` reports 336 Pad.d1R markers and 336 markers in
 total; `bcaa6882…` carried 11,760 before #614. The modular Passiv, TopVia2, TopMetal2 and Pad tables reported zero
 markers on a scratch copy with a test EdgeSeal (39/0) 30–40 µm outside the
 column. This ring activates Pas.c. The structural check also measures PAD-net
 exit widths, verifies dfpad coverage and tests individual pad connectivity.
 DR-0009 records the remaining spacing, exit-width and packaging limits.
-[Foundry marker counts](records/20261221T202610Z/pad_stack_pdk_drc.json) ·
+[Foundry marker counts](records/20261221T211900Z/pad_stack_pdk_drc.json) ·
 [Shuttle bonding geometry](../spec/decisions/0009-test-configuration-and-loopbacks.md#shuttle-bonding-geometry)
 
 ### Mandatory rules the curated deck omits (#614)
 
 M1.c1, pSD.i, M2.d and LU.a are mandatory rules of the SG13G2 v0.3.0 maximum deck
 (`sg13g2_maximal.drc`, sha256 `95166123…`) that the curated deck never evaluates, so its
-`clean` said nothing about them. All four are cleared on `9014c385…` by generator
+`clean` said nothing about them. All four are cleared on `b5fe8a73…` by generator
 corrections that leave the cell 55 × 100 µm
 ([above](#mandatory-rule-corrections-614-2026-12-21)). The deck ran in flat mode on top
 `aib_io_column` with KLayout 0.30.12: one marker per `<item>` of the `.lyrdb`, counted by
 category, and the deck's own stdout total and per-rule lines must equal the report. The deck
-reports 272 rule categories.
+reports 272 rule categories. Each category, including rules with zero markers, must have
+a matching stdout count. Duplicate stdout lines are summed per rule. The record preserves
+both full count maps and the pinned category count.
 
-| Rule | On main (`40c21f25…`) | On `bcaa6882…` | On `9014c385…` | Rule text |
+| Rule | On main (`40c21f25…`) | On `bcaa6882…` | On `b5fe8a73…` | Rule text |
 |---|---:|---:|---:|---|
 | M1.c1 | 7,466 | 7,466 | 0 | Min. Metal1 endcap enclosure of Cont, 0.05 µm |
 | pSD.i | 3,676 | 3,676 | 0 | Min. pSD enclosure of PFET gate not inside ThickGateOx, 0.30 µm |
@@ -350,9 +356,9 @@ reports 272 rule categories.
 | Other | 288 (96 Cnt.b1, 192 Slt.c) | 0 | 0 | cleared by the #523 redraw |
 | Total | 11,738 | 11,760 | 336 | |
 
-[Current record](records/20261221T202610Z/maximal_drc.json) ·
-[Baseline on the #523 head](records/20261221T202610Z/maximal_drc.before_pr608_head.json) ·
-[Baseline on main](records/20261221T202610Z/maximal_drc.before_main_270dd12.json)
+[Current record](records/20261221T211900Z/maximal_drc.json) ·
+[Baseline on the #523 head](records/20261221T211900Z/maximal_drc.before_pr608_head.json) ·
+[Baseline on main](records/20261221T211900Z/maximal_drc.before_main_270dd12.json)
 
 Every marker was mapped to its unit cell and the generator geometry at that site. All four
 are real violations of the rule as the deck implements it; none is a misreading, so none is
@@ -381,37 +387,42 @@ disposed as a false positive, and none remains.
   active) with a single n-well tie at x = 38.0 µm; the strip is its P+ active from x = 5.0
   to 17.61 µm, exactly 20 µm from the tie's edge. A PFET whose far end lies more than 18 µm
   from its tie now gets a second tie on its gate-landing column, with the well extended to
-  enclose it; only `Mp` qualifies.
+  enclose it; only `Mp` qualifies. The two tap centres are (3.6, 22.4) and (38.0, 22.4) µm.
+  They are separate required VDDIO routing terminals. `check_io_column.py` probes both
+  Metal1 plates in the extracted metal/via network against the VDDIO label. The check
+  rejects the superseded `9014c385…` stream because its right-hand tie is floating.
 
 **Regression.** `check_max_drc.py` runs the same deck on the stream and fails when any of
 the four counts exceeds its ceiling in `max_drc_ceilings.json`, when the deck reports no
-category for one of them, when the run is incomplete (a nonzero deck exit, a report that
-disagrees with the deck's stdout, a per-rule sum that is not the total) or when the
-provenance is not the pinned deck hash, KLayout version, top and run mode, or the shipped
-stream's hash. The ceilings are the verified counts, all 0: lower them when a defect is
+category for one of them, or when the run is incomplete (a nonzero deck exit, missing or
+contradictory stdout rule counts, fewer than the pinned 272 categories, or a per-rule sum
+that is not the total). The record must also match the pinned deck hash, KLayout version,
+top, run mode, shipped stream hash and the PDK release in `sim/pdk.json`. The ceilings are
+the verified counts, all 0: lower them when a defect is
 fixed, never raise one to pass. The PDK-free `--check-record` runs in CI
 (`scripts/ci/check_local.sh`) against the committed record, and `test_check_max_drc.py`
 drives every refusal on fixtures: the committed record passes, one marker added to M2.d
 fails naming the rule and its ceiling, and so do a missing `LU.a` category, each pinned
 field changed and each incomplete-run shape. Both pre-fix baselines fail the same check on
-their own streams with `M1.c1 has 7466 markers, ceiling 0`. Pad.d1R is outside this
+their own streams with `M1.c1 has 7466 markers, ceiling 0`. The two pre-fix baseline records in
+the earlier directory are preserved. The new replays include complete rule coverage. Pad.d1R is outside this
 regression: `check_pad_drc.py` gates it at 336.
 
 ```bash
 source sim/harness/env.sh                      # PDK_ROOT, pinned by sim/pdk.json
 python3 -I layout/check_max_drc.py -o layout/records/<utc-stamp>/maximal_drc.json
-python3 -I layout/check_max_drc.py --check-record layout/records/20261221T202610Z/maximal_drc.json
+python3 -I layout/check_max_drc.py --check-record layout/records/20261221T211900Z/maximal_drc.json
 python3 -I layout/test_check_max_drc.py
 ```
 
 **NW.b1 has no net-aware run (EE-key F3).** Neither deck implements the
 1.80 µm different-net well rule. `check_nwell_spacing.py` counts 334 merged
 NWell regions with 72 pairs 1.00 µm apart and none under the 0.62 µm same-net
-limit, unchanged on `9014c385…` (the second `Mp` tie extends that well toward its gate
+limit, unchanged on `b5fe8a73…` (the second `Mp` tie extends that well toward its gate
 landing and moves no pair). The LVS-matched column reference ties all 1,838 PMOS bulks and
 all 96 `diodevdd_2kv` wells to VDDIO, so no different-net pair was found among
 device wells. That is a census read against LVS, not a foundry check.
-[NWell census](records/20261221T202610Z/nwell_spacing.json)
+[NWell census](records/20261221T211900Z/nwell_spacing.json)
 
 Replay from the repository root with the PDK pinned in `sim/pdk.json`
 and the KLayout 0.30.12 application:

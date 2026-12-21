@@ -367,17 +367,17 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0)
         wx0, wx1 = x0 - 0.31, txx + 0.39 + 0.31
         wy0 = min(y0 - 0.31, tyy - 0.39 - 0.31)
         wy1 = max(y0 + w + 0.31, tyy + 0.39 + 0.31)
-        nodes = [(tc, tr)]
         if txx - 0.39 - x0 > LU_TIE_REACH - 2.0:
             # LU.a: the far end of a wide device is beyond the reach of the right-hand tie,
             # so it gets a second one on the gate-landing column.
             assert tr != gr, ("left bulk tap lands on the gate landing", name)
             tap(gxx)
-            nodes.append((gc, tr))
+            # Each tap needs its own route; nodes in a single Term are alternatives.
+            ctx.add_term(Term("VDDIO", [(gc, tr)], f"{name}.B_left"))
             wx0 = min(wx0, gxx - 0.39 - 0.31)
         d.rect("NWell", wx0, wy0, wx1, wy1)
         # These are ordinary ohmic body ties. A PDK "well" text marks a separate ntap1 device.
-        ctx.add_term(Term("VDDIO", nodes, f"{name}.B"))
+        ctx.add_term(Term("VDDIO", [(tc, tr)], f"{name}.B"))
     else:
         d.rect_c("pSD", txx, tyy, 0.57)
         d.rect_c("Sub", txx, tyy, 0.39)

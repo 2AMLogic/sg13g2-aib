@@ -6,7 +6,7 @@ KLayout 0.30.12. The digital comparison continues to use the curated SG13G2 deck
 ## Promoted pad with connected TopMetal2 (2026-12-21)
 
 Each row below reports a strict port match against the committed schematic-derived
-reference on stream `9014c385…`. Device counts are after the runset's parallel-device
+reference on stream `b5fe8a73…`. Device counts are after the runset's parallel-device
 combination. Every external port pairs with its own name.
 
 | Top | Matched devices | Physical diodevdd_2kv | Matched pins |
