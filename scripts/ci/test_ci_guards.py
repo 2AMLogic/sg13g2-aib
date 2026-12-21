@@ -7,6 +7,7 @@ Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_ci_guards.py
 python3 -I drops this directory from sys.path, hence the insert below (the check_record_not_ignored.py idiom).
 """
 import fnmatch
+import importlib.util
 import posixpath
 import re
 import sys
@@ -221,6 +222,13 @@ EXEMPT = {
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
     "layout/check_io_column.py":
         "needs the pinned klt environment (imports klayout.db); CI-only, like the klt signoff steps",
+    "layout/lvs/gen_pdk_control.py":
+        "needs the pinned klt environment and the PDK (imports klayout.db, reads the PDK's "
+        "sg13g2_pr.gds); its --check rebuilds the stream from the PDK's own diodevdd_2kv cell "
+        "and compares bytes, which is the only proof the committed control stream IS the PDK's "
+        "device, and no CI job runs it. It is run by hand at a klt re-pin (layout/lvs/README.md "
+        "reproduce block). The PDK-free layout/lvs/check_pdk_control.py (listed, #523) is a "
+        "different property: it binds each report to the committed files, not the stream to the PDK",
     "layout/erc/gen_specs.py":
         "generator with no check mode: its two ERC specs are committed signoff inputs "
         "regenerated only at a klt re-pin (signoff/README.md:429), so proving them fresh "
@@ -1036,6 +1044,80 @@ class NoPrivateCopyOfAPinHelperTests(unittest.TestCase):
                                            ok={"sim/gone/gen_gone.py:sha": "r"})
         self.assertTrue(any("no longer tracked" in e for e in errors), errors)
         self.assertFalse(any("outside this guard's scope" in e for e in errors), errors)
+
+
+class PdkControlBindsInputsTests(unittest.TestCase):
+    """check_pdk_control.py must tie each report to the control's own stream and card, not to
+    whatever files the report names (a wrong card or a stale stream must fail PDK-free)."""
+
+    def load(self):
+        spec = importlib.util.spec_from_file_location(
+            "check_pdk_control", REPO / "layout" / "lvs" / "check_pdk_control.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def errors(self, mod, which, edit_request=None, edit_report=None):
+        import json
+        path, request, gds, card, want = mod.CONTROLS[which]
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            req = json.loads(request.read_text())
+            rep = json.loads(path.read_text())
+            if edit_request:
+                edit_request(req)
+            if edit_report:
+                edit_report(rep)
+            # mirror the control's layout so the request's relative names resolve in the copy
+            lvs = td / "lvs"
+            (lvs / "neg").mkdir(parents=True)
+            for f in (mod.GDS, mod.POS_CARD, mod.NEG_CARD):
+                (lvs / f.relative_to(mod.HERE)).write_bytes(f.read_bytes())
+            rel_req = lvs / request.relative_to(mod.HERE)
+            rel_rep = lvs / path.relative_to(mod.HERE)
+            rel_req.write_text(json.dumps(req))
+            rel_rep.write_text(json.dumps(rep))
+            g, c = (lvs / x.relative_to(mod.HERE) for x in (gds, card))
+            return mod.check(rel_rep, rel_req, g, c, want)
+
+    def test_committed_controls_pass(self):
+        mod = self.load()
+        for which in (0, 1):
+            self.assertEqual(self.errors(mod, which), [])
+
+    def test_positive_request_redirected_to_negative_card_fails(self):
+        mod = self.load()
+        neg = "neg/pdk_diodevdd_2kv.rewired.ref.spice"
+
+        def edit(req):
+            req["reference"]["netlist"] = neg
+        errs = self.errors(mod, 0, edit_request=edit)
+        self.assertTrue(any("request reference" in e for e in errs), errs)
+
+    def test_negative_request_redirected_to_positive_card_fails(self):
+        mod = self.load()
+        pos = "../pdk_diodevdd_2kv.ref.spice"
+
+        def edit(req):
+            req["reference"]["netlist"] = pos
+        errs = self.errors(mod, 1, edit_request=edit)
+        self.assertTrue(any("request reference" in e for e in errs), errs)
+
+    def test_report_naming_another_layout_fails(self):
+        mod = self.load()
+
+        def edit(rep):
+            rep["layout"] = "saved_copy.gds"
+        errs = self.errors(mod, 0, edit_report=edit)
+        self.assertTrue(any("report layout" in e for e in errs), errs)
+
+    def test_stale_digest_fails(self):
+        mod = self.load()
+
+        def edit(rep):
+            rep["environment"]["layout_sha256"] = "0" * 64
+        errs = self.errors(mod, 1, edit_report=edit)
+        self.assertTrue(any("layout_sha256" in e for e in errs), errs)
 
 
 if __name__ == "__main__":

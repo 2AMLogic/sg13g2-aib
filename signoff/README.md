@@ -164,11 +164,15 @@ re-hashes the same files. Re-run after any change to `layout/pnr/` or `design/`,
 
 The column rerun counts 4,540 drawn and 4,636 reference devices. The GDS still
 contains the antenna diode. The reference represents each `diodevdd_2kv`
-with two simulation-model placeholder cards. Independently, the pinned klt deck
-extracts zero devices from the PDK diode cell, which the PDK LVS rule models as
-one three-terminal device. Issue #523 covers the redraw and the work to align
-the extractor and reference with that device. A passing comparison of the shipped primitive and its
-three terminals is the positive control for LVS of the redrawn cells and column.
+with two simulation-model placeholder cards. In the klt 0.9.0 reproduction, the
+curated deck extracts zero devices from the PDK diode cell. The curated deck
+recognises no ESD device by design (klayout-tools#3858). The PDK's own LVS runset
+extracts one three-terminal device. With that runset, `klt lvs` engine
+`klayout-runset` compares the shipped primitive to its card and pairs PAD, VDDIO
+and VSS by name (`layout/lvs/pdk_diodevdd_2kv.report.json`). CI verifies the
+positive control with `layout/lvs/check_pdk_control.py`. The signoff manifest
+still cites the column report. Issue #523 tracks the redraw and the move of the
+cell and column comparisons to the PDK runset.
 DR-0034 (#196) made the secondary diode `Dp2` the same PDK subcircuit, adding one reference
 device per I/O unit. The cited whole-column report replays LVS against that regenerated
 reference (`environment.reference_sha256` is `12cdcc44…`), with 48 more reference devices
