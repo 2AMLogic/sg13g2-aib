@@ -8,6 +8,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-21
+
+- **Issue #564** (closed): sim/channel-eye: run PVT-FULL CH campaign with sampled-bit T-01 grade and cite under item 5
+- **Issue #567** (closed): Measure T-17 forwarded-clock duty-cycle distortion under TC loopback loading
+
 ### 2026-12-19
 
 - **PR #605**: refactor(pex): share link argument formatting and check its producer
@@ -587,8 +592,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - **PR #21**: fix: wire package.json test/check scripts to the real CI checks
 - **Issue #20** (closed): Wire package.json check:ci/test/lint placeholders to the real CI checks (stub theater)
-
-### 2026-10-21
-
-- **PR #17**: Bump Repo Skills 0.24.3 -> 0.24.7
 
