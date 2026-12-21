@@ -80,7 +80,8 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      For scale, the preceding stream had a 43.0 × 43.2 µm landing (about 22.3 fF by
      area, the figure behind the first-order sum below). The redrawn landing measures
      32.7 × 33.2 µm (M4/M5 1085.64 µm² on stream `bb8237d6…` and
-     on the subsequent TopMetal2 stack `f7d8fda0…`). This area estimate
+     on the subsequent TopMetal2 stack `f7d8fda0…`). Stream `bcaa6882…` retains
+     the M3/M4 footprint and expands M5 to 35.2 × 35.2 µm. This area estimate
      covers the bottom plate's contribution.
      The nominal M3 area coefficient in the v0.3.0 PDK's
      `ihp-sg13g2-extract.tech` is 11.994 aF/µm². Over bare substrate the
@@ -462,7 +463,7 @@ The drawn TX and RX units each contain two PDK `diodevdd_2kv` cells with
 the native three-terminal wiring. The opening measures 30 × 30 µm. The
 unit measures 55 × 100 µm and the abutted clock pair spans 110 µm. T-22
 meets 55 µm and T-23 meets 5500 µm², both at the target limit. These readings
-bind stream `f7d8fda0…`. The 48 candidate bond openings are offset in their
+bind stream `bcaa6882…`. The 48 candidate bond openings are offset in their
 mirrored cells. Their center spacings alternate between 64 and 46 µm
 (24 and 23 intervals respectively). The minimum edge clearance is 16 µm. [Measured dimensions](../../layout/stats/t22-t23.json)
 
@@ -475,10 +476,11 @@ and **11.analog met**.
 
 ### Pad stack and bonding
 
-The revised column connects a 34.4 × 34.4 µm TopMetal2 plate to each PAD
-through a TopVia2 array. The plate encloses Passiv by 2.20 µm on all four
-sides. The SG13G2 v0.3.0 Passiv, TopVia2 and TopMetal2 tables reported zero
-markers on the column with a test seal ring. [Foundry pad stack check](../../layout/README.md#foundry-pad-stack-check)
+Each 35.2 × 35.2 µm TopMetal2 plate carries dfpad recognition and encloses
+Passiv by 2.60 µm. Four perimeter rows connect the plate through 48 TopVia2
+cuts outside the opening. The maximum deck reports zero Slt.c.TM2, Pad.kR
+and Pad.gR markers. The modular Passiv, TopVia2, TopMetal2 and Pad tables
+reported zero markers on the test-ring copy. [Foundry pad stack check](../../layout/README.md#foundry-pad-stack-check)
 
 The 30 × 30 µm opening seats both promoted diodes in the cell and is
 smaller than the sibling I/O ring's 50 × 50 µm fallback. DR-0009 records

@@ -26,13 +26,16 @@ WIRE_OF = dict([(f"D{i}", i) for i in range(N_DATA)]
 
 
 def metal_clusters(ly, cell):
-    """Metal1..Metal3 conductivity (Via1/Via2 joined) of one cell, flattened, as a
-    LayoutToNetlist plus its layers. Devices are not recognised: this is wire connectivity."""
-    names = {"M1": (8, 0), "V1": (19, 0), "M2": (10, 0), "V2": (29, 0), "M3": (30, 0)}
+    """Extract the cell's interconnect from Metal1 through TopMetal2."""
+    stack = (("M1", 8), ("V1", 19), ("M2", 10), ("V2", 29), ("M3", 30),
+             ("V3", 49), ("M4", 50), ("V4", 66), ("M5", 67),
+             ("TV1", 125), ("TM1", 126), ("TV2", 133), ("TM2", 134))
     l2n = db.LayoutToNetlist(db.RecursiveShapeIterator(ly, cell, []))
-    r = {k: l2n.make_layer(ly.layer(*v), k) for k, v in names.items()}
-    for a, b in (("M1", "M1"), ("M1", "V1"), ("V1", "M2"), ("M2", "M2"), ("M2", "V2"), ("V2", "M3"), ("M3", "M3")):
-        l2n.connect(r[a], r[b])
+    r = {key: l2n.make_layer(ly.layer(number, 0), key) for key, number in stack}
+    for metal in ("M1", "M2", "M3", "M4", "M5", "TM1", "TM2"):
+        l2n.connect(r[metal])
+    for (lower, _), (upper, _) in zip(stack, stack[1:]):
+        l2n.connect(r[lower], r[upper])
     l2n.extract_netlist()
     return l2n, r
 
@@ -117,6 +120,22 @@ def main(path):
     for cn in ("aib_io_tx", "aib_io_rx", "aib_io_rx_inv"):
         cell = ly.cell(cn)
         l2n, r = metal_clusters(ly, cell)
+        # Pad.eR (7 um) is absent from the pinned decks. Measure only exits
+        # of the PAD net: unrelated rails can also cross the dfpad boundary.
+        marker = db.Region(cell.begin_shapes_rec(ly.layer(41, 0)))
+        pad_net = l2n.probe_net(r["M3"], db.DPoint(23, 71))
+        check(f"{cn}: M3 landing has a PAD conductor", pad_net is not None)
+        if pad_net is not None:
+            for key in ("M1", "M2", "M3", "M4", "M5", "TM1", "TM2"):
+                metal = l2n.shapes_of_net(pad_net, r[key], True)
+                exits = ((metal - marker).edges() & (metal & marker).edges()).merged()
+                narrow = [edge.length() for edge in exits.each()
+                          if edge.length() < round(7.0 / ly.dbu)]
+                # DR-0009 records one narrow M2 feed per unit and one TX M3 feed.
+                allowed = int(key == "M2" or (key == "M3" and cn == "aib_io_tx"))
+                check(f"{cn}: {key} Pad.eR exit-width regression",
+                      len(narrow) <= allowed and all(w >= round(0.30 / ly.dbu) for w in narrow),
+                      f"{len(narrow)} exits below 7 um")
         labels = label_clusters(ly, cell, l2n, r)
         multi = sorted("/".join(sorted(v)) for v in labels.values() if len(v) > 1)
         check(f"{cn}: no two differently labelled nets share a metal cluster", not multi, ",".join(multi))
@@ -230,6 +249,21 @@ def main(path):
           f"centre spacings {sorted(set(spacings))} um, minimum edge clearance "
           f"{min(clearances, default=0):g} um")
     tm2 = db.Region(column.begin_shapes_rec(ly.layer(134, 0))).merged()
+    marker = db.Region(column.begin_shapes_rec(ly.layer(41, 0))).merged()
+    check("aib_io_column: each TopMetal2 bond plate has matching dfpad recognition",
+          marker.count() == 2 * SLOTS and (marker ^ tm2).is_empty())
+    cuts = db.Region(column.begin_shapes_rec(ly.layer(133, 0)))
+    check("aib_io_column: no TopVia2 intersects a bond opening (Pad.kR)",
+          (cuts & openings).is_empty())
+    metal1_top = db.Region(column.begin_shapes_rec(ly.layer(126, 0)))
+    metal5 = db.Region(column.begin_shapes_rec(ly.layer(67, 0)))
+    # The manual specifies TopMetal1, the v0.3.0 maximum deck tests Metal5.
+    check("aib_io_column: both Pad.gR landing layers enclose TopVia2 inside dfpad by 1.40 um",
+          (cuts.sized(round(1.40 / ly.dbu)) - (marker & metal1_top & metal5)).is_empty())
+    active = db.Region(column.begin_shapes_rec(ly.layer(1, 0)))
+    check("aib_io_column: pad-to-Activ clearance stays at least the measured 3.42 um",
+          openings.separation_check(active, round(3.42 / ly.dbu)).is_empty(),
+          "(Pad.d1R recommends 11.20 um)")
     enclosure = round(PAS_C_ENCLOSURE_UM / ly.dbu)
     check("aib_io_column: TopMetal2 encloses every opening by at least 2.10 um",
           (openings.sized(enclosure) - tm2).is_empty())

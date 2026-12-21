@@ -6,7 +6,7 @@ KLayout 0.30.12. The digital comparison continues to use the curated SG13G2 deck
 ## Promoted pad with connected TopMetal2 (2026-12-21)
 
 Each row below reports a strict port match against the committed schematic-derived
-reference on stream `f7d8fda0…`. Device counts are after the runset's parallel-device
+reference on stream `bcaa6882…`. Device counts are after the runset's parallel-device
 combination. Every external port pairs with its own name.
 
 | Top | Matched devices | Physical diodevdd_2kv | Matched pins |
@@ -25,7 +25,7 @@ sources are `sg13_lv_nmos`, `sg13_lv_pmos`, `rppd` and `diodevdd_2kv`. The colum
 report pairs all 455 nets. Moving one clamp finger's gate to VDDIO in the negative
 control produces a mismatch and identifies that reference finger.
 
-Full report replay can differ across runs. On the preceding stream
+Full report replay can differ across runs. On the earlier stream
 (`bb8237d6…`), three consecutive
 `klt lvs --check aib_io_column.runset.report.json --rerun` runs returned 0, 3
 and 0. All three fresh comparisons returned `match`. The exit-3 run differed

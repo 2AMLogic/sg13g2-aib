@@ -41,7 +41,7 @@ DBU = 0.001
 LAY = dict(
     Activ=(1, 0), GatPoly=(5, 0), Cont=(6, 0), nSD=(7, 0), M1=(8, 0), Pas=(9, 0),
     M2=(10, 0), pSD=(14, 0), SalBlock=(28, 0), V2=(29, 0), M3=(30, 0), NWell=(31, 0),
-    Sub=(40, 0), V3=(49, 0), M4=(50, 0), V4=(66, 0), M5=(67, 0),
+    Sub=(40, 0), dfpad=(41, 0), V3=(49, 0), M4=(50, 0), V4=(66, 0), M5=(67, 0),
     Ext=(111, 0), TV1=(125, 0), TM1=(126, 0), PolyRes=(128, 0),
     TV2=(133, 0), TM2=(134, 0),
     V1=(19, 0), Bnd=(189, 0),
@@ -66,9 +66,8 @@ TRACK_ROWS = {"OE": 60, "PUN": 61, "PD": 62}  # TX shared control tracks (M3)
 
 # Pad (DR-0007: pad >= 30 um wide, no devices under it, cell beside the pad).
 PAD_OPEN = (8.0, 56.0, 38.0, 86.0)     # passivation opening, 30 x 30 um
-PAD_TM1 = (6.0, 54.0, 40.0, 88.0)      # lower plate, carries the PAD labels
-PAD_TM2 = (5.8, 53.8, 40.2, 88.2)      # 2.20 um enclosure of Passiv (Pas.c >= 2.10 um)
-PAD_PLATE = (6.5, 54.2, 39.2, 87.4)    # M3/M4/M5 landing under the pad stack
+PAD_UPPER = (5.4, 53.4, 40.6, 88.6)    # M5/TM1/TM2 and dfpad, 2.60 um beyond Passiv
+PAD_PLATE = (6.5, 54.2, 39.2, 87.4)    # M3/M4 landing under the pad stack
 
 
 def gx(i):
@@ -580,7 +579,7 @@ def rails_and_pad(ctx, router, tx):
                 ctx.anchor(net, 1, c, row)
     # Pad stack: M3/M4/M5 plates and via arrays up to the exposed TopMetal2.
     px0, py0, px1, py1 = PAD_PLATE
-    for lay in ("M3", "M4", "M5"):
+    for lay in ("M3", "M4"):
         d.rect(lay, px0, py0, px1, py1)
     def varray(layer, size, pitch):
         nx = int((px1 - px0 - 1.2) // pitch) + 1
@@ -593,11 +592,19 @@ def rails_and_pad(ctx, router, tx):
     varray("V3", 0.19, 1.2)
     varray("V4", 0.19, 1.2)
     varray("TV1", 0.42, 1.2)
-    varray("TV2", 0.90, 2.4)
-    d.rect("TM1", *PAD_TM1)
-    d.rect("TM2", *PAD_TM2)
+    # Pad.kR keeps each 0.90 um cut outside the bond opening. The four
+    # centered rows leave 0.25 um to Passiv and 1.45 um of metal enclosure.
+    x0, y0, x1, y1 = PAD_OPEN
+    for i in range(12):
+        offset = 1.80 + 2.4 * i
+        for x in (x0 - 0.70, x1 + 0.70):
+            d.rect_c("TV2", x, y0 + offset, 0.45)
+        for y in (y0 - 0.70, y1 + 0.70):
+            d.rect_c("TV2", x0 + offset, y, 0.45)
+    for layer in ("M5", "TM1", "TM2", "dfpad"):
+        d.rect(layer, *PAD_UPPER)
     d.rect("Pas", *PAD_OPEN)
-    d.text("TM1lbl", (PAD_TM1[0] + PAD_TM1[2]) / 2, (PAD_TM1[1] + PAD_TM1[3]) / 2, "PAD")
+    d.text("TM1lbl", (PAD_UPPER[0] + PAD_UPPER[2]) / 2, (PAD_UPPER[1] + PAD_UPPER[3]) / 2, "PAD")
     for c in range(NCOL):
         if px0 + 0.15 <= gx(c) <= px1 - 0.15:
             for r in range(ROW_HI, ROW_HI + 1):
@@ -753,6 +760,9 @@ def build_tx(ctx, router):
 
 def build_rx_inv(ctx, router):
     """The clock-pair unit: the committed inverter receiver as drawn before the #398 split."""
+    # Bring the clock RX pad feed under the M3 landing on M2. This places
+    # the Via2 inside the plate and removes the short M3 exit (Pad.fR).
+    wide_bus(ctx, router, "PAD", 0, col_of(3.6), col_of(6.8), ROW_HI, ROW_HI)
     dev = {n: (t, w, l, ng, nets) for n, t, w, l, ng, nets in RX_INV_DEVICES}
     add_pin(ctx, router, "DOUT", col_of(4.0), 0)
     x = 3.5
@@ -822,8 +832,8 @@ def slot_ports(d, slot, mirrored, pad_number, signal, signal_number):
     def numbered(net, index):
         return f"{net}${index}" if index else net
 
-    named_port(d, "TM1", local_x((PAD_TM1[0] + PAD_TM1[2]) / 2),
-               (PAD_TM1[1] + PAD_TM1[3]) / 2, numbered("PAD", pad_number))
+    named_port(d, "TM1", local_x((PAD_UPPER[0] + PAD_UPPER[2]) / 2),
+               (PAD_UPPER[1] + PAD_UPPER[3]) / 2, numbered("PAD", pad_number))
     named_port(d, "M2", local_x(gx(col_of(4.0))), 0.5, numbered(signal, signal_number))
 
 

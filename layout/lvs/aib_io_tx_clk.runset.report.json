@@ -410,7 +410,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "f7d8fda0c8fccf7340831e3b34ab9c6f1147acef1d52fd3bb07032bd05987aa9",
+    "layout_sha256": "bcaa68822e54e8378ec2733ec344f7f2eae1aab8f1f952442a774facd11a8317",
     "reference_sha256": "7faee5e4ccb46778ed369476d3e75bbd661f2caa22fffd18d22b364cfe87df45",
     "reference_netlist_closure": [
       {
@@ -433,7 +433,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:f7d8fda0c8fccf7340831e3b34ab9c6f1147acef1d52fd3bb07032bd05987aa9",
+      "content_hash": "sha256:bcaa68822e54e8378ec2733ec344f7f2eae1aab8f1f952442a774facd11a8317",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",
@@ -459,7 +459,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I10",
+      "layout": "\\$I9",
       "reference": "ATX/DP",
       "pin": false
     },
@@ -469,7 +469,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I9",
+      "layout": "\\$I10",
       "reference": "ATX/GP",
       "pin": false
     },
@@ -504,7 +504,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I20",
+      "layout": "\\$I19",
       "reference": "BTX/DP",
       "pin": false
     },
@@ -514,7 +514,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I19",
+      "layout": "\\$I20",
       "reference": "BTX/GP",
       "pin": false
     },

@@ -6,17 +6,20 @@ accepts only one evidence kind for it — a `klt pex` JSON report — and reject
 citation of any other kind, because a clean DRC or a pre-layout schematic sim says nothing
 about post-layout behaviour.
 
-## Connected TopMetal2 pad stack
+## Bond pads with perimeter TopVia2
 
-The four current extraction-only reports bind stream `f7d8fda0…`.
+The four current extraction-only reports bind stream `bcaa6882…`.
 They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
-[Current extraction record](records/20261221T152948Z/record.json)
+[Current extraction record](records/20261221T155625Z/record.json)
 
 The standalone `column_rail_probe.py --feeds end --patterns all_rise`
 replay matched all four netlist hashes. At TT, 1.2 V and 27 °C, all 20 lanes
-crossed and D0 led D19 by 847.84 ps against the 60 ps T-15 limit.
+crossed and D0 led D19 by 851.78 ps against the 60 ps T-15 limit.
+The preceding stack (`f7d8fda0…`) measured 847.84 ps in the same test.
+[Earlier extraction record](records/20261221T152948Z/record.json)
+
 T-15 and T-16 remediation is tracked separately.
 [Receive-skew follow-up](https://github.com/2AMLogic/sg13g2-aib/issues/609)
 
@@ -60,7 +63,7 @@ minimum was 0.6512 V and the TX VSS maximum was 0.1644 V. This run used klt
 From the repo root with the pinned PDK installed, this Bash example reads the GDS,
 label layers and pin lists from `benches/extraction.json`. The expected RX header
 has four pins and the TX header has seven. Their current netlist hashes start
-with `ac9eecec` and `865335e8`, respectively. [Extraction record](records/20261221T152948Z/record.json)
+with `f6302fd0` and `f7e025fb`, respectively. [Extraction record](records/20261221T155625Z/record.json)
 
 ```bash
 source sim/harness/env.sh

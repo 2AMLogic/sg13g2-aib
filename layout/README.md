@@ -21,6 +21,7 @@ in [`pnr/`](pnr/README.md).
 | `gen_io_column.py` | draws the stream from the design netlists and the PDK control primitive |
 | `aib_io_column.gds` | committed stream, written by the generator (no timestamps, byte-reproducible) |
 | `check_io_column.py` | structural checks: unit cell 55 x 100 um, column length, mirror symmetry about the column centre, gap-free abutment, no device shape under the pad opening |
+| `check_pad_drc.py` | runs the foundry maximum deck on the column and the pad-stack tables with a test seal ring |
 | `record_stats.py` | writes `stats/`: `klt stats` JSON per cell and `stats/t22-t23.json` |
 | `attest_item2.py` | runs the regenerate-and-check work, then writes `../signoff/attest/item2-analog.json` (and `item2-digital.json`) with `klt signoff --attest 2` |
 
@@ -82,7 +83,8 @@ TX column then the RX column).
 - **Length (DR-0007).** 20 data wires span 20 x 55 = 1100 um. The column is 24 slots =
   1320 um because it adds the two AIB spare wires (DR-0003) and the clk/clkb pair.
 - **Pad (DR-0007).** The 30 × 30 µm passivation opening exposes TopMetal2.
-  TopVia2 connects it to the TopMetal1 PAD plate over the M3–M5 landing.
+  Four perimeter rows of TopVia2 connect it to the TopMetal1 PAD plate over
+  the M3–M5 landing. The dfpad marker covers the TopMetal2 plate.
   Its center lies at x = 23 µm in an upright cell. The 48 wire-bond openings
   have alternating center spacings of 64 and 46 µm, giving 16 µm minimum
   edge clearance. T-22 measures the 55 µm cell abutment.
@@ -262,6 +264,7 @@ a re-run, never edit an old one. Each is cited under `3.analog` / `3.digital` in
 | `20261213T155248Z` | `drc_analog.json` | `aib_io_column.gds` (analog; regenerated for DR-0040 / #552 TX output-path metalization: widened M1 drain bars, multi-via `Rsp`/`Rsn` head straps, wide M2/M3 `DP`/`DN`/`PAD` buses in `aib_io_tx`) | clean, 0 violations |
 | `20261221T034641Z` | `drc_analog.json` | promoted primary and secondary PDK diodes, stream `bb8237d6…` | clean, 0 violations |
 | `20261221T152947Z` | `drc_analog.json` | connected TopMetal2 pad stack, stream `f7d8fda0…` | clean, 0 violations |
+| `20261221T155624Z` | `drc_analog.json` | recognized bond pads with perimeter TopVia2, stream `bcaa6882…` | clean, 0 curated violations |
 | `20261027T063033Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_datapath.gds` (digital; the pre-remap `aib_datapath` top, superseded by #247) | clean, 0 violations |
 | `20261201T014547Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` (digital; the DR-0024 wrapper with the T-05 remap, re-placed-and-routed for #247) | clean, 0 violations |
 | `20261212T011500Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` after the `dig_loop` port rename (#181) | clean, 0 violations |
@@ -272,33 +275,30 @@ The curated deck covers the generic base-layer rules. Pad (`Pad.*`), latch-up
 
 ### Foundry pad stack check
 
-SG13G2 v0.3.0 Pas.c requires 2.10 µm of TopMetal2 enclosure around passivation
-inside the seal ring. Each 34.4 × 34.4 µm plate gives 2.20 µm around the
-30 × 30 µm opening and connects to its PAD through a TopVia2 array. The
-structural checker tests all 48 openings for enclosure and individual
-connectivity to their TopMetal1 plates. The previous stream fails both
-checks. Removing TopVia2 from a scratch copy of the revised stream makes
-the connectivity check fail while enclosure still passes.
-[Foundry rule Pas.c](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/beol/5_27_passiv.drc#L42-L51)
+The SG13G2 v0.3.0 maximum deck ran in flat mode on the shipped column.
+The previous stream (`f7d8fda0…`) produced 48 Slt.c.TM2 markers. Marking
+only the old plates as dfpad cleared the width markers but exposed 6,912
+Pad.kR and 2,688 Pad.gR markers. On `bcaa6882…` all three counts are zero.
+The 35.2 µm square upper plates enclose Passiv by 2.60 µm. Each opening has
+12 TopVia2 cuts along each side, outside the bond footprint.
 
-KLayout 0.30.12 ran the foundry Passiv, TopVia2 and TopMetal2 tables in flat
-mode on scratch copies of the full column. A rectangular EdgeSeal on 39/0
-with inner and outer edges 30 µm and 40 µm beyond the column bounding box
-activates the seal-ring condition. The previous stream reported 48 Pas.c
-markers. The revised stream reported zero markers across the three tables.
-The test ring exercises Pas.c on all openings. Full-die foundry DRC and shuttle
-assembly qualification remain open. [Run inputs and marker counts](records/20261221T152947Z/pad_stack_pdk_drc.json)
+The maximum run still reports 336 Pad.d1R markers and 11,760 markers in
+total. The modular Passiv, TopVia2, TopMetal2 and Pad tables reported zero
+markers on a scratch copy with a test EdgeSeal (39/0) 30–40 µm outside the
+column. This ring activates Pas.c. The structural check also measures PAD-net
+exit widths, verifies dfpad coverage and tests individual pad connectivity.
+DR-0009 records the remaining spacing, exit-width and packaging limits.
+[Foundry marker counts](records/20261221T155624Z/pad_stack_pdk_drc.json) ·
+[Shuttle bonding geometry](../spec/decisions/0009-test-configuration-and-loopbacks.md#shuttle-bonding-geometry)
 
-To replay, add the same EdgeSeal to a scratch `sealed.gds` and use the
-runset from the PDK pinned in `sim/pdk.json`:
+Replay from the repository root with the PDK pinned in `sim/pdk.json`
+and the KLayout 0.30.12 application:
 
 ```bash
 source sim/harness/env.sh
-drc="$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/ihp-sg13g2.drc"
-klayout -b -r "$drc" -rd input=sealed.gds -rd topcell=aib_io_column \
-  -rd report=pad-stack.lyrdb -rd run_mode=flat -rd 'tables=passiv topvia2 topmetal2' \
-  -rd no_feol=true -rd no_beol=true -rd no_offgrid=true -rd no_angle=true \
-  -rd no_pin=true -rd no_forbidden=true
+tool=(uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" --with klayout==0.30.14)
+"${tool[@]}" python -I layout/check_io_column.py
+"${tool[@]}" python -I layout/check_pad_drc.py
 ```
 
 ### Earlier layout checks
