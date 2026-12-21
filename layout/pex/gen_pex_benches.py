@@ -926,30 +926,26 @@ def link_request(name: str) -> dict:
 def request(top: str) -> dict:
     """The `klt sim` request `klt pex` re-runs against both netlists.
 
+    Only the bench name and this leg's subset of the item 5 steps and top-level
+    measurements are stated here. The envelope -- model staging, the
+    nonconvergence diagnostic policy, timeout, artifact retention, OSDI preload
+    and batch routing -- is `dc.request`'s own, so a corner is graded under the
+    same policy here as under 5.analog, and a change to that policy is made
+    once. `tops or None` keeps the `measurements` key out of a leg that carries
+    no top-level measurement (both TX legs).
+
     `osdi_preload` keeps the portable `$PDK_ROOT/...` spelling every committed
     request under sim/ uses. Per layout/pex/README.md, defect 1
     (2AMLogic/klayout-tools#5492), `klt pex` drops `options.osdi_preload` from
     the decks it drives when no backend is named: it resolves one from
     `$KLT_SIM_BACKEND` and then still runs the local ngspice. This request
-    always states its `backend`, so the campaign never takes that path; no
-    absolute-path copy is committed here and none is rewritten at run time.
+    always states its `backend` (`dc.request` sets it, and
+    test_pex_benches.py checks it on every leg), so the campaign never takes
+    that path; no absolute-path copy is committed here and none is rewritten
+    at run time.
     """
     steps, tops = leg_steps(top)
-    r = {"engine": "ngspice",
-         "netlist": f"tb_dc_static_{top}.cir",
-         "models": {"pdk": "ihp-sg13g2", "lib": dc.LIBM},
-         "corners": dc.corners(),
-         "analysis_steps": steps}
-    if tops:
-        r["measurements"] = tops
-    r["options"] = {"stage_model_inputs": True,
-                    "fail_on_diagnostic": ["nonconvergence"],
-                    "timeout_s": 60,
-                    "keep_artifacts": False,
-                    "osdi_preload": pvt_full.osdi_preload()}
-    r["backend"] = "batch"
-    r["batch"] = {"capacity_wait_s": dc.CAPACITY_WAIT_S}
-    return r
+    return dc.request(f"tb_dc_static_{top}.cir", steps, top=tops or None)
 
 
 def label_layers() -> dict:
