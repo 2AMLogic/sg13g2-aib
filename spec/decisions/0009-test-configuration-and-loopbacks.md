@@ -30,6 +30,20 @@ configuration the spec relies on for TC claims about the cell (T-13, T-14, T-19,
 T-20). It cannot show an analog eye (no pin to probe), so its observable is an error
 count against sampling phase, supply and temperature.
 
+## Shuttle bonding geometry
+
+The candidate column for L2 has 30 × 30 µm passivation openings on connected
+TopMetal2 plates, with alternating 46 and 64 µm center spacings and 16 µm
+minimum opening edge clearance. The cell abutment pitch is 55 µm. The
+SG13G2 v0.3.0 Pas.c check covers the enclosure of the openings.
+[Pad stack and check](../../layout/README.md#foundry-pad-stack-check)
+
+L2 bonding remains open. The [SG13G2 layout rules, §6.9](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.doc/doc/SG13G2_os_layout_rules.pdf)
+give recommended pad geometry. The shuttle assembly provider's bonding
+process and limits for opening width, center pitch, and clearance to the
+seal ring still need confirmation for this die. Finalize that geometry
+against the provider's limits before releasing an L2 bond map.
+
 ## Decision
 
 Define L1 (on-die) and L2 (wire-bond) as in `test-configuration.md`, with the

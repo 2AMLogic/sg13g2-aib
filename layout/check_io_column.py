@@ -14,6 +14,7 @@ import klayout.db as db
 PITCH, DEPTH, SLOTS = 55.0, 100.0, 24
 DEVICE_LAYERS = [(1, 0), (5, 0), (6, 0), (8, 0), (31, 0), (14, 0)]
 PAD_OPEN = (8.0, 56.0, 38.0, 86.0)
+PAS_C_ENCLOSURE_UM = 2.10  # SG13G2 v0.3.0, rule Pas.c
 RAIL_LABELS = ("VSS", "VDDIO")
 # Column slot labels (TM1lbl, 126/1), one per slot: `<role>_<wire>`. DR-0016 numbers the wires
 # 0..21 -- data bits 0..19 on wires 0..19, the two spares as wires 20, 21.
@@ -219,7 +220,8 @@ def main(path):
               f"(DR-0016 two-wire shift)", wires in (rng, rng[::-1]), str(wires))
     # T-22 uses the cell bounding box. The bond-pad openings on mirrored
     # slots have their own centre spacing and Pad.bR edge clearance (DR-0007).
-    openings = db.Region(ly.cell("aib_io_column").begin_shapes_rec(ly.layer(9, 0)))
+    column = ly.cell("aib_io_column")
+    openings = db.Region(column.begin_shapes_rec(ly.layer(9, 0)))
     boxes = sorted((p.bbox() for p in openings.each()), key=lambda b: b.left)
     spacings = [(b.center().x - a.center().x) * ly.dbu for a, b in zip(boxes, boxes[1:])]
     clearances = [(b.left - a.right) * ly.dbu for a, b in zip(boxes, boxes[1:])]
@@ -227,6 +229,36 @@ def main(path):
           len(boxes) == 2 * SLOTS and min(clearances, default=0) >= 8.4,
           f"centre spacings {sorted(set(spacings))} um, minimum edge clearance "
           f"{min(clearances, default=0):g} um")
+    tm2 = db.Region(column.begin_shapes_rec(ly.layer(134, 0))).merged()
+    enclosure = round(PAS_C_ENCLOSURE_UM / ly.dbu)
+    check("aib_io_column: TopMetal2 encloses every opening by at least 2.10 um",
+          (openings.sized(enclosure) - tm2).is_empty())
+
+    # For each opening, probe both plates at the PAD label location. Connecting
+    # through TopVia2 must reach one distinct PAD conductor per slot.
+    l2n = db.LayoutToNetlist(db.RecursiveShapeIterator(ly, column, []))
+    tm1 = l2n.make_layer(ly.layer(126, 0), "TopMetal1")
+    tv2 = l2n.make_layer(ly.layer(133, 0), "TopVia2")
+    tm2 = l2n.make_layer(ly.layer(134, 0), "TopMetal2")
+    l2n.connect(tm1)
+    l2n.connect(tv2)
+    l2n.connect(tm2)
+    l2n.connect(tm1, tv2)
+    l2n.connect(tv2, tm2)
+    l2n.extract_netlist()
+    pad_clusters = set()
+    for opening in boxes:
+        center = opening.center().to_dtype(ly.dbu)
+        lower = l2n.probe_net(tm1, center)
+        upper = l2n.probe_net(tm2, center)
+        if lower is None or upper is None:
+            continue
+        lower_key = (lower.circuit().name, lower.cluster_id)
+        upper_key = (upper.circuit().name, upper.cluster_id)
+        if lower_key == upper_key:
+            pad_clusters.add(upper_key)
+    check("aib_io_column: every TopMetal2 pad connects to its own TopMetal1 PAD plate",
+          len(pad_clusters) == 2 * SLOTS, f"{len(pad_clusters)} connected pads")
     return 0 if ok else 1
 
 

@@ -43,6 +43,7 @@ LAY = dict(
     M2=(10, 0), pSD=(14, 0), SalBlock=(28, 0), V2=(29, 0), M3=(30, 0), NWell=(31, 0),
     Sub=(40, 0), V3=(49, 0), M4=(50, 0), V4=(66, 0), M5=(67, 0),
     Ext=(111, 0), TV1=(125, 0), TM1=(126, 0), PolyRes=(128, 0),
+    TV2=(133, 0), TM2=(134, 0),
     V1=(19, 0), Bnd=(189, 0),
     M2lbl=(10, 25), M3lbl=(30, 25), TM1lbl=(126, 25), SlotText=(126, 1),
     M2pin=(10, 2), M3pin=(30, 2), TM1pin=(126, 2),
@@ -65,7 +66,8 @@ TRACK_ROWS = {"OE": 60, "PUN": 61, "PD": 62}  # TX shared control tracks (M3)
 
 # Pad (DR-0007: pad >= 30 um wide, no devices under it, cell beside the pad).
 PAD_OPEN = (8.0, 56.0, 38.0, 86.0)     # passivation opening, 30 x 30 um
-PAD_TM1 = (6.0, 54.0, 40.0, 88.0)      # topmost metal, 2 um overlap
+PAD_TM1 = (6.0, 54.0, 40.0, 88.0)      # lower plate, carries the PAD labels
+PAD_TM2 = (5.8, 53.8, 40.2, 88.2)      # 2.20 um enclosure of Passiv (Pas.c >= 2.10 um)
 PAD_PLATE = (6.5, 54.2, 39.2, 87.4)    # M3/M4/M5 landing under the pad stack
 
 
@@ -576,7 +578,7 @@ def rails_and_pad(ctx, router, tx):
             for c in range(NCOL):
                 router.own(net, 1, c, row)
                 ctx.anchor(net, 1, c, row)
-    # Pad stack: M3/M4/M5 plates, via arrays, TopVia1, TopMetal1, passivation opening.
+    # Pad stack: M3/M4/M5 plates and via arrays up to the exposed TopMetal2.
     px0, py0, px1, py1 = PAD_PLATE
     for lay in ("M3", "M4", "M5"):
         d.rect(lay, px0, py0, px1, py1)
@@ -591,7 +593,9 @@ def rails_and_pad(ctx, router, tx):
     varray("V3", 0.19, 1.2)
     varray("V4", 0.19, 1.2)
     varray("TV1", 0.42, 1.2)
+    varray("TV2", 0.90, 2.4)
     d.rect("TM1", *PAD_TM1)
+    d.rect("TM2", *PAD_TM2)
     d.rect("Pas", *PAD_OPEN)
     d.text("TM1lbl", (PAD_TM1[0] + PAD_TM1[2]) / 2, (PAD_TM1[1] + PAD_TM1[3]) / 2, "PAD")
     for c in range(NCOL):

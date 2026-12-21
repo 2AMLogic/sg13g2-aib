@@ -79,7 +79,9 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      Each clock RX pin drives a different input and needs its own bias and PVT sweep.
      For scale, the preceding stream had a 43.0 × 43.2 µm landing (about 22.3 fF by
      area, the figure behind the first-order sum below). The redrawn landing measures
-     32.7 × 33.2 µm (M4/M5 1085.64 µm² on stream `bb8237d6…`).
+     32.7 × 33.2 µm (M4/M5 1085.64 µm² on stream `bb8237d6…` and
+     on the subsequent TopMetal2 stack `f7d8fda0…`). This area estimate
+     covers the bottom plate's contribution.
      The nominal M3 area coefficient in the v0.3.0 PDK's
      `ihp-sg13g2-extract.tech` is 11.994 aF/µm². Over bare substrate the
      redrawn bottom plate alone contributes about 13.0 fF by area
@@ -460,7 +462,7 @@ The drawn TX and RX units each contain two PDK `diodevdd_2kv` cells with
 the native three-terminal wiring. The opening measures 30 × 30 µm. The
 unit measures 55 × 100 µm and the abutted clock pair spans 110 µm. T-22
 meets 55 µm and T-23 meets 5500 µm², both at the target limit. These readings
-bind stream `bb8237d6…`. The 48 wire-bond openings are offset in their
+bind stream `f7d8fda0…`. The 48 candidate bond openings are offset in their
 mirrored cells. Their center spacings alternate between 64 and 46 µm
 (24 and 23 intervals respectively). The minimum edge clearance is 16 µm. [Measured dimensions](../../layout/stats/t22-t23.json)
 
@@ -470,24 +472,18 @@ pins. The clamp-gate and PAD/VSS label-swap controls both mismatch. The
 0.10.9 LVS producer independently counts all 96 native diode cards in the
 reference source. Re-grading with the pinned klt 0.10.0 gives **4.analog met**
 and **11.analog met**.
-### Pad opening departures (EE-key F2, F3)
 
-- **TopMetal1 enclosure of the opening.** TopMetal1 (6,54)–(40,88) encloses the
-  passivation opening (8,56)–(38,86) by exactly 2.00 µm on each side. No rule in
-  the curated deck checks this: it carries no `Pad.*` rule and none on layer 9/0. The only
-  sourced SG13G2 figure in the sibling family is `sg13g2-io-ring` CELL.4, which cites
-  `Pas.c` ≥ 2.10 µm enclosure of Passiv. This redraw is **0.10 µm under that figure**, and
-  this record cites no rule that makes 2.00 µm legal for a TopMetal1 pad. The enclosure is
-  an unverified design choice. Resolving it means either citing the governing PDK rule
-  or growing TopMetal1, which regenerates the stream and every binding report. It is
-  left open rather than patched here.
-- **Opening size and pad stack.** The opening drops from 40 × 40 to 30 × 30 µm to seat the
-  two promoted diodes. That is below `sg13g2-io-ring`'s fallback (50 × 50 µm, target
-  60 × 60 µm) on the same PDK, and the pad sits on TopMetal1 rather than the PDK's
-  TopMetal2 pad stack. DR-0007's 30 µm is the PDK's recommended minimum, not a target.
-  This is a recorded departure. No bond process is validated for a 30 µm opening here, and
-  DR-0009, which owns shuttle pad geometry, is not updated by this PR. Reconciling the
-  opening with DR-0009 and the shuttle's bonding requirements is open.
+### Pad stack and bonding
+
+The revised column connects a 34.4 × 34.4 µm TopMetal2 plate to each PAD
+through a TopVia2 array. The plate encloses Passiv by 2.20 µm on all four
+sides. The SG13G2 v0.3.0 Passiv, TopVia2 and TopMetal2 tables reported zero
+markers on the column with a test seal ring. [Foundry pad stack check](../../layout/README.md#foundry-pad-stack-check)
+
+The 30 × 30 µm opening seats both promoted diodes in the cell and is
+smaller than the sibling I/O ring's 50 × 50 µm fallback. DR-0009 records
+the geometry and the open shuttle assembly limits.
+[Shuttle bonding geometry](0009-test-configuration-and-loopbacks.md#shuttle-bonding-geometry)
 
 The T-24 limit is 100 fF. The curated
 PEX deck omits the physical ESD devices, so the redraw has no total-pin

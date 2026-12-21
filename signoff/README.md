@@ -354,7 +354,7 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 The four extraction-only reports on stream `bb8237d6…` give `nothing_checked`
 because they have no delta rows. The curated deck omits the two pad diodes per
-unit. Total pad capacitance remains open on #551. [Redraw extraction record](../layout/pex/records/20261221T034702Z/record.json)
+unit. Total pad capacitance remains open on #551. [Current extraction record](../layout/pex/records/20261221T152948Z/record.json)
 
 ### Archived 45-corner campaigns on DR-0040
 

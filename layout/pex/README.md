@@ -6,7 +6,21 @@ accepts only one evidence kind for it — a `klt pex` JSON report — and reject
 citation of any other kind, because a clean DRC or a pre-layout schematic sim says nothing
 about post-layout behaviour.
 
-## Promoted pad on the December 21 redraw
+## Connected TopMetal2 pad stack
+
+The four current extraction-only reports bind stream `f7d8fda0…`.
+They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
+The curated deck omits both three-terminal ESD diodes per unit. These
+reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
+[Current extraction record](records/20261221T152948Z/record.json)
+
+The standalone `column_rail_probe.py --feeds end --patterns all_rise`
+replay matched all four netlist hashes. At TT, 1.2 V and 27 °C, all 20 lanes
+crossed and D0 led D19 by 847.84 ps against the 60 ps T-15 limit.
+T-15 and T-16 remediation is tracked separately.
+[Receive-skew follow-up](https://github.com/2AMLogic/sg13g2-aib/issues/609)
+
+## Promoted pad before the TopMetal2 stack
 
 The four extraction-only reports bind the promoted stream (`bb8237d6…`).
 The curated deck extracts 50 devices from data RX, 136 from data TX, 80 from
@@ -41,12 +55,12 @@ D19 last, 833.75 ps apart against the 60 ps T-15 budget. At D19 the TX VDDIO
 minimum was 0.6512 V and the TX VSS maximum was 0.1644 V. This run used klt
 0.10.0, KLayout 0.30.14 and ngspice-47. [Column campaign tracker](https://github.com/2AMLogic/sg13g2-aib/issues/541)
 
-### Replay the December 21 data-cell extractions
+### Replay the current data-cell extractions
 
 From the repo root with the pinned PDK installed, this Bash example reads the GDS,
 label layers and pin lists from `benches/extraction.json`. The expected RX header
-has four pins and the TX header has seven. Their December 21 netlist hashes start
-with `5632286c` and `30a91eeb`, respectively. [Extraction record](records/20261221T034702Z/record.json)
+has four pins and the TX header has seven. Their current netlist hashes start
+with `ac9eecec` and `865335e8`, respectively. [Extraction record](records/20261221T152948Z/record.json)
 
 ```bash
 source sim/harness/env.sh
