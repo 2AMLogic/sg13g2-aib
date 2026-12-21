@@ -13,7 +13,7 @@ import klayout.db as db
 
 PITCH, DEPTH, SLOTS = 55.0, 100.0, 24
 DEVICE_LAYERS = [(1, 0), (5, 0), (6, 0), (8, 0), (31, 0), (14, 0)]
-PAD_OPEN = (7.5, 56.0, 47.5, 96.0)
+PAD_OPEN = (8.0, 56.0, 38.0, 86.0)
 RAIL_LABELS = ("VSS", "VDDIO")
 # Column slot labels (TM1lbl, 126/1), one per slot: `<role>_<wire>`. DR-0016 numbers the wires
 # 0..21 -- data bits 0..19 on wires 0..19, the two spares as wires 20, 21.
@@ -45,7 +45,7 @@ def cluster_at(l2n, r, x, y):
 def label_clusters(ly, cell, l2n, r):
     """{cluster id: set of label strings} for the Metal2/Metal3 label purposes, whatever net they name."""
     out = {}
-    for layer, key in (((10, 1), "M2"), ((30, 1), "M3")):
+    for layer, key in (((10, 25), "M2"), ((30, 25), "M3")):
         idx = ly.find_layer(*layer)
         if idx is None:
             continue
@@ -99,13 +99,17 @@ def main(path):
         bb = ly.cell(cn).dbbox()
         check(f"{cn} bbox is {PITCH} x {DEPTH} um", (bb.width(), bb.height()) == (PITCH, DEPTH), str(bb))
         check(f"{cn} area per wire <= 5500 um2", bb.width() * bb.height() <= 5500.0)
+        opening = db.Region(ly.cell(cn).begin_shapes_rec(ly.layer(9, 0)))
+        expected = db.Region(db.Box(*[round(v * k) for v in PAD_OPEN]))
+        check(f"{cn}: 30 x 30 um passivation opening at the specified landing",
+              (opening ^ expected).is_empty())
         # No device layer shape under the pad opening (DR-0007, Pad.jR).
         for li in DEVICE_LAYERS:
             idx = ly.find_layer(*li)
             if idx is None:
                 continue
             reg = db.Region(ly.cell(cn).begin_shapes_rec(idx))
-            under = reg & db.Region(db.Box(*[int(v * k) for v in PAD_OPEN]))
+            under = reg & opening
             check(f"{cn}: nothing on layer {li[0]}/{li[1]} under the pad opening", under.is_empty())
     # Wire connectivity of the unit cells, including the shapes no label names (a short between
     # an unlabelled terminal and a rail is invisible to a check that walks labelled nets only).
@@ -143,15 +147,29 @@ def main(path):
                   len(divider) == 2 and all(None not in e for e in divider)
                   and len(vdd) == 1 and len(vss) == 1 and len(mids) == 1,
                   f"{len(divider)} legs")
-        bad = []
-        recog = db.Region(cell.begin_shapes_rec(ly.find_layer(99, 31)))
-        for poly in recog.each():
-            bx = poly.bbox()
-            cx, cy, h = bx.center().x * ly.dbu, bx.center().y * ly.dbu, bx.width() * ly.dbu / 2
-            plate, ring = cluster_at(l2n, r, cx, cy), cluster_at(l2n, r, cx, cy + h + 0.65)
-            if plate is None or ring is None or plate == ring:
-                bad.append(f"({cx:.2f},{cy:.2f})")
-        check(f"{cn}: each diode's plate and tie ring are on separate metal clusters", not bad, " ".join(bad))
+        esd = [inst for inst in cell.each_inst() if inst.cell.name == "diodevdd_2kv"]
+        check(f"{cn}: two physical diodevdd_2kv instances", len(esd) == 2)
+        anodes = set()
+        for inst in esd:
+            clusters = {}
+            for pin in inst.cell.each_shape(ly.layer(63, 0)):
+                if not pin.is_text() or pin.text.string not in {"PAD", "VDD", "VSS"}:
+                    continue
+                t = pin.text.transformed(inst.trans)
+                layer = "M1" if t.string == "VSS" else "M2"
+                net = l2n.probe_net(r[layer], db.DPoint(t.x * ly.dbu, t.y * ly.dbu))
+                clusters[t.string] = None if net is None else net.cluster_id
+            check(f"{cn}: diode {inst.trans} has separate anode and supply terminals",
+                  set(clusters) == {"PAD", "VDD", "VSS"} and len(set(clusters.values())) == 3
+                  and None not in clusters.values()
+                  and labels.get(clusters["VDD"]) == {"VDDIO"}
+                  and labels.get(clusters["VSS"]) == {"VSS"})
+            anodes.add(clusters.get("PAD"))
+        esd_res = [poly.bbox() for poly in res.each() if poly.bbox().height() == 2000]
+        check(f"{cn}: diode anodes land on opposite sides of Resd", len(esd_res) == 1
+              and anodes == {cluster_at(l2n, r, x, esd_res[0].center().y * ly.dbu)
+                             for x in (esd_res[0].left * ly.dbu - 0.28,
+                                       esd_res[0].right * ly.dbu + 0.28)})
     for col in ("aib_io_column_tx", "aib_io_column_rx"):
         c = ly.cell(col)
         bb = c.dbbox()
@@ -161,7 +179,7 @@ def main(path):
         bad = []
         for li in ly.layer_indexes():
             info = ly.get_info(li)
-            if info.layer == 63 or info.datatype == 1:   # text / label purposes name positions
+            if info.layer == 63 or info.datatype in (1, 25):   # text / label purposes name positions
                 continue
             reg = db.Region(c.begin_shapes_rec(li))
             # mirror about the vertical centre line: x -> 2*cx - x
@@ -199,6 +217,16 @@ def main(path):
         rng = list(range(N_DATA + N_SPARE))
         check(f"{col}: wires 0..{N_DATA + N_SPARE - 1} run monotonically along the column "
               f"(DR-0016 two-wire shift)", wires in (rng, rng[::-1]), str(wires))
+    # T-22 uses the cell bounding box. The bond-pad openings on mirrored
+    # slots have their own centre spacing and Pad.bR edge clearance (DR-0007).
+    openings = db.Region(ly.cell("aib_io_column").begin_shapes_rec(ly.layer(9, 0)))
+    boxes = sorted((p.bbox() for p in openings.each()), key=lambda b: b.left)
+    spacings = [(b.center().x - a.center().x) * ly.dbu for a, b in zip(boxes, boxes[1:])]
+    clearances = [(b.left - a.right) * ly.dbu for a, b in zip(boxes, boxes[1:])]
+    check("aib_io_column: one bond-pad opening per slot and at least 8.4 um between edges",
+          len(boxes) == 2 * SLOTS and min(clearances, default=0) >= 8.4,
+          f"centre spacings {sorted(set(spacings))} um, minimum edge clearance "
+          f"{min(clearances, default=0):g} um")
     return 0 if ok else 1
 
 

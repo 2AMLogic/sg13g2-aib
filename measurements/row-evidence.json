@@ -2,7 +2,6 @@
   "schema_version": 1,
   "note": "Maps spec rows (spec/target-spec.md, T-01..T-30) to committed records. The historical_records list identifies results for superseded designs. They are displayed with their values and sources. Entries marked supporting_only are displayed without grading the row. A row without current evidence reads not-yet-measured. Every (record, row) pair signoff/block-manifest.json cites under evidence.\"5.analog\" and evidence.\"6.analog\" must be graded here by an entry citing a file in that same record directory; the generator fails when one is missing, so the manifest is the list of which rows have a record and this file is how each is graded. A row may carry extra entries the manifest does not cite. Grade a row from every record cited for it: one failing record fails the row. Prefer the record's own per-row digest (rows.json, yield.json) over the raw klt sim envelope when the record has one. An entry graded only on a `fail` count passes a row the record merely `reported` (no limits), so grade the record's own `verdict` alongside it. Never edit a spec target to make a row pass. Fields: record (repo path), field (dotted path; [name=X] picks a list item by its name), op (>= <= ==), value or value_field (sibling field of the same record), corner, scope (CH, TC, BOTH or n/a), basis (what the number is), note.",
   "historical_records": [
-    "layout/stats/t22-t23.json",
     "sim/channel-eye/records/20261110T083756Z-tc/rows.json",
     "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
     "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -1047,7 +1046,7 @@
         "corner": "n/a (geometric)",
         "scope": "BOTH",
         "basis": "layout-measured, klt stats bounding box width of the drawn aib_io_tx unit cell, pad included, um",
-        "note": "Historical antenna-diode GDS. The drawn TX unit is 55 um wide and the abutted pair is 110 um wide. Pitch of the diodevdd_2kv layout awaits redraw, clean LVS and a fresh measurement in #435."
+        "note": "The promoted pad measures 55 µm per wire in both the TX unit and the abutted pair. The 48-unit column passes LVS."
       },
       {
         "record": "layout/stats/t22-t23.json",
@@ -1057,7 +1056,7 @@
         "corner": "n/a (geometric)",
         "scope": "BOTH",
         "basis": "layout-measured, half the klt stats bounding box width of the abutted aib_io_tx_clk pair, um",
-        "note": "Historical antenna-diode GDS. The drawn TX unit is 55 um wide and the abutted pair is 110 um wide. Pitch of the diodevdd_2kv layout awaits redraw, clean LVS and a fresh measurement in #435."
+        "note": "The promoted pad measures 55 µm per wire in both the TX unit and the abutted pair. The 48-unit column passes LVS."
       }
     ],
     "T-23": [
@@ -1069,7 +1068,7 @@
         "corner": "n/a (geometric)",
         "scope": "BOTH",
         "basis": "layout-measured, klt stats bounding box area of the drawn aib_io_tx unit cell (55 x 100 um), pad included, um2",
-        "note": "Historical antenna-diode GDS. The drawn TX unit occupies 5500 um2, at the limit. Area of the diodevdd_2kv layout awaits redraw, clean LVS and a fresh measurement in #435."
+        "note": "The 55 × 100 µm unit includes the landing and both physical diodevdd_2kv devices. It meets the area limit with zero margin."
       }
     ],
     "T-25": [

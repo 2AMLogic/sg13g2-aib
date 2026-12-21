@@ -396,6 +396,22 @@ def main() -> int:
     record = HERE / "records" / DELTA_RECORD
     legs = dt.load(record)
     gds = "sha256:" + hashlib.sha256((ROOT / "layout/aib_io_column.gds").read_bytes()).hexdigest()
+    # Keep the DR-0040 campaign pinned to its own stream after the redraw.
+    dr0040_gds = "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08"
+    manifest = json.loads((ROOT / "signoff/block-manifest.json").read_text())
+    redraw = HERE / "records/20261221T034702Z"
+    redraw_record = json.loads((redraw / "record.json").read_text())
+    check("the redrawn extraction covers all four I/O tops",
+          set(redraw_record["reports"])
+          == {f"{top}.extract.report.json" for top in g.EXTRACT_TOPS})
+    for name in redraw_record["reports"]:
+        report = json.loads((redraw / name).read_text())
+        check(f"{name}: redraw extraction and record identify the same stream",
+              report["provenance"]["input"]["content_hash"] == "sha256:" + redraw_record["layout_sha256"])
+    for entry in manifest["evidence"]["7.analog"]:
+        cited = json.loads((ROOT / entry["file"]).read_text())
+        check(f"{entry['file']}: cited PEX evidence binds the shipped stream",
+              cited["provenance"]["input"]["content_hash"] == entry["content_hash"] == gds)
     prev_gds = "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
     for top, leg in legs.items():
         report = leg["report"]
@@ -408,8 +424,8 @@ def main() -> int:
               f"{report['errored']} error rows")
         check(f"{top}: every device body on a DC bias path",
               report["body_bias"]["status"] == "biased", report["body_bias"]["status"])
-        check(f"{top}: the campaign ran on the shipped stream",
-              report["provenance"]["input"]["content_hash"] == gds,
+        check(f"{top}: DR-0040 delta campaign binds its archived stream",
+              report["provenance"]["input"]["content_hash"] == dr0040_gds,
               report["provenance"]["input"]["content_hash"])
         check(f"{top}: ran on the batch fleet with a matching runner",
               all(j.get("runner_compatibility") == "match" and j.get("job_id")
@@ -454,8 +470,8 @@ def main() -> int:
         check(f"{top}: no leg left unfinished", report["unfinished"] == [], report["unfinished"])
         check(f"{top}: every device body on a DC bias path",
               report["body_bias"]["status"] == "biased", report["body_bias"]["status"])
-        check(f"{top}: the campaign ran on the shipped stream",
-              report["provenance"]["input"]["content_hash"] == gds,
+        check(f"{top}: DR-0040 delta campaign binds its archived stream",
+              report["provenance"]["input"]["content_hash"] == dr0040_gds,
               report["provenance"]["input"]["content_hash"])
         check(f"{top}: ran on the batch fleet with a matching runner",
               all(j.get("runner_compatibility") == "match" and j.get("job_id")

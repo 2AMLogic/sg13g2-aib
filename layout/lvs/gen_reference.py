@@ -17,14 +17,10 @@ Assembly (mirrors layout/README.md "Assembly choice"): the bond pad is the PAD o
 TX: driver output on PAD, PADI left on the secondary diodes and Mn2 only. RX: receiver input
 on PADI, behind the series resistor.
 
-For devices supported by klt's sg13g2 deck, the reference uses its extracted forms: MOS class nfet/pfet, one device per gate
-finger (design netlists carry the total w, so a finger is w/ng; klt extract also emits fingers), rppd as the 3-terminal
-bulk-bearing X card klt extracts (R value from the SG13G2 symbol; klt lvs does not compare it), dantenna/dpantenna as D with A = w*l, P = 2(w+l).
-
-diodevdd_2kv has two forms. The cell references (dialect "klt", engine klayout) keep two simulation-model placeholder cards:
-that engine's reader takes no three-terminal D card and its deck recognises no ESD device (#523). The PDK's own LVS dialect
-(dialect "pdk", engine klayout-runset on the PDK's sg13g2.lvs) is one three-terminal device, B E C, on the X card's own nodes.
-The positive control pdk_diodevdd_2kv.ref.spice is aib_pad_esd's XDp1 alone in that dialect.
+The analog references use the SG13G2 PDK runset dialect. MOS widths are
+per finger (the design netlists give total width), rppd has three terminals,
+and each diodevdd_2kv is one three-terminal device (B E C). The positive
+control pdk_diodevdd_2kv.ref.spice uses the same card for XDp1 alone.
 
 From the repo root:
     python3 -I layout/lvs/gen_reference.py [--check]
@@ -43,9 +39,6 @@ PNR_V = os.path.join(ROOT, "layout", "pnr", ".klt", "place-and-route", "aib_chan
 SOURCES = ["aib_pad_esd", "aib_tx_data", "aib_rx_data", "aib_rx_inv", "aib_tx_clk", "aib_rx_clk"]
 CLK_DIN = ("DIN", "DIN$1")      # the DIN label that shares a unit with PAD, PAD$1 in the drawn tx pair
 CLK_DOUT = ("DOUT$1", "DOUT")    # same for the rx pair
-PAD_OF_DIN = {0: 24, 1: 26, 2: 27, 3: 28, 4: 29, 5: 30, 6: 31, 7: 32, 8: 33, 9: 34, 10: 36, 11: 37, 12: 38, 13: 40, 14: 41, 15: 42, 16: 43, 17: 44, 18: 45, 19: 46, 20: 47, 21: 25, 22: 35, 23: 39}
-PAD_OF_DOUT = {0: 0, 1: 2, 2: 4, 3: 6, 4: 8, 5: 10, 6: 12, 7: 14, 8: 16, 9: 18, 10: 20, 11: 22, 12: 1, 13: 3, 14: 5, 15: 7, 16: 9, 17: 11, 18: 13, 19: 15, 20: 17, 21: 19, 22: 21, 23: 23}
-
 SUFFIX = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3}
 
 
@@ -89,42 +82,26 @@ def rppd_ohms(w, l):
     return 70.0e-6 / w + 260.0 * l / (w + 6.0e-9)
 
 
-def device(path, model, nodes, p, dialect="klt"):
+def device(path, model, nodes, p):
     name = path.replace("/", "_")
     if model in ("sg13_lv_nmos", "sg13_lv_pmos"):
         d, g, s, b = nodes
-        cls = "nfet" if model.endswith("nmos") else "pfet"
         ng = int(p["ng"])
         wf = val(p["w"]) / ng                       # IHP models: w is the total, w/ng per finger
         return "\n".join(
-            f"M{name}_f{i} {d} {g} {s} {b} {cls} L={um(val(p['l']))} W={um(wf)}" for i in range(ng))
+            f"M{name}_f{i} {d} {g} {s} {b} {model} L={um(val(p['l']))} W={um(wf)}" for i in range(ng))
     if model == "rppd":
         a, b, sub = nodes
         w, l = val(p["w"]), val(p["l"])
-        return f"X{name} {a} {b} {sub} rppd r={rppd_ohms(w, l):.1f} L={um(l)} W={um(w)}"
+        return f"R{name} {a} {b} {sub} rppd r={rppd_ohms(w, l):.1f} L={um(l)} W={um(w)}"
     if model in ("dantenna", "dpantenna"):
         a, c = nodes[:2]
         w, l = val(p["w"]), val(p["l"])
         return f"D{name} {a} {c} {model} A={w * l * 1e12:.6g}P P={um(2 * (w + l))}"
     if model == "diodevdd_2kv":
         vdd, pad, sub = nodes
-        if dialect == "pdk":
-            # The PDK's own LVS form: custom_reader.lvs reads a `diodev*` D card as a
-            # three-terminal bjt3 with terminals B E C, and esd_extraction.lvs extracts the
-            # device with B on the n+ ring (cathode), E on the p+ strip (anode) and C on the
-            # p+ substrate ring. One device carries both ngspice branches: E-B is the PAD-to-
-            # VDDIO diode, C-B the VSS-to-VDDIO well diode. m is the design instance's multiplier,
-            # emitted unchanged; the runset checks it against the extracted area, and the two
-            # coincide only at 1 (the shipped cell); a null device_parameter_coverage in the report
-            # means the JSON omits the detail, not that no parameter is checked.
-            return f"D{name} {vdd} {pad} {sub} diodevdd_2kv m={p['m']}"
-        # The klt engine's reader rejects a three-terminal D card ("'D' element must have two
-        # nodes") and its deck extracts no ESD device, so these two ngspice branches are all it
-        # can carry; the compare cannot see the promoted device either way (#523). The
-        # geometric area/perimeter are the subckt's own shipped constants (DEV_A=35 DEV_P=58.08,
-        # sub_A=224.9559 sub_P=81.12), not design sizes.
-        return (f"D{name} {pad} {vdd} diodevdd_mod A=35P P=58.08U\n"
-                f"D{name}_dsub {sub} {vdd} dsub_2kv_mod A=224.956P P=81.12U")
+        # custom_reader.lvs binds the three terminals of a diodev* card as B E C.
+        return f"D{name} {vdd} {pad} {sub} diodevdd_2kv m={p['m']}"
     raise SystemExit(f"unsupported device model {model!r} at {path}")
 
 
@@ -152,7 +129,7 @@ def src_hashes():
 def cell(subs, name, pins, parts):
     """parts: [(label, subckt, {pin: net})]; the label keeps instance and internal net names unique."""
     lines = ["* Generated by layout/lvs/gen_reference.py -- DO NOT EDIT BY HAND.",
-             "* diodevdd_2kv uses two simulation-model placeholder cards. Physical LVS support is open (#435).",
+             "* SG13G2 PDK runset dialect; each pad diode is one physical diodevdd_2kv.",
              "* Plain-element form for `klt lvs`; flattened from the item 1 netlists:"]
     lines += [f"*   design/{n}.spice sha256:{h}" for n, h in src_hashes()]
     lines.append(f".SUBCKT {name} " + " ".join(pins))
@@ -174,7 +151,7 @@ def control(subs):
              "* Built from the item 1 netlists:"]
     lines += [f"*   design/{n}.spice sha256:{h}" for n, h in src_hashes()]
     lines.append(".SUBCKT pdk_diodevdd_2kv " + " ".join(nodes))
-    lines.append(device(inst, model, nodes, params, dialect="pdk"))
+    lines.append(device(inst, model, nodes, params))
     lines.append(".ENDS")
     return "\n".join(lines) + "\n"
 
@@ -197,8 +174,8 @@ def neg(column, pdk_control):
         # other terminals is not, and fails here.
         "neg/aib_io_column.rewired.ref.spice": gen_common.seed(
             column,
-            "Mt0esd_Mclamp_f0 VDDIO VSS VSS VSS nfet ",
-            "Mt0esd_Mclamp_f0 VDDIO VDDIO VSS VSS nfet ",
+            "Mt0esd_Mclamp_f0 VDDIO VSS VSS VSS sg13_lv_nmos ",
+            "Mt0esd_Mclamp_f0 VDDIO VDDIO VSS VSS sg13_lv_nmos ",
             "neg/aib_io_column.rewired.ref.spice"),
         # PDK primitive control: the anode strip (E) and the substrate ring (C) are exchanged,
         # the diode a pad would have if its PAD and VSS labels were swapped. The anchor stops at
@@ -229,9 +206,7 @@ def build():
     files["aib_io_tx"] = cell(subs, "aib_io_tx", txpins, [esd("", "PAD", "PADI"), tx("", "DIN", "PAD")])
     files["aib_io_rx"] = cell(subs, "aib_io_rx", ["DOUT", "PAD", "VDDIO", "VSS"],
                               [esd("", "PAD", "PADI"), rx("", "PADI", "DOUT")])
-    # clk/clkb pair: two units sharing OE/PUN/PD and the rails. klt names the repeated labels
-    # DIN, DIN$1 and PAD, PAD$1 in its own extraction order, which is not stable: it is re-read from
-    # the extracted pair after any layout change (CLK_PAD_OF_*, read from the compare of the drawn pair).
+    # The top-level texts on the pair name both pad/core signal ports.
     files["aib_io_tx_clk"] = cell(
         subs, "aib_io_tx_clk", ["DIN", "DIN$1", "OE", "PAD", "PAD$1", "PD", "PUN", "VDDIO", "VSS"],
         [esd("a", "PAD", "PADI_A"), tx("a", CLK_DIN[0], "PAD"), esd("b", "PAD$1", "PADI_B"),
@@ -240,24 +215,15 @@ def build():
         subs, "aib_io_rx_clk", ["DOUT", "DOUT$1", "PAD", "PAD$1", "VDDIO", "VSS"],
         [esd("a", "PAD", "PADI_A"), inv("a", "PADI_A", CLK_DOUT[0]), esd("b", "PAD$1", "PADI_B"),
          inv("b", "PADI_B", CLK_DOUT[1])])
-    # Whole analog partition (top aib_io_column): 24 TX units then 24 RX units on shared OE/PUN/PD
-    # and the rails. klt labels the repeated pins DIN, DIN$1, ... / DOUT, ... / PAD, PAD$1, ... in
-    # its own extraction order, which does not follow the slot order, so which DIN$i shares a unit
-    # with which PAD$k is read once from the extracted column netlist (PAD_OF_*) and fixed here.
-    # That is bookkeeping between identical units, not an electrical claim: the cell-level
-    # compares test each unit's wiring, and this compare tests that the 48 units are replicated
-    # and tied to the shared nets as drawn. The numbering is klt's, not a stable contract.
+    # Column ports follow physical slot order: TX 0..23, RX 24..47.
     sfx = lambda b, i: b if i == 0 else f"{b}${i}"
     parts = []
     for i in range(24):
-        pad = sfx("PAD", PAD_OF_DIN[i])
+        pad = sfx("PAD", i)
         parts += [esd(f"t{i}", pad, f"PADI_T{i}"), tx(f"t{i}", sfx("DIN", i), pad)]
     for i in range(24):
-        pad = sfx("PAD", PAD_OF_DOUT[i])
-        # the last two DOUTs are the clk/clkb pair (klt's numbering, PAD_OF_DOUT): those two
-        # units carry the committed inverter receiver (#398 split); the rest the adopted
-        # supply-referenced data receiver.
-        unit = inv if i >= 22 else rx
+        pad = sfx("PAD", 24 + i)
+        unit = inv if i in (11, 12) else rx
         parts += [esd(f"r{i}", pad, f"PADI_R{i}"), unit(f"r{i}", f"PADI_R{i}", sfx("DOUT", i))]
     cpins = ([sfx("DIN", i) for i in range(24)] + [sfx("DOUT", i) for i in range(24)] + ["OE"] +
              [sfx("PAD", i) for i in range(48)] + ["PD", "PUN", "VDDIO", "VSS"])

@@ -15,16 +15,12 @@ the signoff record.
 
 ## Where it stands
 
-**T1 signoff record: 14 of 22 rows `met`, 1 `not_applicable`, 7 `unmet`.**
+**16 of 22 T1 rows meet signoff, five are unmet and one is inapplicable.**
 
-Items 1 to 3 (design sources, layout, DRC), `4.digital`, and 9 to 11 (testbenches,
-hygiene, power delivery; `11.analog` excepted) read `met`, as do `5.digital` and
-`7.digital`; `6.digital` is `not_applicable`. `4.analog` and `11.analog` read
-`unmet`: the column LVS against the DR-0031 pad-diode reference is a `mismatch`
-(48 additional reference cards). Issue #523 covers the layout redraw and physical
-extraction of the promoted diode. The other unmet rows are `5.analog`,
-`6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
-`signoff/README.md`):
+Both partitions meet items 1–4 and 9–11. Digital also meets items 5 and 7,
+and digital item 6 is inapplicable. The PDK runset matched all 96 physical
+pad diodes on the redrawn column. The remaining rows are recorded below.
+[Signoff record](signoff/block-manifest.signoff.json)
 
 - **Item 5 / analog.** Twelve of 18 rows are covered. The six declared gaps
   are T-09, T-17, T-20, T-21, T-24 and T-29. DR-0034 gave the pad a conducting secondary clamp:
@@ -44,21 +40,15 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   45 corners (DR-0037). T-15 passes the pair gate. Its gaps include resistor and diode
   mismatch (#524, also applies to T-16), extracted column skew (#541), and
   off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
-- **Item 7 / analog.** The 45-corner `klt pex` delta campaigns ran under klt 0.10.0:
-  on the TX, RX and clock TX pin legs (#226, #552, #554) and on the `channel-eye`
-  and `clock-path` link legs with both ends extracted in one run (#226). T-06, T-07,
-  T-08 (both data and clock TX pins, DR-0040), T-11 and T-28 pass extracted on the
-  pin legs; T-24 misses its bound, and its extracted value depends on how the bench
-  references the substrate (#551). T-09, T-15, T-16, T-17, T-18 and T-26 pass
-  extracted on the link legs; T-01 misses its bound at `mos_ss/1.080V/-40C` (#577).
-  Every post-layout number is a layout-extracted estimate on the layout as drawn,
-  which is not the DR-0031 cell, and no record models anything between the cells.
+- **Item 7 / analog.** Four extraction reports bind the redrawn stream. The curated
+  extractor omits the ESD primitives. The T-24 campaign (#551) needs those loads
+  and a defined substrate reference. The preceding stream's 45-corner pin and link
+  campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  13 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 12 are `not-yet-measured`.
+  15 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 10 are `not-yet-measured`.
 
 Both promoted pads have pre-layout channel simulations over CH-3MM-RC at
-nominal R/C and across the ±20 % spread. Column DRC reads `met`. Analog
-column LVS awaits the #523 redraw and verified diode extraction.
+nominal R/C and across the ±20 % spread. Column DRC reads `met`. The promoted layout meets T-22 and T-23 at their target limits.
 
 ## Now
 

@@ -6,13 +6,41 @@ accepts only one evidence kind for it — a `klt pex` JSON report — and reject
 citation of any other kind, because a clean DRC or a pre-layout schematic sim says nothing
 about post-layout behaviour.
 
-## Status: `7.analog` is `unmet` / `check_failed`. The delta campaigns ran under klt 0.10.0; T-24 and T-01 are recorded failing extracted, and T-08 passes since DR-0040
+## Promoted pad on the December 21 redraw
 
-The pin-leg `delta` campaign runs on the stream the repo ships. The current one is
-`records/20261213T160125Z/` (2026-12-13, batch fleet, pinned klt 0.10.0, after the DR-0040
-output-path redraw): the committed TX, RX and clock-TX requests run as committed, 1620 `delta[]`
+The four extraction-only reports bind the promoted stream (`bb8237d6…`).
+The curated deck extracts 50 devices from data RX, 136 from data TX, 80 from
+clock RX and 272 from clock TX. It omits both three-terminal ESD diodes per
+unit. The four reports have zero delta rows and `7.analog` grades
+`unmet` / `nothing_checked`. A separate merged-runset probe with declared
+pins stopped at `merged_pin_unresolved` for PAD on both data RX and the isolated
+PDK control. With `--deck-var top_lvl_pins=true` and automatic ports, the
+merged route emits all three control pins but lists PAD in
+`unmatched_runset_nets` and omits its couplings to both rails. On the control
+this reproduces in klt 0.10.0 and 0.10.9. A total T-24 reading requires the
+diode and its parasitics. [Extraction record](records/20261221T034702Z/record.json)
+
+At TT, 1.2 V and 27 °C the curated data RX probe measured 95.72, 100.74 and
+97.50 fF at pad biases of zero, half supply and full supply. These values
+exclude the ESD devices. Six extracted clock TX measurements timed out. The
+one-corner channel-eye and clock-path probes completed 98 and 15 delta rows
+respectively. The 45-corner fleet submission stopped at input upload because
+the host lacked the `batch-runner-submit` profile. The PVT-FULL results below
+belong to the preceding streams. [Pin probe](records/20261221T034914Z/record.json) ·
+[Link probes](records/20261221T034805Z/record.json)
+
+The TT column probe completed 207 delta rows. All nine column-spread
+measurements exceeded 60 ps on both sides. The extracted spreads ranged from
+206 to 929 ps across the three rail feeds and three switching patterns. The
+two ngspice logs are stored losslessly as `.ngspice.log.gz`.
+[Column probe](records/20261221T035111Z/record.json)
+
+## Archived DR-0040 delta campaigns
+
+The pin-leg campaign in `records/20261213T160125Z/` used klt 0.10.0 after the DR-0040
+output-path redraw: the committed TX, RX and clock-TX requests run as committed, 1620 `delta[]`
 rows over 3 legs x 45 corners, 0 error rows, `body_bias: "biased"` on every report, and the input
-hash equal to the committed stream. Its predecessor `records/20261210T210852Z/` (2 legs, 1080 rows)
+hash `40c21f25…`. Its predecessor `records/20261210T210852Z/` (2 legs, 1080 rows)
 is the same campaign on the pre-DR-0040 stream `d44ff0ab…` and stays committed as history. Issue #81
 closed with `7.analog` `unmet` because no `delta[]` row could exist. The pin campaign now records
 a miss on T-24. The link campaign (`records/20261213T161444Z/`, "The link legs") adds seven rows

@@ -66,7 +66,7 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      which still carries the 4.5 µm antenna diode and is **not regenerated** here; the adopted
      device's well footprint (`sub_A = 224.96 µm²`) is far larger than the active it replaces,
      so any growth moves T-22 to its 80 µm fallback and T-23 toward its ≤ 14400 µm² fallback.
-     No T-22/T-23 reading is claimed for the promoted cell until #435 redraws it. The cell is
+     The December 21 redraw below supplies the promoted cell’s T-22/T-23 readings. The cell is
      intended to stay in the 55 µm class. The 80 µm fallback falls outside the
      55 µm AIB microbump pitch class. Cell abutment and bump pitch will need separate
      dimensions on the redraw. The Context section records the T-06 and T-08
@@ -77,7 +77,7 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      0, VDDIO/2 and VDDIO; `ff/1.080V/125C` at full bias binds) in
      `sim/dc-static/records/20261203T200536Z/`. The 44.20 fF difference is the budget for loads omitted from the data RX schematic.
      Each clock RX pin drives a different input and needs its own bias and PVT sweep.
-     For scale, `layout/gen_io_column.py` draws a 43.0 × 43.2 µm landing.
+     For scale, the preceding stream had a 43.0 × 43.2 µm landing.
      The nominal M3 area coefficient in the v0.3.0 PDK's
      `ihp-sg13g2-extract.tech` is 11.994 aF/µm². Over bare substrate the
      bottom plate alone contributes about 22.3 fF by area. With q314's estimated
@@ -380,7 +380,7 @@ The leg this record's "Effects on other work" names was measured on `main` at
   interchangeability of the junctions. The seeded defect is reference-side; the compare is
   symmetric in which side carries the exchange; the layout-label exchanges above were run by
   reviewers but none is committed, so only the reference-side swap has a committed report
-  (a committed layout-side stream is open on #523). The report records KLayout 0.30.14 (`provenance.klayout_version`, the Python
+  (the December 21 redraw below adds a committed layout-side control). The report records KLayout 0.30.14 (`provenance.klayout_version`, the Python
   module) and 0.30.12 (`environment.klayout_binary` `/usr/bin/klayout`, `engine_version`,
   `provenance.runset.klayout_application_version`): the extraction ran on the 0.30.12 binary.
 - **Grade, re-read from these reports.** `4.analog` stays `unmet` / `check_failed`.
@@ -447,3 +447,25 @@ and off-typical process statistics (declared under #542 and tracked in #558).
 [DR-0038](0038-t15-item6-coverage-disposition.md) sets out the coverage of the
 four-lane and typical-mean runs. [DR-0039](0039-t15-item6-statistical-questions-routed-to-operator.md)
 records the limits of the pinned PDK statistics.
+
+## Layout evidence after the redraw (2026-12-21, #523)
+
+The drawn TX and RX units each contain two PDK `diodevdd_2kv` cells with
+the native three-terminal wiring. The opening measures 30 × 30 µm. The
+unit measures 55 × 100 µm and the abutted clock pair spans 110 µm. T-22
+meets 55 µm and T-23 meets 5500 µm², both at the target limit. These readings
+bind stream `bb8237d6…`. The 48 wire-bond openings are offset in their
+mirrored cells. Their center spacings alternate between 64 and 46 µm
+(24 and 23 intervals respectively). The minimum edge clearance is 16 µm. [Measured dimensions](../../layout/stats/t22-t23.json)
+
+All four per-cell LVS comparisons match. In the 48-unit column the PDK runset
+matches 879 devices (including all 96 pad diodes), 455 nets and 101 named
+pins. The clamp-gate and PAD/VSS label-swap controls both mismatch. The
+0.10.9 LVS producer independently counts all 96 native diode cards in the
+reference source. Re-grading with the pinned klt 0.10.0 gives **4.analog met**
+and **11.analog met**.
+The T-24 limit is 100 fF. The curated
+PEX deck omits the physical ESD devices, so the redraw has no total-pin
+capacitance reading. [LVS results](../../layout/lvs/README.md) ·
+[Signoff record](../../signoff/block-manifest.signoff.json) ·
+[PEX evidence](../../layout/pex/README.md)

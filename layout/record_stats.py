@@ -5,6 +5,7 @@ T-22 / T-23 summary derived from them (layout-measured, pre-extraction).
 From the repo root, with the pinned klt (signoff/KLT_VERSION):
     python3 -I layout/record_stats.py
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -41,6 +42,8 @@ def main():
                         "pre-extraction, so no extracted device or parasitic area is in these numbers. "
                         "DRC and LVS of this stream are graded in their own records (layout/records/, "
                         "layout/lvs/); this record neither runs nor reports them", "cells": {}}
+    with open(GDS, "rb") as stream:
+        summary["stream_sha256"] = hashlib.sha256(stream.read()).hexdigest()
     for cell in CELLS:
         b = stats[cell]["bbox_um"]
         w, h = (b["width"], b["height"]) if isinstance(b, dict) else (b[2] - b[0], b[3] - b[1])

@@ -67,7 +67,7 @@ import pvt_full  # noqa: E402  (the one PVT-FULL bundle definition; stdlib only)
 
 COLUMN_CELL = "aib_io_column_tx"      # both columns carry the same slot order
 UNIT_CELL = "aib_io_tx"
-SLOT_LABEL, RAIL_LABEL, RAIL_LAYER = (126, 1), (30, 1), (30, 0)   # TM1lbl, M3lbl, Metal3
+SLOT_LABEL, RAIL_LABEL, RAIL_LAYER = (126, 1), (30, 25), (30, 0)   # TM1lbl, M3lbl, Metal3
 METAL3 = 2          # klayout_tools/decks/sg13g2.py PARASITICS.metals, in stack order Metal1..TopMetal2
 DATA_LANES, SLOTS = 20, 24
 PAIR_SLOTS = (11, 12)          # the clk | clkb pair sits at the column centre (DR-0010)
