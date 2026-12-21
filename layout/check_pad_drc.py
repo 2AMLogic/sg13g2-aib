@@ -11,7 +11,6 @@ import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter
 
-import klayout.db as db
 
 
 MAX_RULES = ("Slt.c.M3", "Slt.c.M4", "Slt.c.M5", "Slt.c.TM1", "Slt.c.TM2",
@@ -41,10 +40,42 @@ def run_deck(deck, stream, report, rules, switches=()):
             "markers_by_rule": {rule: counts[rule] for rule in rules}}
 
 
+def check_record(record, digest):
+    if record["stream_sha256"] != digest or record["top"] != TOP:
+        raise ValueError("pad DRC record does not describe the selected column stream")
+    for name, rules in (("maximum_on_shipped_stream", MAX_RULES),
+                        ("tables_with_test_ring", TABLE_RULES)):
+        run = record[name]
+        counts = run["markers_by_rule"]
+        if set(counts) != set(rules):
+            raise ValueError(f"{name}: wrong set of pad rules")
+        for rule, count in counts.items():
+            # DR-0009 records Pad.d1R as open. A smaller count is an improvement.
+            limit = 336 if rule == "Pad.d1R" else 0
+            if type(count) is not int or not 0 <= count <= limit:
+                raise ValueError(f"{name}: {rule} has {count} markers (limit {limit})")
+        total = run["total_markers"]
+        if type(total) is not int or total < sum(counts.values()):
+            raise ValueError(f"{name}: inconsistent total marker count")
+    if record["tables_with_test_ring"]["total_markers"] != 0:
+        raise ValueError("the selected tables on the sealed column reported violations")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stream", type=Path, nargs="?", default=Path("layout/aib_io_column.gds"))
-    stream = parser.parse_args().stream.resolve()
+    parser.add_argument("--check-record", type=Path,
+                        help="verify a committed report against the GDS without running the PDK")
+    args = parser.parse_args()
+    stream = args.stream.resolve()
+    digest = hashlib.sha256(stream.read_bytes()).hexdigest()
+    if args.check_record:
+        check_record(json.loads(args.check_record.read_text()), digest)
+        print(f"pad DRC record matches stream {digest[:8]}")
+        return 0
+
+    import klayout.db as db
+
     decks = Path(os.environ["PDK_ROOT"]) / "ihp-sg13g2/libs.tech/klayout/tech/drc"
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
@@ -63,15 +94,17 @@ def main():
         tables = run_deck(decks / "ihp-sg13g2.drc", sealed, scratch / "sealed.lyrdb", TABLE_RULES,
                           ("tables=passiv topvia2 topmetal2 pad", "no_feol=true", "no_beol=true",
                            "no_offgrid=true", "no_angle=true", "no_pin=true", "no_forbidden=true"))
-    print(json.dumps({"stream_sha256": hashlib.sha256(stream.read_bytes()).hexdigest(),
-                      "klayout_version": subprocess.check_output(["klayout", "-v"], text=True).strip(),
-                      "top": TOP, "maximum_on_shipped_stream": maximum,
-                      "tables_with_test_ring": tables}, indent=2))
-    # DR-0009 records the remaining Pad.d1R shortfall. A smaller count is an improvement.
-    return int(tables["total_markers"] != 0 or any(
-        count > (336 if rule == "Pad.d1R" else 0)
-        for rule, count in maximum["markers_by_rule"].items()))
+    record = {"stream_sha256": digest,
+              "klayout_version": subprocess.check_output(["klayout", "-v"], text=True).strip(),
+              "top": TOP, "maximum_on_shipped_stream": maximum,
+              "tables_with_test_ring": tables}
+    print(json.dumps(record, indent=2))
+    check_record(record, digest)
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (KeyError, ValueError) as exc:
+        sys.exit(str(exc))

@@ -97,6 +97,8 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I scripts/ci/check_no_host_paths.py
   run "Check the committed netlist is fresh against the RTL and the attestation chain" \
     python3 -I scripts/ci/check_design_sources.py
+  run "Check the bond-pad DRC record against the shipped column and pad rules" \
+    python3 -I layout/check_pad_drc.py --check-record layout/records/20261221T155624Z/pad_stack_pdk_drc.json
   run "Check every attested path matches its envelope's content_hash" \
     python3 -I scripts/ci/check_attested_paths.py
   run "Check the item 6 digital not_applicable documents are fresh against the spec" \
