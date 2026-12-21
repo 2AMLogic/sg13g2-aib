@@ -35,6 +35,35 @@ measurements exceeded 60 ps on both sides. The extracted spreads ranged from
 two ngspice logs are stored losslessly as `.ngspice.log.gz`.
 [Column probe](records/20261221T035111Z/record.json)
 
+The standalone `column_rail_probe.py --feeds end --patterns all_rise` run on the
+same stream at TT, 1.2 V and 27 °C crossed all 20 data lanes. D0 crossed first and
+D19 last, 833.75 ps apart against the 60 ps T-15 budget. At D19 the TX VDDIO
+minimum was 0.6512 V and the TX VSS maximum was 0.1644 V. This run used klt
+0.10.0, KLayout 0.30.14 and ngspice-47. [Column campaign tracker](https://github.com/2AMLogic/sg13g2-aib/issues/541)
+
+### Replay the December 21 data-cell extractions
+
+From the repo root with the pinned PDK installed, this Bash example reads the GDS,
+label layers and pin lists from `benches/extraction.json`. The expected RX header
+has four pins and the TX header has seven. Their December 21 netlist hashes start
+with `5632286c` and `30a91eeb`, respectively. [Extraction record](records/20261221T034702Z/record.json)
+
+```bash
+source sim/harness/env.sh
+pex_work=$(mktemp -d)
+stream=$(python3 -I layout/pex/extraction_args.py layout)
+for top in aib_io_rx aib_io_tx; do
+  mapfile -t options < <(python3 -I layout/pex/extraction_args.py options "$top")
+  rc=0
+  uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" --with klayout==0.30.14 \
+    klt pex "$stream" "${options[@]}" --extract-only --outdir "$pex_work/$top" \
+    -o "$pex_work/$top.spice" || rc=$?
+  [[ $rc == 4 ]] || exit 1  # extraction-only reports grade zero rows
+  grep -i "^\.subckt $top " "$pex_work/$top.spice"
+  sha256sum "$pex_work/$top.spice"
+done
+```
+
 ## Archived DR-0040 delta campaigns
 
 The pin-leg campaign in `records/20261213T160125Z/` used klt 0.10.0 after the DR-0040
@@ -115,7 +144,7 @@ the fourth by the netlist's own cards. None is worked around here.
    | TX | pin sub-bench alone | 0 V AC | 213.58 / 215.01 / 220.03 fF | 98.44 / 98.44 / 98.44 fF |
    | TX | pin sub-bench alone, `CPAD` deleted | floating | 110.52 / 111.94 / 116.96 fF | — |
 
-   On the current DR-0040 stream the RX reading is unchanged. The supplementary TX bench
+   On the DR-0040 stream the RX reading is unchanged. The supplementary TX bench
    reads 200.23 / 201.66 / 206.68 fF at that corner and 198.0–210.2 fF across the campaign.
    Those readings reflect the TX bench's shared floating substrate. The 100 fF T-24 limit
    applies to the RX pin.
@@ -163,24 +192,6 @@ those are representation, not missing devices. The reports also carry
 the flag reads `false`, so the parasitic R/C do not depend on the drift here. A replay of the
 records as committed adds `--with klayout==0.30.14`, as `layout/lvs/README.md` does.
 
-The current unit-cell netlists can be reproduced in one local extraction each. Their reports
-pin `extraction.netlist_sha256` to `322a8bd2…` (TX) and `0637114f…` (RX).
-The following commands read `CPAD` and the DR-0040 star resistors.
-
-```bash
-K="uvx --from klayout-tools==$(cat signoff/KLT_VERSION) --with klayout==0.30.14"
-L="--deck sg13g2 --pdk ihp-sg13g2 --tie-declared-pins --rename-declared-pins \
-   --label-layer=metal0=8/1 --label-layer=metal1=10/1 --label-layer=metal2=30/1 \
-   --label-layer=metal5=126/1 --label-layer=metal6=126/1"   # benches/extraction.json, spelled out
-$K klt pex layout/aib_io_column.gds --top aib_io_rx --pins DOUT,PAD,VDDIO,VSS $L \
-  --extract-only -o /tmp/aib_io_rx.spice                  # exit 4: extraction only, nothing graded
-$K klt pex layout/aib_io_column.gds --top aib_io_tx --pins DIN,OE,PAD,PD,PUN,VDDIO,VSS $L \
-  --extract-only -o /tmp/aib_io_tx.spice
-sha256sum /tmp/aib_io_rx.spice /tmp/aib_io_tx.spice       # 0637114f… and 322a8bd2…
-grep -nE '^(CPAD|R_6_t0|RPAD_t2|R_11_t0|RPAD_t5) ' /tmp/aib_io_tx.spice
-grep -n '^CPAD ' /tmp/aib_io_rx.spice
-```
-
 The schematic side is the circuit item 5 measured, which is what makes the deltas readable. At all
 45 corners it reproduces item 5's cited record `sim/dc-static/records/20261205T073331Z`: of the 945
 values the two share (everything but the TX pin's T-24, which item 5 does not measure), 883 are
@@ -192,7 +203,7 @@ at most 0.00043 mV of a hysteresis that stays below 0.004 mV everywhere.
 The tables in this section are generated from the record by `layout/pex/delta_tables.py` and
 checked in CI against it; the prose around them is hand-written.
 
-### Current pin-leg campaign (`records/20261213T160125Z/`, DR-0040 stream `40c21f25…`)
+### Archived pin-leg campaign (`records/20261213T160125Z/`, DR-0040 stream `40c21f25…`)
 
 <!-- delta-tables:layout/pex/records/20261213T160125Z -->
 Source: `layout/pex/records/20261213T160125Z/` (`aib_io_tx.pex.report.json`, `aib_io_rx.pex.report.json`, `aib_io_tx_clk.pex.report.json`), klt 0.10.0, input `40c21f25…`. Derived from the record's `delta[]` by `python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z`; CI fails when this block differs from what that prints.
@@ -778,14 +789,14 @@ moves by 0.1–0.2 %, the receiver threshold by −0.006 %, and T-07's largest e
 
 ### The link legs: both ends extracted in one run
 
-Record `records/20261213T161444Z/` is the current link campaign on the DR-0040 stream (`40c21f25…`),
+Record `records/20261213T161444Z/` is the link campaign on the DR-0040 stream (`40c21f25…`),
 and `records/20261213T064802Z/` is its superseded pre-DR-0040 predecessor on `d44ff0ab…` (kept below
 as history). Both ran on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600`).
 `--top` is repeatable since 0.10.0, so each family's bench ran once with every drawn cell extracted:
 `aib_io_tx`, `aib_io_rx` and the two clock pair cells, each on its own, concatenated into the one
 netlist the bench's DUT `.include` was re-pointed at. In that netlist the three pin-leg cells are
 the pin legs' extractions byte for byte (`tops[].extraction.netlist_sha256` is `322a8bd2…`,
-`0637114f…`, and `b13a338f…`, which `test_pex_benches.py` checks against the current pin-leg record
+`0637114f…`, and `b13a338f…`, which `test_pex_benches.py` checks against the DR-0040 pin-leg record
 above), so the link legs extract the cells the pin legs measured. Each cell is extracted
 independently of the others: no parasitic is modelled between cells, so the inter-cell routing and
 the shared rails of the column are in neither campaign. The link request was handed to `klt pex` in
@@ -806,7 +817,7 @@ instead of 2400 s, the largest timeout under which the fleet still packs three c
 the RX pad pins, where the schematic bench had the receivers' PADI nodes behind the ESD resistor, so
 its two report-only T-04 `pin` levels read the pad.
 
-#### Current link campaign (`records/20261213T161444Z/`, DR-0040 stream `40c21f25…`)
+#### Archived link campaign (`records/20261213T161444Z/`, DR-0040 stream `40c21f25…`)
 
 <!-- delta-tables:layout/pex/records/20261213T161444Z -->
 Source: `layout/pex/records/20261213T161444Z/` (`channel_eye.pex.report.json`, `clock_path.pex.report.json`), klt 0.10.0, input `40c21f25…`. Derived from the record's `delta[]` by `python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z`; CI fails when this block differs from what that prints.
@@ -2796,9 +2807,9 @@ composed in the bench, from what the stream draws.
 
 **The composed bench.** `column_rail_probe.py` builds the 24 slots of
 `layout/gen_io_column.py` (`D0..D10`, `CLK|CLKB`, `D11..D19`, `SP0`, `SP1`) from the four
-drawn cells, extracted with the pin-leg campaign's own arguments. The probe checks the
-data TX, data RX and clock TX extractions against `extraction.netlist_sha256` from the
-current pin campaign (`records/20261213T160125Z/`). Between adjacent slots' rail pins it puts
+drawn cells using the manifest's single-top extraction options. For each cell, the probe
+checks the stream against the report's input hash and the emitted netlist against
+`extraction.netlist_sha256` in the December 21 extraction record. Between adjacent slots' rail pins it puts
 the drawn Metal3 strip. On the original stream its width as
 drawn, area over length, 1.8896 µm (the generator's 1.6 µm rectangle plus the router's
 anchors; the bare rectangle would read 3.025 Ω), the 55 µm pitch, and the deck's own 0.088
@@ -2834,7 +2845,7 @@ for each pattern measured. Feeding both ends keeps D19's minimum `VDDIO` highest
 during the rising edge. Every measured spread exceeds the 60 ps magnitude of
 the T-15 pair limit.
 
-On the current DR-0040 stream (`40c21f25…`), a local `--feeds end --patterns all_rise`
+On the DR-0040 stream (`40c21f25…`), a local `--feeds end --patterns all_rise`
 replay at `tt/1.200V/27C` measured all 20 crossings, with a spread of 874.99 ps and a
 minimum TX VDDIO of 0.6486 V at D19.
 
@@ -3020,13 +3031,13 @@ the schematic DUTs here are generated separately rather than reusing it.
 | `20261113T130846Z` | `probe` | the reproduction of both defects under klt 0.9.0: `*.envbackend.*` (defect 1) and `*.named.*` (defect 2, with the schematic side passing) |
 | `20261114T025329Z` | `extract` | the same extraction re-run after #248 regenerated `layout/aib_io_column.gds` for the DR-0016 spare placement — superseded by `20261120T202530Z` below, history |
 | `20261120T202530Z` | `extract` | the same extraction re-run after #387 redrew `Resd` at the netlist size (`l = 1 um`): input hash `54b42956…`, superseded by `20261123T093102Z` below, history |
-| `20261123T093102Z` | `extract` | the same extraction after #398 regenerated the stream for the adopted supply-referenced receiver: input hash = the committed stream `d44ff0ab…`, `aib_io_rx` 52 devices / 9 nets. Still the only extraction of the two clk tops |
+| `20261123T093102Z` | `extract` | the same extraction after #398 regenerated the stream for the adopted supply-referenced receiver: input hash `d44ff0ab…`, `aib_io_rx` 52 devices / 9 nets. Includes both clock tops |
 | `20261210T210105Z` | `probe` | the 0.9.0 reproduction replayed under the pin, klt 0.10.0: both defects gone, 0 of 48 `delta[]` rows error |
 | `20261210T210852Z` | `delta` | superseded pin-leg baseline on pre-DR-0040 stream `d44ff0ab…`: 1080 `delta[]` rows, 0 errors; T-24 and T-08 fail extracted (#552 baseline; history) |
 | `20261213T064320Z` | `probe` | the two link legs, one corner (`mos_tt`, 1.200 V, 27 C), local, klt 0.10.0, before the link submit: both load and simulate, 113 `delta[]` rows, 0 errors, and the unit cells extract to the pin-leg record's netlists |
 | `20261213T064802Z` | `delta` | superseded link-leg baseline on pre-DR-0040 stream `d44ff0ab…`: 5085 `delta[]` rows, 4 error rows (report-only T-02, one corner); T-01 fails extracted at one corner (history) |
-| `20261213T160125Z` | `delta` | **current pin-leg campaign** on DR-0040 stream `40c21f25…`: TX, RX, and clock TX (`aib_io_tx_clk`) legs, PVT-FULL, batch fleet, klt 0.10.0. 1620 `delta[]` rows, 0 errors; T-06, T-07, T-08 (data and clock TX, 270/270), T-11, and T-28 pass extracted; T-24 fails (#551). Cited under 7.analog |
-| `20261213T161444Z` | `delta` | **current link-leg campaign** on DR-0040 stream `40c21f25…`: `channel-eye` and `clock-path` link requests, PVT-FULL, batch fleet, klt 0.10.0, every drawn cell extracted in one run per family. 5085 `delta[]` rows, 4 error rows (report-only T-02, one corner); T-09, T-15, T-16, T-17, T-18, T-26 pass extracted; T-01 fails at one corner (#577). Cited under 7.analog |
+| `20261213T160125Z` | `delta` | archived pin-leg campaign on DR-0040 stream `40c21f25…`: TX, RX, and clock TX (`aib_io_tx_clk`) legs, PVT-FULL, batch fleet, klt 0.10.0. 1620 `delta[]` rows, 0 errors; T-06, T-07, T-08 (data and clock TX, 270/270), T-11, and T-28 pass extracted; T-24 fails (#551). Cited under 7.analog before the December 21 redraw |
+| `20261213T161444Z` | `delta` | archived link-leg campaign on DR-0040 stream `40c21f25…`: `channel-eye` and `clock-path` link requests, PVT-FULL, batch fleet, klt 0.10.0, every drawn cell extracted in one run per family. 5085 `delta[]` rows, 4 error rows (report-only T-02, one corner); T-09, T-15, T-16, T-17, T-18, T-26 pass extracted; T-01 fails at one corner (#577). Cited under 7.analog before the December 21 redraw |
 
 `20261120T202530Z` re-binds the extraction to the stream the repo ships after the #387
 `Resd` resize. Unlike #248's label rename, the resize does move geometry inside the unit
@@ -3061,7 +3072,7 @@ bundle the table defines today. The delta record ran the committed requests unch
 nothing, which is a result, not a failure. Extracted device counts cross-check against the LVS
 run on the antenna-diode references for that stream — `aib_io_tx` 138, `aib_io_rx` 42, `aib_io_tx_clk` 276 (= 2 x 138),
 `aib_io_rx_clk` 84 (= 2 x 42), and 24 x 138 + 24 x 42 = 4320, the figure
-`layout/lvs/README.md` records for the whole column. On the committed stream (#398) the counts
+`layout/lvs/README.md` records for the whole column. On the #398 stream the counts
 are 138 / 52 / 276 / 84, the "Drawn devices" column of that README's DR-0031 table.
 
 The first pin-leg `delta` campaign ran on 2026-12-10 (`records/20261210T210852Z`). Both defects
@@ -3091,8 +3102,8 @@ From the repo root, with the pinned grader (`signoff/KLT_VERSION`) and `PDK_ROOT
 ```bash
 python3 -I layout/pex/gen_pex_benches.py --check                        # benches are fresh
 python3 -I layout/pex/test_pex_benches.py                               # invariants hold (offline, PDK-free)
-python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check  # README tables, current pin legs
-python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z --check  # README tables, current link legs
+python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check  # README tables, DR-0040 pin legs
+python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z --check  # README tables, DR-0040 link legs
 python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check  # README tables, archived pin legs
 python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T064802Z --check  # README tables, archived link legs
 
@@ -3105,7 +3116,7 @@ layout/pex/run_pex.sh delta links                  # the link-leg campaign: PVT-
 layout/pex/run_pex.sh probe column                  # the T-15 column-skew leg, one corner, local
 layout/pex/run_pex.sh delta column                  # the column-skew campaign: PVT-FULL on the batch fleet
 python3 -I layout/pex/t24_reference_probe.py       # substrate-reference probe on the current GDS
-uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py   # T-15 column skew at tt/1.200V/27C
+uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" --with klayout==0.30.14 python -I layout/pex/column_rail_probe.py --feeds end --patterns all_rise  # December 21 standalone replay
 uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py --process ss --supply-v 1.08 --temperature 125
 python3 -I layout/pex/delta_tables.py layout/pex/records/<new UTC>   # tables for a new delta record
 uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/pex/column_rail_probe.py --write-plan   # after the stream moves: measure the plan again, then gen_pex_benches.py

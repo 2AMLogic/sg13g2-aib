@@ -25,6 +25,13 @@ sources are `sg13_lv_nmos`, `sg13_lv_pmos`, `rppd` and `diodevdd_2kv`. The colum
 report pairs all 455 nets. Moving one clamp finger's gate to VDDIO in the negative
 control produces a mismatch and identifies that reference finger.
 
+Full report replay can differ across runs. From `layout/lvs`, three consecutive
+`klt lvs --check aib_io_column.runset.report.json --rerun` runs returned 0, 3
+and 0. All three fresh comparisons returned `match`. The exit-3 run differed
+in 48 anonymous layout-net identifiers in non-port correspondence entries.
+All 455 reference nets and all 101 named port pairs agreed. The reviewer also
+observed exit 3 twice on this stream. [Review results](https://github.com/2AMLogic/sg13g2-aib/pull/608#issuecomment-7901570274)
+
 `4.analog` and `11.analog` both grade **met** with the repository's pinned
 klt 0.10.0 grader. Its own LVS producer returned a null source census for
 the native three-terminal diode cards. The 0.10.9 LVS producer independently

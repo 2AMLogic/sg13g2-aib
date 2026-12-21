@@ -399,7 +399,7 @@ def main() -> int:
     # Keep the DR-0040 campaign pinned to its own stream after the redraw.
     dr0040_gds = "sha256:40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08"
     manifest = json.loads((ROOT / "signoff/block-manifest.json").read_text())
-    redraw = HERE / "records/20261221T034702Z"
+    redraw = column.EXTRACTION_RECORD
     redraw_record = json.loads((redraw / "record.json").read_text())
     check("the redrawn extraction covers all four I/O tops",
           set(redraw_record["reports"])
@@ -407,7 +407,7 @@ def main() -> int:
     for name in redraw_record["reports"]:
         report = json.loads((redraw / name).read_text())
         check(f"{name}: redraw extraction and record identify the same stream",
-              report["provenance"]["input"]["content_hash"] == "sha256:" + redraw_record["layout_sha256"])
+              report["provenance"]["input"]["content_hash"] == "sha256:" + redraw_record["layout_sha256"] == gds)
     for entry in manifest["evidence"]["7.analog"]:
         cited = json.loads((ROOT / entry["file"]).read_text())
         check(f"{entry['file']}: cited PEX evidence binds the shipped stream",
@@ -587,7 +587,7 @@ def main() -> int:
     #     reads its geometry from that same resolved path, so an alternate stream
     #     the manifest names reaches the geometry and the extraction alike.
     ex = json.loads((HERE / "benches/extraction.json").read_text())
-    stream, alt = HERE / ex["layout"], {**ex, "layout": "../alternate-column.gds"}
+    stream, alt = HERE / ex["layout"], {**ex, "layout": "alternate-column.gds"}
     alt_stream = HERE / alt["layout"]
 
     def single_top(manifest: dict, top: str, path: Path) -> list:
@@ -694,6 +694,13 @@ def main() -> int:
             got = klt_argv(lambda: probe.extract(top, work, alt))
             check(f"t24_reference_probe.extract {top}: an alternate manifest stream reaches klt pex",
                   got[0] == str(alt_stream), str(got[:1]))
+        alternate = work / alt["layout"]
+        alternate.write_bytes(stream.read_bytes())
+
+        def wrong_netlist(cmd, **_kwargs):
+            Path(cmd[-1]).write_text("* unexpected extraction\n")
+            return subprocess.CompletedProcess(cmd, 4, "", "")
+
         for top in ex["tops"]:
             def one(manifest: dict, top=top) -> dict:
                 return {**manifest, "tops": {top: manifest["tops"][top]}}
@@ -701,23 +708,19 @@ def main() -> int:
             want = single_top(ex, top, stream)
             check(f"column_rail_probe.extract {top}: hands klt pex the shared single-top arguments",
                   got[:len(want)] == want, str(got))
-            got = klt_argv(lambda: column.extract(work, ["/nonexistent/klt"], one(alt)))
+            with mock.patch.object(args, "HERE", work):
+                got = klt_argv(lambda: column.extract(work, ["/nonexistent/klt"], one(alt)))
             check(f"column_rail_probe.extract {top}: an alternate manifest stream reaches klt pex",
-                  got[0] == str(alt_stream), str(got[:1]))
+                  got[0] == str(alternate), str(got[:1]))
 
-        def wrong_netlist(cmd, **_kwargs):
-            Path(cmd[-1]).write_text("* not the netlist the pin-leg campaign simulated\n")
-            return subprocess.CompletedProcess(cmd, 4, "", "")
-
-        tx = {**ex, "tops": {"aib_io_tx": ex["tops"]["aib_io_tx"]}}
-        with mock.patch.object(subprocess, "run", side_effect=wrong_netlist):
-            try:
-                column.extract(work, ["/nonexistent/klt"], tx)
-                refused = ""
-            except SystemExit as e:
-                refused = str(e)
-        check("column_rail_probe.extract: still refuses a netlist that is not the pin-leg "
-              "campaign's", "not the netlist" in refused, refused or "no SystemExit")
+            with mock.patch.object(subprocess, "run", side_effect=wrong_netlist):
+                try:
+                    column.extract(work, ["/nonexistent/klt"], one(ex))
+                    refused = ""
+                except SystemExit as e:
+                    refused = str(e)
+            check(f"column_rail_probe.extract {top}: rejects a changed netlist",
+                  "not the netlist" in refused, refused or "no SystemExit")
 
         # Follow one alternate manifest through run() to both geometry calls and
         # the first real extraction command, stopping at the subprocess boundary.
@@ -741,6 +744,16 @@ def main() -> int:
                   str(geometry.call_args_list))
         check("column_rail_probe.run: klt pex receives the alternate manifest stream",
               got[0] == str(expected_stream), got[0])
+
+        alternate.write_bytes(b"changed layout")
+        with mock.patch.object(args, "HERE", work):
+            try:
+                column.extract(work, ["/nonexistent/klt"], alt)
+                refused = ""
+            except SystemExit as e:
+                refused = str(e)
+        check("column_rail_probe.extract: rejects reports for a different stream",
+              "different stream" in refused, refused or "no SystemExit")
 
     for name in ("slot_plan", "rail_width_um"):
         for manifest, path in ((ex, stream), (alt, alt_stream)):
