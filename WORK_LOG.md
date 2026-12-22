@@ -8,6 +8,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-22
+
+- **PR #620**: refactor(pex): read run_pex.sh leg lists from the extraction manifest
+- **Issue #619** (closed): Derive PEX campaign leg lists from the generated extraction manifest
+
 ### 2026-12-21
 
 - **PR #617**: refactor(sim): own the fleet job ceiling and overhead in gen_common
