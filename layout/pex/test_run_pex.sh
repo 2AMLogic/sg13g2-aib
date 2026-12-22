@@ -500,10 +500,18 @@ sys.exit(g.main())
 PY
 want "the generator writes the added family" python3 -I "${TREE}/layout/pex/gen_pex_benches.py"
 # shellcheck disable=SC2317  # invoked indirectly, through want() below
-manifest_lists_extra() { python3 -I - "${TREE}/layout/pex/benches/extraction.json" "${EXTRA}" <<'PY'
+manifest_lists_extra() { python3 -I - "${REPO}/layout/pex/benches/extraction.json" \
+    "${TREE}/layout/pex/benches/extraction.json" "${EXTRA}" <<'PY'
 import json, sys
-links = list(json.load(open(sys.argv[1]))["links"])
-assert links == ["channel_eye", "clock_path", sys.argv[2], "column_skew"], links
+committed, regenerated, extra = sys.argv[1:4]
+# The expected order is the committed manifest's own, whatever families the generator
+# holds by now, with the added one where a new LINKS entry lands: after the others,
+# ahead of the column leg. No family is listed here, so adding one needs no edit.
+before = list(json.load(open(committed))["links"])
+assert extra not in before, before
+at = before.index("column_skew")
+links = list(json.load(open(regenerated))["links"])
+assert links == before[:at] + [extra] + before[at:], (links, before)
 PY
 }
 want "the manifest lists it among the link legs, ahead of the column leg" manifest_lists_extra
