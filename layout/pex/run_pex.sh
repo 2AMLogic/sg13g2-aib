@@ -10,8 +10,8 @@
 #                                        (records/20261210T210852Z is the pin-leg campaign)
 #
 # `probe` and `delta` name their legs with a second argument:
-#   pins    the two dc-static pin legs, one extracted --top each (the default)
-#   links   the two link families (channel-eye, clock-path): every drawn cell in one
+#   pins    the dc-static pin legs, one extracted --top each (the default)
+#   links   the link families (channel-eye, clock-path): every drawn cell in one
 #           multi-top run, `--top` being repeatable since klt 0.10.0
 #   column  the T-15 column-skew leg (#541): the 24 drawn slots of the I/O column on
 #           their composed rails, every drawn cell in one multi-top run, the feed and the
@@ -29,7 +29,9 @@
 # requests by layout/pex/gen_pex_benches.py, and the extraction arguments (layout,
 # deck, label layers, per-top pin lists) by the same script into
 # benches/extraction.json -- so this script and the committed record cannot disagree
-# about what was run. The generator is checked for staleness before anything runs.
+# about what was run. Which pin and link legs there are is read from that manifest
+# too, so a leg the generator adds is in its leg set and in `all` with no list to
+# edit here. The generator is checked for staleness before anything runs.
 # The extraction arguments reach `klt pex` through layout/pex/extraction_args.py, the
 # one translation of that manifest -- a single top's and a multi-top link leg's
 # alike -- which the two local probes import as well.
@@ -71,7 +73,15 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"; [[ -f "${REC}/record.json" ]] || rm -rf "${REC}"' EXIT
 
 LAYOUT="$(python3 -I "${HERE}/extraction_args.py" layout)"
-mapfile -t TOPS < <(json 'print("\n".join(d["tops"]))')
+# manifest_names ARRAY EXPR: the names EXPR -- Python, over the manifest `d` -- yields,
+# in its order, into ARRAY. A standalone command lets errexit catch a failed reader
+# before mapfile reads any partial output: nothing is launched on a list that was not
+# read whole.
+manifest_names() {
+  json "for name in ${2}: print(name)" > "${WORK}/names"
+  mapfile -t "$1" < "${WORK}/names"
+}
+manifest_names TOPS 'd["tops"]'
 
 echo "run_pex.sh: mode=${MODE} klt=${KLT_VERSION} record=${REC#"${ROOT}/"}"
 mkdir -p "${WORK}/out"
@@ -95,19 +105,32 @@ load_args() {
 }
 
 # --- the legs -----------------------------------------------------------------
-PIN_LEGS=(aib_io_tx aib_io_rx aib_io_tx_clk)
-FAMILY_LEGS=(channel_eye clock_path)
-COLUMN_LEGS=(column_skew)
-# Every leg extracted in one multi-top run: the families and the column leg alike.
-LINK_LEGS=("${FAMILY_LEGS[@]}" "${COLUMN_LEGS[@]}")
+# Membership and order are the manifest's (gen_pex_benches.py writes one `tops` row
+# per drawn cell and one `links` row per multi-top leg):
+#   a pin leg     every drawn cell with spec rows. aib_io_rx_clk has none: it is
+#                 extracted by `extract` and inside the multi-top legs, never alone
+#   a link leg    every `links` entry, extracted in one multi-top run: the families
+#                 and the column leg alike
+# Only the column leg is named here, because it keeps a leg set of its own; the
+# families are every other link leg.
+manifest_names PIN_LEGS '(top for top, spec in d["tops"].items() if spec["rows"])'
+manifest_names LINK_LEGS 'd["links"]'
+COLUMN_LEG=column_skew
+is_link() { local leg; for leg in "${LINK_LEGS[@]}"; do [[ "${leg}" == "$1" ]] && return 0; done; return 1; }
+# A column leg the manifest does not list was renamed or dropped by the generator:
+# under its new name it would run as a family, and `column` would run a pin leg
+# that does not exist.
+is_link "${COLUMN_LEG}" || {
+  echo "run_pex.sh: benches/extraction.json lists no '${COLUMN_LEG}' link leg" >&2; exit 4; }
+FAMILY_LEGS=()
+for leg in "${LINK_LEGS[@]}"; do [[ "${leg}" == "${COLUMN_LEG}" ]] || FAMILY_LEGS+=("${leg}"); done
 LEGS=()
 case "${LEGSET}" in
   pins)   LEGS=("${PIN_LEGS[@]}") ;;
   links)  LEGS=("${FAMILY_LEGS[@]}") ;;
-  column) LEGS=("${COLUMN_LEGS[@]}") ;;
-  all)    LEGS=("${PIN_LEGS[@]}" "${FAMILY_LEGS[@]}" "${COLUMN_LEGS[@]}") ;;
+  column) LEGS=("${COLUMN_LEG}") ;;
+  all)    LEGS=("${PIN_LEGS[@]}" "${FAMILY_LEGS[@]}" "${COLUMN_LEG}") ;;
 esac
-is_link() { local leg; for leg in "${LINK_LEGS[@]}"; do [[ "${leg}" == "$1" ]] && return 0; done; return 1; }
 leg_request() { if is_link "$1"; then echo "${HERE}/benches/request_link_$1.json"; else echo "${HERE}/benches/request_dc_static_$1.json"; fi; }
 leg_bench() { if is_link "$1"; then echo "tb_link_$1.cir link.dut.spice"; else echo "tb_dc_static_$1.cir $1.dut.spice"; fi; }
 leg_stage() { local f; for f in $(leg_bench "$1"); do echo "${HERE}/benches/${f}"; done; }

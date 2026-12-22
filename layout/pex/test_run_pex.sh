@@ -46,6 +46,13 @@
 #   8. a link argument failure stops probe and delta before klt runs on that leg or
 #      a record is written, partial list or no: the pin legs ahead of it in `all`
 #      run as they do, and still no record is written.
+#   9. the legs are the manifest's (#619): a link family the generator adds -- one
+#      more entry, regenerated here -- runs under `links` and under `all`, in the
+#      manifest's order, with no list in run_pex.sh naming it, and stays out of
+#      `pins` and `column`; every call and record still meets the contracts of 4-6.
+#  10. a leg list that cannot be read from the manifest stops extract, probe and
+#      delta before klt runs or a record is written, and so does a manifest without
+#      the column leg, the one leg the runner still names.
 set -euo pipefail
 shopt -s nullglob
 
@@ -468,6 +475,117 @@ for legset in links column all; do
     check "${ctx}: no record directory was written" "${#records[@]}" "0"
     want "${ctx}: klt pex ran for the pin legs alone, none for a link leg" pin_legs_alone "${mode}" "${legset}"
   done
+done
+
+# --- 9. a leg the generator adds joins its leg set and `all` ---------------------------
+echo "case 9: a link family added to the generator"
+# The committed generator with one more LINKS entry -- the clock-path family under a
+# second name -- regenerated in the throwaway tree: the manifest, the request and the
+# bench are the generator's own, so the runner's staleness check passes on them as it
+# would after a real addition. Nothing in run_pex.sh names the leg.
+EXTRA=clock_path_again
+cp "${REPO}/layout/pex/extraction_args.py" "${TREE}/layout/pex/extraction_args.py"
+mv "${TREE}/layout/pex/gen_pex_benches.py" "${TREE}/layout/pex/gen_pex_benches_committed.py"
+cat > "${TREE}/layout/pex/gen_pex_benches.py" <<PY
+import importlib.util
+import sys
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location(
+    "gen_pex_benches_committed", Path(__file__).with_name("gen_pex_benches_committed.py"))
+g = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(g)
+g.LINKS["${EXTRA}"] = g.LINKS["clock_path"]
+sys.exit(g.main())
+PY
+want "the generator writes the added family" python3 -I "${TREE}/layout/pex/gen_pex_benches.py"
+# shellcheck disable=SC2317  # invoked indirectly, through want() below
+manifest_lists_extra() { python3 -I - "${REPO}/layout/pex/benches/extraction.json" \
+    "${TREE}/layout/pex/benches/extraction.json" "${EXTRA}" <<'PY'
+import json, sys
+committed, regenerated, extra = sys.argv[1:4]
+# The expected order is the committed manifest's own, whatever families the generator
+# holds by now, with the added one where a new LINKS entry lands: after the others,
+# ahead of the column leg. No family is listed here, so adding one needs no edit.
+before = list(json.load(open(committed))["links"])
+assert extra not in before, before
+at = before.index("column_skew")
+links = list(json.load(open(regenerated))["links"])
+assert links == before[:at] + [extra] + before[at:], (links, before)
+PY
+}
+want "the manifest lists it among the link legs, ahead of the column leg" manifest_lists_extra
+for mode in delta probe; do
+  for legset in pins links column all; do
+    ctx="${mode} ${legset}"
+    run_pex "${mode}" "${legset}"
+    check "${ctx}: exit code is 0" "${rc}" "0"
+    check "${ctx}: exactly one record directory was written" "${#records[@]}" "1"
+    (( ${#records[@]} == 1 )) || continue
+    REC="${records[0]}"
+    # leg_contract takes its legs from the manifest: the added family in manifest order
+    # under `links` and `all`, every call and the record as cases 4 and 5 pin them.
+    want "${ctx}: each klt pex call and the record match the manifest's legs" \
+      leg_contract "${mode}" "${legset}"
+    case "${legset}" in
+      links|all) want "${ctx}: the added family ran and is archived" \
+                   test -f "${REC}/request_link_${EXTRA}.json" ;;
+      *)         want "${ctx}: the added family stayed out" \
+                   test ! -e "${REC}/request_link_${EXTRA}.json" ;;
+    esac
+  done
+done
+
+# --- 10. a leg list that cannot be taken from the manifest stops the run ---------------
+echo "case 10: the manifest's leg lists cannot be read"
+# What the runner reads after its staleness check, broken behind a generator that
+# calls it fresh and an argument helper that answers without the manifest -- so the
+# only thing standing between the manifest and `klt pex` is the runner's own reader.
+: > "${TREE}/layout/pex/gen_pex_benches.py"
+cat > "${TREE}/layout/pex/extraction_args.py" <<'PY'
+import sys
+from pathlib import Path
+
+if __name__ == "__main__":
+    assert sys.argv[1] in ("layout", "options", "link"), sys.argv
+    if sys.argv[1] == "layout":
+        print(Path(__file__).parent.parent / "aib_io_column.gds")
+    else:
+        print("--top\n" + sys.argv[2])
+PY
+# The committed manifest with the entry at one key path deleted.
+manifest_without() { python3 -I - "${REPO}/layout/pex/benches/extraction.json" \
+    "${TREE}/layout/pex/benches/extraction.json" "$@" <<'PY'
+import json, sys
+ex = json.load(open(sys.argv[1]))
+node = ex
+for key in sys.argv[3:-1]:
+    node = node[key]
+del node[sys.argv[-1]]
+open(sys.argv[2], "w").write(json.dumps(ex, indent=2) + "\n")
+PY
+}
+# No `tops`: the reader fails. Unchecked, it handed back an empty list: `extract`
+# left a record of no extraction at all behind, and `probe` and `delta` went on to
+# run the legs the runner listed itself.
+manifest_without tops
+for args in "extract" "probe" "delta" "delta all"; do
+  # shellcheck disable=SC2086  # a mode and its leg set, two words
+  run_pex ${args}
+  check "${args}: returns the manifest reader's error" "${rc}" "1"
+  want "${args}: no klt invocation" test ! -e "${TMP}/calls.jsonl"
+  check "${args}: no record directory was written" "${#records[@]}" "0"
+done
+# No column leg, the one leg run_pex.sh still names: refused outright, never run as
+# a pin leg under `column` or left out of `all`.
+manifest_without links column_skew
+for args in "extract" "probe" "delta links" "delta column" "delta all"; do
+  # shellcheck disable=SC2086  # a mode and its leg set, two words
+  run_pex ${args}
+  check "${args}: refused with exit 4" "${rc}" "4"
+  want "${args}: the refusal names the missing column leg" grep -q "column_skew" "${TMP}/stderr"
+  want "${args}: no klt invocation" test ! -e "${TMP}/calls.jsonl"
+  check "${args}: no record directory was written" "${#records[@]}" "0"
 done
 
 echo
