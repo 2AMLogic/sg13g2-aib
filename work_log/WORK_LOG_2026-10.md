@@ -2,6 +2,11 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-22
+
+- **PR #21**: fix: wire package.json test/check scripts to the real CI checks
+- **Issue #20** (closed): Wire package.json check:ci/test/lint placeholders to the real CI checks (stub theater)
+
 ### 2026-10-21
 
 - **PR #17**: Bump Repo Skills 0.24.3 -> 0.24.7
