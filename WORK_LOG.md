@@ -10,6 +10,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-21
 
+- **PR #617**: refactor(sim): own the fleet job ceiling and overhead in gen_common
+- **PR #613**: refactor(pex): build pin-leg requests with the dc-static builder
+- **Issue #615** (closed): Share the fleet job ceiling and overhead across simulation generators
+- **Issue #610** (closed): Reuse the DC-static request envelope for PEX pin legs
 - **PR #527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset
 - **Issue #564** (closed): sim/channel-eye: run PVT-FULL CH campaign with sampled-bit T-01 grade and cite under item 5
 - **Issue #567** (closed): Measure T-17 forwarded-clock duty-cycle distortion under TC loopback loading
@@ -588,9 +592,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #25**: feat: add shift-redundancy remap RTL with exhaustive single-fault cocotb bench
 - **Issue #24** (closed): RTL: DDR/SDR serializer, deserializer and L1 loopback with cycle-accounted latency (T-02, T-27, T-29)
 - **Issue #23** (closed): RTL: shift-redundancy remap for one 20+2 channel with an exhaustive single-fault cocotb bench (T-05)
-
-### 2026-10-22
-
-- **PR #21**: fix: wire package.json test/check scripts to the real CI checks
-- **Issue #20** (closed): Wire package.json check:ci/test/lint placeholders to the real CI checks (stub theater)
 

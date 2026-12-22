@@ -6,12 +6,13 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-21T16:34:41Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T09:08:17Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#592**: docs(pex): localize the T-01 failure to the extracted receiver *(held: champion ratification hold)*
+- **#608**: feat: integrate promoted pad diodes and verify column LVS *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -32,12 +33,13 @@ _None._
 - **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted
 - **#591**: Change the data receiver so T-01 holds with both link ends extracted (DR-0041) *(held)*
 - **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608 *(held)*
+- **#614**: Investigate four mandatory maximum-DRC rules omitted by the curated I/O column deck (11,450 markers on main)
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#610**: Reuse the DC-static request envelope for PEX pin legs
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -52,6 +54,7 @@ Issues currently being built (`loom:building`).
 - **#177**: RX receiver buffer adds up to 0.103 UI of DDR half-period off-centring after the pin, where T-16 is graded
 - **#523**: Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23)
 - **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted
+- **#614**: Investigate four mandatory maximum-DRC rules omitted by the curated I/O column deck (11,450 markers on main)
 
 ## PRs Awaiting Review
 
@@ -64,7 +67,8 @@ _None._
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
 - **#592**: docs(pex): localize the T-01 failure to the extracted receiver — closes #577 *(held: champion ratification hold)*
-- **#608**: feat: integrate promoted pad diodes and verify column LVS — closes #523
+- **#608**: feat: integrate promoted pad diodes and verify column LVS — closes #523 *(held: champion ratification hold)*
+- **#616**: fix: clear the four mandatory maximum-deck rules on the I/O column
 
 ## Proposed
 
@@ -78,6 +82,7 @@ Issues carrying `loom:curated`.
 - **#524**: T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread *(curated)* *(held)*
 - **#541**: T-15 item 6: extracted 20-lane column-skew link bench has no owner (split from #535) *(curated)* *(held)*
 - **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted *(curated)*
+- **#614**: Investigate four mandatory maximum-DRC rules omitted by the curated I/O column deck (11,450 markers on main) *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -91,15 +96,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 2 |
 | Very important | 0 |
-| Important | 9 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 3 |
+| Important | 10 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 4 |
 | Held, no other bucket | 6 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 2 |
-| Curated | 8 |
+| Approved PRs awaiting merge | 3 |
+| Curated | 9 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
