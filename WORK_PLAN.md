@@ -6,7 +6,7 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T17:07:14Z (snapshot; compare against live labels)_
+_Generated: 2026-12-23T17:19:20Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -86,7 +86,7 @@ Issues carrying `loom:curated`.
 
 ## Proposed (Architect / Hermit)
 
-- **#621**: Remove the two superseded delta-table blocks from layout/pex/README.md: GitHub truncates the 636 KiB file at 500 KiB *(hermit)*
+- **#621**: Remove the two superseded delta-table blocks from layout/pex/README.md: GitHub truncates the 636 KiB file at 500 KiB *(hermit)* *(held)*
 
 ## Epics
 
