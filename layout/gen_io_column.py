@@ -26,7 +26,9 @@ the top cell aib_io_column.
 Intra-cell routing is done by a small deterministic maze router (Metal2
 vertical-preferred, Metal3 horizontal-preferred, 0.8 um grid) so the stream is
 reproducible. Nothing here is DRC, LVS or extraction clean by claim: those are
-separate checks (see layout/README.md).
+separate checks (see layout/README.md). Over each VDDIO/VSS rail a TopMetal1
+power strap runs edge to edge as well (`power_strap`, #609), so the switching
+current of the column no longer crosses the Metal3 rail's 2.56 ohm per slot alone.
 """
 import argparse
 import heapq
@@ -68,6 +70,23 @@ LU_TIE_REACH = 20.0    # LU.a: P+Activ inside NWell within 20 um of an nSD-NWell
 VSS_RAIL_ROW = 1       # rows 0..2
 VDD_RAIL_ROW = 64      # rows 63..65
 TRACK_ROWS = {"OE": 60, "PUN": 61, "PD": 62}  # TX shared control tracks (M3)
+
+# Power straps over the rails (#609). Every cell's switching current ran on the 1.6 um
+# Metal3 rail alone: 2.56 ohm per slot and 61 ohm end to end, and with all 24 wires
+# switching, a lane's arrival moved with its distance from the feed (layout/pex/README.md,
+# "The T-15 column-skew bench"). A TopMetal1 band (0.018 ohm/sq in the pinned deck, against
+# Metal3's 0.088) now runs edge to edge over each rail in the routing area, where TopMetal1
+# was unused below the pad, joined to the rail by one Via3/Via4/TopVia1 stack per cell, and
+# continues by abutment as the rails do. The bands stop 1.8 um (TM1.b's 1.64 um and
+# margin) short of the pad's TopMetal1. The stack sits between the Via2s every unit
+# lands on its rails. The VDDIO stack is staggered: its TopVia1 row is inside the band,
+# its Via3 row on the rail. The rail feed is still undefined (DR-0038);
+# column_rail_probe.py measures both conductors.
+STRAP_W = 20.0                      # TopMetal1 band width over each rail (10 um left the worst corner 4% under the limit)
+STRAP_X0, STRAP_N, STRAP_PITCH = 28.4, 9, 1.2   # the stack: first cut centre, cut count, pitch
+STACK_CUT, STACK_TV1 = 0.19, 0.42   # Via3/Via4 and TopVia1 cut size, as the pad stack draws them
+TM1_SPACE = 1.64                    # TM1.b, TopMetal1 to the pad's TopMetal1
+VDD_TV1_INSET = 0.73                # the VDDIO TopVia1 row below the band's top edge: TV1.d and margin
 
 # Pad (DR-0007: pad >= 30 um wide, no devices under it, cell beside the pad).
 PAD_OPEN = (8.0, 56.0, 38.0, 86.0)     # passivation opening, 30 x 30 um
@@ -574,6 +593,28 @@ class Router:
 # --------------------------------------------------------------------------
 # Unit cells
 # --------------------------------------------------------------------------
+def power_strap(ctx, net, band_y0, band_y1, rail_y, stack):
+    """A TopMetal1 power band over the rail `net` and the stack that joins them (#609).
+
+    The band runs edge to edge (`band_y0..band_y1`) and carries the rail's name on
+    `TM1lbl`, beside the rail's own `M3lbl`. `rail_y` is the rail's centre, where the
+    Via3 row lands. `stack` is (topvia1_y, metal4_y, metal5_y): the TopVia1 and Via4 row
+    and the y span of the two landings that enclose it and the Via3 row.
+    """
+    d = ctx.d
+    d.rect("TM1", 0, band_y0, CELL_W, band_y1)
+    d.text("TM1lbl", 1.0, (band_y0 + band_y1) / 2, net)
+    x0, x1 = STRAP_X0 - 0.6, r3(STRAP_X0 + STRAP_PITCH * (STRAP_N - 1) + 0.6)
+    tv1_y, m4, m5 = stack
+    d.rect("M4", x0, m4[0], x1, m4[1])
+    d.rect("M5", x0, m5[0], x1, m5[1])
+    for i in range(STRAP_N):
+        x = r3(STRAP_X0 + STRAP_PITCH * i)
+        d.rect_c("V3", x, rail_y, STACK_CUT / 2)
+        d.rect_c("V4", x, tv1_y, STACK_CUT / 2)
+        d.rect_c("TV1", x, tv1_y, STACK_TV1 / 2)
+
+
 def rails_and_pad(ctx, router, tx):
     d = ctx.d
     # Cell boundary.
@@ -594,6 +635,17 @@ def rails_and_pad(ctx, router, tx):
             for c in range(NCOL):
                 router.own(net, 1, c, row)
                 ctx.anchor(net, 1, c, row)
+    # Power straps (#609). The VDDIO band hangs below the pad's TopMetal1 by TM1.b and
+    # keeps its TopVia1 row inside itself, so its Via3 row on the rail is the one offset;
+    # the Metal4 landing bridges the two rows and stops 0.8 short of the pad's Metal4
+    # plate (M4.f, 0.60 for a parallel run past 10 um). The VSS stack is straight.
+    vdd_top = r3(PAD_UPPER[1] - TM1_SPACE - 0.16)
+    tv1_y = r3(vdd_top - VDD_TV1_INSET)
+    power_strap(ctx, "VDDIO", r3(vdd_top - STRAP_W), vdd_top, gy(VDD_RAIL_ROW),
+                (tv1_y, (r3(tv1_y - 0.47), r3(PAD_PLATE[1] - 0.8)), (r3(tv1_y - 0.47), r3(tv1_y + 0.43))))
+    power_strap(ctx, "VSS", 0.0, STRAP_W, gy(VSS_RAIL_ROW),
+                (gy(VSS_RAIL_ROW), (gy(VSS_RAIL_ROW) - 1.1, gy(VSS_RAIL_ROW) + 1.1),
+                 (gy(VSS_RAIL_ROW) - 1.1, gy(VSS_RAIL_ROW) + 1.1)))
     # Pad stack: M3/M4/M5 plates and via arrays up to the exposed TopMetal2.
     px0, py0, px1, py1 = PAD_PLATE
     for lay in ("M3", "M4"):
