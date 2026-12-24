@@ -1,0 +1,92 @@
+{
+  "record": "pex",
+  "mode": "probe",
+  "item": "7.analog",
+  "klt_version": "0.10.0",
+  "layout_sha256": "bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+  "generated_by": "layout/pex/run_pex.sh",
+  "reports": [
+    "aib_io_rx.envbackend.pex.report.json",
+    "aib_io_rx.named.pex.report.json",
+    "aib_io_tx.envbackend.pex.report.json",
+    "aib_io_tx.named.pex.report.json",
+    "aib_io_tx_clk.envbackend.pex.report.json",
+    "aib_io_tx_clk.named.pex.report.json"
+  ],
+  "legs": "pins",
+  "request_modifications": {
+    "_comment": "What run_pex.sh changed in the committed benches/request_*.json before each run. Each request as it ran is pinned by request_<tag>.json.sha256: a delta request runs in place for every leg, and its pin is the committed file's own sha256; only a probe request is staged, rewritten.",
+    "named": {
+      "corners": "narrowed to the single typical corner, every supply 1.200 V, 27 C",
+      "backend": "local",
+      "options.keep_artifacts": true
+    },
+    "envbackend": {
+      "corners": "narrowed to the single typical corner, every supply 1.200 V, 27 C",
+      "backend": "field deleted, so it resolves from $KLT_SIM_BACKEND (defect 1 reproduction)",
+      "options.keep_artifacts": true
+    }
+  },
+  "summary": {
+    "aib_io_rx.envbackend.pex.report.json": {
+      "status": "fail",
+      "device_count": 50,
+      "net_count": 9,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+      "delta_rows": 10,
+      "delta_errors": 0
+    },
+    "aib_io_rx.named.pex.report.json": {
+      "status": "fail",
+      "device_count": 50,
+      "net_count": 9,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+      "delta_rows": 10,
+      "delta_errors": 0
+    },
+    "aib_io_tx.envbackend.pex.report.json": {
+      "status": "fail",
+      "device_count": 136,
+      "net_count": 17,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+      "delta_rows": 14,
+      "delta_errors": 0
+    },
+    "aib_io_tx.named.pex.report.json": {
+      "status": "fail",
+      "device_count": 136,
+      "net_count": 17,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+      "delta_rows": 14,
+      "delta_errors": 0
+    },
+    "aib_io_tx_clk.envbackend.pex.report.json": {
+      "status": "error",
+      "device_count": 272,
+      "net_count": 29,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+      "delta_rows": 12,
+      "delta_errors": 6,
+      "delta_error_sides": [
+        "extracted:timeout"
+      ]
+    },
+    "aib_io_tx_clk.named.pex.report.json": {
+      "status": "error",
+      "device_count": 272,
+      "net_count": 29,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+      "delta_rows": 12,
+      "delta_errors": 6,
+      "delta_error_sides": [
+        "extracted:timeout"
+      ]
+    }
+  }
+}

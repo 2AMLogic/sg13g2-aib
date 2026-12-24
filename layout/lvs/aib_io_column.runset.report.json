@@ -1,0 +1,2733 @@
+{
+  "schema_version": 3,
+  "engine": "klayout-runset",
+  "layout": {
+    "path": "layout/aib_io_column.gds",
+    "scope": "repo"
+  },
+  "reference": "aib_io_column.ref.spice",
+  "top": "aib_io_column",
+  "reference_top": "aib_io_column",
+  "deck_file": "../../sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+  "deck_vars": {
+    "run_mode": "deep"
+  },
+  "options": {},
+  "hints_applied": null,
+  "status": "match",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "well_pin_method": null,
+    "substrate_pin_method": null,
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": null,
+  "device_parameter_coverage": null,
+  "coverage": {
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "DIODEVDD_2KV",
+      "RPPD",
+      "diodevdd_2kv",
+      "rppd",
+      "sg13_lv_nmos",
+      "sg13_lv_pmos"
+    ],
+    "skipped": [
+      {
+        "id": "cap_cmim",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "dantenna",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diodevdd_4kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diodevss_2kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "diodevss_4kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "dpantenna",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "idiodevdd_2kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "idiodevdd_4kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "idiodevss_2kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "idiodevss_4kv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "inductor",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "inductor3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "isolbox",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nmoscl_2",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "nmoscl_4",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn13G2",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn13G2l",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "npn13G2v",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ntap1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "pnpMPA",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ptap1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal2",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal3",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal4",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_metal5",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_topmetal1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "res_topmetal2",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfcmim",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfnmos",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfnmoshv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfpmos",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rfpmoshv",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rhigh",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "rsil",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "schottky_nbl1",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "sg13_hv_nmos",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "sg13_hv_pmos",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "sg13_hv_svaricap",
+        "reason": "declared_not_recognized"
+      }
+    ],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "declared_device_classes": {
+      "layout": [
+        "cap_cmim",
+        "dantenna",
+        "diodevdd_2kv",
+        "diodevdd_4kv",
+        "diodevss_2kv",
+        "diodevss_4kv",
+        "dpantenna",
+        "idiodevdd_2kv",
+        "idiodevdd_4kv",
+        "idiodevss_2kv",
+        "idiodevss_4kv",
+        "inductor",
+        "inductor3",
+        "isolbox",
+        "nmoscl_2",
+        "nmoscl_4",
+        "npn13G2",
+        "npn13G2l",
+        "npn13G2v",
+        "ntap1",
+        "pnpMPA",
+        "ptap1",
+        "res_metal1",
+        "res_metal2",
+        "res_metal3",
+        "res_metal4",
+        "res_metal5",
+        "res_topmetal1",
+        "res_topmetal2",
+        "rfcmim",
+        "rfnmos",
+        "rfnmoshv",
+        "rfpmos",
+        "rfpmoshv",
+        "rhigh",
+        "rppd",
+        "rsil",
+        "schottky_nbl1",
+        "sg13_hv_nmos",
+        "sg13_hv_pmos",
+        "sg13_hv_svaricap",
+        "sg13_lv_nmos",
+        "sg13_lv_pmos"
+      ],
+      "reference": [
+        "DIODEVDD_2KV",
+        "RPPD",
+        "sg13_lv_nmos",
+        "sg13_lv_pmos"
+      ]
+    },
+    "recognized_device_classes": {
+      "layout": [
+        "diodevdd_2kv",
+        "rppd",
+        "sg13_lv_nmos",
+        "sg13_lv_pmos"
+      ],
+      "reference": [
+        "DIODEVDD_2KV",
+        "RPPD",
+        "sg13_lv_nmos",
+        "sg13_lv_pmos"
+      ]
+    },
+    "declared_not_recognized": [
+      "cap_cmim",
+      "dantenna",
+      "diodevdd_4kv",
+      "diodevss_2kv",
+      "diodevss_4kv",
+      "dpantenna",
+      "idiodevdd_2kv",
+      "idiodevdd_4kv",
+      "idiodevss_2kv",
+      "idiodevss_4kv",
+      "inductor",
+      "inductor3",
+      "isolbox",
+      "nmoscl_2",
+      "nmoscl_4",
+      "npn13G2",
+      "npn13G2l",
+      "npn13G2v",
+      "ntap1",
+      "pnpMPA",
+      "ptap1",
+      "res_metal1",
+      "res_metal2",
+      "res_metal3",
+      "res_metal4",
+      "res_metal5",
+      "res_topmetal1",
+      "res_topmetal2",
+      "rfcmim",
+      "rfnmos",
+      "rfnmoshv",
+      "rfpmos",
+      "rfpmoshv",
+      "rhigh",
+      "rsil",
+      "schottky_nbl1",
+      "sg13_hv_nmos",
+      "sg13_hv_pmos",
+      "sg13_hv_svaricap"
+    ]
+  },
+  "device_census": {
+    "layout": {
+      "sg13_lv_nmos": 357,
+      "sg13_lv_pmos": 238,
+      "rppd": 188,
+      "diodevdd_2kv": 96
+    },
+    "reference": {
+      "DIODEVDD_2KV": 96,
+      "sg13_lv_nmos": 357,
+      "RPPD": 188,
+      "sg13_lv_pmos": 238
+    },
+    "reference_source": {
+      "DIODEVDD_2KV": 96,
+      "RPPD": 188,
+      "SG13_LV_NMOS": 357,
+      "SG13_LV_PMOS": 238
+    },
+    "reference_source_subcircuits": {}
+  },
+  "sg13g2_passive_pairing": {
+    "status": "all_devices_paired",
+    "findings": []
+  },
+  "mismatch_count": 0,
+  "error_count": 0,
+  "category_counts": {},
+  "category_error_counts": {},
+  "counts": {
+    "nets": {
+      "layout": 455,
+      "reference": 455,
+      "matched": 455
+    },
+    "devices": {
+      "layout": 879,
+      "reference": 879,
+      "matched": 879
+    },
+    "pins": {
+      "layout": 101,
+      "reference": 101,
+      "matched": 101
+    }
+  },
+  "warnings": [],
+  "device_classes": [
+    "cap_cmim",
+    "dantenna",
+    "diodevdd_2kv",
+    "diodevdd_4kv",
+    "diodevss_2kv",
+    "diodevss_4kv",
+    "dpantenna",
+    "idiodevdd_2kv",
+    "idiodevdd_4kv",
+    "idiodevss_2kv",
+    "idiodevss_4kv",
+    "inductor",
+    "inductor3",
+    "isolbox",
+    "nmoscl_2",
+    "nmoscl_4",
+    "npn13G2",
+    "npn13G2l",
+    "npn13G2v",
+    "ntap1",
+    "pnpMPA",
+    "ptap1",
+    "res_metal1",
+    "res_metal2",
+    "res_metal3",
+    "res_metal4",
+    "res_metal5",
+    "res_topmetal1",
+    "res_topmetal2",
+    "rfcmim",
+    "rfnmos",
+    "rfnmoshv",
+    "rfpmos",
+    "rfpmoshv",
+    "rhigh",
+    "rppd",
+    "rsil",
+    "schottky_nbl1",
+    "sg13_hv_nmos",
+    "sg13_hv_pmos",
+    "sg13_hv_svaricap",
+    "sg13_lv_nmos",
+    "sg13_lv_pmos"
+  ],
+  "environment": {
+    "engine": "klayout-runset",
+    "engine_version": "0.30.12",
+    "klayout_binary": "klayout",
+    "netgen_binary": null,
+    "layout_sha256": "bcaa68822e54e8378ec2733ec344f7f2eae1aab8f1f952442a774facd11a8317",
+    "reference_sha256": "b521f65f5a19faac41c990033f6dd97d15241e8132abd453d982e1b635051020",
+    "reference_netlist_closure": [
+      {
+        "path": "layout/lvs/aib_io_column.ref.spice",
+        "scope": "repo",
+        "sha256": "b521f65f5a19faac41c990033f6dd97d15241e8132abd453d982e1b635051020"
+      }
+    ],
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.12",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2.lvs",
+      "content_hash": "sha256:e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7",
+      "released": null
+    },
+    "input": {
+      "content_hash": "sha256:bcaa68822e54e8378ec2733ec344f7f2eae1aab8f1f952442a774facd11a8317",
+      "role": "layout"
+    },
+    "klayout_module_version": "0.30.14",
+    "runset": {
+      "deck_file": "../../sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+      "deck_vars": {
+        "run_mode": "deep"
+      },
+      "content_hash": "sha256:e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7",
+      "klayout_application_version": "0.30.12",
+      "exit_status": 0,
+      "engine_error_lines": [],
+      "strict_top_port_mode": true,
+      "xref_log": [],
+      "comparison_mode": "foundry_runset"
+    }
+  },
+  "mismatches": [],
+  "net_correspondence": [
+    {
+      "layout": "DIN",
+      "reference": "DIN",
+      "pin": true
+    },
+    {
+      "layout": "DIN$1",
+      "reference": "DIN$1",
+      "pin": true
+    },
+    {
+      "layout": "DIN$10",
+      "reference": "DIN$10",
+      "pin": true
+    },
+    {
+      "layout": "DIN$11",
+      "reference": "DIN$11",
+      "pin": true
+    },
+    {
+      "layout": "DIN$12",
+      "reference": "DIN$12",
+      "pin": true
+    },
+    {
+      "layout": "DIN$13",
+      "reference": "DIN$13",
+      "pin": true
+    },
+    {
+      "layout": "DIN$14",
+      "reference": "DIN$14",
+      "pin": true
+    },
+    {
+      "layout": "DIN$15",
+      "reference": "DIN$15",
+      "pin": true
+    },
+    {
+      "layout": "DIN$16",
+      "reference": "DIN$16",
+      "pin": true
+    },
+    {
+      "layout": "DIN$17",
+      "reference": "DIN$17",
+      "pin": true
+    },
+    {
+      "layout": "DIN$18",
+      "reference": "DIN$18",
+      "pin": true
+    },
+    {
+      "layout": "DIN$19",
+      "reference": "DIN$19",
+      "pin": true
+    },
+    {
+      "layout": "DIN$2",
+      "reference": "DIN$2",
+      "pin": true
+    },
+    {
+      "layout": "DIN$20",
+      "reference": "DIN$20",
+      "pin": true
+    },
+    {
+      "layout": "DIN$21",
+      "reference": "DIN$21",
+      "pin": true
+    },
+    {
+      "layout": "DIN$22",
+      "reference": "DIN$22",
+      "pin": true
+    },
+    {
+      "layout": "DIN$23",
+      "reference": "DIN$23",
+      "pin": true
+    },
+    {
+      "layout": "DIN$3",
+      "reference": "DIN$3",
+      "pin": true
+    },
+    {
+      "layout": "DIN$4",
+      "reference": "DIN$4",
+      "pin": true
+    },
+    {
+      "layout": "DIN$5",
+      "reference": "DIN$5",
+      "pin": true
+    },
+    {
+      "layout": "DIN$6",
+      "reference": "DIN$6",
+      "pin": true
+    },
+    {
+      "layout": "DIN$7",
+      "reference": "DIN$7",
+      "pin": true
+    },
+    {
+      "layout": "DIN$8",
+      "reference": "DIN$8",
+      "pin": true
+    },
+    {
+      "layout": "DIN$9",
+      "reference": "DIN$9",
+      "pin": true
+    },
+    {
+      "layout": "DOUT",
+      "reference": "DOUT",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$1",
+      "reference": "DOUT$1",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$10",
+      "reference": "DOUT$10",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$11",
+      "reference": "DOUT$11",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$12",
+      "reference": "DOUT$12",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$13",
+      "reference": "DOUT$13",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$14",
+      "reference": "DOUT$14",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$15",
+      "reference": "DOUT$15",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$16",
+      "reference": "DOUT$16",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$17",
+      "reference": "DOUT$17",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$18",
+      "reference": "DOUT$18",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$19",
+      "reference": "DOUT$19",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$2",
+      "reference": "DOUT$2",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$20",
+      "reference": "DOUT$20",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$21",
+      "reference": "DOUT$21",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$22",
+      "reference": "DOUT$22",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$23",
+      "reference": "DOUT$23",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$3",
+      "reference": "DOUT$3",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$4",
+      "reference": "DOUT$4",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$5",
+      "reference": "DOUT$5",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$6",
+      "reference": "DOUT$6",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$7",
+      "reference": "DOUT$7",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$8",
+      "reference": "DOUT$8",
+      "pin": true
+    },
+    {
+      "layout": "DOUT$9",
+      "reference": "DOUT$9",
+      "pin": true
+    },
+    {
+      "layout": "OE",
+      "reference": "OE",
+      "pin": true
+    },
+    {
+      "layout": "PAD",
+      "reference": "PAD",
+      "pin": true
+    },
+    {
+      "layout": "PAD$1",
+      "reference": "PAD$1",
+      "pin": true
+    },
+    {
+      "layout": "PAD$10",
+      "reference": "PAD$10",
+      "pin": true
+    },
+    {
+      "layout": "PAD$11",
+      "reference": "PAD$11",
+      "pin": true
+    },
+    {
+      "layout": "PAD$12",
+      "reference": "PAD$12",
+      "pin": true
+    },
+    {
+      "layout": "PAD$13",
+      "reference": "PAD$13",
+      "pin": true
+    },
+    {
+      "layout": "PAD$14",
+      "reference": "PAD$14",
+      "pin": true
+    },
+    {
+      "layout": "PAD$15",
+      "reference": "PAD$15",
+      "pin": true
+    },
+    {
+      "layout": "PAD$16",
+      "reference": "PAD$16",
+      "pin": true
+    },
+    {
+      "layout": "PAD$17",
+      "reference": "PAD$17",
+      "pin": true
+    },
+    {
+      "layout": "PAD$18",
+      "reference": "PAD$18",
+      "pin": true
+    },
+    {
+      "layout": "PAD$19",
+      "reference": "PAD$19",
+      "pin": true
+    },
+    {
+      "layout": "PAD$2",
+      "reference": "PAD$2",
+      "pin": true
+    },
+    {
+      "layout": "PAD$20",
+      "reference": "PAD$20",
+      "pin": true
+    },
+    {
+      "layout": "PAD$21",
+      "reference": "PAD$21",
+      "pin": true
+    },
+    {
+      "layout": "PAD$22",
+      "reference": "PAD$22",
+      "pin": true
+    },
+    {
+      "layout": "PAD$23",
+      "reference": "PAD$23",
+      "pin": true
+    },
+    {
+      "layout": "PAD$24",
+      "reference": "PAD$24",
+      "pin": true
+    },
+    {
+      "layout": "PAD$25",
+      "reference": "PAD$25",
+      "pin": true
+    },
+    {
+      "layout": "PAD$26",
+      "reference": "PAD$26",
+      "pin": true
+    },
+    {
+      "layout": "PAD$27",
+      "reference": "PAD$27",
+      "pin": true
+    },
+    {
+      "layout": "PAD$28",
+      "reference": "PAD$28",
+      "pin": true
+    },
+    {
+      "layout": "PAD$29",
+      "reference": "PAD$29",
+      "pin": true
+    },
+    {
+      "layout": "PAD$3",
+      "reference": "PAD$3",
+      "pin": true
+    },
+    {
+      "layout": "PAD$30",
+      "reference": "PAD$30",
+      "pin": true
+    },
+    {
+      "layout": "PAD$31",
+      "reference": "PAD$31",
+      "pin": true
+    },
+    {
+      "layout": "PAD$32",
+      "reference": "PAD$32",
+      "pin": true
+    },
+    {
+      "layout": "PAD$33",
+      "reference": "PAD$33",
+      "pin": true
+    },
+    {
+      "layout": "PAD$34",
+      "reference": "PAD$34",
+      "pin": true
+    },
+    {
+      "layout": "PAD$35",
+      "reference": "PAD$35",
+      "pin": true
+    },
+    {
+      "layout": "PAD$36",
+      "reference": "PAD$36",
+      "pin": true
+    },
+    {
+      "layout": "PAD$37",
+      "reference": "PAD$37",
+      "pin": true
+    },
+    {
+      "layout": "PAD$38",
+      "reference": "PAD$38",
+      "pin": true
+    },
+    {
+      "layout": "PAD$39",
+      "reference": "PAD$39",
+      "pin": true
+    },
+    {
+      "layout": "PAD$4",
+      "reference": "PAD$4",
+      "pin": true
+    },
+    {
+      "layout": "PAD$40",
+      "reference": "PAD$40",
+      "pin": true
+    },
+    {
+      "layout": "PAD$41",
+      "reference": "PAD$41",
+      "pin": true
+    },
+    {
+      "layout": "PAD$42",
+      "reference": "PAD$42",
+      "pin": true
+    },
+    {
+      "layout": "PAD$43",
+      "reference": "PAD$43",
+      "pin": true
+    },
+    {
+      "layout": "PAD$44",
+      "reference": "PAD$44",
+      "pin": true
+    },
+    {
+      "layout": "PAD$45",
+      "reference": "PAD$45",
+      "pin": true
+    },
+    {
+      "layout": "PAD$46",
+      "reference": "PAD$46",
+      "pin": true
+    },
+    {
+      "layout": "PAD$47",
+      "reference": "PAD$47",
+      "pin": true
+    },
+    {
+      "layout": "PAD$5",
+      "reference": "PAD$5",
+      "pin": true
+    },
+    {
+      "layout": "PAD$6",
+      "reference": "PAD$6",
+      "pin": true
+    },
+    {
+      "layout": "PAD$7",
+      "reference": "PAD$7",
+      "pin": true
+    },
+    {
+      "layout": "PAD$8",
+      "reference": "PAD$8",
+      "pin": true
+    },
+    {
+      "layout": "PAD$9",
+      "reference": "PAD$9",
+      "pin": true
+    },
+    {
+      "layout": "\\$I58",
+      "reference": "PADI_R0",
+      "pin": false
+    },
+    {
+      "layout": "\\$I53",
+      "reference": "PADI_R1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I78",
+      "reference": "PADI_R10",
+      "pin": false
+    },
+    {
+      "layout": "\\$I115",
+      "reference": "PADI_R11",
+      "pin": false
+    },
+    {
+      "layout": "\\$I113",
+      "reference": "PADI_R12",
+      "pin": false
+    },
+    {
+      "layout": "\\$I23",
+      "reference": "PADI_R13",
+      "pin": false
+    },
+    {
+      "layout": "\\$I68",
+      "reference": "PADI_R14",
+      "pin": false
+    },
+    {
+      "layout": "\\$I28",
+      "reference": "PADI_R15",
+      "pin": false
+    },
+    {
+      "layout": "\\$I63",
+      "reference": "PADI_R16",
+      "pin": false
+    },
+    {
+      "layout": "\\$I33",
+      "reference": "PADI_R17",
+      "pin": false
+    },
+    {
+      "layout": "\\$I73",
+      "reference": "PADI_R18",
+      "pin": false
+    },
+    {
+      "layout": "\\$I38",
+      "reference": "PADI_R19",
+      "pin": false
+    },
+    {
+      "layout": "\\$I108",
+      "reference": "PADI_R2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I83",
+      "reference": "PADI_R20",
+      "pin": false
+    },
+    {
+      "layout": "\\$I43",
+      "reference": "PADI_R21",
+      "pin": false
+    },
+    {
+      "layout": "\\$I98",
+      "reference": "PADI_R22",
+      "pin": false
+    },
+    {
+      "layout": "\\$I48",
+      "reference": "PADI_R23",
+      "pin": false
+    },
+    {
+      "layout": "\\$I3",
+      "reference": "PADI_R3",
+      "pin": false
+    },
+    {
+      "layout": "\\$I103",
+      "reference": "PADI_R4",
+      "pin": false
+    },
+    {
+      "layout": "\\$I8",
+      "reference": "PADI_R5",
+      "pin": false
+    },
+    {
+      "layout": "\\$I93",
+      "reference": "PADI_R6",
+      "pin": false
+    },
+    {
+      "layout": "\\$I13",
+      "reference": "PADI_R7",
+      "pin": false
+    },
+    {
+      "layout": "\\$I88",
+      "reference": "PADI_R8",
+      "pin": false
+    },
+    {
+      "layout": "\\$I18",
+      "reference": "PADI_R9",
+      "pin": false
+    },
+    {
+      "layout": "\\$I327",
+      "reference": "PADI_T0",
+      "pin": false
+    },
+    {
+      "layout": "\\$I217",
+      "reference": "PADI_T1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I257",
+      "reference": "PADI_T10",
+      "pin": false
+    },
+    {
+      "layout": "\\$I347",
+      "reference": "PADI_T11",
+      "pin": false
+    },
+    {
+      "layout": "\\$I337",
+      "reference": "PADI_T12",
+      "pin": false
+    },
+    {
+      "layout": "\\$I157",
+      "reference": "PADI_T13",
+      "pin": false
+    },
+    {
+      "layout": "\\$I237",
+      "reference": "PADI_T14",
+      "pin": false
+    },
+    {
+      "layout": "\\$I167",
+      "reference": "PADI_T15",
+      "pin": false
+    },
+    {
+      "layout": "\\$I227",
+      "reference": "PADI_T16",
+      "pin": false
+    },
+    {
+      "layout": "\\$I177",
+      "reference": "PADI_T17",
+      "pin": false
+    },
+    {
+      "layout": "\\$I247",
+      "reference": "PADI_T18",
+      "pin": false
+    },
+    {
+      "layout": "\\$I187",
+      "reference": "PADI_T19",
+      "pin": false
+    },
+    {
+      "layout": "\\$I317",
+      "reference": "PADI_T2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I267",
+      "reference": "PADI_T20",
+      "pin": false
+    },
+    {
+      "layout": "\\$I197",
+      "reference": "PADI_T21",
+      "pin": false
+    },
+    {
+      "layout": "\\$I297",
+      "reference": "PADI_T22",
+      "pin": false
+    },
+    {
+      "layout": "\\$I207",
+      "reference": "PADI_T23",
+      "pin": false
+    },
+    {
+      "layout": "\\$I117",
+      "reference": "PADI_T3",
+      "pin": false
+    },
+    {
+      "layout": "\\$I307",
+      "reference": "PADI_T4",
+      "pin": false
+    },
+    {
+      "layout": "\\$I127",
+      "reference": "PADI_T5",
+      "pin": false
+    },
+    {
+      "layout": "\\$I287",
+      "reference": "PADI_T6",
+      "pin": false
+    },
+    {
+      "layout": "\\$I137",
+      "reference": "PADI_T7",
+      "pin": false
+    },
+    {
+      "layout": "\\$I277",
+      "reference": "PADI_T8",
+      "pin": false
+    },
+    {
+      "layout": "\\$I147",
+      "reference": "PADI_T9",
+      "pin": false
+    },
+    {
+      "layout": "PD",
+      "reference": "PD",
+      "pin": true
+    },
+    {
+      "layout": "PUN",
+      "reference": "PUN",
+      "pin": true
+    },
+    {
+      "layout": "\\$I61",
+      "reference": "R0RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I60",
+      "reference": "R0RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I62",
+      "reference": "R0RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I59",
+      "reference": "R0RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I81",
+      "reference": "R10RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I80",
+      "reference": "R10RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I82",
+      "reference": "R10RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I79",
+      "reference": "R10RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I116",
+      "reference": "R11INV/M1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I114",
+      "reference": "R12INV/M1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I26",
+      "reference": "R13RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I25",
+      "reference": "R13RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I27",
+      "reference": "R13RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I24",
+      "reference": "R13RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I71",
+      "reference": "R14RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I70",
+      "reference": "R14RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I72",
+      "reference": "R14RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I69",
+      "reference": "R14RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I31",
+      "reference": "R15RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I30",
+      "reference": "R15RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I32",
+      "reference": "R15RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I29",
+      "reference": "R15RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I66",
+      "reference": "R16RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I65",
+      "reference": "R16RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I67",
+      "reference": "R16RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I64",
+      "reference": "R16RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I36",
+      "reference": "R17RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I35",
+      "reference": "R17RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I37",
+      "reference": "R17RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I34",
+      "reference": "R17RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I76",
+      "reference": "R18RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I75",
+      "reference": "R18RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I77",
+      "reference": "R18RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I74",
+      "reference": "R18RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I41",
+      "reference": "R19RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I40",
+      "reference": "R19RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I42",
+      "reference": "R19RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I39",
+      "reference": "R19RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I56",
+      "reference": "R1RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I55",
+      "reference": "R1RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I57",
+      "reference": "R1RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I54",
+      "reference": "R1RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I86",
+      "reference": "R20RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I85",
+      "reference": "R20RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I87",
+      "reference": "R20RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I84",
+      "reference": "R20RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I46",
+      "reference": "R21RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I45",
+      "reference": "R21RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I47",
+      "reference": "R21RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I44",
+      "reference": "R21RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I101",
+      "reference": "R22RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I100",
+      "reference": "R22RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I102",
+      "reference": "R22RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I99",
+      "reference": "R22RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I51",
+      "reference": "R23RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I50",
+      "reference": "R23RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I52",
+      "reference": "R23RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I49",
+      "reference": "R23RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I111",
+      "reference": "R2RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I110",
+      "reference": "R2RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I112",
+      "reference": "R2RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I109",
+      "reference": "R2RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I6",
+      "reference": "R3RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I5",
+      "reference": "R3RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I7",
+      "reference": "R3RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I4",
+      "reference": "R3RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I106",
+      "reference": "R4RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I105",
+      "reference": "R4RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I107",
+      "reference": "R4RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I104",
+      "reference": "R4RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I11",
+      "reference": "R5RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I10",
+      "reference": "R5RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I12",
+      "reference": "R5RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I9",
+      "reference": "R5RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I96",
+      "reference": "R6RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I95",
+      "reference": "R6RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I97",
+      "reference": "R6RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I94",
+      "reference": "R6RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I16",
+      "reference": "R7RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I15",
+      "reference": "R7RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I17",
+      "reference": "R7RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I14",
+      "reference": "R7RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I91",
+      "reference": "R8RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I90",
+      "reference": "R8RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I92",
+      "reference": "R8RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I89",
+      "reference": "R8RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I21",
+      "reference": "R9RX/D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I20",
+      "reference": "R9RX/D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$I22",
+      "reference": "R9RX/S1",
+      "pin": false
+    },
+    {
+      "layout": "\\$I19",
+      "reference": "R9RX/VRN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I333",
+      "reference": "T0TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I329",
+      "reference": "T0TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I331",
+      "reference": "T0TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I328",
+      "reference": "T0TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I334",
+      "reference": "T0TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I330",
+      "reference": "T0TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I332",
+      "reference": "T0TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I335",
+      "reference": "T0TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I336",
+      "reference": "T0TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I263",
+      "reference": "T10TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I259",
+      "reference": "T10TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I261",
+      "reference": "T10TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I258",
+      "reference": "T10TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I264",
+      "reference": "T10TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I260",
+      "reference": "T10TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I262",
+      "reference": "T10TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I265",
+      "reference": "T10TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I266",
+      "reference": "T10TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I353",
+      "reference": "T11TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I349",
+      "reference": "T11TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I351",
+      "reference": "T11TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I348",
+      "reference": "T11TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I354",
+      "reference": "T11TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I350",
+      "reference": "T11TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I352",
+      "reference": "T11TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I355",
+      "reference": "T11TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I356",
+      "reference": "T11TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I343",
+      "reference": "T12TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I339",
+      "reference": "T12TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I341",
+      "reference": "T12TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I338",
+      "reference": "T12TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I344",
+      "reference": "T12TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I340",
+      "reference": "T12TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I342",
+      "reference": "T12TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I345",
+      "reference": "T12TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I346",
+      "reference": "T12TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I163",
+      "reference": "T13TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I159",
+      "reference": "T13TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I161",
+      "reference": "T13TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I158",
+      "reference": "T13TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I164",
+      "reference": "T13TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I160",
+      "reference": "T13TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I162",
+      "reference": "T13TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I165",
+      "reference": "T13TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I166",
+      "reference": "T13TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I243",
+      "reference": "T14TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I239",
+      "reference": "T14TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I241",
+      "reference": "T14TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I238",
+      "reference": "T14TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I244",
+      "reference": "T14TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I240",
+      "reference": "T14TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I242",
+      "reference": "T14TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I245",
+      "reference": "T14TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I246",
+      "reference": "T14TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I173",
+      "reference": "T15TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I169",
+      "reference": "T15TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I171",
+      "reference": "T15TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I168",
+      "reference": "T15TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I174",
+      "reference": "T15TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I170",
+      "reference": "T15TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I172",
+      "reference": "T15TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I175",
+      "reference": "T15TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I176",
+      "reference": "T15TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I233",
+      "reference": "T16TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I229",
+      "reference": "T16TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I231",
+      "reference": "T16TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I228",
+      "reference": "T16TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I234",
+      "reference": "T16TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I230",
+      "reference": "T16TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I232",
+      "reference": "T16TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I235",
+      "reference": "T16TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I236",
+      "reference": "T16TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I183",
+      "reference": "T17TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I179",
+      "reference": "T17TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I181",
+      "reference": "T17TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I178",
+      "reference": "T17TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I184",
+      "reference": "T17TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I180",
+      "reference": "T17TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I182",
+      "reference": "T17TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I185",
+      "reference": "T17TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I186",
+      "reference": "T17TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I253",
+      "reference": "T18TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I249",
+      "reference": "T18TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I251",
+      "reference": "T18TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I248",
+      "reference": "T18TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I254",
+      "reference": "T18TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I250",
+      "reference": "T18TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I252",
+      "reference": "T18TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I255",
+      "reference": "T18TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I256",
+      "reference": "T18TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I193",
+      "reference": "T19TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I189",
+      "reference": "T19TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I191",
+      "reference": "T19TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I188",
+      "reference": "T19TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I194",
+      "reference": "T19TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I190",
+      "reference": "T19TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I192",
+      "reference": "T19TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I195",
+      "reference": "T19TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I196",
+      "reference": "T19TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I223",
+      "reference": "T1TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I219",
+      "reference": "T1TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I221",
+      "reference": "T1TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I218",
+      "reference": "T1TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I224",
+      "reference": "T1TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I220",
+      "reference": "T1TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I222",
+      "reference": "T1TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I225",
+      "reference": "T1TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I226",
+      "reference": "T1TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I273",
+      "reference": "T20TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I269",
+      "reference": "T20TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I271",
+      "reference": "T20TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I268",
+      "reference": "T20TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I274",
+      "reference": "T20TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I270",
+      "reference": "T20TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I272",
+      "reference": "T20TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I275",
+      "reference": "T20TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I276",
+      "reference": "T20TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I203",
+      "reference": "T21TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I199",
+      "reference": "T21TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I201",
+      "reference": "T21TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I198",
+      "reference": "T21TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I204",
+      "reference": "T21TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I200",
+      "reference": "T21TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I202",
+      "reference": "T21TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I205",
+      "reference": "T21TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I206",
+      "reference": "T21TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I303",
+      "reference": "T22TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I299",
+      "reference": "T22TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I301",
+      "reference": "T22TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I298",
+      "reference": "T22TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I304",
+      "reference": "T22TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I300",
+      "reference": "T22TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I302",
+      "reference": "T22TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I305",
+      "reference": "T22TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I306",
+      "reference": "T22TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I213",
+      "reference": "T23TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I209",
+      "reference": "T23TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I211",
+      "reference": "T23TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I208",
+      "reference": "T23TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I214",
+      "reference": "T23TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I210",
+      "reference": "T23TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I212",
+      "reference": "T23TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I215",
+      "reference": "T23TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I216",
+      "reference": "T23TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I323",
+      "reference": "T2TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I319",
+      "reference": "T2TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I321",
+      "reference": "T2TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I318",
+      "reference": "T2TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I324",
+      "reference": "T2TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I320",
+      "reference": "T2TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I322",
+      "reference": "T2TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I325",
+      "reference": "T2TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I326",
+      "reference": "T2TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I123",
+      "reference": "T3TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I119",
+      "reference": "T3TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I121",
+      "reference": "T3TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I118",
+      "reference": "T3TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I124",
+      "reference": "T3TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I120",
+      "reference": "T3TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I122",
+      "reference": "T3TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I125",
+      "reference": "T3TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I126",
+      "reference": "T3TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I313",
+      "reference": "T4TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I309",
+      "reference": "T4TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I311",
+      "reference": "T4TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I308",
+      "reference": "T4TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I314",
+      "reference": "T4TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I310",
+      "reference": "T4TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I312",
+      "reference": "T4TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I315",
+      "reference": "T4TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I316",
+      "reference": "T4TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I133",
+      "reference": "T5TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I129",
+      "reference": "T5TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I131",
+      "reference": "T5TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I128",
+      "reference": "T5TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I134",
+      "reference": "T5TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I130",
+      "reference": "T5TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I132",
+      "reference": "T5TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I135",
+      "reference": "T5TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I136",
+      "reference": "T5TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I293",
+      "reference": "T6TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I289",
+      "reference": "T6TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I291",
+      "reference": "T6TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I288",
+      "reference": "T6TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I294",
+      "reference": "T6TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I290",
+      "reference": "T6TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I292",
+      "reference": "T6TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I295",
+      "reference": "T6TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I296",
+      "reference": "T6TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I143",
+      "reference": "T7TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I139",
+      "reference": "T7TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I141",
+      "reference": "T7TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I138",
+      "reference": "T7TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I144",
+      "reference": "T7TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I140",
+      "reference": "T7TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I142",
+      "reference": "T7TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I145",
+      "reference": "T7TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I146",
+      "reference": "T7TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I283",
+      "reference": "T8TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I279",
+      "reference": "T8TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I281",
+      "reference": "T8TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I278",
+      "reference": "T8TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I284",
+      "reference": "T8TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I280",
+      "reference": "T8TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I282",
+      "reference": "T8TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I285",
+      "reference": "T8TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I286",
+      "reference": "T8TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I153",
+      "reference": "T9TX/DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I149",
+      "reference": "T9TX/DP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I151",
+      "reference": "T9TX/GN",
+      "pin": false
+    },
+    {
+      "layout": "\\$I148",
+      "reference": "T9TX/GP",
+      "pin": false
+    },
+    {
+      "layout": "\\$I154",
+      "reference": "T9TX/NA",
+      "pin": false
+    },
+    {
+      "layout": "\\$I150",
+      "reference": "T9TX/NB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I152",
+      "reference": "T9TX/OEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$I155",
+      "reference": "T9TX/PDX",
+      "pin": false
+    },
+    {
+      "layout": "\\$I156",
+      "reference": "T9TX/PUX",
+      "pin": false
+    },
+    {
+      "layout": "VDDIO",
+      "reference": "VDDIO",
+      "pin": true
+    },
+    {
+      "layout": "VSS",
+      "reference": "VSS",
+      "pin": true
+    }
+  ],
+  "mismatches_omitted": false
+}

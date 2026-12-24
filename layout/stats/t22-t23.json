@@ -43,5 +43,6 @@
   },
   "klt_version": "0.10.0",
   "record": "t22-t23-layout-measured",
-  "stream": "layout/aib_io_column.gds"
+  "stream": "layout/aib_io_column.gds",
+  "stream_sha256": "bcaa68822e54e8378ec2733ec344f7f2eae1aab8f1f952442a774facd11a8317"
 }

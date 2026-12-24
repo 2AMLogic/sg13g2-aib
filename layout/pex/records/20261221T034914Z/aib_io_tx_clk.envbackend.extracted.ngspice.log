@@ -1,0 +1,35 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+klt_step_begin 0 unknown1
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 1
+klt_step_end 0 op1
+drv_nl__t06_voh_droop_v = 8.941890e-08
+drv_nl__t06_vol_v = 1.529504e-07
+klt_step_begin 1 unknown2
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 1
+klt_step_end 1 op2
+drv_ld__t06_voh_droop_v = 5.890035e-02
+drv_ld__t06_vol_v = 5.648909e-02
+drv_ld__t08_rout_up_ohm = 5.890035e+01
+drv_ld__t08_rout_dn_ohm = 5.648909e+01
+klt_step_begin 2 unknown3
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping

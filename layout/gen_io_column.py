@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Generator for the AIB I/O cell and I/O column stream (layout/aib_io_column.gds).
 
-Direct geometry on IHP SG13G2 base layers through klayout.db; no PDK PCell is
-used (the PDK's PCell library cannot be loaded in this environment, see
-layout/README.md). Run with the pinned klt environment, from the repo root:
+Direct geometry on IHP SG13G2 base layers through klayout.db, with the PDK's
+fixed diodevdd_2kv cell copied from the committed LVS positive control. Run with the pinned klt environment, from the repo root:
 
     uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" python -I \
         layout/gen_io_column.py -o layout/aib_io_column.gds
@@ -42,10 +41,11 @@ DBU = 0.001
 LAY = dict(
     Activ=(1, 0), GatPoly=(5, 0), Cont=(6, 0), nSD=(7, 0), M1=(8, 0), Pas=(9, 0),
     M2=(10, 0), pSD=(14, 0), SalBlock=(28, 0), V2=(29, 0), M3=(30, 0), NWell=(31, 0),
-    Sub=(40, 0), V3=(49, 0), M4=(50, 0), V4=(66, 0), M5=(67, 0), Text=(63, 0),
-    Recog=(99, 31), Ext=(111, 0), TV1=(125, 0), TM1=(126, 0), PolyRes=(128, 0),
+    Sub=(40, 0), dfpad=(41, 0), V3=(49, 0), M4=(50, 0), V4=(66, 0), M5=(67, 0),
+    Ext=(111, 0), TV1=(125, 0), TM1=(126, 0), PolyRes=(128, 0),
+    TV2=(133, 0), TM2=(134, 0),
     V1=(19, 0), Bnd=(189, 0),
-    M1lbl=(8, 1), M2lbl=(10, 1), M3lbl=(30, 1), TM1lbl=(126, 1),
+    M2lbl=(10, 25), M3lbl=(30, 25), TM1lbl=(126, 25), SlotText=(126, 1),
     M2pin=(10, 2), M3pin=(30, 2), TM1pin=(126, 2),
 )
 
@@ -65,9 +65,9 @@ VDD_RAIL_ROW = 64      # rows 63..65
 TRACK_ROWS = {"OE": 60, "PUN": 61, "PD": 62}  # TX shared control tracks (M3)
 
 # Pad (DR-0007: pad >= 30 um wide, no devices under it, cell beside the pad).
-PAD_OPEN = (7.5, 56.0, 47.5, 96.0)     # passivation opening, 40 x 40 um
-PAD_TM1 = (5.5, 54.0, 49.5, 98.0)      # topmost metal, 2 um overlap
-PAD_PLATE = (6.0, 54.2, 49.0, 97.4)    # M3/M4/M5 landing under the pad stack
+PAD_OPEN = (8.0, 56.0, 38.0, 86.0)     # passivation opening, 30 x 30 um
+PAD_UPPER = (5.4, 53.4, 40.6, 88.6)    # M5/TM1/TM2 and dfpad, 2.60 um beyond Passiv
+PAD_PLATE = (6.5, 54.2, 39.2, 87.4)    # M3/M4 landing under the pad stack
 
 
 def gx(i):
@@ -139,10 +139,7 @@ RX_DATA_RES = [
     ("Rdiv2", 0.5, 48.0, "vrn", "VSS"),
 ]
 # aib_pad_esd: diodes (anode, cathode), clamp, series resistor.
-ESD_DIODES = [
-    ("Dp1", "p", 4.5, "PAD", "VDDIO"),    # p+ in nwell: anode PAD, nwell VDDIO
-    ("Dp2", "p", 2.0, "PADI", "VDDIO"),
-]
+ESD_DIODES = {"Dp1": "PAD", "Dp2": "PADI"}
 # Secondary NMOS-side element: grounded-gate NMOS junction (D=PADI, G=S=B=VSS), not a diode.
 ESD_MN1 = ("Mn1", "nmos", 2.0, 0.13, 10, dict(D="PAD", G="VSS", S="VSS"))
 ESD_MN2 = ("Mn2", "nmos", 1.0, 0.13, 1, dict(D="PADI", G="VSS", S="VSS"))
@@ -204,24 +201,9 @@ def check_against_netlists(design_dir):
     nodes, kv = esd["Mclamp"]
     assert nodes[:3] == ["VDDIO", "VSS", "VSS"] and int(kv["ng"]) == ESD_CLAMP[4]
     assert abs(num(kv["w"]) - ESD_CLAMP[2] * ESD_CLAMP[4]) < 1e-9 and abs(num(kv["l"]) - ESD_CLAMP[3]) < 1e-9
-    for name, kind, size, a, b in ESD_DIODES:
+    for name, anode in ESD_DIODES.items():
         nodes, kv = esd[name]
-        if name in ("Dp1", "Dp2"):
-            # DR-0031 (#196): the netlist's primary pad diode is the PDK subcircuit
-            # diodevdd_2kv (anode PAD, cathode VDDIO, substrate diode to VSS); the drawn
-            # cell still carries the 4.5 um dpantenna of this table until the layout is
-            # regenerated (#435). DR-0034 (#196, q314): the secondary diode Dp2 is the same
-            # PDK subcircuit at PADI (anode PADI, cathode VDDIO); the drawn cell still
-            # carries its 2 um dpantenna. The check pins the netlist side so a further
-            # change there is still caught, and states the drawn-vs-netlist gap here rather
-            # than hiding it.
-            assert nodes == ["VDDIO", a, "VSS", "diodevdd_2kv"], (name, nodes)
-            continue
-        assert abs(num(kv["w"]) - size) < 1e-9 and abs(num(kv["l"]) - size) < 1e-9, name
-        if kind == "p":
-            assert nodes[:2] == [a, b] and nodes[2] == "dpantenna", name
-        else:
-            assert nodes[:2] == [b, a] and nodes[2] == "dantenna", name
+        assert nodes == ["VDDIO", anode, "VSS", "diodevdd_2kv"] and kv == {"m": "1"}, name
     for tbl, drain in ((ESD_MN1, "PAD"), (ESD_MN2, "PADI")):
         nodes, kv = esd[tbl[0]]
         assert nodes[:4] == [drain, "VSS", "VSS", "VSS"] and nodes[4].endswith(tbl[1]), tbl[0]
@@ -377,12 +359,11 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0)
         wy0 = min(y0 - 0.31, tyy - 0.39 - 0.31)
         wy1 = max(y0 + w + 0.31, tyy + 0.39 + 0.31)
         d.rect("NWell", wx0, wy0, wx1, wy1)
-        d.text("Text", txx, tyy, "well")
+        # These are ordinary ohmic body ties. A PDK "well" text marks a separate ntap1 device.
         ctx.add_term(Term("VDDIO", [(tc, tr)], f"{name}.B"))
     else:
         d.rect_c("pSD", txx, tyy, 0.57)
         d.rect_c("Sub", txx, tyy, 0.39)
-        d.text("Text", txx, tyy, "sub!")
         ctx.add_term(Term("VSS", [(tc, tr)], f"{name}.B"))
     return r3(txx + 0.5 + (0.31 if kind == "pmos" else 0)), rd
 
@@ -424,65 +405,38 @@ def rppd(ctx, name, w, l, x0, row, net_a, net_b, strap_rows=None):
     return x0 + l + hl + 0.5
 
 
-def diode(ctx, name, kind, size, cx_col, cy_row, net_a, net_c):
-    """dpantenna ('p': p+ in nwell, anode net_a on the plate, nwell tie net_c on the ring) or
-    dantenna ('n': n+ plate, cathode net_a; p+ ring tie net_c). Centered on a grid node."""
+def pad_diodes(ctx, router, primitive):
+    """Place the two fixed PDK cells around the pad and bring their pins to the routing grid.
+
+    The PDK pins are M2 for VDD and PAD, M1 for VSS. Dp1 is rotated above
+    the pad, putting its PAD pin over the landing for a direct Via2 array.
+    Dp2 is upright to its right. Both n-well pins strap directly to the M3 rail.
+    """
     d = ctx.d
-    cx, cy = gx(cx_col), gy(cy_row)
-    h = size / 2
-    d.rect_c("Activ", cx, cy, h)
-    d.rect_c("Recog", cx, cy, h)
-    n = int((size - 0.14 + 0.18 + 1e-9) // 0.34)
-    span = n * 0.16 + (n - 1) * 0.18
-    for i in range(n):
-        for j in range(n):
-            d.rect("Cont", cx - span / 2 + 0.34 * i, cy - span / 2 + 0.34 * j,
-                   cx - span / 2 + 0.34 * i + 0.16, cy - span / 2 + 0.34 * j + 0.16)
-    mh = span / 2 + 0.07
-    d.rect_c("M1", cx, cy, mh)
-    nodes = [(c, r) for c in range(NCOL) for r in range(ROW_HI + 1)
-             if abs(gx(c) - cx) <= mh - 0.15 and abs(gy(r) - cy) <= mh - 0.15]
-    ctx.add_term(Term(net_a, nodes, f"{name}.plate"))
-    # Tie ring (Activ 0.3 wide, 0.5 clear of the plate).
-    r0, r1 = h + 0.5, h + 0.8
-    for (a, b, c_, e) in ((cx - r1, cy - r1, cx + r1, cy - r0), (cx - r1, cy + r0, cx + r1, cy + r1),
-                          (cx - r1, cy - r0, cx - r0, cy + r0), (cx + r0, cy - r0, cx + r1, cy + r0)):
-        d.rect("Activ", a, b, c_, e)
-        d.rect("M1", a, b, c_, e)
-    # Ring contacts, every 0.5 um along each side (centered, inside the 0.3 wide ring).
-    k = int((2 * r1 - 0.3) / 0.5)
-    for i in range(k + 1):
-        px = cx - r1 + 0.07 + 0.5 * i
-        if px + 0.16 > cx + r1 - 0.07:
-            break
-        d.rect("Cont", px, cy - r1 + 0.07, px + 0.16, cy - r1 + 0.23)
-        d.rect("Cont", px, cy + r1 - 0.23, px + 0.16, cy + r1 - 0.07)
-    for i in range(int((2 * r0 - 0.3) / 0.5) + 1):
-        py = cy - r0 + 0.11 + 0.5 * i
-        if py + 0.16 > cy + r0 - 0.11:
-            break
-        d.rect("Cont", cx - r1 + 0.07, py, cx - r1 + 0.23, py + 0.16)
-        d.rect("Cont", cx + r1 - 0.23, py, cx + r1 - 0.07, py + 0.16)
-    if kind == "p":
-        d.rect_c("pSD", cx, cy, h + 0.18)
-        d.rect_c("NWell", cx, cy, r1 + 0.24)
-        d.text("Text", cx - r1 + 0.15, cy, "well")
-        tie_lbl = None
-    else:
-        d.rect("pSD", cx - r1 - 0.18, cy - r1 - 0.18, cx + r1 + 0.18, cy - r0 + 0.18)
-        d.rect("pSD", cx - r1 - 0.18, cy + r0 - 0.18, cx + r1 + 0.18, cy + r1 + 0.18)
-        d.rect("pSD", cx - r1 - 0.18, cy - r0, cx - r0 + 0.18, cy + r0)
-        d.rect("pSD", cx + r0 - 0.18, cy - r0, cx + r1 + 0.18, cy + r0)
-        for (a, b, c_, e) in ((cx - r1, cy - r1, cx + r1, cy - r0), (cx - r1, cy + r0, cx + r1, cy + r1),
-                              (cx - r1, cy - r0, cx - r0, cy + r0), (cx + r0, cy - r0, cx + r1, cy + r0)):
-            d.rect("Sub", a, b, c_, e)
-        d.text("Text", cx - r1 + 0.15, cy, "sub!")
-    # Tie stub: M1 from the top ring strip straight up to a grid row clear of the ring.
-    top = cy + r1
-    tr = int(math.ceil((top + 0.6 - OY) / P - 1e-9))
-    d.rect("M1", cx - 0.15, cy + r0, cx + 0.15, gy(tr) + 0.15)
-    ctx.add_term(Term(net_c, [(cx_col, tr)], f"{name}.tie"))
-    return cx + r1 + 0.31, tr
+    for angle, x, y in ((db.Trans.R90, 40.0, 89.0), (db.Trans.R0, 43.5, 58.0)):
+        d.cell.insert(db.CellInstArray(primitive.cell_index(),
+                                      db.Trans(angle, round(x / DBU), round(y / DBU))))
+    # Dp1 anode: M2 pin overlaps the north edge of the M3 landing.
+    for i in range(13):
+        d.rect_c("V2", 12.0 + 1.6 * i, 87.14, VIA / 2)
+    # Dp1 VDD exits west, clear of both interdigitated M2 electrodes.
+    d.rect("M2", 0.8, 97.6, 9.0, 98.4)
+    for col, pin_y in ((0, 98.4), (65, 64.0)):
+        x = gx(col)
+        d.rect("M2", x - 0.4, gy(VDD_RAIL_ROW) - 0.4, x + 0.4, pin_y)
+        for row in range(VDD_RAIL_ROW, ROW_HI + 1):
+            router.own("VDDIO", 0, col, row)
+        # Router.emit places Via2s at the nodes shared with the M3 rail.
+    # VSS pins and the protected secondary anode reach the ordinary router.
+    for col, pin_y in ((48, 91.0), (60, 58.7)):
+        x = gx(col)
+        d.rect("M1", x - 0.18, gy(ROW_HI) - 0.15, x + 0.18, pin_y)
+        ctx.add_term(Term("VSS", [(col, ROW_HI)], "ESD.VSS"))
+    col = 52
+    x, y = gx(col), gy(ROW_HI)
+    d.rect("M2", x - 0.25, y - 0.25, x + 0.25, 67.0)
+    d.rect_c("M1", x, y, 0.2)
+    ctx.add_term(Term(ESD_DIODES["Dp2"], [(col, ROW_HI)], "Dp2.PAD"))
 
 
 # --------------------------------------------------------------------------
@@ -623,9 +577,9 @@ def rails_and_pad(ctx, router, tx):
             for c in range(NCOL):
                 router.own(net, 1, c, row)
                 ctx.anchor(net, 1, c, row)
-    # Pad stack: M3/M4/M5 plates, via arrays, TopVia1, TopMetal1, passivation opening.
+    # Pad stack: M3/M4/M5 plates and via arrays up to the exposed TopMetal2.
     px0, py0, px1, py1 = PAD_PLATE
-    for lay in ("M3", "M4", "M5"):
+    for lay in ("M3", "M4"):
         d.rect(lay, px0, py0, px1, py1)
     def varray(layer, size, pitch):
         nx = int((px1 - px0 - 1.2) // pitch) + 1
@@ -638,9 +592,19 @@ def rails_and_pad(ctx, router, tx):
     varray("V3", 0.19, 1.2)
     varray("V4", 0.19, 1.2)
     varray("TV1", 0.42, 1.2)
-    d.rect("TM1", *PAD_TM1)
+    # Pad.kR keeps each 0.90 um cut outside the bond opening. The four
+    # centered rows leave 0.25 um to Passiv and 1.45 um of metal enclosure.
+    x0, y0, x1, y1 = PAD_OPEN
+    for i in range(12):
+        offset = 1.80 + 2.4 * i
+        for x in (x0 - 0.70, x1 + 0.70):
+            d.rect_c("TV2", x, y0 + offset, 0.45)
+        for y in (y0 - 0.70, y1 + 0.70):
+            d.rect_c("TV2", x0 + offset, y, 0.45)
+    for layer in ("M5", "TM1", "TM2", "dfpad"):
+        d.rect(layer, *PAD_UPPER)
     d.rect("Pas", *PAD_OPEN)
-    d.text("TM1lbl", (PAD_TM1[0] + PAD_TM1[2]) / 2, (PAD_TM1[1] + PAD_TM1[3]) / 2, "PAD")
+    d.text("TM1lbl", (PAD_UPPER[0] + PAD_UPPER[2]) / 2, (PAD_UPPER[1] + PAD_UPPER[3]) / 2, "PAD")
     for c in range(NCOL):
         if px0 + 0.15 <= gx(c) <= px1 - 0.15:
             for r in range(ROW_HI, ROW_HI + 1):
@@ -661,7 +625,7 @@ def add_pin(ctx, router, net, col, y_label):
     ctx.anchor(net, 0, col, ROW_LO)
 
 
-def build_unit(layout, name, tx, rxbuild=None):
+def build_unit(layout, primitive, name, tx, rxbuild=None):
     cell = layout.create_cell(name)
     d = Draw(layout, cell)
     ctx = Ctx(d)
@@ -671,33 +635,21 @@ def build_unit(layout, name, tx, rxbuild=None):
     # --- ESD block (aib_pad_esd) --------------------------------------------
     # Type, W, L, ng, size and nets come from the checked device table; only the
     # placement (x, source row, gate row) is local to the drawing.
-    esd_diode = {e[0]: e for e in ESD_DIODES}
+    pad_diodes(ctx, router, primitive)
 
     def put_esd_mos(entry, x0, rs, grow, drain_extra=0.0):
         nm, typ, w, l, ng, nets = entry
         return mos(ctx, typ, w, l, ng, x0, rs, nets, nm, gate_row=grow, drain_extra=drain_extra)
 
-    def put_esd_diode(nm, cx_col, cy_row):
-        _, kind, size, net_a, net_c = esd_diode[nm]
-        return diode(ctx, nm, kind, size, cx_col, cy_row, net_a, net_c)
-
     band_row = 5
-    # Mn1 / Dp1 / clamp / Resd / small diodes, left to right, one band.
-    c_dn1 = col_of(3.2 + 5.8)
-    r_dn1 = band_row + 8
     # Mn1: grounded-gate nmos (D=PAD, G=S=B=VSS), the PAD-to-VSS drain-junction diode.
     put_esd_mos(ESD_MN1, 4.4, band_row + 5, band_row + 8, drain_extra=2.0 if tx else 0.0)
-    c_dp1 = col_of(gx(c_dn1) + 5.8 + 1.6 + 3.3)
-    put_esd_diode("Dp1", c_dp1, r_dn1)
-    xr = gx(c_dp1) + 3.65
     # Clamp -- drawn with its own l, longer than the logic devices'.
-    put_esd_mos(ESD_CLAMP, r3(xr + 1.4), band_row + 1, band_row + 6)
-    # Resd and the secondary diodes.
+    put_esd_mos(ESD_CLAMP, 24.65, band_row + 1, band_row + 6)
+    # Resd and the secondary grounded-gate NMOS.
     rname, rw, rl, ra, rb = ESD_RES
-    rppd(ctx, rname, rw, rl, r3(xr + 1.6), band_row + 15, ra, rb)
-    c_dp2 = col_of(51.6)   # clear of the clamp bulk tap (shared node at 49.5)
-    put_esd_diode("Dp2", c_dp2, band_row + 3)
-    put_esd_mos(ESD_MN2, r3(gx(c_dp2) - 0.6), band_row + 8, band_row + 11)
+    rppd(ctx, rname, rw, rl, 24.85, band_row + 15, ra, rb)
+    put_esd_mos(ESD_MN2, 51.0, band_row + 8, band_row + 11)
     if tx:
         build_tx(ctx, router)
     else:
@@ -716,8 +668,8 @@ def build_unit(layout, name, tx, rxbuild=None):
             continue
         router.route_net(net, allt[net], ctx.anchors.get(net, []))
     router.emit(d)
-    for f in router.failed:
-        print('UNROUTED', name, f, file=sys.stderr)
+    if router.failed:
+        raise ValueError(f"{name}: unrouted terminals {router.failed}")
     return cell
 
 
@@ -788,8 +740,9 @@ def build_tx(ctx, router):
     wide_bus(ctx, router, "DN", 0, 60, 61, 35, 47)
     via_grid(d, "V2", 60, 61, 36, 38)
 
-    # PAD: Rsp.R / Rsn.R -> PAD_PLATE (r=66) and ESD (Mn1.D, Dp1.plate, Resd.L).
+    # PAD: Rsp.R / Rsn.R -> PAD_PLATE (r=66) and ESD (Mn1.D, Resd.L).
     wide_bus(ctx, router, "PAD", 0, 56, 58, 13, 66)
+    wide_bus(ctx, router, "PAD", 1, 46, 58, 66, 66)
     via_grid(d, "V2", 56, 58, 66, 66)
     wide_bus(ctx, router, "PAD", 0, 63, 64, 35, 47)
     wide_bus(ctx, router, "PAD", 1, 56, 64, 41, 43)
@@ -800,9 +753,6 @@ def build_tx(ctx, router):
     wide_bus(ctx, router, "PAD", 0, 6, 10, 14, 15)
     via_grid(d, "V1", 6, 10, 14, 15)
     via_grid(d, "V2", 6, 10, 14, 15)
-    wide_bus(ctx, router, "PAD", 0, 21, 25, 13, 15)
-    via_grid(d, "V1", 21, 25, 13, 15)
-    via_grid(d, "V2", 21, 25, 13, 15)
     wide_bus(ctx, router, "PAD", 0, 29, 29, 13, 20)
     via_grid(d, "V2", 29, 29, 13, 15)
     via_grid(d, "V1", 29, 29, 20, 20)
@@ -810,6 +760,9 @@ def build_tx(ctx, router):
 
 def build_rx_inv(ctx, router):
     """The clock-pair unit: the committed inverter receiver as drawn before the #398 split."""
+    # Bring the clock RX pad feed under the M3 landing on M2. This places
+    # the Via2 inside the plate and removes the short M3 exit (Pad.fR).
+    wide_bus(ctx, router, "PAD", 0, col_of(3.6), col_of(6.8), ROW_HI, ROW_HI)
     dev = {n: (t, w, l, ng, nets) for n, t, w, l, ng, nets in RX_INV_DEVICES}
     add_pin(ctx, router, "DOUT", col_of(4.0), 0)
     x = 3.5
@@ -858,12 +811,42 @@ def place(parent, child, slot, mirrored, width):
     parent.insert(db.CellInstArray(child.cell_index(), t))
 
 
+def named_port(d, layer, x, y, name):
+    # A coincident landing presents the metal and its name at this hierarchy level.
+    d.rect_c(layer, x, y, 0.10)
+    d.text(layer + "lbl", x, y, name)
+
+
+def shared_ports(d, tx):
+    for net, row in (("VSS", VSS_RAIL_ROW), ("VDDIO", VDD_RAIL_ROW)):
+        named_port(d, "M3", 1.0, gy(row), net)
+    if tx:
+        for net, row in TRACK_ROWS.items():
+            named_port(d, "M3", 1.0, gy(row), net)
+
+
+def slot_ports(d, slot, mirrored, pad_number, signal, signal_number):
+    def local_x(x):
+        return slot * CELL_W + (CELL_W - x if mirrored else x)
+
+    def numbered(net, index):
+        return f"{net}${index}" if index else net
+
+    named_port(d, "TM1", local_x((PAD_UPPER[0] + PAD_UPPER[2]) / 2),
+               (PAD_UPPER[1] + PAD_UPPER[3]) / 2, numbered("PAD", pad_number))
+    named_port(d, "M2", local_x(gx(col_of(4.0))), 0.5, numbered(signal, signal_number))
+
+
 def build_pair(layout, name, unit):
     """clk | clkb pair of two unit cells; slot parity follows the column (left cell mirrored)."""
     cell = layout.create_cell(name)
     place(cell, unit, 0, True, CELL_W)
     place(cell, unit, 1, False, CELL_W)
     d = Draw(layout, cell)
+    tx = name == "aib_io_tx_clk"
+    shared_ports(d, tx)
+    for slot in (0, 1):
+        slot_ports(d, slot, slot == 0, slot, "DIN" if tx else "DOUT", slot if tx else 1 - slot)
     d.rect("Bnd", 0, 0, 2 * CELL_W, CELL_H)
     return cell
 
@@ -893,7 +876,7 @@ def build_column(layout, name, unit, pair, role):
         place(cell, unit, k, k % 2 == 1, CELL_W)
         k += 1
     for k, nm in enumerate(names):
-        d.text("TM1lbl", k * CELL_W + CELL_W / 2, CELL_H / 2, f"{role}_{nm}")
+        d.text("SlotText", k * CELL_W + CELL_W / 2, CELL_H / 2, f"{role}_{nm}")
     return cell
 
 
@@ -913,9 +896,13 @@ def main():
     import klayout.db as db
     layout = db.Layout()
     layout.dbu = DBU
-    tx = build_unit(layout, "aib_io_tx", True)
-    rx = build_unit(layout, "aib_io_rx", False, build_rx_data)
-    rxi = build_unit(layout, "aib_io_rx_inv", False, build_rx_inv)
+    control = db.Layout()
+    control.read(os.path.join(here, "lvs", "pdk_diodevdd_2kv.ctl.gds"))
+    primitive = layout.create_cell("diodevdd_2kv")
+    primitive.copy_tree(control.cell("diodevdd_2kv"))
+    tx = build_unit(layout, primitive, "aib_io_tx", True)
+    rx = build_unit(layout, primitive, "aib_io_rx", False, build_rx_data)
+    rxi = build_unit(layout, primitive, "aib_io_rx_inv", False, build_rx_inv)
     txp = build_pair(layout, "aib_io_tx_clk", tx)
     rxp = build_pair(layout, "aib_io_rx_clk", rxi)
     ctx_ = build_column(layout, "aib_io_column_tx", tx, txp, "TX")
@@ -923,6 +910,13 @@ def main():
     top = layout.create_cell("aib_io_column")
     top.insert(db.CellInstArray(ctx_.cell_index(), db.Trans(db.Trans.R0, 0, 0)))
     top.insert(db.CellInstArray(crx.cell_index(), db.Trans(db.Trans.R0, int(round(24 * CELL_W / DBU)), 0)))
+    d = Draw(layout, top)
+    shared_ports(d, True)
+    for slot in range(48):
+        # The central pair itself is mirrored: local slot 1 is first and
+        # mirrored, local slot 0 is second and upright (same parity as data).
+        tx_slot = slot < 24
+        slot_ports(d, slot, slot % 2 == 1, slot, "DIN" if tx_slot else "DOUT", slot % 24)
     opts = db.SaveLayoutOptions()
     opts.format = 'GDS2'
     opts.gds2_write_timestamps = False

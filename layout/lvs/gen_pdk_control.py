@@ -59,7 +59,7 @@ def check_netlist():
     raise SystemExit(f"design/aib_pad_esd.spice: XDp1 is no longer {' '.join(NETS)} diodevdd_2kv")
 
 
-def build(kdb, gds):
+def build(kdb, gds, swap_pad_vss=False):
     ly = kdb.Layout()
     ly.read(gds)
     src = ly.cell(PDK_CELL)
@@ -94,6 +94,8 @@ def build(kdb, gds):
     top.insert(kdb.CellInstArray(dst.cell_index(), kdb.Trans()))
     for pin_name, pin, pos in labels:
         net = NETS[SUBCKT_PINS.index(pin_name)]
+        if swap_pad_vss:
+            net = {"PAD": "VSS", "VSS": "PAD"}.get(net, net)
         label = kdb.Text(net, pos.x, pos.y)
         label.size = int(round(LABEL_SIZE_UM / out.dbu))
         top.shapes(out.layer(pin[0], LABEL_DATATYPE)).insert(label)
@@ -110,17 +112,22 @@ def write(layout, path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("-o", "--output", default=OUT)
+    ap.add_argument("-o", "--output")
+    ap.add_argument("--swap-pad-vss", action="store_true",
+                    help="exchange only the two promoted labels for the layout-side negative control")
     ap.add_argument("--pdk-root", default=None)
     ap.add_argument("--check", action="store_true",
                     help="rebuild and exit 1 if the committed stream differs; writes nothing")
     args = ap.parse_args()
+    if args.output is None:
+        args.output = (os.path.join(os.path.dirname(OUT), "neg", "pdk_diodevdd_2kv.swapped.gds")
+                       if args.swap_pad_vss else OUT)
     check_netlist()
     global kdb
     import klayout.db as kdb
     gds = os.path.join(pdk_root(args.pdk_root), "ihp-sg13g2", "libs.ref", "sg13g2_pr", "gds",
                        "sg13g2_pr.gds")
-    layout = build(kdb, gds)
+    layout = build(kdb, gds, args.swap_pad_vss)
     if args.check:
         with tempfile.NamedTemporaryFile(suffix=".gds", delete=False) as tmp:
             tmp_path = tmp.name

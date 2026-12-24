@@ -1,0 +1,246 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Warning : voltage source vpd has non-increasing PWL time points.
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+pc                                           0
+pd_                                          0
+vdd_tx                                     1.2
+vdd_rx                                     1.2
+ckp                                          0
+ckn                                        1.2
+dd_                                          0
+oe                                         1.2
+txpc                               1.44449e-07
+xtxc.padi_a                        1.44672e-07
+xtxc.xaesd.xresd.dt                          0
+xtxc.xatx.oeb                       1.6075e-07
+xtxc.xatx.gp                               1.2
+xtxc.xatx.na                       3.15939e-08
+xtxc.xatx.nb                               1.2
+xtxc.xatx.gn                               1.2
+xtxc.xatx.dp                       1.94429e-07
+xtxc.xatx.dn                        9.2781e-08
+xtxc.xatx.pux                      1.15306e-06
+xtxc.xatx.xrpu.dt                            0
+xtxc.xatx.pdx                      1.44449e-07
+xtxc.xatx.xrpd.dt                            0
+xtxc.xatx.xrsp.dt                            0
+xtxc.xatx.xrsn.dt                            0
+txpcb                                      1.2
+xtxc.padi_b                                1.2
+xtxc.xbesd.xresd.dt                          0
+xtxc.xbtx.oeb                      6.80322e-08
+xtxc.xbtx.gp                       4.24684e-07
+xtxc.xbtx.na                       2.23262e-07
+xtxc.xbtx.nb                          0.188901
+xtxc.xbtx.gn                       1.13864e-07
+xtxc.xbtx.dp                               1.2
+xtxc.xbtx.dn                               1.2
+xtxc.xbtx.pux                              1.2
+xtxc.xbtx.xrpu.dt                            0
+xtxc.xbtx.pdx                              1.2
+xtxc.xbtx.xrpd.dt                            0
+xtxc.xbtx.xrsp.dt                            0
+xtxc.xbtx.xrsn.dt                            0
+xlc.xch.n0                         1.44449e-07
+xlc.xch.m1                         1.44449e-07
+xlc.xch.n1                         1.44449e-07
+xlc.xch.m2                         1.44449e-07
+xlc.xch.n2                         1.44449e-07
+xlc.xch.m3                         1.44449e-07
+xlc.xch.n3                         1.44449e-07
+xlc.xch.m4                         1.44449e-07
+xlc.xch.n4                         1.44449e-07
+xlc.xch.m5                         1.44449e-07
+xlc.xch.n5                         1.44449e-07
+xlc.xch.m6                         1.44449e-07
+xlc.xch.n6                         1.44449e-07
+xlc.xch.m7                         1.44449e-07
+xlc.xch.n7                         1.44449e-07
+xlc.xch.m8                         1.44449e-07
+xlc.xch.n8                         1.44449e-07
+xlc.xch.m9                         1.44449e-07
+xlc.xch.n9                         1.44449e-07
+xlc.xch.m10                        1.44449e-07
+xlc.xch.n10                        1.44449e-07
+xlc.far                            1.44449e-07
+rxc                                1.44449e-07
+xlcb.xch.n0                                1.2
+xlcb.xch.m1                                1.2
+xlcb.xch.n1                                1.2
+xlcb.xch.m2                                1.2
+xlcb.xch.n2                                1.2
+xlcb.xch.m3                                1.2
+xlcb.xch.n3                                1.2
+xlcb.xch.m4                                1.2
+xlcb.xch.n4                                1.2
+xlcb.xch.m5                                1.2
+xlcb.xch.n5                                1.2
+xlcb.xch.m6                                1.2
+xlcb.xch.n6                                1.2
+xlcb.xch.m7                                1.2
+xlcb.xch.n7                                1.2
+xlcb.xch.m8                                1.2
+xlcb.xch.n8                                1.2
+xlcb.xch.m9                                1.2
+xlcb.xch.n9                                1.2
+xlcb.xch.m10                               1.2
+xlcb.xch.n10                               1.2
+xlcb.far                                   1.2
+rxcb                                       1.2
+xrxc.padi_a                        1.51379e-07
+xrxc.xaesd.xresd.dt                          0
+xrxc.xainv.m1                              1.2
+cko                                6.77158e-08
+xrxc.padi_b                                1.2
+xrxc.xbesd.xresd.dt                          0
+xrxc.xbinv.m1                      1.41116e-07
+ckbo                                       1.2
+txpd                               1.44449e-07
+xtxd.padi                          1.44672e-07
+xtxd.xesd.xresd.dt                           0
+xtxd.xtx.oeb                        1.6075e-07
+xtxd.xtx.gp                                1.2
+xtxd.xtx.na                        3.15939e-08
+xtxd.xtx.nb                                1.2
+xtxd.xtx.gn                                1.2
+xtxd.xtx.dp                        1.94429e-07
+xtxd.xtx.dn                         9.2781e-08
+xtxd.xtx.pux                       1.15306e-06
+xtxd.xtx.xrpu.dt                             0
+xtxd.xtx.pdx                       1.44449e-07
+xtxd.xtx.xrpd.dt                             0
+xtxd.xtx.xrsp.dt                             0
+xtxd.xtx.xrsn.dt                             0
+xld.xch.n0                         1.44449e-07
+xld.xch.m1                         1.44449e-07
+xld.xch.n1                         1.44449e-07
+xld.xch.m2                         1.44449e-07
+xld.xch.n2                         1.44449e-07
+xld.xch.m3                         1.44449e-07
+xld.xch.n3                         1.44449e-07
+xld.xch.m4                         1.44449e-07
+xld.xch.n4                         1.44449e-07
+xld.xch.m5                         1.44449e-07
+xld.xch.n5                         1.44449e-07
+xld.xch.m6                         1.44449e-07
+xld.xch.n6                         1.44449e-07
+xld.xch.m7                         1.44449e-07
+xld.xch.n7                         1.44449e-07
+xld.xch.m8                         1.44449e-07
+xld.xch.n8                         1.44449e-07
+xld.xch.m9                         1.44449e-07
+xld.xch.n9                         1.44449e-07
+xld.xch.m10                        1.44449e-07
+xld.xch.n10                        1.44449e-07
+xld.far                            1.44449e-07
+rxpd                               1.44449e-07
+xrxd.padi                          1.44856e-07
+xrxd.xesd.xresd.dt                           0
+xrxd.xrx.vrn                          0.599999
+xrxd.xrx.xrdiv1.dt                           0
+xrxd.xrx.xrdiv2.dt                           0
+xrxd.xrx.s1                          0.0216818
+xrxd.xrx.d1                                1.2
+xrxd.xrx.d2                           0.626788
+ddo                                6.76123e-08
+dtc                                       -0.6
+dtcb                                       0.6
+csp                                       -1.2
+dxp                                       -0.6
+cso                                       -1.2
+dxo                                       -0.6
+csd                                       -1.2
+ddo0                                      -0.6
+bdd0#branch                                  0
+bcsd#branch                                  0
+bdxo#branch                                  0
+bcso#branch                                  0
+bdxp#branch                                  0
+bcsp#branch                                  0
+bdtcb#branch                                 0
+bdtc#branch                                  0
+boe#branch                        -4.98151e-10
+bdd#branch                         2.03267e-10
+bckn#branch                       -2.00645e-10
+bckp#branch                        2.03267e-10
+l.xld.xch.l10#branch                         0
+l.xld.xch.l9#branch               -2.64698e-23
+l.xld.xch.l8#branch                2.64698e-23
+l.xld.xch.l7#branch                          0
+l.xld.xch.l6#branch                          0
+l.xld.xch.l5#branch                          0
+l.xld.xch.l4#branch                          0
+l.xld.xch.l3#branch               -1.32349e-23
+l.xld.xch.l2#branch               -1.32349e-23
+l.xld.xch.l1#branch               -2.64698e-23
+l.xlcb.xch.l10#branch                        0
+l.xlcb.xch.l9#branch              -3.28893e-19
+l.xlcb.xch.l8#branch                         0
+l.xlcb.xch.l7#branch                         0
+l.xlcb.xch.l6#branch                         0
+l.xlcb.xch.l5#branch                         0
+l.xlcb.xch.l4#branch                         0
+l.xlcb.xch.l3#branch                         0
+l.xlcb.xch.l2#branch               5.55112e-17
+l.xlcb.xch.l1#branch               1.38778e-17
+l.xlc.xch.l10#branch                         0
+l.xlc.xch.l9#branch                          0
+l.xlc.xch.l8#branch                          0
+l.xlc.xch.l7#branch                          0
+l.xlc.xch.l6#branch                          0
+l.xlc.xch.l5#branch                          0
+l.xlc.xch.l4#branch                          0
+l.xlc.xch.l3#branch                          0
+l.xlc.xch.l2#branch                          0
+l.xlc.xch.l1#branch                1.32349e-23
+e.xld.epin#branch                  3.83165e-12
+e.xlcb.epin#branch                -7.00799e-10
+e.xlc.epin#branch                  4.35494e-11
+v.xld.xch.vrx0#branch                        0
+v.xld.xch.vtx0#branch             -2.64698e-23
+v.xlcb.xch.vrx0#branch                       0
+v.xlcb.xch.vtx0#branch             2.08167e-17
+v.xlc.xch.vrx0#branch                        0
+v.xlc.xch.vtx0#branch              1.15805e-23
+vdd_rx#branch                     -4.99046e-05
+vdd_tx#branch                     -3.75169e-08
+vpd#branch                                   0
+vpc#branch                                   0
+
+
+No. of Data Rows : 5094
+
+  Measurements for Transient Analysis
+
+t17_hi_c            =  1.00023e-09 targ=  1.17166e-08 trig=  1.07164e-08
+t17_per_c           =  2.00000e-09 targ=  1.27164e-08 trig=  1.07164e-08
+t17_dcd_c           =  1.15747e-04
+t17_hi_cb           =  1.00023e-09 targ=  1.27166e-08 trig=  1.17164e-08
+t17_per_cb          =  2.00000e-09 targ=  1.37164e-08 trig=  1.17164e-08
+t17_dcd_cb          =  1.15747e-04
+t04_xlevel_pin_r_v  =  2.55030e-03
+t04_xlevel_pin_f_v  =  2.55030e-03
+t04_xlevel_out_r_v  =  -1.92325e-01
+t04_xlevel_out_f_v  =  -1.92325e-01
+t04_latency_s       =  2.59452e-10 targ=  1.08095e-08 trig=  1.05500e-08
+t02_dr_cr           =  4.48362e-10 targ=  1.08146e-08 trig=  1.03662e-08
+t02_df_cf           =  2.59979e-10 targ=  1.18050e-08 trig=  1.15450e-08
+t02_cr_df           =  7.30454e-10 targ=  1.15450e-08 trig=  1.08146e-08
+t02_cf_dr           =  5.61205e-10 targ=  1.23662e-08 trig=  1.18050e-08
+
+ngspice-47 done

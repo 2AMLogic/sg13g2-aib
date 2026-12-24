@@ -96,10 +96,8 @@ TOPS = {
     },
     # The clk | clkb pair cells: two units sharing OE/PUN/PD and the rails
     # (layout/lvs/gen_reference.py, "Assembly choice"). The clock legs keep the
-    # committed inverter receiver (#398). klt names the repeated labels DIN,
-    # DIN$1 / PAD, PAD$1 in its own extraction order; which DIN shares a unit
-    # with which PAD is the LVS reference's, so TX PAD carries DIN and PAD$1
-    # carries DIN$1, while RX PAD drives DOUT$1 and PAD$1 drives DOUT.
+    # committed inverter receiver (#398). The pair exports distinct port labels:
+    # TX PAD carries DIN and PAD$1 carries DIN$1; RX PAD drives DOUT$1.
     "aib_io_tx_clk": {
         "sources": ["aib_pad_esd", "aib_tx_data"],
         "parts": [
@@ -128,9 +126,9 @@ TOPS = {
     },
 }
 
-# `klt extract --label-layer`, read from layout/lvs/<top>.request.json so the
-# PEX and LVS extractions read net names from the same layers.
-LABEL_LAYERS_FROM = "aib_io_tx.request.json"
+# Metal text purposes shared by the SG13G2 runset and the stream.
+LABEL_LAYERS = {"metal0": [8, 25], "metal1": [10, 25], "metal2": [30, 25],
+                "metal5": [126, 25], "metal6": [126, 25]}
 
 # Every drawn cell the extraction leg covers. The two clk tops carry no pin
 # leg: the benches that exercise them are link benches (sim/channel-eye,
@@ -948,12 +946,6 @@ def request(top: str) -> dict:
     return dc.request(f"tb_dc_static_{top}.cir", steps, top=tops or None)
 
 
-def label_layers() -> dict:
-    """`--label-layer` roles from the per-cell LVS request."""
-    req = json.loads((ROOT / "layout" / "lvs" / LABEL_LAYERS_FROM).read_text())
-    return req["layout"]["label_layers"]
-
-
 def files() -> dict:
     """-> {path relative to layout/pex/: text}."""
     out = {}
@@ -979,7 +971,7 @@ def files() -> dict:
         {"layout": EXTRACTION_LAYOUT,
          "deck": "sg13g2",
          "pdk": "ihp-sg13g2",
-         "label_layers": label_layers(),
+         "label_layers": LABEL_LAYERS,
          "tops": {t: {"pins": ref_pins(t),
                       "rows": LEGS[t]["rows"] if t in LEGS else []}
                   for t in EXTRACT_TOPS},

@@ -4,14 +4,12 @@ I/O cell and I/O column stream for T1 item 2 (layout, analog partition). Rows: T
 (55 um pitch), T-23 (area per wire), DR-0007 (pitch, pad), DR-0010 (column and skew
 matching).
 
-The committed stream regenerates and passes structural checks. Digital LVS matches.
-The four analog cells and the whole column mismatch against the DR-0031 references.
-The archived per-cell matches used the antenna-diode references. [LVS results](lvs/README.md)
-
-The DRC records cover the drawn stream. The 45-corner `klt pex` delta campaigns
-ran on the drawn cells under klt 0.10.0: T-06, T-07, T-08 (both data and clock TX pins,
-DR-0040), T-11, T-28, T-09, T-15, T-16, T-17, T-18 and T-26 pass extracted, while T-24 and
-T-01 miss their bounds, so `7.analog` stays `unmet`. [DRC records](#drc-records) · [PEX results](pex/README.md)
+The four analog cells and the 48-unit column match the PDK runset on the
+promoted layout. The 96 physical pad diodes occupy a 55 × 100 µm footprint per
+wire. Curated DRC reports zero violations. Analog LVS and power delivery
+both grade `met` on the redrawn column.
+PEX extraction and the earlier stream's 45-corner measurements are recorded
+separately. [LVS results](lvs/README.md) · [PEX results](pex/README.md)
 
 The digital partition's routed stream (`klt place-and-route` of the synthesized data path) is
 in [`pnr/`](pnr/README.md).
@@ -20,13 +18,14 @@ in [`pnr/`](pnr/README.md).
 
 | File | What |
 |---|---|
-| `gen_io_column.py` | the generator; the only source of the stream |
+| `gen_io_column.py` | draws the stream from the design netlists and the PDK control primitive |
 | `aib_io_column.gds` | committed stream, written by the generator (no timestamps, byte-reproducible) |
 | `check_io_column.py` | structural checks: unit cell 55 x 100 um, column length, mirror symmetry about the column centre, gap-free abutment, no device shape under the pad opening |
+| `check_pad_drc.py` | runs the foundry maximum deck on the column and the pad-stack tables with a test seal ring |
 | `record_stats.py` | writes `stats/`: `klt stats` JSON per cell and `stats/t22-t23.json` |
 | `attest_item2.py` | runs the regenerate-and-check work, then writes `../signoff/attest/item2-analog.json` (and `item2-digital.json`) with `klt signoff --attest 2` |
 
-Provenance: every shape comes from `gen_io_column.py`; nothing is hand-drawn. Device
+The generator draws the logic and routing, and copies the PDK primitive from the committed control GDS. Device
 type, W, L, ng and the net on each terminal are repeated from `design/*.spice` in the
 generator, and the run aborts if they disagree with those netlists.
 
@@ -45,8 +44,7 @@ $K python -I layout/attest_item2.py analog     # rewrites signoff/attest/item2-a
 
 CI has no klayout stack wired for this, so the generator run is not CI-checked; CI re-grades
 the manifest, which re-hashes the committed stream against the citation. The generator
-needs only `klayout` (it ships in the klt environment) and the repo's `design/` netlists;
-no PDK install is read.
+uses `klayout`, the repo's `design/` netlists and the committed control GDS.
 
 ## What is drawn
 
@@ -84,10 +82,16 @@ TX column then the RX column).
   images of each other. Any clock tree to the data path belongs to the digital flow.
 - **Length (DR-0007).** 20 data wires span 20 x 55 = 1100 um. The column is 24 slots =
   1320 um because it adds the two AIB spare wires (DR-0003) and the clk/clkb pair.
-- **Pad (DR-0007).** Passivation opening 40 x 40 um (>= 30 um), TopMetal1 2 um beyond it,
-  a Metal3-Metal5 landing stack beneath. The pad occupies the top 44 um of the cell; every
-  device is below it (y < 54 um), so nothing sits under the pad. The pad is inside the 55 x
-  100 um box, so T-23 is measured with the pad included, which is the conservative reading.
+- **Pad (DR-0007).** The 30 × 30 µm passivation opening exposes TopMetal2.
+  Four perimeter rows of TopVia2 connect it to the TopMetal1 PAD plate over
+  the M3–M5 landing. The dfpad marker covers the TopMetal2 plate.
+  Its center lies at x = 23 µm in an upright cell. The 48 wire-bond openings
+  have alternating center spacings of 64 and 46 µm, giving 16 µm minimum
+  edge clearance. T-22 measures the 55 µm cell abutment.
+  Dp1 is rotated above the opening with its M2 anode connected by a Via2 array to
+  the M3 landing. Dp2 sits upright beside the opening and reaches PADI behind Resd.
+  Both M2 well pins strap to VDDIO and both M1 substrate rings connect to VSS.
+  The structural check probes the placed PDK pins and checks the opening for device shapes.
 - **Routing.** Devices are placed by hand-chosen rows in the generator; nets are routed
   by a deterministic maze router on a 0.8 um grid (Metal2 vertical, Metal3 horizontal).
   The unit cells route to completion (no unrouted terminal), and a connectivity trace over
@@ -258,13 +262,71 @@ a re-run, never edit an old one. Each is cited under `3.analog` / `3.digital` in
 | `20261120T202314Z` | `drc_analog.json` | `aib_io_column.gds` (analog; regenerated for the `Resd` `l = 1 um` resize, #387) | clean, 0 violations |
 | `20261123T092956Z` | `drc_analog.json` | `aib_io_column.gds` (analog; regenerated for the #398 receive split: `aib_io_rx` draws the adopted supply-referenced receiver, new `aib_io_rx_inv` unit for the clock pair) | clean, 0 violations |
 | `20261213T155248Z` | `drc_analog.json` | `aib_io_column.gds` (analog; regenerated for DR-0040 / #552 TX output-path metalization: widened M1 drain bars, multi-via `Rsp`/`Rsn` head straps, wide M2/M3 `DP`/`DN`/`PAD` buses in `aib_io_tx`) | clean, 0 violations |
+| `20261221T034641Z` | `drc_analog.json` | promoted primary and secondary PDK diodes, stream `bb8237d6…` | clean, 0 violations |
+| `20261221T152947Z` | `drc_analog.json` | connected TopMetal2 pad stack, stream `f7d8fda0…` | clean, 0 violations |
+| `20261221T155624Z` | `drc_analog.json` | recognized bond pads with perimeter TopVia2, stream `bcaa6882…` | clean, 0 curated violations |
 | `20261027T063033Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_datapath.gds` (digital; the pre-remap `aib_datapath` top, superseded by #247) | clean, 0 violations |
 | `20261201T014547Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` (digital; the DR-0024 wrapper with the T-05 remap, re-placed-and-routed for #247) | clean, 0 violations |
 | `20261212T011500Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` after the `dig_loop` port rename (#181) | clean, 0 violations |
 
-Clean is not full signoff: the curated deck does not model the pad (`Pad.*`) or latch-up
-(`LU.*`) rules and has no ESD rules, so the pad opening and ESD structure are checked only by
-the generic base-layer rules. Check a report with `klt drc --check <report>`.
+The curated deck covers the generic base-layer rules. Pad (`Pad.*`), latch-up
+(`LU.*`), and ESD rules are outside its coverage. Check a curated report with
+`klt drc --check <report>`.
+
+### Foundry pad stack check
+
+The SG13G2 v0.3.0 maximum deck ran in flat mode on the shipped column.
+The previous stream (`f7d8fda0…`) produced 48 Slt.c.TM2 markers. Marking
+only the old plates as dfpad cleared the width markers but exposed 6,912
+Pad.kR and 2,688 Pad.gR markers. On `bcaa6882…` all three counts are zero.
+The 35.2 µm square upper plates enclose Passiv by 2.60 µm. Each opening has
+12 TopVia2 cuts along each side, outside the bond footprint.
+
+The maximum run still reports 336 Pad.d1R markers and 11,760 markers in
+total. The modular Passiv, TopVia2, TopMetal2 and Pad tables reported zero
+markers on a scratch copy with a test EdgeSeal (39/0) 30–40 µm outside the
+column. This ring activates Pas.c. The structural check also measures PAD-net
+exit widths, verifies dfpad coverage and tests individual pad connectivity.
+DR-0009 records the remaining spacing, exit-width and packaging limits.
+[Foundry marker counts](records/20261221T155624Z/pad_stack_pdk_drc.json) ·
+[Shuttle bonding geometry](../spec/decisions/0009-test-configuration-and-loopbacks.md#shuttle-bonding-geometry)
+
+**All 11,760 maximum-deck markers by rule (EE-key F6, 2026-12-21).** The deck
+reports 272 rule categories and five have markers:
+
+| Rule | Markers on `bcaa6882…` | On main (`40c21f25…`) | Rule text |
+|---|---|---|---|
+| M1.c1 | 7,466 | 7,466 | Metal1 endcap enclosure of Cont |
+| pSD.i | 3,676 | 3,676 | pSD enclosure of PFET gate, 0.30 µm |
+| Pad.d1R | 336 | 0 (no dfpad) | Recommended pad to Activ space, 11.20 µm |
+| M2.d | 258 | 284 | Metal2 area, 0.144 µm² |
+| LU.a | 24 | 24 | P+Activ in NWell to an nSD-NWell tie, 20 µm |
+
+M1.c1, pSD.i, M2.d and LU.a are mandatory rules that the curated deck does
+not check, so its `clean` status does not cover them. Main carries them
+too, with 96 Cnt.b1 and 192 Slt.c markers that this redraw cleared. They are
+open, and none has been waived.
+[Counts by rule](records/20261221T170154Z/maximal_drc_by_rule.json)
+
+**NW.b1 has no net-aware run (EE-key F3).** Neither deck implements the
+1.80 µm different-net well rule. `check_nwell_spacing.py` counts 334 merged
+NWell regions with 72 pairs 1.00 µm apart and none under the 0.62 µm same-net
+limit. The LVS-matched column reference ties all 1,838 PMOS bulks and all 96
+`diodevdd_2kv` wells to VDDIO, so no different-net pair was found among
+device wells. That is a census read against LVS, not a foundry check.
+[NWell census](records/20261221T170154Z/nwell_spacing.json)
+
+Replay from the repository root with the PDK pinned in `sim/pdk.json`
+and the KLayout 0.30.12 application:
+
+```bash
+source sim/harness/env.sh
+tool=(uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" --with klayout==0.30.14)
+"${tool[@]}" python -I layout/check_io_column.py
+"${tool[@]}" python -I layout/check_pad_drc.py
+```
+
+### Earlier layout checks
 
 Before DR-0031, all four analog cells and the column matched the
 antenna-diode references. The first analog run mismatched (the extracted `PADI` net was the `VSS` net, and

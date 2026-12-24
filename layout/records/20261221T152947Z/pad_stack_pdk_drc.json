@@ -1,0 +1,51 @@
+{
+  "record": "sg13g2-pad-stack-drc",
+  "pdk_release": "v0.3.0",
+  "pdk_tarball_sha256": "f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc",
+  "klayout_version": "0.30.12",
+  "top": "aib_io_column",
+  "layout": "layout/aib_io_column.gds",
+  "runset": "ihp-sg13g2/libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+  "run_mode": "flat",
+  "tables": [
+    "passiv",
+    "topvia2",
+    "topmetal2"
+  ],
+  "test_ring": {
+    "layer": "39/0",
+    "inner_offset_um": 30,
+    "outer_offset_um": 40
+  },
+  "baseline_commit": "c59eb8f8548ff202322ea368994bd42256a6493a",
+  "baseline": {
+    "stream_sha256": "bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+    "markers_by_rule": {
+      "TV2.a": 0,
+      "TV2.b": 0,
+      "TV2.c": 0,
+      "TV2.d": 0,
+      "TM2.a": 0,
+      "TM2.b": 0,
+      "TM2.bR": 0,
+      "Pas.a": 0,
+      "Pas.b": 0,
+      "Pas.c": 48
+    }
+  },
+  "revised": {
+    "stream_sha256": "f7d8fda0c8fccf7340831e3b34ab9c6f1147acef1d52fd3bb07032bd05987aa9",
+    "markers_by_rule": {
+      "TV2.a": 0,
+      "TV2.b": 0,
+      "TV2.c": 0,
+      "TV2.d": 0,
+      "TM2.a": 0,
+      "TM2.b": 0,
+      "TM2.bR": 0,
+      "Pas.a": 0,
+      "Pas.b": 0,
+      "Pas.c": 0
+    }
+  }
+}
