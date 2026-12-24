@@ -11,11 +11,15 @@ from manifest_pins import sha  # noqa: E402
 
 GDS = HERE.parent / "aib_io_column.gds"
 DECK = ROOT / "sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs"
+# The column's 24 L1 pad joins (#182) put each lane's TX and RX `diodevdd_2kv` on the same three
+# nets (VDDIO, the joined pad, VSS), so the runset's parallel-device combination merges them:
+# 96 drawn diodes compare as 72 devices on both sides.
 DIODE_COUNTS = {"aib_io_tx": 2, "aib_io_rx": 2, "aib_io_tx_clk": 4,
-                "aib_io_rx_clk": 4, "aib_io_column": 96}
+                "aib_io_rx_clk": 4, "aib_io_column": 72}
 
 
-def read_comparison(request_path, report_path, top, layout, reference, diode_count):
+def read_comparison(request_path, report_path, top, layout, reference, diode_count,
+                    reference_diode_count=None):
     request = json.loads(request_path.read_text())
     report = json.loads(report_path.read_text())
     directory = request_path.parent
@@ -32,8 +36,9 @@ def read_comparison(request_path, report_path, top, layout, reference, diode_cou
         assert report["environment"][f"{role}_sha256"] == sha(path.read_bytes()).removeprefix("sha256:")
     census = report["device_census"]
     assert census["layout"]["diodevdd_2kv"] == diode_count
-    assert census["reference"]["DIODEVDD_2KV"] == diode_count
-    assert census["reference_source"]["DIODEVDD_2KV"] == diode_count
+    ref_diodes = diode_count if reference_diode_count is None else reference_diode_count
+    assert census["reference"]["DIODEVDD_2KV"] == ref_diodes
+    assert census["reference_source"]["DIODEVDD_2KV"] == ref_diodes
     assert report["provenance"]["runset"]["strict_top_port_mode"]
     return report
 
@@ -49,16 +54,36 @@ def check_cell(top, diode_count, layout=GDS):
                 if line.upper().startswith(f".SUBCKT {top.upper()} "))
     pairs = [(p["layout"], p["reference"]) for p in report["net_correspondence"] if p["pin"]]
     assert sorted(pairs) == sorted((p, p) for p in pins)
+    if top == "aib_io_column":
+        # The L1 route (#182) joins RX pad k to TX pad k, so a lane is one net with one port:
+        # 24 DIN + 24 DOUT + OE + 24 PAD + PD, PUN, VDDIO, VSS, and no port for a joined RX pad.
+        assert [p for p in pins if p.startswith("PAD")] == ["PAD"] + [f"PAD${i}" for i in range(1, 24)]
 
 
 def check_seeded_defects():
     neg = HERE / "neg"
     report = read_comparison(neg / "aib_io_column.neg.request.json",
                              neg / "aib_io_column.neg.runset.report.json", "aib_io_column",
-                             GDS, neg / "aib_io_column.rewired.ref.spice", 96)
+                             GDS, neg / "aib_io_column.rewired.ref.spice", 72)
     assert report["status"] == "mismatch"
     assert any(m["category"] == "device.unmatched" and
                m["device"]["reference"] == "T0ESD_MCLAMP_F0" for m in report["mismatches"])
+    # The 24 L1 pad joins (#182): a lane the reference leaves on its own pad, or builds on
+    # another lane's pad, must not compare clean. The missing join shows as the reference-only
+    # port and the lane-0 devices without a counterpart; the swapped one as lane 0's series
+    # resistor paired with different terminal connectivity.
+    for name, caught in (
+            ("missing_join", lambda r: any(m["category"] == "pin.unmatched" and m["net"]["reference"] == "PAD$24"
+                                          for m in r["mismatches"])
+             and {m["device"]["reference"] for m in r["mismatches"] if m["category"] == "device.unmatched"}
+             >= {"R0ESD_DP1", "R0ESD_MN1_F0"}),
+            ("swapped_join", lambda r: any(m["category"] == "device.connectivity"
+                                           and m["device"]["reference"] == "R0ESD_RESD" for m in r["mismatches"]))):
+        report = read_comparison(neg / f"aib_io_column.{name}.request.json",
+                                 neg / f"aib_io_column.{name}.runset.report.json", "aib_io_column",
+                                 GDS, neg / f"aib_io_column.{name}.ref.spice", 72,
+                                 reference_diode_count=73 if name == "missing_join" else None)
+        assert report["status"] == "mismatch" and caught(report), name
     control = "pdk_diodevdd_2kv"
     report = read_comparison(neg / f"{control}.swapped.request.json",
                              neg / f"{control}.swapped.report.json", control,

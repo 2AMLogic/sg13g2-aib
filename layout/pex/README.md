@@ -12,7 +12,7 @@ The four current extraction-only reports bind stream `b5fe8a73…`.
 They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
-[Current extraction record](records/20261221T211917Z/record.json)
+[Current extraction record](records/20261224T043409Z/record.json)
 
 The standalone `column_rail_probe.py --feeds end --patterns all_rise`
 replay matched all four netlist hashes. At TT, 1.2 V and 27 °C, all 20 lanes
@@ -36,7 +36,8 @@ as evidence of that stream only.
 | `records/20261221T152948Z` | extraction only | `f7d8fda0…` | superseded |
 | `records/20261221T155625Z` | extraction only, zero delta rows | `bcaa6882…` | superseded |
 | `records/20261221T204027Z` | extraction only, zero delta rows | `9014c385…` | superseded |
-| `records/20261221T211917Z` | extraction only, zero delta rows | `b5fe8a73…` | current |
+| `records/20261221T211917Z` | extraction only, zero delta rows | `b5fe8a73…` | superseded |
+| `records/20261224T043409Z` | extraction only, zero delta rows | `1bd7706a…` | current (the L1 route, #182) |
 
 The column-skew record is cited in `measurements/row-evidence.json`, so the
 characterization report grades T-15 `fail`. The rerun of these legs on

@@ -1,0 +1,17 @@
+{
+  "engine": "klayout-runset",
+  "layout": {
+    "file": "../../aib_io_column.gds",
+    "top": "aib_io_column"
+  },
+  "reference": {
+    "netlist": "aib_io_column.swapped_join.ref.spice",
+    "top": "aib_io_column",
+    "form": "plain-element"
+  },
+  "deck_file": "../../../sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+  "deck_vars": {
+    "run_mode": "deep"
+  },
+  "options": {}
+}
