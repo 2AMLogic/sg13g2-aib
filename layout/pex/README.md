@@ -99,16 +99,16 @@ The limits pull in opposite directions and neither is quantified here, so T-24 s
 
 ## Bond pads with perimeter TopVia2
 
-The four current extraction-only reports bind stream `c98eb155…`, the #609 stream
-with a TopMetal1 power strap over each rail.
+The four current extraction-only reports bind stream `b47a2b92…`, the #609 stream
+with a TopMetal1 power strap over each rail, under the L1 route (#182).
 They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
 [Current extraction record](records/20261224T045053Z/record.json)
 
-On this stream the nine-case column probe at TT, 1.2 V and 27 °C keeps every
-column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps at the
-worst of the nine (one end, alternate; "The T-15 column-skew bench" below).
+On `c98eb155…`, before the L1 route (#182), the nine-case column probe at TT, 1.2 V and
+27 °C keeps every column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps
+at the worst of the nine (one end, alternate; "The T-15 column-skew bench" below).
 Before the straps, on `b5fe8a73…`, the
 standalone `column_rail_probe.py --feeds end --patterns all_rise` replay matched all
 four netlist hashes, all 20 lanes crossed and D0 led D19 by 852.38 ps. The initial
@@ -117,10 +117,11 @@ four netlist hashes, all 20 lanes crossed and D0 led D19 by 852.38 ps. The initi
 same test, and the stack before it (`f7d8fda0…`) 847.84 ps.
 [Earlier extraction record](records/20261221T155625Z/record.json)
 
-**No simulated leg but the column probe binds the shipped stream (EE-key F2, 2026-12-21).** Every
+**No simulated leg binds the shipped stream `b47a2b92…` (EE-key F2, 2026-12-21).** Every
 record below with delta rows ran on `bb8237d6…`, the pad stack before the
-TopMetal2 redraw, except two: the column probe on `c98eb155…` and the one-corner pin probe on
-`b5fe8a73…`, the stream before the rail straps. The `bb8237d6…` records are superseded for the shipped geometry and are kept
+TopMetal2 redraw, except two: the column probe on `c98eb155…`, the stream before the L1 route
+(#182), which draws no rail and no strap, and the one-corner pin probe on `b5fe8a73…`, the stream
+before the rail straps. The `bb8237d6…` records are superseded for the shipped geometry and are kept
 as evidence of that stream only.
 
 | Record | Leg | Stream | Standing |
@@ -141,7 +142,7 @@ as evidence of that stream only.
 The column-skew records are cited in `measurements/row-evidence.json`: the
 `bb8237d6…` one made the characterization report grade T-15 `fail`, and the
 `c98eb155…` one grades it `pass` at that corner. The rerun of the pin and link
-legs on `c98eb155…` is open, the pin legs' 45-corner campaign included. A
+legs on the shipped `b47a2b92…` is open, the pin legs' 45-corner campaign included. A
 submission of that campaign on `b5fe8a73…` on 2026-12-24 with the substrate tied
 (#551, `run_pex.sh delta`, `--wait-for-capacity 600`) was refused by the fleet:
 88 of 90 shards were submitted but never launched with `batch_no_capacity` (480
