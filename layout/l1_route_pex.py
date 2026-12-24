@@ -10,7 +10,11 @@ column once, for every lane net, and writes an append-only record beside the raw
     python3 -I layout/l1_route_pex.py --check-record layout/records/<utc-stamp>
 
 `--check-record` is PDK-free and reads committed files only: the record must bind the shipped
-stream, the pinned klt, and its raw report, and every verdict must follow from the raw numbers.
+stream, the pinned klt, and its raw report, and every verdict must follow from the raw numbers
+and the compensation capacitor each lane records. That capacitor is the one input the raw
+report does not carry (`spec/test-configuration.md` allows one; none is drawn), so the checker
+reads it back per lane and re-derives with it: a record is accepted when it is self-consistent,
+whatever capacitor it names (#635).
 
 What is measured, and what is not. The pinned extractor's `--parasitics` is a first-order
 lumped model: one series R and one ground C per net from the curated deck's sheet-resistance
@@ -24,8 +28,8 @@ the cell contributions are listed so the total can be reconciled with the real e
 Out-of-band values are recorded as failures; nothing is relaxed here.
 """
 import argparse
-import hashlib
 import json
+import math
 import re
 import shlex
 import subprocess
@@ -96,8 +100,32 @@ def summarize(lanes):
                 status="pass" if all(l["status"] == "pass" for l in lanes) else "fail")
 
 
+def lane_capacitors(capacitor_pf):
+    """The compensation capacitor of every lane in pF, by lane number, from one value for
+    all of them or one per lane."""
+    if isinstance(capacitor_pf, (int, float)):
+        capacitor_pf = [capacitor_pf] * len(WIRES)
+    capacitors = list(capacitor_pf)
+    assert len(capacitors) == len(WIRES), "one compensation capacitor per lane"
+    return capacitors
+
+
+def recorded_capacitors(record):
+    """The compensation capacitor each lane of a record says its verdict was computed with,
+    by lane number."""
+    capacitors = [None] * len(WIRES)
+    for lane in record["lanes"]:
+        k, cap = lane["lane"], lane["c_compensation_pf"]
+        assert type(k) is int and 0 <= k < len(WIRES) and capacitors[k] is None, "lane repeated or out of range"
+        assert type(cap) in (int, float) and math.isfinite(cap) and cap >= 0, f"lane {k}: c_compensation_pf is not a capacitance"
+        capacitors[k] = cap
+    assert None not in capacitors, "a lane is missing"
+    return capacitors
+
+
 def build_record(directory, report, capacitor_pf=0.0):
     prov = report["provenance"]
+    capacitors = lane_capacitors(capacitor_pf)
     lanes = []
     for net in report["parasitics"]["nets"]:
         k = lane_of(net["net"])
@@ -107,7 +135,7 @@ def build_record(directory, report, capacitor_pf=0.0):
                           terminals=len(net["terminals"]), inductance_nh=None,
                           inductance_note="the pinned extractor is quasi-static RC: no inductance is modelled or extracted",
                           **verdicts(net["resistance_ohm_top_cell"], net["capacitance_ff_top_cell"] / 1000.0,
-                                     net["capacitance_ff"] / 1000.0, capacitor_pf)))
+                                     net["capacitance_ff"] / 1000.0, capacitors[k])))
     lanes.sort(key=lambda l: l["lane"])
     assert [l["lane"] for l in lanes] == list(range(len(WIRES))), "not every lane was extracted"
     return {
@@ -169,7 +197,8 @@ def check_record(directory):
     report = json.loads(report_path.read_text())
     assert report["provenance"]["input"]["content_hash"] == record["stream"]["content_hash"]
     assert record["tool"]["klt_version"] == report["provenance"]["klt_version"] == pin, "not the pinned klt"
-    assert build_record(directory, report) == record, "record does not follow from the raw report"
+    assert build_record(directory, report, recorded_capacitors(record)) == record, \
+        "record does not follow from the raw report"
     print(f"L1 route extraction record binds stream {record['stream']['content_hash'][7:15]} with klt {pin}: "
           f"{record['summary']}")
     return 0

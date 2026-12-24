@@ -110,6 +110,17 @@ if [ "$want_evidence" = 1 ]; then
   # in band or out; the signoff grading reads that, this check reads the record's integrity.
   run "Check the L1 loopback route extraction record against the shipped stream" \
     python3 -I layout/l1_route_pex.py --check-record layout/records/20261224T044801Z
+  # The lane-to-lane coupling of that route (#635), recorded with klt 0.10.9 because the
+  # pin reports the term unmodelled: the supplementary record must bind the shipped stream,
+  # its raw report and the pinned record it is read beside, list every adjacent lane pair
+  # and follow from the report. The two self-tests drive each refusal on scratch copies of
+  # the committed records; the first covers the compensation capacitor a lane may name.
+  run "Check the L1 lane coupling record against the shipped stream and the pinned record it supplements" \
+    python3 -I layout/l1_coupling_pex.py --check-record layout/records/20261224T082946Z
+  run "Self-test the L1 route extraction record checker (compensation capacitor, scratch copies)" \
+    python3 -I layout/test_l1_route_pex.py
+  run "Self-test the L1 lane coupling record checker (scratch copies, seeded defects)" \
+    python3 -I layout/test_l1_coupling_pex.py
   run "Check every attested path matches its envelope's content_hash" \
     python3 -I scripts/ci/check_attested_paths.py
   run "Check the item 6 digital not_applicable documents are fresh against the spec" \

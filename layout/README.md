@@ -7,7 +7,9 @@ matching).
 The four analog cells and the 48-unit column match the PDK runset on the
 promoted layout. A fixed TopMetal2 route joins every TX pad of the column to its
 paired RX pad (the L1 on-die loopback, #182); its extracted R is in the CH-3MM-RC
-band at typical sheet resistance and its own C is short of the band
+band at typical sheet resistance, its own C is short of the band, and its lanes couple
+to their neighbours, 0.28 to 0.53 pF between adjacent pairs, a crosstalk term the
+channel model does not have and that no line verdict reads
 ([below](#l1-loopback-route-182-2026-12-24)). The 96 physical pad diodes occupy a 55 × 100 µm footprint per
 wire. Curated DRC reports zero violations, and so do the four mandatory
 maximum-deck rules the curated deck omits (M1.c1, pSD.i, M2.d, LU.a; #614);
@@ -33,7 +35,10 @@ in [`pnr/`](pnr/README.md).
 | `check_max_drc.py` | runs the foundry maximum deck for the four mandatory rules the curated deck omits (M1.c1, pSD.i, M2.d, LU.a) and fails on any count above its ceiling in `max_drc_ceilings.json`; `--check-record` is its PDK-free half |
 | `max_drc_ceilings.json` | the per-rule ceilings and the deck hash, KLayout version, top and run mode the counts were verified with |
 | `test_check_max_drc.py` | self-test of that checker on fixtures: the pass case, and each refusal (one increased count, a missing rule category, mismatched provenance, an incomplete run) |
-| `l1_route_pex.py` | runs the pinned `klt extract --parasitics` on the 24 L1 lanes and writes the R/C record under `records/<utc-stamp>/`; `--check-record` is its PDK-free half |
+| `l1_route_pex.py` | runs the pinned `klt extract --parasitics` on the 24 L1 lanes and writes the R/C record under `records/<utc-stamp>/`; `--check-record` is its PDK-free half, re-deriving every verdict from the report and the compensation capacitor each lane records |
+| `l1_coupling_pex.py` | runs the same extraction with the lateral coupling pass, on a klt version given as an argument, and writes the lane-to-lane coupling record beside the R/C record it supplements; `--check-record` is its PDK-free half |
+| `test_l1_route_pex.py` | self-test of the R/C record checker: the committed no-capacitor record, a self-consistent record with a capacitor, and a verdict that does not follow from the recorded one |
+| `test_l1_coupling_pex.py` | self-test of the coupling record checker: the committed record, and each refusal (lateral pass not run, a pair missing or unlike, a value off the report, another stream, a moved report or supplemented record) |
 | `record_stats.py` | writes `stats/`: `klt stats` JSON per cell and `stats/t22-t23.json` |
 | `attest_item2.py` | runs the regenerate-and-check work, then writes `../signoff/attest/item2-analog.json` (and `item2-digital.json`) with `klt signoff --attest 2` |
 
@@ -54,6 +59,8 @@ python3 -I layout/record_stats.py
 $K python -I layout/attest_item2.py analog     # rewrites signoff/attest/item2-analog.json
 $K python -I layout/l1_route_pex.py -o layout/records/<utc-stamp>   # L1 route R/C, append-only
 python3 -I layout/l1_route_pex.py --check-record layout/records/<utc-stamp>
+python3 -I layout/l1_coupling_pex.py --klt-version 0.10.9 --supplements layout/records/<utc-stamp> -o layout/records/<utc-stamp>   # L1 lane coupling, on a klt that computes it
+python3 -I layout/l1_coupling_pex.py --check-record layout/records/<utc-stamp>
 ```
 
 CI has no klayout stack wired for this, so the generator run is not CI-checked; CI re-grades
@@ -405,6 +412,65 @@ route's inductance, which DR-0009 records as not reproduced, is neither modelled
 The earlier extraction attempt, with the meander bridged by a continuous band under it, showed
 why the comb is a series path: the current took the band and the extracted R fell to 13.0 to
 16.2 Ω across the lanes, and the extractor's fragment fit could not see the enclosed notches.
+
+**Lane coupling** ([record](records/20261224T082946Z/l1_coupling.json), klt 0.10.9; #635). The
+pinned extractor does not see the lanes' sidewall coupling: at 0.10.0 the curated sg13g2 deck has
+no sidewall coefficients (`2AMLogic/klayout-tools#9653`), so the report above carries
+`lateral_coupling: null` and `cc_count: 0`, and, asked for the term, it answers `unmodelled`. klt
+0.10.9 computes it, so the same extraction with `--critical-net-pattern 'PAD*'` was run there on
+the same stream `b47a2b92…`. The repo pin is not moved for this (`l1_route_pex.py --check-record`
+requires the pin), so this is a second, supplementary record beside the first, as the LVS reports
+already use 0.10.9. On 0.10.9 every lane's route R and ground C read what they read on 0.10.0
+(16.5039 Ω and 0.386 pF), and `l1_coupling_pex.py --check-record` holds the two records to that,
+to the stream, to the report and to every value below.
+
+Within that model each lane couples to the lanes beside it and to no other net, all on TopMetal2.
+Per adjacent pair, in fF and as a multiple of the route's own 0.386 pF to ground:
+
+| Pair | fF | × ground C | Pair | fF | × ground C |
+|---|---:|---:|---|---:|---:|
+| D0–D1 | 464.7 | 1.20 | CLKB–D11 | 529.3 | 1.37 |
+| D1–D2 | 470.2 | 1.22 | D11–D12 | 531.6 | 1.38 |
+| D2–D3 | 476.6 | 1.23 | D12–D13 | 530.5 | 1.37 |
+| D3–D4 | 479.3 | 1.24 | D13–D14 | 497.5 | 1.29 |
+| D4–D5 | 488.3 | 1.26 | D14–D15 | 465.0 | 1.20 |
+| D5–D6 | 490.6 | 1.27 | D15–D16 | 438.4 | 1.14 |
+| D6–D7 | 497.0 | 1.29 | D16–D17 | 405.5 | 1.05 |
+| D7–D8 | 499.8 | 1.29 | D17–D18 | 378.5 | 0.98 |
+| D8–D9 | 508.8 | 1.32 | D18–D19 | 345.1 | 0.89 |
+| D9–D10 | 511.1 | 1.32 | D19–SP0 | 317.6 | 0.82 |
+| D10–CLK | 517.5 | 1.34 | SP0–SP1 | 283.6 | 0.73 |
+| CLK–CLKB | 520.3 | 1.35 | | | |
+
+The 23 pairs sum to 10.65 pF. D0 and SP1, the outer lanes, have one neighbour; the other 22
+lanes have two, and see 0.60 to 1.06 pF of coupling in total. The pairs around the clock are the
+strongest: CLK and CLKB are adjacent lanes, 0.520 pF apart, and each also couples to its data
+neighbour, D10 at 0.518 pF and D11 at 0.529 pF.
+
+What this changes. Not the table above. Coupling to a neighbouring signal lane is a crosstalk
+term, not a loading term: the CH-3MM-RC line C is line-to-ground, the coupling is not added to
+it, the ground-C verdict (`fail`, 0.386 pF against 0.48 to 0.72 pF) and the ±20 % band stand as
+they were, and no band grades the coupling. What changes is what the fixture is known to be: 24
+coupled lanes, not 24 independent RC lines. `CH-3MM-RC` has no crosstalk term
+(`spec/channel-model.md`, DR-0005: "not modeled in this version"), and the committed L1 bench
+(`sim/channel-eye/tb_l1.cir`) gives one lane its own ladder with no neighbour. A T-29 run through
+this fixture with neighbouring lanes switching will therefore see crosstalk, of the same order as
+each lane's own capacitance to ground, that neither the channel model nor those records contain.
+So an L1 result is evidence about this fixture, the I/O array at 2.0 µm lane pitch, and not a
+reading of the channel model's behaviour; the per-lane line claims are unchanged. The received-bit
+check that #446 opens should carry this coupling between adjacent lanes, the per-pair values
+above, or state that it does not.
+
+Two limits on reading the numbers. The channel model's 0.20 pF/mm is declared "(to ground,
+includes neighbor coupling)" and its crosstalk row says that value "is meant to include neighbor
+coupling to a quiet neighbor" (DR-0005), whereas the extracted 0.386 pF is the route's own ground
+term alone; the extractor adds the lateral term without deducting it from that fringe term, so
+the two cannot be summed into a quiet-neighbour line C without counting one field twice. Which
+of the two readings the compensation capacitor on #182 is sized against is for that change to
+state. And the figures are a first-order model at the deck's `nominal` corner: facing-edge length
+within TopMetal2's own minimum-spacing lookback, for the whole lane nets, route and pad plates
+alike, with no fringe shielding and nothing measured to calibrate it against. They are to be
+quoted as uncalibrated.
 
 **Downstream, all re-run on stream `b47a2b92…`** (the #609 power straps under this route, after both landed): structural checks clean (101 of 101),
 whole-cell DRC clean (`records/20261224T044801Z`), the pad-stack record unchanged (336 `Pad.d1R`,
