@@ -121,6 +121,8 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I layout/test_l1_route_pex.py
   run "Self-test the L1 lane coupling record checker (scratch copies, seeded defects)" \
     python3 -I layout/test_l1_coupling_pex.py
+  run "Self-test the L1 route plan's lane-spacing guard (synthetic lanes across the 20 um grid lines)" \
+    python3 -I layout/test_gen_io_column.py
   run "Check every attested path matches its envelope's content_hash" \
     python3 -I scripts/ci/check_attested_paths.py
   run "Check the item 6 digital not_applicable documents are fresh against the spec" \

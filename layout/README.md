@@ -39,6 +39,7 @@ in [`pnr/`](pnr/README.md).
 | `l1_coupling_pex.py` | runs the same extraction with the lateral coupling pass, on a klt version given as an argument, and writes the lane-to-lane coupling record beside the R/C record it supplements; `--check-record` is its PDK-free half |
 | `test_l1_route_pex.py` | self-test of the R/C record checker: the committed no-capacitor record, a self-consistent record with a capacitor, and a verdict that does not follow from the recorded one |
 | `test_l1_coupling_pex.py` | self-test of the coupling record checker: the committed record, and each refusal (lateral pass not run, a pair missing or unlike, a value off the report, another stream, a moved report or supplemented record) |
+| `test_gen_io_column.py` | self-test of the generator's `--check` lane-spacing guard (`check_l1_plan`): synthetic lanes 1 nm apart across a 20 µm grid line in x, in y and at a corner are rejected, a pair at the spacing is accepted, a seeded plan is held to an all-pairs comparison, and the real 24-lane plan passes |
 | `record_stats.py` | writes `stats/`: `klt stats` JSON per cell and `stats/t22-t23.json` |
 | `attest_item2.py` | runs the regenerate-and-check work, then writes `../signoff/attest/item2-analog.json` (and `item2-digital.json`) with `klt signoff --attest 2` |
 
@@ -367,9 +368,11 @@ last, each gap is bridged by one link alternately at a tooth top and at the band
 current climbs every tooth. At the RSTM2 typical 11 mΩ/sq that is 16.50 Ω, the model's value. The
 plan is solved in integer nm in `l1_plan()` (`gen_io_column.py`), so the lengths are exactly
 equal after rounding and the width is solved to 1 nm; `python3 -I layout/gen_io_column.py --check`
-re-derives it with no klayout and fails if the lanes ever differ. The unit and pair cells are
-unchanged: the route lives in `aib_io_column`, the stream outside them grows from 2640 × 100 µm
-to about 2772 × 553 µm, and the column cells stay mirror-symmetric (DR-0010).
+re-derives it with no klayout and fails if the lanes ever differ or come closer than `TM2.b`
+anywhere, including across the 20 µm grid lines its pairing buckets the rectangles on (#634;
+`test_gen_io_column.py`). The unit and pair cells are unchanged: the route lives in
+`aib_io_column`, the stream outside them grows from 2640 × 100 µm to about 2772 × 553 µm, and the
+column cells stay mirror-symmetric (DR-0010).
 
 **Structural check.** `check_io_column.py` reads the route from the stream: the width from the
 stripe above TX pad 0, then per lane that its TX pad's TopMetal1 and TopMetal2 plates and its RX
