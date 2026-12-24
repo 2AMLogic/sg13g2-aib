@@ -98,27 +98,27 @@ if [ "$want_evidence" = 1 ]; then
   run "Check the committed netlist is fresh against the RTL and the attestation chain" \
     python3 -I scripts/ci/check_design_sources.py
   run "Check the bond-pad DRC record against the shipped column and pad rules" \
-    python3 -I layout/check_pad_drc.py --check-record layout/records/20261224T081721Z/pad_stack_pdk_drc.json
+    python3 -I layout/check_pad_drc.py --check-record layout/records/20261224T110207Z/pad_stack_pdk_drc.json
   # The four mandatory maximum-deck rules the curated deck never evaluates (M1.c1, pSD.i,
   # M2.d, LU.a; #614). The maximal deck needs the pinned PDK, so CI checks the committed
   # record against the shipped stream and the per-rule ceilings in
   # layout/max_drc_ceilings.json; the self-test below drives every refusal with fixtures.
   run "Check the four mandatory maximum-deck rules against the shipped column and their ceilings" \
-    python3 -I layout/check_max_drc.py --check-record layout/records/20261224T081721Z/maximal_drc.json
+    python3 -I layout/check_max_drc.py --check-record layout/records/20261224T110207Z/maximal_drc.json
   # The L1 loopback route (#182): the pinned-tool R/C extraction of the 24 lanes must bind
   # the shipped stream and follow from its raw report. It records the measured outcome,
   # in band or out; the signoff grading reads that, this check reads the record's integrity.
   run "Check the L1 loopback route extraction record against the shipped stream" \
-    python3 -I layout/l1_route_pex.py --check-record layout/records/20261224T081721Z
+    python3 -I layout/l1_route_pex.py --check-record layout/records/20261224T110207Z
   # The lane-to-lane coupling of that route (#635), recorded with klt 0.10.9 because the
   # pin reports the term unmodelled: the supplementary record must bind the shipped stream,
   # its raw report and the pinned record it is read beside, list every adjacent lane pair
   # and follow from the report. The two self-tests drive each refusal on the committed
   # records and in-memory copies of them; the first covers the compensation capacitor.
   run "Check the L1 lane coupling record against the shipped stream and the pinned record it supplements" \
-    python3 -I layout/l1_coupling_pex.py --check-record layout/records/20261224T091619Z
+    python3 -I layout/l1_coupling_pex.py --check-record layout/records/20261224T111109Z
   run "Self-test the L1 route extraction record checker (non-zero capacitor, verdict follows)" \
-    python3 -I layout/test_l1_route_pex.py layout/records/20261224T081721Z
+    python3 -I layout/test_l1_route_pex.py layout/records/20261224T110207Z
   run "Self-test the L1 lane coupling record checker (scratch copies, seeded defects)" \
     python3 -I layout/test_l1_coupling_pex.py
   run "Self-test the L1 route plan's lane-spacing guard (synthetic lanes across the 20 um grid lines)" \

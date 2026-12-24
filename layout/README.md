@@ -591,6 +591,44 @@ re-run beside the new R/C record as `records/20261224T091619Z/`; the manifest re
 22 row verdicts unchanged. T-29's supporting TC entries cite the new record
 (`measurements/row-evidence.json`); the L1 bench itself was not re-simulated at the extracted point.
 
+### Balanced PMOS pair in the data receiver (DR-0042, #591, 2026-12-24)
+
+The extracted data receiver failed T-01 at `mos_ss/1.080V/-40C` (32 bit errors, no open
+sampling phase) where the schematic cell kept 6 of 20 open, and DR-0041 localized it to two
+wire capacitors of the extraction, 2.35 fF on `d2` and 2.74 fF on `d1`: at that corner the
+pull-up at `d1` is the mirror's few microamperes, and the DOUT fall waited on it
+([`pex/README.md`](pex/README.md)). The decided repair
+([DR-0042](../spec/decisions/0042-t01-receiver-change.md)) is a balanced PMOS pair from VDDIO
+beside the NMOS input pair: `Mpp` (drain `d1`, gate `PADI`) and `Mpn` (drain `d2`, gate `vrn`),
+`sg13_lv_pmos w=0.75u l=0.25u ng=1` each. With the pad low `Mpp` is a full-overdrive pull-up on
+`d1`; at the trip point both gates sit at `vrn` and the pair is balanced, so the threshold
+stays at the divider's VDDIO/2.
+
+**What is drawn.** Two rows in `RX_DATA_DEVICES` and the pair appended to the mirror row's
+placement in `build_rx_data` (`for nm in ("Mlp", "Mln", "Mi2p", "Mpp", "Mpn")`), which puts
+them east of the restore PMOS from about x = 27 µm. The maze router left no terminal unrouted.
+Nothing else moved: no other device, net, well or cell, and the cell is still 55 × 100 µm
+(`stats/t22-t23.json`: 55.0 µm pitch, 5500 µm² per wire, both met). The L1 route, its 24
+compensation capacitors, the straps and every pad are the #182 stream's.
+
+**Downstream, all re-run on stream `f9d84ab6…`:** structural checks clean (107 of 107),
+byte-reproducible; whole-cell DRC clean (`records/20261224T110207Z`), the pad-stack record
+unchanged (336 `Pad.d1R`, zero elsewhere), the four mandatory maximum-deck rules at zero, the
+NWell census at 378 regions with the same 72 pairs at 1.0 µm and none under 0.62 µm (the pair's
+44 wells add no pair), the four cells and the column `match` on the PDK runset with the seeded
+column defect and the three join and capacitor controls `mismatch` (`lvs/README.md`;
+`aib_io_rx` 17 devices where it had 15, the column 899 where it had 855), the analog ERC
+report re-bound (`erc_status: clean`, 0 findings, the spec regenerated for the two new
+gates), `stats/` and `signoff/attest/item2-analog.json` regenerated, the item 1 envelope
+regenerated (`klt netlist --check` on every design netlist), and the four `klt pex`
+extractions re-run as `pex/records/20261224T110047Z/` (data RX 52 devices where it had 50;
+9 / 10 / 17 / 29 nets unchanged; the other three cells unchanged at 80 / 136 / 272 devices).
+The L1 route extraction (`records/20261224T110207Z`) and the lane coupling record beside it
+(`records/20261224T111109Z`, klt 0.10.9) read as they do on `1695064d…` to the last digit;
+the route did not move. The simulation records that cite `design/aib_rx_data.spice` and the
+item 7 delta legs are re-run in the same landing (DR-0042, "Landing order"); see
+[`pex/README.md`](pex/README.md) for their standing.
+
 ## DRC records
 
 `records/<utc-stamp>/` holds the verbatim `klt drc --deck sg13g2 --format json` reports (pinned
@@ -617,6 +655,7 @@ a re-run, never edit an old one. Each is cited under `3.analog` / `3.digital` in
 | `20261224T033710Z` | `drc_analog.json` | #609 TopMetal1 power straps over the rails, stream `c98eb155…` | clean, 0 violations |
 | `20261224T044801Z` | `drc_analog.json` | the fixed L1 TopMetal2 loopback route on all 24 lanes (#182), stream `b47a2b92…` | clean, 0 curated violations |
 | `20261224T081721Z` | `drc_analog.json` | the 24 L1 compensation capacitors on that route (#182), stream `1695064d…` | clean, 0 curated violations |
+| `20261224T110207Z` | `drc_analog.json` | DR-0042 / #591 balanced PMOS pair in `aib_io_rx`, stream `f9d84ab6…` | clean, 0 curated violations |
 | `20261027T063033Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_datapath.gds` (digital; the pre-remap `aib_datapath` top, superseded by #247) | clean, 0 violations |
 | `20261201T014547Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` (digital; the DR-0024 wrapper with the T-05 remap, re-placed-and-routed for #247) | clean, 0 violations |
 | `20261212T011500Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` after the `dig_loop` port rename (#181) | clean, 0 violations |
@@ -643,7 +682,7 @@ markers on a scratch copy with a test EdgeSeal (39/0) 30–40 µm outside the
 column. This ring activates Pas.c. The structural check also measures PAD-net
 exit widths, verifies dfpad coverage and tests individual pad connectivity.
 DR-0009 records the remaining spacing, exit-width and packaging limits.
-[Foundry marker counts](records/20261224T081721Z/pad_stack_pdk_drc.json) ·
+[Foundry marker counts](records/20261224T110207Z/pad_stack_pdk_drc.json) ·
 [Shuttle bonding geometry](../spec/decisions/0009-test-configuration-and-loopbacks.md#shuttle-bonding-geometry)
 
 ### Mandatory rules the curated deck omits (#614)
@@ -670,7 +709,7 @@ both full count maps and the pinned category count.
 | Other | 288 (96 Cnt.b1, 192 Slt.c) | 0 | 0 | cleared by the #523 redraw |
 | Total | 11,738 | 11,760 | 336 | |
 
-[Current record](records/20261224T081721Z/maximal_drc.json) ·
+[Current record](records/20261224T110207Z/maximal_drc.json) ·
 [Record on `b5fe8a73…`](records/20261221T211900Z/maximal_drc.json) ·
 [Baseline on the #523 head](records/20261221T211900Z/maximal_drc.before_pr608_head.json) ·
 [Baseline on main](records/20261221T211900Z/maximal_drc.before_main_270dd12.json)
@@ -726,7 +765,7 @@ regression: `check_pad_drc.py` gates it at 336.
 ```bash
 source sim/harness/env.sh                      # PDK_ROOT, pinned by sim/pdk.json
 python3 -I layout/check_max_drc.py -o layout/records/<utc-stamp>/maximal_drc.json
-python3 -I layout/check_max_drc.py --check-record layout/records/20261224T081721Z/maximal_drc.json
+python3 -I layout/check_max_drc.py --check-record layout/records/20261224T110207Z/maximal_drc.json
 python3 -I layout/test_check_max_drc.py
 ```
 
@@ -734,10 +773,12 @@ python3 -I layout/test_check_max_drc.py
 1.80 µm different-net well rule. `check_nwell_spacing.py` counts 334 merged
 NWell regions with 72 pairs 1.00 µm apart and none under the 0.62 µm same-net
 limit, unchanged on `b5fe8a73…` (the second `Mp` tie extends that well toward its gate
-landing and moves no pair) and on `c98eb155…` (the straps draw no well). The LVS-matched column reference ties all 1,838 PMOS bulks and
+landing and moves no pair) and on `c98eb155…` (the straps draw no well). On `f9d84ab6…`
+the DR-0042 pair's 44 wells bring the census to 378 regions; the 72 pairs at 1.00 µm and
+the count under 0.62 µm (none) are unchanged. The LVS-matched column reference ties all 1,838 PMOS bulks and
 all 96 `diodevdd_2kv` wells to VDDIO, so no different-net pair was found among
 device wells. That is a census read against LVS, not a foundry check.
-[NWell census](records/20261224T081721Z/nwell_spacing.json)
+[NWell census](records/20261224T110207Z/nwell_spacing.json)
 
 Replay from the repository root with the PDK pinned in `sim/pdk.json`
 and the KLayout 0.30.12 application:

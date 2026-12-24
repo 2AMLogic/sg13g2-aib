@@ -1,0 +1,52 @@
+{
+  "stream_sha256": "f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+  "klayout_version": "KLayout 0.30.12",
+  "top": "aib_io_column",
+  "maximum_on_shipped_stream": {
+    "runset": "sg13g2_maximal.drc",
+    "runset_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+    "total_markers": 336,
+    "markers_by_rule": {
+      "Slt.c.M3": 0,
+      "Slt.c.M4": 0,
+      "Slt.c.M5": 0,
+      "Slt.c.TM1": 0,
+      "Slt.c.TM2": 0,
+      "Pad.aR": 0,
+      "Pad.a1": 0,
+      "Pad.bR": 0,
+      "Pad.d": 0,
+      "Pad.dR": 0,
+      "Pad.d1R": 336,
+      "Pad.gR": 0,
+      "Pad.jR": 0,
+      "Pad.kR": 0
+    }
+  },
+  "tables_with_test_ring": {
+    "runset": "ihp-sg13g2.drc",
+    "runset_sha256": "0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+    "total_markers": 0,
+    "markers_by_rule": {
+      "Pas.a": 0,
+      "Pas.b": 0,
+      "Pas.c": 0,
+      "TV2.a": 0,
+      "TV2.b": 0,
+      "TV2.c": 0,
+      "TV2.d": 0,
+      "TM2.a": 0,
+      "TM2.b": 0,
+      "TM2.bR": 0,
+      "Pad.i": 0,
+      "Pad.m": 0,
+      "Pad.fR_M1": 0,
+      "Pad.fR_M2": 0,
+      "Pad.fR_M3": 0,
+      "Pad.fR_M4": 0,
+      "Pad.fR_M5": 0,
+      "Pad.fR_TM1": 0,
+      "Pad.fR_TM2": 0
+    }
+  }
+}
