@@ -99,25 +99,16 @@ The limits pull in opposite directions and neither is quantified here, so T-24 s
 
 ## Bond pads with perimeter TopVia2
 
-The four current extraction-only reports bind stream `1f475279…`: the DR-0042 balanced PMOS
-pair in the data receiver (#591) over the L1 route (#182) and the #609 TopMetal1 power strap
-over each rail.
-They contain 52 data RX (50 before the pair), 136 data TX, 80 clock RX and 272 clock TX devices.
+The four current extraction-only reports bind stream `b47a2b92…`, the #609 stream
+with a TopMetal1 power strap over each rail, under the L1 route (#182).
+They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
-[Current extraction record](records/20261224T072825Z/record.json)
+[Current extraction record](records/20261224T083828Z/record.json)
 
-**No simulated link leg binds `1f475279…` yet.** The 45-corner `delta links` campaign that is
-T-01's acceptance result on the redrawn stream (#591) is part of the same landing; until its
-record is cited here, the T-01 reading is the older streams' 32 errors at `mos_ss/1.080V/-40C`
-(`records/20261213T064802Z`, `records/20261213T161444Z`), which the pair has not yet retired
-with an extracted result. The pre-layout qualification with the diagnosed fixture is
-[`sim/channel-eye/records/20261224T054744Z-t01-rx-candidate/`](../../sim/channel-eye/records/20261224T054744Z-t01-rx-candidate/README.md)
-(DR-0042): 0 bit errors at 45 of 45 corners with 2.35 fF on `d2` and 2.76 fF on `d1`.
-
-On this stream the nine-case column probe at TT, 1.2 V and 27 °C keeps every
-column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps at the
-worst of the nine (one end, alternate; "The T-15 column-skew bench" below).
+On `c98eb155…`, before the L1 route (#182), the nine-case column probe at TT, 1.2 V and
+27 °C keeps every column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps
+at the worst of the nine (one end, alternate; "The T-15 column-skew bench" below).
 Before the straps, on `b5fe8a73…`, the
 standalone `column_rail_probe.py --feeds end --patterns all_rise` replay matched all
 four netlist hashes, all 20 lanes crossed and D0 led D19 by 852.38 ps. The initial
@@ -126,10 +117,11 @@ four netlist hashes, all 20 lanes crossed and D0 led D19 by 852.38 ps. The initi
 same test, and the stack before it (`f7d8fda0…`) 847.84 ps.
 [Earlier extraction record](records/20261221T155625Z/record.json)
 
-**No simulated leg but the column probe binds the shipped stream (EE-key F2, 2026-12-21).** Every
+**No simulated leg binds the shipped stream `b47a2b92…` (EE-key F2, 2026-12-21).** Every
 record below with delta rows ran on `bb8237d6…`, the pad stack before the
-TopMetal2 redraw, except two: the column probe on `c98eb155…` and the one-corner pin probe on
-`b5fe8a73…`, the stream before the rail straps. The `bb8237d6…` records are superseded for the shipped geometry and are kept
+TopMetal2 redraw, except two: the column probe on `c98eb155…`, the stream before the L1 route
+(#182), which draws no rail and no strap, and the one-corner pin probe on `b5fe8a73…`, the stream
+before the rail straps. The `bb8237d6…` records are superseded for the shipped geometry and are kept
 as evidence of that stream only.
 
 | Record | Leg | Stream | Standing |
@@ -144,14 +136,14 @@ as evidence of that stream only.
 | `records/20261221T211917Z` | extraction only, zero delta rows | `b5fe8a73…` | superseded by `20261224T034051Z` |
 | `records/20261224T022845Z` | pin probe, substrate tied, one corner | `b5fe8a73…` | superseded stream, not re-run on `c98eb155…` or `b47a2b92…` |
 | `records/20261224T034051Z` | extraction only, zero delta rows | `c98eb155…` | superseded by `20261224T045053Z` |
-| `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | superseded by `20261224T072825Z` |
-| `records/20261224T072825Z` | extraction only, zero delta rows | `1f475279…` | current (the DR-0042 receiver pair, #591, over the L1 route and the #609 straps) |
+| `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | superseded by `20261224T083828Z` |
+| `records/20261224T083828Z` | extraction only, zero delta rows | `1695064d…` | current (the 24 L1 compensation capacitors, #182, on the route over the #609 straps; the four cells' device and net counts unchanged) |
 | `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | current, graded under T-15; measured before the L1 route (#182), which draws no rail and no strap |
 
 The column-skew records are cited in `measurements/row-evidence.json`: the
 `bb8237d6…` one made the characterization report grade T-15 `fail`, and the
 `c98eb155…` one grades it `pass` at that corner. The rerun of the pin and link
-legs on `c98eb155…` is open, the pin legs' 45-corner campaign included. A
+legs on the shipped `b47a2b92…` is open, the pin legs' 45-corner campaign included. A
 submission of that campaign on `b5fe8a73…` on 2026-12-24 with the substrate tied
 (#551, `run_pex.sh delta`, `--wait-for-capacity 600`) was refused by the fleet:
 88 of 90 shards were submitted but never launched with `batch_no_capacity` (480
@@ -204,8 +196,7 @@ minimum was 0.6512 V and the TX VSS maximum was 0.1644 V. This run used klt
 From the repo root with the pinned PDK installed, this Bash example reads the GDS,
 label layers and pin lists from `benches/extraction.json`. The expected RX header
 has four pins and the TX header has seven. Their current netlist hashes start
-with `d289cd6d` and `b78eb816`, respectively (`52f382e3` for the RX before the DR-0042 pair).
-[Extraction record](records/20261224T072825Z/record.json)
+with `52f382e3` and `b78eb816`, respectively. [Extraction record](records/20261224T034051Z/record.json)
 
 ```bash
 source sim/harness/env.sh

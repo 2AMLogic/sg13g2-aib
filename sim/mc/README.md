@@ -9,7 +9,7 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 | T-13 data-to-data skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window holds at 45 of 45** (#447) | `records/20261210T000625Z-t13/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t13/` stays as append-only evidence) |
 | T-14 data-to-clock skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window misses at 3 of 45** (#447) | `records/20261210T000625Z-t14/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t14/` stays as append-only evidence) |
 | T-15 RX data-to-data skew (CH) | **pair gate passes: MOS mismatch, MOS + poly-resistor mismatch, process MC, four edge combinations** (diode mismatch has no model, #524; DR-0038) | `records/20261208T151641Z-t15/` (200 draws per corner with the per-corner window declared), `records/20261224T014451Z-t15-rmm/` (the same campaign with poly-resistor mismatch beside the MOS), `records/20261208T144647Z-t15-proc/`, `records/20261208T144647Z-t15-arr/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersede `records/20261123T093311Z-t15/` and `records/20261205T103200Z-t15/`, which stay as append-only evidence) |
-| T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet at 2 of 45 corners** | `records/20261208T151641Z-t16/` (1000 draws per corner with the per-corner window declared, the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261205T103200Z-t16/`, which stays as append-only evidence) |
+| T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet at 2 of 45 corners, with MOS mismatch and with MOS + poly-resistor mismatch** | `records/20261208T151641Z-t16/` (1000 draws per corner with the per-corner window declared, the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261205T103200Z-t16/`, which stays as append-only evidence), `records/20261224T060329Z-t16-rmm/` (the same campaign with poly-resistor mismatch beside the MOS) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
 The 2026-11-12 TX records for T-13 and T-14 are unloaded pre-layout pairs that fail the pooled 7-sigma gate
@@ -39,16 +39,18 @@ series resistors `XRsp`/`XRsn` and the pad resistor `XResd`. The pad clamp
 pad-diode mismatch model. [Filed upstream as a model and reporting gap](https://github.com/2AMLogic/klayout-tools/issues/9479)
 (closed; the PDK limitation stays).
 
-**Records (2026-12-24).** `records/20261224T014451Z-t15-rmm/` (T-15):
-simulated, pre-layout, **modeled channel only** (CH-3MM-RC on the DR-0034 pad, the
-implemented TX on PAD and the physical receiver load); the wire-bond loopback does
-not observe RX-input skew and no TC value is recorded. It is the MOS-only T-15 record
-of 2026-12-08 re-run at the same bench, seed, draw count and window with the
-`res_<x>_mismatch` sections selected; the netlist closure is byte-identical. It ran
-on the batch fleet (`--backend batch --wait-for-capacity 600`) with klt 0.10.0 as
-client and runner; the job id is in `record.json`. The T-16 request has no record
-yet: its batch launches were refused for fleet capacity through 2026-12-24
-(2AMLogic/2am#10101), and the row's resistor term stays open until it runs.
+**Records (2026-12-24).** `records/20261224T014451Z-t15-rmm/` (T-15) and
+`records/20261224T060329Z-t16-rmm/` (T-16): simulated, pre-layout, **modeled
+channel only** (CH-3MM-RC on the DR-0034 pad, the implemented TX on PAD and the
+physical receiver load); the wire-bond loopback does not observe RX-input skew
+and no TC value is recorded. Each is the MOS-only record of 2026-12-08 for its
+row re-run at the same bench, seed, draw count and window with the
+`res_<x>_mismatch` sections selected; each netlist closure is byte-identical.
+Both ran on the batch fleet (`--backend batch --wait-for-capacity 600`) with
+klt 0.10.0 as client and runner; the job ids are in each `record.json`. The
+T-16 launches were refused for fleet capacity several times on 2026-12-24
+(2AMLogic/2am#10101); its report was collected with `klt sim --attach` once
+the three shards had run.
 
 The graded margin is
 `limit − |mean| − 7 × upper_sigma` with the one-sided 95 % upper bound on each
@@ -61,6 +63,7 @@ sections).
 | Row | Draws (none errored) | Corners missing the 7σ window, point / 95 % bound | Smallest margin, point / 95 % bound | MOS-only record, point / 95 % bound | Per-corner sigma ratio, this / MOS only | Excluded added quadrature sigma | Pooled mean / sigma |
 |---|---|---|---|---|---|---|---|
 | T-15 (±60 ps) | 45 x 200 = 9,000 | 0 of 45 / 0 of 45 | +23.88 ps / +21.35 ps at `ss/1.080V/125C` | +22.98 ps / +20.38 ps at the same corner | 0.90 to 1.07 | 0.54 ps | +2.19 ps / 5.59 ps |
+| T-16 (±30 ps) | 45 x 1,000 = 45,000 | 2 of 45 / 2 of 45 | −1.55 ps / −2.61 ps at `ss/1.080V/125C` | −1.18 ps / −2.22 ps at the same corner | 0.96 to 1.05 | 0.33 ps | +1.08 ps / 3.63 ps |
 
 **T-15 passes at every corner under both readings**, and the poly-resistor term is
 below the resolution of 200 draws per corner: against the MOS-only record the
@@ -71,6 +74,22 @@ quadrature, against corner sigmas of 1.97 to 3.99 ps. Zero of 9,000 draws lie
 outside ±60 ps (worst +24.3 ps and −16.3 ps); the pooled sigma-to-spec is 10.34
 (lower bound 10.19), a diagnostic summary.
 
+**T-16 fails the gate at the same two corners with the resistor sections on**, so
+the resistor mismatch neither opens nor closes the row. On the point estimates
+`ss/1.080V/125C` misses by 1.55 ps and `ss/1.080V/27C` by 0.55 ps (MOS only:
+1.18 ps and 0.68 ps). At the 95 % bound, the reading DR-0037 binds, they miss by
+2.61 ps and 1.54 ps (MOS only: 2.22 ps and 1.67 ps), and `ss/1.080V/-40C` sits
+1.46 ps above the gate. Against the MOS-only record the corner means move by
+−0.15 to +0.15 ps, the bounded margin by −1.14 to +1.01 ps, and the per-corner
+sigma ratio spans 0.96 to 1.05; the averaged difference of sample variances
+(−0.030 ps², standard error 0.082 ps²) excludes at one-sided 95 % a mean
+poly-resistor term above 0.33 ps in quadrature, against corner sigmas of 1.75
+to 3.95 ps. Every draw carries the MOS-only record's seed for its corner and
+index, and none of the 45,000 reproduces the MOS-only value, so the resistor
+sections did act. Zero of 45,000 draws lie outside ±30 ps (worst +16.4 ps and
+−13.6 ps); the pooled sigma-to-spec is 7.96 (lower bound 7.91), a diagnostic
+summary.
+
 `klt sim` 0.10.0 reports `environment.monte_carlo.family_mismatch.active: null`
 for every family on these requests, so the resistor activity is shown by
 measurement. `probe_rppd_mismatch.cir` (one local `ngspice -b`, seeded) biases 100
@@ -80,13 +99,34 @@ identical `rppd` instances at each lane geometry on their own 1.2 V sources: at 
 range 3.06 %); with the mismatch term off (`mm_ok=0`) all 100 read the same
 resistance.
 
-The record ran no negative control with the resistor sections. The bench's
-control is the one the MOS-only record ran (an extra 1.5 pF at the degraded lane's
+Neither record ran a negative control with the resistor sections. The bench's
+control is the one the MOS-only records ran (an extra 1.5 pF at the degraded lane's
 receiver pad node, 900 of 900 draws outside the limit, DR-0035), and `klt yield`
-warns that its `yield.json` carries none. **Still open:** diode mismatch (no
+warns that each `yield.json` carries none. **Still open:** diode mismatch (no
 per-instance model in PDK v0.3.0, so the pad clamps vary at the corner only), and
 the resistor term on the T-13 / T-14 TX benches and the four-lane bench is not
 measured.
+
+## T-16 diagnosis (#609)
+
+[t16-diag/](t16-diag/README.md) is the diagnosis of the two T-16 misses, and changes
+nothing under `design/`, this bench or the spec. The graded delay runs from the data lane's
+**rising** RX-pad crossing to the clock pair's differential crossing, which is the midpoint
+of a rising and a **falling** pad, so the skew is half the driver's fall-minus-rise
+difference at the RX pad: 7.5 to 9.4 ps at `ss/1.08V`, where the falling edge is late on
+every corner because `aib_tx_data` turns its output NMOS on 39 to 54 ps before it turns
+the output PMOS off (GP rises through one 4 um PMOS into the 54-finger `XMp` gate). The
+nominal skew equals the records' MC mean to 0.25 ps, so the mean is a circuit property;
+the receiver-loading difference between the two lane types is 0.1 to 0.2 ps. With the
+recorded sigmas the 7σ bound leaves |mean| <= 0.7 ps at `ss/1.080V/125C` and 3.6 ps at
+`ff/1.080V/125C`, and the mean's corner spread (+4.8 to -3.1 ps) is wider than the two
+windows allow together, so no re-centring closes both sides: the single-lever resizes
+screened there (NAND pull-up 1.5x to 3x, output NMOS 16u and 30u) bring SS inside, or to
+within 0.9 ps of it, and push FF/SF out by 0.3 to 6 ps, and widening the whole predriver
+exposes the output pair's own mismatch (+13 to +37 ps). The sigma's device-group attribution and the candidates'
+Monte Carlo readings are three fleet requests in that directory, refused for fleet
+capacity on 2026-12-24 (`batch_no_capacity`, 2am#9936); the local probes there are
+single-corner nominal readings, not records. The row's status is unchanged.
 
 ## Method
 

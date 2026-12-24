@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 import check_max_drc as m  # noqa: E402
 
 ROOT = HERE.parent
-RECORD = HERE / "records/20261224T071820Z/maximal_drc.json"
+RECORD = HERE / "records/20261224T081721Z/maximal_drc.json"
 STREAM = HERE / "aib_io_column.gds"
 CHECKER = HERE / "check_max_drc.py"
 STREAM_SHA = hashlib.sha256(STREAM.read_bytes()).hexdigest()

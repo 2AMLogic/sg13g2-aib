@@ -12,7 +12,7 @@ design/ (device type, W, L, ng and the net each terminal sits on); the device
 table below repeats those numbers and `check_against_netlists()` fails the run
 if design/*.spice and this table disagree.
 
-`--check` runs that comparison and the L1 route plan alone and exits: it needs no klayout
+`--check` runs that comparison, the L1 route plan and its compensation capacitors and exits: it needs no klayout
 and no PDK (plain `python3 -I layout/gen_io_column.py --check`), which is how the CI
 evidence job runs it, so the table cannot drift from the netlists and the 24 lanes cannot
 drift from equal length between regenerations. The geometry path runs the same checks first
@@ -22,7 +22,8 @@ Cells written: aib_io_tx, aib_io_rx (data unit, 55 x 100 um, the #398 supply-ref
 receiver), aib_io_rx_inv (the committed inverter receiver the clock pair uses),
 aib_io_tx_clk, aib_io_rx_clk (clk | clkb pairs), aib_io_column_tx, aib_io_column_rx and
 the top cell aib_io_column. The top cell also draws the L1 on-die loopback route (#182): one
-TopMetal2 path per lane from TX pad k to RX pad k, all 24 lanes the same drawn length.
+TopMetal2 path per lane from TX pad k to RX pad k, all 24 lanes the same drawn length, and one
+compensation capacitor per lane from the lane net to VSS, all tapped at one path distance.
 
 Intra-cell routing is done by a small deterministic maze router (Metal2
 vertical-preferred, Metal3 horizontal-preferred, 0.8 um grid) so the stream is
@@ -46,7 +47,7 @@ LAY = dict(
     M2=(10, 0), pSD=(14, 0), SalBlock=(28, 0), V2=(29, 0), M3=(30, 0), NWell=(31, 0),
     Sub=(40, 0), dfpad=(41, 0), V3=(49, 0), M4=(50, 0), V4=(66, 0), M5=(67, 0),
     Ext=(111, 0), TV1=(125, 0), TM1=(126, 0), PolyRes=(128, 0),
-    TV2=(133, 0), TM2=(134, 0),
+    TV2=(133, 0), TM2=(134, 0), MIM=(36, 0), Vmim=(129, 0),
     V1=(19, 0), Bnd=(189, 0),
     M2lbl=(10, 25), M3lbl=(30, 25), TM1lbl=(126, 25), SlotText=(126, 1),
     M2pin=(10, 2), M3pin=(30, 2), TM1pin=(126, 2),
@@ -103,6 +104,43 @@ L1_TOOTH_MARGIN = 0.5    # the shortest tooth stands the width plus the space pl
 L1_MARGIN = 4.0          # the outermost right stub, beyond the RX column edge
 L1_EXIT = 7.5            # every pad stub runs this far before it turns (Pad.fR asks 7.0)
 L1_W_STEP = 0.001        # route width granularity (the plan solves the width, L1_SQUARES wide)
+
+# L1 line-C compensation (spec/test-configuration.md, "L1: on-die loopback": an added explicit
+# capacitor when the route alone is short of CH-3MM-RC's 0.60 pF line; the route alone reads
+# 0.386 pF, layout/records/20261224T044801Z). One cap_cmim per lane, all 24 alike, from the lane
+# net to VSS, every one tapped at the same path distance from the TX plate edge: the midpoint
+# of the lane, where one lumped capacitor stands for the distributed line. The lanes are nested
+# and each straight run of one lane lies at another lane's path distance (TX stub 7.5 to
+# 329.5 um, right stub 101.6 to 549.9 um, lower band 30 to 1431 um long), so the midpoint is
+# the only segment-free choice: on lanes 0..8 it lands on the straight band after the last
+# tooth, on the others in the meander comb, on a tooth, a band-level link or a tooth-top link.
+# The midpoint itself leaves lane 9's TopVia2 0.26 um short of its link, so the tap is the
+# nearest path distance at which every lane's TopVia2 is enclosed by its own band (`l1_cap_tap`).
+# The plates follow the PDK's cap_cmim PyCell (sg13g2_pycell_lib/ihp/cmim_code.py): MIM w x l,
+# Metal5 around it by Mim_c, a TopMetal1 island over Vmim cuts of TV1_a at the PyCell's 0.84 um
+# spacing, inset Mim_d and enclosed TV1_d. MIM.e keeps TopMetal1 outside a plate 0.60 um from
+# it, so the island is reached only from above: one TopVia2 from the lane's own band. The island
+# is two cut rows by two columns, 2.52 um square, so it stays within a tooth or link; the plate
+# is 3.0 um tall, so it lies in the lane's own band region whatever the tap lands on, under no
+# other lane's TopMetal2. The bottom plate drops through Via4 / Metal4 / Via3 to a Metal3 track
+# that joins a VSS trunk outside the column, which meets the VSS rail's right end. The lane net
+# gains the island alone, so the route and its R are unchanged.
+L1_CAP_W = 46580           # MIM length along the band, nm; with the route's extracted C it makes 0.60 pF
+L1_CAP_L = 3000            # MIM height across the band, nm
+L1_CAP_ROWS, L1_CAP_COLS = 2, 2     # Vmim cut rows across the band, columns along it
+L1_TAP_STEP, L1_TAP_REACH = 10, 20000   # the tap search's step and how far from the midpoint it looks, nm
+CMIM_AREA_FF_UM2 = 1.5     # cornerCAP.lib cap_typ cap_carea, cmim_core's CJ
+CMIM_PERIM_FF_UM = 0.04    # cmim_core's CJSW, 40E-18
+MIM_ENC = 600              # Mim.c, Metal5 enclosure of MIM
+MIM_CUT_INSET = 360        # Mim.d, MIM enclosure of its via
+MIM_CUT, MIM_CUT_PITCH = 420, 1260   # the PyCell draws the Vmim cuts at TV1_a, 0.84 apart
+ISLAND_ENC = 420           # TV1.d, the island's enclosure of every cut
+L1_TAP_VIA = 900           # TV2.a, the fixed TopVia2 size
+L1_TAP_ENC = 500           # TV2.c / TV2.d, TopMetal1 and TopMetal2 enclosure of TopVia2
+VSS_CUT, VSS_CUT_PITCH = 190, 600     # Vn.a, the Via3 / Via4 cut size; the pitch leaves Vn.b room
+VSS_LANDING = 1400         # Metal4 between the two cuts under the bottom plate, Mn.e around a cut
+VSS_TRACK_W = 2000         # the Metal3 track, the trunk and the rail connector
+L1_VSS_TRUNK_X = 2656000   # the trunk, outside the column and under the lanes' right stubs
 
 
 def gx(i):
@@ -1067,18 +1105,19 @@ def check_l1_plan(width, lanes):
     assert max(lengths) == min(lengths), ("L1 lanes differ in drawn length", lengths)
     squares = lengths[0] / width
     assert abs(squares - L1_SQUARES) < 0.01 * L1_SQUARES, ("L1 squares", squares)
+    s = int(round(L1_S * 1000))
     grid = {}
     for i, lane in enumerate(lanes):
         for x0, y0, x1, y1 in lane_rects(lane, width):
             assert x1 > x0 and y1 > y0
-            for gx_ in range(x0 // 20000, x1 // 20000 + 1):
-                for gy_ in range(y0 // 20000, y1 // 20000 + 1):
+            for gx_ in range((x0 - s) // 20000, (x1 + s) // 20000 + 1):
+                for gy_ in range((y0 - s) // 20000, (y1 + s) // 20000 + 1):
                     grid.setdefault((gx_, gy_), []).append((i, x0, y0, x1, y1))
     for cells in grid.values():
         for ii, (i, ax0, ay0, ax1, ay1) in enumerate(cells):
             for j, bx0, by0, bx1, by1 in cells[ii + 1:]:
                 if i != j:
-                    assert max(ax0 - bx1, bx0 - ax1, ay0 - by1, by0 - ay1) >= int(round(L1_S * 1000)) - 1, \
+                    assert max(ax0 - bx1, bx0 - ax1, ay0 - by1, by0 - ay1) >= s - 1, \
                         ("L1 lanes too close", i, j)
     return lengths[0] / width
 
@@ -1096,21 +1135,244 @@ def draw_l1_route(d, width, lanes):
             d.rect("TM2", x0 / 1000.0, y0 / 1000.0, x1 / 1000.0, y1 / 1000.0)
 
 
+def lane_series(lane, width):
+    """`lane_rects` in the order the current crosses them, TX plate edge to RX plate edge:
+    [(x0, y0, x1, y1, side)], `side` the side of the rectangle the current enters by. The comb
+    alternates a tooth and the link that leaves it, at a tooth top or at the band level."""
+    w, w2 = width, width // 2
+    y, yl, x, a, b = lane["y"], lane["yl"], lane["x"], lane["a"], lane["b"]
+    pt, pb = round(PAD_UPPER[3] * 1000), round(PAD_UPPER[1] * 1000)
+    p = w + int(round(L1_S * 1000))
+    teeth = lane["teeth"]
+    x0 = a + w + int(round(L1_S * 1000))
+    out = [(a - w2, pt, a + w2, y, "bottom"),
+           (a - w2, y, (x0 + w2) if teeth else (x + w2), y + w, "left")]
+    for i, tooth in enumerate(teeth):
+        cx = x0 + i * p
+        if i % 2 == 0:
+            top = y + w + min(tooth, teeth[i + 1])
+            out += [(cx - w2, y + w, cx + w2, y + w + tooth, "bottom"),
+                    (cx + w2, top - w, cx + p - w2, top, "left")]
+        else:
+            out.append((cx - w2, y + w, cx + w2, y + w + tooth, "top"))
+            if i + 1 < len(teeth):
+                out.append((cx - w2, y, cx + p + w2, y + w, "left"))
+    if teeth:
+        out.append((x0 + (len(teeth) - 1) * p - w2, y, x + w2, y + w, "left"))
+    out += [(x - w2, yl + w, x + w2, y, "top"),
+            (b - w2, yl, x + w2, yl + w, "right"),
+            (b - w2, yl + w, b + w2, pb, "bottom")]
+    return out
+
+
+def lane_arc(lane, width, s):
+    """(x, y, index) in nm of the point at path distance `s` from the TX plate edge, on the
+    rectangle's centreline. The rectangles of `lane_series` count in order, each by its area
+    over the width -- the accounting of `lane_length`, so a lane ends at exactly its drawn
+    length -- then by the distance from the entered end inside the rectangle that holds `s`."""
+    for i, (x0, y0, x1, y1, side) in enumerate(lane_series(lane, width)):
+        length = (x1 - x0) * (y1 - y0) // width
+        if s < length:
+            cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+            dx, dy = {"bottom": (cx, y0 + s), "top": (cx, y1 - s),
+                      "left": (x0 + s, cy), "right": (x1 - s, cy)}[side]
+            return dx, dy, i
+        s -= length
+    raise AssertionError(("path distance beyond the lane", lane["k"]))
+
+
+def cmim_cap_ff(w, l):
+    """The drawn cap_cmim's capacitance by the PDK model the extractor uses (cmim_core)."""
+    return CMIM_AREA_FF_UM2 * (w / 1000.0) * (l / 1000.0) + CMIM_PERIM_FF_UM * 2 * (w + l) / 1000.0
+
+
+def cmim_plates(w, l, rows, cols):
+    """The cap_cmim plate set of drawn size w x l (nm), the way the PDK's cap_cmim PyCell lays it
+    out, origin at the MIM's lower-left corner: {layer: [(x0, y0, x1, y1), ...]}. Metal5 encloses
+    the MIM by Mim_c. The Vmim cuts are TV1_a squares at the PyCell's 0.84 um spacing, inset
+    Mim_d and centred in the plate, `rows` of them across the band and `cols` along it; the
+    TopMetal1 island lies TV1_d beyond the outer cuts, so it is centred on the plate and never
+    leaves it."""
+    over, pitch, cut, enc = MIM_CUT_INSET, MIM_CUT_PITCH, MIM_CUT, ISLAND_ENC
+
+    def run(n):
+        return n * pitch - (pitch - cut) + 2 * over
+
+    assert run(cols) <= w and run(rows) <= l, ("the Vmim array does not fit the plate", w, l)
+    xs = [over + (w - run(cols)) // 2 + pitch * i for i in range(cols)]
+    ys = [over + (l - run(rows)) // 2 + pitch * j for j in range(rows)]
+    island = (xs[0] - enc, ys[0] - enc, xs[-1] + cut + enc, ys[-1] + cut + enc)
+    assert 0 <= island[0] and 0 <= island[1] and island[2] <= w and island[3] <= l, "the island leaves the plate"
+    return dict(MIM=[(0, 0, w, l)],
+                M5=[(-MIM_ENC, -MIM_ENC, w + MIM_ENC, l + MIM_ENC)],
+                Vmim=[(x, y, x + cut, y + cut) for y in ys for x in xs],
+                TM1=[island])
+
+
+def tap_box(x, y):
+    """The TopVia2 of a tap at (x, y) with the enclosure TV2.c asks of the TopMetal2 above it."""
+    e = L1_TAP_VIA // 2 + L1_TAP_ENC
+    return (x - e, y - e, x + e, y + e)
+
+
+def covers(rects, box):
+    """Whether the closed rectangles cover the closed box: exact, a sweep over the rectangles'
+    x-edges inside the box, each slab having to be covered in y by the rectangles spanning it."""
+    x0, y0, x1, y1 = box
+    xs = sorted({x for r in rects for x in (r[0], r[2]) if x0 < x < x1} | {x0, x1})
+    for a, b in zip(xs, xs[1:]):
+        y = y0
+        for lo, hi in sorted((max(y0, r[1]), min(y1, r[3])) for r in rects if r[0] <= a and b <= r[2]):
+            if lo > y:
+                break
+            y = max(y, hi)
+        if y < y1:
+            return False
+    return True
+
+
+def overlap(p, q):
+    return p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]
+
+
+def gap(p, q):
+    return max(p[0] - q[2], q[0] - p[2], p[1] - q[3], q[1] - p[3])
+
+
+def l1_cap_plan(width, lanes, tap):
+    """[(k, x, y, plates)] for taps at path distance `tap` from the TX plate edge: (x, y) in nm
+    the centre of the lane's MIM and of the TopVia2 that taps it."""
+    return [(lane["k"], *lane_arc(lane, width, tap)[:2],
+             cmim_plates(L1_CAP_W, L1_CAP_L, L1_CAP_ROWS, L1_CAP_COLS)) for lane in lanes]
+
+
+def cap_stacks(plan):
+    """Per lane, in nm: the TopMetal1 island, the MIM and the Metal5 around a tap's centre."""
+    half = L1_CAP_W // 2
+    out = []
+    for k, x, y, plates in plan:
+        ox, oy = x - half, y - L1_CAP_L // 2
+        out.append(dict(k=k,
+                        island=(ox + plates["TM1"][0][0], oy + plates["TM1"][0][1],
+                                ox + plates["TM1"][0][2], oy + plates["TM1"][0][3]),
+                        mim=(ox, oy, ox + L1_CAP_W, oy + L1_CAP_L),
+                        m5=(ox - MIM_ENC, oy - MIM_ENC, ox + L1_CAP_W + MIM_ENC, oy + L1_CAP_L + MIM_ENC)))
+    return out
+
+
+def cap_plan_ok(width, lanes, tap):
+    """Whether taps at path distance `tap` hold: every lane's TopMetal2 encloses its TopVia2,
+    and no two lanes' capacitors lie under one another's band or closer than the deck asks
+    (MIM to MIM by Mim.b, Metal5 to Metal5 by Mn.f, island to island by TM1.b, an island to
+    another lane's MIM by MIM.e)."""
+    plan = l1_cap_plan(width, lanes, tap)
+    stacks = cap_stacks(plan)
+    for lane, (k, x, y, _) in zip(lanes, plan):
+        if not covers(lane_rects(lane, width), tap_box(x, y)):
+            return False
+    for i, a in enumerate(stacks):
+        for b in stacks:
+            if a is not b and any(overlap(a[key], r) for key in ("island", "mim", "m5") for r in lane_rects(lanes[b["k"]], width)):
+                return False
+        for b in stacks[i + 1:]:
+            if any(gap(a[p], b[q]) < lim for p, q, lim in
+                   (("mim", "mim", 600), ("m5", "m5", 600), ("island", "island", 1640),
+                    ("island", "mim", 600), ("mim", "island", 600))):
+                return False
+    return True
+
+
+def l1_cap_tap(width, lanes):
+    """The path distance of every compensation capacitor's tap from the TX plate edge, in nm:
+    the lane's midpoint, or the nearest distance (in L1_TAP_STEP) at which `cap_plan_ok` holds."""
+    mid = lane_length(lanes[0], width) // 2
+    for n in range(0, L1_TAP_REACH // L1_TAP_STEP + 1):
+        for sign in ((1,) if n == 0 else (1, -1)):
+            tap = mid + sign * n * L1_TAP_STEP
+            if cap_plan_ok(width, lanes, tap):
+                return tap
+    raise AssertionError(("no path distance near the midpoint holds a capacitor plan", L1_TAP_REACH))
+
+
+def check_l1_caps(width, lanes, plan):
+    """Fail unless the capacitor plan is what it claims. Stdlib only, like check_l1_plan."""
+    tap = l1_cap_tap(width, lanes)
+    assert plan == l1_cap_plan(width, lanes, tap), "the plan is not the one at the common path distance"
+    assert abs(tap - lane_length(lanes[0], width) // 2) <= L1_TAP_REACH
+    stacks = cap_stacks(plan)
+    for lane, (k, x, y, plates) in zip(lanes, plan):
+        assert lane["k"] == k and plates == plan[0][3], ("the capacitors are not all alike", k)
+        series = lane_series(lane, width)
+        assert sorted(r[:4] for r in series) == sorted(lane_rects(lane, width)), ("lane_series is not lane_rects", k)
+        assert sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1, _ in series) // width == lane_length(lane, width)
+        island, via = stacks[k]["island"], (x - L1_TAP_VIA // 2, y - L1_TAP_VIA // 2, x + L1_TAP_VIA // 2, y + L1_TAP_VIA // 2)
+        e = L1_TAP_ENC
+        assert covers(lane_rects(lane, width), tap_box(x, y)), ("TopVia2 leaves the lane", k)
+        assert island[0] <= via[0] - e and island[1] <= via[1] - e and via[2] + e <= island[2] \
+            and via[3] + e <= island[3], ("the island does not enclose TopVia2", k)
+    assert cap_plan_ok(width, lanes, tap), "two lanes' capacitors conflict"
+    # The VSS network: the trunk stands outside the column beyond every plate, the connector
+    # overlaps the rail, and the trunk spans the rail up to the highest lane's track.
+    rail_y = round(gy(VSS_RAIL_ROW) * 1000)
+    ys = [y for _, _, y, _ in plan]
+    assert L1_VSS_TRUNK_X > 48 * CELL_W * 1000 and L1_VSS_TRUNK_X > max(x for _, x, _, _ in plan) + L1_CAP_W // 2, \
+        "the VSS trunk is inside the column or under a plate"
+    assert rail_y + VSS_TRACK_W // 2 >= round((gy(VSS_RAIL_ROW) + 0.8) * 1000), "the connector does not meet the rail"
+    assert rail_y - VSS_TRACK_W // 2 <= min(ys) - VSS_TRACK_W // 2, "the trunk's foot is above the lowest track"
+    assert VSS_LANDING // 2 - (VSS_CUT_PITCH // 2 + VSS_CUT // 2) >= 240, "Metal4 does not enclose its Via3 by Mn.e"
+    assert VSS_CUT_PITCH - VSS_CUT >= 220, "the VSS cuts are closer than Vn.b"
+    return cmim_cap_ff(L1_CAP_W, L1_CAP_L)
+
+
+def draw_l1_caps(d, width, lanes, plan):
+    """Draw the compensation capacitors and the VSS network under their bottom plates."""
+    k_ = 1000.0
+    trunk_x1 = L1_VSS_TRUNK_X + VSS_TRACK_W
+    rail_y = round(gy(VSS_RAIL_ROW) * 1000)
+    top = max(y for _, _, y, _ in plan) + VSS_TRACK_W // 2
+    # The VSS rail ends at the column's right edge; the connector overlaps its last 2 um and
+    # the trunk runs up outside the column, past the lowest lane's track to the highest.
+    d.rect("M3", (48 * CELL_W * 1000 - VSS_TRACK_W) / k_, (rail_y - VSS_TRACK_W // 2) / k_,
+           trunk_x1 / k_, (rail_y + VSS_TRACK_W // 2) / k_)
+    d.rect("M3", L1_VSS_TRUNK_X / k_, (rail_y - VSS_TRACK_W // 2) / k_, trunk_x1 / k_, top / k_)
+    for _, x, y, plates in plan:
+        ox, oy = x - L1_CAP_W // 2, y - L1_CAP_L // 2
+        for layer, rects in plates.items():
+            for x0, y0, x1, y1 in rects:
+                d.rect(layer, (ox + x0) / k_, (oy + y0) / k_, (ox + x1) / k_, (oy + y1) / k_)
+        d.rect_c("TV2", x / k_, y / k_, L1_TAP_VIA / 2000.0)
+        for dx in (-1, 1):
+            for dy in (-1, 1):
+                cx, cy = x + dx * VSS_CUT_PITCH // 2, y + dy * VSS_CUT_PITCH // 2
+                d.rect_c("V4", cx / k_, cy / k_, VSS_CUT / 2000.0)
+                d.rect_c("V3", cx / k_, cy / k_, VSS_CUT / 2000.0)
+        d.rect_c("M4", x / k_, y / k_, VSS_LANDING / 2000.0)
+        d.rect("M3", (x - VSS_TRACK_W // 2) / k_, (y - VSS_TRACK_W // 2) / k_,
+               trunk_x1 / k_, (y + VSS_TRACK_W // 2) / k_)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--output", default="layout/aib_io_column.gds")
     ap.add_argument("--check", action="store_true",
-                    help="verify the device table against design/*.spice and the L1 route plan "
-                         "(24 lanes of equal length) and exit 0; stdlib-only (klayout is imported "
-                         "only on the geometry path), no layout is allocated and nothing is written")
+                    help="verify the device table against design/*.spice, the L1 route plan (24 lanes "
+                         "of equal length) and its compensation capacitors (one per lane, at one path "
+                         "distance) and exit 0; stdlib-only (klayout is imported only on the "
+                         "geometry path), no layout is allocated and nothing is written")
     args = ap.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
     check_against_netlists(os.path.join(here, "..", "design"))
     width, lanes = l1_plan()
     squares = check_l1_plan(width, lanes)
+    tap = l1_cap_tap(width, lanes)
+    plan = l1_cap_plan(width, lanes, tap)
+    cap_ff = check_l1_caps(width, lanes, plan)
     if args.check:
         return
-    print(f"L1 route: width {width / 1000:g} um, {len(lanes)} lanes, {squares:.2f} squares each")
+    print(f"L1 route: width {width / 1000:g} um, {len(lanes)} lanes, {squares:.2f} squares each; "
+          f"{len(lanes)} compensation capacitors of {L1_CAP_W / 1000:g} x {L1_CAP_L / 1000:g} um, "
+          f"{cap_ff:.3f} fF each by cmim_core, tapped {tap / 1000:g} um from the TX plate edge "
+          f"({100 * tap / lane_length(lanes[0], width):.2f} % of the lane)")
     global db
     import klayout.db as db
     layout = db.Layout()
@@ -1140,6 +1402,7 @@ def main():
         slot_ports(d, slot, slot % 2 == 1, slot, "DIN" if tx_slot else "DOUT", slot % 24,
                    pad_port=tx_slot)
     draw_l1_route(d, width, lanes)
+    draw_l1_caps(d, width, lanes, plan)
     opts = db.SaveLayoutOptions()
     opts.format = 'GDS2'
     opts.gds2_write_timestamps = False

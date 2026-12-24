@@ -74,6 +74,8 @@ RECORDS = [
 RMM_RECORDS = [
     ("T-15", "RX data-to-data skew (CH), MOS + poly-resistor mismatch (#524)",
      "records/20261224T014451Z-t15-rmm", "records/20261208T151641Z-t15"),
+    ("T-16", "RX data-to-clock skew (CH), MOS + poly-resistor mismatch (#524)",
+     "records/20261224T060329Z-t16-rmm", "records/20261208T151641Z-t16"),
 ]
 
 # DR-0019 cites, per skew row, the 95 % lower bound on sigma-to-spec at the lowest-scoring

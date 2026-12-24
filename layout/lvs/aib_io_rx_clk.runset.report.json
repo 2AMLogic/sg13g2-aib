@@ -410,13 +410,13 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "1f475279b60f6f35ffe638fe103821b27bf3a4ebb433396702447282ccf82b48",
-    "reference_sha256": "ee100de5e275f13a9d3d3b86d05c9a6b8e2ec366ebefc82c36775320f93593c3",
+    "layout_sha256": "1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
+    "reference_sha256": "01a794f8635e798ad1758ddfc53387043df5c2dcc676d02b2fb8b33a21ab7c2e",
     "reference_netlist_closure": [
       {
         "path": "layout/lvs/aib_io_rx_clk.ref.spice",
         "scope": "repo",
-        "sha256": "ee100de5e275f13a9d3d3b86d05c9a6b8e2ec366ebefc82c36775320f93593c3"
+        "sha256": "01a794f8635e798ad1758ddfc53387043df5c2dcc676d02b2fb8b33a21ab7c2e"
       }
     ],
     "extracted_netlist": null
@@ -433,7 +433,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:1f475279b60f6f35ffe638fe103821b27bf3a4ebb433396702447282ccf82b48",
+      "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",
