@@ -161,6 +161,9 @@ python3 -I sim/channel-eye/t01_rx_margin_probe.py --caps d2=2.35f,d1=2.74f      
 python3 -I sim/channel-eye/t01_rx_margin_probe.py --rx cand.spice --caps d2=2.35f,d1=2.74f \
     --corner ss:1.08:-40 --corner sf:1.08:-40 --corner fs:1.08:-40 --corner ss:1.08:27 \
     --corner sf:1.08:27 --corner fs:1.08:27 --backend batch                           # a candidate, six corners
+python3 -I sim/channel-eye/t01_rx_margin_probe.py --rx cand.spice --caps d2=2.35f,d1=2.76f \
+    --corner <15 corners: one per process for each of 3 supply, temperature pairs> \
+    --backend batch --json probe.json --report report.json --keep                   # all 45, kept
 python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest                          # no klt, PDK or ngspice
 ```
 
@@ -168,8 +171,9 @@ It stages a copy of the bench under `sim/build/` with the candidate receiver, na
 request to the corners named (their process, supply and temperature values, crossed), and adds one
 sample counter per phase beside the committed `t01_bit_err_ph*`, so a phase that selected fewer
 than 127 samples is refused rather than read as open. `--diagnose` adds report-only operating-point
-rows of lane A's receiver. The committed measurements are compared against the generator first, so
-`t01_bit_errors` is the item 5 measurement.
+rows of lane A's receiver, `--report` keeps klt's own report of every measurement and `--keep`
+leaves the staged bench and request in place. The committed measurements are compared against the
+generator first, so `t01_bit_errors` is the item 5 measurement.
 
 **What it showed (2026-12-24, klt 0.10.0, the committed cell at `9d1537a`; local single-corner
 runs, simulated, not records).** With 2.35 fF at `d2` and 2.74 fF at `d1`, the committed receiver
@@ -183,9 +187,19 @@ inverter cannot redress it, because its trip point cannot fall below the NMOS th
 what is high at this corner. A second PMOS pair from VDDIO, gates on `PAD` and `vrn` and drains on
 `d1` and `d2` (`XMpp`, `XMpn`, 0.75 um / 0.25 um each), carries no net current into `d1` at the
 trip point and adds a full-overdrive pull-up when the pad is low. With the same fixture it leaves
-10 open phases at `ss/1.08V/-40C` and 9 at `fs/1.08V/-40C`, both at 0 errors. That is a candidate
-for the receiver change, measured at two corners; it is not the 45-corner evidence issue #591
-requires and nothing in `design/` carries it yet.
+10 open phases at `ss/1.08V/-40C` and 9 at `fs/1.08V/-40C`, both at 0 errors.
+
+**The candidate at all 45 corners (2026-12-24, klt 0.10.0, batch fleet, simulated;
+[`records/20261224T054744Z-t01-rx-candidate/`](channel-eye/records/20261224T054744Z-t01-rx-candidate/README.md),
+decided in [DR-0042](../spec/decisions/0042-t01-receiver-change.md)).** With 2.35 fF at `d2` and
+2.76 fF at `d1`, at least the issue's acceptance values on each node, the candidate passes
+`t01_bit_errors` = 0 at 45 of 45 corners with 6 to 12 open phases: the committed cell's count
+without any fixture at 21 corners and more at 24, fewer at none. Without the fixture it passes at
+45 of 45 as well, with the committed count at 43 corners and more at 2. Every other CH row is
+inside its limit at every corner; T-09, T-15, T-16 and T-18 are read at the pins and are identical
+to the committed record, and T-26 moves from 0.707 to 0.700 pJ/bit at its binding corner. The cell
+is still not in `design/`: DR-0042 adopts it together with its redraw, because the netlist, the
+LVS references, the stream and the records that cite them are one closure.
 
 ## pdk-smoke
 

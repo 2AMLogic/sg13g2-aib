@@ -9,8 +9,14 @@ committed one and the diagnosed capacitance added to ground inside the cell:
 
   python3 -I sim/channel-eye/t01_rx_margin_probe.py                                    # committed receiver, binding corner
   python3 -I sim/channel-eye/t01_rx_margin_probe.py --caps d2=2.35f,d1=2.74f            # the issue #591 fixture on it
-  python3 -I sim/channel-eye/t01_rx_margin_probe.py --rx cand.spice --caps d2=2.35f,d1=2.74f \\
-      --corner ss:1.08:-40 --corner sf:1.08:-40 --backend batch                       # a candidate, on the fleet
+  python3 -I sim/channel-eye/t01_rx_margin_probe.py --rx cand.spice --caps d2=2.35f,d1=2.76f \\
+      --corner ss:1.08:-40 --corner sf:1.08:-40 --backend batch                 # a candidate, on the fleet
+  python3 -I sim/channel-eye/t01_rx_margin_probe.py --rx cand.spice --caps d2=2.35f,d1=2.76f \\
+      --backend batch --json probe.json --report report.json --keep --corner <15 corners>   # all 45, kept
+
+The third names one corner on each of the 5 processes for each of 3 (supply, temperature) pairs,
+which cross to PVT-FULL's 45; `--report` keeps klt's own JSON (every committed measurement of
+every corner, so a candidate's reach beyond T-01 can be read) and `--keep` the staged bench.
 
 It stages a copy of the bench tree under sim/build/ (gitignored) with the candidate receiver in
 place of design/aib_rx_data.spice and adds the per-phase sample counters of the T-01 grade, so a
@@ -33,6 +39,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -185,8 +192,13 @@ def row_of(corner, want):
     return f"{proc}/{corner['supply_v']['vdd_arx']:g}V/{corner['temperature_c']:g}C", row
 
 
-def measure(d: Path, klt: list, backend: str, want: list) -> dict:
-    """Run the staged request and return {corner name: row} for exactly the corners `want` names."""
+def measure(d: Path, klt: list, backend: str, want: list, report_path: Path = None) -> dict:
+    """Run the staged request and return {corner name: row} for exactly the corners `want` names.
+
+    `report_path`, when given, receives klt's own JSON report: every committed measurement of
+    every corner, which is what shows a candidate's effect on the rows beside T-01 (T-16, T-18,
+    T-26).
+    """
     cmd = klt + ["sim", str(d / "request.json"), "--backend", backend, "--format", "json", "-o", str(d / "out")]
     if backend == "batch":
         cmd += ["--wait-for-capacity", str(CAPACITY_WAIT_S)]
@@ -200,6 +212,8 @@ def measure(d: Path, klt: list, backend: str, want: list) -> dict:
         report = json.loads(run.stdout)
     except ValueError as e:
         raise SystemExit("t01_rx_margin_probe: klt sim printed no report\n" + run.stderr[-3000:]) from e
+    if report_path is not None:
+        Path(report_path).write_text(run.stdout)
     got = dict(row_of(c, w) for c, w in zip(report["corners"], want))
     if [corner_name(c) for c in want] != list(got):
         raise SystemExit(f"t01_rx_margin_probe: klt sim returned {list(got)}, expected {[corner_name(c) for c in want]}")
@@ -298,6 +312,17 @@ def selftest() -> int:
             assert "t01_samples_ph00" in str(exc) and "the probe" in str(exc)
         else:
             raise AssertionError("accepted incomplete sampling coverage")
+    # --report keeps klt's own report, every measurement, beside the T-01 rows (a stubbed klt).
+    fake = json.dumps({"corners": [report(ph)]})
+    real_run = subprocess.run
+    subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 0, fake, "")
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "report.json"
+            got = measure(Path(td), ["klt"], "local", [parse_corner("ss:1.08:-40")], out)
+            assert got == {"ss/1.08V/-40C": row} and out.read_text() == fake
+    finally:
+        subprocess.run = real_run
     print(f"t01_rx_margin_probe.py --selftest: ok ({PHASES} phases, {len(DIAG)} diagnostic rows)")
     return 0
 
@@ -311,6 +336,7 @@ def main(argv=None) -> int:
                     help="local for one corner (default); batch for two or more")
     ap.add_argument("--diagnose", action="store_true", help="add report-only operating-point rows of lane A's receiver")
     ap.add_argument("--json", help="also write the results and their provenance to this path")
+    ap.add_argument("--report", help="also write klt's own JSON report (every measurement, every corner) to this path")
     ap.add_argument("--keep", action="store_true", help="leave the staged bench tree and its artifacts in place")
     ap.add_argument("--work", default="t01-rx-margin-probe",
                     help="name of the staging directory under sim/build/ (give two concurrent probes different names)")
@@ -336,7 +362,7 @@ def main(argv=None) -> int:
     print(f"{'corner':22s} {'errors':>6s} {'open':>4s} {'edges a/b':>10s}  phases", flush=True)
     results = {}
     try:
-        results = measure(d, klt, args.backend, grid)
+        results = measure(d, klt, args.backend, grid, args.report)
         for name, row in results.items():
             print(f"{name:22s} {row['t01_bit_errors']:6d} {row['t01_open_phases']:4d} "
                   f"{row['t01_dout_edges_a']:4d}/{row['t01_dout_edges_b']:<5d} "
