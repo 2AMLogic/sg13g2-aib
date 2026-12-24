@@ -314,7 +314,7 @@
   "device_census": {
     "layout": {
       "sg13_lv_nmos": 7,
-      "sg13_lv_pmos": 3,
+      "sg13_lv_pmos": 5,
       "rppd": 3,
       "diodevdd_2kv": 2
     },
@@ -322,13 +322,13 @@
       "DIODEVDD_2KV": 2,
       "sg13_lv_nmos": 7,
       "RPPD": 3,
-      "sg13_lv_pmos": 3
+      "sg13_lv_pmos": 5
     },
     "reference_source": {
       "DIODEVDD_2KV": 2,
       "RPPD": 3,
       "SG13_LV_NMOS": 7,
-      "SG13_LV_PMOS": 3
+      "SG13_LV_PMOS": 5
     },
     "reference_source_subcircuits": {}
   },
@@ -347,9 +347,9 @@
       "matched": 9
     },
     "devices": {
-      "layout": 15,
-      "reference": 15,
-      "matched": 15
+      "layout": 17,
+      "reference": 17,
+      "matched": 17
     },
     "pins": {
       "layout": 4,
@@ -408,13 +408,13 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
-    "reference_sha256": "473752ea4200050284b6c3b79a04e7b7350736fa1d6c1e8fd250006a46f34b8b",
+    "layout_sha256": "1f475279b60f6f35ffe638fe103821b27bf3a4ebb433396702447282ccf82b48",
+    "reference_sha256": "d99c30740f366223bcebb7473d3a15a560f0393e3b12941149d8993f8d9a1fef",
     "reference_netlist_closure": [
       {
         "path": "layout/lvs/aib_io_rx.ref.spice",
         "scope": "repo",
-        "sha256": "473752ea4200050284b6c3b79a04e7b7350736fa1d6c1e8fd250006a46f34b8b"
+        "sha256": "d99c30740f366223bcebb7473d3a15a560f0393e3b12941149d8993f8d9a1fef"
       }
     ],
     "extracted_netlist": null
@@ -431,7 +431,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+      "content_hash": "sha256:1f475279b60f6f35ffe638fe103821b27bf3a4ebb433396702447282ccf82b48",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",

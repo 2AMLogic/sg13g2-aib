@@ -406,12 +406,12 @@
     "klayout_binary": "klayout",
     "netgen_binary": null,
     "layout_sha256": "5f4c60b290dad92f00137743b0f25a7333145b1255d2e2261d32ca93c6a2df34",
-    "reference_sha256": "469b79e3ff0e1ce6977bfb4f36e11a20135907ce038c8bb10c39c55324f38c7a",
+    "reference_sha256": "42474215f07536f4565ebe7870ff805b2b07565507c3d2d7bd6b4f5ebc6bb0dd",
     "reference_netlist_closure": [
       {
         "path": "layout/lvs/pdk_diodevdd_2kv.ref.spice",
         "scope": "repo",
-        "sha256": "469b79e3ff0e1ce6977bfb4f36e11a20135907ce038c8bb10c39c55324f38c7a"
+        "sha256": "42474215f07536f4565ebe7870ff805b2b07565507c3d2d7bd6b4f5ebc6bb0dd"
       }
     ],
     "extracted_netlist": null

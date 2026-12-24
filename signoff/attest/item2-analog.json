@@ -15,7 +15,7 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba"
+        "content_hash": "sha256:1f475279b60f6f35ffe638fe103821b27bf3a4ebb433396702447282ccf82b48"
       },
       {
         "check": "top_cell_non_empty",
@@ -45,11 +45,11 @@
         "path": "layout/aib_io_column.gds",
         "scope": "repo"
       },
-      "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba"
+      "content_hash": "sha256:1f475279b60f6f35ffe638fe103821b27bf3a4ebb433396702447282ccf82b48"
     },
     "regeneration": {
       "generator": "uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/gen_io_column.py -o layout/aib_io_column.gds",
-      "regenerated_hash": "sha256:c1ead450d80baa1e97f7049787bae1b7c755a79baf0e4ad0f2d5aa9da03668c2",
+      "regenerated_hash": "sha256:dffd5290718c2fecec9c594395b9ba27589e12d8b8c7e0f5d9fc4111559e8638",
       "hash_kind": "geometry"
     }
   }
