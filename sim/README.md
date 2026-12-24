@@ -76,7 +76,7 @@ own `record.json` fields. None submits anything itself, so a fleet-handling fix 
 hand, from a README recipe, and its four records have four different shapes — none holding
 the request or the bench, none recording `klt_exit_code`, and the one the manifest cites
 holding no `record.json` at all (#228). Those four are append-only evidence and are
-unchanged; `run_dc_static.sh nominal|2kv|esd-diode` is the procedure for the next run.
+unchanged; `run_dc_static.sh nominal|esd-diode` is the procedure for the next run.
 
 A tool or fleet error writes **no** record (exit 6) and prints the
 `CHANNEL_EYE_WORK=<dir> CHANNEL_EYE_RESUME=1` line that retries the same batch jobs
@@ -1264,7 +1264,7 @@ estimate, not the row's total: DR-0031's first-order sum with the pad landing is
 109 fF, and the extracted load is still open.
 
 The four records above were built by hand. The next run goes through
-`sim/dc-static/run_dc_static.sh nominal|2kv|esd-diode` on the shared procedure ("Record
+`sim/dc-static/run_dc_static.sh nominal|esd-diode` on the shared procedure ("Record
 harness" above, #228); nothing here is back-filled.
 
 ## io-cell-study
