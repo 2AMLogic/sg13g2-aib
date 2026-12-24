@@ -397,7 +397,9 @@ is not the DR-0031 cell: every report carries `model_mismatch` (`diodevdd_2kv` o
 schematic side), so the deltas are not pure parasitic deltas and the legs are re-run on the
 redrawn GDS. T-24's extracted value is not yet a property of the pin: the deck's substrate net
 is a DC reference only, and the same netlist reads 71.04 fF or 133.30 fF at `tt/1.200V/27C` in
-a bench that does not, or does, hold it at AC ground. Pinning that reference is #551. And
+a bench that does not, or does, hold it at AC ground. The committed pin benches now hold it
+(#551; [`../layout/pex/README.md`](../layout/pex/README.md), "Substrate reference of the T-24
+benches"); the campaign re-run with them is open on #551. And
 the pin and link campaigns both handed `klt pex` the committed request in place, so all
 three pin citations and both link citations record `input_verified: true`: all four
 schematic-side inputs (`request`, `netlist`, `schematic_netlist`, `reference_netlist`)

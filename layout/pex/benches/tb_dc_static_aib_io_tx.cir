@@ -15,6 +15,10 @@ Il vddio pad_l dc 0
 
 * -- tristated pin: controls as fractions of VDDIO, so one request tracks every
 * supply corner. Default state: output disabled, DIN low, PUN high, PD low.
+* Substrate reference for the T-24 reading, supplementary to the RX pin's: as
+* in the RX bench, Vvsubs holds the extraction's vsubs at bench VSS at AC, so
+* the reading is the pin's and not the bench's (#551).
+Vvsubs vsubs 0 DC 0
 Voef oef 0 dc 0
 Vdinf dinf 0 dc 0
 Vpunf punf 0 dc 1
