@@ -10,6 +10,17 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-24
 
+- **PR #644**: diag(mc): name the edge and stage behind the two T-16 SS misses (Part of #609)
+- **PR #643**: feat(layout): draw one L1 compensation capacitor per lane and bring the line C into band
+- **PR #642**: fix(layout): compare every close L1 lane pair in the --check spacing guard
+- **PR #641**: feat(layout): record the L1 lane coupling on klt 0.10.9 and let --check-record carry a compensation capacitor
+- **PR #639**: record(mc): add the T-16 MOS-plus-resistor mismatch record and its per-corner reading
+- **PR #640**: docs: name the shipped stream b47a2b92 where the evidence narrative binds it
+- **Issue #182** (closed): layout: the L1 TopMetal2 loopback route does not exist, so its R/C emulation band is declared, not extracted
+- **Issue #634** (closed): layout: check_l1_plan's lane-spacing assert buckets without expanding by the spacing, so a violating pair across a bucket boundary is never compared
+- **Issue #635** (closed): layout: L1 route extraction leaves inter-lane coupling unmeasured, and --check-record cannot express a non-zero compensation capacitor
+- **Issue #524** (closed): T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread
+- **Issue #636** (closed): docs: three evidence-narrative statements name the superseded stream c98eb155 beside a record that binds b47a2b92
 - **PR #637**: docs: propose the balanced PMOS pair for the data receiver (DR-0042)
 - **PR #633**: feat(layout): draw the L1 TopMetal2 loopback route and record its R/C
 - **PR #628**: fix: hold the extracted substrate at bench VSS in the T-24 benches
