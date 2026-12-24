@@ -3,11 +3,14 @@
 The analog comparisons use the SG13G2 v0.3.0 PDK runset with klt 0.10.9 and
 KLayout 0.30.12. The digital comparison continues to use the curated SG13G2 deck.
 
-## Promoted pad with connected TopMetal2 (2026-12-21)
+## Promoted pad with connected TopMetal2 (2026-12-21, straps 2026-12-24)
 
 Each row below reports a strict port match against the committed schematic-derived
-reference on stream `1bd7706a…`. Device counts are after the runset's parallel-device
-combination. Every external port pairs with its own name.
+reference on stream `b47a2b92…` (the #609 TopMetal1 power straps over the rails under the
+fixed L1 route, #182; the same counts held on `b5fe8a73…` before either). Device counts are
+after the runset's parallel-device combination. Every external port pairs with its own name.
+The straps carry `VDDIO` and `VSS` texts on `126/25` beside the rails' own on `30/25`; the
+runset reads both as the same net, and no pin count moved.
 
 | Top | Matched devices | Physical diodevdd_2kv | Matched pins |
 |---|---:|---:|---:|
@@ -39,7 +42,7 @@ the 77 pin pairs by name, the 72 diodes, and the port list itself: `PAD`, `PAD$1
 Two join negative controls are derived beside the clamp one, each differing from the
 column reference in RX slot 0's pad net only:
 
-| Control | Seeded change | Result on `1bd7706a…` |
+| Control | Seeded change | Result on `b47a2b92…` |
 |---|---|---|
 | `neg/aib_io_column.missing_join.ref.spice` | RX slot 0 on a pad net of its own again, `PAD$24` a port | `mismatch`: `PAD$24` present only on the reference side, `R0ESD_DP1` and `R0ESD_MN1_F0` without a counterpart, `R0ESD_RESD` paired with different terminals |
 | `neg/aib_io_column.swapped_join.ref.spice` | RX slot 0 on lane 1's pad | `mismatch`: `R0ESD_RESD` paired with different terminals; nets `PAD` and `PAD$1` paired with different connectivity |

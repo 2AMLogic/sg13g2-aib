@@ -410,7 +410,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "1bd7706a540bfa6e12ee77241e46e409005a575d94649f3cb80fcd87dec8c602",
+    "layout_sha256": "b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
     "reference_sha256": "7faee5e4ccb46778ed369476d3e75bbd661f2caa22fffd18d22b364cfe87df45",
     "reference_netlist_closure": [
       {
@@ -433,7 +433,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:1bd7706a540bfa6e12ee77241e46e409005a575d94649f3cb80fcd87dec8c602",
+      "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",
@@ -454,22 +454,22 @@
   "mismatches": [],
   "net_correspondence": [
     {
-      "layout": "\\$I14",
+      "layout": "\\$I12",
       "reference": "ATX/DN",
       "pin": false
     },
     {
-      "layout": "\\$I9",
+      "layout": "\\$I10",
       "reference": "ATX/DP",
       "pin": false
     },
     {
-      "layout": "\\$I12",
+      "layout": "\\$I13",
       "reference": "ATX/GN",
       "pin": false
     },
     {
-      "layout": "\\$I10",
+      "layout": "\\$I9",
       "reference": "ATX/GP",
       "pin": false
     },
@@ -484,7 +484,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I13",
+      "layout": "\\$I14",
       "reference": "ATX/OEB",
       "pin": false
     },
@@ -499,22 +499,22 @@
       "pin": false
     },
     {
-      "layout": "\\$I24",
+      "layout": "\\$I22",
       "reference": "BTX/DN",
       "pin": false
     },
     {
-      "layout": "\\$I19",
+      "layout": "\\$I20",
       "reference": "BTX/DP",
       "pin": false
     },
     {
-      "layout": "\\$I22",
+      "layout": "\\$I23",
       "reference": "BTX/GN",
       "pin": false
     },
     {
-      "layout": "\\$I20",
+      "layout": "\\$I19",
       "reference": "BTX/GP",
       "pin": false
     },
@@ -529,7 +529,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I23",
+      "layout": "\\$I24",
       "reference": "BTX/OEB",
       "pin": false
     },

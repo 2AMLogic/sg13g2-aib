@@ -19,7 +19,7 @@
     "netlist_adaptation": null,
     "device_count": 80,
     "net_count": 10,
-    "netlist_sha256": "ea68d13c2b3d2b1bd512023d17716b1ec3cac12a092d72a5fe87001552a9c7b2",
+    "netlist_sha256": "0ebc9f9d7a65069fc34d941f1d3f155ec56b0c1955b097ad0eb7f013ab1ea8cf",
     "model": {
       "capacitance": "net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net",
       "coupling": "vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled",
@@ -104,8 +104,8 @@
       "capacitance_mismatches": 0,
       "nets": [
         {
-          "net": "\\$6",
-          "net_id": 6,
+          "net": "\\$10",
+          "net_id": 10,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -141,8 +141,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 18.21151,
-              "computed_ff": 18.21151,
+              "declared_ff": 1.910033,
+              "computed_ff": 1.910033,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -153,8 +153,8 @@
           }
         },
         {
-          "net": "\\$7",
-          "net_id": 7,
+          "net": "\\$11",
+          "net_id": 11,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -190,8 +190,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 18.21151,
-              "computed_ff": 18.21151,
+              "declared_ff": 1.910033,
+              "computed_ff": 1.910033,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -239,8 +239,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.910033,
-              "computed_ff": 1.910033,
+              "declared_ff": 18.17265,
+              "computed_ff": 18.17265,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -288,8 +288,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 1.910033,
-              "computed_ff": 1.910033,
+              "declared_ff": 18.17265,
+              "computed_ff": 18.17265,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -497,7 +497,7 @@
         },
         {
           "net": "VDDIO",
-          "net_id": 10,
+          "net_id": 14,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -533,8 +533,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 98.398135,
-              "computed_ff": 98.398135,
+              "declared_ff": 124.099732,
+              "computed_ff": 124.099732,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -546,7 +546,7 @@
         },
         {
           "net": "VSS",
-          "net_id": 11,
+          "net_id": 15,
           "rc_model": "lumped",
           "integrity": {
             "open": {
@@ -582,8 +582,8 @@
             },
             "capacitance": {
               "status": "pass",
-              "declared_ff": 85.930308,
-              "computed_ff": 85.930308,
+              "declared_ff": 111.78572,
+              "computed_ff": 111.78572,
               "delta_ff": 0.0,
               "reason": null,
               "tolerance": {
@@ -673,7 +673,7 @@
       "options_hash": "sha256:a433e944a4ca6fd4ae89a3d0239b2c0eb35742dd4ccc3b013da947e9d8c0913d"
     },
     "input": {
-      "content_hash": "sha256:1bd7706a540bfa6e12ee77241e46e409005a575d94649f3cb80fcd87dec8c602",
+      "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
       "role": "layout"
     },
     "klayout_version_mismatch": true

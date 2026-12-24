@@ -705,24 +705,24 @@
         "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 200 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The contribution of resistor and diode mismatch to the pair margin is unquantified (#524). All 45 corners meet the 7-sigma window on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037); the smallest margin is +22.98 ps at ss/1.080V/125C (+20.38 ps under the bound). The pooled sigma-to-spec is 10.32 (lower bound 10.17), a diagnostic summary. Zero of 9000 nominal draws lie outside +-60 ps; the binding draw is +21.9 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit."
       },
       {
-        "record": "layout/pex/records/20261221T035111Z/column_skew.named.pex.report.json",
+        "record": "layout/pex/records/20261224T034255Z/column_skew.named.pex.report.json",
         "field": "status",
         "op": "==",
         "value": "pass",
         "corner": "mos_tt/1.200V/27C, single corner",
         "scope": "BOTH",
-        "basis": "simulated post-layout, klt pex status of the extracted 20-lane column-spread probe on the preceding stream bb8237d6",
-        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream bb8237d6 (the pad stack before the TopMetal2 redraw; the shipped stream is b5fe8a73). All nine column-spread checks exceed the 60 ps limit on the schematic and the extracted side: end feed 833.76 / 889.42 / 929.39 ps, centre feed 206.05 / 224.10 / 232.25 ps, both ends 213.15 / 241.31 / 250.12 ps (all-rise / all-fall / alternate, extracted). No klt pex delta record binds b5fe8a73 yet. The standalone column_rail_probe.py replay on it gave 852.38 ps for end feed, all-rise (852.86 ps on 9014c385, the initial #614 stream; 851.78 ps on bcaa6882; layout/pex/README.md), and the 45-corner run is open. The passing entries above are pre-layout, on ideal rails. Remediation is tracked in #609."
+        "basis": "simulated post-layout, klt pex status of the extracted 20-lane column-spread probe on stream c98eb155, the #609 TopMetal1 power straps over the rails",
+        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream c98eb155, the #609 stream with a 20 um TopMetal1 power strap over each rail (the Metal3 strip alone was 2.561 ohm per slot; strip and strap in parallel are 0.0486 ohm per slot). All nine column-spread checks are within the 60 ps limit on the schematic and the extracted side: end feed 17.42 / 19.92 / 28.49 ps, centre feed 3.56 / 4.24 / 13.53 ps, both ends 4.09 / 4.94 / 14.17 ps (all-rise / all-fall / alternate, extracted); the worst is 28.49 ps. Before the straps, on bb8237d6, the same nine read 206 to 929 ps (layout/pex/records/20261221T035111Z/). The feed position is still undefined (DR-0038) and the 45-corner run is open (#541)."
       },
       {
-        "record": "layout/pex/records/20261221T035111Z/column_skew.named.pex.report.json",
+        "record": "layout/pex/records/20261224T034255Z/column_skew.named.pex.report.json",
         "field": "failed",
         "op": "==",
         "value": 0,
         "corner": "mos_tt/1.200V/27C, single corner",
         "scope": "BOTH",
-        "basis": "simulated post-layout, failing column-spread checks of 9 on the preceding stream bb8237d6",
-        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream bb8237d6 (the pad stack before the TopMetal2 redraw; the shipped stream is b5fe8a73). All nine column-spread checks exceed the 60 ps limit on the schematic and the extracted side: end feed 833.76 / 889.42 / 929.39 ps, centre feed 206.05 / 224.10 / 232.25 ps, both ends 213.15 / 241.31 / 250.12 ps (all-rise / all-fall / alternate, extracted). No klt pex delta record binds b5fe8a73 yet. The standalone column_rail_probe.py replay on it gave 852.38 ps for end feed, all-rise (852.86 ps on 9014c385, the initial #614 stream; 851.78 ps on bcaa6882; layout/pex/README.md), and the 45-corner run is open. The passing entries above are pre-layout, on ideal rails. Remediation is tracked in #609."
+        "basis": "simulated post-layout, failing column-spread checks of the extracted 20-lane column-spread probe on stream c98eb155, the #609 TopMetal1 power straps over the rails",
+        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream c98eb155, the #609 stream with a 20 um TopMetal1 power strap over each rail (the Metal3 strip alone was 2.561 ohm per slot; strip and strap in parallel are 0.0486 ohm per slot). All nine column-spread checks are within the 60 ps limit on the schematic and the extracted side: end feed 17.42 / 19.92 / 28.49 ps, centre feed 3.56 / 4.24 / 13.53 ps, both ends 4.09 / 4.94 / 14.17 ps (all-rise / all-fall / alternate, extracted); the worst is 28.49 ps. Before the straps, on bb8237d6, the same nine read 206 to 929 ps (layout/pex/records/20261221T035111Z/). The feed position is still undefined (DR-0038) and the 45-corner run is open (#541)."
       }
     ],
     "T-16": [
@@ -1266,7 +1266,7 @@
         "corner": "PVT-FULL at three paired R/C settings (0.8/0.8, 1/1, 1.2/1.2), 135 corners",
         "scope": "TC",
         "basis": "archived L1 simulation on the 4.5 um dpantenna cells (netlist 4de31ffa), failing T-09 pin-excursion checks out of 2160",
-        "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. Bounds no ringing mechanism: the L1 bench sets l_mm = 0, so the link is a pure RC ladder that cannot overshoot, and the channel's ringing is set by L (DR-0033, \"What is not shown\"). Declared R/C tolerance. The drawn L1 route now has an extracted figure (layout/records/20261224T042830Z/l1_route_extraction.json, #182): R 16.504 ohm at typical RSTM2 on every lane, in 13.2-19.8; line C 0.386 pF, below 0.48-0.72 pF with no compensation capacitor. This simulation predates that route and keeps its declared band. Historical: the run used the 4.5 um dpantenna aib_pad_esd.spice (4de31ffa), a tb_body.inc with Xtx on txi behind XResd (def72463, adding ~165 ohm in series with TX) and the default cfar = 0.1 pF on top of the cells, all before DR-0031 (2be70f1), DR-0034 (69334dd) and 2707563; current-cell reruns are open in #446 / #435. Run after e47bb80 and 4b73f7c; supersedes 20261113T105218Z-l1.",
+        "note": "Worst L1 pin excursion was 0.0074 × VOS (t09_under_a, mos_ss/-40C/0.8) with zero dwell above the limit. Bounds no ringing mechanism: the L1 bench sets l_mm = 0, so the link is a pure RC ladder that cannot overshoot, and the channel's ringing is set by L (DR-0033, \"What is not shown\"). Declared R/C tolerance. The drawn L1 route now has an extracted figure (layout/records/20261224T044801Z/l1_route_extraction.json, #182): R 16.504 ohm at typical RSTM2 on every lane, in 13.2-19.8; line C 0.386 pF, below 0.48-0.72 pF with no compensation capacitor. This simulation predates that route and keeps its declared band. Historical: the run used the 4.5 um dpantenna aib_pad_esd.spice (4de31ffa), a tb_body.inc with Xtx on txi behind XResd (def72463, adding ~165 ohm in series with TX) and the default cfar = 0.1 pF on top of the cells, all before DR-0031 (2be70f1), DR-0034 (69334dd) and 2707563; current-cell reruns are open in #446 / #435. Run after e47bb80 and 4b73f7c; supersedes 20261113T105218Z-l1.",
         "supporting_only": true
       },
       {
@@ -1275,7 +1275,7 @@
         "corner": "mos_tt/1.20 V/27 C, kr_l1 = kc_l1 = 1",
         "scope": "TC",
         "basis": "local current-cell L1 bench, simulated nominal corners reported",
-        "note": "Manually assembled local run of the committed direct-drive L1 bench on the DR-0034 pad, cfar=0. The bench returned 22 readings with no limits graded. The drawn L1 route's R/C is now extracted (layout/records/20261224T042830Z/l1_route_extraction.json, #182): R in band at typical RSTM2, line C below band without a compensation capacitor; this nominal bench was not re-run at that point. PVT-FULL at independent R/C settings, the compensation capacitor, and pad release and received-bit checks (#446) remain open.",
+        "note": "Manually assembled local run of the committed direct-drive L1 bench on the DR-0034 pad, cfar=0. The bench returned 22 readings with no limits graded. The drawn L1 route's R/C is now extracted (layout/records/20261224T044801Z/l1_route_extraction.json, #182): R in band at typical RSTM2, line C below band without a compensation capacitor; this nominal bench was not re-run at that point. PVT-FULL at independent R/C settings, the compensation capacitor, and pad release and received-bit checks (#446) remain open.",
         "supporting_only": true
       },
       {
@@ -1290,7 +1290,7 @@
         "supporting_only": true
       },
       {
-        "record": "layout/records/20261224T042830Z/l1_route_extraction.json",
+        "record": "layout/records/20261224T044801Z/l1_route_extraction.json",
         "field": "summary.r_ohm_typ",
         "corner": "RSTM2 typ 11 mOhm/sq, nominal interconnect corner (min 7.5 and max 14.5 mOhm/sq reported apart)",
         "scope": "TC",
@@ -1300,7 +1300,7 @@
         "supporting_only": true
       },
       {
-        "record": "layout/records/20261224T042830Z/l1_route_extraction.json",
+        "record": "layout/records/20261224T044801Z/l1_route_extraction.json",
         "field": "summary.c_line_pf",
         "corner": "nominal interconnect corner",
         "scope": "TC",

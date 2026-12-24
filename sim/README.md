@@ -147,6 +147,46 @@ leaves record files alone clears it. The checker's docstring already says README
 change", which its `is_record()` does not implement for a README nested in a record
 directory. Correct the prose, never a datum, and only before the record merges.
 
+## T-01 receiver margin probe (issue #591)
+
+`sim/channel-eye/t01_rx_margin_probe.py` is the pre-layout diagnostic DR-0041's closure step
+needs: the committed CH-3MM-RC bench, request and T-01 sampling grid, unchanged, with a candidate
+`aib_rx_data` in place of the committed cell and the diagnosed wire capacitance added to ground
+inside it. It is a diagnostic, not a record: one corner on the local ngspice, two or more on the
+batch fleet. The grade of record is the batch family above.
+
+```bash
+source sim/harness/env.sh
+python3 -I sim/channel-eye/t01_rx_margin_probe.py --caps d2=2.35f,d1=2.74f            # committed receiver, binding corner
+python3 -I sim/channel-eye/t01_rx_margin_probe.py --rx cand.spice --caps d2=2.35f,d1=2.74f \
+    --corner ss:1.08:-40 --corner sf:1.08:-40 --corner fs:1.08:-40 --corner ss:1.08:27 \
+    --corner sf:1.08:27 --corner fs:1.08:27 --backend batch                           # a candidate, six corners
+python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest                          # no klt, PDK or ngspice
+```
+
+It stages a copy of the bench under `sim/build/` with the candidate receiver, narrows the committed
+request to the corners named (their process, supply and temperature values, crossed), and adds one
+sample counter per phase beside the committed `t01_bit_err_ph*`, so a phase that selected fewer
+than 127 samples is refused rather than read as open. `--diagnose` adds report-only operating-point
+rows of lane A's receiver. The committed measurements are compared against the generator first, so
+`t01_bit_errors` is the item 5 measurement.
+
+**What it showed (2026-12-24, klt 0.10.0, the committed cell at `9d1537a`; local single-corner
+runs, simulated, not records).** With 2.35 fF at `d2` and 2.74 fF at `d1`, the committed receiver
+leaves one open phase at `ss/1.08V/-40C`, as DR-0041's schematic control does. A crossing trace of
+that run puts the RX pin at 248–252 ps after the TX-input edge for both polarities, the DOUT rise
+at 360–459 ps and the DOUT fall at 1312–1322 ps. At this corner `vrn` is 0.540 V and the tail node
+11.7 mV: the pair conducts about 10 µA at `vrn`, and the mirror's copy of it charges `d1` at about
+0.8 V/ns, while the input device at full overdrive discharges `d1` several times faster. The eye
+is the interval between those two lags, so the fall alone sets its width. Skewing the restore
+inverter cannot redress it, because its trip point cannot fall below the NMOS threshold, which is
+what is high at this corner. A second PMOS pair from VDDIO, gates on `PAD` and `vrn` and drains on
+`d1` and `d2` (`XMpp`, `XMpn`, 0.75 um / 0.25 um each), carries no net current into `d1` at the
+trip point and adds a full-overdrive pull-up when the pad is low. With the same fixture it leaves
+10 open phases at `ss/1.08V/-40C` and 9 at `fs/1.08V/-40C`, both at 0 errors. That is a candidate
+for the receiver change, measured at two corners; it is not the 45-corner evidence issue #591
+requires and nothing in `design/` carries it yet.
+
 ## pdk-smoke
 
 `sim/pdk-smoke/` runs one corner (`mos_tt`, 27 C) with a single local

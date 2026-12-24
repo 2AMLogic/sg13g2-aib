@@ -8,23 +8,27 @@ about post-layout behaviour.
 
 ## Bond pads with perimeter TopVia2
 
-The four current extraction-only reports bind stream `b5fe8a73…`.
+The four current extraction-only reports bind stream `c98eb155…`, the #609 stream
+with a TopMetal1 power strap over each rail.
 They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
-[Current extraction record](records/20261224T043409Z/record.json)
+[Current extraction record](records/20261224T045053Z/record.json)
 
-The standalone `column_rail_probe.py --feeds end --patterns all_rise`
-replay matched all four netlist hashes. At TT, 1.2 V and 27 °C, all 20 lanes
-crossed and D0 led D19 by 852.38 ps against the 60 ps T-15 limit. The initial
+On this stream the nine-case column probe at TT, 1.2 V and 27 °C keeps every
+column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps at the
+worst of the nine (one end, alternate; "The T-15 column-skew bench" below).
+Before the straps, on `b5fe8a73…`, the
+standalone `column_rail_probe.py --feeds end --patterns all_rise` replay matched all
+four netlist hashes, all 20 lanes crossed and D0 led D19 by 852.38 ps. The initial
 #614 stream (`9014c385…`, with a floating right-hand Mp tap) measured
 852.86 ps. The preceding stream (`bcaa6882…`) measured 851.78 ps in the
 same test, and the stack before it (`f7d8fda0…`) 847.84 ps.
 [Earlier extraction record](records/20261221T155625Z/record.json)
 
-**No simulated leg binds the shipped stream (EE-key F2, 2026-12-21).** Every
+**No simulated leg but the column probe binds the shipped stream (EE-key F2, 2026-12-21).** Every
 record below with delta rows ran on `bb8237d6…`, the pad stack before the
-TopMetal2 redraw. They are superseded for the shipped geometry and are kept
+TopMetal2 redraw, except the two current ones. They are superseded for the shipped geometry and are kept
 as evidence of that stream only.
 
 | Record | Leg | Stream | Standing |
@@ -37,13 +41,16 @@ as evidence of that stream only.
 | `records/20261221T155625Z` | extraction only, zero delta rows | `bcaa6882…` | superseded |
 | `records/20261221T204027Z` | extraction only, zero delta rows | `9014c385…` | superseded |
 | `records/20261221T211917Z` | extraction only, zero delta rows | `b5fe8a73…` | superseded |
-| `records/20261224T043409Z` | extraction only, zero delta rows | `1bd7706a…` | current (the L1 route, #182) |
+| `records/20261224T034051Z` | extraction only, zero delta rows | `c98eb155…` | superseded |
+| `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | current (the L1 route, #182, over the #609 straps) |
+| `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | current, graded under T-15; measured before the L1 route (#182), which draws no rail and no strap |
 
-The column-skew record is cited in `measurements/row-evidence.json`, so the
-characterization report grades T-15 `fail`. The rerun of these legs on
-`b5fe8a73…` is open.
+The column-skew records are cited in `measurements/row-evidence.json`: the
+`bb8237d6…` one made the characterization report grade T-15 `fail`, and the
+`c98eb155…` one grades it `pass` at that corner. The rerun of the pin and link
+legs on `c98eb155…` is open.
 
-T-15 and T-16 remediation is tracked separately.
+The T-16 corner misses are tracked separately.
 [Receive-skew follow-up](https://github.com/2AMLogic/sg13g2-aib/issues/609)
 
 ## Promoted pad before the TopMetal2 stack
@@ -86,7 +93,7 @@ minimum was 0.6512 V and the TX VSS maximum was 0.1644 V. This run used klt
 From the repo root with the pinned PDK installed, this Bash example reads the GDS,
 label layers and pin lists from `benches/extraction.json`. The expected RX header
 has four pins and the TX header has seven. Their current netlist hashes start
-with `0beaf747` and `720755ee`, respectively. [Extraction record](records/20261221T211917Z/record.json)
+with `52f382e3` and `b78eb816`, respectively. [Extraction record](records/20261224T034051Z/record.json)
 
 ```bash
 source sim/harness/env.sh
@@ -2813,7 +2820,8 @@ shared `VDDIO`/`VSS` rails, which join by abutment across the cells so that the 
 from the feed to lane *i* depends on where the feed enters, which `layout/` does not define;
 neighbour coupling at the column edges; and the route from the data path to each lane's
 `DIN` stub. Issue #541 owns the bench: the `klt pex` leg is below ("The `klt pex` leg"),
-its 45-corner campaign has not completed yet ("The 45-corner campaign"). The original extraction and the
+its 45-corner campaign has not completed yet ("The 45-corner campaign"), and the nine TT cases on the
+strapped stream are below ("The nine TT cases on the strapped stream"). The original extraction and the
 two-corner probe ran on the pre-DR-0040 stream `d44ff0ab…` with klt 0.10.0.
 
 **No extraction of the assembled column yields a usable rail.** `aib_io_column_tx` (3312
@@ -2853,7 +2861,13 @@ checks the stream against the report's input hash and the emitted netlist agains
 the drawn Metal3 strip. On the original stream its width as
 drawn, area over length, 1.8896 µm (the generator's 1.6 µm rectangle plus the router's
 anchors; the bare rectangle would read 3.025 Ω), the 55 µm pitch, and the deck's own 0.088
-Ω/□, read from the pinned deck at run time: **2.561 Ω per slot, 61.47 Ω end to end**. The
+Ω/□, read from the pinned deck at run time: **2.561 Ω per slot, 61.47 Ω end to end**. Since
+#609 the stream also draws a TopMetal1 power strap over each rail (`layout/README.md`,
+"Power straps over the rails"), joined to the rail by one via stack per cell, and the probe
+puts the strip and the strap in parallel, each measured off the stream: on `c98eb155…` a
+20 µm band at the deck's 0.018 Ω/□ beside the strip, **0.0486 Ω per slot, 1.17 Ω end to
+end** (`benches/column_plan.json`). The stack's own resistance, a few milliohms over nine
+cuts, and the cell's own piece of band are in that cell's extracted netlist. The
 CLK and CLKB share a cell that attaches at the column centre. All 24 wires cross the
 declared channel (`ch_device_load = 1`, as in `sim/mc/tb_t15_arr.cir`) to their receiver
 pads, with 5 fF on each receiver output. Every wire switches at 2 ns with a 100 ps
@@ -2892,13 +2906,54 @@ minimum TX VDDIO of 0.6486 V at D19.
 **What the probe is.** A diagnostic, not a record: two corners, local, no Monte Carlo, and
 nothing in it grades T-15.
 
+**The diagnosis before the fix (#609).** On `b5fe8a73…`, the stream before the straps, both
+rails' ohms per slot were scaled on the composed bench at `tt/1.200V/27C`, one end fed, all
+lanes rising:
+
+| Ohms per slot | 2.561 (as drawn) | 0.256 | 0.0768 | 0.0256 | 0 |
+|---|---:|---:|---:|---:|---:|
+| Spread D0..D19, ps | 852.38 | 90.63 | 27.36 | 9.19 | 0.00 |
+
+The spread is the rail's resistance: linear at about 355 ps per Ω per slot below 0.3 Ω,
+and zero on ideal rails, so nothing else in the composed column separates the lanes. With
+one end fed and all lanes rising, TX VDDIO at D19's slot fell to 0.6500 V; all falling,
+TX VSS there rose to 0.1642 V. `layout/README.md` ("Power straps over the rails") draws
+the fix: a TopMetal1 band over each rail.
+
+**The nine TT cases on the strapped stream (`c98eb155…`, #609).** `run_pex.sh probe column`
+on this stream, local, klt 0.10.0, 207 `delta[]` rows, 0 error rows, `status: pass`: every
+`t15_column_*` is within ±60 ps on the schematic and the extracted side. Spread is the
+latest minus the earliest arrival over the 20 data lanes, extracted side; the pair named
+is the earliest and the latest lane.
+
+| Feed | All 20 lanes rise | All 20 lanes fall | 10 rise, 10 fall | Min TX VDDIO at D19, all rise (V) | Max TX VSS at D19, all fall (V) |
+|---|---:|---:|---:|---:|---:|
+| `tt/1.200V/27C` one end | 17.42 ps (D0, D19) | 19.92 ps (D0, D19) | 28.49 ps (D0, D19) | 1.1199 | 0.0717 |
+| `tt/1.200V/27C` centre | 3.56 ps (D10, D0) | 4.24 ps (D10, D0) | 13.53 ps (D10, D1) | 1.1775 | 0.0203 |
+| `tt/1.200V/27C` both ends | 4.09 ps (D0, D10) | 4.94 ps (D0, D10) | 14.17 ps (D0, D11) | 1.1914 | 0.0077 |
+
+The schematic side reads 14.31 / 18.66 / 19.29 ps from one end, 2.89 / 4.07 / 6.13 ps from
+the centre and 3.35 / 4.68 / 6.72 ps from both ends, so the rail's skew is 20 ps there
+before any parasitic, against 681.57 ps before the straps. The same nine cases read 206 to
+929 ps on `bb8237d6…` (`records/20261221T035111Z/`). With one end fed and all lanes rising,
+D19 still arrives last, 17.42 ps after D0, and TX VDDIO at its slot bottoms at 1.1199 V:
+the feed position is unchanged in the model, and a one-end feed keeps the largest spread of
+the three at every pattern. The alternate pattern keeps about 9–11 ps between a rising lane
+and its falling neighbour, the same at both ends of the column: that is the rise/fall
+asymmetry of the driver on the modeled channel, not the rail. A first strap of 10 µm
+(0.095 Ω per slot) read
+45.59 ps worst at TT and 57.54 ps at `ss/1.080V/125C` for the one-end alternate case (a
+single standalone probe run, not a record), 4 % under the limit; at 20 µm the same
+standalone probe reads 37.65 ps there. The two ngspice logs are stored losslessly as
+`.ngspice.log.gz`. [Column probe](records/20261224T034255Z/record.json)
+
 **The `klt pex` leg.** `gen_pex_benches.py` writes the leg as `column_skew`
 (`benches/tb_link_column_skew.cir`, `benches/request_link_column_skew.json`), and
 `run_pex.sh probe|delta column` runs it. The four drawn cells extract in one multi-top run
 behind the link legs' `--pins` set, as for the two families; every slot is its own instance,
 and the rails between the slots are the probe's ladder. The generator is klayout-free, so
-the plan it builds from -- slot order, pitch, the strip's width, the deck's sheet
-resistance -- is measured on the stream by `column_rail_probe.py --write-plan` into
+the plan it builds from -- slot order, pitch, the strip's and the strap's widths, the deck's two sheet
+resistances -- is measured on the stream by `column_rail_probe.py --write-plan` into
 `benches/column_plan.json`, with the stream's sha256: `gen_pex_benches.py --check` fails the
 moment the stream moves, and the probe's own run refuses a plan that is not what it measures.
 The switching and the rail model are the probe's functions, imported, so the diagnostic and
@@ -3046,7 +3101,7 @@ measured"), and whether the layout consumes that margin is answered under "Resul
 | `benches/link.dut.spice` | the one schematic DUT of the two link benches: a `.subckt` for every drawn cell (`--top` is repeatable, so all four extract into one netlist), then the item 1 cells inlined verbatim |
 | `benches/tb_link_<family>.cir` | the link bench body of `channel_eye` and `clock_path`: the single `.include`, the declared channel inlined verbatim (`spec/channel/channel_rc.cir`, `sim/harness/channel_link.inc`), the family's stimulus, and the schematic link bench's cells swapped for the drawn cells |
 | `benches/request_link_<family>.json` | the family's own `klt sim` request (`sim/channel-eye/gen_channel_eye.py`, `sim/clock-path/gen_clock_path.py`) re-pointed at the link bench: corner grid, analysis, measurement names, limits and T-01's reference stimulus, never restated |
-| `benches/column_plan.json` | what the `column_skew` leg is built from, measured on the stream by `column_rail_probe.py --write-plan`: the slot order and pitch, the rail strip's width, the deck's sheet resistance and the stream's sha256. `gen_pex_benches.py --check` fails the moment the hash is no longer the stream's |
+| `benches/column_plan.json` | what the `column_skew` leg is built from, measured on the stream by `column_rail_probe.py --write-plan`: the slot order and pitch, the rail strip's width, each rail's TopMetal1 strap width, the deck's two sheet resistances and the stream's sha256. `gen_pex_benches.py --check` fails the moment the hash is no longer the stream's |
 | `benches/tb_link_column_skew.cir` | the T-15 column bench body: the single `.include` of the link DUT, the declared channel inlined, the 24 slots of the column as instances of the four drawn cells, the composed VDDIO/VSS rails between them, and the feed taps as resistors the request's steps set |
 | `benches/request_link_column_skew.json` | the column leg's request: PVT-FULL on the one supply `vsup`, nine analysis steps (three feeds × three switching patterns), each step's twenty lane crossings and the TX rails at D19's slot, and nine T-15 spreads graded at the channel-eye family's own limits |
 | `benches/extraction.json` | layout, deck, PDK, `--label-layer` roles and the per-top `--pins` list, in one machine-readable place the script, both local probes and the record read. It is also the script's list of legs, in its order: a top with spec rows is a pin leg, and every `links` entry a multi-top leg |
@@ -3055,7 +3110,7 @@ measured"), and whether the layout consumes that margin is answered under "Resul
 | `records/<UTC>/` | append-only reports, `record.json`, and the log that names each outcome: the ngspice log for a local `probe`, `klt`'s stderr for a fleet `delta` |
 | `delta_tables.py` | derives the "Results" tables from a delta record; `--check` fails when the README block differs. For a column-skew record: the nine spreads, each step's lane arrivals relative to the earliest lane, and the rails |
 | `t24_reference_probe.py` | the local one-corner diagnostic behind "What the campaign measured", points 2 and 3: the recorded netlists in four benches. Needs the PDK; not a record |
-| `column_rail_probe.py` | local diagnostic for the 24 drawn slots on the Metal3 rails with three feed positions; reads its geometry and extracts its cells from the stream `benches/extraction.json` names. `--write-plan` measures the same into `benches/column_plan.json` for the generator, and a run refuses a plan that is not what the stream measures. Needs the PDK and the pinned deck. `--selftest` checks the generated deck without either dependency |
+| `column_rail_probe.py` | local diagnostic for the 24 drawn slots on the Metal3 rails and their TopMetal1 straps, in parallel, with three feed positions; reads its geometry and extracts its cells from the stream `benches/extraction.json` names. `--write-plan` measures the same into `benches/column_plan.json` for the generator, and a run refuses a plan that is not what the stream measures. Needs the PDK and the pinned deck. `--selftest` checks the generated deck without either dependency |
 | `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the column-skew leg (the plan is the shipped stream's, the bench is the probe's column, every step sets the feed and the switching in full, T-15's limits are the family's), of the two delta records the README cites and of their tables, and of the one translation of the manifest into single-top and link arguments: the runner's command line and both local probes carry it, the manifest's stream included |
 | `test_run_pex.sh` | offline self-test of the runner's abort contract, of `extract`'s and every delta leg's command line (`delta` in place, `probe` staged), of the record's request pins, of the single-top arguments every `extract` call and pin leg carries and of the link arguments every link leg carries, whole and in order, that a failed argument helper stops the run before `klt pex` or a record, that a link family added to the generator runs under `links` and `all` with no runner edit, and that an unreadable leg list stops the run the same way, against a stubbed `klt pex` |
 
@@ -3078,6 +3133,9 @@ the schematic DUTs here are generated separately rather than reusing it.
 | `20261213T064802Z` | `delta` | superseded link-leg baseline on pre-DR-0040 stream `d44ff0ab…`: 5085 `delta[]` rows, 4 error rows (report-only T-02, one corner); T-01 fails extracted at one corner (history) |
 | `20261213T160125Z` | `delta` | archived pin-leg campaign on DR-0040 stream `40c21f25…`: TX, RX, and clock TX (`aib_io_tx_clk`) legs, PVT-FULL, batch fleet, klt 0.10.0. 1620 `delta[]` rows, 0 errors; T-06, T-07, T-08 (data and clock TX, 270/270), T-11, and T-28 pass extracted; T-24 fails (#551). Cited under 7.analog before the December 21 redraw |
 | `20261213T161444Z` | `delta` | archived link-leg campaign on DR-0040 stream `40c21f25…`: `channel-eye` and `clock-path` link requests, PVT-FULL, batch fleet, klt 0.10.0, every drawn cell extracted in one run per family. 5085 `delta[]` rows, 4 error rows (report-only T-02, one corner); T-09, T-15, T-16, T-17, T-18, T-26 pass extracted; T-01 fails at one corner (#577). Cited under 7.analog before the December 21 redraw |
+| `20261221T211917Z` | `extract` | extraction of all four drawn cells on stream `b5fe8a73…` (#608's final stream): 50 / 80 / 136 / 272 devices, 9 / 10 / 17 / 29 nets, `body_bias: biased`; superseded by `20261224T034051Z` |
+| `20261224T034051Z` | `extract` | the same extraction on stream `c98eb155…` (#609, TopMetal1 straps over the rails): the same device and net counts, each `extraction.netlist_sha256` moved (every unit now carries its piece of strap) |
+| `20261224T034255Z` | `probe` | the column-skew leg, one corner (`mos_tt`, 1.200 V, 27 C), local, klt 0.10.0, on stream `c98eb155…`: nine steps, 207 `delta[]` rows, 0 errors, every `t15_column_*` within ±60 ps on both sides. Cited under T-15 in `measurements/row-evidence.json` |
 
 `20261120T202530Z` re-binds the extraction to the stream the repo ships after the #387
 `Resd` resize. Unlike #248's label rename, the resize does move geometry inside the unit
