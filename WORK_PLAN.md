@@ -6,7 +6,7 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T04:50:22Z (snapshot; compare against live labels)_
+_Generated: 2026-12-24T08:07:42Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -54,7 +54,8 @@ Issues currently being built (`loom:building`).
 - **#524**: T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread
 - **#551**: T-24 PEX leg: the extracted pin capacitance depends on the bench's substrate reference, not only on the pin (recorded failing at 101.4–116.2 fF)
 - **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted
-- **#630**: check_runset_reports.py fails when sim/build/pdk is a symlink
+- **#591**: Change the data receiver so T-01 holds with both link ends extracted (DR-0041)
+- **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608
 
 ## PRs Awaiting Review
 
@@ -84,7 +85,7 @@ Issues carrying `loom:curated`.
 - **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted *(curated)*
 - **#591**: Change the data receiver so T-01 holds with both link ends extracted (DR-0041) *(curated)*
 - **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608 *(curated)*
-- **#630**: check_runset_reports.py fails when sim/build/pdk is a symlink *(curated)*
+- **#635**: layout: L1 route extraction leaves inter-lane coupling unmeasured, and --check-record cannot express a non-zero compensation capacitor *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -102,7 +103,7 @@ _None._
 | Very important | 0 |
 | Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 6 |
+| In Progress (`loom:building`) | 7 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 2 |
