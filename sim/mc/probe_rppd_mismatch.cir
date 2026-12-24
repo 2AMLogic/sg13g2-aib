@@ -1,0 +1,876 @@
+* Per-instance mismatch of the PDK's poly resistor in its res_*_mismatch sections (#524).
+* IHP-Open-PDK v0.3.0 (sim/pdk.json): cornerRES.lib res_typ_mismatch includes resistors_mod_mismatch.lib, whose
+* rppd subcircuit passes nsmm_rsh, nsmm_w and nsmm_l = gauss(1, 1, mm_ok == 1) to its r3_cmc resistor (smm_rsh 1.5 %,
+* smm_w and smm_l 0.01 um). The plain res_typ section includes resistors_mod.lib, where the three are the constant 1,
+* the same as mm_ok=0 here. `klt sim` 0.10.0 reports family_mismatch.active = null for the resistor family on
+* sg13g2, so the activity is shown by measurement: two pairs of 100 identical instances, at the geometries the
+* T-15 / T-16 lane uses (design/aib_pad_esd.spice XResd w=2u l=1u; design/aib_tx_data.spice XRsp / XRsn w=10u l=0.5u),
+* each instance on its own 1.2 V source. The `esd` and `tx` groups take the subcircuit default mm_ok=1: every
+* instance draws its own mismatch. The `esd0` and `tx0` groups set mm_ok=0: all 100 read the same resistance.
+* Run: ngspice -b sim/mc/probe_rppd_mismatch.cir (one run, no corner grid) with PDK_ROOT set (source
+* sim/harness/env.sh) and the r3_cmc.osdi of sim/harness/common/build-osdi.sh. Seeded (.options seed=1), so it
+* reproduces exactly under ngspice-47: mesd/sesd/pesd/desd = 1.658487e+02 ohm / 1.730086e+00 ohm / 1.043172e+00 % / 5.280386e+00 %;
+* mtx/stx/ptx/dtx = 2.014746e+01 ohm / 1.271456e-01 ohm / 6.310750e-01 % / 3.055869e+00 %; sesd0 = 2.856489e-13 ohm; stx0 = 0 ohm.
+* Per group m = mean, s = sample sigma (n-1), p = 100 s / m, d = 100 (max - min) / m over its 100 instances.
+* Recheck the subcircuit and its smm values on a PDK pin change.
+.options seed=1
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib" res_typ_mismatch
+* esd: XResd geometry, mm_ok=1 (100 identical instances)
+V1 n1 0 DC 1.2
+XR1 n1 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V2 n2 0 DC 1.2
+XR2 n2 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V3 n3 0 DC 1.2
+XR3 n3 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V4 n4 0 DC 1.2
+XR4 n4 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V5 n5 0 DC 1.2
+XR5 n5 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V6 n6 0 DC 1.2
+XR6 n6 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V7 n7 0 DC 1.2
+XR7 n7 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V8 n8 0 DC 1.2
+XR8 n8 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V9 n9 0 DC 1.2
+XR9 n9 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V10 n10 0 DC 1.2
+XR10 n10 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V11 n11 0 DC 1.2
+XR11 n11 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V12 n12 0 DC 1.2
+XR12 n12 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V13 n13 0 DC 1.2
+XR13 n13 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V14 n14 0 DC 1.2
+XR14 n14 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V15 n15 0 DC 1.2
+XR15 n15 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V16 n16 0 DC 1.2
+XR16 n16 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V17 n17 0 DC 1.2
+XR17 n17 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V18 n18 0 DC 1.2
+XR18 n18 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V19 n19 0 DC 1.2
+XR19 n19 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V20 n20 0 DC 1.2
+XR20 n20 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V21 n21 0 DC 1.2
+XR21 n21 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V22 n22 0 DC 1.2
+XR22 n22 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V23 n23 0 DC 1.2
+XR23 n23 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V24 n24 0 DC 1.2
+XR24 n24 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V25 n25 0 DC 1.2
+XR25 n25 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V26 n26 0 DC 1.2
+XR26 n26 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V27 n27 0 DC 1.2
+XR27 n27 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V28 n28 0 DC 1.2
+XR28 n28 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V29 n29 0 DC 1.2
+XR29 n29 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V30 n30 0 DC 1.2
+XR30 n30 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V31 n31 0 DC 1.2
+XR31 n31 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V32 n32 0 DC 1.2
+XR32 n32 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V33 n33 0 DC 1.2
+XR33 n33 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V34 n34 0 DC 1.2
+XR34 n34 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V35 n35 0 DC 1.2
+XR35 n35 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V36 n36 0 DC 1.2
+XR36 n36 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V37 n37 0 DC 1.2
+XR37 n37 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V38 n38 0 DC 1.2
+XR38 n38 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V39 n39 0 DC 1.2
+XR39 n39 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V40 n40 0 DC 1.2
+XR40 n40 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V41 n41 0 DC 1.2
+XR41 n41 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V42 n42 0 DC 1.2
+XR42 n42 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V43 n43 0 DC 1.2
+XR43 n43 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V44 n44 0 DC 1.2
+XR44 n44 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V45 n45 0 DC 1.2
+XR45 n45 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V46 n46 0 DC 1.2
+XR46 n46 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V47 n47 0 DC 1.2
+XR47 n47 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V48 n48 0 DC 1.2
+XR48 n48 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V49 n49 0 DC 1.2
+XR49 n49 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V50 n50 0 DC 1.2
+XR50 n50 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V51 n51 0 DC 1.2
+XR51 n51 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V52 n52 0 DC 1.2
+XR52 n52 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V53 n53 0 DC 1.2
+XR53 n53 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V54 n54 0 DC 1.2
+XR54 n54 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V55 n55 0 DC 1.2
+XR55 n55 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V56 n56 0 DC 1.2
+XR56 n56 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V57 n57 0 DC 1.2
+XR57 n57 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V58 n58 0 DC 1.2
+XR58 n58 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V59 n59 0 DC 1.2
+XR59 n59 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V60 n60 0 DC 1.2
+XR60 n60 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V61 n61 0 DC 1.2
+XR61 n61 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V62 n62 0 DC 1.2
+XR62 n62 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V63 n63 0 DC 1.2
+XR63 n63 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V64 n64 0 DC 1.2
+XR64 n64 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V65 n65 0 DC 1.2
+XR65 n65 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V66 n66 0 DC 1.2
+XR66 n66 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V67 n67 0 DC 1.2
+XR67 n67 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V68 n68 0 DC 1.2
+XR68 n68 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V69 n69 0 DC 1.2
+XR69 n69 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V70 n70 0 DC 1.2
+XR70 n70 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V71 n71 0 DC 1.2
+XR71 n71 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V72 n72 0 DC 1.2
+XR72 n72 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V73 n73 0 DC 1.2
+XR73 n73 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V74 n74 0 DC 1.2
+XR74 n74 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V75 n75 0 DC 1.2
+XR75 n75 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V76 n76 0 DC 1.2
+XR76 n76 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V77 n77 0 DC 1.2
+XR77 n77 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V78 n78 0 DC 1.2
+XR78 n78 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V79 n79 0 DC 1.2
+XR79 n79 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V80 n80 0 DC 1.2
+XR80 n80 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V81 n81 0 DC 1.2
+XR81 n81 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V82 n82 0 DC 1.2
+XR82 n82 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V83 n83 0 DC 1.2
+XR83 n83 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V84 n84 0 DC 1.2
+XR84 n84 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V85 n85 0 DC 1.2
+XR85 n85 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V86 n86 0 DC 1.2
+XR86 n86 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V87 n87 0 DC 1.2
+XR87 n87 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V88 n88 0 DC 1.2
+XR88 n88 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V89 n89 0 DC 1.2
+XR89 n89 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V90 n90 0 DC 1.2
+XR90 n90 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V91 n91 0 DC 1.2
+XR91 n91 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V92 n92 0 DC 1.2
+XR92 n92 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V93 n93 0 DC 1.2
+XR93 n93 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V94 n94 0 DC 1.2
+XR94 n94 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V95 n95 0 DC 1.2
+XR95 n95 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V96 n96 0 DC 1.2
+XR96 n96 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V97 n97 0 DC 1.2
+XR97 n97 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V98 n98 0 DC 1.2
+XR98 n98 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V99 n99 0 DC 1.2
+XR99 n99 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+V100 n100 0 DC 1.2
+XR100 n100 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=1
+
+* esd0: XResd geometry, mm_ok=0 (100 identical instances)
+V101 n101 0 DC 1.2
+XR101 n101 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V102 n102 0 DC 1.2
+XR102 n102 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V103 n103 0 DC 1.2
+XR103 n103 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V104 n104 0 DC 1.2
+XR104 n104 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V105 n105 0 DC 1.2
+XR105 n105 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V106 n106 0 DC 1.2
+XR106 n106 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V107 n107 0 DC 1.2
+XR107 n107 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V108 n108 0 DC 1.2
+XR108 n108 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V109 n109 0 DC 1.2
+XR109 n109 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V110 n110 0 DC 1.2
+XR110 n110 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V111 n111 0 DC 1.2
+XR111 n111 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V112 n112 0 DC 1.2
+XR112 n112 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V113 n113 0 DC 1.2
+XR113 n113 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V114 n114 0 DC 1.2
+XR114 n114 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V115 n115 0 DC 1.2
+XR115 n115 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V116 n116 0 DC 1.2
+XR116 n116 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V117 n117 0 DC 1.2
+XR117 n117 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V118 n118 0 DC 1.2
+XR118 n118 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V119 n119 0 DC 1.2
+XR119 n119 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V120 n120 0 DC 1.2
+XR120 n120 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V121 n121 0 DC 1.2
+XR121 n121 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V122 n122 0 DC 1.2
+XR122 n122 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V123 n123 0 DC 1.2
+XR123 n123 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V124 n124 0 DC 1.2
+XR124 n124 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V125 n125 0 DC 1.2
+XR125 n125 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V126 n126 0 DC 1.2
+XR126 n126 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V127 n127 0 DC 1.2
+XR127 n127 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V128 n128 0 DC 1.2
+XR128 n128 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V129 n129 0 DC 1.2
+XR129 n129 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V130 n130 0 DC 1.2
+XR130 n130 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V131 n131 0 DC 1.2
+XR131 n131 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V132 n132 0 DC 1.2
+XR132 n132 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V133 n133 0 DC 1.2
+XR133 n133 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V134 n134 0 DC 1.2
+XR134 n134 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V135 n135 0 DC 1.2
+XR135 n135 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V136 n136 0 DC 1.2
+XR136 n136 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V137 n137 0 DC 1.2
+XR137 n137 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V138 n138 0 DC 1.2
+XR138 n138 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V139 n139 0 DC 1.2
+XR139 n139 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V140 n140 0 DC 1.2
+XR140 n140 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V141 n141 0 DC 1.2
+XR141 n141 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V142 n142 0 DC 1.2
+XR142 n142 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V143 n143 0 DC 1.2
+XR143 n143 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V144 n144 0 DC 1.2
+XR144 n144 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V145 n145 0 DC 1.2
+XR145 n145 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V146 n146 0 DC 1.2
+XR146 n146 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V147 n147 0 DC 1.2
+XR147 n147 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V148 n148 0 DC 1.2
+XR148 n148 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V149 n149 0 DC 1.2
+XR149 n149 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V150 n150 0 DC 1.2
+XR150 n150 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V151 n151 0 DC 1.2
+XR151 n151 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V152 n152 0 DC 1.2
+XR152 n152 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V153 n153 0 DC 1.2
+XR153 n153 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V154 n154 0 DC 1.2
+XR154 n154 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V155 n155 0 DC 1.2
+XR155 n155 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V156 n156 0 DC 1.2
+XR156 n156 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V157 n157 0 DC 1.2
+XR157 n157 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V158 n158 0 DC 1.2
+XR158 n158 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V159 n159 0 DC 1.2
+XR159 n159 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V160 n160 0 DC 1.2
+XR160 n160 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V161 n161 0 DC 1.2
+XR161 n161 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V162 n162 0 DC 1.2
+XR162 n162 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V163 n163 0 DC 1.2
+XR163 n163 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V164 n164 0 DC 1.2
+XR164 n164 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V165 n165 0 DC 1.2
+XR165 n165 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V166 n166 0 DC 1.2
+XR166 n166 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V167 n167 0 DC 1.2
+XR167 n167 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V168 n168 0 DC 1.2
+XR168 n168 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V169 n169 0 DC 1.2
+XR169 n169 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V170 n170 0 DC 1.2
+XR170 n170 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V171 n171 0 DC 1.2
+XR171 n171 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V172 n172 0 DC 1.2
+XR172 n172 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V173 n173 0 DC 1.2
+XR173 n173 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V174 n174 0 DC 1.2
+XR174 n174 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V175 n175 0 DC 1.2
+XR175 n175 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V176 n176 0 DC 1.2
+XR176 n176 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V177 n177 0 DC 1.2
+XR177 n177 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V178 n178 0 DC 1.2
+XR178 n178 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V179 n179 0 DC 1.2
+XR179 n179 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V180 n180 0 DC 1.2
+XR180 n180 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V181 n181 0 DC 1.2
+XR181 n181 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V182 n182 0 DC 1.2
+XR182 n182 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V183 n183 0 DC 1.2
+XR183 n183 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V184 n184 0 DC 1.2
+XR184 n184 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V185 n185 0 DC 1.2
+XR185 n185 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V186 n186 0 DC 1.2
+XR186 n186 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V187 n187 0 DC 1.2
+XR187 n187 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V188 n188 0 DC 1.2
+XR188 n188 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V189 n189 0 DC 1.2
+XR189 n189 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V190 n190 0 DC 1.2
+XR190 n190 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V191 n191 0 DC 1.2
+XR191 n191 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V192 n192 0 DC 1.2
+XR192 n192 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V193 n193 0 DC 1.2
+XR193 n193 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V194 n194 0 DC 1.2
+XR194 n194 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V195 n195 0 DC 1.2
+XR195 n195 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V196 n196 0 DC 1.2
+XR196 n196 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V197 n197 0 DC 1.2
+XR197 n197 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V198 n198 0 DC 1.2
+XR198 n198 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V199 n199 0 DC 1.2
+XR199 n199 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+V200 n200 0 DC 1.2
+XR200 n200 0 0 rppd w=2u l=1u m=1 b=0 mm_ok=0
+
+* tx: XRsp / XRsn geometry, mm_ok=1 (100 identical instances)
+V201 n201 0 DC 1.2
+XR201 n201 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V202 n202 0 DC 1.2
+XR202 n202 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V203 n203 0 DC 1.2
+XR203 n203 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V204 n204 0 DC 1.2
+XR204 n204 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V205 n205 0 DC 1.2
+XR205 n205 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V206 n206 0 DC 1.2
+XR206 n206 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V207 n207 0 DC 1.2
+XR207 n207 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V208 n208 0 DC 1.2
+XR208 n208 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V209 n209 0 DC 1.2
+XR209 n209 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V210 n210 0 DC 1.2
+XR210 n210 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V211 n211 0 DC 1.2
+XR211 n211 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V212 n212 0 DC 1.2
+XR212 n212 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V213 n213 0 DC 1.2
+XR213 n213 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V214 n214 0 DC 1.2
+XR214 n214 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V215 n215 0 DC 1.2
+XR215 n215 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V216 n216 0 DC 1.2
+XR216 n216 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V217 n217 0 DC 1.2
+XR217 n217 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V218 n218 0 DC 1.2
+XR218 n218 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V219 n219 0 DC 1.2
+XR219 n219 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V220 n220 0 DC 1.2
+XR220 n220 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V221 n221 0 DC 1.2
+XR221 n221 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V222 n222 0 DC 1.2
+XR222 n222 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V223 n223 0 DC 1.2
+XR223 n223 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V224 n224 0 DC 1.2
+XR224 n224 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V225 n225 0 DC 1.2
+XR225 n225 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V226 n226 0 DC 1.2
+XR226 n226 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V227 n227 0 DC 1.2
+XR227 n227 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V228 n228 0 DC 1.2
+XR228 n228 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V229 n229 0 DC 1.2
+XR229 n229 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V230 n230 0 DC 1.2
+XR230 n230 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V231 n231 0 DC 1.2
+XR231 n231 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V232 n232 0 DC 1.2
+XR232 n232 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V233 n233 0 DC 1.2
+XR233 n233 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V234 n234 0 DC 1.2
+XR234 n234 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V235 n235 0 DC 1.2
+XR235 n235 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V236 n236 0 DC 1.2
+XR236 n236 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V237 n237 0 DC 1.2
+XR237 n237 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V238 n238 0 DC 1.2
+XR238 n238 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V239 n239 0 DC 1.2
+XR239 n239 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V240 n240 0 DC 1.2
+XR240 n240 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V241 n241 0 DC 1.2
+XR241 n241 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V242 n242 0 DC 1.2
+XR242 n242 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V243 n243 0 DC 1.2
+XR243 n243 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V244 n244 0 DC 1.2
+XR244 n244 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V245 n245 0 DC 1.2
+XR245 n245 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V246 n246 0 DC 1.2
+XR246 n246 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V247 n247 0 DC 1.2
+XR247 n247 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V248 n248 0 DC 1.2
+XR248 n248 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V249 n249 0 DC 1.2
+XR249 n249 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V250 n250 0 DC 1.2
+XR250 n250 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V251 n251 0 DC 1.2
+XR251 n251 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V252 n252 0 DC 1.2
+XR252 n252 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V253 n253 0 DC 1.2
+XR253 n253 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V254 n254 0 DC 1.2
+XR254 n254 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V255 n255 0 DC 1.2
+XR255 n255 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V256 n256 0 DC 1.2
+XR256 n256 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V257 n257 0 DC 1.2
+XR257 n257 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V258 n258 0 DC 1.2
+XR258 n258 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V259 n259 0 DC 1.2
+XR259 n259 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V260 n260 0 DC 1.2
+XR260 n260 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V261 n261 0 DC 1.2
+XR261 n261 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V262 n262 0 DC 1.2
+XR262 n262 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V263 n263 0 DC 1.2
+XR263 n263 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V264 n264 0 DC 1.2
+XR264 n264 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V265 n265 0 DC 1.2
+XR265 n265 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V266 n266 0 DC 1.2
+XR266 n266 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V267 n267 0 DC 1.2
+XR267 n267 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V268 n268 0 DC 1.2
+XR268 n268 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V269 n269 0 DC 1.2
+XR269 n269 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V270 n270 0 DC 1.2
+XR270 n270 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V271 n271 0 DC 1.2
+XR271 n271 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V272 n272 0 DC 1.2
+XR272 n272 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V273 n273 0 DC 1.2
+XR273 n273 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V274 n274 0 DC 1.2
+XR274 n274 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V275 n275 0 DC 1.2
+XR275 n275 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V276 n276 0 DC 1.2
+XR276 n276 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V277 n277 0 DC 1.2
+XR277 n277 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V278 n278 0 DC 1.2
+XR278 n278 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V279 n279 0 DC 1.2
+XR279 n279 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V280 n280 0 DC 1.2
+XR280 n280 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V281 n281 0 DC 1.2
+XR281 n281 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V282 n282 0 DC 1.2
+XR282 n282 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V283 n283 0 DC 1.2
+XR283 n283 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V284 n284 0 DC 1.2
+XR284 n284 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V285 n285 0 DC 1.2
+XR285 n285 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V286 n286 0 DC 1.2
+XR286 n286 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V287 n287 0 DC 1.2
+XR287 n287 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V288 n288 0 DC 1.2
+XR288 n288 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V289 n289 0 DC 1.2
+XR289 n289 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V290 n290 0 DC 1.2
+XR290 n290 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V291 n291 0 DC 1.2
+XR291 n291 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V292 n292 0 DC 1.2
+XR292 n292 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V293 n293 0 DC 1.2
+XR293 n293 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V294 n294 0 DC 1.2
+XR294 n294 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V295 n295 0 DC 1.2
+XR295 n295 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V296 n296 0 DC 1.2
+XR296 n296 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V297 n297 0 DC 1.2
+XR297 n297 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V298 n298 0 DC 1.2
+XR298 n298 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V299 n299 0 DC 1.2
+XR299 n299 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+V300 n300 0 DC 1.2
+XR300 n300 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=1
+
+* tx0: XRsp / XRsn geometry, mm_ok=0 (100 identical instances)
+V301 n301 0 DC 1.2
+XR301 n301 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V302 n302 0 DC 1.2
+XR302 n302 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V303 n303 0 DC 1.2
+XR303 n303 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V304 n304 0 DC 1.2
+XR304 n304 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V305 n305 0 DC 1.2
+XR305 n305 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V306 n306 0 DC 1.2
+XR306 n306 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V307 n307 0 DC 1.2
+XR307 n307 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V308 n308 0 DC 1.2
+XR308 n308 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V309 n309 0 DC 1.2
+XR309 n309 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V310 n310 0 DC 1.2
+XR310 n310 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V311 n311 0 DC 1.2
+XR311 n311 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V312 n312 0 DC 1.2
+XR312 n312 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V313 n313 0 DC 1.2
+XR313 n313 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V314 n314 0 DC 1.2
+XR314 n314 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V315 n315 0 DC 1.2
+XR315 n315 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V316 n316 0 DC 1.2
+XR316 n316 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V317 n317 0 DC 1.2
+XR317 n317 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V318 n318 0 DC 1.2
+XR318 n318 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V319 n319 0 DC 1.2
+XR319 n319 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V320 n320 0 DC 1.2
+XR320 n320 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V321 n321 0 DC 1.2
+XR321 n321 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V322 n322 0 DC 1.2
+XR322 n322 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V323 n323 0 DC 1.2
+XR323 n323 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V324 n324 0 DC 1.2
+XR324 n324 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V325 n325 0 DC 1.2
+XR325 n325 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V326 n326 0 DC 1.2
+XR326 n326 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V327 n327 0 DC 1.2
+XR327 n327 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V328 n328 0 DC 1.2
+XR328 n328 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V329 n329 0 DC 1.2
+XR329 n329 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V330 n330 0 DC 1.2
+XR330 n330 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V331 n331 0 DC 1.2
+XR331 n331 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V332 n332 0 DC 1.2
+XR332 n332 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V333 n333 0 DC 1.2
+XR333 n333 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V334 n334 0 DC 1.2
+XR334 n334 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V335 n335 0 DC 1.2
+XR335 n335 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V336 n336 0 DC 1.2
+XR336 n336 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V337 n337 0 DC 1.2
+XR337 n337 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V338 n338 0 DC 1.2
+XR338 n338 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V339 n339 0 DC 1.2
+XR339 n339 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V340 n340 0 DC 1.2
+XR340 n340 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V341 n341 0 DC 1.2
+XR341 n341 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V342 n342 0 DC 1.2
+XR342 n342 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V343 n343 0 DC 1.2
+XR343 n343 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V344 n344 0 DC 1.2
+XR344 n344 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V345 n345 0 DC 1.2
+XR345 n345 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V346 n346 0 DC 1.2
+XR346 n346 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V347 n347 0 DC 1.2
+XR347 n347 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V348 n348 0 DC 1.2
+XR348 n348 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V349 n349 0 DC 1.2
+XR349 n349 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V350 n350 0 DC 1.2
+XR350 n350 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V351 n351 0 DC 1.2
+XR351 n351 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V352 n352 0 DC 1.2
+XR352 n352 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V353 n353 0 DC 1.2
+XR353 n353 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V354 n354 0 DC 1.2
+XR354 n354 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V355 n355 0 DC 1.2
+XR355 n355 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V356 n356 0 DC 1.2
+XR356 n356 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V357 n357 0 DC 1.2
+XR357 n357 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V358 n358 0 DC 1.2
+XR358 n358 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V359 n359 0 DC 1.2
+XR359 n359 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V360 n360 0 DC 1.2
+XR360 n360 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V361 n361 0 DC 1.2
+XR361 n361 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V362 n362 0 DC 1.2
+XR362 n362 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V363 n363 0 DC 1.2
+XR363 n363 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V364 n364 0 DC 1.2
+XR364 n364 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V365 n365 0 DC 1.2
+XR365 n365 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V366 n366 0 DC 1.2
+XR366 n366 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V367 n367 0 DC 1.2
+XR367 n367 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V368 n368 0 DC 1.2
+XR368 n368 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V369 n369 0 DC 1.2
+XR369 n369 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V370 n370 0 DC 1.2
+XR370 n370 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V371 n371 0 DC 1.2
+XR371 n371 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V372 n372 0 DC 1.2
+XR372 n372 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V373 n373 0 DC 1.2
+XR373 n373 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V374 n374 0 DC 1.2
+XR374 n374 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V375 n375 0 DC 1.2
+XR375 n375 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V376 n376 0 DC 1.2
+XR376 n376 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V377 n377 0 DC 1.2
+XR377 n377 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V378 n378 0 DC 1.2
+XR378 n378 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V379 n379 0 DC 1.2
+XR379 n379 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V380 n380 0 DC 1.2
+XR380 n380 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V381 n381 0 DC 1.2
+XR381 n381 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V382 n382 0 DC 1.2
+XR382 n382 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V383 n383 0 DC 1.2
+XR383 n383 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V384 n384 0 DC 1.2
+XR384 n384 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V385 n385 0 DC 1.2
+XR385 n385 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V386 n386 0 DC 1.2
+XR386 n386 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V387 n387 0 DC 1.2
+XR387 n387 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V388 n388 0 DC 1.2
+XR388 n388 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V389 n389 0 DC 1.2
+XR389 n389 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V390 n390 0 DC 1.2
+XR390 n390 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V391 n391 0 DC 1.2
+XR391 n391 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V392 n392 0 DC 1.2
+XR392 n392 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V393 n393 0 DC 1.2
+XR393 n393 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V394 n394 0 DC 1.2
+XR394 n394 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V395 n395 0 DC 1.2
+XR395 n395 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V396 n396 0 DC 1.2
+XR396 n396 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V397 n397 0 DC 1.2
+XR397 n397 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V398 n398 0 DC 1.2
+XR398 n398 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V399 n399 0 DC 1.2
+XR399 n399 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+V400 n400 0 DC 1.2
+XR400 n400 0 0 rppd w=10u l=0.5u m=1 b=0 mm_ok=0
+
+.control
+pre_osdi $PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+op
+let n = 100
+let esd = unitvec(n)
+let esd0 = unitvec(n)
+let tx = unitvec(n)
+let tx0 = unitvec(n)
+let i = 0
+while i < n
+  let k = 0 + i + 1
+  let esd[i] = -1.2/i(V$&k)
+  let i = i + 1
+end
+let i = 0
+while i < n
+  let k = 100 + i + 1
+  let esd0[i] = -1.2/i(V$&k)
+  let i = i + 1
+end
+let i = 0
+while i < n
+  let k = 200 + i + 1
+  let tx[i] = -1.2/i(V$&k)
+  let i = i + 1
+end
+let i = 0
+while i < n
+  let k = 300 + i + 1
+  let tx0[i] = -1.2/i(V$&k)
+  let i = i + 1
+end
+let mesd = mean(esd)
+let sesd = stddev(esd)
+let pesd = 100*sesd/abs(mesd)
+let desd = 100*(vecmax(esd)-vecmin(esd))/abs(mesd)
+let mesd0 = mean(esd0)
+let sesd0 = stddev(esd0)
+let pesd0 = 100*sesd0/abs(mesd0)
+let desd0 = 100*(vecmax(esd0)-vecmin(esd0))/abs(mesd0)
+let mtx = mean(tx)
+let stx = stddev(tx)
+let ptx = 100*stx/abs(mtx)
+let dtx = 100*(vecmax(tx)-vecmin(tx))/abs(mtx)
+let mtx0 = mean(tx0)
+let stx0 = stddev(tx0)
+let ptx0 = 100*stx0/abs(mtx0)
+let dtx0 = 100*(vecmax(tx0)-vecmin(tx0))/abs(mtx0)
+print mesd sesd pesd desd mesd0 sesd0 pesd0 desd0 mtx stx ptx dtx mtx0 stx0 ptx0 dtx0
+.endc
+.end

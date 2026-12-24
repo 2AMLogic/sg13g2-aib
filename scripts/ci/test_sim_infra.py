@@ -257,7 +257,7 @@ class T15CoverageBreakEvenTests(unittest.TestCase):
 
     def test_process_probes_name_the_pinned_pdk(self):
         pdk_tag = json.loads((REPO / "sim" / "pdk.json").read_text())["release_tag"]
-        for bench in ("probe_gauss_semantics.cir", "probe_muew_frozen.cir"):
+        for bench in ("probe_gauss_semantics.cir", "probe_muew_frozen.cir", "probe_rppd_mismatch.cir"):
             with self.subTest(bench=bench):
                 source = (REPO / "sim" / "mc" / bench).read_text()
                 self.assertIn(
@@ -754,6 +754,7 @@ class PerCornerNativeWindowTests(unittest.TestCase):
         # historical T-13..T-16 records, none of which the fixture copies, and it is not
         # what these tests grade.
         with mock.patch.object(self.g, "HERE", self.here), mock.patch.object(self.g, "RECORDS", [self.ROW]), \
+                mock.patch.object(self.g, "RMM_RECORDS", []), \
                 mock.patch.object(self.g, "DR19_CITED", {}), mock.patch.object(self.g, "cited_bounds", lambda: {}):
             return self.g.outputs()
 
@@ -807,6 +808,94 @@ class PerCornerNativeWindowTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             self.grade()
         self.assertIn("sigma bound factor", str(cm.exception))
+
+
+class ResistorMismatchCompareTests(unittest.TestCase):
+    """sim/mc/gen_per_corner.py tables each MOS-plus-resistor-mismatch record of #524 beside the
+    MOS-only campaign it repeats: the same grade checks as the nominal tables, and the paragraph
+    and two columns that state how far the resistor sections moved the spread (#524)."""
+
+    RMM = ("T-15", "RX data-to-data skew (CH), MOS + poly-resistor mismatch (#524)",
+           "records/x-t15-rmm", "records/x-t15")
+    SOURCE = REPO / "sim/mc/records/20261224T014451Z-t15-rmm"
+    BASE = REPO / "sim/mc/records/20261208T151641Z-t15"
+    MEAS = "t15_skew_ps"
+
+    def setUp(self):
+        import gzip
+        import shutil
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        import gen_per_corner
+        self.g = gen_per_corner
+        self.gzip = gzip
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "signoff").mkdir()
+        shutil.copy(REPO / "signoff/block-manifest.json", root / "signoff/block-manifest.json")
+        self.rec, self.base = root / "sim/mc" / self.RMM[2], root / "sim/mc" / self.RMM[3]
+        for src, dst in ((self.SOURCE, self.rec), (self.BASE, self.base)):
+            dst.mkdir(parents=True)
+            for f in src.iterdir():
+                shutil.copy(f, dst / f.name)
+        self.here = root / "sim/mc"
+
+    def report(self, rec):
+        with self.gzip.open(rec / "report.json.gz", "rt") as f:
+            return json.load(f)
+
+    def write_report(self, rec, report):
+        with open(rec / "report.json.gz", "wb") as f:
+            with self.gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as gz:
+                gz.write(json.dumps(report, indent=2).encode() + b"\n")
+
+    def grade(self):
+        with mock.patch.object(self.g, "HERE", self.here), mock.patch.object(self.g, "RECORDS", []), \
+                mock.patch.object(self.g, "RMM_RECORDS", [self.RMM]), \
+                mock.patch.object(self.g, "DR19_CITED", {}), mock.patch.object(self.g, "cited_bounds", lambda: {}):
+            return self.g.outputs()[self.here / "per_corner.md"]
+
+    def test_the_untouched_record_passes_beside_its_mos_only_campaign(self):
+        import math
+        text = self.grade()
+        self.assertIn("**0 of 45 corners miss the 7-sigma window**", text)
+        self.assertIn("the smallest margin is +21.353 ps at `ss/1.080V/125C`", text)
+        self.assertIn("| Sigma, MOS only (ps) | Bounded margin, MOS only (ps) |", text)
+        self.assertIn("| ss/1.080V/125C | 200 | 0 | 8.227 | 3.985 | 24.259 | +23.876 | 0.390 | 4.102 | +20.380 |", text)
+        self.assertIn("The per-corner sigma ratio (this campaign over MOS only) "
+                      "spans 0.903 to 1.069.", text)
+        # the resistor term the draws exclude: the mean variance difference plus its one-sided
+        # 95 % point, computed here from the two reports' own per-corner sigmas
+        diffs, variances = [], []
+        for a, b in zip(self.report(self.rec)["measurements"][1]["monte_carlo"]["by_corner"],
+                        self.report(self.base)["measurements"][1]["monte_carlo"]["by_corner"]):
+            n = a["n"]
+            diffs.append(a["stddev"] ** 2 - b["stddev"] ** 2)
+            variances.append(2 * (a["stddev"] ** 4 + b["stddev"] ** 4) / (n - 1))
+        excluded = math.sqrt(max(0.0, sum(diffs) / len(diffs) + 1.6448536269514722
+                                 * math.sqrt(sum(variances)) / len(variances)))
+        self.assertIn(f"which excludes at one-sided 95 % a mean added quadrature sigma above {excluded:.3f} ps.", text)
+        # no control table: the record ran none
+        section = text[text.index("## " + self.RMM[0] + " " + self.RMM[1]):]
+        self.assertNotIn("Negative control", section)
+        self.assertEqual(section.count("| Corner |"), 1)
+
+    def test_the_bound_grade_block_is_checked_against_the_draws(self):
+        doc = json.loads((self.rec / "record.json").read_text())
+        doc["result"]["per_corner_bound"]["min_margin_ps"] = 25.0
+        (self.rec / "record.json").write_text(json.dumps(doc, indent=2) + "\n")
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("bounded sigma-window", str(cm.exception))
+
+    def test_the_mos_only_campaign_must_cover_the_same_corners(self):
+        base = self.report(self.base)
+        drop = base["measurements"][1]["monte_carlo"]["by_corner"][0]["corner_id"]
+        base["corners"] = [c for c in base["corners"] if not c["corner_id"].startswith(drop + "/")]
+        self.write_report(self.base, base)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("does not cover the same corners", str(cm.exception))
 
 
 class ClkPairStructureTests(unittest.TestCase):

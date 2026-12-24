@@ -30,6 +30,11 @@ empirical yield there must be what the per-draw margins give, and its verdict mu
 is sensitive to the degradation it claims to catch (#493), so it fails this script, and CI,
 instead of waiting for a reader.
 
+The MOS-plus-poly-resistor-mismatch campaigns of #524 (`RMM_RECORDS`) are tabled the same way,
+without a control table, beside the MOS-only campaign each repeats: that campaign's sigma and
+bounded margin are two further columns, and the paragraph above each table states how far the
+resistor sections moved the spread.
+
 The generator reads the committed evidence without modifying it.
 """
 
@@ -59,6 +64,16 @@ RECORDS = [
     ("T-14", "TX data-to-clock skew (unloaded pair, current pad)", "records/20261210T000625Z-t14"),
     ("T-15", "RX data-to-data skew (CH)", "records/20261208T151641Z-t15"),
     ("T-16", "RX data-to-clock skew (CH)", "records/20261208T151641Z-t16"),
+]
+
+# The MOS-plus-poly-resistor-mismatch campaigns (#524): each repeats one of the two T-15 /
+# T-16 records above at the same bench, seed, draw count and window, with the PDK's
+# `res_<x>_mismatch` sections selected beside `mos_<c>_mismatch`. Each is tabled with the
+# MOS-only campaign it repeats beside it, and runs no control of its own: the bench's control
+# is the one the MOS-only record ran (`report_ctl.json.gz` there).
+RMM_RECORDS = [
+    ("T-15", "RX data-to-data skew (CH), MOS + poly-resistor mismatch (#524)",
+     "records/20261224T014451Z-t15-rmm", "records/20261208T151641Z-t15"),
 ]
 
 # DR-0019 cites, per skew row, the 95 % lower bound on sigma-to-spec at the lowest-scoring
@@ -106,12 +121,20 @@ passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner. T-15 and T-
 2026-12-08 re-run of the DR-0035 campaigns on the DR-0034 pad with the implemented TX on PAD
 (#518, DR-0037): the same benches, cells and seeds as the 2026-12-05 records, at 200 (T-15)
 and 1000 (T-16) draws per corner, with the 7-sigma window declared to `klt sim` at every
-corner. Their corner windows include MOS mismatch only. Resistor and diode mismatch remain
-unquantified. Their controls, an extra 1.5 pF at the degraded lane's receiver pad node, put
-every draw at every corner outside the limit. The records they supersede (2026-12-05 on this
-pad; the 2026-11 re-runs on the split cells and the antenna-diode pad, TX behind a second
-`XResd`) and the failing 2026-11-08 T-10 record stay committed as append-only evidence. All
-five tables say where the binding corner sits.
+corner. Their corner windows include MOS mismatch only; the poly-resistor mismatch is measured
+beside them in the #524 sections below, and diode mismatch remains unquantified (PDK v0.3.0
+has no per-instance diode mismatch model). Their controls, an extra 1.5 pF at the degraded
+lane's receiver pad node, put every draw at every corner outside the limit. The records they
+supersede (2026-12-05 on this pad; the 2026-11 re-runs on the split cells and the antenna-diode
+pad, TX behind a second `XResd`) and the failing 2026-11-08 T-10 record stay committed as
+append-only evidence. All five tables say where the binding corner sits.
+
+The #524 sections repeat the T-15 and T-16 campaigns with the PDK's poly-resistor mismatch
+sections selected beside the MOS ones, at the same bench, seed, draw count and window, so each
+stands beside the MOS-only campaign it repeats: that campaign's sigma and bounded margin are
+two further columns, and the paragraph above each table states how far the resistor sections
+moved the spread. They ran no control of their own; the bench's control is the one the MOS-only
+record beside them ran.
 
 """
 
@@ -383,6 +406,25 @@ def control_section(rel, name, unit) -> str:
          for g in rows]) + "\n\n"
 
 
+def rmm_section(row, title, rel, base_rel, manifest) -> str:
+    """One MOS-plus-poly-resistor-mismatch record (#524): its nominal table with the MOS-only
+    campaign it repeats beside each corner (`measure_section(compare=...)`). No control
+    table: the record ran none (RMM_RECORDS)."""
+    with gzip.open(HERE / rel / "report.json.gz", "rt") as f:
+        report = json.load(f)
+    with gzip.open(HERE / base_rel / "report.json.gz", "rt") as f:
+        base = json.load(f)
+    graded = [m for m in report["measurements"] if m["limits"] is not None]
+    if len(graded) != 1:
+        raise SystemExit(f"{rel}: expected one graded measurement, found {len(graded)}")
+    name = graded[0]["name"]
+    base_graded = [m for m in base["measurements"] if m["name"] == name and m["limits"] is not None]
+    if len(base_graded) != 1 or base_graded[0]["limits"] != graded[0]["limits"]:
+        raise SystemExit(f"{rel}: {base_rel} does not grade {name} against the same limits")
+    return measure_section(row, title, rel, report, graded[0], manifest,
+                           compare=(base_rel, campaign_groups(base_rel, base, name)))
+
+
 COVERAGE_GAP_PREFIX = "Item 6 statistical coverage open"
 
 
@@ -490,9 +532,9 @@ def anderson_darling(vals):
     return a2 * (1 + 0.75 / n + 2.25 / n ** 2)
 
 
-def measure_section(row, title, rel, report, meas, manifest) -> str:
-    name, unit, mc = meas["name"], meas["unit"], meas["monte_carlo"]
-    by_corner = {b["corner_id"]: b for b in mc["by_corner"]}
+def campaign_groups(rel, report, name):
+    """`{corner key: group}` of one report's per-draw values of `name`: each group carries its
+    corner label, its draws, its out-of-limit count and its margin-ranked worst draw."""
     groups = {}
     for draw in report["corners"]:
         check_corner_id(draw)
@@ -509,6 +551,16 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
             group["outs"] += 1
         if group["worst"] is None or margin < group["worst"][1]:
             group["worst"] = (value, margin)
+    return groups
+
+
+def measure_section(row, title, rel, report, meas, manifest, compare=None) -> str:
+    """The nominal table of one graded measurement. `compare` (the record directory and the
+    `campaign_groups` of a campaign this one repeats) adds that campaign's sigma and bounded
+    margin at every corner in two further columns and a paragraph beside the table."""
+    name, unit, mc = meas["name"], meas["unit"], meas["monte_carlo"]
+    by_corner = {b["corner_id"]: b for b in mc["by_corner"]}
+    groups = campaign_groups(rel, report, name)
 
     if len(groups) != len(by_corner):
         raise SystemExit(f"{rel}: {len(groups)} distinct corners but the record's by_corner "
@@ -543,6 +595,17 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
     bound_margins, factors = bound_sigma_margins(groups, lo, hi, target)
     if row in {"T-15", "T-16"}:
         check_skew_grade(row, rel, sigma_margins, bound_margins, factors, manifest)
+    beside = None
+    if compare is not None:
+        base_rel, base = compare
+        if set(base) != set(groups):
+            raise SystemExit(f"{rel}: {base_rel} does not cover the same corners")
+        beside = {}
+        for key, g in groups.items():
+            vals = base[key]["vals"]
+            base_sigma, base_mean = statistics.stdev(vals), statistics.fmean(vals)
+            beside[g["label"]] = (base_sigma, min(base_mean - lo, hi - base_mean)
+                                  - target * base_sigma * sigma_upper_factor(len(vals)))
 
     all_vals = [v for g in groups.values() for v in g["vals"]]
     n, outs = len(all_vals), sum(g["outs"] for g in groups.values())
@@ -601,10 +664,46 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
         f"corners**. It cannot test the tail beyond the draws, so the window is an extrapolation, "
         f"not a measured {target:g}-sigma tail (DR-0035 section 4).",
         "",
+    ]
+    if beside is not None:
+        ratios = [g["sigma"] / beside[g["label"]][0] for g in groups.values()]
+        moves = [bound_margins[g["label"]] - beside[g["label"]][1] for g in groups.values()]
+        base_binding = min(beside, key=lambda label: beside[label][1])
+        base_sigmas = [entry[0] for entry in beside.values()]
+        base_vals = [v for group in base.values() for v in group["vals"]]
+        # The poly-resistor term this campaign adds, in quadrature: per corner the difference
+        # of the two sample variances, whose variance is 2 (s1^4 + s2^4) / (n - 1) for
+        # independent draws; averaged over the corners and taken to its one-sided 95 % upper
+        # point, the largest mean addition the draws do not exclude.
+        diffs, variances = [], []
+        for key, g in groups.items():
+            vals = base[key]["vals"]
+            base_sigma = statistics.stdev(vals)
+            diffs.append(g["sigma"] ** 2 - base_sigma ** 2)
+            variances.append(2 * (g["sigma"] ** 4 + base_sigma ** 4) / (len(vals) - 1))
+        mean_diff = statistics.fmean(diffs)
+        excluded = math.sqrt(max(0.0, mean_diff + 1.6448536269514722 * math.sqrt(sum(variances)) / len(variances)))
+        lines += [
+            f"Beside the MOS-only campaign `{base_rel}/` (the same bench, seed, draws per corner "
+            f"and window): its pooled sigma (n-1) is {statistics.stdev(base_vals):.3f} {unit} "
+            f"against {sigma:.3f} {unit} here, and its corner sigmas span {min(base_sigmas):.3f} to "
+            f"{max(base_sigmas):.3f} {unit}. The per-corner sigma ratio (this campaign over MOS only) "
+            f"spans {min(ratios):.3f} to {max(ratios):.3f}. The bounded {target:g}-sigma margin moves by "
+            f"{min(moves):+.3f} to {max(moves):+.3f} {unit} over the corners; its minimum is "
+            f"{bound_margins[bound_binding]:+.3f} {unit} here at `{bound_binding}`, against "
+            f"{beside[base_binding][1]:+.3f} {unit} there at `{base_binding}`. Averaged over the "
+            f"corners, the difference of sample variances (this campaign minus MOS only) is "
+            f"{mean_diff:+.3f} {unit}^2 (standard error {math.sqrt(sum(variances)) / len(variances):.3f} {unit}^2), "
+            f"which excludes at one-sided 95 % a mean added quadrature sigma above {excluded:.3f} {unit}.",
+            "",
+        ]
+    lines += [
         f"| Corner | Draws | Outside limits | Mean ({unit}) | Sigma ({unit}, n-1) | "
         f"Worst draw ({unit}) | {target:g}-sigma window margin ({unit}) | A*^2 |"
-        + (" Sigma-to-spec | 95% lower bound |" if dr19 else ""),
-        "|---|---:|---:|---:|---:|---:|---:|---:|" + ("---:|---:|" if dr19 else ""),
+        + (" Sigma-to-spec | 95% lower bound |" if dr19 else "")
+        + (f" Sigma, MOS only ({unit}) | Bounded margin, MOS only ({unit}) |" if beside is not None else ""),
+        "|---|---:|---:|---:|---:|---:|---:|---:|" + ("---:|---:|" if dr19 else "")
+        + ("---:|---:|" if beside is not None else ""),
     ]
     for g in rows:
         lines.append(f"| {g['label']} | {len(g['vals'])} | {g['outs']} | "
@@ -612,7 +711,9 @@ def measure_section(row, title, rel, report, meas, manifest) -> str:
                      f"{sigma_margins[g['label']]:+.3f} | {g['ad']:.3f} |"
                      + (f" {corner_sigma_to_spec(g['vals'], meas['limits']):.2f} | "
                         f"{sigma_lower_95(corner_sigma_to_spec(g['vals'], meas['limits']), len(g['vals'])):.2f} |"
-                        if dr19 else ""))
+                        if dr19 else "")
+                     + (f" {beside[g['label']][0]:.3f} | {beside[g['label']][1]:+.3f} |"
+                        if beside is not None else ""))
     if dr19:
         score, label, bound = lowest_bound({g["label"]: g["vals"] for g in groups.values()}, meas["limits"])
         lines += ["",
@@ -628,7 +729,8 @@ def outputs() -> dict:
     cited = cited_bounds()
     for row in DR19_CITED:
         check_cited(row, cited)
-    body = PREAMBLE + "".join(graded_section(*record, manifest) for record in RECORDS)
+    body = (PREAMBLE + "".join(graded_section(*record, manifest) for record in RECORDS)
+            + "".join(rmm_section(*record, manifest) for record in RMM_RECORDS))
     return {HERE / "per_corner.md": body}
 
 
