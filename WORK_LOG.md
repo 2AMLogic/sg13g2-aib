@@ -10,6 +10,14 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-24
 
+- **PR #657**: sim(dc-static): retire the superseded DR-0018 2kv bench leg (diodevdd_2kv is now the design)
+- **PR #656**: chore(sim): remove the finished T-16 XDp2 and pad-landing study inputs from channel-eye
+- **PR #654**: record(pex): column-skew probe on the shipped stream and the campaign's fleet block (Part of #541)
+- **PR #650**: chore(layout): stop committing the unread per-cell klt stats dumps
+- **Issue #645** (closed): Retire the superseded DR-0018 2kv bench leg in sim/dc-static (diodevdd_2kv is now the design)
+- **Issue #652** (closed): Remove the finished T-16 XDp2 and pad-landing study inputs from sim/channel-eye (records stay)
+- **Issue #655** (closed): Remove the 12 superseded diagnostic-reference LVS files from layout/lvs (git history keeps them)
+- **Issue #649** (closed): Stop committing the four unread per-cell klt stats dumps in layout/stats (2,072 lines)
 - **PR #651**: chore(sim): remove the closed io-cell-study scaffolding and its CI coupling
 - **PR #646**: feat(design): adopt the DR-0042 balanced PMOS pair in the data receiver and redraw it (Part of #591)
 - **Issue #647** (closed): Remove the closed #196 io-cell-study scaffolding (4 files, 1,217 lines), keeping its README and record
