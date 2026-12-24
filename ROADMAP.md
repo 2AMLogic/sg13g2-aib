@@ -41,8 +41,9 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   T-13 and T-14 fail their pooled gates. On both promoted pads, the T-15 and T-16
   controls missed 500 fF at `rxi`. The December 5 10:32Z controls detected
   1.5 pF at `rxp` (DR-0035). T-16 misses its per-corner 7σ gate at two of
-  45 corners (DR-0037). T-15 passes the pair gate. Its gaps include resistor and diode
-  mismatch (#524, also applies to T-16), extracted column skew (#541), and
+  45 corners (DR-0037). T-15 passes the pair gate, with poly-resistor mismatch beside the
+  MOS mismatch (#524, T-15 record of 2026-12-24). Its gaps include diode mismatch
+  (#524, also applies to T-16, whose resistor-mismatch record is still pending), extracted column skew (#541), and
   off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
 - **Item 7 / analog.** The 45-corner `klt pex` delta campaigns ran under klt 0.10.0:
   on the TX, RX and clock TX pin legs (#226, #552, #554) and on the `channel-eye`

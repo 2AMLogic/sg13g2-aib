@@ -47,9 +47,12 @@ and DR-0034 pads returned `not_detected` for the 500 fF control at `rxi` behind
 links the reports and the subsequent per-corner runs.
 
 T-15 passes the MOS-only pair gate. Typical-mean process and four-lane
-mismatch runs add partial coverage (DR-0038). Resistor and diode mismatch
-(#524), layout-dependent column skew (#541) and process sigma off typical
-mean (#558) remain open. The three statistical questions behind the last gap,
+mismatch runs add partial coverage (DR-0038). The T-15 campaign with
+poly-resistor mismatch beside the MOS passes at all 45 corners and does not
+resolve a resistor term (`sim/mc/records/20261224T014451Z-t15-rmm/`, #524).
+Diode mismatch (#524: the pinned PDK has no per-instance model; T-16's
+resistor-mismatch record is still pending), layout-dependent column skew
+(#541) and process sigma off typical mean (#558) remain open. The three statistical questions behind the last gap,
 off-typical sigma, the |`_norm`|·`a` MOS sampling scale and the frozen pmos `muew`, are
 stated in [DR-0039](../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md)
 and accepted as declared signoff gaps under PDK v0.3.0 by the December 10 ruling

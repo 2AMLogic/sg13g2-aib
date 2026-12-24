@@ -8,7 +8,7 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 | T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
 | T-13 data-to-data skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window holds at 45 of 45** (#447) | `records/20261210T000625Z-t13/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t13/` stays as append-only evidence) |
 | T-14 data-to-clock skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window misses at 3 of 45** (#447) | `records/20261210T000625Z-t14/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t14/` stays as append-only evidence) |
-| T-15 RX data-to-data skew (CH) | **pair gate passes: MOS mismatch, process MC, four edge combinations** (#524 open; DR-0038) | `records/20261208T151641Z-t15/` (200 draws per corner with the per-corner window declared), `records/20261208T144647Z-t15-proc/`, `records/20261208T144647Z-t15-arr/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersede `records/20261123T093311Z-t15/` and `records/20261205T103200Z-t15/`, which stay as append-only evidence) |
+| T-15 RX data-to-data skew (CH) | **pair gate passes: MOS mismatch, MOS + poly-resistor mismatch, process MC, four edge combinations** (diode mismatch has no model, #524; DR-0038) | `records/20261208T151641Z-t15/` (200 draws per corner with the per-corner window declared), `records/20261224T014451Z-t15-rmm/` (the same campaign with poly-resistor mismatch beside the MOS), `records/20261208T144647Z-t15-proc/`, `records/20261208T144647Z-t15-arr/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersede `records/20261123T093311Z-t15/` and `records/20261205T103200Z-t15/`, which stay as append-only evidence) |
 | T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet at 2 of 45 corners** | `records/20261208T151641Z-t16/` (1000 draws per corner with the per-corner window declared, the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261205T103200Z-t16/`, which stays as append-only evidence) |
 | T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
 
@@ -17,7 +17,7 @@ on the pad cell that predates the XResd change in `e47bb80` and DR-0031 (`dpante
 closure rule provisional.
 
 Item `6.analog` cites the 2026-12-10 T-13 and T-14 records (both unmet on the pooled gate), declares gaps for T-15 (statistical coverage open) and for T-16
-(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The recorded T-15 and T-16 fixed-corner pair campaigns enable MOS mismatch only. T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Issue #524 tracks resistor and diode mismatch (T-15 and T-16). Layout-dependent 20-lane column skew and process sigma off typical mean are declared not covered, with their reasons, in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) (#541 tracks the column bench; the second is a declared signoff gap by the DR-0039 addendum; "What #535 left declared" below). T-19 fails because the adopted
+(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The recorded T-15 and T-16 fixed-corner pair campaigns of 2026-12-08 enable MOS mismatch only; the #524 records repeat them with poly-resistor mismatch beside the MOS ("T-15 and T-16 resistor mismatch" below). T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Diode mismatch has no per-instance model in PDK v0.3.0 and stays unquantified. Layout-dependent 20-lane column skew and process sigma off typical mean are declared not covered, with their reasons, in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) (#541 tracks the column bench; the second is a declared signoff gap by the DR-0039 addendum; "What #535 left declared" below). T-19 fails because the adopted
 cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
 ss/sf corners. Issue #190 tracks the output stage.
 
@@ -27,8 +27,8 @@ ss/sf corners. Issue #190 tracks the output stage.
 mismatch on the modeled CH-3MM-RC channel. Each request keeps its MOS-only
 bench, seed and per-corner 7σ window. The grid covers tt, ss, ff, sf and fs
 at 1.08, 1.20 and 1.32 V and −40, 27 and 125 °C. T-15 requests 200 draws per
-corner against ±60 ps. T-16 requests 1,000 against ±30 ps. Both campaigns
-await batch records. The wire-bond test configuration is outside their scope.
+corner against ±60 ps. T-16 requests 1,000 against ±30 ps. The wire-bond test
+configuration is outside their scope.
 
 In IHP-Open-PDK v0.3.0, `res_typ_mismatch`, `res_wcs_mismatch` and
 `res_bcs_mismatch` load `resistors_mod_mismatch.lib`. Its `rppd` subcircuit
@@ -36,11 +36,57 @@ varies sheet resistance, width and length per instance, including the TX
 series resistors `XRsp`/`XRsn` and the pad resistor `XResd`. The pad clamp
 `diodevdd_2kv` uses fixed diode models in `sg13g2_esd.lib`. The sections in
 `cornerDIO.lib` apply to the Schottky device. The PDK provides no per-instance
-pad-diode mismatch model. [Upstream model and reporting gap](https://github.com/2AMLogic/klayout-tools/issues/9479)
+pad-diode mismatch model. [Filed upstream as a model and reporting gap](https://github.com/2AMLogic/klayout-tools/issues/9479)
+(closed; the PDK limitation stays).
 
-Run each request on a batch-enabled host with `--backend batch --wait-for-capacity 600`.
-Use the one-sided 95% upper bound on each corner's sample sigma for the
-graded margin (`limit − |mean| − 7 × upper_sigma`, DR-0037).
+**Records (2026-12-24).** `records/20261224T014451Z-t15-rmm/` (T-15):
+simulated, pre-layout, **modeled channel only** (CH-3MM-RC on the DR-0034 pad, the
+implemented TX on PAD and the physical receiver load); the wire-bond loopback does
+not observe RX-input skew and no TC value is recorded. It is the MOS-only T-15 record
+of 2026-12-08 re-run at the same bench, seed, draw count and window with the
+`res_<x>_mismatch` sections selected; the netlist closure is byte-identical. It ran
+on the batch fleet (`--backend batch --wait-for-capacity 600`) with klt 0.10.0 as
+client and runner; the job id is in `record.json`. The T-16 request has no record
+yet: its batch launches were refused for fleet capacity through 2026-12-24
+(2AMLogic/2am#10101), and the row's resistor term stays open until it runs.
+
+The graded margin is
+`limit − |mean| − 7 × upper_sigma` with the one-sided 95 % upper bound on each
+corner's sample sigma (DR-0037). `gen_per_corner.py` tables the record beside the
+MOS-only campaign it repeats, with that campaign's sigma and bounded margin as two
+further columns, and checks each `record.json` grade block and `klt sim`'s own
+per-corner windows against the draws ([per_corner.md](per_corner.md), the #524
+sections).
+
+| Row | Draws (none errored) | Corners missing the 7σ window, point / 95 % bound | Smallest margin, point / 95 % bound | MOS-only record, point / 95 % bound | Per-corner sigma ratio, this / MOS only | Excluded added quadrature sigma | Pooled mean / sigma |
+|---|---|---|---|---|---|---|---|
+| T-15 (±60 ps) | 45 x 200 = 9,000 | 0 of 45 / 0 of 45 | +23.88 ps / +21.35 ps at `ss/1.080V/125C` | +22.98 ps / +20.38 ps at the same corner | 0.90 to 1.07 | 0.54 ps | +2.19 ps / 5.59 ps |
+
+**T-15 passes at every corner under both readings**, and the poly-resistor term is
+below the resolution of 200 draws per corner: against the MOS-only record the
+corner means move by −0.42 to +0.20 ps and the bounded margin by −1.64 to +2.71 ps,
+and the averaged difference of sample variances (−0.018 ps², standard error
+0.187 ps²) excludes at one-sided 95 % a mean poly-resistor term above 0.54 ps in
+quadrature, against corner sigmas of 1.97 to 3.99 ps. Zero of 9,000 draws lie
+outside ±60 ps (worst +24.3 ps and −16.3 ps); the pooled sigma-to-spec is 10.34
+(lower bound 10.19), a diagnostic summary.
+
+`klt sim` 0.10.0 reports `environment.monte_carlo.family_mismatch.active: null`
+for every family on these requests, so the resistor activity is shown by
+measurement. `probe_rppd_mismatch.cir` (one local `ngspice -b`, seeded) biases 100
+identical `rppd` instances at each lane geometry on their own 1.2 V sources: at the
+`XResd` geometry (w=2u l=1u) the sample sigma is 1.73 Ω on 165.85 Ω (1.04 %, range
+5.28 %) and at the `XRsp`/`XRsn` geometry (w=10u l=0.5u) 0.127 Ω on 20.15 Ω (0.63 %,
+range 3.06 %); with the mismatch term off (`mm_ok=0`) all 100 read the same
+resistance.
+
+The record ran no negative control with the resistor sections. The bench's
+control is the one the MOS-only record ran (an extra 1.5 pF at the degraded lane's
+receiver pad node, 900 of 900 draws outside the limit, DR-0035), and `klt yield`
+warns that its `yield.json` carries none. **Still open:** diode mismatch (no
+per-instance model in PDK v0.3.0, so the pad clamps vary at the corner only), and
+the resistor term on the T-13 / T-14 TX benches and the four-lane bench is not
+measured.
 
 ## Method
 
@@ -245,7 +291,7 @@ Simulated, pre-layout, unloaded single TX pad pair; these hold for neither the m
 | T-13 (±40 ps) | +1.15 / 6.20 ps | -19.0 ps | 6.27 (**5.97**) | 0 of 45 miss, min margin +8.71 ps / 0 of 45 miss, +2.98 ps | +170.5 ps, 0 of 900 in limit, detected | pooled gate **fails** |
 | T-14 (±20 ps) | +0.45 / 3.51 ps | -15.8 ps | 5.57 (**5.30**) | **3 of 45 miss**, -6.50 ps at `sf/1.080V/-40C` / 11 of 45 miss, -12.91 ps | -150.1 ps, 0 of 900 in limit, detected | pooled gate **fails** |
 
-No draw is outside its limit on either row; each row's required N (183) is met by 900 samples. Both reports are recorded as measured: limits, seeds, definitions and the 2 pF control are unchanged, and nothing was tuned. The pooled gate is DR-0019's provisional rule, the per-corner window the DR-0035 / DR-0037 reading ([per_corner.md](per_corner.md)); the two disagree on T-13, which clears 45 of 45 corners at 20 draws per corner (a 20-draw sigma carries about 16 % standard error) and fails pooled because the grid's corner means spread (-15.8 to +11.6 ps). The manifest cites the pooled `klt yield` verdict, so both rows read `unmet`. The 2 pF control's shift (+169 ps, -151 ps against nominal) matches the unrecorded 2026-12-05 single-corner expectation (+159 / -146.5 ps, #493) within the grid's corner spread. Not covered: channel loading at the near-side pin, DDR edge and lane coverage, the on-die array, resistor and diode mismatch (#524), and process sigma off typical mean. The November 12 records (superseded pad, TX on `PADI`) are unchanged.
+No draw is outside its limit on either row; each row's required N (183) is met by 900 samples. Both reports are recorded as measured: limits, seeds, definitions and the 2 pF control are unchanged, and nothing was tuned. The pooled gate is DR-0019's provisional rule, the per-corner window the DR-0035 / DR-0037 reading ([per_corner.md](per_corner.md)); the two disagree on T-13, which clears 45 of 45 corners at 20 draws per corner (a 20-draw sigma carries about 16 % standard error) and fails pooled because the grid's corner means spread (-15.8 to +11.6 ps). The manifest cites the pooled `klt yield` verdict, so both rows read `unmet`. The 2 pF control's shift (+169 ps, -151 ps against nominal) matches the unrecorded 2026-12-05 single-corner expectation (+159 / -146.5 ps, #493) within the grid's corner spread. Not covered: channel loading at the near-side pin, DDR edge and lane coverage, the on-die array, resistor and diode mismatch (#524 measured the T-15 / T-16 pair benches only), and process sigma off typical mean. The November 12 records (superseded pad, TX on `PADI`) are unchanged.
 
 ### T-15 process Monte Carlo and edge coverage (#520)
 
