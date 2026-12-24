@@ -521,7 +521,7 @@ carry extra entries the manifest does not cite; the check is one-directional.
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
 duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
 and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
-T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap, which is why the report reads it `not-yet-measured`: every current reading passes, the extracted column probe included (`layout/pex/records/20261224T034255Z/`, single corner, stream `c98eb155…` with the #609 TopMetal1 straps over the rails: all nine column-spread checks inside 60 ps, 28.49 ps at the worst, against 929.39 ps on `bb8237d6…`). T-10 passes on the adopted receiver and T-25 passes
+T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap, which is why the report reads it `not-yet-measured`: every current reading passes, the extracted column probe included (`layout/pex/records/20261224T160755Z/`, single corner, on the shipped stream `f9d84ab6…` with the #609 TopMetal1 straps over the rails: all nine column-spread checks inside 60 ps, 28.46 ps at the worst, each of the nine within 0.053 ps of its value on `c98eb155…` before the L1 route, and against 929.39 ps on `bb8237d6…`). T-10 passes on the adopted receiver and T-25 passes
 on the DR-0034 cell.
 
 ## Item 9 attestation

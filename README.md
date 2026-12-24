@@ -31,8 +31,9 @@ controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
 draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate, also with
 poly-resistor mismatch beside the MOS mismatch (#524; `sim/mc/records/20261224T014451Z-t15-rmm/`), with gaps for
 diode mismatch (no per-instance model in the pinned PDK, #524), extracted column skew (#541; at
-TT the strapped column is inside the limit, 28.49 ps at the worst of nine feed and switching cases
-against 929 ps before #609, `layout/pex/records/20261224T034255Z/`) and
+TT the strapped column is inside the limit on the shipped stream, 28.46 ps at the worst of nine feed
+and switching cases against 929 ps before #609, `layout/pex/records/20261224T160755Z/`; its 45-corner campaign
+is parked on the batch fleet's capacity defect, 2AMLogic/2am#10101) and
 off-typical process statistics (DR-0038 and DR-0039, #558). With 1,000 draws
 per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
 corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C, and by
