@@ -43,8 +43,9 @@ T-15 passes the MOS-only pair gate. Typical-mean process and four-lane
 mismatch runs add partial coverage (DR-0038). The T-15 campaign with
 poly-resistor mismatch beside the MOS passes at all 45 corners and does not
 resolve a resistor term (`sim/mc/records/20261224T014451Z-t15-rmm/`, #524).
-Diode mismatch (#524: the pinned PDK has no per-instance model; T-16's
-resistor-mismatch record is still pending), layout-dependent column skew
+The T-16 campaign with the same sections misses at the same two corners as its
+MOS-only one (`sim/mc/records/20261224T060329Z-t16-rmm/`).
+Diode mismatch (#524: the pinned PDK has no per-instance model), layout-dependent column skew
 (#541) and process sigma off typical mean (#558) remain open. The three statistical questions behind the last gap,
 off-typical sigma, the |`_norm`|·`a` MOS sampling scale and the frozen pmos `muew`, are
 stated in [DR-0039](../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md)
@@ -57,7 +58,12 @@ draws (1,000 per corner) fell within ±30 ps. Using the binding one-sided 95%
 upper bound on σ, the per-corner 7σ window exceeds ±30 ps at two of 45 corners.
 Both are at SS/1.08 V, where the window misses by 2.22 ps at 125 °C and
 1.67 ps at 27 °C.
-The diagnostic point estimates miss by 1.18 ps and 0.68 ps, respectively. See
+The diagnostic point estimates miss by 1.18 ps and 0.68 ps, respectively. The
+T-16 campaign with poly-resistor mismatch beside the MOS
+(`sim/mc/records/20261224T060329Z-t16-rmm/`, #524) also keeps all 45,000 draws
+within ±30 ps and misses at the same two corners, by 2.61 ps and 1.54 ps on
+the bound (1.55 ps and 0.55 ps on the point estimates): the resistor term is
+below the resolution of 1,000 draws per corner and does not change the grade. See
 [the per-corner results](../sim/mc/per_corner.md), DR-0035 and DR-0037. T-13 and T-14 cite
 the 2026-12-10 current-pad records (`sim/mc/records/20261210T000625Z-t13/`, `-t14/`, unloaded TX
 pair, TX on PAD; #447). Both fail the pooled gate as measured (lower bounds 5.97 and 5.30 against 7);
