@@ -3,22 +3,24 @@
 The analog comparisons use the SG13G2 v0.3.0 PDK runset with klt 0.10.9 and
 KLayout 0.30.12. The digital comparison continues to use the curated SG13G2 deck.
 
-## Promoted pad with connected TopMetal2 (2026-12-21, straps 2026-12-24)
+## Promoted pad with connected TopMetal2 (2026-12-21, straps 2026-12-24, receiver pair 2026-12-24)
 
 Each row below reports a strict port match against the committed schematic-derived
-reference on stream `b47a2b92…` (the #609 TopMetal1 power straps over the rails under the
-fixed L1 route, #182; the same counts held on `b5fe8a73…` before either). Device counts are
+reference on stream `1f475279…` (the DR-0042 balanced PMOS pair in `aib_io_rx`, #591, over
+the #609 TopMetal1 power straps under the fixed L1 route, #182; the same counts held on
+`b47a2b92…` and, before the straps and the route, on `b5fe8a73…`, except the two rows the
+pair changes, marked). Device counts are
 after the runset's parallel-device combination. Every external port pairs with its own name.
 The straps carry `VDDIO` and `VSS` texts on `126/25` beside the rails' own on `30/25`; the
 runset reads both as the same net, and no pin count moved.
 
 | Top | Matched devices | Physical diodevdd_2kv | Matched pins |
 |---|---:|---:|---:|
-| aib_io_rx | 15 | 2 | 4 |
+| aib_io_rx | 17 (15 before #591) | 2 | 4 |
 | aib_io_tx | 24 | 2 | 7 |
 | aib_io_rx_clk | 19 | 4 | 6 |
 | aib_io_tx_clk | 47 | 4 | 9 |
-| aib_io_column | 831 | 72 | 77 |
+| aib_io_column | 875 (831 before #591) | 72 | 77 |
 
 The pair and column use the runset's deep mode. It extracts the poly resistors in
 their unit's orientation before composing mirrored instances. Each pair and the
@@ -35,19 +37,30 @@ so the reference builds RX slot i on the TX pad's net and the column names 77 po
 node of its lane. The layout side matches that: `gen_io_column.py` writes no port text on
 those 24 RX pads. The runset's parallel-device combination then merges each lane's two
 VDDIO–pad–VSS `diodevdd_2kv`, so the column has 72 devices of that class where it had 96,
-and 831 devices and 431 nets where it had 879 and 455. `check_runset_reports.py` checks
+and 831 devices and 431 nets where it had 879 and 455 (875 devices since #591 added the
+pair to the 22 data receive slots). `check_runset_reports.py` checks
 the 77 pin pairs by name, the 72 diodes, and the port list itself: `PAD`, `PAD$1` …
 `PAD$23` and no `PAD$24` … `PAD$47`.
 
 Two join negative controls are derived beside the clamp one, each differing from the
 column reference in RX slot 0's pad net only:
 
-| Control | Seeded change | Result on `b47a2b92…` |
+| Control | Seeded change | Result on `1f475279…` (the same on `b47a2b92…`) |
 |---|---|---|
 | `neg/aib_io_column.missing_join.ref.spice` | RX slot 0 on a pad net of its own again, `PAD$24` a port | `mismatch`: `PAD$24` present only on the reference side, `R0ESD_DP1` and `R0ESD_MN1_F0` without a counterpart, `R0ESD_RESD` paired with different terminals |
 | `neg/aib_io_column.swapped_join.ref.spice` | RX slot 0 on lane 1's pad | `mismatch`: `R0ESD_RESD` paired with different terminals; nets `PAD` and `PAD$1` paired with different connectivity |
 
 `check_runset_reports.py` requires both statuses and those markers.
+
+**The DR-0042 receiver pair (#591).** `aib_io_rx` draws two more devices, `Mpp` and `Mpn`
+(`sg13_lv_pmos` 0.75 / 0.25 µm, drains `d1` and `d2`, gates `PADI` and `vrn`, sources VDDIO),
+and the reference built from `design/aib_rx_data.spice` names them `Mpp` / `Mpn`: the cell
+compares 17 / 17 devices, 9 / 9 nets and 4 / 4 pins where it compared 15; no net is added,
+`d1`, `d2`, `PADI`, `vrn` and `VDDIO` all existing. The column compares 875 / 875 devices, the
+44 new PMOS being the pair in each of the 22 data receive slots (D0–D19 and the two spares);
+the clock receive cells draw no pair. The clamp control and both join controls still read
+`mismatch` with the markers above, their reference side now 877 / 876 / 875 devices against
+the layout's 875. Every report binds stream `1f475279…` (klt 0.10.9, KLayout 0.30.12).
 
 Full report replay can differ across runs. On the earlier stream
 (`bb8237d6…`), three consecutive
