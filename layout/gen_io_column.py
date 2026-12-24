@@ -59,6 +59,11 @@ NCOL = 67              # columns 0..66 -> x 1.2 .. 54.0
 ROW_LO, ROW_HI = 3, 66  # routable rows -> y 4.0 .. 54.4
 WIRE = 0.3             # M2/M3 wire width
 VIA = 0.19             # Via1/Via2 size
+LANDING = 0.4          # isolated Via1 landing on M2; M2.d minimum area 0.144 um2
+ENDCAP = 0.06          # M1 beyond the end contact of a stripe; M1.c1 endcap 0.05
+TAP_M1 = 0.31          # bulk-tap Metal1 half-width; M1.c1 endcap 0.05 around 0.17 contact offsets
+PSD_HALO = 0.31        # pSD around a PFET; pSD.i enclosure of the gate 0.30
+LU_TIE_REACH = 20.0    # LU.a: P+Activ inside NWell within 20 um of an nSD-NWell tie
 
 VSS_RAIL_ROW = 1       # rows 0..2
 VDD_RAIL_ROW = 64      # rows 63..65
@@ -318,10 +323,10 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0)
         for k in range(n):
             d.rect("Cont", cx, cy0 + 0.34 * k, cx + 0.16, cy0 + 0.34 * k + 0.16)
         if i % 2 == 0:
-            d.rect("M1", cx, ys - 0.15, cx + 0.16, cy0 + span)
+            d.rect("M1", cx, ys - 0.15, cx + 0.16, r3(cy0 + span + ENDCAP))
             s_x.append(cx)
         else:
-            d.rect("M1", cx, cy0, cx + 0.16, yd + 0.15)
+            d.rect("M1", cx, r3(cy0 - ENDCAP), cx + 0.16, yd + 0.15)
             d_x.append(cx)
     for bus_y, xs, pin in ((ys, s_x, "S"), (yd, d_x, "D")):
         bx0, bx1 = xs[0], xs[-1] + 0.16
@@ -333,7 +338,7 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0)
         ctx.add_term(Term(nets[pin], nodes, f"{name}.{pin}"))
     # Implants and well.
     if kind == "pmos":
-        d.rect("pSD", x0 - 0.18, y0 - 0.18, ax1 + 0.18, y0 + w + 0.18)
+        d.rect("pSD", x0 - PSD_HALO, r3(y0 - PSD_HALO), ax1 + PSD_HALO, r3(y0 + w + PSD_HALO))
     # Gate landing on a grid node left of the device.
     gc = int(math.floor((x0 - 0.9 - OX) / P))
     gr = gate_row if gate_row is not None else row_of((bar_y0 + bar_y1) / 2)
@@ -349,15 +354,27 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0)
     tc = int(math.ceil((ax1 + 0.9 + 0.39 - OX) / P))
     tr = row_of(y0 + w / 2)
     txx, tyy = gx(tc), gy(tr)
-    d.rect_c("Activ", txx, tyy, 0.39)
-    for dx in (-0.17, 0.17):
-        for dy in (-0.17, 0.17):
-            d.rect_c("Cont", txx + dx, tyy + dy, 0.08)
-    d.rect_c("M1", txx, tyy, 0.25)
+
+    def tap(cx):
+        d.rect_c("Activ", cx, tyy, 0.39)
+        for dx in (-0.17, 0.17):
+            for dy in (-0.17, 0.17):
+                d.rect_c("Cont", cx + dx, tyy + dy, 0.08)
+        d.rect_c("M1", cx, tyy, TAP_M1)
+
+    tap(txx)
     if kind == "pmos":
         wx0, wx1 = x0 - 0.31, txx + 0.39 + 0.31
         wy0 = min(y0 - 0.31, tyy - 0.39 - 0.31)
         wy1 = max(y0 + w + 0.31, tyy + 0.39 + 0.31)
+        if txx - 0.39 - x0 > LU_TIE_REACH - 2.0:
+            # LU.a: the far end of a wide device is beyond the reach of the right-hand tie,
+            # so it gets a second one on the gate-landing column.
+            assert tr != gr, ("left bulk tap lands on the gate landing", name)
+            tap(gxx)
+            # Each tap needs its own route; nodes in a single Term are alternatives.
+            ctx.add_term(Term("VDDIO", [(gc, tr)], f"{name}.B_left"))
+            wx0 = min(wx0, gxx - 0.39 - 0.31)
         d.rect("NWell", wx0, wy0, wx1, wy1)
         # These are ordinary ohmic body ties. A PDK "well" text marks a separate ntap1 device.
         ctx.add_term(Term("VDDIO", [(tc, tr)], f"{name}.B"))
@@ -546,12 +563,12 @@ class Router:
                     d.rect(lay, x - WIRE / 2, y - WIRE / 2, gx(c + dc) + WIRE / 2, gy(r + dr) + WIRE / 2)
             if (1 - L, c, r) in keys and self.owner[(1 - L, c, r)] == net and L == 0:
                 d.rect_c("V2", x, y, VIA / 2)
-                d.rect_c("M2", x, y, WIRE / 2)
+                d.rect_c("M2", x, y, LANDING / 2)
                 d.rect_c("M3", x, y, WIRE / 2)
         for (c, r), net in self.used_via1.items():
             x, y = gx(c), gy(r)
             d.rect_c("V1", x, y, VIA / 2)
-            d.rect_c("M2", x, y, WIRE / 2)
+            d.rect_c("M2", x, y, LANDING / 2)
 
 
 # --------------------------------------------------------------------------
