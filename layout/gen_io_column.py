@@ -1060,18 +1060,19 @@ def check_l1_plan(width, lanes):
     assert max(lengths) == min(lengths), ("L1 lanes differ in drawn length", lengths)
     squares = lengths[0] / width
     assert abs(squares - L1_SQUARES) < 0.01 * L1_SQUARES, ("L1 squares", squares)
+    s = int(round(L1_S * 1000))
     grid = {}
     for i, lane in enumerate(lanes):
         for x0, y0, x1, y1 in lane_rects(lane, width):
             assert x1 > x0 and y1 > y0
-            for gx_ in range(x0 // 20000, x1 // 20000 + 1):
-                for gy_ in range(y0 // 20000, y1 // 20000 + 1):
+            for gx_ in range((x0 - s) // 20000, (x1 + s) // 20000 + 1):
+                for gy_ in range((y0 - s) // 20000, (y1 + s) // 20000 + 1):
                     grid.setdefault((gx_, gy_), []).append((i, x0, y0, x1, y1))
     for cells in grid.values():
         for ii, (i, ax0, ay0, ax1, ay1) in enumerate(cells):
             for j, bx0, by0, bx1, by1 in cells[ii + 1:]:
                 if i != j:
-                    assert max(ax0 - bx1, bx0 - ax1, ay0 - by1, by0 - ay1) >= int(round(L1_S * 1000)) - 1, \
+                    assert max(ax0 - bx1, bx0 - ax1, ay0 - by1, by0 - ay1) >= s - 1, \
                         ("L1 lanes too close", i, j)
     return lengths[0] / width
 
