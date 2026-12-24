@@ -1,0 +1,234 @@
+{
+ "kind": "local single-corner probes, nominal devices (non-mismatch sections), no Monte Carlo; sim/mc/t16-diag/stage_probe.py, one ngspice -b per corner",
+ "ngspice": "47",
+ "pdk_release_tag": "v0.3.0",
+ "bench": "sim/mc/tb_t16.cir with stage probes",
+ "design_commit_base": "origin/main fa9b566",
+ "note": "8 of the 45 PVT-FULL corners read by hand on the dispatch host while the batch fleet refused the 45-corner request (batch_no_capacity); not a record",
+ "corners": {
+  "ff/1.08V/125C": {
+   "skew_ps": -2.05,
+   "data_rise": {
+    "din": 0.0,
+    "gp": 75.5,
+    "gn": 78.38,
+    "drain": 155.43,
+    "tx_pad": 169.81,
+    "rx_pad": 174.71
+   },
+   "clk_rise": {
+    "din": 0.0,
+    "gp": 75.51,
+    "gn": 78.38,
+    "drain": 155.55,
+    "tx_pad": 169.98,
+    "rx_pad": 174.83
+   },
+   "clk_fall": {
+    "din": 0.0,
+    "gp": 98.51,
+    "gn": 57.0,
+    "drain": 166.94,
+    "tx_pad": 166.2,
+    "rx_pad": 170.03
+   },
+   "csig_zero": 172.66
+  },
+  "ff/1.08V/-40C": {
+   "skew_ps": -3.0,
+   "data_rise": {
+    "din": 0.0,
+    "gp": 72.94,
+    "gn": 78.21,
+    "drain": 154.26,
+    "tx_pad": 169.24,
+    "rx_pad": 173.14
+   },
+   "clk_rise": {
+    "din": 0.0,
+    "gp": 72.94,
+    "gn": 78.21,
+    "drain": 154.36,
+    "tx_pad": 169.43,
+    "rx_pad": 173.24
+   },
+   "clk_fall": {
+    "din": 0.0,
+    "gp": 101.01,
+    "gn": 61.7,
+    "drain": 165.62,
+    "tx_pad": 164.95,
+    "rx_pad": 166.03
+   },
+   "csig_zero": 170.14
+  },
+  "fs/1.08V/27C": {
+   "skew_ps": 2.72,
+   "data_rise": {
+    "din": 0.0,
+    "gp": 72.81,
+    "gn": 81.35,
+    "drain": 182.46,
+    "tx_pad": 197.71,
+    "rx_pad": 203.65
+   },
+   "clk_rise": {
+    "din": 0.0,
+    "gp": 72.81,
+    "gn": 81.35,
+    "drain": 182.64,
+    "tx_pad": 197.93,
+    "rx_pad": 203.81
+   },
+   "clk_fall": {
+    "din": 0.0,
+    "gp": 133.06,
+    "gn": 82.49,
+    "drain": 203.9,
+    "tx_pad": 203.13,
+    "rx_pad": 208.95
+   },
+   "csig_zero": 206.37
+  },
+  "sf/1.08V/-40C": {
+   "skew_ps": -0.99,
+   "data_rise": {
+    "din": 0.0,
+    "gp": 89.24,
+    "gn": 98.03,
+    "drain": 187.59,
+    "tx_pad": 203.54,
+    "rx_pad": 208.91
+   },
+   "clk_rise": {
+    "din": 0.0,
+    "gp": 89.24,
+    "gn": 98.04,
+    "drain": 187.72,
+    "tx_pad": 203.75,
+    "rx_pad": 209.06
+   },
+   "clk_fall": {
+    "din": 0.0,
+    "gp": 107.97,
+    "gn": 67.56,
+    "drain": 198.76,
+    "tx_pad": 198.03,
+    "rx_pad": 206.52
+   },
+   "csig_zero": 207.92
+  },
+  "ss/1.08V/125C": {
+   "skew_ps": 4.12,
+   "data_rise": {
+    "din": 0.0,
+    "gp": 92.31,
+    "gn": 104.88,
+    "drain": 223.39,
+    "tx_pad": 240.07,
+    "rx_pad": 244.98
+   },
+   "clk_rise": {
+    "din": 0.0,
+    "gp": 92.31,
+    "gn": 104.89,
+    "drain": 223.59,
+    "tx_pad": 240.3,
+    "rx_pad": 245.19
+   },
+   "clk_fall": {
+    "din": 0.0,
+    "gp": 140.78,
+    "gn": 86.59,
+    "drain": 249.04,
+    "tx_pad": 248.26,
+    "rx_pad": 253.46
+   },
+   "csig_zero": 249.1
+  },
+  "ss/1.08V/27C": {
+   "skew_ps": 4.8,
+   "data_rise": {
+    "din": 0.0,
+    "gp": 89.71,
+    "gn": 103.14,
+    "drain": 221.33,
+    "tx_pad": 238.16,
+    "rx_pad": 243.17
+   },
+   "clk_rise": {
+    "din": 0.0,
+    "gp": 89.71,
+    "gn": 103.14,
+    "drain": 221.53,
+    "tx_pad": 238.41,
+    "rx_pad": 243.38
+   },
+   "clk_fall": {
+    "din": 0.0,
+    "gp": 142.33,
+    "gn": 90.12,
+    "drain": 248.21,
+    "tx_pad": 247.43,
+    "rx_pad": 252.8
+   },
+   "csig_zero": 247.97
+  },
+  "ss/1.08V/-40C": {
+   "skew_ps": 3.83,
+   "data_rise": {
+    "din": 0.0,
+    "gp": 90.91,
+    "gn": 104.32,
+    "drain": 221.67,
+    "tx_pad": 238.57,
+    "rx_pad": 243.72
+   },
+   "clk_rise": {
+    "din": 0.0,
+    "gp": 90.91,
+    "gn": 104.32,
+    "drain": 221.87,
+    "tx_pad": 238.83,
+    "rx_pad": 243.93
+   },
+   "clk_fall": {
+    "din": 0.0,
+    "gp": 137.88,
+    "gn": 89.53,
+    "drain": 246.93,
+    "tx_pad": 246.15,
+    "rx_pad": 251.42
+   },
+   "csig_zero": 247.55
+  },
+  "tt/1.2V/27C": {
+   "skew_ps": 1.19,
+   "data_rise": {
+    "din": 0.0,
+    "gp": 67.75,
+    "gn": 76.08,
+    "drain": 147.41,
+    "tx_pad": 163.23,
+    "rx_pad": 165.99
+   },
+   "clk_rise": {
+    "din": 0.0,
+    "gp": 67.75,
+    "gn": 76.08,
+    "drain": 147.5,
+    "tx_pad": 163.42,
+    "rx_pad": 166.1
+   },
+   "clk_fall": {
+    "din": 0.0,
+    "gp": 104.92,
+    "gn": 61.73,
+    "drain": 166.56,
+    "tx_pad": 165.82,
+    "rx_pad": 168.46
+   },
+   "csig_zero": 167.18
+  }
+ }
+}

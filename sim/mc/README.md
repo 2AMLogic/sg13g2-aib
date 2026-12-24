@@ -107,6 +107,27 @@ per-instance model in PDK v0.3.0, so the pad clamps vary at the corner only), an
 the resistor term on the T-13 / T-14 TX benches and the four-lane bench is not
 measured.
 
+## T-16 diagnosis (#609)
+
+[t16-diag/](t16-diag/README.md) is the diagnosis of the two T-16 misses, and changes
+nothing under `design/`, this bench or the spec. The graded delay runs from the data lane's
+**rising** RX-pad crossing to the clock pair's differential crossing, which is the midpoint
+of a rising and a **falling** pad, so the skew is half the driver's fall-minus-rise
+difference at the RX pad: 7.5 to 9.4 ps at `ss/1.08V`, where the falling edge is late on
+every corner because `aib_tx_data` turns its output NMOS on 39 to 54 ps before it turns
+the output PMOS off (GP rises through one 4 um PMOS into the 54-finger `XMp` gate). The
+nominal skew equals the records' MC mean to 0.25 ps, so the mean is a circuit property;
+the receiver-loading difference between the two lane types is 0.1 to 0.2 ps. With the
+recorded sigmas the 7σ bound leaves |mean| <= 0.7 ps at `ss/1.080V/125C` and 3.6 ps at
+`ff/1.080V/125C`, and the mean's corner spread (+4.8 to -3.1 ps) is wider than the two
+windows allow together, so no re-centring closes both sides: the single-lever resizes
+screened there (NAND pull-up 1.5x to 3x, output NMOS 16u and 30u) bring SS inside, or to
+within 0.9 ps of it, and push FF/SF out by 0.3 to 6 ps, and widening the whole predriver
+exposes the output pair's own mismatch (+13 to +37 ps). The sigma's device-group attribution and the candidates'
+Monte Carlo readings are three fleet requests in that directory, refused for fleet
+capacity on 2026-12-24 (`batch_no_capacity`, 2am#9936); the local probes there are
+single-corner nominal readings, not records. The row's status is unchanged.
+
 ## Method
 
 `gen_mc.py` writes one nominal and one negative-control `klt sim` request per row, the
