@@ -28,8 +28,9 @@ leg is recorded under item 7, and T-24 awaits the clock-pin sweep.
 For `6.analog`, T-10 passes and T-19 fails. On December 5, the T-15 and T-16
 controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`. The 10:32Z replacement
 controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
-draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate with gaps for
-resistor and diode mismatch (#524), extracted column skew (#541) and
+draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate, also with
+poly-resistor mismatch beside the MOS mismatch (#524; `sim/mc/records/20261224T014451Z-t15-rmm/`), with gaps for
+diode mismatch (no per-instance model in the pinned PDK, #524), extracted column skew (#541) and
 off-typical process statistics (DR-0038 and DR-0039, #558). With 1,000 draws
 per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
 corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C.
