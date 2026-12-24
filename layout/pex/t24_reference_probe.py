@@ -5,18 +5,33 @@ The deck's ground capacitors hang off a synthesized substrate net, `vsubs`, whic
 extraction ties to ground through 1e12 ohm: a DC reference, not an AC one. The pin
 capacitance an AC analysis reads on an extracted netlist therefore depends on what else
 shares `vsubs`. Another instance of the extracted cell in the same bench, with a pad of its
-own at AC ground, returns part of the measured pad's capacitance to ground. The committed
-T-24 benches hold two RX instances and three TX instances, and neither states a substrate tie.
+own at AC ground, returns part of the measured pad's capacitance to ground. `vsubs` is
+SPICE-global, so one card in the bench, `Vvsubs vsubs 0 DC 0`, holds it for every instance:
+that is the committed T-24 benches' reference (#551, layout/pex/README.md, "Substrate
+reference"), and the column-skew bench's.
 
 For each leg this extracts the committed stream once (the single-top arguments
 `benches/extraction.json` gives, through `extraction_args.py` as `run_pex.sh` has them),
-then runs the same netlist at tt / 1.200 V / 27 C in four benches and prints the pin
+then runs the same netlist at tt / 1.200 V / 27 C in five benches and prints the pin
 capacitance each reads, with the share that flows through the measured pad's own ground
-capacitor `CPAD`: the committed bench as recorded; the pin sub-bench alone; the pin sub-bench
-with `vsubs` held at 0 V AC; and the pin sub-bench alone with `CPAD` deleted. The first row
-equals the record's extracted value at that corner, which is what says the probe runs the
-netlist the fleet ran. It is a diagnostic for reading `layout/pex/README.md`, not a record:
-one extraction per leg, one corner, local ngspice.
+capacitor `CPAD`. The bodies are the committed bench's: as committed, and with its `vsubs`
+card deleted so that the extraction's 1e12 ohm tie alone holds the net. So the cases are
+
+  1. the committed bench as committed -- the record's value at that corner, which is what
+     says the probe runs the netlist and the bench the fleet ran;
+  2. the pin sub-bench alone, as committed -- the hysteresis instance removed. Under the
+     committed reference it reads row 1: the reading is the pin's, not the bench's;
+  3. the committed bench, tie deleted -- the floating substrate the archived campaigns
+     (`records/20261213T160125Z/`) were recorded with: part of the pad's capacitance
+     returns through the other instance's pad;
+  4. the pin sub-bench alone, tie deleted -- the floating substrate of a single instance;
+  5. the pin sub-bench alone, as committed, with `CPAD` deleted -- the pin behind the pad's
+     own capacitor, with the substrate returned.
+
+The tie is the bench's card and nothing else puts a source on `vsubs`: the netlist is
+never rewritten to hold it, so no deck carries two sources across one net. It is a
+diagnostic for reading `layout/pex/README.md`, not a record: one extraction per leg, one
+corner, local ngspice.
 
 The pin capacitance is the committed T-24 measurement: the single-point AC sweep and the
 current-to-femtofarad conversion, for the pad's own current and for the share through the
@@ -47,10 +62,15 @@ PDK_ROOT = Path(os.environ.get("PDK_ROOT", ""))
 MEASURED = {"aib_io_rx": "Xrx_p", "aib_io_tx": "Xtx_p"}
 SPLIT = {"aib_io_rx": "* -- hysteresis", "aib_io_tx": "* -- tristated pin"}
 PIN_FIRST = {"aib_io_rx": True, "aib_io_tx": False}
-CASES = (("committed bench", "as recorded", False, False),
-         ("pin sub-bench alone", "floating", False, False),
-         ("pin sub-bench alone", "0 V AC", True, False),
-         ("pin sub-bench alone, `CPAD` deleted", "floating", False, True))
+# The extraction's own reference, one shunt per top inside its `.SUBCKT`
+# (`klt pex --help`, `--substrate-tie-ohms`): what holds `vsubs` in a released case.
+DC_TIE = "Rvsubs_dctie vsubs 0 1e+12"
+# (body, the bench's `vsubs` card kept, `CPAD` deleted)
+CASES = (("committed bench", True, False),
+         ("pin sub-bench alone", True, False),
+         ("committed bench", False, False),
+         ("pin sub-bench alone", False, False),
+         ("pin sub-bench alone", True, True))
 BIASES = (0, 0.5, 1)
 
 
@@ -65,15 +85,24 @@ def extract(top: str, out: Path, ex: dict) -> Path:
     return netlist
 
 
-def netlist_text(src: str, top: str, tie: bool, nocap: bool) -> str:
-    """The netlist with `vsubs` tied or not, and a sense source in, or instead of, `CPAD`."""
+def netlist_text(src: str, top: str, nocap: bool) -> str:
+    """The netlist as extracted, with a sense source in, or instead of, `CPAD`."""
     text = src.replace("CPAD PAD vsubs ", "CPAD cps vsubs ").replace(
         f".ENDS {top}", f"Vsense PAD cps dc 0\n.ENDS {top}")
     if nocap:
         text = re.sub(r"CPAD cps vsubs [^\n]+\n", "", text)
-    if tie:
-        text = text.replace("Rvsubs_dctie vsubs 0 1e+12", "Vsub vsubs 0 dc 0")
     return text
+
+
+def holds_vsubs(text: str) -> list:
+    """The cards of `text` that put a voltage source across `vsubs` (`V<name> vsubs ...`)."""
+    return [ln.strip() for ln in text.splitlines()
+            if len(ln.split()) > 1 and ln.split()[0][0] in "Vv" and ln.split()[1] == "vsubs"]
+
+
+def release(body: str) -> str:
+    """`body` with its `vsubs` cards deleted: the extraction's 1e12 ohm tie alone holds the net."""
+    return "\n".join(ln for ln in body.splitlines() if ln.strip() not in holds_vsubs(body))
 
 
 def benches(top: str) -> dict:
@@ -84,6 +113,20 @@ def benches(top: str) -> dict:
     pin, _, other = text.partition(SPLIT[top])
     alone = pin if PIN_FIRST[top] else other
     return {"committed bench": text.strip(), "pin sub-bench alone": alone.strip()}
+
+
+def case_name(bench: str, tied: bool, nocap: bool) -> str:
+    return bench + ("" if tied else ", tie deleted") + (", `CPAD` deleted" if nocap else "")
+
+
+def cases(top: str, src: str, bodies: dict) -> list:
+    """One (name, `vsubs` reference, netlist text, body, `CPAD` deleted) per CASE of leg `top`."""
+    out = []
+    for bench, tied, nocap in CASES:
+        body = bodies[bench] if tied else release(bodies[bench])
+        out.append((case_name(bench, tied, nocap), "0 V AC" if holds_vsubs(body) else "floating",
+                    netlist_text(src, top, nocap), body, nocap))
+    return out
 
 
 def simulate(work: Path, net: Path, body: str, top: str, vpf: float) -> dict:
@@ -125,19 +168,17 @@ def main() -> int:
                   "pin capacitance in fF at pad = 0 / VDDIO / 2 / VDDIO")
             print("| Bench | `vsubs` | Pin capacitance | Through the measured pad's `CPAD` |")
             print("|---|---|---|---|")
-            bodies = benches(top)
-            for bench, how, tie, nocap in CASES:
+            for name, how, net_text, body, nocap in cases(top, src.read_text(), benches(top)):
                 net = work / "net.cir"
-                net.write_text(netlist_text(src.read_text(), top, tie, nocap))
-                body = bodies[bench.split(",")[0]]
+                net.write_text(net_text)
                 rows = [simulate(work, net, body, top, vpf) for vpf in BIASES]
                 failed = next((r for r in rows if r["error"]), None)
                 if failed:
-                    print(f"| {bench} | {how} | did not solve: {failed['error']} | — |")
+                    print(f"| {name} | {how} | did not solve: {failed['error']} | — |")
                     continue
                 total = " / ".join(f"{r['ctot']:.2f}" for r in rows)
                 share = "—" if nocap else " / ".join(f"{abs(r['cpad']):.2f}" for r in rows)
-                print(f"| {bench} | {how} | {total} | {share} |")
+                print(f"| {name} | {how} | {total} | {share} |")
     return 0
 
 

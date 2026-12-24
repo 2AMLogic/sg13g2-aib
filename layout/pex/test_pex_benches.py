@@ -31,6 +31,11 @@ LINK_RECORD = "20261213T161444Z"        # the link legs' 45-corner delta campaig
 EXTRACT_RECORD = "20261123T093102Z"     # the four drawn cells, extraction only
 PREV_DELTA_RECORD = "20261210T210852Z"  # the pin-leg campaign on the pre-#552 stream: history
 PREV_LINK_RECORD = "20261213T064802Z"   # the link-leg campaign on the pre-#552 stream: history
+TIED_PROBE_RECORD = "20261224T022845Z"  # the pin legs with the substrate tied, one corner (#551)
+# The stream that probe measured and its extraction record. #609 moved the shipped stream
+# afterwards, so the probe is held to these and not to the current GDS.
+TIED_PROBE_GDS = "sha256:b5fe8a73b8caffde1533fafa50be36a67518431424c3d4e9f3f4fcbc767af829"
+TIED_PROBE_EXTRACTION = "20261221T211917Z"
 
 FAILURES = []
 
@@ -129,14 +134,16 @@ def _cards_carried(cards: list, bench: str, unresolved=()) -> tuple:
     return not missing, f"missing: {missing}"
 
 
-def _probe_controls(top: str) -> list:
-    sample = (
-        f".SUBCKT {top} PAD\n"
-        "CPAD PAD vsubs 90f\n"
-        "Rvsubs_dctie vsubs 0 1e+12\n"
-        f".ENDS {top}\n"
-    )
-    bodies = probe.benches(top)
+PROBE_SAMPLE = "CPAD PAD vsubs 90f\n" + probe.DC_TIE + "\n"
+
+
+def _probe_sample(top: str) -> str:
+    return f".SUBCKT {top} PAD\n" + PROBE_SAMPLE + f".ENDS {top}\n"
+
+
+def _probe_controls(top: str) -> tuple:
+    """The control blocks of every CASE x bias deck of leg `top`, and those decks."""
+    decks = probe.cases(top, _probe_sample(top), probe.benches(top))
     controls = []
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -150,12 +157,11 @@ def _probe_controls(top: str) -> list:
             return subprocess.CompletedProcess(cmd, 0, "ctot = 1.0\ncpad = 0.5\n", "")
 
         with mock.patch.object(probe.subprocess, "run", side_effect=fake_run):
-            for bench_name, _how, tie, nocap in probe.CASES:
-                net.write_text(probe.netlist_text(sample, top, tie, nocap))
-                body = bodies[bench_name.split(",")[0]]
+            for _name, _how, net_text, body, _nocap in decks:
+                net.write_text(net_text)
                 for vpf in probe.BIASES:
                     probe.simulate(work, net, body, top, vpf)
-    return controls
+    return controls, decks
 
 
 def main() -> int:
@@ -232,6 +238,23 @@ def main() -> int:
             missing = [k for k in s["alter"] if k.split(".")[0] not in defined]
             check(f"{top}: step {s['name']} alters only defined sources",
                   not missing, f"missing {missing}")
+
+        # 9b. The substrate reference (#551). The extraction returns its ground
+        #     capacitors through the SPICE-global `vsubs`, whose 1e12 ohm tie is
+        #     a DC reference only, so a bench that holds it nowhere reads a pin
+        #     capacitance that returns through its other instances' pads. A leg
+        #     that reads T-24 holds it at bench VSS with exactly one card; no
+        #     bench states another card on `vsubs`.
+        ties = g.substrate_ties(bench)
+        reads_t24 = "T-24" in g.LEGS[top]["rows"]
+        check(f"{top}: at most one substrate tie, the canonical card",
+              len(ties) <= 1 and set(ties) <= {g.SUBSTRATE_TIE}, str(ties))
+        if reads_t24:
+            check(f"{top}: the T-24 leg holds vsubs at bench VSS with exactly one card",
+                  ties == [g.SUBSTRATE_TIE], str(ties))
+        others = [ln for ln in bench.splitlines() if "vsubs" in ln.split()
+                  and not ln.strip().startswith("*") and ln.strip() not in ties]
+        check(f"{top}: vsubs is named by the substrate tie alone", not others, str(others))
 
         # 10. The corner grid is item 5's PVT-FULL, not a narrowed one: the
         #     committed request is the campaign, and run_pex.sh narrows a copy.
@@ -558,8 +581,9 @@ def main() -> int:
               and all(s["analysis"] == ac
                       and [m["expr"] for m in s["measurements"]] == [ctot]
                       for s in cap_steps.values()))
-        controls = _probe_controls(top)
-        check(f"t24_reference_probe {top}: emits shared cap_ac across all 12 case/bias decks",
+        controls, decks = _probe_controls(top)
+        check(f"t24_reference_probe {top}: emits shared cap_ac across all "
+              f"{len(probe.CASES) * len(probe.BIASES)} case/bias decks",
               len(controls) == len(probe.CASES) * len(probe.BIASES)
               and all(ac_cmd in ctrl
                       and f"let ctot = {ctot}" in ctrl
@@ -569,7 +593,7 @@ def main() -> int:
             ac400, ctot400 = g.gen_common.cap_ac("vacp")
             _, cpad400 = g.gen_common.cap_ac(f"v.{probe.MEASURED[top].lower()}.vsense")
             ac400_cmd = f"{ac400['kind']} {ac400['args']}"
-            controls400 = _probe_controls(top)
+            controls400 = _probe_controls(top)[0]
         check(f"t24_reference_probe {top}: follows CAP_AC_MHZ=400 in sweep and both conversions",
               len(controls400) == len(probe.CASES) * len(probe.BIASES)
               and all(ac400_cmd in ctrl
@@ -578,6 +602,120 @@ def main() -> int:
                       and not any("500meg" in ln or "500e6" in ln for ln in ctrl)
                       for ctrl in controls400),
               f"expected {ac400_cmd!r} and 400e6 in both expressions")
+
+        # The substrate reference, probed (#551). The committed bodies each hold
+        # `vsubs` with the bench's one card, the pin sub-bench alone included; a
+        # released case is the committed body minus that card and nothing else,
+        # the extraction's own DC tie untouched; the floating and the tied cases
+        # are distinct; and no deck -- netlist and bench together -- puts a
+        # second source across `vsubs`.
+        bodies = probe.benches(top)
+        held = {name: probe.holds_vsubs(body) for name, body in bodies.items()}
+        check(f"t24_reference_probe {top}: the committed bench and its pin sub-bench alone "
+              "hold vsubs with the bench's one card",
+              held == {name: [g.SUBSTRATE_TIE] for name in bodies}, str(held))
+        floating = [d for d in decks if d[1] == "floating"]
+        tied = [d for d in decks if d[1] == "0 V AC"]
+        check(f"t24_reference_probe {top}: a distinct floating case and a distinct tied case",
+              len(floating) + len(tied) == len(decks) and floating and tied
+              and not ({d[0] for d in floating} & {d[0] for d in tied})
+              and all(not probe.holds_vsubs(d[3]) and probe.DC_TIE in d[2] for d in floating)
+              and all(probe.holds_vsubs(d[3]) == [g.SUBSTRATE_TIE] for d in tied),
+              str([(d[0], d[1]) for d in decks]))
+        across = [len(probe.holds_vsubs(d[2])) + len(probe.holds_vsubs(d[3])) for d in decks]
+        check(f"t24_reference_probe {top}: no deck puts two sources across vsubs",
+              max(across) <= 1, f"sources on vsubs per deck: {across}")
+        committed = bodies["committed bench"]
+        expected = "\n".join(ln for ln in committed.splitlines() if ln.strip() != g.SUBSTRATE_TIE)
+        check(f"t24_reference_probe {top}: a released body is the committed body minus its tie card",
+              g.SUBSTRATE_TIE in committed and probe.release(committed) == expected
+              and probe.release(expected) == expected and expected != committed)
+        check(f"t24_reference_probe {top}: every case is a committed body, as committed or released",
+              [d[3] for d in decks] == [bodies[b] if t else probe.release(bodies[b])
+                                        for b, t, _ in probe.CASES])
+        check(f"t24_reference_probe {top}: the netlist is never rewritten to hold vsubs",
+              all(probe.holds_vsubs(d[2]) == [] and probe.DC_TIE in d[2]
+                  and "Vsense PAD cps dc 0" in d[2] for d in decks)
+              and all(("CPAD cps vsubs" in d[2]) == (not d[4]) for d in decks))
+        check("t24_reference_probe: a netlist-level hold beside the committed bench's card "
+              "is two sources on vsubs, which the case list never builds",
+              len(probe.holds_vsubs(_probe_sample(top).replace(probe.DC_TIE, "Vsub vsubs 0 dc 0")))
+              + len(probe.holds_vsubs(bodies["committed bench"])) == 2
+              and "Vsub vsubs" not in "".join(d[2] for d in decks))
+
+    # The generator refuses a T-24 bench whose reference is missing, doubled or
+    # biased, so the card cannot be edited away by hand.
+    for top in ("aib_io_tx", "aib_io_rx"):
+        body = g.LEGS[top]["body"]
+        for broken, why in ((body.replace(g.SUBSTRATE_TIE + "\n", ""), "no tie"),
+                            (body + g.SUBSTRATE_TIE + "\n", "two ties"),
+                            (body.replace(g.SUBSTRATE_TIE, "Vvsubs vsubs 0 DC 0.1"), "a biased hold"),
+                            (body.replace(g.SUBSTRATE_TIE, "Vvsubs vsubs vddio DC 0"),
+                             "a hold on the supply")):
+            with mock.patch.dict(g.LEGS, {top: {**g.LEGS[top], "body": broken}}):
+                try:
+                    g.bench_text(top)
+                    refused = ""
+                except SystemExit as e:
+                    refused = str(e)
+            check(f"{top}: a T-24 bench with {why} is refused at generation",
+                  "substrate tie cards" in refused, refused or "no SystemExit")
+
+    # 13b. The record of the tied benches (#551) and what is said beside its number. The
+    #      probe record is complete, on the stream it names (before #609's rail straps), taken
+    #      with the committed benches and on that stream's extraction record's netlists; its data RX T-24 readings are
+    #      graded against the bound, so a reading from the deck that extracts no ESD diode
+    #      is never recorded as a pass; and the README quotes that record's values with both
+    #      limits stated next to them.
+    tied = HERE / "records" / TIED_PROBE_RECORD
+    meta = json.loads((tied / "record.json").read_text())
+    variants = ("named", "envbackend")
+    check(f"{TIED_PROBE_RECORD}: a pin-leg probe record under the pinned grader, on the stream it measured",
+          meta["record"] == "pex" and meta["mode"] == "probe" and meta["legs"] == "pins"
+          and meta["klt_version"] == (ROOT / "signoff/KLT_VERSION").read_text().strip()
+          and meta["layout_sha256"] == TIED_PROBE_GDS.removeprefix("sha256:")
+          and meta["reports"] == sorted(f"{t}.{v}.pex.report.json"
+                                        for t in g.LEGS for v in variants), str(meta["reports"]))
+    for top in g.LEGS:
+        check(f"{TIED_PROBE_RECORD}: {top} ran the committed bench, its substrate reference included",
+              (tied / f"tb_dc_static_{top}.cir").read_text()
+              == (HERE / f"benches/tb_dc_static_{top}.cir").read_text())
+        pinned = json.loads((HERE / "records" / TIED_PROBE_EXTRACTION / f"{top}.extract.report.json")
+                            .read_text())["extraction"]["netlist_sha256"]
+        for v in variants:
+            report = json.loads((tied / f"{top}.{v}.pex.report.json").read_text())
+            names = report["testbenches"][0]["measurement_names"]
+            check(f"{TIED_PROBE_RECORD} {top}.{v}: one corner, every row measured, none errored, "
+                  "on the measured stream, on its extraction's netlist",
+                  report["corner_count"] == 1 and len(report["delta"]) == len(names)
+                  and report["errored"] == 0 and report["unfinished"] == []
+                  and report["body_bias"]["status"] == "biased"
+                  and report["provenance"]["input"]["content_hash"] == TIED_PROBE_GDS
+                  and report["extraction"]["netlist_sha256"] == pinned,
+                  f"{report['corner_count']} corners, {report['errored']} errored, "
+                  f"{report['unfinished']}")
+    rx_req = json.loads((HERE / "benches/request_dc_static_aib_io_rx.json").read_text())
+    bound = {m["name"]: m["limits"]["max"] for s in rx_req["analysis_steps"] for m in s["measurements"]
+             if (m.get("limits") or {}).get("max") is not None}
+    rx = json.loads((tied / "aib_io_rx.named.pex.report.json").read_text())
+    t24 = [d for d in rx["delta"] if dt.key_of(d["spec_row"])[1] == "t24_cpin_ff"]
+
+    def graded(d: dict, side: str) -> bool:
+        return d[f"{side}_value"] is not None and d[f"{side}_status"] == (
+            "fail" if d[f"{side}_value"] > bound[dt.key_of(d["spec_row"])[1]] else "pass")
+
+    check(f"{TIED_PROBE_RECORD}: data RX T-24 at all three biases, each side graded against the bound",
+          len(t24) == 3 and {d["spec_row"].split(".")[0] for d in t24} == {s for s, _ in dt.BIAS}
+          and all(graded(d, "schematic") and graded(d, "extracted") for d in t24),
+          str([(d["spec_row"], d["extracted_value"], d["extracted_status"]) for d in t24]))
+    quoted = " / ".join(f"{d['extracted_value']:.2f}" for d in t24)
+    section = text.split("## Substrate reference of the T-24 benches", 1)
+    section = section[1].split("\n## ", 1)[0] if len(section) == 2 else ""
+    check(f"README: the substrate-reference section quotes {TIED_PROBE_RECORD}'s data RX T-24 reading",
+          f"| committed bench | 0 V AC | {quoted} |" in section, quoted)
+    check("README: both limits of the T-24 number are stated beside it -- no ESD diode extracted, "
+          "unshielded per-layer pad-stack sum",
+          "ESD diode" in section and "unshielded" in section and TIED_PROBE_RECORD in section)
 
     # 14. One translation of benches/extraction.json into `klt pex`'s arguments
     #     (extraction_args.py): a single top's, and every single-top caller on it

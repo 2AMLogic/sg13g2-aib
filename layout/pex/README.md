@@ -6,6 +6,97 @@ accepts only one evidence kind for it — a `klt pex` JSON report — and reject
 citation of any other kind, because a clean DRC or a pre-layout schematic sim says nothing
 about post-layout behaviour.
 
+## Substrate reference of the T-24 benches
+
+The data TX and data RX pin benches hold the extracted substrate at bench VSS with one card,
+`Vvsubs vsubs 0 DC 0`. `gen_pex_benches.py` writes it into the sub-bench that reads the
+capacitance and refuses a T-24 bench whose card is missing, doubled or biased;
+`test_pex_benches.py` pins it (#551). The clock TX bench reads no capacitor and states none.
+The column-skew bench has carried the same card since it was written.
+
+**Why VSS is the physical return.** The deck charges every net's own area and perimeter to the
+substrate and returns all of it through one synthesized, SPICE-global net, `vsubs`
+(`.GLOBAL vsubs`), which it ties to ground through 1e12 Ω. In the die the substrate is tied
+to VSS through its contacts, so that is where those capacitors return. The 1e12 Ω tie is not
+that return: at the 500 MHz measurement point it is an open circuit beside the 3.2 kΩ of a
+100 fF capacitor, and it is there so the DC solve has a reference (`klt pex --help`,
+`--substrate-tie-ohms`: "substrate floating in transient; DC reference only"). Left at that,
+`vsubs` moves with the stimulus and the pad's current returns through whatever else on
+`vsubs` reaches AC ground. In a bench of two instances that is the other instance's pad
+capacitor, in series with the measured pad's own: the reading follows the bench.
+
+The probe says the reference, not the layout, moved the number. It was recorded before #609
+strapped the rails, on the stream that was then current
+(`t24_reference_probe.py`, stream `b5fe8a73…`, `tt / 1.200 V / 27 C`, RX pin in fF at pad =
+0 / VDDIO / 2 / VDDIO):
+
+| Bench | `vsubs` | Pin capacitance | Through the measured pad's `CPAD` |
+|---|---|---|---|
+| committed bench | 0 V AC | 124.72 / 125.73 / 126.53 | 77.80 / 77.80 / 77.80 |
+| pin sub-bench alone | 0 V AC | 124.72 / 125.73 / 126.53 | 77.80 / 77.80 / 77.80 |
+| committed bench, tie deleted | floating | 102.74 / 108.16 / 104.51 | 59.91 / 63.50 / 59.92 |
+| pin sub-bench alone, tie deleted | floating | 80.77 / 90.47 / 82.48 | 42.02 / 49.09 / 42.03 |
+| pin sub-bench alone, `CPAD` deleted | 0 V AC | 46.92 / 47.93 / 48.73 | — |
+
+- Under the tie the committed bench and the single instance read the same value: the reading
+  is the pin's and does not depend on the bench.
+- With the tie deleted the two differ by 22 fF at pad = 0, and the pad's own `CPAD` counts
+  for 59.91 of its 77.80 fF. That difference is the bench in the number.
+- The reference was not chosen by the 100 fF bound. The tied reading is the larger one: it
+  misses the bound by a quarter, where the floating committed bench missed it by a fiftieth
+  (102.74 fF) and a floating single instance would have read 80.77 fF.
+
+**On the strapped stream (`c98eb155…`, #609), diagnostic only.** `t24_reference_probe.py`
+run after the straps reads 124.90 / 125.91 / 126.71 fF on the data RX pin with the tie, in the
+committed bench and in the pin sub-bench alone, and 105.48 / 110.41 / 107.26 against
+86.07 / 94.80 / 87.80 fF with it deleted (`tt / 1.200 V / 27 C`, extracted netlist
+`52f382e3…`). The tied data TX reading is unchanged, 219.11 / 219.15 / 221.81 fF. The
+conclusion holds, but the script writes no record, and no `klt pex` record of the tied pin
+benches exists on this stream: two attempts at the one-corner `run_pex.sh probe` on
+2026-12-24 did not produce a usable one on a loaded dispatch worker (the first had
+`extracted:timeout` rows, the second outran the worker's time limit), and neither was kept.
+
+What the tie does not touch. In the extracted netlists of stream `b5fe8a73…` `vsubs` is named by
+capacitor cards alone (nine in the data RX, seventeen in the data TX) and by the tie; no
+device terminal is on it, so a DC operating point is the same under the 1e12 Ω tie and under
+`Vvsubs`, and the DC rows (T-06, T-07, T-08, T-11, T-28) do not move. The extraction is
+unchanged: `--substrate-tie-ohms` is not used, the probe's extracted netlists are that stream's
+extraction record's (`records/20261221T211917Z/`, `0beaf747…` and `720755ee…`), and the
+reference is the bench's statement, as klt's own guidance has it ("Keep an explicit
+`Vvsubs vsubs 0 DC 0` where the measurement needs the substrate held at a real 0 V AC
+reference (any coupling-capacitance delta does)"). The TX bench gets the same card for the
+same reason: its supplementary reading was as much the bench's (198.25 fF committed against
+156.54 fF single-instance, both floating, at this corner; 219.11 / 219.15 / 221.81 fF tied).
+The schematic side has no `vsubs`, so there the card is a source on an otherwise unused net:
+all 36 schematic values of the one-corner check (`records/20261224T022845Z/`) are the
+archived campaign's at `tt / 1.200 V / 27 C`, digit for digit.
+
+**The number still carries two limits that are not the bench's.** The only recorded readings
+with the tie are one corner's, on `b5fe8a73…`: 124.72 / 125.73 / 126.53 fF on the data RX pin
+(`records/20261224T022845Z/`, the diagnostic table above), over the 100 fF bound at all three
+biases. They are recorded as failures, and they are not a measurement of the complete pin
+either:
+
+- **No ESD diode is extracted.** The curated deck omits both three-terminal diodes of each
+  unit ("Bond pads with perimeter TopVia2"), while T-24 is pad *plus ESD* capacitance and
+  the schematic side instantiates them (`model_mismatch.kind: model_set`). The diodes'
+  capacitance is absent from the reading, so an under-100 fF reading from this deck would not
+  be a T-24 pass.
+- **The pad stack is an unshielded per-layer sum.** The deck charges every layer's own area
+  and perimeter to ground. On this stream the PAD net's stack is Metal3 and Metal4 plates of
+  32.7 × 33.2 µm under Metal5, TopMetal1 and TopMetal2 plates of 35.2 × 35.2 µm
+  (`layout/gen_io_column.py`, `PAD_PLATE` and `PAD_UPPER`; measured on the stream). By the
+  deck's coefficients (`klayout_tools/decks/sg13g2.py`, `PARASITICS`) the five plates are
+  17.15 + 13.55 + 12.72 + 12.26 + 8.40 = 64.08 fF of `CPAD`'s 77.80 fF, each upper plate
+  counted as though the one beneath it were not there. DR-0031's first-order estimate for
+  the same stack, the bottom plate's area plus the 153.4 µm² by which the upper plates
+  overhang it, is 13.0 + 1.1 = 14.1 fF before fringe. The two models differ by 50 fF: with
+  the first-order stack the tied reading would be about 75 to 77 fF. Which is right for a
+  stacked electrode is open; a field-solver reference (`klt mom`) has not been run.
+
+The limits pull in opposite directions and neither is quantified here, so T-24 stays open on
+#551 in both directions.
+
 ## Bond pads with perimeter TopVia2
 
 The four current extraction-only reports bind stream `c98eb155…`, the #609 stream
@@ -28,7 +119,8 @@ same test, and the stack before it (`f7d8fda0…`) 847.84 ps.
 
 **No simulated leg but the column probe binds the shipped stream (EE-key F2, 2026-12-21).** Every
 record below with delta rows ran on `bb8237d6…`, the pad stack before the
-TopMetal2 redraw, except the two current ones. They are superseded for the shipped geometry and are kept
+TopMetal2 redraw, except two: the column probe on `c98eb155…` and the one-corner pin probe on
+`b5fe8a73…`, the stream before the rail straps. The `bb8237d6…` records are superseded for the shipped geometry and are kept
 as evidence of that stream only.
 
 | Record | Leg | Stream | Standing |
@@ -40,15 +132,24 @@ as evidence of that stream only.
 | `records/20261221T152948Z` | extraction only | `f7d8fda0…` | superseded |
 | `records/20261221T155625Z` | extraction only, zero delta rows | `bcaa6882…` | superseded |
 | `records/20261221T204027Z` | extraction only, zero delta rows | `9014c385…` | superseded |
-| `records/20261221T211917Z` | extraction only, zero delta rows | `b5fe8a73…` | superseded |
-| `records/20261224T034051Z` | extraction only, zero delta rows | `c98eb155…` | superseded |
+| `records/20261221T211917Z` | extraction only, zero delta rows | `b5fe8a73…` | superseded by `20261224T034051Z` |
+| `records/20261224T022845Z` | pin probe, substrate tied, one corner | `b5fe8a73…` | superseded stream, not re-run on `c98eb155…` or `b47a2b92…` |
+| `records/20261224T034051Z` | extraction only, zero delta rows | `c98eb155…` | superseded by `20261224T045053Z` |
 | `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | current (the L1 route, #182, over the #609 straps) |
 | `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | current, graded under T-15; measured before the L1 route (#182), which draws no rail and no strap |
 
 The column-skew records are cited in `measurements/row-evidence.json`: the
 `bb8237d6…` one made the characterization report grade T-15 `fail`, and the
 `c98eb155…` one grades it `pass` at that corner. The rerun of the pin and link
-legs on `c98eb155…` is open.
+legs on `c98eb155…` is open, the pin legs' 45-corner campaign included. A
+submission of that campaign on `b5fe8a73…` on 2026-12-24 with the substrate tied
+(#551, `run_pex.sh delta`, `--wait-for-capacity 600`) was refused by the fleet:
+88 of 90 shards were submitted but never launched with `batch_no_capacity` (480
+to 288 vCPU in flight against the fleet's 224 vCPU budget while the three legs
+waited; each shard's 600 s capacity wait ran out after 6 launch attempts), the
+run graded nothing, its record was not committed, and no corner ran locally.
+What the same benches read on that stream is the one-corner local probe,
+[records/20261224T022845Z](records/20261224T022845Z/record.json).
 
 The T-16 corner misses are tracked separately.
 [Receive-skew follow-up](https://github.com/2AMLogic/sg13g2-aib/issues/609)
@@ -197,12 +298,11 @@ the fourth by the netlist's own cards. None is worked around here.
    applies to the RX pin.
 
    The same extracted RX netlist reads 71.04 fF, which passes, or 133.30 fF, which fails by a
-   third, depending on what holds `vsubs`. klt's guidance for a capacitance measurement on an
-   extracted netlist is an explicit tie in the testbench (`Vvsubs vsubs 0 DC 0`); adding one is
-   a new request and a re-run, which #551 owns and a campaign that submits the committed
-   requests could not make. Until then the recorded T-24 leg is a failure of the record, not a
-   measured property of the pin. The DC rows (T-06, T-07, T-08, T-11, T-28) read no capacitor
-   and are not affected.
+   third, depending on what holds `vsubs`. The archived campaigns were recorded with the tie
+   missing, so their T-24 legs are failures of the bench, not measurements of the pin. The
+   committed benches state the tie since #551 ("Substrate reference of the T-24 benches");
+   the pin-leg campaign re-run with it is open (#551). The DC rows
+   (T-06, T-07, T-08, T-11, T-28) read no capacitor and are not affected.
 3. **What a tied substrate counts, and what the pad is.** With `vsubs` at 0 V AC the pad's own
    capacitor counts in full. On the pre-DR-0040 stream, `CPAD` is 92.68 fF in the RX netlist
    and 98.44 fF in the TX one.
@@ -2798,7 +2898,8 @@ the lumped-RC model is
 
 Three consequences of that model are visible in the campaign above. The ground capacitors return
 through the synthesized substrate net, which the 1e12 Ω tie holds at DC and not at AC, so a
-capacitance read on an extracted netlist depends on what else shares that net ("What the
+capacitance read on an extracted netlist depends on what else shares that net unless the bench
+holds it, as the T-24 pin benches now do ("Substrate reference of the T-24 benches"; "What the
 campaign measured", point 2). A net drawn on several layers is charged each layer's own
 capacitance to ground, which is the pad stack (point 3). And a net's wire resistance appears as
 a resistor on each of its device terminals, which is the T-08 path (point 4).
@@ -3109,9 +3210,9 @@ measured"), and whether the layout consumes that margin is answered under "Resul
 | `run_pex.sh` | `extract` / `probe` / `delta`; `probe` and `delta` take `pins` (default), `links`, `column` or `all`, whose pin and link legs are the manifest's, so a leg added to the generator needs no edit here; `delta` hands `klt pex` each committed request in place, `probe` a staged one-corner copy; writes one append-only record per run |
 | `records/<UTC>/` | append-only reports, `record.json`, and the log that names each outcome: the ngspice log for a local `probe`, `klt`'s stderr for a fleet `delta` |
 | `delta_tables.py` | derives the "Results" tables from a delta record; `--check` fails when the README block differs. For a column-skew record: the nine spreads, each step's lane arrivals relative to the earliest lane, and the rails |
-| `t24_reference_probe.py` | the local one-corner diagnostic behind "What the campaign measured", points 2 and 3: the recorded netlists in four benches. Needs the PDK; not a record |
+| `t24_reference_probe.py` | the local one-corner diagnostic behind "Substrate reference of the T-24 benches" and "What the campaign measured", point 3: the extracted netlist of each pin leg in five benches, the committed bodies as committed and with the bench's `vsubs` card deleted, plus the pin behind `CPAD`. Needs the PDK; not a record |
 | `column_rail_probe.py` | local diagnostic for the 24 drawn slots on the Metal3 rails and their TopMetal1 straps, in parallel, with three feed positions; reads its geometry and extracts its cells from the stream `benches/extraction.json` names. `--write-plan` measures the same into `benches/column_plan.json` for the generator, and a run refuses a plan that is not what the stream measures. Needs the PDK and the pinned deck. `--selftest` checks the generated deck without either dependency |
-| `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the column-skew leg (the plan is the shipped stream's, the bench is the probe's column, every step sets the feed and the switching in full, T-15's limits are the family's), of the two delta records the README cites and of their tables, and of the one translation of the manifest into single-top and link arguments: the runner's command line and both local probes carry it, the manifest's stream included |
+| `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the substrate reference (the T-24 benches' one `Vvsubs` card, the generator's refusals, the probe's distinct floating and tied cases and no deck with two sources on `vsubs`), of the column-skew leg (the plan is the shipped stream's, the bench is the probe's column, every step sets the feed and the switching in full, T-15's limits are the family's), of the delta records the README cites and of their tables, and of the one translation of the manifest into single-top and link arguments: the runner's command line and both local probes carry it, the manifest's stream included |
 | `test_run_pex.sh` | offline self-test of the runner's abort contract, of `extract`'s and every delta leg's command line (`delta` in place, `probe` staged), of the record's request pins, of the single-top arguments every `extract` call and pin leg carries and of the link arguments every link leg carries, whole and in order, that a failed argument helper stops the run before `klt pex` or a record, that a link family added to the generator runs under `links` and `all` with no runner edit, and that an unreadable leg list stops the run the same way, against a stubbed `klt pex` |
 
 `layout/lvs/<top>.ref.spice` is the LVS **comparison** form — plain `M …/X …/D …` element cards
@@ -3134,6 +3235,7 @@ the schematic DUTs here are generated separately rather than reusing it.
 | `20261213T160125Z` | `delta` | archived pin-leg campaign on DR-0040 stream `40c21f25…`: TX, RX, and clock TX (`aib_io_tx_clk`) legs, PVT-FULL, batch fleet, klt 0.10.0. 1620 `delta[]` rows, 0 errors; T-06, T-07, T-08 (data and clock TX, 270/270), T-11, and T-28 pass extracted; T-24 fails (#551). Cited under 7.analog before the December 21 redraw |
 | `20261213T161444Z` | `delta` | archived link-leg campaign on DR-0040 stream `40c21f25…`: `channel-eye` and `clock-path` link requests, PVT-FULL, batch fleet, klt 0.10.0, every drawn cell extracted in one run per family. 5085 `delta[]` rows, 4 error rows (report-only T-02, one corner); T-09, T-15, T-16, T-17, T-18, T-26 pass extracted; T-01 fails at one corner (#577). Cited under 7.analog before the December 21 redraw |
 | `20261221T211917Z` | `extract` | extraction of all four drawn cells on stream `b5fe8a73…` (#608's final stream): 50 / 80 / 136 / 272 devices, 9 / 10 / 17 / 29 nets, `body_bias: biased`; superseded by `20261224T034051Z` |
+| `20261224T022845Z` | `probe` | the three pin legs with the substrate tied (#551), one corner (`tt`, 1.200 V, 27 C), local, klt 0.10.0, before the fleet submit: every leg loads and simulates on both sides in both variants, 0 error rows; all 36 schematic values are the archived campaign's at that corner, and the data RX pin reads 124.72 / 125.73 / 126.53 fF extracted against 59.64 / 66.43 / 79.23 fF schematic. Not cited |
 | `20261224T034051Z` | `extract` | the same extraction on stream `c98eb155…` (#609, TopMetal1 straps over the rails): the same device and net counts, each `extraction.netlist_sha256` moved (every unit now carries its piece of strap) |
 | `20261224T034255Z` | `probe` | the column-skew leg, one corner (`mos_tt`, 1.200 V, 27 C), local, klt 0.10.0, on stream `c98eb155…`: nine steps, 207 `delta[]` rows, 0 errors, every `t15_column_*` within ±60 ps on both sides. Cited under T-15 in `measurements/row-evidence.json` |
 

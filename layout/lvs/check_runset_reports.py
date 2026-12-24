@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 from manifest_pins import sha  # noqa: E402
 
 GDS = HERE.parent / "aib_io_column.gds"
-DECK = ROOT / "sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs"
+DECK = (ROOT / "sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs").resolve()
 # The column's 24 L1 pad joins (#182) put each lane's TX and RX `diodevdd_2kv` on the same three
 # nets (VDDIO, the joined pad, VSS), so the runset's parallel-device combination merges them:
 # 96 drawn diodes compare as 72 devices on both sides.
