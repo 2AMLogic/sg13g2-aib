@@ -120,6 +120,11 @@ if [ "$want_evidence" = 1 ]; then
   # comparison those --check modes make.
   run "Self-test the channel-eye generator and bench" \
     python3 -I sim/channel-eye/test_channel_eye.py
+  # The T-01 receiver margin probe's capacitor fixture, request narrowing and
+  # sampling-coverage refusal (#591), on the committed request text: no klt,
+  # PDK or ngspice, so it belongs here like every checker above.
+  run "Self-test the T-01 receiver margin probe (fixture, request narrowing, coverage check)" \
+    python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest
   run "Self-test the T-19 capture-window bench and its aperture post-processor" \
     python3 -I sim/mc/capture_window/test_t19.py
   run "Check every committed sim/ and layout/ request against the one PVT-FULL corner table" \
