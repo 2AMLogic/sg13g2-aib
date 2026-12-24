@@ -107,6 +107,18 @@ The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
 [Current extraction record](records/20261224T110047Z/record.json)
 
+**No simulated link leg binds `f9d84ab6…` yet.** The 45-corner `delta links` campaign that is
+T-01's acceptance result on the redrawn stream (#591) is pending: on 2026-12-24 the fleet refused
+every one of its shards (`batch_no_capacity`, then `lost_shard` on the provisioning budget) and no
+record was written. Until a `delta links` record on this stream is cited here, the T-01 reading is
+the older streams' 32 errors at `mos_ss/1.080V/-40C` (`records/20261213T064802Z`,
+`records/20261213T161444Z`), which the pair has not yet retired with an extracted result. The
+pre-layout qualification with the diagnosed fixture is
+[`sim/channel-eye/records/20261224T054744Z-t01-rx-candidate/`](../../sim/channel-eye/records/20261224T054744Z-t01-rx-candidate/README.md)
+(DR-0042): 0 bit errors at 45 of 45 corners with 2.35 fF on `d2` and 2.76 fF on `d1`, on a
+receiver byte-identical to the adopted `design/aib_rx_data.spice` (`b73d51e4…`). The extraction
+deck omits the two ESD diodes per unit (above); any extracted result carries that caveat.
+
 On `c98eb155…`, before the L1 route (#182), the nine-case column probe at TT, 1.2 V and
 27 °C keeps every column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps
 at the worst of the nine (one end, alternate; "The T-15 column-skew bench" below).

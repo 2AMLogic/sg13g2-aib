@@ -1,9 +1,9 @@
 # DR-0042: A balanced PMOS pair in the data receiver for post-layout T-01 (issue #591)
 
-**Status**: proposed. The receiver change this record decides is qualified pre-layout below and is
-**not yet in `design/`**. It is adopted, drawn and extracted by the pull requests that follow, in
-the order under "Effects on other work"; this record is ratified by the one that adopts the
-netlist. The builder does not ratify it (DR-0001).
+**Status**: proposed; ratified by the merge of the pull request that carries it (DR-0001, issue
+#591). That pull request adopts the netlist in `design/` and lands its redraw with every
+structural record re-run on the redrawn stream ("Adoption" under *Caveats and effects on other
+work*). The builder does not ratify it (DR-0001).
 **Numbering**: DR-0042. `origin/main` @ `5b682fb` holds records to `0040`; #592 (open) holds `0041`.
 **Rows**: T-01 (`SIM`, item 5; its post-layout leg under item 7). **Amends**: nothing. No Target,
 Fallback or Stretch cell moves and no limit is relaxed. No recorded result changes: `7.analog`
@@ -122,6 +122,14 @@ exists, and the fixture says nothing about the redrawn cell's own extraction.
   `d1` and `d2`, a gate to `PADI` and to `vrn`, and its wire capacitance. The acceptance result is
   the `delta links` record with both ends extracted on the redrawn stream; nothing here retires
   the 32 errors.
+- **Adoption (2026-12-24).** `design/aib_rx_data.spice` carries the pair as decided
+  (`sha256 b73d51e4…`, byte-identical to the cell the 45-corner study above staged) and
+  `design/aib_rx_data.sch` draws it; `klt netlist --check` passes on every design netlist
+  (`signoff/attest/item1-analog.json`). The pre-layout record with the fixture on that very
+  netlist is the study's `fixture/` run (45 of 45, 6 to 12 open phases); the channel-eye family
+  is re-run bare on the adopted tree as the grade of record, and the records of landing-order
+  steps 3 and 4 are cited where they have landed, each entry under *Caveats* naming the one
+  still pending. No limit moved.
 - **Landing order.** Each step keeps the tree's evidence consistent, so no step lands alone:
   1. `design/aib_rx_data.sch` and `klt netlist` for `design/aib_rx_data.spice`; the derived
      `layout/lvs/*.ref.spice` with `neg/` (`gen_reference.py`) and `layout/pex/benches/*.dut.spice`
@@ -132,17 +140,20 @@ exists, and the fixture says nothing about the redrawn cell's own extraction.
      the mirror row's placement in `build_rx_data`
      (`for nm in ("Mlp", "Mln", "Mi2p", "Mpp", "Mpn")`), which puts them east of the restore PMOS,
      from about x = 27 µm, inside the cell's 55 × 100 µm.
-     **A scratch trial of these two edits** (a copy of the generator over a scratch design tree
-     holding the candidate netlist; nothing committed, no record, trial stream `cba5ee26…`)
-     completed: the maze router left no terminal unrouted, `check_io_column.py` passed 95 / 95,
-     the curated `sg13g2` deck reported 0 violations on the whole stream (klt 0.10.0), the foundry
-     maximum deck reported M1.c1, pSD.i, M2.d and LU.a at 0 (`check_max_drc.py`), and `klt lvs`
-     matched `aib_io_rx` (17 devices) and `aib_io_column` (923 devices, 455 nets, 101 pins) against
-     the references `gen_reference.py` builds from the candidate (klt 0.10.9). ERC, `stats/`, the
-     item 2 attestation and the extractions were not trialed. The stream's sha256 changes, so every
-     record bound to it is re-run: the structural checks, the curated-deck and maximum-deck DRC
-     records, the LVS reports including the seeded negative control, ERC, `stats/`, the item 2
-     attestation and the four `klt pex --extract-only` reports.
+     **The redraw as committed** (stream `f9d84ab6…`, the pair over the #182 L1 route with its
+     24 compensation capacitors and the #609 straps; `layout/README.md`): the maze router left no
+     terminal unrouted, `check_io_column.py` passed 107 / 107 and the stream is byte-reproducible,
+     the curated `sg13g2` deck reported 0 violations on the whole stream
+     (`layout/records/20261224T110207Z`, klt 0.10.0), the foundry maximum deck reported M1.c1,
+     pSD.i, M2.d and LU.a at 0 (`check_max_drc.py`) and the pad stack its 336 `Pad.d1R`, and
+     `klt lvs` matched `aib_io_rx` (17 devices, 9 nets, 4 pins; 15 before) and `aib_io_column`
+     (899 devices, 431 nets, 77 pins; 855 before) against the references `gen_reference.py`
+     builds from the adopted netlist (klt 0.10.9), with the clamp control and the three join and
+     capacitor controls still `mismatch`. ERC is `clean` with its spec regenerated for the two
+     new gates, `stats/`, the item 1 and item 2 envelopes are regenerated, and the four `klt pex
+     --extract-only` reports read the data RX at 52 devices (50 before)
+     (`layout/pex/records/20261224T110047Z/`). The L1 route and lane-coupling extractions read as
+     they did before the pair: the route did not move.
   3. The records whose closure includes `design/aib_rx_data.spice`, which `scripts/ci/
      check_netlist_closure.py` names as of this tree: channel-eye `ch` and `ch-spread` (T-01,
      T-15, T-16, T-18, T-26), clock-path CH, L1 and L2, dc-static (T-06, T-07, T-08, T-11, T-28),

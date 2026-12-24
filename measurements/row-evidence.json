@@ -1093,14 +1093,14 @@
     ],
     "T-25": [
       {
-        "record": "sim/esd-transient/records/20261205T073253Z/rows.json",
+        "record": "sim/esd-transient/records/20261224T114521Z/rows.json",
         "field": "rows.T-25.verdict",
         "op": "==",
         "value": "pass",
         "corner": "nominal corner mos_tt/1.20 V/27 C (T-25's grid column is n/a)",
         "scope": "BOTH",
         "basis": "simulated, per-row verdict of the 0.5 A ESD discharge transient on the implemented data RX pad (DR-0031 bench, DR-0034 cell)",
-        "note": "Simulated, not measured; no CDM level is claimed from a transient. The aib_io_rx DUT has aib_pad_esd on PAD and aib_rx_data on PADI, with the conducting secondary clamp XDp2 = diodevdd_2kv (DR-0034, operator ruling q314). The pre-stated receiver-isolation bound passes: peak PADI is 2.338 V powered and 1.138 V unpowered against 3.5 V on the positive pulse (6.346 V and 5.146 V on the antenna diode, sim/esd-transient/records/20261203T175539Z), and XDp2 carries 23.40 mA at each crest. Every other DR-0031 bound passes as before. The pad-side peak voltages are model self-consistency numbers (the PSP103 build represents weak avalanche but not snapback; its calibration at ESD-level current is not traced), not a survivability result against the SG13G2 device limits, which the PDK documents in v0.3.0 do not state. Passing the 3.5 V screen shows the secondary stage absorbs the isolation; it is not a receiver-safety result, the gate oxide limit being tighter (DR-0031 review round 2)."
+        "note": "Simulated, not measured; no CDM level is claimed from a transient. The aib_io_rx DUT has aib_pad_esd on PAD and aib_rx_data on PADI, with the conducting secondary clamp XDp2 = diodevdd_2kv (DR-0034, operator ruling q314). The pre-stated receiver-isolation bound passes: peak PADI is 2.338 V powered and 1.138 V unpowered against 3.5 V on the positive pulse (6.346 V and 5.146 V on the antenna diode, sim/esd-transient/records/20261203T175539Z), and XDp2 carries 23.40 mA at each crest. Every other DR-0031 bound passes as before. The pad-side peak voltages are model self-consistency numbers (the PSP103 build represents weak avalanche but not snapback; its calibration at ESD-level current is not traced), not a survivability result against the SG13G2 device limits, which the PDK documents in v0.3.0 do not state. Passing the 3.5 V screen shows the secondary stage absorbs the isolation; it is not a receiver-safety result, the gate oxide limit being tighter (DR-0031 review round 2). Re-run on the DR-0042 cell (sim/esd-transient/records/20261224T114521Z, the balanced PMOS pair in aib_rx_data, #591): 16 / 16 pass, the readings within 0.5 % of the previous record (PADI peak 2.338 V powered and 1.138 V unpowered, unchanged; relief ratios 0.1785 / 0.3060 / 0.1820 / 0.1390 against 0.40)."
       }
     ],
     "T-24": [
