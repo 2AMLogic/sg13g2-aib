@@ -40,7 +40,7 @@ in [`pnr/`](pnr/README.md).
 | `test_l1_route_pex.py` | self-test of the R/C record checker on the committed record and in-memory copies of it: the record verifies with one non-zero capacitor per lane, and each edit that would zero, mis-value or double-count a capacitor, or sever a verdict from its numbers, is refused |
 | `test_l1_coupling_pex.py` | self-test of the coupling record checker: the committed record, and each refusal (lateral pass not run, a pair missing or unlike, a value off the report, another stream, a moved report or supplemented record) |
 | `test_gen_io_column.py` | self-test of the generator's `--check` lane-spacing guard (`check_l1_plan`): synthetic lanes 1 nm apart across a 20 µm grid line in x, in y and at a corner are rejected, a pair at the spacing is accepted, a seeded plan is held to an all-pairs comparison, and the real 24-lane plan passes |
-| `record_stats.py` | writes `stats/`: `klt stats` JSON per cell and `stats/t22-t23.json` |
+| `record_stats.py` | writes `stats/t22-t23.json`: the T-22 / T-23 summary from the `klt stats` bounding boxes of the unit cells and the abutted pair |
 | `attest_item2.py` | runs the regenerate-and-check work, then writes `../signoff/attest/item2-analog.json` (and `item2-digital.json`) with `klt signoff --attest 2` |
 
 The generator draws the logic and routing, and copies the PDK primitive from the committed control GDS. Device

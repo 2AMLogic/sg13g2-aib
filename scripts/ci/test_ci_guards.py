@@ -403,14 +403,14 @@ class CheckListCompletenessTests(unittest.TestCase):
 
     def test_the_freshness_set_covers_the_generators_the_table_no_longer_lists(self):
         # #395: the four COVERED entries that pointed back at this file are
-        # gone; their coverage is the freshness run itself, which the real-tree
+        # gone (the io-cell-study one left the tree with its study, #647);
+        # their coverage is the freshness run itself, which the real-tree
         # completeness test above exercises. This pins the membership: if one
         # of these generators leaves the derived set (EXEMPT, NO_CHECK_FLAG, or
         # no longer tracked) it must regain a run line or a table entry, or the
         # test above fails.
         for gen in ("sim/channel-eye/gen_channel_eye.py",
                     "sim/clock-path/gen_clock_path.py",
-                    "sim/io-cell-study/gen_io_cell.py",
                     "sim/redundancy-mux/gen_redundancy_mux.py"):
             self.assertIn(gen, FRESHNESS_SUBJECTS)
             self.assertNotIn(gen, COVERED)
