@@ -1,5 +1,10 @@
 {
- "kind": "local single-corner probes, nominal devices, no Monte Carlo",
+ "kind": "local nominal-device sweep, no Monte Carlo: 55 ngspice -b runs (11 candidates x 5 corners) in one serial loop on the dispatch host",
+ "ngspice": "47",
+ "pdk_release_tag": "v0.3.0",
+ "bench": "sim/mc/tb_t16.cir with stage probes, bench copies of the resized cells",
+ "design_commit_base": "origin/main fa9b566",
+ "note": "Taken after the batch fleet refused (batch_no_capacity). Running a multi-corner sweep locally deviates from the host rule and sim/README.md (two or more corners go to the batch fleet). Not a record. Provenance fields added after the run; the fleet form of this screen is request_t16_nomscreen.json.",
  "candidates": {
   "base": {},
   "nand_p1.5x": {

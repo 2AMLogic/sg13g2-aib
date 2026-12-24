@@ -11,6 +11,10 @@ Stdlib only. `python3 -I sim/mc/t16-diag/gen_t16_diag.py [--check]` writes (or c
                                                  45-corner PVT-FULL grid, so one unit gives
                                                  the skew of every variant at one corner
                                                  and the base variant's stage timings.
+  tb_t16_nomscreen.cir / request_t16_nomscreen.json  the nominal resize-candidate screen:
+                                                 every candidate side by side, no Monte
+                                                 Carlo, at the corners that bind on either
+                                                 side.
   tb_t16_mmattrib.cir / request_t16_mmattrib.json  which device group carries the T-16 sigma
                                                  at the two missing corners: the bench
                                                  replicated in variants that each switch
@@ -82,9 +86,9 @@ def lane_variants() -> dict:
     out["v3"] = (_swap(v3, "Cdout dout 0 5f\n", "Cdout dout 0 5f\nRdout dout 0 1G\n", 2, WHAT),
                  "no receiver on any lane: the RX pad carries its ESD cell only (the idle "
                  "DOUT node is closed to ground through 1 Gohm so it is not floating)")
-    out["v4"] = (_swap(_swap(LANE_TEXT, "Xrx   rxi dout vrx 0 aib_rx_data", "Xrx   rxp dout vrx 0 aib_rx_data", 1, WHAT),
-                       "Xrxi  rxi dout vrx 0 aib_rx_inv", "Xrxi  rxp dout vrx 0 aib_rx_inv", 1, WHAT)
-                 .replace("Xesdr rxp rxi vrx 0 aib_pad_esd\n", ""),
+    v4 = _swap(_swap(LANE_TEXT, "Xrx   rxi dout vrx 0 aib_rx_data", "Xrx   rxp dout vrx 0 aib_rx_data", 1, WHAT),
+               "Xrxi  rxi dout vrx 0 aib_rx_inv", "Xrxi  rxp dout vrx 0 aib_rx_inv", 1, WHAT)
+    out["v4"] = (_swap(v4, "Xesdr rxp rxi vrx 0 aib_pad_esd\n", "", 2, WHAT),
                  "no RX-side ESD cell: each receiver sits on the pad node directly")
     out["v5"] = (_swap(LANE_TEXT, "Xesdt txp txi vtx 0 aib_pad_esd\n", "", 2, WHAT), "no TX-side ESD cell")
     out["v6"] = (_swap(LANE_TEXT, "Xlnk  txp rxp 0 link", "Vlnk  txp rxp 0", 2, WHAT),
@@ -131,8 +135,27 @@ TX_OUTPUT = ("XMp", "XMn")
 RX_DATA = ("XMtail", "XMnp", "XMnn", "XMlp", "XMln", "XMi2p", "XMi2n")
 RX_INV = ("XMi1p", "XMi1n", "XMi2p", "XMi2n")
 ESD = ("XMn1", "XMclamp", "XMn2")
-NAND_PULLUP_1_5X = {"XMnd1p": ("6u", 3), "XMnd2p": ("6u", 3)}
-NAND_PULLUP_2X = {"XMnd1p": ("8u", 4), "XMnd2p": ("8u", 4)}
+NAND_PULLUP = {"1.5x": {"XMnd1p": ("6u", 3), "XMnd2p": ("6u", 3)}, "2x": {"XMnd1p": ("8u", 4), "XMnd2p": ("8u", 4)},
+               "3x": {"XMnd1p": ("12u", 6), "XMnd2p": ("12u", 6)}}
+NAND_ALL_2X = {**NAND_PULLUP["2x"], "XMnd1n": ("8u", 4), "XMnd2n": ("8u", 4)}
+NOR_ALL_2X = {"XMnr1p": ("16u", 8), "XMnr2p": ("16u", 8), "XMnr1n": ("4u", 4), "XMnr2n": ("4u", 4)}
+
+# nominal screen candidate -> {cell: {instance: (total width, finger count)}}
+RESIZE_CANDS = {
+    "base": {},
+    "nand_p1.5x": {"aib_tx_data": NAND_PULLUP["1.5x"]},
+    "nand_p2x": {"aib_tx_data": NAND_PULLUP["2x"]},
+    "nand_p3x": {"aib_tx_data": NAND_PULLUP["3x"]},
+    "nand_2x": {"aib_tx_data": NAND_ALL_2X},
+    "predrv_2x": {"aib_tx_data": {**NAND_ALL_2X, **NOR_ALL_2X}},
+    "predrv_4x": {"aib_tx_data": {k: (f"{2 * int(w[:-1])}u", 2 * ng) for k, (w, ng) in {**NAND_ALL_2X, **NOR_ALL_2X}.items()}},
+    "xmn16": {"aib_tx_data": {"XMn": ("16u", 16)}},
+    "xmn30": {"aib_tx_data": {"XMn": ("30u", 30)}},
+    "rxinv_2x": {"aib_rx_inv": {"XMi1n": ("2u", 2), "XMi1p": ("5u", 2)}},
+    "rxdata_in2x": {"aib_rx_data": {"XMnp": ("2u", 2), "XMnn": ("2u", 2)}},
+}
+NOMSCREEN_VARIANTS = {f"r{i}": ({c: {"resize": r} for c, r in by_cell.items()}, name)
+                      for i, (name, by_cell) in enumerate(RESIZE_CANDS.items())}
 
 # variant -> ({cell: {"mm_off": instances, "resize": {instance: (w, ng)}}}, statement)
 MM_VARIANTS = {
@@ -146,8 +169,8 @@ MM_VARIANTS = {
 # resize candidates the nominal screen (sim/mc/t16-diag/README.md) left standing: the NAND
 # pull-up that turns the output PMOS off, at the two sizes that bracket the SS re-centring
 CAND_VARIANTS = {
-    "c1": ({"aib_tx_data": {"resize": NAND_PULLUP_1_5X}}, "TX NAND pull-up XMnd1p/XMnd2p 4u/2 -> 6u/3"),
-    "c2": ({"aib_tx_data": {"resize": NAND_PULLUP_2X}}, "TX NAND pull-up XMnd1p/XMnd2p 4u/2 -> 8u/4"),
+    "c1": ({"aib_tx_data": {"resize": NAND_PULLUP["1.5x"]}}, "TX NAND pull-up XMnd1p/XMnd2p 4u/2 -> 6u/3"),
+    "c2": ({"aib_tx_data": {"resize": NAND_PULLUP["2x"]}}, "TX NAND pull-up XMnd1p/XMnd2p 4u/2 -> 8u/4"),
 }
 SCREEN_VARIANTS = {**MM_VARIANTS, **CAND_VARIANTS}
 MM_VARIANT_NAMES = tuple(MM_VARIANTS)
@@ -160,6 +183,8 @@ def lane_bodies(variants: dict) -> tuple:
         t = LANE_TEXT
         for cell, spec in by_cell.items():
             n = t.count(f" {cell}\n")          # once per lane that instantiates the cell
+            if not n:
+                raise SystemExit(f"{v}/{cell}: no lane in {WHAT} instantiates the cell")
             t = _swap(t, f" {cell}\n", f" {cell}_{v}\n", n, f"{v}/{cell}")
             cells.append(cell_copy(cell, v, spec.get("mm_off", ()), spec.get("resize")))
         texts[v] = t
@@ -273,6 +298,18 @@ def outputs() -> dict:
         "tb_t16_stages.cir", meas, [skew(v) for v, _ in STAGE_VARIANTS],
         [f"{s}_{v}" for v, _ in STAGE_VARIANTS for s in SUPPLIES], only=None, supply_v=None,
         temperature_c=None), indent=2) + "\n"
+
+    texts, cells = lane_bodies(NOMSCREEN_VARIANTS)
+    out[HERE / "tb_t16_nomscreen.cir"] = deck(
+        "tb_t16_nomscreen.cir",
+        "T-16 nominal resize screen (issue #609; not a graded record): the bench's lane triple "
+        "replicated per candidate of gen_t16_diag.py RESIZE_CANDS, in that order: "
+        + ", ".join(f"{v}={s}" for v, (_, s) in NOMSCREEN_VARIANTS.items())
+        + ". Generated by t16-diag/gen_t16_diag.py; do not edit.", texts, cells)
+    out[HERE / "request_t16_nomscreen.json"] = json.dumps(envelope(
+        "tb_t16_nomscreen.cir", [dly(v) for v in NOMSCREEN_VARIANTS], [skew(v) for v in NOMSCREEN_VARIANTS],
+        [f"{s}_{v}" for v in NOMSCREEN_VARIANTS for s in SUPPLIES], only=SCREEN_PROCESS,
+        supply_v=SCREEN_SUPPLY_V, temperature_c=[-40, *SCREEN_TEMPERATURE_C]), indent=2) + "\n"
 
     texts, cells = lane_bodies(MM_VARIANTS)
     attrib = deck("tb_t16_mmattrib.cir",

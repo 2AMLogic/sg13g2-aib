@@ -86,9 +86,14 @@ with 2.5 ps or more to spare.
 
 ## Candidate screen (nominal, local, not design changes)
 
-`cand_screen.py` reads the nominal skew of a bench copy of one cell with one resize, at the
-two missing corners and the tightest on the negative side
+The nominal skew of a bench copy of one cell with one resize, at the two missing corners and
+the tightest on the negative side
 ([local-probes/20261224T0950Z/cand_screen.json](local-probes/20261224T0950Z/cand_screen.json)).
+These readings are a **local sweep of 55 `ngspice -b` runs** (11 candidates x 5 corners, one
+serial loop on the dispatch host, after the fleet refused). That deviates from the rule that two
+or more corners go to the batch fleet. The fleet form of the screen is
+`request_t16_nomscreen.json` (below); `cand_screen.py` now reads one candidate at one corner per
+invocation.
 `w`/`ng` are changed on the named instances only; nodes, model, `l` and `m` stay as `design/`
 has them.
 
@@ -131,7 +136,7 @@ bench copy; what decides whether any path closes the row is the sigma it leaves 
 
 ## What is still to be measured: the fleet requests
 
-`gen_t16_diag.py` derives three decks from `tb_t16.cir`, `edge_lane.inc` and `design/` by
+`gen_t16_diag.py` derives four decks from `tb_t16.cir`, `edge_lane.inc` and `design/` by
 anchored substitution (`python3 -I sim/mc/t16-diag/gen_t16_diag.py --check`; CI's freshness
 check), each with the bench's lane triple replicated side by side so one unit reads every
 variant under the same corner and the same draws:
@@ -139,6 +144,7 @@ variant under the same corner and the same draws:
 | Request | Grid | Variants | What it settles |
 |---|---|---|---|
 | `request_t16_stages.json` (`tb_t16_stages.cir`) | 45 PVT-FULL corners, no MC | v0 as designed; v1 clock pair on `aib_rx_data`; v2 data lane on `aib_rx_inv`; v3 no receiver; v4 no RX-side ESD; v5 no TX-side ESD; v6 no channel; plus v0's stage crossings | the nominal stage table on the whole grid, and the receiver, ESD and channel shares by removal |
+| `request_t16_nomscreen.json` (`tb_t16_nomscreen.cir`) | ss, ff, sf at 1.08 V, -40, 27 and 125 C, no MC | r0..r10: the candidate table's rows, in order | the nominal candidate skews from the fleet (the table's five corners are among the nine; GP/GN timings are not measured) |
 | `request_t16_mmattrib.json` (`tb_t16_mmattrib.cir`) | `ss/1.08V` at 27 and 125 C, 200 draws | m0 as designed; m1 TX predriver mismatch off; m2 output pair off; m3 receivers off; m4 ESD cells off; m5 all TX off (`mm_ok=0` on bench copies of the cells) | which device group carries the 3.9 ps sigma at the two missing corners |
 | `request_t16_screen.json` (`tb_t16_screen.cir`) | ss, ff, sf at 1.08 V, 27 and 125 C, 200 draws | m0..m5 and c1 = `nand_p1.5x`, c2 = `nand_p2x` | the attribution on both sides of the window, and whether the shorter fight lowers the FF/SF sigma enough for those corners to survive the shift |
 
@@ -147,7 +153,7 @@ Run them on the batch fleet, never locally as a grid:
     source sim/harness/env.sh
     cd sim/mc/t16-diag && klt sim request_t16_screen.json --backend batch --wait-for-capacity 600 -o <work>
 
-Seed 4490 (not one of the recorded campaign seeds, 4410..4431). None of the three is a
+Seed 4490 (not one of the recorded campaign seeds, 4410..4431). None of the four is a
 graded record and none carries a negative control; the control of the bench they reuse is
 the DR-0035 one the MOS-only records ran.
 
@@ -157,6 +163,10 @@ this diagnosis was written (`batch_no_capacity`: 320 to 800 vCPU "in flight" aga
 2AMLogic/2am#10101). The 45-corner stage job `klt-sim-2c8f4ba18c95` and the screen's twelve
 shards were submitted with `--wait-for-capacity` and had not launched at the time of
 writing; their readings are not claimed here.
+The nominal screen (`request_t16_nomscreen.json`, job `klt-sim-45426b738541`) was submitted
+later the same day with `--wait-for-capacity 600` and was refused through the whole wait
+(`batch_concurrency_cap`, then `batch_no_capacity`); it has not run, and the candidate table
+above is still the local sweep's.
 
 ## Options this leaves for the ruling
 

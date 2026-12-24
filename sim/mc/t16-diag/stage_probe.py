@@ -25,6 +25,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "sim"))
 import pvt_full  # noqa: E402
+sys.path.insert(0, str(HERE))
+from gen_t16_diag import cell_copy  # noqa: E402
 
 PDK = Path(os.environ.get("PDK_ROOT", "")) / "ihp-sg13g2/libs.tech/ngspice"
 
@@ -61,7 +63,9 @@ CARDS = [("t_din", "nda", "RISE"), ("t_dinc", "ndc", "RISE"), ("t_dincn", "ndcn"
          ("t_csig", "csig", "RISE")]
 
 
-def deck(proc: str, vdd: float, temp: int) -> str:
+def deck(proc: str, vdd: float, temp: int, resize: dict | None = None) -> str:
+    """The probe deck; `resize` ({cell: {instance: (w, ng)}}) swaps in resized bench copies."""
+    resize = resize or {}
     res, dio = pvt_full.PROCESS[proc]
     sec = pvt_full.mos_section(proc)                       # the non-mismatch section: nominal devices
     out = []
@@ -71,12 +75,19 @@ def deck(proc: str, vdd: float, temp: int) -> str:
         if l.startswith(".include ../../spec"):
             l = f".include {ROOT}/spec/channel/channel_rc.cir"
         elif l.startswith(".include ../../design"):
-            out.append(f".include {ROOT}/design/" + l.split("/")[-1])
+            cell = l.split("/")[-1].removesuffix(".spice")
+            out.append(cell_copy(cell, "c", resize=resize[cell]) if cell in resize
+                       else f".include {ROOT}/design/{cell}.spice")
             continue
         elif l.startswith(".include ../harness"):
             l = f".include {ROOT}/sim/harness/channel_link.inc"
         elif l.startswith(".include edge_lane.inc"):
-            out.append((ROOT / "sim/mc/edge_lane.inc").read_text())
+            lane = (ROOT / "sim/mc/edge_lane.inc").read_text()
+            for cell in resize:
+                if f" {cell}\n" not in lane:
+                    raise SystemExit(f"sim/mc/edge_lane.inc: no lane instantiates {cell}")
+                lane = lane.replace(f" {cell}\n", f" {cell}_c\n")
+            out.append(lane)
             continue
         elif l.startswith("Vdd_"):
             l = l.replace("DC 1.2", f"DC {vdd}")
@@ -90,9 +101,9 @@ def deck(proc: str, vdd: float, temp: int) -> str:
             + "tran 2p 5n 0 5p\n.endc\n.end\n")
 
 
-def run(proc: str, vdd: float, temp: int, work: Path) -> dict:
+def run(proc: str, vdd: float, temp: int, work: Path, resize: dict | None = None) -> dict:
     work.mkdir(parents=True, exist_ok=True)
-    (work / "tb.cir").write_text(deck(proc, vdd, temp))
+    (work / "tb.cir").write_text(deck(proc, vdd, temp, resize))
     p = subprocess.run(["ngspice", "-b", "tb.cir"], cwd=work, capture_output=True, text=True,
                        timeout=600, env=dict(os.environ, OMP_NUM_THREADS="1"))
     (work / "ngspice.log").write_text(p.stdout + p.stderr)
