@@ -52,10 +52,11 @@ MOS-only record's at that corner.
 1. **The edge is the clock pair's falling edge.** At `ss/1.08V` the falling clock pad crosses
    half-rail 7.5 to 9.4 ps after the rising one, so the differential clock crossing sits
    3.8 to 4.8 ps late against the rising data edge. The nominal skew is half the fall-minus-rise
-   difference at the RX pad at every corner listed (8.27 / 2 = 4.14 against 4.12; -7.21 / 2
-   = -3.6 against -3.0, the clock pads' own 0.2 ps loading difference making up the rest).
-   The sign follows the corner family: positive where the NMOS is slow (ss, fs), negative
-   where it is fast (ff, sf), because the falling edge rides the NMOS leg.
+   difference at the RX pad at every corner listed, to within 0.6 ps (8.27 / 2 = 4.14 against
+   4.12; -7.21 / 2 = -3.6 against -3.0; the remainder is the two edges' different shapes and
+   the clock pads' 0.1 to 0.2 ps loading difference). The sign follows the PMOS: positive
+   where the PMOS is slow (ss, fs), negative where it is fast (ff, sf), because GP rises
+   through a PMOS and a slow one holds the output PMOS on longer.
 2. **The stage is the TX predriver's turn-off of the output PMOS.** In `aib_tx_data` the
    output PMOS `XMp` is switched off by GP rising, and GP is pulled up by one 4 um / 0.13 um
    PMOS (`XMnd1p`; the parallel `XMnd2p` is off at OE = 1) charging the 54-finger `XMp` gate,
