@@ -855,7 +855,7 @@ class ResistorMismatchCompareTests(unittest.TestCase):
                 mock.patch.object(self.g, "DR19_CITED", {}), mock.patch.object(self.g, "cited_bounds", lambda: {}):
             return self.g.outputs()[self.here / "per_corner.md"]
 
-    def test_the_untouched_record_passes_beside_its_mos_only_campaign(self):
+    def test_the_record_reads_beside_its_mos_only_campaign(self):
         import math
         text = self.grade()
         self.assertIn("**0 of 45 corners miss the 7-sigma window**", text)
@@ -896,6 +896,50 @@ class ResistorMismatchCompareTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             self.grade()
         self.assertIn("does not cover the same corners", str(cm.exception))
+
+
+class ResistorMismatchCompareT16Tests(ResistorMismatchCompareTests):
+    """The T-16 campaign of #524 on the same fixture, a row whose gate fails: the resistor
+    sections leave the MOS-only grade (two corners miss under either reading, at the same
+    corners), so the section and the record must say so rather than read as a pass."""
+
+    RMM = ("T-16", "RX data-to-clock skew (CH), MOS + poly-resistor mismatch (#524)",
+           "records/x-t16-rmm", "records/x-t16")
+    SOURCE = REPO / "sim/mc/records/20261224T060329Z-t16-rmm"
+    BASE = REPO / "sim/mc/records/20261208T151641Z-t16"
+    MEAS = "t16_dev_from_half_ui_ps"
+
+    def test_the_record_reads_beside_its_mos_only_campaign(self):
+        import math
+        text = self.grade()
+        self.assertIn("**2 of 45 corners miss the 7-sigma window**", text)
+        self.assertIn("The smallest sigma-window margin is -1.555 ps at `ss/1.080V/125C`", text)
+        self.assertIn("the smallest margin is -2.614 ps at `ss/1.080V/125C`", text)
+        self.assertIn("| ss/1.080V/125C | 1000 | 0 | 3.910 | 3.949 | 16.369 | -1.555 | 0.321 | 3.898 | -2.222 |", text)
+        self.assertIn("| ss/1.080V/27C | 1000 | 0 | 4.762 | 3.684 | 15.785 | -0.548 | 0.434 | 3.690 | -1.670 |", text)
+        self.assertIn("The per-corner sigma ratio (this campaign over MOS only) "
+                      "spans 0.961 to 1.046.", text)
+        self.assertIn("its minimum is -2.614 ps here at `ss/1.080V/125C`, against "
+                      "-2.222 ps there at `ss/1.080V/125C`", text)
+        # the resistor term the draws exclude, computed as in the T-15 case from the two reports
+        graded = lambda rep: [m for m in rep["measurements"] if m["name"] == self.MEAS][0]["monte_carlo"]["by_corner"]
+        diffs, variances = [], []
+        for a, b in zip(graded(self.report(self.rec)), graded(self.report(self.base))):
+            n = a["n"]
+            diffs.append(a["stddev"] ** 2 - b["stddev"] ** 2)
+            variances.append(2 * (a["stddev"] ** 4 + b["stddev"] ** 4) / (n - 1))
+        excluded = math.sqrt(max(0.0, sum(diffs) / len(diffs) + 1.6448536269514722
+                                 * math.sqrt(sum(variances)) / len(variances)))
+        self.assertIn(f"which excludes at one-sided 95 % a mean added quadrature sigma above {excluded:.3f} ps.", text)
+        # the record keeps the failing grade: the resistor sections neither open nor close the gate
+        result = json.loads((self.rec / "record.json").read_text())["result"]
+        self.assertEqual(result["status"], "fail")
+        self.assertEqual(result["per_corner_bound"]["corners_below_target"], ["ss/1.080V/125C", "ss/1.080V/27C"])
+        self.assertEqual(result["per_corner_bound"]["min_margin_ps"], -2.6140923744118574)
+        # no control table: the record ran none
+        section = text[text.index("## " + self.RMM[0] + " " + self.RMM[1]):]
+        self.assertNotIn("Negative control", section)
+        self.assertEqual(section.count("| Corner |"), 1)
 
 
 class ClkPairStructureTests(unittest.TestCase):

@@ -37,9 +37,10 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   T-13 and T-14 fail their pooled gates. On both promoted pads, the T-15 and T-16
   controls missed 500 fF at `rxi`. The December 5 10:32Z controls detected
   1.5 pF at `rxp` (DR-0035). T-16 misses its per-corner 7σ gate at two of
-  45 corners (DR-0037). T-15 passes the pair gate, with poly-resistor mismatch beside the
-  MOS mismatch (#524, T-15 record of 2026-12-24). Its gaps include diode mismatch
-  (#524, also applies to T-16, whose resistor-mismatch record is still pending), extracted column skew (#541), and
+  45 corners (DR-0037), with MOS mismatch alone and with poly-resistor mismatch
+  beside the MOS (#524, records of 2026-12-24). T-15 passes the pair gate under
+  both. Its gaps include diode mismatch (#524, also applies to T-16), extracted
+  column skew (#541), and
   off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
 - **Item 7 / analog.** Four extraction reports bind the redrawn stream. The curated
   extractor omits the ESD primitives. The T-24 pin benches define their substrate

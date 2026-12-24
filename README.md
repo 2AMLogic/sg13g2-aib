@@ -35,7 +35,9 @@ TT the strapped column is inside the limit, 28.49 ps at the worst of nine feed a
 against 929 ps before #609, `layout/pex/records/20261224T034255Z/`) and
 off-typical process statistics (DR-0038 and DR-0039, #558). With 1,000 draws
 per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
-corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C.
+corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C, and by
+2.61 ps and 1.54 ps at the same corners with poly-resistor mismatch beside the
+MOS (#524; `sim/mc/records/20261224T060329Z-t16-rmm/`).
 T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
 `7.analog` reads `nothing_checked`. Four PEX extraction reports bind the
 promoted stream. Its total pad capacitance and 45-corner delta campaign remain
