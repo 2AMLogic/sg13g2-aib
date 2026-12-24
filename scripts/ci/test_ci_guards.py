@@ -8,8 +8,10 @@ python3 -I drops this directory from sys.path, hence the insert below (the check
 """
 import fnmatch
 import importlib.util
+import json
 import posixpath
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -1123,6 +1125,50 @@ class PdkControlBindsInputsTests(unittest.TestCase):
             rep["environment"]["layout_sha256"] = "0" * 64
         errs = self.errors(mod, 1, edit_report=edit)
         self.assertTrue(any("layout_sha256" in e for e in errs), errs)
+
+
+class RunsetReportsDeckPathTests(unittest.TestCase):
+    CHECKER = REPO / "layout" / "lvs" / "check_runset_reports.py"
+
+    def export(self, td):
+        spec = importlib.util.spec_from_file_location("check_runset_reports", self.CHECKER)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        root = Path(td) / "repo"
+        (root / "scripts" / "ci").mkdir(parents=True)
+        shutil.copy2(REPO / MANIFEST_PINS, root / MANIFEST_PINS)
+        shutil.copytree(mod.HERE, root / mod.HERE.relative_to(REPO),
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(mod.GDS, root / mod.GDS.relative_to(REPO))
+        return root, root / self.CHECKER.relative_to(REPO)
+
+    def link_pdk(self, root, target):
+        target.mkdir()
+        (root / "sim" / "build").mkdir(parents=True)
+        (root / "sim" / "build" / "pdk").symlink_to(target, target_is_directory=True)
+
+    def test_a_symlinked_pdk_directory_keeps_the_check_green(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, checker = self.export(td)
+            r = run(checker, cwd=root)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.link_pdk(root, Path(td) / "elsewhere")
+            r = run(checker, cwd=root)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_a_request_naming_another_deck_still_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, checker = self.export(td)
+            for name in ("aib_io_tx.request.json", "aib_io_tx.runset.report.json"):
+                path = checker.parent / name
+                body = json.loads(path.read_text())
+                body["deck_file"] = "other.lvs"
+                path.write_text(json.dumps(body))
+            r = run(checker, cwd=root)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.link_pdk(root, Path(td) / "elsewhere")
+            r = run(checker, cwd=root)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
 
 
 if __name__ == "__main__":
