@@ -10,6 +10,9 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-24
 
+- **PR #651**: chore(sim): remove the closed io-cell-study scaffolding and its CI coupling
+- **PR #646**: feat(design): adopt the DR-0042 balanced PMOS pair in the data receiver and redraw it (Part of #591)
+- **Issue #647** (closed): Remove the closed #196 io-cell-study scaffolding (4 files, 1,217 lines), keeping its README and record
 - **PR #644**: diag(mc): name the edge and stage behind the two T-16 SS misses (Part of #609)
 - **PR #643**: feat(layout): draw one L1 compensation capacitor per lane and bring the line C into band
 - **PR #642**: fix(layout): compare every close L1 lane pair in the --check spacing guard
