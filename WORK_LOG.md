@@ -8,6 +8,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-24
+
+- **PR #616**: fix: clear the four mandatory maximum-deck rules on the I/O column
+- **PR #608**: feat: integrate promoted pad diodes and verify column LVS
+- **Issue #614** (closed): Investigate four mandatory maximum-DRC rules omitted by the curated I/O column deck (11,450 markers on main)
+- **Issue #523** (closed): Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23)
+
 ### 2026-12-22
 
 - **PR #620**: refactor(pex): read run_pex.sh leg lists from the extraction manifest
@@ -586,15 +593,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **Issue #35** (closed): T1 item 1 (design sources, analog): schematics and derived netlists for the TX driver, RX receiver and forwarded-clock I/O cells
 - **PR #49**: feat(signoff): attest T1 item 9 for both partitions, bump klt to 0.8.0
 - **Issue #45** (closed): T1 item 9 (testbenches shipped): item 9 inventories and attestations for both partitions
-
-### 2026-10-24
-
-- **PR #30**: docs: record that the shift-redundancy RTL differs from AIB 1.2 section 3.3.1
-
-### 2026-10-23
-
-- **PR #26**: feat: add DDR/SDR serializer, deserializer and L1 loopback RTL with latency bench
-- **PR #25**: feat: add shift-redundancy remap RTL with exhaustive single-fault cocotb bench
-- **Issue #24** (closed): RTL: DDR/SDR serializer, deserializer and L1 loopback with cycle-accounted latency (T-02, T-27, T-29)
-- **Issue #23** (closed): RTL: shift-redundancy remap for one 20+2 channel with an exhaustive single-fault cocotb bench (T-05)
 
