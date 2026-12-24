@@ -357,11 +357,7 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 The four extraction-only reports on stream `c98eb155…` give `nothing_checked`
 because they have no delta rows. The curated deck omits the two pad diodes per
-unit. Total pad capacitance remains open on #551. [Current extraction record](../layout/pex/records/20261224T034051Z/record.json)
-The one record on this stream that does carry delta rows is the one-corner column-skew
-probe, which keeps all nine T-15 column spreads within ±60 ps at `mos_tt/1.200V/27C`
-(#609); it is cited under T-15 in `measurements/row-evidence.json`, not here.
-[Column probe record](../layout/pex/records/20261224T034255Z/record.json)
+unit. Total pad capacitance remains open on #551. [Current extraction record](../layout/pex/records/20261224T045053Z/record.json)
 
 ### Archived 45-corner campaigns on DR-0040
 

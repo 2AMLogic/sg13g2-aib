@@ -14,6 +14,8 @@ import klayout.db as db
 PITCH, DEPTH, SLOTS = 55.0, 100.0, 24
 DEVICE_LAYERS = [(1, 0), (5, 0), (6, 0), (8, 0), (31, 0), (14, 0)]
 PAD_OPEN = (8.0, 56.0, 38.0, 86.0)
+PAD_UPPER = (5.4, 53.4, 40.6, 88.6)   # the dfpad / TopMetal2 bond plate
+TM2_MIN_WIDTH_UM = 2.0                # SG13G2 v0.3.0, rule TM2.a
 PAS_C_ENCLOSURE_UM = 2.10  # SG13G2 v0.3.0, rule Pas.c
 RAIL_LABELS = ("VSS", "VDDIO")
 # Column slot labels (TM1lbl, 126/1), one per slot: `<role>_<wire>`. DR-0016 numbers the wires
@@ -257,8 +259,10 @@ def main(path):
           f"{min(clearances, default=0):g} um")
     tm2 = db.Region(column.begin_shapes_rec(ly.layer(134, 0))).merged()
     marker = db.Region(column.begin_shapes_rec(ly.layer(41, 0))).merged()
+    # Every bond plate carries TopMetal2 (Pad.i); the TopMetal2 beyond the plates is the L1
+    # route, which the connectivity checks below account for lane by lane.
     check("aib_io_column: each TopMetal2 bond plate has matching dfpad recognition",
-          marker.count() == 2 * SLOTS and (marker ^ tm2).is_empty())
+          marker.count() == 2 * SLOTS and (marker - tm2).is_empty())
     cuts = db.Region(column.begin_shapes_rec(ly.layer(133, 0)))
     check("aib_io_column: no TopVia2 intersects a bond opening (Pad.kR)",
           (cuts & openings).is_empty())
@@ -275,32 +279,68 @@ def main(path):
     check("aib_io_column: TopMetal2 encloses every opening by at least 2.10 um",
           (openings.sized(enclosure) - tm2).is_empty())
 
-    # For each opening, probe both plates at the PAD label location. Connecting
-    # through TopVia2 must reach one distinct PAD conductor per slot.
+    # The L1 loopback route (#182) joins TX pad k to RX pad k (24 slots apart) on TopMetal2,
+    # one lane per wire. Each pad's TopMetal1 and TopMetal2 plates must still be one conductor
+    # through TopVia2, each lane must touch exactly its own two plates, and the 24 lanes must be
+    # 24 distinct conductors of equal drawn length.
     l2n = db.LayoutToNetlist(db.RecursiveShapeIterator(ly, column, []))
     tm1 = l2n.make_layer(ly.layer(126, 0), "TopMetal1")
     tv2 = l2n.make_layer(ly.layer(133, 0), "TopVia2")
-    tm2 = l2n.make_layer(ly.layer(134, 0), "TopMetal2")
+    tm2_net = l2n.make_layer(ly.layer(134, 0), "TopMetal2")
     l2n.connect(tm1)
     l2n.connect(tv2)
-    l2n.connect(tm2)
+    l2n.connect(tm2_net)
     l2n.connect(tm1, tv2)
-    l2n.connect(tv2, tm2)
+    l2n.connect(tv2, tm2_net)
     l2n.extract_netlist()
-    pad_clusters = set()
-    for opening in boxes:
-        center = opening.center().to_dtype(ly.dbu)
-        lower = l2n.probe_net(tm1, center)
-        upper = l2n.probe_net(tm2, center)
-        if lower is None or upper is None:
-            continue
-        lower_key = (lower.circuit().name, lower.cluster_id)
-        upper_key = (upper.circuit().name, upper.cluster_id)
-        if lower_key == upper_key:
-            pad_clusters.add(upper_key)
-    check("aib_io_column: every TopMetal2 pad connects to its own TopMetal1 PAD plate",
-          len(pad_clusters) == 2 * SLOTS, f"{len(pad_clusters)} connected pads")
+    def pad_net(layer, box):
+        return l2n.probe_net(layer, box.center().to_dtype(ly.dbu))
+
+    def key(net):
+        return None if net is None else (net.circuit().name, net.cluster_id)
+
+    check("aib_io_column: every TopMetal2 pad plate connects through TopVia2 to its TopMetal1 plate",
+          all(key(pad_net(tm1, b)) is not None and key(pad_net(tm1, b)) == key(pad_net(tm2_net, b))
+              for b in boxes), f"{len(boxes)} pads")
+
+    # The route width is read from the stream: the stripe above TX pad 0, in the strip between
+    # the plate top and the lowest lane band, is one route width wide and nothing else is there.
+    plate_top = round(PAD_UPPER[3] / ly.dbu)
+    cx0 = boxes[0].center().x
+    probe = db.Region(db.Box(cx0 - round(5.0 / ly.dbu), plate_top + round(0.5 / ly.dbu),
+                             cx0 + round(5.0 / ly.dbu), plate_top + round(1.5 / ly.dbu)))
+    stripe = (tm2 & probe).merged()
+    if not (stripe.count() == 1 and stripe.bbox().height() == probe.bbox().height()):
+        check("aib_io_column: L1 route width is readable above TX pad 0", False, str(stripe.bbox()))
+        return 1
+    route_w = stripe.bbox().width() / k
+    route = (tm2 - marker).merged()
+    check("aib_io_column: L1 route is nowhere wider than its width and meets TopMetal2 minimum width",
+          route.sized(-round(route_w / 2 / ly.dbu) - 10).is_empty()
+          and route.width_check(round(TM2_MIN_WIDTH_UM / ly.dbu) - 1).is_empty(), f"width {route_w:g} um")
+    lanes = []
+    for lane in range(SLOTS):
+        c_tx, c_rx = boxes[lane], boxes[SLOTS + lane]
+        probes = [pad_net(tm1, c_tx), pad_net(tm2_net, c_tx),
+                  pad_net(tm1, c_rx), pad_net(tm2_net, c_rx)]
+        keys = {(p.circuit().name, p.cluster_id) for p in probes}
+        shapes = l2n.shapes_of_net(probes[1], tm2_net, True)
+        plates = (shapes & marker).merged()
+        own = (marker.interacting(db.Region(c_tx)) + marker.interacting(db.Region(c_rx))).merged()
+        lanes.append((keys, plates, own, (shapes - marker).merged()))
+    check("aib_io_column: L1 joins each TX pad to its paired RX pad with every plate on the lane conductor",
+          all(len(l[0]) == 1 for l in lanes), f"{sum(len(l[0]) == 1 for l in lanes)} of {SLOTS} lanes")
+    check("aib_io_column: no two L1 lanes share a conductor",
+          len({next(iter(l[0])) for l in lanes}) == SLOTS)
+    foreign = [i for i, l in enumerate(lanes) if not (l[1] ^ l[2]).is_empty()]
+    check("aib_io_column: each L1 lane touches only its own two bond plates", not foreign,
+          ",".join(map(str, foreign)))
+    areas = [l[3].area() for l in lanes]
+    check("aib_io_column: all 24 L1 lanes have equal drawn route length", len(set(areas)) == 1,
+          f"{areas[0] * ly.dbu * ly.dbu / route_w:.3f} um at {route_w:g} um width")
+    check("aib_io_column: no L1 route shape lies over a bond opening", (route & openings).is_empty())
     return 0 if ok else 1
+
 
 
 if __name__ == "__main__":

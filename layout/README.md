@@ -5,7 +5,10 @@ I/O cell and I/O column stream for T1 item 2 (layout, analog partition). Rows: T
 matching).
 
 The four analog cells and the 48-unit column match the PDK runset on the
-promoted layout. The 96 physical pad diodes occupy a 55 × 100 µm footprint per
+promoted layout. A fixed TopMetal2 route joins every TX pad of the column to its
+paired RX pad (the L1 on-die loopback, #182); its extracted R is in the CH-3MM-RC
+band at typical sheet resistance and its own C is short of the band
+([below](#l1-loopback-route-182-2026-12-24)). The 96 physical pad diodes occupy a 55 × 100 µm footprint per
 wire. Curated DRC reports zero violations, and so do the four mandatory
 maximum-deck rules the curated deck omits (M1.c1, pSD.i, M2.d, LU.a; #614);
 336 `Pad.d1R` markers remain (DR-0009). Analog LVS and power delivery
@@ -30,6 +33,7 @@ in [`pnr/`](pnr/README.md).
 | `check_max_drc.py` | runs the foundry maximum deck for the four mandatory rules the curated deck omits (M1.c1, pSD.i, M2.d, LU.a) and fails on any count above its ceiling in `max_drc_ceilings.json`; `--check-record` is its PDK-free half |
 | `max_drc_ceilings.json` | the per-rule ceilings and the deck hash, KLayout version, top and run mode the counts were verified with |
 | `test_check_max_drc.py` | self-test of that checker on fixtures: the pass case, and each refusal (one increased count, a missing rule category, mismatched provenance, an incomplete run) |
+| `l1_route_pex.py` | runs the pinned `klt extract --parasitics` on the 24 L1 lanes and writes the R/C record under `records/<utc-stamp>/`; `--check-record` is its PDK-free half |
 | `record_stats.py` | writes `stats/`: `klt stats` JSON per cell and `stats/t22-t23.json` |
 | `attest_item2.py` | runs the regenerate-and-check work, then writes `../signoff/attest/item2-analog.json` (and `item2-digital.json`) with `klt signoff --attest 2` |
 
@@ -48,6 +52,8 @@ $K klt diff layout/aib_io_column.gds <(git show HEAD:layout/aib_io_column.gds)  
 $K python -I layout/check_io_column.py layout/aib_io_column.gds
 python3 -I layout/record_stats.py
 $K python -I layout/attest_item2.py analog     # rewrites signoff/attest/item2-analog.json
+$K python -I layout/l1_route_pex.py -o layout/records/<utc-stamp>   # L1 route R/C, append-only
+python3 -I layout/l1_route_pex.py --check-record layout/records/<utc-stamp>
 ```
 
 CI has no klayout stack wired for this, so the generator run is not CI-checked; CI re-grades
@@ -332,6 +338,85 @@ as `pex/records/20261224T034051Z/` with unchanged device and net counts (50 / 80
 272 devices, 9 / 10 / 17 / 29 nets). The column bench reads both conductors off the
 stream (`benches/column_plan.json`), and the nine-case measurement on this stream is in
 `pex/README.md` ("The T-15 column-skew bench").
+### L1 loopback route (#182, 2026-12-24)
+
+The spec's L1 test configuration (`spec/test-configuration.md`, "L1: on-die loopback") is a TX pad
+driving an RX pad of the same die through a TopMetal2 line that emulates `CH-3MM-RC`. Until now
+that line was a declared ±20 % R/C band in the simulation record and nothing was drawn. The
+operator ruling of 2026-12-12 assigns the fixed route to one outbound group: all 22 wires and the
+clock pair, 24 lanes, TX pad k to RX pad k for every column slot k. L2 stays a separate bonded
+group. The route is a fixture: it cannot select L1 or L2 per wire, which the ratified T-29 target
+requires (DR-0033), so it supports T-29 and does not grade it.
+
+**What is drawn.** One TopMetal2 path per lane in the top cell, no via, 3.492 µm wide
+(`TM2.a` is 2.0; below the 5.0 µm at which the recommended `TM2.bR` asks 5.0 µm space), 2.0 µm
+from every other lane (`TM2.b`). Each lane leaves its TX pad upward, runs right along its own
+band above the pads, turns down outside the right end of the RX column, comes back left below the
+cells and enters its RX pad from below. The 24 bands nest, lane 0 highest and outermost, which is
+what keeps 24 such paths from crossing on one layer; it also makes each lane longer than the one
+inside it. Every lane is therefore brought to the same drawn length, 5239.234 µm or 1500.35
+squares, by a series meander on its band: the band stops at the first tooth and resumes after the
+last, each gap is bridged by one link alternately at a tooth top and at the band level, and the
+current climbs every tooth. At the RSTM2 typical 11 mΩ/sq that is 16.50 Ω, the model's value. The
+plan is solved in integer nm in `l1_plan()` (`gen_io_column.py`), so the lengths are exactly
+equal after rounding and the width is solved to 1 nm; `python3 -I layout/gen_io_column.py --check`
+re-derives it with no klayout and fails if the lanes ever differ. The unit and pair cells are
+unchanged: the route lives in `aib_io_column`, the stream outside them grows from 2640 × 100 µm
+to about 2772 × 553 µm, and the column cells stay mirror-symmetric (DR-0010).
+
+**Structural check.** `check_io_column.py` reads the route from the stream: the width from the
+stripe above TX pad 0, then per lane that its TX pad's TopMetal1 and TopMetal2 plates and its RX
+pad's are one conductor through TopVia2, that the 24 lanes are 24 distinct conductors, that each
+touches only its own two plates, that all 24 have exactly equal drawn length (route area outside
+the plates over the width), that nothing is wider than the width or narrower than `TM2.a`, and
+that no route shape lies over a bond opening. The two earlier TopMetal2 checks became "every bond
+plate carries TopMetal2" (Pad.i) and these, because a lane is one conductor with two plates, not
+one plate per pad. Against the pre-route stream the route checks fail as expected; against
+scratch copies with one seeded defect each (run locally with the pinned klt; CI has no klayout) a
+missing join, a join landed on the neighbouring RX pad, one tooth removed, and a bridge between
+two lanes each fail one to four of the 101 checks that all pass on the clean stream.
+
+**LVS.** A lane is one net with one port, `PAD k`: the RX pad of a joined lane is an internal
+node and carries no port of its own, so the column has 77 ports instead of 101, and
+`lvs/gen_reference.py` builds RX slot i on the TX pad's net. The runset's parallel-device
+combination then merges each lane's two VDDIO–pad–VSS `diodevdd_2kv`, so the column compares
+831 devices (72 of them diodes) where it compared 879 (96); see `lvs/README.md`.
+
+**Extraction** ([record](records/20261224T044801Z/l1_route_extraction.json), pinned klt 0.10.0,
+`klt extract --parasitics --parasitics-top-cell-only`). All 24 lanes read alike because they are
+drawn alike. Per lane, against `CH-3MM-RC`:
+
+| Quantity | Extracted | Band | Result |
+|---|---:|---:|---|
+| R, RSTM2 typ 11 mΩ/sq | 16.504 Ω | 13.2 to 19.8 Ω | in band, 24 of 24 lanes |
+| R at RSTM2 min 7.5 mΩ/sq | 11.253 Ω | 13.2 to 19.8 Ω | below band (reported apart) |
+| R at RSTM2 max 14.5 mΩ/sq | 21.755 Ω | 13.2 to 19.8 Ω | above band (reported apart) |
+| line C, route plus compensation capacitor (none drawn) | 0.386 pF | 0.48 to 0.72 pF | **out of band, 24 of 24 lanes** |
+| cells' own C (two bond pads, ESD, driver or receiver) | 0.169 pF | not part of the line | reported apart |
+| inductance | none modelled | not graded | the extractor is quasi-static RC |
+
+The record's status is `fail`, on C. The route's own capacitance is short of the model's line by
+0.09 pF at the band edge and 0.21 pF at its centre; `spec/test-configuration.md` allows an
+explicit capacitor to close that and no capacitor device is drawn in this change. The RSTM2
+process spread (−32 % / +32 %) is wider than the ±20 % band, so the comparison is made at the
+typical sheet resistance and the min and max are shown beside it. The model is the pinned
+extractor's first-order lumped RC from the curated deck's table at its `nominal` corner; the
+route's inductance, which DR-0009 records as not reproduced, is neither modelled nor measured.
+The earlier extraction attempt, with the meander bridged by a continuous band under it, showed
+why the comb is a series path: the current took the band and the extracted R fell to 13.0 to
+16.2 Ω across the lanes, and the extractor's fragment fit could not see the enclosed notches.
+
+**Downstream, all re-run on stream `b47a2b92…`** (the #609 power straps under this route, after both landed): structural checks clean (101 of 101),
+whole-cell DRC clean (`records/20261224T044801Z`), the pad-stack record unchanged (336 `Pad.d1R`,
+zero elsewhere, after every pad stub was made to run 7.5 µm before it turns so `Pad.fR` holds),
+the four mandatory maximum-deck rules at zero, the NWell census unchanged (334 regions, 72 pairs
+at 1.0 µm), the four cells and the column `match` on the PDK runset with the seeded column
+defect and the two join controls `mismatch` (`lvs/README.md`), the analog ERC report re-bound
+(`erc_status: clean`, 0 findings), `stats/` and `signoff/attest/item2-analog.json` regenerated,
+the four `klt pex` extractions re-run as `pex/records/20261224T045053Z/`, and the manifest
+re-graded with all 22 verdicts unchanged. T-29 cites the extraction as supporting TC evidence
+(`measurements/row-evidence.json`); the item 8 aggregate reads 15 pass, 5 fail and
+10 not-yet-measured, as it does without the route.
 
 ## DRC records
 
@@ -357,6 +442,7 @@ a re-run, never edit an old one. Each is cited under `3.analog` / `3.digital` in
 | `20261221T202610Z` | `drc_analog.json` | initial #614 corrections, stream `9014c385…` (superseded; original Mp tie not routed) | clean, 0 curated violations |
 | `20261221T211900Z` | `drc_analog.json` | #614 review fix connecting both Mp ties, stream `b5fe8a73…` | clean, 0 curated violations |
 | `20261224T033710Z` | `drc_analog.json` | #609 TopMetal1 power straps over the rails, stream `c98eb155…` | clean, 0 violations |
+| `20261224T044801Z` | `drc_analog.json` | the fixed L1 TopMetal2 loopback route on all 24 lanes (#182), stream `b47a2b92…` | clean, 0 curated violations |
 | `20261027T063033Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_datapath.gds` (digital; the pre-remap `aib_datapath` top, superseded by #247) | clean, 0 violations |
 | `20261201T014547Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` (digital; the DR-0024 wrapper with the T-05 remap, re-placed-and-routed for #247) | clean, 0 violations |
 | `20261212T011500Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` after the `dig_loop` port rename (#181) | clean, 0 violations |
@@ -383,7 +469,7 @@ markers on a scratch copy with a test EdgeSeal (39/0) 30–40 µm outside the
 column. This ring activates Pas.c. The structural check also measures PAD-net
 exit widths, verifies dfpad coverage and tests individual pad connectivity.
 DR-0009 records the remaining spacing, exit-width and packaging limits.
-[Foundry marker counts](records/20261224T033710Z/pad_stack_pdk_drc.json) ·
+[Foundry marker counts](records/20261224T044801Z/pad_stack_pdk_drc.json) ·
 [Shuttle bonding geometry](../spec/decisions/0009-test-configuration-and-loopbacks.md#shuttle-bonding-geometry)
 
 ### Mandatory rules the curated deck omits (#614)
@@ -410,7 +496,7 @@ both full count maps and the pinned category count.
 | Other | 288 (96 Cnt.b1, 192 Slt.c) | 0 | 0 | cleared by the #523 redraw |
 | Total | 11,738 | 11,760 | 336 | |
 
-[Current record](records/20261224T033710Z/maximal_drc.json) ·
+[Current record](records/20261224T044801Z/maximal_drc.json) ·
 [Record on `b5fe8a73…`](records/20261221T211900Z/maximal_drc.json) ·
 [Baseline on the #523 head](records/20261221T211900Z/maximal_drc.before_pr608_head.json) ·
 [Baseline on main](records/20261221T211900Z/maximal_drc.before_main_270dd12.json)
@@ -466,7 +552,7 @@ regression: `check_pad_drc.py` gates it at 336.
 ```bash
 source sim/harness/env.sh                      # PDK_ROOT, pinned by sim/pdk.json
 python3 -I layout/check_max_drc.py -o layout/records/<utc-stamp>/maximal_drc.json
-python3 -I layout/check_max_drc.py --check-record layout/records/20261224T033710Z/maximal_drc.json
+python3 -I layout/check_max_drc.py --check-record layout/records/20261224T044801Z/maximal_drc.json
 python3 -I layout/test_check_max_drc.py
 ```
 
@@ -477,7 +563,7 @@ limit, unchanged on `b5fe8a73…` (the second `Mp` tie extends that well toward 
 landing and moves no pair) and on `c98eb155…` (the straps draw no well). The LVS-matched column reference ties all 1,838 PMOS bulks and
 all 96 `diodevdd_2kv` wells to VDDIO, so no different-net pair was found among
 device wells. That is a census read against LVS, not a foundry check.
-[NWell census](records/20261224T033710Z/nwell_spacing.json)
+[NWell census](records/20261224T044801Z/nwell_spacing.json)
 
 Replay from the repository root with the PDK pinned in `sim/pdk.json`
 and the KLayout 0.30.12 application:

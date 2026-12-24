@@ -156,7 +156,56 @@ def control(subs):
     return "\n".join(lines) + "\n"
 
 
-def neg(column, pdk_control):
+def esd(k, pad, padi):
+    return (k + "esd", "aib_pad_esd", dict(PAD=pad, PADI=padi, VDDIO="VDDIO", VSS="VSS"))
+
+
+def tx(k, din, pad):
+    return (k + "tx", "aib_tx_data", dict(DIN=din, OE="OE", PUN="PUN", PD="PD", PAD=pad,
+                                          VDDIO="VDDIO", VSS="VSS"))
+
+
+def rx(k, pad, dout):
+    return (k + "rx", "aib_rx_data", dict(PAD=pad, DOUT=dout, VDDIO="VDDIO", VSS="VSS"))
+
+
+def inv(k, pad, dout):
+    # the #398 receive split: the clock legs keep the committed inverter receiver
+    return (k + "inv", "aib_rx_inv", dict(PAD=pad, DOUT=dout, VDDIO="VDDIO", VSS="VSS"))
+
+
+def column(subs, rx_pad=None):
+    """The whole analog stream. Ports follow physical slot order: TX 0..23, RX 24..47.
+
+    The L1 route (#182) joins RX pad k to TX pad k on TopMetal2 for all 24 lanes, so RX slot i
+    is built on the TX pad's net and names no port of its own. `rx_pad(i)` overrides that net
+    for the join negative controls: a lane left on its own pad is a missing join, one built on
+    another lane's pad is a swapped join.
+    """
+    sfx = lambda b, i: b if i == 0 else f"{b}${i}"
+    rx_pad = rx_pad or (lambda i: sfx("PAD", i))
+    parts, pads = [], [sfx("PAD", i) for i in range(24)]
+    for i in range(24):
+        pad = sfx("PAD", i)
+        parts += [esd(f"t{i}", pad, f"PADI_T{i}"), tx(f"t{i}", sfx("DIN", i), pad)]
+    for i in range(24):
+        pad = rx_pad(i)
+        if pad not in pads:
+            pads.append(pad)
+        unit = inv if i in (11, 12) else rx
+        parts += [esd(f"r{i}", pad, f"PADI_R{i}"), unit(f"r{i}", f"PADI_R{i}", sfx("DOUT", i))]
+    pads.sort(key=lambda n: (len(n), n))
+    cpins = ([sfx("DIN", i) for i in range(24)] + [sfx("DOUT", i) for i in range(24)] + ["OE"] +
+             pads + ["PD", "PUN", "VDDIO", "VSS"])
+    return cell(subs, "aib_io_column", cpins, parts)
+
+
+def column_join(subs, rx_pad):
+    """A join control differs from the column reference in RX slot 0's pad net only."""
+    return column(subs, lambda i: rx_pad(i) if i == 0 else f"PAD${i}")
+
+
+def neg(column, pdk_control, subs):
     """The neg/ negative controls: one copy of the current source per seeded defect.
 
     A control shows that the compare catches its one defect. If the source moves and the copy
@@ -185,6 +234,11 @@ def neg(column, pdk_control):
             "DDp1 VDDIO PAD VSS diodevdd_2kv",
             "DDp1 VDDIO VSS PAD diodevdd_2kv",
             "neg/pdk_diodevdd_2kv.rewired.ref.spice"),
+        # analog column, missing join: RX slot 0 is built on a pad net of its own again, as
+        # before the L1 route, so the layout's lane 0 conductor has no counterpart.
+        "neg/aib_io_column.missing_join.ref.spice": column_join(subs, lambda i: "PAD$24"),
+        # analog column, swapped join: RX slot 0 is built on lane 1's pad instead of lane 0's.
+        "neg/aib_io_column.swapped_join.ref.spice": column_join(subs, lambda i: "PAD$1"),
         # digital data path: one mux input is rewired from the TX wire to the RX wire
         "neg/aib_channel_dir.rewired.v": gen_common.seed(
             open(PNR_V).read(), "    .A1(tx_wire[0]),\n", "    .A1(rx_wire[0]),\n",
@@ -195,12 +249,6 @@ def neg(column, pdk_control):
 def build():
     """-> {path relative to layout/lvs/: text}."""
     subs = load()
-    esd = lambda k, pad, padi: (k + "esd", "aib_pad_esd", dict(PAD=pad, PADI=padi, VDDIO="VDDIO", VSS="VSS"))
-    tx = lambda k, din, pad: (k + "tx", "aib_tx_data", dict(DIN=din, OE="OE", PUN="PUN", PD="PD", PAD=pad,
-                                               VDDIO="VDDIO", VSS="VSS"))
-    rx = lambda k, pad, dout: (k + "rx", "aib_rx_data", dict(PAD=pad, DOUT=dout, VDDIO="VDDIO", VSS="VSS"))
-    # the #398 receive split: the clock legs keep the committed inverter receiver
-    inv = lambda k, pad, dout: (k + "inv", "aib_rx_inv", dict(PAD=pad, DOUT=dout, VDDIO="VDDIO", VSS="VSS"))
     files = {}
     txpins = ["DIN", "OE", "PAD", "PD", "PUN", "VDDIO", "VSS"]
     files["aib_io_tx"] = cell(subs, "aib_io_tx", txpins, [esd("", "PAD", "PADI"), tx("", "DIN", "PAD")])
@@ -215,22 +263,10 @@ def build():
         subs, "aib_io_rx_clk", ["DOUT", "DOUT$1", "PAD", "PAD$1", "VDDIO", "VSS"],
         [esd("a", "PAD", "PADI_A"), inv("a", "PADI_A", CLK_DOUT[0]), esd("b", "PAD$1", "PADI_B"),
          inv("b", "PADI_B", CLK_DOUT[1])])
-    # Column ports follow physical slot order: TX 0..23, RX 24..47.
-    sfx = lambda b, i: b if i == 0 else f"{b}${i}"
-    parts = []
-    for i in range(24):
-        pad = sfx("PAD", i)
-        parts += [esd(f"t{i}", pad, f"PADI_T{i}"), tx(f"t{i}", sfx("DIN", i), pad)]
-    for i in range(24):
-        pad = sfx("PAD", 24 + i)
-        unit = inv if i in (11, 12) else rx
-        parts += [esd(f"r{i}", pad, f"PADI_R{i}"), unit(f"r{i}", f"PADI_R{i}", sfx("DOUT", i))]
-    cpins = ([sfx("DIN", i) for i in range(24)] + [sfx("DOUT", i) for i in range(24)] + ["OE"] +
-             [sfx("PAD", i) for i in range(48)] + ["PD", "PUN", "VDDIO", "VSS"])
-    files["aib_io_column"] = cell(subs, "aib_io_column", cpins, parts)
+    files["aib_io_column"] = column(subs)
     files["pdk_diodevdd_2kv"] = control(subs)
     out = {name + ".ref.spice": text for name, text in files.items()}
-    out.update(neg(files["aib_io_column"], files["pdk_diodevdd_2kv"]))
+    out.update(neg(files["aib_io_column"], files["pdk_diodevdd_2kv"], subs))
     return out
 
 

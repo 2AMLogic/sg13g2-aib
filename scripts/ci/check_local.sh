@@ -98,13 +98,18 @@ if [ "$want_evidence" = 1 ]; then
   run "Check the committed netlist is fresh against the RTL and the attestation chain" \
     python3 -I scripts/ci/check_design_sources.py
   run "Check the bond-pad DRC record against the shipped column and pad rules" \
-    python3 -I layout/check_pad_drc.py --check-record layout/records/20261224T033710Z/pad_stack_pdk_drc.json
+    python3 -I layout/check_pad_drc.py --check-record layout/records/20261224T044801Z/pad_stack_pdk_drc.json
   # The four mandatory maximum-deck rules the curated deck never evaluates (M1.c1, pSD.i,
   # M2.d, LU.a; #614). The maximal deck needs the pinned PDK, so CI checks the committed
   # record against the shipped stream and the per-rule ceilings in
   # layout/max_drc_ceilings.json; the self-test below drives every refusal with fixtures.
   run "Check the four mandatory maximum-deck rules against the shipped column and their ceilings" \
-    python3 -I layout/check_max_drc.py --check-record layout/records/20261224T033710Z/maximal_drc.json
+    python3 -I layout/check_max_drc.py --check-record layout/records/20261224T044801Z/maximal_drc.json
+  # The L1 loopback route (#182): the pinned-tool R/C extraction of the 24 lanes must bind
+  # the shipped stream and follow from its raw report. It records the measured outcome,
+  # in band or out; the signoff grading reads that, this check reads the record's integrity.
+  run "Check the L1 loopback route extraction record against the shipped stream" \
+    python3 -I layout/l1_route_pex.py --check-record layout/records/20261224T044801Z
   run "Check every attested path matches its envelope's content_hash" \
     python3 -I scripts/ci/check_attested_paths.py
   run "Check the item 6 digital not_applicable documents are fresh against the spec" \

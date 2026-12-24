@@ -12,16 +12,17 @@ design/ (device type, W, L, ng and the net each terminal sits on); the device
 table below repeats those numbers and `check_against_netlists()` fails the run
 if design/*.spice and this table disagree.
 
-`--check` runs that comparison alone and exits: it needs no klayout and no PDK
-(plain `python3 -I layout/gen_io_column.py --check`), which is how the CI
-evidence job runs it, so the table cannot drift from the netlists between
-regenerations. The geometry path runs the same comparison first and then
-imports klayout.
+`--check` runs that comparison and the L1 route plan alone and exits: it needs no klayout
+and no PDK (plain `python3 -I layout/gen_io_column.py --check`), which is how the CI
+evidence job runs it, so the table cannot drift from the netlists and the 24 lanes cannot
+drift from equal length between regenerations. The geometry path runs the same checks first
+and then imports klayout.
 
 Cells written: aib_io_tx, aib_io_rx (data unit, 55 x 100 um, the #398 supply-referenced
 receiver), aib_io_rx_inv (the committed inverter receiver the clock pair uses),
 aib_io_tx_clk, aib_io_rx_clk (clk | clkb pairs), aib_io_column_tx, aib_io_column_rx and
-the top cell aib_io_column.
+the top cell aib_io_column. The top cell also draws the L1 on-die loopback route (#182): one
+TopMetal2 path per lane from TX pad k to RX pad k, all 24 lanes the same drawn length.
 
 Intra-cell routing is done by a small deterministic maze router (Metal2
 vertical-preferred, Metal3 horizontal-preferred, 0.8 um grid) so the stream is
@@ -92,6 +93,16 @@ VDD_TV1_INSET = 0.73                # the VDDIO TopVia1 row below the band's top
 PAD_OPEN = (8.0, 56.0, 38.0, 86.0)     # passivation opening, 30 x 30 um
 PAD_UPPER = (5.4, 53.4, 40.6, 88.6)    # M5/TM1/TM2 and dfpad, 2.60 um beyond Passiv
 PAD_PLATE = (6.5, 54.2, 39.2, 87.4)    # M3/M4 landing under the pad stack
+
+# L1 on-die loopback route (spec/test-configuration.md, #182, operator ruling 2026-12-12 option a):
+# one TopMetal2 path per lane, TX pad k to RX pad k for all 24 slots, emulating CH-3MM-RC.
+L1_SQUARES = 1500.0      # CH-3MM-RC: 16.5 ohm at the RSTM2 typical 11 mohm/sq
+L1_S = 2.0               # TopMetal2 space, TM2.b
+L1_TOOTH_MARGIN = 0.5    # the shortest tooth stands the width plus the space plus this above
+                         # its band, so every tooth is at least a pitch tall
+L1_MARGIN = 4.0          # the outermost right stub, beyond the RX column edge
+L1_EXIT = 7.5            # every pad stub runs this far before it turns (Pad.fR asks 7.0)
+L1_W_STEP = 0.001        # route width granularity (the plan solves the width, L1_SQUARES wide)
 
 
 def gx(i):
@@ -894,15 +905,16 @@ def shared_ports(d, tx):
             named_port(d, "M3", 1.0, gy(row), net)
 
 
-def slot_ports(d, slot, mirrored, pad_number, signal, signal_number):
+def slot_ports(d, slot, mirrored, pad_number, signal, signal_number, pad_port=True):
     def local_x(x):
         return slot * CELL_W + (CELL_W - x if mirrored else x)
 
     def numbered(net, index):
         return f"{net}${index}" if index else net
 
-    named_port(d, "TM1", local_x((PAD_UPPER[0] + PAD_UPPER[2]) / 2),
-               (PAD_UPPER[1] + PAD_UPPER[3]) / 2, numbered("PAD", pad_number))
+    if pad_port:
+        named_port(d, "TM1", local_x((PAD_UPPER[0] + PAD_UPPER[2]) / 2),
+                   (PAD_UPPER[1] + PAD_UPPER[3]) / 2, numbered("PAD", pad_number))
     named_port(d, "M2", local_x(gx(col_of(4.0))), 0.5, numbered(signal, signal_number))
 
 
@@ -949,18 +961,149 @@ def build_column(layout, name, unit, pair, role):
     return cell
 
 
+def pad_centre_x(slot):
+    return slot * CELL_W + (CELL_W - (PAD_UPPER[0] + PAD_UPPER[2]) / 2 if slot % 2 else
+                            (PAD_UPPER[0] + PAD_UPPER[2]) / 2)
+
+
+def l1_plan():
+    """The 24 L1 lanes: (width_nm, [lane]), every lane the same drawn TopMetal2 length.
+
+    Lane k is one path from TX pad k to RX pad k (24 slots apart) with no via: up from the TX
+    pad, right along its own band above the pads, down around the right end of the RX column,
+    left below the cells and up into the RX pad. The bands nest (lane 0 highest and outermost,
+    lane 23 lowest and innermost), which is what keeps 24 such paths from crossing on one
+    layer; it also makes each lane longer than the one inside it, so lanes 1..23 carry a series
+    meander on their band whose teeth bring them to lane 0's length. The tallest tooth lifts
+    every band above it, which the loop solves. All arithmetic is in integer nm, so the lengths
+    are exactly equal after rounding; the width is solved so each lane draws L1_SQUARES squares.
+    """
+    n_lane, nm = 24, 1000
+    s = int(round(L1_S * nm))
+    cx = int(round((PAD_UPPER[0] + PAD_UPPER[2]) / 2 * nm))
+    a = [int(round(pad_centre_x(k) * nm)) for k in range(n_lane)]
+    w = 4.0
+    for _ in range(20):
+        width = int(round(w * nm)) // 2 * 2     # even, so the half-width is a whole nm
+        p = width + s
+        hmin = width + s + int(round(L1_TOOTH_MARGIN * nm))
+        step = 6 * p + int(round(2 * CELL_W * nm))
+        lanes = [dict(k=k, a=a[k], b=a[k] + int(round(24 * CELL_W * nm)),
+                      x=int(round((48 * CELL_W + L1_MARGIN) * nm)) + (23 - k) * p, teeth=[])
+                 for k in range(n_lane)]
+        for k in range(1, n_lane):
+            lane = lanes[k]
+            n0 = (k * step + 2 * (lane["a"] - (k * int(round(CELL_W * nm)) + cx))
+                  + 2 * sum(l["teeth"][0] for l in lanes[1:k]))
+            n_box = (lane["x"] - lane["a"] - 2 * width - 2 * s) // p + 1
+            n_lim = (n0 + 2 * hmin) // (hmin + s // 2)
+            n = min(n_box, n_lim)
+            n -= n % 2
+            assert n >= 4, ("L1 comb does not fit lane", k)
+            tall = -(-n0 // (n - 2))
+            base, extra = divmod(n0 + tall, n - 1)
+            assert base >= hmin and base + bool(extra) <= tall, ("L1 comb teeth", k)
+            lane["teeth"] = [tall] + [base + (1 if i < extra else 0) for i in range(n - 1)]
+        y = round((PAD_UPPER[3] + L1_EXIT) * nm)
+        for k in range(n_lane - 1, -1, -1):
+            lanes[k]["y"] = y
+            if k:
+                y += p + lanes[k]["teeth"][0]
+        for lane in lanes:
+            lane["yl"] = -s - width - (23 - lane["k"]) * p
+        length = [lane_length(lane, width) for lane in lanes]
+        w = round(length[0] / nm / L1_SQUARES / L1_W_STEP) * L1_W_STEP
+    return width, lanes
+
+
+def lane_rects(lane, width):
+    """The lane's TopMetal2 rectangles in integer nm (x0, y0, x1, y1), tiling the path without
+    overlap: the two pad stubs, then the upper band carrying the meander, the right stub and the
+    lower band. The meander is in series: the band stops at the first tooth and resumes after
+    the last, the teeth stand on the band level, and each gap is bridged by one link,
+    alternately at a tooth top and at the band level, so the current must climb every tooth."""
+    w2 = width // 2
+    y, yl, x, a, b = lane["y"], lane["yl"], lane["x"], lane["a"], lane["b"]
+    # The line starts at the plate edges; the plates themselves are the bond pads, not the line.
+    pt, pb = round(PAD_UPPER[3] * 1000), round(PAD_UPPER[1] * 1000)
+    r = [(a - w2, pt, a + w2, y), (b - w2, yl + width, b + w2, pb)]
+    p = width + int(round(L1_S * 1000))
+    teeth = lane["teeth"]
+    x0 = a + width + int(round(L1_S * 1000))
+    r.append((a - w2, y, x0 + w2 if teeth else x + w2, y + width))
+    for i, tooth in enumerate(teeth):
+        cx = x0 + i * p
+        r.append((cx - w2, y + width, cx + w2, y + width + tooth))
+        if i % 2 == 0:
+            top = y + width + min(tooth, teeth[i + 1])
+            r.append((cx + w2, top - width, cx + p - w2, top))          # link at the tooth top
+        elif i + 1 < len(teeth):
+            r.append((cx - w2, y, cx + p + w2, y + width))              # link at the band level
+    if teeth:
+        r.append((x0 + (len(teeth) - 1) * p - w2, y, x + w2, y + width))
+    r += [(x - w2, yl + width, x + w2, y), (b - w2, yl, x + w2, yl + width)]
+    return r
+
+
+def lane_length(lane, width):
+    """Drawn length of one lane in nm: its wire area divided by the width (exact: every
+    rectangle is one width thick)."""
+    return sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in lane_rects(lane, width)) // width
+
+
+def check_l1_plan(width, lanes):
+    """Fail unless the plan is what the route claims: equal lengths, L1_SQUARES squares, and no
+    two lanes closer than L1_S anywhere. Stdlib only, like check_against_netlists."""
+    tooth_min = width + int(round(L1_S * 1000)) + int(round(L1_TOOTH_MARGIN * 1000))
+    assert all(t >= tooth_min for l in lanes for t in l["teeth"]), "an L1 tooth is shorter than a pitch"
+    lengths = [lane_length(l, width) for l in lanes]
+    assert max(lengths) == min(lengths), ("L1 lanes differ in drawn length", lengths)
+    squares = lengths[0] / width
+    assert abs(squares - L1_SQUARES) < 0.01 * L1_SQUARES, ("L1 squares", squares)
+    grid = {}
+    for i, lane in enumerate(lanes):
+        for x0, y0, x1, y1 in lane_rects(lane, width):
+            assert x1 > x0 and y1 > y0
+            for gx_ in range(x0 // 20000, x1 // 20000 + 1):
+                for gy_ in range(y0 // 20000, y1 // 20000 + 1):
+                    grid.setdefault((gx_, gy_), []).append((i, x0, y0, x1, y1))
+    for cells in grid.values():
+        for ii, (i, ax0, ay0, ax1, ay1) in enumerate(cells):
+            for j, bx0, by0, bx1, by1 in cells[ii + 1:]:
+                if i != j:
+                    assert max(ax0 - bx1, bx0 - ax1, ay0 - by1, by0 - ay1) >= int(round(L1_S * 1000)) - 1, \
+                        ("L1 lanes too close", i, j)
+    return lengths[0] / width
+
+
+def draw_l1_route(d, width, lanes):
+    """Draw every lane; each pad stub is run on to the pad centre so it overlaps its plate."""
+    yc = (PAD_UPPER[1] + PAD_UPPER[3]) / 2
+    for lane in lanes:
+        rects = lane_rects(lane, width)
+        for i, (x0, y0, x1, y1) in enumerate(rects):
+            if i == 0:
+                y0 = yc * 1000
+            elif i == 1:
+                y1 = yc * 1000
+            d.rect("TM2", x0 / 1000.0, y0 / 1000.0, x1 / 1000.0, y1 / 1000.0)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--output", default="layout/aib_io_column.gds")
     ap.add_argument("--check", action="store_true",
-                    help="verify the device table against design/*.spice and exit 0; "
-                         "stdlib-only (klayout is imported only on the geometry path), "
-                         "no layout is allocated and nothing is written")
+                    help="verify the device table against design/*.spice and the L1 route plan "
+                         "(24 lanes of equal length) and exit 0; stdlib-only (klayout is imported "
+                         "only on the geometry path), no layout is allocated and nothing is written")
     args = ap.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
     check_against_netlists(os.path.join(here, "..", "design"))
+    width, lanes = l1_plan()
+    squares = check_l1_plan(width, lanes)
     if args.check:
         return
+    print(f"L1 route: width {width / 1000:g} um, {len(lanes)} lanes, {squares:.2f} squares each")
     global db
     import klayout.db as db
     layout = db.Layout()
@@ -985,7 +1128,11 @@ def main():
         # The central pair itself is mirrored: local slot 1 is first and
         # mirrored, local slot 0 is second and upright (same parity as data).
         tx_slot = slot < 24
-        slot_ports(d, slot, slot % 2 == 1, slot, "DIN" if tx_slot else "DOUT", slot % 24)
+        # The L1 route joins RX pad k to TX pad k on TopMetal2, so an RX pad of the column is an
+        # internal node of lane k and carries no port of its own: one port, PAD k, per lane.
+        slot_ports(d, slot, slot % 2 == 1, slot, "DIN" if tx_slot else "DOUT", slot % 24,
+                   pad_port=tx_slot)
+    draw_l1_route(d, width, lanes)
     opts = db.SaveLayoutOptions()
     opts.format = 'GDS2'
     opts.gds2_write_timestamps = False

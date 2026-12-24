@@ -6,11 +6,11 @@ KLayout 0.30.12. The digital comparison continues to use the curated SG13G2 deck
 ## Promoted pad with connected TopMetal2 (2026-12-21, straps 2026-12-24)
 
 Each row below reports a strict port match against the committed schematic-derived
-reference on stream `c98eb155…` (the #609 TopMetal1 power straps over the rails; the
-same counts held on `b5fe8a73…` before them). Device counts are after the runset's parallel-device
-combination. Every external port pairs with its own name. The straps carry `VDDIO` and
-`VSS` texts on `126/25` beside the rails' own on `30/25`; the runset reads both as the
-same net, and no pin count moved.
+reference on stream `b47a2b92…` (the #609 TopMetal1 power straps over the rails under the
+fixed L1 route, #182; the same counts held on `b5fe8a73…` before either). Device counts are
+after the runset's parallel-device combination. Every external port pairs with its own name.
+The straps carry `VDDIO` and `VSS` texts on `126/25` beside the rails' own on `30/25`; the
+runset reads both as the same net, and no pin count moved.
 
 | Top | Matched devices | Physical diodevdd_2kv | Matched pins |
 |---|---:|---:|---:|
@@ -18,15 +18,36 @@ same net, and no pin count moved.
 | aib_io_tx | 24 | 2 | 7 |
 | aib_io_rx_clk | 19 | 4 | 6 |
 | aib_io_tx_clk | 47 | 4 | 9 |
-| aib_io_column | 879 | 96 | 101 |
+| aib_io_column | 831 | 72 | 77 |
 
 The pair and column use the runset's deep mode. It extracts the poly resistors in
 their unit's orientation before composing mirrored instances. Each pair and the
 column expose their own datatype-25 port names. Column pads follow physical slots
 0–47, and DIN and DOUT each follow slots 0–23 of their respective half. The four
 sources are `sg13_lv_nmos`, `sg13_lv_pmos`, `rppd` and `diodevdd_2kv`. The column
-report pairs all 455 nets. Moving one clamp finger's gate to VDDIO in the negative
+report pairs all 431 nets. Moving one clamp finger's gate to VDDIO in the negative
 control produces a mismatch and identifies that reference finger.
+
+**The L1 pad joins (#182).** The column now carries a fixed TopMetal2 route from TX pad k
+to RX pad k for all 24 slots (`layout/README.md`). A lane is one net with two bond plates,
+so the reference builds RX slot i on the TX pad's net and the column names 77 ports, not
+101: `PAD k` for k = 0..23, and none for the RX pad of a joined lane, which is an internal
+node of its lane. The layout side matches that: `gen_io_column.py` writes no port text on
+those 24 RX pads. The runset's parallel-device combination then merges each lane's two
+VDDIO–pad–VSS `diodevdd_2kv`, so the column has 72 devices of that class where it had 96,
+and 831 devices and 431 nets where it had 879 and 455. `check_runset_reports.py` checks
+the 77 pin pairs by name, the 72 diodes, and the port list itself: `PAD`, `PAD$1` …
+`PAD$23` and no `PAD$24` … `PAD$47`.
+
+Two join negative controls are derived beside the clamp one, each differing from the
+column reference in RX slot 0's pad net only:
+
+| Control | Seeded change | Result on `b47a2b92…` |
+|---|---|---|
+| `neg/aib_io_column.missing_join.ref.spice` | RX slot 0 on a pad net of its own again, `PAD$24` a port | `mismatch`: `PAD$24` present only on the reference side, `R0ESD_DP1` and `R0ESD_MN1_F0` without a counterpart, `R0ESD_RESD` paired with different terminals |
+| `neg/aib_io_column.swapped_join.ref.spice` | RX slot 0 on lane 1's pad | `mismatch`: `R0ESD_RESD` paired with different terminals; nets `PAD` and `PAD$1` paired with different connectivity |
+
+`check_runset_reports.py` requires both statuses and those markers.
 
 Full report replay can differ across runs. On the earlier stream
 (`bb8237d6…`), three consecutive
@@ -176,6 +197,8 @@ anchor must match its source exactly once:
 | Output | Source | Seeded change | A source edit that moves the anchor |
 |---|---|---|---|
 | `neg/aib_io_column.rewired.ref.spice` | the `aib_io_column` reference as just built, not the committed file | gate of `Mt0esd_Mclamp_f0`: `VSS` -> `VDDIO` | the generator exits non-zero naming the anchor |
+| `neg/aib_io_column.missing_join.ref.spice` | the `aib_io_column` reference as just built | RX slot 0's pad net: `PAD` -> `PAD$24`, a port again | same (the slot is built by `column()`, not substituted) |
+| `neg/aib_io_column.swapped_join.ref.spice` | the `aib_io_column` reference as just built | RX slot 0's pad net: `PAD` -> `PAD$1` | same |
 | `neg/pdk_diodevdd_2kv.rewired.ref.spice` | the `pdk_diodevdd_2kv` reference as just built | `DDp1 VDDIO PAD VSS` -> `DDp1 VDDIO VSS PAD`: the anode strip and the substrate ring exchanged | same |
 | `neg/aib_channel_dir.rewired.v` | `../pnr/.klt/place-and-route/aib_channel_dir.v` | `.A1(tx_wire[0])` -> `.A1(rx_wire[0])` | same |
 
@@ -214,6 +237,11 @@ out=$(mktemp -d)
 for top in pdk_diodevdd_2kv aib_io_rx aib_io_tx aib_io_rx_clk aib_io_tx_clk aib_io_column; do
   "${analog[@]}" klt lvs "$top.request.json" --format json > "$out/$top.json" || exit 1
   jq -e '.status == "match"' "$out/$top.json" || exit 1
+done
+# The column's negative control and the two join controls (#182) must each mismatch.
+for neg in neg missing_join swapped_join; do
+  (cd neg && "${analog[@]}" klt lvs "aib_io_column.$neg.request.json" --format json > "$out/$neg.json")
+  jq -e '.status == "mismatch"' "$out/$neg.json" || exit 1
 done
 python3 -I check_runset_reports.py
 "${digital[@]}" klt lvs digital.request.json --format json > "$out/digital.json"   # exit 0, match

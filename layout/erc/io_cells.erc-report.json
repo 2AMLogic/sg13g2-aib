@@ -108,7 +108,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:c98eb15597c62a8ae9c170bac55de5aadfe6ec2175bf98a5f50668ed40bc3741",
+      "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
       "role": "layout"
     },
     "spec": {
@@ -139,7 +139,7 @@
       {
         "name": "topmetal1",
         "label_layer": "126/25",
-        "label_text_count": 196
+        "label_text_count": 172
       }
     ],
     "substrate_bodies": [

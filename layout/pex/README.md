@@ -104,7 +104,7 @@ with a TopMetal1 power strap over each rail.
 They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
-[Current extraction record](records/20261224T034051Z/record.json)
+[Current extraction record](records/20261224T045053Z/record.json)
 
 On this stream the nine-case column probe at TT, 1.2 V and 27 °C keeps every
 column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps at the
@@ -133,9 +133,10 @@ as evidence of that stream only.
 | `records/20261221T155625Z` | extraction only, zero delta rows | `bcaa6882…` | superseded |
 | `records/20261221T204027Z` | extraction only, zero delta rows | `9014c385…` | superseded |
 | `records/20261221T211917Z` | extraction only, zero delta rows | `b5fe8a73…` | superseded by `20261224T034051Z` |
-| `records/20261224T022845Z` | pin probe, substrate tied, one corner | `b5fe8a73…` | superseded stream, not re-run on `c98eb155…` |
-| `records/20261224T034051Z` | extraction only, zero delta rows | `c98eb155…` | current |
-| `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | current, graded under T-15 |
+| `records/20261224T022845Z` | pin probe, substrate tied, one corner | `b5fe8a73…` | superseded stream, not re-run on `c98eb155…` or `b47a2b92…` |
+| `records/20261224T034051Z` | extraction only, zero delta rows | `c98eb155…` | superseded by `20261224T045053Z` |
+| `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | current (the L1 route, #182, over the #609 straps) |
+| `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | current, graded under T-15; measured before the L1 route (#182), which draws no rail and no strap |
 
 The column-skew records are cited in `measurements/row-evidence.json`: the
 `bb8237d6…` one made the characterization report grade T-15 `fail`, and the
