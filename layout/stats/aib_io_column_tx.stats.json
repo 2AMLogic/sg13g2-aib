@@ -238,6 +238,20 @@
     },
     {
       "annotation": false,
+      "area_um2": 0.0,
+      "datatype": 0,
+      "density": 0.0,
+      "flattened_polygon_count": 0,
+      "flattened_vertex_count": 0,
+      "layer": 36,
+      "merged_area_um2": 0.0,
+      "merged_density": 0.0,
+      "name": null,
+      "polygon_count": 0,
+      "vertex_count": 0
+    },
+    {
+      "annotation": false,
       "area_um2": 146.016,
       "datatype": 0,
       "density": 0.0011061818181818182,
@@ -431,6 +445,20 @@
       "name": null,
       "polygon_count": 5,
       "vertex_count": 20
+    },
+    {
+      "annotation": false,
+      "area_um2": 0.0,
+      "datatype": 0,
+      "density": 0.0,
+      "flattened_polygon_count": 0,
+      "flattened_vertex_count": 0,
+      "layer": 129,
+      "merged_area_um2": 0.0,
+      "merged_density": 0.0,
+      "name": null,
+      "polygon_count": 0,
+      "vertex_count": 0
     },
     {
       "annotation": false,

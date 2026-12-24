@@ -16,10 +16,14 @@ DECK = (ROOT / "sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs")
 # 96 drawn diodes compare as 72 devices on both sides.
 DIODE_COUNTS = {"aib_io_tx": 2, "aib_io_rx": 2, "aib_io_tx_clk": 4,
                 "aib_io_rx_clk": 4, "aib_io_column": 72}
+# The column's 24 L1 compensation capacitors (#182): one cap_cmim per lane, lane net to VSS, in
+# the top cell only. The runset extracts them from MIM over Metal5 with Vmim to a TopMetal1
+# island; none share both terminals, so none combine.
+CAP_COUNTS = {"aib_io_column": 24}
 
 
 def read_comparison(request_path, report_path, top, layout, reference, diode_count,
-                    reference_diode_count=None):
+                    reference_diode_count=None, cap_count=0, reference_cap_count=None):
     request = json.loads(request_path.read_text())
     report = json.loads(report_path.read_text())
     directory = request_path.parent
@@ -39,6 +43,10 @@ def read_comparison(request_path, report_path, top, layout, reference, diode_cou
     ref_diodes = diode_count if reference_diode_count is None else reference_diode_count
     assert census["reference"]["DIODEVDD_2KV"] == ref_diodes
     assert census["reference_source"]["DIODEVDD_2KV"] == ref_diodes
+    assert census["layout"].get("cap_cmim", 0) == cap_count, ("layout cap_cmim", cap_count)
+    ref_caps = cap_count if reference_cap_count is None else reference_cap_count
+    assert census["reference"].get("CAP_CMIM", 0) == ref_caps, ("reference cap_cmim", ref_caps)
+    assert census["reference_source"].get("CAP_CMIM", 0) == ref_caps
     assert report["provenance"]["runset"]["strict_top_port_mode"]
     return report
 
@@ -46,7 +54,7 @@ def read_comparison(request_path, report_path, top, layout, reference, diode_cou
 def check_cell(top, diode_count, layout=GDS):
     ref = HERE / f"{top}.ref.spice"
     report = read_comparison(HERE / f"{top}.request.json", HERE / f"{top}.runset.report.json",
-                             top, layout, ref, diode_count)
+                             top, layout, ref, diode_count, cap_count=CAP_COUNTS.get(top, 0))
     assert report["status"] == "match"
     for counts in report["counts"].values():
         assert counts["layout"] == counts["reference"] == counts["matched"] > 0
@@ -64,7 +72,7 @@ def check_seeded_defects():
     neg = HERE / "neg"
     report = read_comparison(neg / "aib_io_column.neg.request.json",
                              neg / "aib_io_column.neg.runset.report.json", "aib_io_column",
-                             GDS, neg / "aib_io_column.rewired.ref.spice", 72)
+                             GDS, neg / "aib_io_column.rewired.ref.spice", 72, cap_count=24)
     assert report["status"] == "mismatch"
     assert any(m["category"] == "device.unmatched" and
                m["device"]["reference"] == "T0ESD_MCLAMP_F0" for m in report["mismatches"])
@@ -82,8 +90,18 @@ def check_seeded_defects():
         report = read_comparison(neg / f"aib_io_column.{name}.request.json",
                                  neg / f"aib_io_column.{name}.runset.report.json", "aib_io_column",
                                  GDS, neg / f"aib_io_column.{name}.ref.spice", 72,
-                                 reference_diode_count=73 if name == "missing_join" else None)
+                                 reference_diode_count=73 if name == "missing_join" else None, cap_count=24)
         assert report["status"] == "mismatch" and caught(report), name
+    # The missing capacitor (#182): the reference leaves lane 0's cap_cmim out, so the layout's
+    # has no counterpart and lane 0's pad net and VSS pair with different connectivity.
+    report = read_comparison(neg / "aib_io_column.missing_cap.request.json",
+                             neg / "aib_io_column.missing_cap.runset.report.json", "aib_io_column",
+                             GDS, neg / "aib_io_column.missing_cap.ref.spice", 72, cap_count=24,
+                             reference_cap_count=23)
+    assert report["status"] == "mismatch"
+    assert any(m["category"] == "device.unmatched" and m["side"] == "layout" and m["device"]["class"] == "cap_cmim"
+               for m in report["mismatches"])
+    assert {m["net"]["layout"] for m in report["mismatches"] if m["category"] == "net.unmatched"} == {"PAD", "VSS"}
     control = "pdk_diodevdd_2kv"
     report = read_comparison(neg / f"{control}.swapped.request.json",
                              neg / f"{control}.swapped.report.json", control,

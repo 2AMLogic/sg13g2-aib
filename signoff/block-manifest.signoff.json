@@ -1353,7 +1353,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+        "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1362,7 +1362,7 @@
             "path": "layout/aib_io_column.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+          "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
           "source": "layout/aib_io_column.gds",
@@ -1374,7 +1374,7 @@
           },
           "regeneration": {
             "generator": "uvx --from klayout-tools==$(cat signoff/KLT_VERSION) python -I layout/gen_io_column.py -o layout/aib_io_column.gds",
-            "regenerated_hash": "sha256:c1ead450d80baa1e97f7049787bae1b7c755a79baf0e4ad0f2d5aa9da03668c2",
+            "regenerated_hash": "sha256:117b8cc67d12dd70182f75052e724341023aab3db202514928475b00c04e6610",
             "executed_by_klt": false,
             "hash_kind": "geometry"
           }
@@ -1437,11 +1437,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "layout/records/20261224T044801Z/drc_analog.json",
+        "file": "layout/records/20261224T081721Z/drc_analog.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+        "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -1459,11 +1459,10 @@
             "126/1",
             "126/25",
             "128/0",
+            "129/0",
             "189/0"
           ],
           "rules_skipped": [
-            "metal5.enclosing.mim.1",
-            "mim.enclosing.topvia1.1",
             "nwell.enclosing.nactiv.1",
             "nwell.enclosing.nactiv.dig.1",
             "nwell.enclosing.nactiv.hv.1",
@@ -1586,7 +1585,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+        "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
         "input_verified": true,
         "exit_status": 0,
         "engine": "klayout-runset",
@@ -1603,10 +1602,6 @@
         "coverage_qualification": {
           "reason": "partial_coverage",
           "skipped": [
-            {
-              "id": "cap_cmim",
-              "reason": "declared_not_recognized"
-            },
             {
               "id": "dantenna",
               "reason": "declared_not_recognized"
@@ -1682,11 +1677,15 @@
             {
               "id": "pnpMPA",
               "reason": "declared_not_recognized"
+            },
+            {
+              "id": "ptap1",
+              "reason": "declared_not_recognized"
             }
           ],
-          "skipped_total": 39,
+          "skipped_total": 38,
           "skipped_by_reason": {
-            "declared_not_recognized": 39
+            "declared_not_recognized": 38
           },
           "truncated": true
         }
@@ -2195,31 +2194,31 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "layout/pex/records/20261224T045053Z/aib_io_rx.extract.report.json",
+          "citation": "layout/pex/records/20261224T083828Z/aib_io_rx.extract.report.json",
           "status": "unmet",
           "reason": "nothing_checked",
-          "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+          "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
           "input_verified": true
         },
         {
-          "citation": "layout/pex/records/20261224T045053Z/aib_io_rx_clk.extract.report.json",
+          "citation": "layout/pex/records/20261224T083828Z/aib_io_rx_clk.extract.report.json",
           "status": "unmet",
           "reason": "nothing_checked",
-          "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+          "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
           "input_verified": true
         },
         {
-          "citation": "layout/pex/records/20261224T045053Z/aib_io_tx.extract.report.json",
+          "citation": "layout/pex/records/20261224T083828Z/aib_io_tx.extract.report.json",
           "status": "unmet",
           "reason": "nothing_checked",
-          "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+          "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
           "input_verified": true
         },
         {
-          "citation": "layout/pex/records/20261224T045053Z/aib_io_tx_clk.extract.report.json",
+          "citation": "layout/pex/records/20261224T083828Z/aib_io_tx_clk.extract.report.json",
           "status": "unmet",
           "reason": "nothing_checked",
-          "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+          "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
           "input_verified": true
         }
       ],
@@ -2228,11 +2227,11 @@
           "no_delta_rows"
         ],
         "cited_evidence": {
-          "file": "layout/pex/records/20261224T045053Z/aib_io_rx.extract.report.json",
+          "file": "layout/pex/records/20261224T083828Z/aib_io_rx.extract.report.json",
           "command": null,
           "kind": "pex",
           "check_status": "not_checked",
-          "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+          "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
           "input_verified": true,
           "exit_status": 0,
           "body_bias": {
@@ -2243,10 +2242,10 @@
         },
         "content_hash_pin": "verified",
         "failed_citations": [
-          "layout/pex/records/20261224T045053Z/aib_io_rx.extract.report.json",
-          "layout/pex/records/20261224T045053Z/aib_io_rx_clk.extract.report.json",
-          "layout/pex/records/20261224T045053Z/aib_io_tx.extract.report.json",
-          "layout/pex/records/20261224T045053Z/aib_io_tx_clk.extract.report.json"
+          "layout/pex/records/20261224T083828Z/aib_io_rx.extract.report.json",
+          "layout/pex/records/20261224T083828Z/aib_io_rx_clk.extract.report.json",
+          "layout/pex/records/20261224T083828Z/aib_io_tx.extract.report.json",
+          "layout/pex/records/20261224T083828Z/aib_io_tx_clk.extract.report.json"
         ]
       }
     },
@@ -2291,7 +2290,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:c1aacacb66687ef8866b6154e297b5ccff651b7b535bc134562ccf24c36670a1",
+          "content_hash": "sha256:96493cd4949735861c70619b1c0aaba750fa1bac09eec968b4a5bee764c519ff",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2316,7 +2315,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:c1aacacb66687ef8866b6154e297b5ccff651b7b535bc134562ccf24c36670a1",
+          "content_hash": "sha256:96493cd4949735861c70619b1c0aaba750fa1bac09eec968b4a5bee764c519ff",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2498,7 +2497,7 @@
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+        "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
@@ -2507,7 +2506,7 @@
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+            "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
             "input_verified": true,
             "exit_status": 0
           },
@@ -2516,7 +2515,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+            "content_hash": "sha256:1695064d693465ddd98582f425ce90d6a4509da9a6e0ce82a9f8534616e006a2",
             "input_verified": true,
             "exit_status": 0,
             "engine": "klayout-runset",
@@ -2533,10 +2532,6 @@
             "coverage_qualification": {
               "reason": "partial_coverage",
               "skipped": [
-                {
-                  "id": "cap_cmim",
-                  "reason": "declared_not_recognized"
-                },
                 {
                   "id": "dantenna",
                   "reason": "declared_not_recognized"
@@ -2612,11 +2607,15 @@
                 {
                   "id": "pnpMPA",
                   "reason": "declared_not_recognized"
+                },
+                {
+                  "id": "ptap1",
+                  "reason": "declared_not_recognized"
                 }
               ],
-              "skipped_total": 39,
+              "skipped_total": 38,
               "skipped_by_reason": {
-                "declared_not_recognized": 39
+                "declared_not_recognized": 38
               },
               "truncated": true
             }

@@ -26,8 +26,8 @@ sys.path.insert(0, str(HERE))
 import l1_coupling_pex as c  # noqa: E402
 
 ROOT = HERE.parent
-COUPLING = HERE / "records/20261224T082946Z"
-PINNED = HERE / "records/20261224T044801Z"
+COUPLING = HERE / "records/20261224T091619Z"
+PINNED = HERE / "records/20261224T081721Z"
 CHECKER = HERE / "l1_coupling_pex.py"
 
 
@@ -95,7 +95,7 @@ class CheckRecordTests(unittest.TestCase):
         summary = record["summary"]
         self.assertEqual((summary["lanes"], summary["adjacent_pairs"]), (24, 23))
         self.assertEqual((summary["c_coupling_ff_min"], summary["c_coupling_ff_max"], summary["c_coupling_ff_total"]),
-                         (283.580896, 531.63098, 10646.900027))
+                         (283.580896, 531.63098, 10647.3087))
         self.assertEqual((summary["c_to_neighbours_ff_min"], summary["c_to_neighbours_ff_max"]),
                          (283.580896, 1062.17672))
         pairs = {(row["lane"], n["lane"]): n["c_coupling_ff"] for row in record["lanes"] for n in row["neighbours"]}
@@ -103,7 +103,11 @@ class CheckRecordTests(unittest.TestCase):
         self.assertEqual((min(pairs.values()), max(pairs.values())), (283.580896, 531.63098))
         self.assertEqual((pairs[22, 23], pairs[13, 14]), (283.580896, 531.63098))
         self.assertEqual((pairs[10, 11], pairs[11, 12], pairs[12, 13]), (517.539, 520.34121, 529.276368))
-        self.assertTrue(all(n["lateral_levels"] == [6] for row in record["lanes"] for n in row["neighbours"]))
+        # On TopMetal2 throughout; lanes 15 and 16 also face on TopMetal1, their capacitors' islands.
+        levels = {(row["lane"], n["lane"]): n["lateral_levels"] for row in record["lanes"] for n in row["neighbours"]}
+        self.assertEqual({pair: lv for pair, lv in levels.items() if lv != [6]},
+                         {(15, 16): [5, 6], (16, 15): [5, 6]})
+        self.assertEqual({(15, 16): pairs[15, 16]}, {(15, 16): 497.936884})
 
     def test_a_report_whose_lateral_pass_did_not_run_fails(self):
         for name, value in (("unmodelled", "unmodelled"), ("absent", None)):

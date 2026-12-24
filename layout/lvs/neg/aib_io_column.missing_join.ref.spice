@@ -4548,4 +4548,28 @@ Mr23rx_Mln_f2 r23rx/d1 r23rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr23rx_Mln_f3 r23rx/d1 r23rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr23rx_Mi2p_f0 DOUT$23 r23rx/d1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Mr23rx_Mi2n_f0 DOUT$23 r23rx/d1 VSS VSS sg13_lv_nmos L=0.13U W=1U
+Cl0 PAD VSS cap_cmim w=46.58U l=3U m=1
+Cl1 PAD$1 VSS cap_cmim w=46.58U l=3U m=1
+Cl2 PAD$2 VSS cap_cmim w=46.58U l=3U m=1
+Cl3 PAD$3 VSS cap_cmim w=46.58U l=3U m=1
+Cl4 PAD$4 VSS cap_cmim w=46.58U l=3U m=1
+Cl5 PAD$5 VSS cap_cmim w=46.58U l=3U m=1
+Cl6 PAD$6 VSS cap_cmim w=46.58U l=3U m=1
+Cl7 PAD$7 VSS cap_cmim w=46.58U l=3U m=1
+Cl8 PAD$8 VSS cap_cmim w=46.58U l=3U m=1
+Cl9 PAD$9 VSS cap_cmim w=46.58U l=3U m=1
+Cl10 PAD$10 VSS cap_cmim w=46.58U l=3U m=1
+Cl11 PAD$11 VSS cap_cmim w=46.58U l=3U m=1
+Cl12 PAD$12 VSS cap_cmim w=46.58U l=3U m=1
+Cl13 PAD$13 VSS cap_cmim w=46.58U l=3U m=1
+Cl14 PAD$14 VSS cap_cmim w=46.58U l=3U m=1
+Cl15 PAD$15 VSS cap_cmim w=46.58U l=3U m=1
+Cl16 PAD$16 VSS cap_cmim w=46.58U l=3U m=1
+Cl17 PAD$17 VSS cap_cmim w=46.58U l=3U m=1
+Cl18 PAD$18 VSS cap_cmim w=46.58U l=3U m=1
+Cl19 PAD$19 VSS cap_cmim w=46.58U l=3U m=1
+Cl20 PAD$20 VSS cap_cmim w=46.58U l=3U m=1
+Cl21 PAD$21 VSS cap_cmim w=46.58U l=3U m=1
+Cl22 PAD$22 VSS cap_cmim w=46.58U l=3U m=1
+Cl23 PAD$23 VSS cap_cmim w=46.58U l=3U m=1
 .ENDS

@@ -6,10 +6,14 @@ Run with the pinned klt environment from the repo root:
     uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" python -I layout/check_io_column.py layout/aib_io_column.gds
 Exit 0 only if every check passes. These are structural checks, not DRC.
 """
+import os
 import re
 import sys
 
 import klayout.db as db
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gen_io_column import L1_CAP_L, L1_CAP_W, cmim_cap_ff, l1_cap_plan, l1_cap_tap, l1_plan  # noqa: E402
 
 PITCH, DEPTH, SLOTS = 55.0, 100.0, 24
 DEVICE_LAYERS = [(1, 0), (5, 0), (6, 0), (8, 0), (31, 0), (14, 0)]
@@ -269,8 +273,10 @@ def main(path):
     metal1_top = db.Region(column.begin_shapes_rec(ly.layer(126, 0)))
     metal5 = db.Region(column.begin_shapes_rec(ly.layer(67, 0)))
     # The manual specifies TopMetal1, the v0.3.0 maximum deck tests Metal5.
-    check("aib_io_column: both Pad.gR landing layers enclose TopVia2 inside dfpad by 1.40 um",
-          (cuts.sized(round(1.40 / ly.dbu)) - (marker & metal1_top & metal5)).is_empty())
+    # Pad.gR is about the pad stack's own cuts; the 24 L1 capacitor taps (#182) are TopVia2 off
+    # the bond plates by design and are accounted for below, with their lanes.
+    check("aib_io_column: both Pad.gR landing layers enclose every pad-stack TopVia2 inside dfpad by 1.40 um",
+          ((cuts & marker).sized(round(1.40 / ly.dbu)) - (marker & metal1_top & metal5)).is_empty())
     active = db.Region(column.begin_shapes_rec(ly.layer(1, 0)))
     check("aib_io_column: pad-to-Activ clearance stays at least the measured 3.42 um",
           openings.separation_check(active, round(3.42 / ly.dbu)).is_empty(),
@@ -336,9 +342,82 @@ def main(path):
     check("aib_io_column: each L1 lane touches only its own two bond plates", not foreign,
           ",".join(map(str, foreign)))
     areas = [l[3].area() for l in lanes]
+    lane_length_nm = areas[0] * ly.dbu * ly.dbu / route_w * 1000   # nm, once the lengths check passes
     check("aib_io_column: all 24 L1 lanes have equal drawn route length", len(set(areas)) == 1,
           f"{areas[0] * ly.dbu * ly.dbu / route_w:.3f} um at {route_w:g} um width")
     check("aib_io_column: no L1 route shape lies over a bond opening", (route & openings).is_empty())
+
+    # The L1 compensation capacitors (#182): one cap_cmim per lane, from the lane net to VSS, all
+    # 24 alike and each tapped at one path distance from the TX plate edge. Where the taps are is
+    # the generator's plan (gen_io_column.l1_cap_plan; `gen_io_column.py --check` is what holds it
+    # to one path distance, which no walk of the stream could re-derive through the meanders);
+    # the stream is read against that plan.
+    width, lanes = l1_plan()
+    plan = l1_cap_plan(width, lanes, l1_cap_tap(width, lanes))
+    mim = db.Region(column.begin_shapes_rec(ly.layer(36, 0))).merged()
+    vmim = db.Region(column.begin_shapes_rec(ly.layer(129, 0)))
+    plates = sorted((p.bbox() for p in mim.each()), key=lambda b: (b.left, b.bottom))
+    drawn = (round(L1_CAP_W / 1000.0 / ly.dbu), round(L1_CAP_L / 1000.0 / ly.dbu))
+    check("aib_io_column: 24 cap_cmim plates of one drawn size",
+          len(plates) == SLOTS and {(b.width(), b.height()) for b in plates} == {drawn},
+          f"{len(plates)} plates, sizes {sorted({(b.width() * ly.dbu, b.height() * ly.dbu) for b in plates})} um")
+    taps = [(x, y) for _, x, y, _ in plan]
+    # One plate centred on each planned tap: the same path distance on every lane.
+    centres = sorted(((b.center().x * ly.dbu, b.center().y * ly.dbu) for b in plates), key=lambda c: (round(c[0], 3), round(c[1], 3)))
+    planned = sorted(((x / 1000.0, y / 1000.0) for x, y in taps), key=lambda c: (round(c[0], 3), round(c[1], 3)))
+    tap_nm = l1_cap_tap(width, lanes)
+    check("aib_io_column: every cap_cmim is centred on its lane's planned tap, all at one path distance",
+          all(abs(a[0] - b[0]) < 1e-3 and abs(a[1] - b[1]) < 1e-3 for a, b in zip(centres, planned)),
+          f"tap {tap_nm / 1000:.3f} um from the TX plate edge on all 24 lanes "
+          f"({100 * tap_nm / lane_length_nm:.2f} % of the lane)")
+    tap_cuts = (cuts - marker).merged()
+    tap_boxes = sorted((db.Box(round(x / 1000.0 / ly.dbu) - round(0.45 / ly.dbu), round(y / 1000.0 / ly.dbu) - round(0.45 / ly.dbu),
+                               round(x / 1000.0 / ly.dbu) + round(0.45 / ly.dbu), round(y / 1000.0 / ly.dbu) + round(0.45 / ly.dbu))
+                        for x, y in taps), key=lambda b: (b.left, b.bottom))
+    check("aib_io_column: exactly one TopVia2 per lane off the bond plates, at its planned tap",
+          tap_cuts.count() == SLOTS
+          and sorted((p.bbox() for p in tap_cuts.each()), key=lambda b: (b.left, b.bottom)) == tap_boxes,
+          f"{tap_cuts.count()} tap cuts")
+    metal4 = db.Region(column.begin_shapes_rec(ly.layer(50, 0)))
+    via3 = db.Region(column.begin_shapes_rec(ly.layer(49, 0)))
+    via4 = db.Region(column.begin_shapes_rec(ly.layer(66, 0)))
+    metal3 = db.Region(column.begin_shapes_rec(ly.layer(30, 0)))
+    islands = (metal1_top & mim).merged()
+    check("aib_io_column: each cap_cmim's TopMetal1 island lies inside its plate (MIM.e) and encloses its Vmim cuts",
+          (metal1_top.interacting(mim) - mim).is_empty()
+          and (vmim.sized(round(0.42 / ly.dbu)) - metal1_top).is_empty() and vmim.inside(mim).count() == vmim.count())
+    # Connectivity: the top plate is the lane's own conductor, through Vmim, the island and the
+    # tap's TopVia2; the bottom plate is VSS through Via4, Metal4, Via3 and the Metal3 network.
+    l2c = db.LayoutToNetlist(db.RecursiveShapeIterator(ly, column, []))
+    layers = {"M2": 10, "V2": 29, "M3": 30, "V3": 49, "M4": 50, "V4": 66, "M5": 67, "MIM": 36,
+              "Vmim": 129, "TM1": 126, "TV2": 133, "TM2": 134}
+    c = {key: l2c.make_layer(ly.layer(number, 0), key) for key, number in layers.items()}
+    for metal in ("M2", "M3", "M4", "M5", "MIM", "TM1", "TM2"):
+        l2c.connect(c[metal])
+    # The plates are two electrodes: Metal5 is under the MIM dielectric, not on it.
+    for lower, upper in (("M2", "V2"), ("V2", "M3"), ("M3", "V3"), ("V3", "M4"), ("M4", "V4"), ("V4", "M5"),
+                         ("MIM", "Vmim"), ("Vmim", "TM1"), ("TM1", "TV2"), ("TV2", "TM2")):
+        l2c.connect(c[lower], c[upper])
+    l2c.extract_netlist()
+    labels = label_clusters(ly, column, l2c, c)
+    tops, bottoms, shorts = set(), set(), []
+    for lane, (k, x, y, _) in enumerate(plan):
+        lane_key = key(l2c.probe_net(c["TM2"], boxes[lane].center().to_dtype(ly.dbu)))
+        plate = db.DPoint(x / 1000.0, y / 1000.0)
+        top = l2c.probe_net(c["MIM"], plate)
+        under = db.DPoint(x / 1000.0, y / 1000.0 + (L1_CAP_L / 2 + 300) / 1000.0)
+        bottom = l2c.probe_net(c["M5"], under)
+        tops.add(key(top))
+        bottoms.add(bottom.cluster_id if bottom else None)
+        if key(top) != lane_key or key(bottom) == lane_key or labels.get(bottom.cluster_id) != {"VSS"}:
+            shorts.append(k)
+    check("aib_io_column: every cap_cmim's top plate is its lane's own conductor, one per lane",
+          len(tops) == SLOTS and None not in tops
+          and not any(key(l2c.probe_net(c["TM2"], b.center().to_dtype(ly.dbu))) not in tops for b in boxes[:SLOTS]),
+          f"{len(tops)} distinct top-plate nets")
+    check("aib_io_column: every cap_cmim's bottom plate is on VSS and on no lane",
+          len(bottoms) == 1 and None not in bottoms and all(labels.get(b) == {"VSS"} for b in bottoms) and not shorts,
+          "lanes " + ",".join(map(str, shorts)) if shorts else f"one bottom net, VSS; {vmim.count()} Vmim cuts")
     return 0 if ok else 1
 
 
