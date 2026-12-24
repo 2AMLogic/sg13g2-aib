@@ -3,11 +3,14 @@
 The analog comparisons use the SG13G2 v0.3.0 PDK runset with klt 0.10.9 and
 KLayout 0.30.12. The digital comparison continues to use the curated SG13G2 deck.
 
-## Promoted pad with connected TopMetal2 (2026-12-21)
+## Promoted pad with connected TopMetal2 (2026-12-21, straps 2026-12-24)
 
 Each row below reports a strict port match against the committed schematic-derived
-reference on stream `b5fe8a73…`. Device counts are after the runset's parallel-device
-combination. Every external port pairs with its own name.
+reference on stream `c98eb155…` (the #609 TopMetal1 power straps over the rails; the
+same counts held on `b5fe8a73…` before them). Device counts are after the runset's parallel-device
+combination. Every external port pairs with its own name. The straps carry `VDDIO` and
+`VSS` texts on `126/25` beside the rails' own on `30/25`; the runset reads both as the
+same net, and no pin count moved.
 
 | Top | Matched devices | Physical diodevdd_2kv | Matched pins |
 |---|---:|---:|---:|

@@ -98,13 +98,13 @@ if [ "$want_evidence" = 1 ]; then
   run "Check the committed netlist is fresh against the RTL and the attestation chain" \
     python3 -I scripts/ci/check_design_sources.py
   run "Check the bond-pad DRC record against the shipped column and pad rules" \
-    python3 -I layout/check_pad_drc.py --check-record layout/records/20261221T211900Z/pad_stack_pdk_drc.json
+    python3 -I layout/check_pad_drc.py --check-record layout/records/20261224T033710Z/pad_stack_pdk_drc.json
   # The four mandatory maximum-deck rules the curated deck never evaluates (M1.c1, pSD.i,
   # M2.d, LU.a; #614). The maximal deck needs the pinned PDK, so CI checks the committed
   # record against the shipped stream and the per-rule ceilings in
   # layout/max_drc_ceilings.json; the self-test below drives every refusal with fixtures.
   run "Check the four mandatory maximum-deck rules against the shipped column and their ceilings" \
-    python3 -I layout/check_max_drc.py --check-record layout/records/20261221T211900Z/maximal_drc.json
+    python3 -I layout/check_max_drc.py --check-record layout/records/20261224T033710Z/maximal_drc.json
   run "Check every attested path matches its envelope's content_hash" \
     python3 -I scripts/ci/check_attested_paths.py
   run "Check the item 6 digital not_applicable documents are fresh against the spec" \
@@ -120,6 +120,11 @@ if [ "$want_evidence" = 1 ]; then
   # comparison those --check modes make.
   run "Self-test the channel-eye generator and bench" \
     python3 -I sim/channel-eye/test_channel_eye.py
+  # The T-01 receiver margin probe's capacitor fixture, request narrowing and
+  # sampling-coverage refusal (#591), on the committed request text: no klt,
+  # PDK or ngspice, so it belongs here like every checker above.
+  run "Self-test the T-01 receiver margin probe (fixture, request narrowing, coverage check)" \
+    python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest
   run "Self-test the T-19 capture-window bench and its aperture post-processor" \
     python3 -I sim/mc/capture_window/test_t19.py
   run "Check every committed sim/ and layout/ request against the one PVT-FULL corner table" \

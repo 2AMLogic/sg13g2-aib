@@ -355,9 +355,13 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-The four extraction-only reports on stream `b5fe8a73…` give `nothing_checked`
+The four extraction-only reports on stream `c98eb155…` give `nothing_checked`
 because they have no delta rows. The curated deck omits the two pad diodes per
-unit. Total pad capacitance remains open on #551. [Current extraction record](../layout/pex/records/20261221T211917Z/record.json)
+unit. Total pad capacitance remains open on #551. [Current extraction record](../layout/pex/records/20261224T034051Z/record.json)
+The one record on this stream that does carry delta rows is the one-corner column-skew
+probe, which keeps all nine T-15 column spreads within ±60 ps at `mos_tt/1.200V/27C`
+(#609); it is cited under T-15 in `measurements/row-evidence.json`, not here.
+[Column probe record](../layout/pex/records/20261224T034255Z/record.json)
 
 ### Archived 45-corner campaigns on DR-0040
 
@@ -510,12 +514,12 @@ while already being cited for item 5 and item 6 (issue #230). The map may still
 carry extra entries the manifest does not cite; the check is one-directional.
 
 **Item 8 reads `unmet` / `check_failed`.** The aggregate records 15 passes,
-6 failures and 9 `not-yet-measured` rows. T-19 fails on the adopted receiver
+5 failures and 10 `not-yet-measured` rows. T-19 fails on the adopted receiver
 (`sim/mc/records/20261123T094302Z-t19/`). T-09 exceeds the peak limit in the direct-drive L2
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
 duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
 and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
-T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap. The report grades T-15 `fail` on the extracted column probe (`layout/pex/records/20261221T035111Z/`, single corner, preceding stream `bb8237d6…`): all nine column-spread checks exceed 60 ps, up to 929.39 ps. T-10 passes on the adopted receiver and T-25 passes
+T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap, which is why the report reads it `not-yet-measured`: every current reading passes, the extracted column probe included (`layout/pex/records/20261224T034255Z/`, single corner, stream `c98eb155…` with the #609 TopMetal1 straps over the rails: all nine column-spread checks inside 60 ps, 28.49 ps at the worst, against 929.39 ps on `bb8237d6…`). T-10 passes on the adopted receiver and T-25 passes
 on the DR-0034 cell.
 
 ## Item 9 attestation
