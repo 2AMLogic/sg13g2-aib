@@ -1,6 +1,6 @@
 {
   "_comment": "Measured on the stream by column_rail_probe.py --write-plan; gen_pex_benches.py builds the column_skew leg from it and --check fails when layout_sha256 is no longer the stream's",
-  "layout_sha256": "b5fe8a73b8caffde1533fafa50be36a67518431424c3d4e9f3f4fcbc767af829",
+  "layout_sha256": "c98eb15597c62a8ae9c170bac55de5aadfe6ec2175bf98a5f50668ed40bc3741",
   "klt_version": "0.10.0",
   "pitch_um": 55.0,
   "slots": [
@@ -121,5 +121,10 @@
     }
   ],
   "rail_width_um": 1.8896363636363636,
-  "metal3_sheet_ohm_sq": 0.088
+  "metal3_sheet_ohm_sq": 0.088,
+  "strap_width_um": {
+    "VDDIO": 20.0,
+    "VSS": 20.0
+  },
+  "topmetal1_sheet_ohm_sq": 0.018
 }

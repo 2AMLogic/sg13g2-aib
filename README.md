@@ -30,7 +30,9 @@ controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`.
 controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
 draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate, also with
 poly-resistor mismatch beside the MOS mismatch (#524; `sim/mc/records/20261224T014451Z-t15-rmm/`), with gaps for
-diode mismatch (no per-instance model in the pinned PDK, #524), extracted column skew (#541) and
+diode mismatch (no per-instance model in the pinned PDK, #524), extracted column skew (#541; at
+TT the strapped column is inside the limit, 28.49 ps at the worst of nine feed and switching cases
+against 929 ps before #609, `layout/pex/records/20261224T034255Z/`) and
 off-typical process statistics (DR-0038 and DR-0039, #558). With 1,000 draws
 per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
 corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C.
@@ -38,8 +40,9 @@ T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pai
 `7.analog` reads `nothing_checked`. Four PEX extraction reports bind the
 promoted stream. Its total pad capacitance and 45-corner delta campaign remain
 open. T-22 and T-23 meet their geometric limits. The item 8 characterization
-report counts 15 passing rows, six failing rows (T-09 in L2, T-13, T-14,
-T-15 on the extracted column, T-16 and T-19), and nine unmeasured rows. DRC clean carries the deck's own disclosure:
+report counts 15 passing rows, five failing rows (T-09 in L2, T-13, T-14,
+T-16 and T-19), and ten unmeasured rows; T-15 left the failing rows for the unmeasured ones
+when its column spread came inside the limit and its item 6 gap stayed declared. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
 DRC signoff — the latch-up and pad rules are not transcribed, the deck has no
 ESD rules at all, and the pad/ESD structure is covered only by the generic
