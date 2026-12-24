@@ -705,24 +705,24 @@
         "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 200 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The contribution of resistor and diode mismatch to the pair margin is unquantified (#524). All 45 corners meet the 7-sigma window on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037); the smallest margin is +22.98 ps at ss/1.080V/125C (+20.38 ps under the bound). The pooled sigma-to-spec is 10.32 (lower bound 10.17), a diagnostic summary. Zero of 9000 nominal draws lie outside +-60 ps; the binding draw is +21.9 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit."
       },
       {
-        "record": "layout/pex/records/20261224T034255Z/column_skew.named.pex.report.json",
+        "record": "layout/pex/records/20261224T160755Z/column_skew.named.pex.report.json",
         "field": "status",
         "op": "==",
         "value": "pass",
         "corner": "mos_tt/1.200V/27C, single corner",
         "scope": "BOTH",
-        "basis": "simulated post-layout, klt pex status of the extracted 20-lane column-spread probe on stream c98eb155, the #609 TopMetal1 power straps over the rails",
-        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream c98eb155, the #609 stream with a 20 um TopMetal1 power strap over each rail (the Metal3 strip alone was 2.561 ohm per slot; strip and strap in parallel are 0.0486 ohm per slot). All nine column-spread checks are within the 60 ps limit on the schematic and the extracted side: end feed 17.42 / 19.92 / 28.49 ps, centre feed 3.56 / 4.24 / 13.53 ps, both ends 4.09 / 4.94 / 14.17 ps (all-rise / all-fall / alternate, extracted); the worst is 28.49 ps. Before the straps, on bb8237d6, the same nine read 206 to 929 ps (layout/pex/records/20261221T035111Z/). The feed position is still undefined (DR-0038) and the 45-corner run is open (#541)."
+        "basis": "simulated post-layout, klt pex status of the extracted 20-lane column-spread probe on stream f9d84ab6, the shipped stream: the #609 TopMetal1 power straps over the rails, the DR-0042 receiver pair (#591) and the L1 route (#182)",
+        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream f9d84ab6, the shipped stream, on which each rail is the #609 20 um TopMetal1 strap beside its Metal3 strip (0.0486 ohm per slot; the strip alone was 2.561 ohm per slot). All nine column-spread checks are within the 60 ps limit on the schematic and the extracted side: end feed 17.48 / 19.96 / 28.46 ps, centre feed 3.58 / 4.24 / 13.48 ps, both ends 4.11 / 4.95 / 14.12 ps (all-rise / all-fall / alternate, extracted); the worst is 28.46 ps, within 0.05 ps of the same nine on c98eb155, the stream before the L1 route (layout/pex/records/20261224T034255Z/). Before the straps, on bb8237d6, the same nine read 206 to 929 ps (layout/pex/records/20261221T035111Z/). The feed position is still undefined (DR-0038) and the 45-corner run is refused by the batch fleet (2AMLogic/2am#10101; #541)."
       },
       {
-        "record": "layout/pex/records/20261224T034255Z/column_skew.named.pex.report.json",
+        "record": "layout/pex/records/20261224T160755Z/column_skew.named.pex.report.json",
         "field": "failed",
         "op": "==",
         "value": 0,
         "corner": "mos_tt/1.200V/27C, single corner",
         "scope": "BOTH",
-        "basis": "simulated post-layout, failing column-spread checks of the extracted 20-lane column-spread probe on stream c98eb155, the #609 TopMetal1 power straps over the rails",
-        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream c98eb155, the #609 stream with a 20 um TopMetal1 power strap over each rail (the Metal3 strip alone was 2.561 ohm per slot; strip and strap in parallel are 0.0486 ohm per slot). All nine column-spread checks are within the 60 ps limit on the schematic and the extracted side: end feed 17.42 / 19.92 / 28.49 ps, centre feed 3.56 / 4.24 / 13.53 ps, both ends 4.09 / 4.94 / 14.17 ps (all-rise / all-fall / alternate, extracted); the worst is 28.49 ps. Before the straps, on bb8237d6, the same nine read 206 to 929 ps (layout/pex/records/20261221T035111Z/). The feed position is still undefined (DR-0038) and the 45-corner run is open (#541)."
+        "basis": "simulated post-layout, failing column-spread checks of the extracted 20-lane column-spread probe on stream f9d84ab6, the shipped stream: the #609 TopMetal1 power straps over the rails, the DR-0042 receiver pair (#591) and the L1 route (#182)",
+        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream f9d84ab6, the shipped stream, on which each rail is the #609 20 um TopMetal1 strap beside its Metal3 strip (0.0486 ohm per slot; the strip alone was 2.561 ohm per slot). All nine column-spread checks are within the 60 ps limit on the schematic and the extracted side: end feed 17.48 / 19.96 / 28.46 ps, centre feed 3.58 / 4.24 / 13.48 ps, both ends 4.11 / 4.95 / 14.12 ps (all-rise / all-fall / alternate, extracted); the worst is 28.46 ps, within 0.05 ps of the same nine on c98eb155, the stream before the L1 route (layout/pex/records/20261224T034255Z/). Before the straps, on bb8237d6, the same nine read 206 to 929 ps (layout/pex/records/20261221T035111Z/). The feed position is still undefined (DR-0038) and the 45-corner run is refused by the batch fleet (2AMLogic/2am#10101; #541)."
       }
     ],
     "T-16": [

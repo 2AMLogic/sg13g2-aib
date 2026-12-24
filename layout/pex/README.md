@@ -121,7 +121,11 @@ deck omits the two ESD diodes per unit (above); any extracted result carries tha
 
 On `c98eb155…`, before the L1 route (#182), the nine-case column probe at TT, 1.2 V and
 27 °C keeps every column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps
-at the worst of the nine (one end, alternate; "The T-15 column-skew bench" below).
+at the worst of the nine (one end, alternate; "The T-15 column-skew bench" below), and on
+the shipped stream `f9d84ab6…` the same nine read within 0.05 ps of those, 28.46 ps at the
+worst ([records/20261224T160755Z](records/20261224T160755Z/record.json)). The 45-corner
+campaign that would make this a PVT result is still refused by the batch fleet
+(2AMLogic/2am#10101; "The 45-corner campaign").
 Before the straps, on `b5fe8a73…`, the
 standalone `column_rail_probe.py --feeds end --patterns all_rise` replay matched all
 four netlist hashes, all 20 lanes crossed and D0 led D19 by 852.38 ps. The initial
@@ -152,11 +156,12 @@ as evidence of that stream only.
 | `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | superseded by `20261224T083828Z` |
 | `records/20261224T083828Z` | extraction only, zero delta rows | `1695064d…` | superseded by `20261224T110047Z` |
 | `records/20261224T110047Z` | extraction only, zero delta rows | `f9d84ab6…` | current (the DR-0042 receiver pair, #591, over the L1 route with its capacitors and the #609 straps; data RX 52 devices) |
-| `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | current, graded under T-15; measured before the L1 route (#182), which draws no rail and no strap |
+| `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | superseded by `20261224T160755Z`; measured before the L1 route (#182), which draws no rail and no strap |
+| `records/20261224T160755Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `f9d84ab6…` | current, graded under T-15: the shipped stream, its four cells extracted as `20261224T110047Z` has them |
 
 The column-skew records are cited in `measurements/row-evidence.json`: the
 `bb8237d6…` one made the characterization report grade T-15 `fail`, and the
-`c98eb155…` one grades it `pass` at that corner. The rerun of the pin and link
+`c98eb155…` one grades it `pass` at that corner, as does the `f9d84ab6…` one. The rerun of the pin and link
 legs on the shipped `b47a2b92…` is open, the pin legs' 45-corner campaign included. A
 submission of that campaign on `b5fe8a73…` on 2026-12-24 with the substrate tied
 (#551, `run_pex.sh delta`, `--wait-for-capacity 600`) was refused by the fleet:
@@ -3065,6 +3070,32 @@ single standalone probe run, not a record), 4 % under the limit; at 20 µm the s
 standalone probe reads 37.65 ps there. The two ngspice logs are stored losslessly as
 `.ngspice.log.gz`. [Column probe](records/20261224T034255Z/record.json)
 
+**The nine TT cases on the shipped stream (`f9d84ab6…`, #591 and #182).** `run_pex.sh
+probe column` on this stream, local on a dispatch worker, klt 0.10.0, 207 `delta[]` rows,
+0 error rows, `status: pass`: the four drawn cells extract to the current extraction
+record's netlists (`records/20261224T110047Z/`, 136 / 52 / 272 / 80 devices), and every
+`t15_column_*` is within ±60 ps on both sides. Spread as above, extracted side; the pair
+named is the earliest and the latest lane.
+
+| Feed | All 20 lanes rise | All 20 lanes fall | 10 rise, 10 fall | Min TX VDDIO at D19, all rise (V) | Max TX VSS at D19, all fall (V) |
+|---|---:|---:|---:|---:|---:|
+| `mos_tt/1.200V/27C` one end | 17.48 ps (D0, D19) | 19.96 ps (D0, D19) | 28.46 ps (D0, D19) | 1.1198 | 0.0717 |
+| `mos_tt/1.200V/27C` centre | 3.58 ps (D10, D0) | 4.24 ps (D10, D0) | 13.48 ps (D10, D1) | 1.1775 | 0.0203 |
+| `mos_tt/1.200V/27C` both ends | 4.11 ps (D0, D11) | 4.95 ps (D0, D11) | 14.12 ps (D0, D11) | 1.1914 | 0.0077 |
+
+The schematic side reads 14.35 / 18.68 / 19.25 ps from one end, 2.90 / 4.08 / 6.08 ps from
+the centre and 3.37 / 4.68 / 6.68 ps from both ends. Against `c98eb155…` no spread moved
+by more than 0.05 ps: the DR-0042 pair in the data receiver (#591) and the L1 route with
+its capacitors (#182) draw no rail and no strap, and they leave the column's rail skew
+where the straps put it. The three questions the campaign has to state are unchanged: the
+feed position, whether the clock and spare slots switch with the data lanes, and the
+absence of any model of the feed or of lateral coupling.
+
+This run also priced the bench. On a loaded 8-vCPU dispatch worker the schematic side
+took about 1 min and the extracted side 11.5 min, nine steps each, so one extracted corner
+is about 690 s of the request's 1160 s `timeout_s` at this corner.
+[Column probe](records/20261224T160755Z/record.json)
+
 **The `klt pex` leg.** `gen_pex_benches.py` writes the leg as `column_skew`
 (`benches/tb_link_column_skew.cir`, `benches/request_link_column_skew.json`), and
 `run_pex.sh probe|delta column` runs it. The four drawn cells extract in one multi-top run
@@ -3110,11 +3141,27 @@ legs', carries none. This worker's local ngspice-47 dies on every OSDI deck with
 check ran on the fleet rather than as `run_pex.sh probe column`.
 
 **The 45-corner campaign.** `run_pex.sh delta column` (the committed request in place,
-PVT-FULL, batch fleet) was submitted on 2026-12-15. Two of its shards were spot-interrupted
-and it had not completed when this was written, so no campaign record is committed here
-yet, the T-15 gap text in `signoff/block-manifest.json` still quotes the probe, and both
-stay open on #541's checklist. A record is committed only complete: `unfinished: []`, every
-corner measured.
+PVT-FULL, batch fleet) has been submitted four times and has not completed. On 2026-12-15
+two of its shards were spot-interrupted. On 2026-12-23 all 30 shards were lost before any
+corner ran: 17 to the `batch-runner-submit` credential blink (2AMLogic/2am#10176) and 13
+to `batch_no_capacity`. On 2026-12-24 at 02:11Z 28 of 30 were refused `batch_no_capacity`
+and the two that ran were schematic shards whose extracted twins were lost. On
+2026-12-24 at 16:00Z, on the shipped stream `f9d84ab6…`, the four cells extracted and the
+first schematic shard's launch was refused `batch_no_capacity` until the run was stopped.
+The capacity cause has been one since December 23: durable `request-*` admission holds
+that belong to no live launch, five then and six on December 24, take 160 to 192 of the
+fleet's 224 vCPU (2AMLogic/2am#10101), so one launch is admitted at a time and the
+request's 15 simultaneous waiters refuse each other (2AMLogic/2am#10172). A record is
+committed only complete: `unfinished: []`, every corner measured; no partial one is kept,
+and nothing ran locally in place of the fleet. The
+campaign cannot be made narrow instead. One extracted corner is about 11.5 min
+single-threaded on this stream (the probe above), so the 45 are about 8.6 h on one admitted
+launch, against about 40 min in the request's 15 parallel shards. #541 is parked on that
+defect; the T-15 gap text in `signoff/block-manifest.json` quotes the probes until then.
+When the fleet admits again, the next increment is the same command, then
+`delta_tables.py layout/pex/records/<UTC>`, the README block, the T-15 gap re-cite and the
+signoff re-render. One thing to watch in that run: on this worker's timing a three-corner
+extracted shard is about 35 min of the fleet's 3600 s whole-job ceiling.
 
 ### `body_bias`: `biased`, checked, on every report
 
@@ -3254,7 +3301,8 @@ the schematic DUTs here are generated separately rather than reusing it.
 | `20261221T211917Z` | `extract` | extraction of all four drawn cells on stream `b5fe8a73…` (#608's final stream): 50 / 80 / 136 / 272 devices, 9 / 10 / 17 / 29 nets, `body_bias: biased`; superseded by `20261224T034051Z` |
 | `20261224T022845Z` | `probe` | the three pin legs with the substrate tied (#551), one corner (`tt`, 1.200 V, 27 C), local, klt 0.10.0, before the fleet submit: every leg loads and simulates on both sides in both variants, 0 error rows; all 36 schematic values are the archived campaign's at that corner, and the data RX pin reads 124.72 / 125.73 / 126.53 fF extracted against 59.64 / 66.43 / 79.23 fF schematic. Not cited |
 | `20261224T034051Z` | `extract` | the same extraction on stream `c98eb155…` (#609, TopMetal1 straps over the rails): the same device and net counts, each `extraction.netlist_sha256` moved (every unit now carries its piece of strap) |
-| `20261224T034255Z` | `probe` | the column-skew leg, one corner (`mos_tt`, 1.200 V, 27 C), local, klt 0.10.0, on stream `c98eb155…`: nine steps, 207 `delta[]` rows, 0 errors, every `t15_column_*` within ±60 ps on both sides. Cited under T-15 in `measurements/row-evidence.json` |
+| `20261224T034255Z` | `probe` | the column-skew leg, one corner (`mos_tt`, 1.200 V, 27 C), local, klt 0.10.0, on stream `c98eb155…`: nine steps, 207 `delta[]` rows, 0 errors, every `t15_column_*` within ±60 ps on both sides. Superseded by `20261224T160755Z` |
+| `20261224T160755Z` | `probe` | the column-skew leg, one corner (`mos_tt`, 1.200 V, 27 C), local, klt 0.10.0, on the shipped stream `f9d84ab6…`: nine steps, 207 `delta[]` rows, 0 errors, every `t15_column_*` within ±60 ps on both sides, and the four cells' netlists the current extraction record's (`20261224T110047Z`). Cited under T-15 in `measurements/row-evidence.json` |
 
 `20261120T202530Z` re-binds the extraction to the stream the repo ships after the #387
 `Resd` resize. Unlike #248's label rename, the resize does move geometry inside the unit
