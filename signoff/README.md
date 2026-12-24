@@ -2,19 +2,12 @@
 
 `block-manifest.json` declares the block (`sg13g2-aib`, `mixed-signal`) and the
 evidence it cites. `block-manifest.signoff.json` is the committed verdict of
-record: the output of `klt signoff --manifest` for that manifest. Of the 22 T1
-rows (11 items x analog and digital partitions), item 1 (both partitions), `2.analog`, `2.digital`, `3.analog`, `3.digital`, `4.digital`, `5.digital`, `7.digital`, `11.digital` and items 9
-and 10 (both partitions) read `met` (see "Item 3 (DRC)", "Item 4 (LVS)", "Item 1 / digital attestation", "Attest item 1 (analog)",
-"Item 2 (layout, analog)", "Item 2 (layout, digital)", "Item 5 / digital evidence", "Item 7 / digital evidence", "Item 11 (power delivery)", "Item 9 attestation" and "Item 10 attestation"); `4.analog` reads `unmet` / `check_failed` and `11.analog` `unmet` / `lvs_did_not_pass` (see "Item 4 (LVS)": the column LVS against the DR-0031 reference is a `mismatch`); `6.digital` reads `not_applicable`, `6.analog` `unmet` / `check_failed` (see "Item 6")
-and `5.analog` `unmet` / `partial_coverage` (see "Item 5 / analog evidence" — no cited
-row fails, six declared gaps remain);
-`7.analog` reads `unmet` / `check_failed` (see "Item 7 / analog evidence" — the five cited
-`klt pex` delta reports measure thirteen rows post-layout; T-08 passes on both data and clock TX
-pins since DR-0040, while T-24 and T-01 miss their bound on the extracted side);
-`8.analog` and `8.digital` read `unmet` / `check_failed` (see "Item 8"). The aggregate records
-five failures, T-09 peak overshoot in L2 and T-13, T-14, T-16 and T-19 at their
-statistical gates. Evidence paths resolve
-against the working directory, so always grade from the repo root.
+record. The pinned grader credits 16 of 22 T1 rows. Both partitions meet items
+1–4 and 9–11. Digital meets items 5 and 7, and digital item 6 is inapplicable.
+Analog item 5 has partial coverage, item 6 fails its statistical checks, and
+item 7 cites the four extraction-only reports (`nothing_checked`). Both item 8
+aggregates fail on T-09 in L2 and on T-13, T-14, T-16 and T-19. Grade from
+the repository root so evidence paths resolve.
 
 The grader version is pinned in one place, `signoff/KLT_VERSION`; the CI
 workflow reads it too. Do not use a dev-build `klt` to generate the record.
@@ -153,33 +146,15 @@ records stay. Re-check with `klt drc --check <report>`.
 
 `4.digital` cites the `klt lvs` report `layout/lvs/digital.report.json` directly (an `lvs`-kind
 check: `status: match` and `power_connectivity.status` not `mismatch`; here both are `match`).
-`4.analog` cites `layout/lvs/aib_io_column.report.json`, one `klt lvs` of the whole analog stream
-(top `aib_io_column`, 48 I/O units). Its `mismatch` gives `4.analog` the grade
-`unmet` / `check_failed`. Each of the four per-cell requests also returns `mismatch`
-on the promoted reference. The archived per-cell matches used the earlier antenna-diode
-references. Item 4 takes one report per partition (2AMLogic/klayout-tools#4354).
-`power_connectivity` is `unchecked` there, because the `subckt-call` reference carries its own power pins
-and they take part in the ordinary compare. Details, the
-two layout differences behind the earlier mismatch, and the commands are in
-[`layout/lvs/README.md`](../layout/lvs/README.md). The report's relative paths resolve against the
-current directory, so `--check` runs from `layout/lvs/`; the grader runs from the repo root and
-re-hashes the same files. Re-run after any change to `layout/pnr/` or `design/`, then regenerate the record.
-
-The column rerun counts 4,540 drawn and 4,636 reference devices. The GDS still
-contains the antenna diode. The reference represents each `diodevdd_2kv`
-with two simulation-model placeholder cards. In the klt 0.9.0 reproduction, the
-curated deck extracts zero devices from the PDK diode cell. The curated deck
-recognises no ESD device by design (klayout-tools#3858). The PDK's own LVS runset
-extracts one three-terminal device. With that runset, `klt lvs` engine
-`klayout-runset` compares the shipped primitive to its card and pairs PAD, VDDIO
-and VSS by name (`layout/lvs/pdk_diodevdd_2kv.report.json`). CI verifies the
-positive control with `layout/lvs/check_pdk_control.py`. The signoff manifest
-still cites the column report. Issue #523 tracks the redraw and the move of the
-cell and column comparisons to the PDK runset.
-DR-0034 (#196) made the secondary diode `Dp2` the same PDK subcircuit, adding one reference
-device per I/O unit. The cited whole-column report replays LVS against that regenerated
-reference (`environment.reference_sha256` is `12cdcc44…`), with 48 more reference devices
-than the earlier report. The comparison still reads `mismatch`.
+The analog citation covers the redrawn 48-unit column. The strict PDK runset pairs
+all 879 devices, including 96 `diodevdd_2kv`, and all 101 external pins by name.
+Rewiring a clamp finger gives a mismatch. The LVS producer, klt 0.10.9,
+counts all 96 native three-terminal D cards in its independent source census.
+The pinned 0.10.0 grader credits `4.analog`. The four per-cell
+reports, the isolated PDK control and their checks are in the LVS directory.
+[Column report](../layout/lvs/aib_io_column.runset.report.json) ·
+[LVS reproduction](../layout/lvs/README.md) ·
+[Source-census issue](https://github.com/2AMLogic/klayout-tools/issues/9814)
 
 ## Item 5 / analog evidence
 
@@ -380,9 +355,14 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-`7.analog` reads `unmet` / `check_failed`, citing the five `klt pex` delta reports of two
-45-corner campaigns, both run on the batch fleet under the pinned klt 0.10.0 on the committed
-DR-0040 stream (`40c21f25…`) with `body_bias: "biased"` and the layout pin verified. The pin legs
+The four extraction-only reports on stream `b5fe8a73…` give `nothing_checked`
+because they have no delta rows. The curated deck omits the two pad diodes per
+unit. Total pad capacitance remains open on #551. [Current extraction record](../layout/pex/records/20261221T211917Z/record.json)
+
+### Archived 45-corner campaigns on DR-0040
+
+The five delta reports below measured the preceding stream (`40c21f25…`).
+The pin legs
 are in `layout/pex/records/20261213T160125Z/`: `aib_io_tx.pex.report.json` for T-06, T-07, T-08
 and T-28 (plus supplementary TX capacitance), `aib_io_rx.pex.report.json` for T-07, T-11 and T-24, and
 `aib_io_tx_clk.pex.report.json` for T-06 and T-08 on both forwarded-clock TX pins (1620 `delta[]`
@@ -527,13 +507,13 @@ how 13 rows — three of them recorded failures — read `not-yet-measured` here
 while already being cited for item 5 and item 6 (issue #230). The map may still
 carry extra entries the manifest does not cite; the check is one-directional.
 
-**Item 8 reads `unmet` / `check_failed`.** The aggregate records 13 passes,
-5 failures and 12 `not-yet-measured` rows. T-19 fails on the adopted receiver
+**Item 8 reads `unmet` / `check_failed`.** The aggregate records 15 passes,
+6 failures and 9 `not-yet-measured` rows. T-19 fails on the adopted receiver
 (`sim/mc/records/20261123T094302Z-t19/`). T-09 exceeds the peak limit in the direct-drive L2
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
 duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
 and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
-T-15 passes the MOS-only pair gate on the same pad and retains an item 6 coverage gap. T-10 passes on the adopted receiver and T-25 passes
+T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap. The report grades T-15 `fail` on the extracted column probe (`layout/pex/records/20261221T035111Z/`, single corner, preceding stream `bb8237d6…`): all nine column-spread checks exceed 60 ps, up to 929.39 ps. T-10 passes on the adopted receiver and T-25 passes
 on the DR-0034 cell.
 
 ## Item 9 attestation
@@ -666,7 +646,7 @@ makes the CI `--check` exit 3 (`drifted`).
 ## Item 11 (power delivery)
 
 `11.analog` cites `layout/erc/io_cells.erc-report.json` plus item 4's analog LVS report and
-reads `unmet` / `lvs_did_not_pass` while that LVS report is a `mismatch` (see "Item 4 (LVS)"). `11.digital` cites `layout/erc/aib_channel_dir.erc-report.json`, the digital LVS report
+reads `met` on the clean ERC and matching analog column LVS. `11.digital` cites `layout/erc/aib_channel_dir.erc-report.json`, the digital LVS report
 and the P&R response (`layout/pnr/request.report.json`), and reads `met` (klt 0.9.0). The
 standard-cell library ships no tapcell or endcap master, so the routed result has `power.pdn: true`,
 `power.tapcell_master: null` and no tapcells; klt 0.9.0 (`2AMLogic/klayout-tools#4199`, fixed by

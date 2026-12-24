@@ -97,6 +97,14 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I scripts/ci/check_no_host_paths.py
   run "Check the committed netlist is fresh against the RTL and the attestation chain" \
     python3 -I scripts/ci/check_design_sources.py
+  run "Check the bond-pad DRC record against the shipped column and pad rules" \
+    python3 -I layout/check_pad_drc.py --check-record layout/records/20261221T211900Z/pad_stack_pdk_drc.json
+  # The four mandatory maximum-deck rules the curated deck never evaluates (M1.c1, pSD.i,
+  # M2.d, LU.a; #614). The maximal deck needs the pinned PDK, so CI checks the committed
+  # record against the shipped stream and the per-rule ceilings in
+  # layout/max_drc_ceilings.json; the self-test below drives every refusal with fixtures.
+  run "Check the four mandatory maximum-deck rules against the shipped column and their ceilings" \
+    python3 -I layout/check_max_drc.py --check-record layout/records/20261221T211900Z/maximal_drc.json
   run "Check every attested path matches its envelope's content_hash" \
     python3 -I scripts/ci/check_attested_paths.py
   run "Check the item 6 digital not_applicable documents are fresh against the spec" \
@@ -120,6 +128,12 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I sim/channel-model/test_channel_model.py
   run "Self-test the item 7 pex benches (pin lists, one .include, row split)" \
     python3 -I layout/pex/test_pex_benches.py
+
+  # The maximum-deck regression's verdicts, on synthetic reports and the committed record:
+  # the pass case, one increased count, a missing rule category, mismatched provenance and
+  # an incomplete deck run each fail for their own reason. No PDK and no klayout.
+  run "Self-test the maximum-deck rule regression (synthetic reports, seeded defects)" \
+    python3 -I layout/test_check_max_drc.py
 
   # The pex record runner's abort contract, against a stubbed `klt pex`: no PDK
   # and no network, so it belongs in the PDK-free list like every checker above
@@ -160,6 +174,8 @@ if [ "$want_evidence" = 1 ]; then
   # `klt lvs --check`, which needs the PDK), so it is PDK-free like the line above.
   run "Check the diodevdd_2kv positive/negative control reports bind their files and pair the pins by name" \
     python3 -I layout/lvs/check_pdk_control.py
+  run "Verify the promoted pad LVS reports and column negative control" \
+    python3 -I layout/lvs/check_runset_reports.py
   run "Check the derived item 7 SDFs are pinned and reproduce from the routed SDF" \
     python3 -I scripts/ci/check_item7_sdf.py
   run "Check the committed routed SPEF and DEF match their manifest pins" \

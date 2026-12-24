@@ -2,7 +2,6 @@
   "schema_version": 1,
   "note": "Maps spec rows (spec/target-spec.md, T-01..T-30) to committed records. The historical_records list identifies results for superseded designs. They are displayed with their values and sources. Entries marked supporting_only are displayed without grading the row. A row without current evidence reads not-yet-measured. Every (record, row) pair signoff/block-manifest.json cites under evidence.\"5.analog\" and evidence.\"6.analog\" must be graded here by an entry citing a file in that same record directory; the generator fails when one is missing, so the manifest is the list of which rows have a record and this file is how each is graded. A row may carry extra entries the manifest does not cite. Grade a row from every record cited for it: one failing record fails the row. Prefer the record's own per-row digest (rows.json, yield.json) over the raw klt sim envelope when the record has one. An entry graded only on a `fail` count passes a row the record merely `reported` (no limits), so grade the record's own `verdict` alongside it. Never edit a spec target to make a row pass. Fields: record (repo path), field (dotted path; [name=X] picks a list item by its name), op (>= <= ==), value or value_field (sibling field of the same record), corner, scope (CH, TC, BOTH or n/a), basis (what the number is), note.",
   "historical_records": [
-    "layout/stats/t22-t23.json",
     "sim/channel-eye/records/20261110T083756Z-tc/rows.json",
     "sim/channel-eye/records/20261130T195241Z-l1/rows.json",
     "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
@@ -704,6 +703,26 @@
         "scope": "CH",
         "basis": "simulated pre-layout, worst draw of lane-to-lane skew at the RX input, ps",
         "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 200 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The contribution of resistor and diode mismatch to the pair margin is unquantified (#524). All 45 corners meet the 7-sigma window on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037); the smallest margin is +22.98 ps at ss/1.080V/125C (+20.38 ps under the bound). The pooled sigma-to-spec is 10.32 (lower bound 10.17), a diagnostic summary. Zero of 9000 nominal draws lie outside +-60 ps; the binding draw is +21.9 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit."
+      },
+      {
+        "record": "layout/pex/records/20261221T035111Z/column_skew.named.pex.report.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "mos_tt/1.200V/27C, single corner",
+        "scope": "BOTH",
+        "basis": "simulated post-layout, klt pex status of the extracted 20-lane column-spread probe on the preceding stream bb8237d6",
+        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream bb8237d6 (the pad stack before the TopMetal2 redraw; the shipped stream is b5fe8a73). All nine column-spread checks exceed the 60 ps limit on the schematic and the extracted side: end feed 833.76 / 889.42 / 929.39 ps, centre feed 206.05 / 224.10 / 232.25 ps, both ends 213.15 / 241.31 / 250.12 ps (all-rise / all-fall / alternate, extracted). No klt pex delta record binds b5fe8a73 yet. The standalone column_rail_probe.py replay on it gave 852.38 ps for end feed, all-rise (852.86 ps on 9014c385, the initial #614 stream; 851.78 ps on bcaa6882; layout/pex/README.md), and the 45-corner run is open. The passing entries above are pre-layout, on ideal rails. Remediation is tracked in #609."
+      },
+      {
+        "record": "layout/pex/records/20261221T035111Z/column_skew.named.pex.report.json",
+        "field": "failed",
+        "op": "==",
+        "value": 0,
+        "corner": "mos_tt/1.200V/27C, single corner",
+        "scope": "BOTH",
+        "basis": "simulated post-layout, failing column-spread checks of 9 on the preceding stream bb8237d6",
+        "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream bb8237d6 (the pad stack before the TopMetal2 redraw; the shipped stream is b5fe8a73). All nine column-spread checks exceed the 60 ps limit on the schematic and the extracted side: end feed 833.76 / 889.42 / 929.39 ps, centre feed 206.05 / 224.10 / 232.25 ps, both ends 213.15 / 241.31 / 250.12 ps (all-rise / all-fall / alternate, extracted). No klt pex delta record binds b5fe8a73 yet. The standalone column_rail_probe.py replay on it gave 852.38 ps for end feed, all-rise (852.86 ps on 9014c385, the initial #614 stream; 851.78 ps on bcaa6882; layout/pex/README.md), and the 45-corner run is open. The passing entries above are pre-layout, on ideal rails. Remediation is tracked in #609."
       }
     ],
     "T-16": [
@@ -1047,7 +1066,7 @@
         "corner": "n/a (geometric)",
         "scope": "BOTH",
         "basis": "layout-measured, klt stats bounding box width of the drawn aib_io_tx unit cell, pad included, um",
-        "note": "Historical antenna-diode GDS. The drawn TX unit is 55 um wide and the abutted pair is 110 um wide. Pitch of the diodevdd_2kv layout awaits redraw, clean LVS and a fresh measurement in #435."
+        "note": "The promoted pad measures 55 µm per wire in both the TX unit and the abutted pair. The 48-unit column passes LVS. The pass grades the drawn bounding box only. Open on stream b5fe8a73, each of which could cost area or pitch to correct: 336 Pad.d1R markers (Activ 3.42 µm from a bond opening against the recommended 11.20 µm; sibling sg13g2-io-ring holds this as CELL.6 at adcf82ac, and this cell departs from it, DR-0009); and NW.b1, which no deck here runs net-aware (net-blind census: 72 NWell pairs 1.00 µm apart, every device well on VDDIO in the LVS-matched reference). The foundry maximum deck's M1.c1 (7,466), pSD.i (3,676), M2.d (258) and LU.a (24) markers on bcaa6882, mandatory rules the curated deck does not check, are cleared on b5fe8a73 without moving the cell boundary (#614). Records: layout/records/20261221T211900Z/."
       },
       {
         "record": "layout/stats/t22-t23.json",
@@ -1057,7 +1076,7 @@
         "corner": "n/a (geometric)",
         "scope": "BOTH",
         "basis": "layout-measured, half the klt stats bounding box width of the abutted aib_io_tx_clk pair, um",
-        "note": "Historical antenna-diode GDS. The drawn TX unit is 55 um wide and the abutted pair is 110 um wide. Pitch of the diodevdd_2kv layout awaits redraw, clean LVS and a fresh measurement in #435."
+        "note": "The promoted pad measures 55 µm per wire in both the TX unit and the abutted pair. The 48-unit column passes LVS. The pass grades the drawn bounding box only. Open on stream b5fe8a73, each of which could cost area or pitch to correct: 336 Pad.d1R markers (Activ 3.42 µm from a bond opening against the recommended 11.20 µm; sibling sg13g2-io-ring holds this as CELL.6 at adcf82ac, and this cell departs from it, DR-0009); and NW.b1, which no deck here runs net-aware (net-blind census: 72 NWell pairs 1.00 µm apart, every device well on VDDIO in the LVS-matched reference). The foundry maximum deck's M1.c1 (7,466), pSD.i (3,676), M2.d (258) and LU.a (24) markers on bcaa6882, mandatory rules the curated deck does not check, are cleared on b5fe8a73 without moving the cell boundary (#614). Records: layout/records/20261221T211900Z/."
       }
     ],
     "T-23": [
@@ -1069,7 +1088,7 @@
         "corner": "n/a (geometric)",
         "scope": "BOTH",
         "basis": "layout-measured, klt stats bounding box area of the drawn aib_io_tx unit cell (55 x 100 um), pad included, um2",
-        "note": "Historical antenna-diode GDS. The drawn TX unit occupies 5500 um2, at the limit. Area of the diodevdd_2kv layout awaits redraw, clean LVS and a fresh measurement in #435."
+        "note": "The 55 × 100 µm unit includes the landing and both physical diodevdd_2kv devices. It meets the area limit with zero margin. The pass grades the drawn bounding box only. Open on stream b5fe8a73, each of which could cost area or pitch to correct: 336 Pad.d1R markers (Activ 3.42 µm from a bond opening against the recommended 11.20 µm; sibling sg13g2-io-ring holds this as CELL.6 at adcf82ac, and this cell departs from it, DR-0009); and NW.b1, which no deck here runs net-aware (net-blind census: 72 NWell pairs 1.00 µm apart, every device well on VDDIO in the LVS-matched reference). The foundry maximum deck's M1.c1 (7,466), pSD.i (3,676), M2.d (258) and LU.a (24) markers on bcaa6882, mandatory rules the curated deck does not check, are cleared on b5fe8a73 without moving the cell boundary (#614). Records: layout/records/20261221T211900Z/."
       }
     ],
     "T-25": [
@@ -1093,7 +1112,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at 0 V, margin to the 100 fF limit, fF",
-        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the pad landing's bottom plate alone (about 22.3 fF) is about 108.9 fF before fringe, routing and package, over the 100 fF target and inside the 200 fF fallback. Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
+        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       },
       {
         "record": "sim/dc-static/records/20261205T073331Z/report.json",
@@ -1103,7 +1122,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO/2, margin to the 100 fF limit, fF",
-        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the pad landing's bottom plate alone (about 22.3 fF) is about 108.9 fF before fringe, routing and package, over the 100 fF target and inside the 200 fF fallback. Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
+        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       },
       {
         "record": "sim/dc-static/records/20261205T073331Z/report.json",
@@ -1113,7 +1132,7 @@
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO, margin to the 100 fF limit, fF",
-        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the pad landing's bottom plate alone (about 22.3 fF) is about 108.9 fF before fringe, routing and package, over the 100 fF target and inside the 200 fF fallback. Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
+        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       }
     ],
     "T-26": [

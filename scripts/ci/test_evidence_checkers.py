@@ -477,8 +477,8 @@ class ReadmeStatusTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
             (root / "signoff").mkdir(parents=True)
-            shutil.copy(REPO / "signoff/block-manifest.signoff.json",
-                        root / "signoff/block-manifest.signoff.json")
+            (root / "signoff/block-manifest.signoff.json").write_text(
+                json.dumps({"t1_met_count": 14, "t1_item_count": 22}))
             (root / "README.md").write_text(
                 "Intro.\n\n" + self.MET_SENTENCE + "\n\nOutro.\n")
             if mutate:

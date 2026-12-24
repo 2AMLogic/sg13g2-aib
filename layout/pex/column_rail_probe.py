@@ -67,7 +67,7 @@ import pvt_full  # noqa: E402  (the one PVT-FULL bundle definition; stdlib only)
 
 COLUMN_CELL = "aib_io_column_tx"      # both columns carry the same slot order
 UNIT_CELL = "aib_io_tx"
-SLOT_LABEL, RAIL_LABEL, RAIL_LAYER = (126, 1), (30, 1), (30, 0)   # TM1lbl, M3lbl, Metal3
+SLOT_LABEL, RAIL_LABEL, RAIL_LAYER = (126, 1), (30, 25), (30, 0)   # TM1lbl, M3lbl, Metal3
 METAL3 = 2          # klayout_tools/decks/sg13g2.py PARASITICS.metals, in stack order Metal1..TopMetal2
 DATA_LANES, SLOTS = 20, 24
 PAIR_SLOTS = (11, 12)          # the clk | clkb pair sits at the column centre (DR-0010)
@@ -76,8 +76,7 @@ WIRES = [f"D{i}" for i in range(DATA_LANES)] + ["CLK", "CLKB", "SP0", "SP1"]
 FEEDS = ("end", "centre", "both")
 PATTERNS = ("all_rise", "all_fall", "alternate")
 EDGE_NS, TRAN_NS = 2.0, 6.0    # one edge at 2 ns, 100 ps ramp, as sim/mc's single-edge benches
-PIN_CAMPAIGN = HERE / "records/20261213T160125Z"
-RECORDED_TOPS = ("aib_io_tx", "aib_io_rx", "aib_io_tx_clk")
+EXTRACTION_RECORD = HERE / "records/20261221T211917Z"
 
 
 # --- the stream -----------------------------------------------------------------
@@ -330,18 +329,16 @@ def measure(deck: str, ngspice: str) -> dict:
 
 # --- what runs ------------------------------------------------------------------
 def extract(work: Path, klt: list, extraction: dict) -> tuple:
-    """The four drawn cells with the pin-leg campaign's own extraction arguments, which
-    `extraction_args.py` derives from `extraction` -- the stream it names included.
-
-    -> ({cell: netlist path}, {cell: pins}). The data cells and clock TX must
-    match the corresponding single-cell extractions in the pin-leg campaign.
-    """
-    recorded_sha256 = {
-        top: json.loads((PIN_CAMPAIGN / f"{top}.pex.report.json").read_text())["extraction"]["netlist_sha256"]
-        for top in RECORDED_TOPS
-    }
+    """Extract each cell with the manifest options and verify its stream and netlist hashes."""
+    stream_hash = "sha256:" + hashlib.sha256(extraction_args.layout(extraction).read_bytes()).hexdigest()
     netlists, pins = {}, {}
     for top in sorted(extraction["tops"]):
+        report_path = EXTRACTION_RECORD / f"{top}.extract.report.json"
+        report = json.loads(report_path.read_text())
+        if report["provenance"]["input"]["content_hash"] != stream_hash:
+            raise SystemExit(f"column_rail_probe: {report_path.name} in {EXTRACTION_RECORD.name} "
+                             f"describes a different stream from {stream_hash}")
+        expected = report["extraction"]["netlist_sha256"]
         out = work / f"{top}.spice"
         run = subprocess.run(klt + ["pex", *extraction_args.single_top(extraction, top),
                                     "--extract-only", "--outdir", str(work / "klt" / top),
@@ -351,9 +348,9 @@ def extract(work: Path, klt: list, extraction: dict) -> tuple:
             raise SystemExit(f"column_rail_probe: {top} extraction failed (exit {run.returncode})\n"
                              + run.stderr[-2000:])
         digest = hashlib.sha256(out.read_bytes()).hexdigest()
-        if top in recorded_sha256 and digest != recorded_sha256[top]:
+        if digest != expected:
             raise SystemExit(f"column_rail_probe: {top} extracts to {digest[:8]}..., not the netlist "
-                             f"the pin-leg campaign {PIN_CAMPAIGN.name} simulated ({recorded_sha256[top][:8]}...)")
+                             f"recorded in {EXTRACTION_RECORD.name} ({expected[:8]}...)")
         netlists[top], pins[top] = str(out), extraction["tops"][top]["pins"]
     return netlists, pins
 

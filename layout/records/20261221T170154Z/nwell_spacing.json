@@ -1,0 +1,32 @@
+{
+  "stream_sha256": "bcaa68822e54e8378ec2733ec344f7f2eae1aab8f1f952442a774facd11a8317",
+  "top": "aib_io_column",
+  "layer": "31/0",
+  "merged_nwell_regions": 334,
+  "NW.b": {
+    "limit_um": 0.62,
+    "edge_pairs_below_limit": 0,
+    "distance_um_histogram": {}
+  },
+  "NW.b1": {
+    "limit_um": 1.8,
+    "edge_pairs_below_limit": 72,
+    "distance_um_histogram": {
+      "1.0": 72
+    }
+  },
+  "klayout_version": "KLayout 0.30.12",
+  "generated_by": "klayout -b -r layout/check_nwell_spacing.py",
+  "well_nets_in_lvs_reference": {
+    "reference": "layout/lvs/aib_io_column.ref.spice",
+    "reference_sha256": "b521f65f5a19faac41c990033f6dd97d15241e8132abd453d982e1b635051020",
+    "pmos_bulk_terminals": {
+      "sg13_lv_pmos bulk=VDDIO": 1838
+    },
+    "diode_well_terminals": {
+      "diodevdd_2kv VDD pin=VDDIO": 96
+    },
+    "lvs_report": "layout/lvs/aib_io_column.runset.report.json"
+  },
+  "reading": "Net-blind census, not a foundry NW.b1 run: no deck here implements the net-aware rule. The pairs of distinct NWell regions under 1.80 um are all 1.00 um apart, over the 0.62 um same-net limit. The LVS-matched reference puts every PMOS bulk and every diodevdd_2kv well terminal on VDDIO, so no different-net pair was found among device wells. A well that hosts no extracted device is not covered by this argument."
+}

@@ -13,7 +13,8 @@ import klayout.db as db
 
 PITCH, DEPTH, SLOTS = 55.0, 100.0, 24
 DEVICE_LAYERS = [(1, 0), (5, 0), (6, 0), (8, 0), (31, 0), (14, 0)]
-PAD_OPEN = (7.5, 56.0, 47.5, 96.0)
+PAD_OPEN = (8.0, 56.0, 38.0, 86.0)
+PAS_C_ENCLOSURE_UM = 2.10  # SG13G2 v0.3.0, rule Pas.c
 RAIL_LABELS = ("VSS", "VDDIO")
 # Column slot labels (TM1lbl, 126/1), one per slot: `<role>_<wire>`. DR-0016 numbers the wires
 # 0..21 -- data bits 0..19 on wires 0..19, the two spares as wires 20, 21.
@@ -25,13 +26,16 @@ WIRE_OF = dict([(f"D{i}", i) for i in range(N_DATA)]
 
 
 def metal_clusters(ly, cell):
-    """Metal1..Metal3 conductivity (Via1/Via2 joined) of one cell, flattened, as a
-    LayoutToNetlist plus its layers. Devices are not recognised: this is wire connectivity."""
-    names = {"M1": (8, 0), "V1": (19, 0), "M2": (10, 0), "V2": (29, 0), "M3": (30, 0)}
+    """Extract the cell's interconnect from Metal1 through TopMetal2."""
+    stack = (("M1", 8), ("V1", 19), ("M2", 10), ("V2", 29), ("M3", 30),
+             ("V3", 49), ("M4", 50), ("V4", 66), ("M5", 67),
+             ("TV1", 125), ("TM1", 126), ("TV2", 133), ("TM2", 134))
     l2n = db.LayoutToNetlist(db.RecursiveShapeIterator(ly, cell, []))
-    r = {k: l2n.make_layer(ly.layer(*v), k) for k, v in names.items()}
-    for a, b in (("M1", "M1"), ("M1", "V1"), ("V1", "M2"), ("M2", "M2"), ("M2", "V2"), ("V2", "M3"), ("M3", "M3")):
-        l2n.connect(r[a], r[b])
+    r = {key: l2n.make_layer(ly.layer(number, 0), key) for key, number in stack}
+    for metal in ("M1", "M2", "M3", "M4", "M5", "TM1", "TM2"):
+        l2n.connect(r[metal])
+    for (lower, _), (upper, _) in zip(stack, stack[1:]):
+        l2n.connect(r[lower], r[upper])
     l2n.extract_netlist()
     return l2n, r
 
@@ -45,7 +49,7 @@ def cluster_at(l2n, r, x, y):
 def label_clusters(ly, cell, l2n, r):
     """{cluster id: set of label strings} for the Metal2/Metal3 label purposes, whatever net they name."""
     out = {}
-    for layer, key in (((10, 1), "M2"), ((30, 1), "M3")):
+    for layer, key in (((10, 25), "M2"), ((30, 25), "M3")):
         idx = ly.find_layer(*layer)
         if idx is None:
             continue
@@ -99,23 +103,50 @@ def main(path):
         bb = ly.cell(cn).dbbox()
         check(f"{cn} bbox is {PITCH} x {DEPTH} um", (bb.width(), bb.height()) == (PITCH, DEPTH), str(bb))
         check(f"{cn} area per wire <= 5500 um2", bb.width() * bb.height() <= 5500.0)
+        opening = db.Region(ly.cell(cn).begin_shapes_rec(ly.layer(9, 0)))
+        expected = db.Region(db.Box(*[round(v * k) for v in PAD_OPEN]))
+        check(f"{cn}: 30 x 30 um passivation opening at the specified landing",
+              (opening ^ expected).is_empty())
         # No device layer shape under the pad opening (DR-0007, Pad.jR).
         for li in DEVICE_LAYERS:
             idx = ly.find_layer(*li)
             if idx is None:
                 continue
             reg = db.Region(ly.cell(cn).begin_shapes_rec(idx))
-            under = reg & db.Region(db.Box(*[int(v * k) for v in PAD_OPEN]))
+            under = reg & opening
             check(f"{cn}: nothing on layer {li[0]}/{li[1]} under the pad opening", under.is_empty())
     # Wire connectivity of the unit cells, including the shapes no label names (a short between
     # an unlabelled terminal and a rail is invisible to a check that walks labelled nets only).
     for cn in ("aib_io_tx", "aib_io_rx", "aib_io_rx_inv"):
         cell = ly.cell(cn)
         l2n, r = metal_clusters(ly, cell)
+        # Pad.eR (7 um) is absent from the pinned decks. Measure only exits
+        # of the PAD net: unrelated rails can also cross the dfpad boundary.
+        marker = db.Region(cell.begin_shapes_rec(ly.layer(41, 0)))
+        pad_net = l2n.probe_net(r["M3"], db.DPoint(23, 71))
+        check(f"{cn}: M3 landing has a PAD conductor", pad_net is not None)
+        if pad_net is not None:
+            for key in ("M1", "M2", "M3", "M4", "M5", "TM1", "TM2"):
+                metal = l2n.shapes_of_net(pad_net, r[key], True)
+                exits = ((metal - marker).edges() & (metal & marker).edges()).merged()
+                narrow = [edge.length() for edge in exits.each()
+                          if edge.length() < round(7.0 / ly.dbu)]
+                # DR-0009 records one narrow M2 feed per unit and one TX M3 feed.
+                allowed = int(key == "M2" or (key == "M3" and cn == "aib_io_tx"))
+                check(f"{cn}: {key} Pad.eR exit-width regression",
+                      len(narrow) <= allowed and all(w >= round(0.30 / ly.dbu) for w in narrow),
+                      f"{len(narrow)} exits below 7 um")
         labels = label_clusters(ly, cell, l2n, r)
         multi = sorted("/".join(sorted(v)) for v in labels.values() if len(v) > 1)
         check(f"{cn}: no two differently labelled nets share a metal cluster", not multi, ",".join(multi))
         rail_clusters = {c for c, v in labels.items() if v & set(RAIL_LABELS)}
+        if cn == "aib_io_tx":
+            # Mp's two well taps must each reach the labelled VDDIO rail via
+            # metal and cuts. The NWell itself cannot bridge a floating plate.
+            for x, y in ((3.6, 22.4), (38.0, 22.4)):
+                cluster = cluster_at(l2n, r, x, y)
+                check(f"{cn}: Mp well tap at ({x}, {y}) um connected to VDDIO",
+                      labels.get(cluster) == {"VDDIO"})
         bad = []
         divider = []   # aib_io_rx only: the two long VDDIO/2 divider legs (#398), rail-tied by design
         res = db.Region(cell.begin_shapes_rec(ly.find_layer(128, 0)))
@@ -143,15 +174,29 @@ def main(path):
                   len(divider) == 2 and all(None not in e for e in divider)
                   and len(vdd) == 1 and len(vss) == 1 and len(mids) == 1,
                   f"{len(divider)} legs")
-        bad = []
-        recog = db.Region(cell.begin_shapes_rec(ly.find_layer(99, 31)))
-        for poly in recog.each():
-            bx = poly.bbox()
-            cx, cy, h = bx.center().x * ly.dbu, bx.center().y * ly.dbu, bx.width() * ly.dbu / 2
-            plate, ring = cluster_at(l2n, r, cx, cy), cluster_at(l2n, r, cx, cy + h + 0.65)
-            if plate is None or ring is None or plate == ring:
-                bad.append(f"({cx:.2f},{cy:.2f})")
-        check(f"{cn}: each diode's plate and tie ring are on separate metal clusters", not bad, " ".join(bad))
+        esd = [inst for inst in cell.each_inst() if inst.cell.name == "diodevdd_2kv"]
+        check(f"{cn}: two physical diodevdd_2kv instances", len(esd) == 2)
+        anodes = set()
+        for inst in esd:
+            clusters = {}
+            for pin in inst.cell.each_shape(ly.layer(63, 0)):
+                if not pin.is_text() or pin.text.string not in {"PAD", "VDD", "VSS"}:
+                    continue
+                t = pin.text.transformed(inst.trans)
+                layer = "M1" if t.string == "VSS" else "M2"
+                net = l2n.probe_net(r[layer], db.DPoint(t.x * ly.dbu, t.y * ly.dbu))
+                clusters[t.string] = None if net is None else net.cluster_id
+            check(f"{cn}: diode {inst.trans} has separate anode and supply terminals",
+                  set(clusters) == {"PAD", "VDD", "VSS"} and len(set(clusters.values())) == 3
+                  and None not in clusters.values()
+                  and labels.get(clusters["VDD"]) == {"VDDIO"}
+                  and labels.get(clusters["VSS"]) == {"VSS"})
+            anodes.add(clusters.get("PAD"))
+        esd_res = [poly.bbox() for poly in res.each() if poly.bbox().height() == 2000]
+        check(f"{cn}: diode anodes land on opposite sides of Resd", len(esd_res) == 1
+              and anodes == {cluster_at(l2n, r, x, esd_res[0].center().y * ly.dbu)
+                             for x in (esd_res[0].left * ly.dbu - 0.28,
+                                       esd_res[0].right * ly.dbu + 0.28)})
     for col in ("aib_io_column_tx", "aib_io_column_rx"):
         c = ly.cell(col)
         bb = c.dbbox()
@@ -161,7 +206,7 @@ def main(path):
         bad = []
         for li in ly.layer_indexes():
             info = ly.get_info(li)
-            if info.layer == 63 or info.datatype == 1:   # text / label purposes name positions
+            if info.layer == 63 or info.datatype in (1, 25):   # text / label purposes name positions
                 continue
             reg = db.Region(c.begin_shapes_rec(li))
             # mirror about the vertical centre line: x -> 2*cx - x
@@ -199,6 +244,62 @@ def main(path):
         rng = list(range(N_DATA + N_SPARE))
         check(f"{col}: wires 0..{N_DATA + N_SPARE - 1} run monotonically along the column "
               f"(DR-0016 two-wire shift)", wires in (rng, rng[::-1]), str(wires))
+    # T-22 uses the cell bounding box. The bond-pad openings on mirrored
+    # slots have their own centre spacing and Pad.bR edge clearance (DR-0007).
+    column = ly.cell("aib_io_column")
+    openings = db.Region(column.begin_shapes_rec(ly.layer(9, 0)))
+    boxes = sorted((p.bbox() for p in openings.each()), key=lambda b: b.left)
+    spacings = [(b.center().x - a.center().x) * ly.dbu for a, b in zip(boxes, boxes[1:])]
+    clearances = [(b.left - a.right) * ly.dbu for a, b in zip(boxes, boxes[1:])]
+    check("aib_io_column: one bond-pad opening per slot and at least 8.4 um between edges",
+          len(boxes) == 2 * SLOTS and min(clearances, default=0) >= 8.4,
+          f"centre spacings {sorted(set(spacings))} um, minimum edge clearance "
+          f"{min(clearances, default=0):g} um")
+    tm2 = db.Region(column.begin_shapes_rec(ly.layer(134, 0))).merged()
+    marker = db.Region(column.begin_shapes_rec(ly.layer(41, 0))).merged()
+    check("aib_io_column: each TopMetal2 bond plate has matching dfpad recognition",
+          marker.count() == 2 * SLOTS and (marker ^ tm2).is_empty())
+    cuts = db.Region(column.begin_shapes_rec(ly.layer(133, 0)))
+    check("aib_io_column: no TopVia2 intersects a bond opening (Pad.kR)",
+          (cuts & openings).is_empty())
+    metal1_top = db.Region(column.begin_shapes_rec(ly.layer(126, 0)))
+    metal5 = db.Region(column.begin_shapes_rec(ly.layer(67, 0)))
+    # The manual specifies TopMetal1, the v0.3.0 maximum deck tests Metal5.
+    check("aib_io_column: both Pad.gR landing layers enclose TopVia2 inside dfpad by 1.40 um",
+          (cuts.sized(round(1.40 / ly.dbu)) - (marker & metal1_top & metal5)).is_empty())
+    active = db.Region(column.begin_shapes_rec(ly.layer(1, 0)))
+    check("aib_io_column: pad-to-Activ clearance stays at least the measured 3.42 um",
+          openings.separation_check(active, round(3.42 / ly.dbu)).is_empty(),
+          "(Pad.d1R recommends 11.20 um)")
+    enclosure = round(PAS_C_ENCLOSURE_UM / ly.dbu)
+    check("aib_io_column: TopMetal2 encloses every opening by at least 2.10 um",
+          (openings.sized(enclosure) - tm2).is_empty())
+
+    # For each opening, probe both plates at the PAD label location. Connecting
+    # through TopVia2 must reach one distinct PAD conductor per slot.
+    l2n = db.LayoutToNetlist(db.RecursiveShapeIterator(ly, column, []))
+    tm1 = l2n.make_layer(ly.layer(126, 0), "TopMetal1")
+    tv2 = l2n.make_layer(ly.layer(133, 0), "TopVia2")
+    tm2 = l2n.make_layer(ly.layer(134, 0), "TopMetal2")
+    l2n.connect(tm1)
+    l2n.connect(tv2)
+    l2n.connect(tm2)
+    l2n.connect(tm1, tv2)
+    l2n.connect(tv2, tm2)
+    l2n.extract_netlist()
+    pad_clusters = set()
+    for opening in boxes:
+        center = opening.center().to_dtype(ly.dbu)
+        lower = l2n.probe_net(tm1, center)
+        upper = l2n.probe_net(tm2, center)
+        if lower is None or upper is None:
+            continue
+        lower_key = (lower.circuit().name, lower.cluster_id)
+        upper_key = (upper.circuit().name, upper.cluster_id)
+        if lower_key == upper_key:
+            pad_clusters.add(upper_key)
+    check("aib_io_column: every TopMetal2 pad connects to its own TopMetal1 PAD plate",
+          len(pad_clusters) == 2 * SLOTS, f"{len(pad_clusters)} connected pads")
     return 0 if ok else 1
 
 

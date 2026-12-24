@@ -1,0 +1,18 @@
+* T-06 / T-08 on the drawn forwarded-clock TX pair `aib_io_tx_clk`: two abutted
+* `aib_io_tx` units sharing OE/PUN/PD and the VDDIO/VSS rails (unit A / PAD is
+* CLK driven by DIN; unit B / PAD$1 is CLKB driven by DIN$1). Two instances
+* exercise both pins on both rails in complementary differential drive:
+* Xclk_a drives CLK (PAD) high and CLKB (PAD$1) low; Xclk_b drives CLKB high
+* and CLK low.
+Vddio vddio 0 dc 1.2
+.include "aib_io_tx_clk.dut.spice"
+
+* -- polarity A: CLK (PAD) pull-up (pad_h), CLKB (PAD$1) pull-down (pad_l) --
+Xclk_a vddio 0 vddio pad_h pad_l 0 vddio vddio 0 aib_io_tx_clk
+Ih pad_h 0 dc 0
+Il vddio pad_l dc 0
+
+* -- polarity B: CLKB (PAD$1) pull-up (pad_hb), CLK (PAD) pull-down (pad_lb) --
+Xclk_b 0 vddio vddio pad_lb pad_hb 0 vddio vddio 0 aib_io_tx_clk
+Ihb pad_hb 0 dc 0
+Ilb vddio pad_lb dc 0

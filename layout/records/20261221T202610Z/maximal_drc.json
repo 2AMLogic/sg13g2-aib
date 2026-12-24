@@ -1,0 +1,35 @@
+{
+  "stream_sha256": "9014c385e9ac7879c750e81a0b2db37df3d1938070d860270aca8ae0ebb43725",
+  "klayout_version": "KLayout 0.30.12",
+  "top": "aib_io_column",
+  "runset": "sg13g2_maximal.drc",
+  "runset_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+  "run_mode": "flat",
+  "pdk_release_tag": "v0.3.0",
+  "deck_categories": 272,
+  "rules_reported": [
+    "LU.a",
+    "M1.c1",
+    "M2.d",
+    "pSD.i"
+  ],
+  "deck_reported_total": 336,
+  "deck_rules_printed": 272,
+  "total_markers": 336,
+  "markers_by_rule": {
+    "M1.c1": 0,
+    "pSD.i": 0,
+    "M2.d": 0,
+    "LU.a": 0
+  },
+  "rule_text": {
+    "M1.c1": "Min. Metal1 endcap enclosure of Cont (For contacts at Metal1 corners at least one side must be treated as an endcap and for the other sides rule M1.c can be applied.) = 0.05",
+    "pSD.i": "Min. pSD enclosure of PFET gate not inside ThickGateOx = 0.30",
+    "M2.d": "Min. Metal2 area (µm²) = 0.144",
+    "LU.a": "Max. space from any portion of P+Activ inside NWell to an nSD-NWell tie = 20.00"
+  },
+  "other_markers_by_rule": {
+    "Pad.d1R": 336
+  },
+  "counting_method": "one marker per <item> of the flat-mode .lyrdb report, counted by <category>; the deck's stdout total and per-rule lines must equal the XML counts"
+}

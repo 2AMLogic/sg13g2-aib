@@ -127,7 +127,7 @@ def main():
         description="Regenerate the two committed `klt erc` supply specs.").parse_args()
     boxes, extra = ntap_boxes(IO_GDS, IO_TOP, whole_polygons=False)
     write("layout/erc/io_cells.erc-spec.json",
-          spec("VDDIO", "VSS", {"metal2": "10/1", "metal3": "30/1", "topmetal1": "126/1"}, boxes),
+          spec("VDDIO", "VSS", {"metal2": "10/25", "metal3": "30/25", "topmetal1": "126/25"}, boxes),
           extra)
     boxes, extra = ntap_boxes(DP_GDS, DP_TOP, whole_polygons=True)
     write("layout/erc/aib_channel_dir.erc-spec.json",
