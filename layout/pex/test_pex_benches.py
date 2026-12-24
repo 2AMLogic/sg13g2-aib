@@ -31,6 +31,7 @@ LINK_RECORD = "20261213T161444Z"        # the link legs' 45-corner delta campaig
 EXTRACT_RECORD = "20261123T093102Z"     # the four drawn cells, extraction only
 PREV_DELTA_RECORD = "20261210T210852Z"  # the pin-leg campaign on the pre-#552 stream: history
 PREV_LINK_RECORD = "20261213T064802Z"   # the link-leg campaign on the pre-#552 stream: history
+TIED_PROBE_RECORD = "20261224T022845Z"  # the pin legs with the substrate tied, one corner (#551)
 
 FAILURES = []
 
@@ -655,6 +656,61 @@ def main() -> int:
                     refused = str(e)
             check(f"{top}: a T-24 bench with {why} is refused at generation",
                   "substrate tie cards" in refused, refused or "no SystemExit")
+
+    # 13b. The record of the tied benches (#551) and what is said beside its number. The
+    #      probe record is complete, on the shipped stream, taken with the committed benches
+    #      and on the pinned extraction record's netlists; its data RX T-24 readings are
+    #      graded against the bound, so a reading from the deck that extracts no ESD diode
+    #      is never recorded as a pass; and the README quotes that record's values with both
+    #      limits stated next to them.
+    tied = HERE / "records" / TIED_PROBE_RECORD
+    meta = json.loads((tied / "record.json").read_text())
+    variants = ("named", "envbackend")
+    check(f"{TIED_PROBE_RECORD}: a pin-leg probe record under the pinned grader, on the shipped stream",
+          meta["record"] == "pex" and meta["mode"] == "probe" and meta["legs"] == "pins"
+          and meta["klt_version"] == (ROOT / "signoff/KLT_VERSION").read_text().strip()
+          and meta["layout_sha256"] == gds.removeprefix("sha256:")
+          and meta["reports"] == sorted(f"{t}.{v}.pex.report.json"
+                                        for t in g.LEGS for v in variants), str(meta["reports"]))
+    for top in g.LEGS:
+        check(f"{TIED_PROBE_RECORD}: {top} ran the committed bench, its substrate reference included",
+              (tied / f"tb_dc_static_{top}.cir").read_text()
+              == (HERE / f"benches/tb_dc_static_{top}.cir").read_text())
+        pinned = json.loads((redraw / f"{top}.extract.report.json").read_text())["extraction"]["netlist_sha256"]
+        for v in variants:
+            report = json.loads((tied / f"{top}.{v}.pex.report.json").read_text())
+            names = report["testbenches"][0]["measurement_names"]
+            check(f"{TIED_PROBE_RECORD} {top}.{v}: one corner, every row measured, none errored, "
+                  "on the shipped stream, on the pinned extraction's netlist",
+                  report["corner_count"] == 1 and len(report["delta"]) == len(names)
+                  and report["errored"] == 0 and report["unfinished"] == []
+                  and report["body_bias"]["status"] == "biased"
+                  and report["provenance"]["input"]["content_hash"] == gds
+                  and report["extraction"]["netlist_sha256"] == pinned,
+                  f"{report['corner_count']} corners, {report['errored']} errored, "
+                  f"{report['unfinished']}")
+    rx_req = json.loads((HERE / "benches/request_dc_static_aib_io_rx.json").read_text())
+    bound = {m["name"]: m["limits"]["max"] for s in rx_req["analysis_steps"] for m in s["measurements"]
+             if (m.get("limits") or {}).get("max") is not None}
+    rx = json.loads((tied / "aib_io_rx.named.pex.report.json").read_text())
+    t24 = [d for d in rx["delta"] if dt.key_of(d["spec_row"])[1] == "t24_cpin_ff"]
+
+    def graded(d: dict, side: str) -> bool:
+        return d[f"{side}_value"] is not None and d[f"{side}_status"] == (
+            "fail" if d[f"{side}_value"] > bound[dt.key_of(d["spec_row"])[1]] else "pass")
+
+    check(f"{TIED_PROBE_RECORD}: data RX T-24 at all three biases, each side graded against the bound",
+          len(t24) == 3 and {d["spec_row"].split(".")[0] for d in t24} == {s for s, _ in dt.BIAS}
+          and all(graded(d, "schematic") and graded(d, "extracted") for d in t24),
+          str([(d["spec_row"], d["extracted_value"], d["extracted_status"]) for d in t24]))
+    quoted = " / ".join(f"{d['extracted_value']:.2f}" for d in t24)
+    section = text.split("## Substrate reference of the T-24 benches", 1)
+    section = section[1].split("\n## ", 1)[0] if len(section) == 2 else ""
+    check(f"README: the substrate-reference section quotes {TIED_PROBE_RECORD}'s data RX T-24 reading",
+          f"| committed bench | 0 V AC | {quoted} |" in section, quoted)
+    check("README: both limits of the T-24 number are stated beside it -- no ESD diode extracted, "
+          "unshielded per-layer pad-stack sum",
+          "ESD diode" in section and "unshielded" in section and TIED_PROBE_RECORD in section)
 
     # 14. One translation of benches/extraction.json into `klt pex`'s arguments
     #     (extraction_args.py): a single top's, and every single-top caller on it

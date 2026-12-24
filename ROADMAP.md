@@ -41,8 +41,8 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   mismatch (#524, also applies to T-16), extracted column skew (#541), and
   off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
 - **Item 7 / analog.** Four extraction reports bind the redrawn stream. The curated
-  extractor omits the ESD primitives. The T-24 campaign (#551) needs those loads
-  and a defined substrate reference. The preceding stream's 45-corner pin and link
+  extractor omits the ESD primitives. The T-24 pin benches define their substrate
+  reference (#551); the campaign still needs those loads and a fleet run. The preceding stream's 45-corner pin and link
   campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
   15 pass, 6 fail (T-09 in L2, T-13, T-14, T-15 on the extracted column, T-16 and T-19) and 9 are `not-yet-measured`.
@@ -95,8 +95,9 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
   receiver closes the DOUT sampling eye at `mos_ss/1.080V/-40C`. Question: which
   cell's parasitics do it, the receiver's input behind the ESD resistor, its
   output, or the forwarded clock's timing?
-- **Post-layout T-24** (#551): T-24's `PEX` leg needs a bench that pins the
-  substrate reference before its verdict is read. (T-08 post-layout closed in
+- **Post-layout T-24** (#551): T-24's `PEX` benches now pin the substrate
+  reference; the 45-corner re-run with them is open, and its verdict also rests
+  on the ESD loads the curated extractor omits. (T-08 post-layout closed in
   #552 / DR-0040.)
 - **Post-layout legs of T-13 and T-14, and the T-30 signoff row**, after
   item 7 / analog. Question: what does the pre-layout campaign (#136) show?
