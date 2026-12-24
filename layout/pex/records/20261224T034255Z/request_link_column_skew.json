@@ -1,0 +1,1623 @@
+{
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "netlist": "tb_link_column_skew.cir",
+  "backend": "batch",
+  "corners": {
+    "process": [
+      {
+        "name": "mos_tt",
+        "sections": [
+          "mos_tt",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      },
+      {
+        "name": "mos_ss",
+        "sections": [
+          "mos_ss",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ss"
+          }
+        ]
+      },
+      {
+        "name": "mos_ff",
+        "sections": [
+          "mos_ff",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ff"
+          }
+        ]
+      },
+      {
+        "name": "mos_sf",
+        "sections": [
+          "mos_sf",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      },
+      {
+        "name": "mos_fs",
+        "sections": [
+          "mos_fs",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vsup": [
+        1.08,
+        1.2,
+        1.32
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis_steps": [
+    {
+      "name": "end_all_rise",
+      "analysis": {
+        "kind": "tran",
+        "args": "5p 6n 0 5p"
+      },
+      "reset": true,
+      "alter": {
+        "Rf_VDDIO_tx_end0": 0.001,
+        "Rf_VDDIO_tx_s11": 1000000000.0,
+        "Rf_VDDIO_tx_end1": 1000000000.0,
+        "Rf_VDDIO_rx_end0": 0.001,
+        "Rf_VDDIO_rx_s11": 1000000000.0,
+        "Rf_VDDIO_rx_end1": 1000000000.0,
+        "Rf_VSS_tx_end0": 0.001,
+        "Rf_VSS_tx_s11": 1000000000.0,
+        "Rf_VSS_tx_end1": 1000000000.0,
+        "Rf_VSS_rx_end0": 0.001,
+        "Rf_VSS_rx_s11": 1000000000.0,
+        "Rf_VSS_rx_end1": 1000000000.0,
+        "Vpol_d0": 1,
+        "Vpol_d1": 1,
+        "Vpol_d2": 1,
+        "Vpol_d3": 1,
+        "Vpol_d4": 1,
+        "Vpol_d5": 1,
+        "Vpol_d6": 1,
+        "Vpol_d7": 1,
+        "Vpol_d8": 1,
+        "Vpol_d9": 1,
+        "Vpol_d10": 1,
+        "Vpol_clk": 1,
+        "Vpol_clkb": 0,
+        "Vpol_d11": 1,
+        "Vpol_d12": 1,
+        "Vpol_d13": 1,
+        "Vpol_d14": 1,
+        "Vpol_d15": 1,
+        "Vpol_d16": 1,
+        "Vpol_d17": 1,
+        "Vpol_d18": 1,
+        "Vpol_d19": 1,
+        "Vpol_sp0": 1,
+        "Vpol_sp1": 1
+      },
+      "measurements": [
+        {
+          "name": "t_d0",
+          "unit": "s",
+          "spice": ".meas tran t_d0 WHEN v(ds0)=0 RISE=1"
+        },
+        {
+          "name": "t_d1",
+          "unit": "s",
+          "spice": ".meas tran t_d1 WHEN v(ds1)=0 RISE=1"
+        },
+        {
+          "name": "t_d2",
+          "unit": "s",
+          "spice": ".meas tran t_d2 WHEN v(ds2)=0 RISE=1"
+        },
+        {
+          "name": "t_d3",
+          "unit": "s",
+          "spice": ".meas tran t_d3 WHEN v(ds3)=0 RISE=1"
+        },
+        {
+          "name": "t_d4",
+          "unit": "s",
+          "spice": ".meas tran t_d4 WHEN v(ds4)=0 RISE=1"
+        },
+        {
+          "name": "t_d5",
+          "unit": "s",
+          "spice": ".meas tran t_d5 WHEN v(ds5)=0 RISE=1"
+        },
+        {
+          "name": "t_d6",
+          "unit": "s",
+          "spice": ".meas tran t_d6 WHEN v(ds6)=0 RISE=1"
+        },
+        {
+          "name": "t_d7",
+          "unit": "s",
+          "spice": ".meas tran t_d7 WHEN v(ds7)=0 RISE=1"
+        },
+        {
+          "name": "t_d8",
+          "unit": "s",
+          "spice": ".meas tran t_d8 WHEN v(ds8)=0 RISE=1"
+        },
+        {
+          "name": "t_d9",
+          "unit": "s",
+          "spice": ".meas tran t_d9 WHEN v(ds9)=0 RISE=1"
+        },
+        {
+          "name": "t_d10",
+          "unit": "s",
+          "spice": ".meas tran t_d10 WHEN v(ds10)=0 RISE=1"
+        },
+        {
+          "name": "t_d11",
+          "unit": "s",
+          "spice": ".meas tran t_d11 WHEN v(ds11)=0 RISE=1"
+        },
+        {
+          "name": "t_d12",
+          "unit": "s",
+          "spice": ".meas tran t_d12 WHEN v(ds12)=0 RISE=1"
+        },
+        {
+          "name": "t_d13",
+          "unit": "s",
+          "spice": ".meas tran t_d13 WHEN v(ds13)=0 RISE=1"
+        },
+        {
+          "name": "t_d14",
+          "unit": "s",
+          "spice": ".meas tran t_d14 WHEN v(ds14)=0 RISE=1"
+        },
+        {
+          "name": "t_d15",
+          "unit": "s",
+          "spice": ".meas tran t_d15 WHEN v(ds15)=0 RISE=1"
+        },
+        {
+          "name": "t_d16",
+          "unit": "s",
+          "spice": ".meas tran t_d16 WHEN v(ds16)=0 RISE=1"
+        },
+        {
+          "name": "t_d17",
+          "unit": "s",
+          "spice": ".meas tran t_d17 WHEN v(ds17)=0 RISE=1"
+        },
+        {
+          "name": "t_d18",
+          "unit": "s",
+          "spice": ".meas tran t_d18 WHEN v(ds18)=0 RISE=1"
+        },
+        {
+          "name": "t_d19",
+          "unit": "s",
+          "spice": ".meas tran t_d19 WHEN v(ds19)=0 RISE=1"
+        },
+        {
+          "name": "vddio_min_d19",
+          "unit": "V",
+          "spice": ".meas tran vddio_min_d19 MIN v(VDDIO_tx_s21) FROM=1.8n TO=4n"
+        },
+        {
+          "name": "vss_max_d19",
+          "unit": "V",
+          "spice": ".meas tran vss_max_d19 MAX v(VSS_tx_s21) FROM=1.8n TO=4n"
+        }
+      ]
+    },
+    {
+      "name": "end_all_fall",
+      "analysis": {
+        "kind": "tran",
+        "args": "5p 6n 0 5p"
+      },
+      "reset": true,
+      "alter": {
+        "Rf_VDDIO_tx_end0": 0.001,
+        "Rf_VDDIO_tx_s11": 1000000000.0,
+        "Rf_VDDIO_tx_end1": 1000000000.0,
+        "Rf_VDDIO_rx_end0": 0.001,
+        "Rf_VDDIO_rx_s11": 1000000000.0,
+        "Rf_VDDIO_rx_end1": 1000000000.0,
+        "Rf_VSS_tx_end0": 0.001,
+        "Rf_VSS_tx_s11": 1000000000.0,
+        "Rf_VSS_tx_end1": 1000000000.0,
+        "Rf_VSS_rx_end0": 0.001,
+        "Rf_VSS_rx_s11": 1000000000.0,
+        "Rf_VSS_rx_end1": 1000000000.0,
+        "Vpol_d0": 0,
+        "Vpol_d1": 0,
+        "Vpol_d2": 0,
+        "Vpol_d3": 0,
+        "Vpol_d4": 0,
+        "Vpol_d5": 0,
+        "Vpol_d6": 0,
+        "Vpol_d7": 0,
+        "Vpol_d8": 0,
+        "Vpol_d9": 0,
+        "Vpol_d10": 0,
+        "Vpol_clk": 0,
+        "Vpol_clkb": 1,
+        "Vpol_d11": 0,
+        "Vpol_d12": 0,
+        "Vpol_d13": 0,
+        "Vpol_d14": 0,
+        "Vpol_d15": 0,
+        "Vpol_d16": 0,
+        "Vpol_d17": 0,
+        "Vpol_d18": 0,
+        "Vpol_d19": 0,
+        "Vpol_sp0": 0,
+        "Vpol_sp1": 0
+      },
+      "measurements": [
+        {
+          "name": "t_d0",
+          "unit": "s",
+          "spice": ".meas tran t_d0 WHEN v(ds0)=0 FALL=1"
+        },
+        {
+          "name": "t_d1",
+          "unit": "s",
+          "spice": ".meas tran t_d1 WHEN v(ds1)=0 FALL=1"
+        },
+        {
+          "name": "t_d2",
+          "unit": "s",
+          "spice": ".meas tran t_d2 WHEN v(ds2)=0 FALL=1"
+        },
+        {
+          "name": "t_d3",
+          "unit": "s",
+          "spice": ".meas tran t_d3 WHEN v(ds3)=0 FALL=1"
+        },
+        {
+          "name": "t_d4",
+          "unit": "s",
+          "spice": ".meas tran t_d4 WHEN v(ds4)=0 FALL=1"
+        },
+        {
+          "name": "t_d5",
+          "unit": "s",
+          "spice": ".meas tran t_d5 WHEN v(ds5)=0 FALL=1"
+        },
+        {
+          "name": "t_d6",
+          "unit": "s",
+          "spice": ".meas tran t_d6 WHEN v(ds6)=0 FALL=1"
+        },
+        {
+          "name": "t_d7",
+          "unit": "s",
+          "spice": ".meas tran t_d7 WHEN v(ds7)=0 FALL=1"
+        },
+        {
+          "name": "t_d8",
+          "unit": "s",
+          "spice": ".meas tran t_d8 WHEN v(ds8)=0 FALL=1"
+        },
+        {
+          "name": "t_d9",
+          "unit": "s",
+          "spice": ".meas tran t_d9 WHEN v(ds9)=0 FALL=1"
+        },
+        {
+          "name": "t_d10",
+          "unit": "s",
+          "spice": ".meas tran t_d10 WHEN v(ds10)=0 FALL=1"
+        },
+        {
+          "name": "t_d11",
+          "unit": "s",
+          "spice": ".meas tran t_d11 WHEN v(ds11)=0 FALL=1"
+        },
+        {
+          "name": "t_d12",
+          "unit": "s",
+          "spice": ".meas tran t_d12 WHEN v(ds12)=0 FALL=1"
+        },
+        {
+          "name": "t_d13",
+          "unit": "s",
+          "spice": ".meas tran t_d13 WHEN v(ds13)=0 FALL=1"
+        },
+        {
+          "name": "t_d14",
+          "unit": "s",
+          "spice": ".meas tran t_d14 WHEN v(ds14)=0 FALL=1"
+        },
+        {
+          "name": "t_d15",
+          "unit": "s",
+          "spice": ".meas tran t_d15 WHEN v(ds15)=0 FALL=1"
+        },
+        {
+          "name": "t_d16",
+          "unit": "s",
+          "spice": ".meas tran t_d16 WHEN v(ds16)=0 FALL=1"
+        },
+        {
+          "name": "t_d17",
+          "unit": "s",
+          "spice": ".meas tran t_d17 WHEN v(ds17)=0 FALL=1"
+        },
+        {
+          "name": "t_d18",
+          "unit": "s",
+          "spice": ".meas tran t_d18 WHEN v(ds18)=0 FALL=1"
+        },
+        {
+          "name": "t_d19",
+          "unit": "s",
+          "spice": ".meas tran t_d19 WHEN v(ds19)=0 FALL=1"
+        },
+        {
+          "name": "vddio_min_d19",
+          "unit": "V",
+          "spice": ".meas tran vddio_min_d19 MIN v(VDDIO_tx_s21) FROM=1.8n TO=4n"
+        },
+        {
+          "name": "vss_max_d19",
+          "unit": "V",
+          "spice": ".meas tran vss_max_d19 MAX v(VSS_tx_s21) FROM=1.8n TO=4n"
+        }
+      ]
+    },
+    {
+      "name": "end_alternate",
+      "analysis": {
+        "kind": "tran",
+        "args": "5p 6n 0 5p"
+      },
+      "reset": true,
+      "alter": {
+        "Rf_VDDIO_tx_end0": 0.001,
+        "Rf_VDDIO_tx_s11": 1000000000.0,
+        "Rf_VDDIO_tx_end1": 1000000000.0,
+        "Rf_VDDIO_rx_end0": 0.001,
+        "Rf_VDDIO_rx_s11": 1000000000.0,
+        "Rf_VDDIO_rx_end1": 1000000000.0,
+        "Rf_VSS_tx_end0": 0.001,
+        "Rf_VSS_tx_s11": 1000000000.0,
+        "Rf_VSS_tx_end1": 1000000000.0,
+        "Rf_VSS_rx_end0": 0.001,
+        "Rf_VSS_rx_s11": 1000000000.0,
+        "Rf_VSS_rx_end1": 1000000000.0,
+        "Vpol_d0": 1,
+        "Vpol_d1": 0,
+        "Vpol_d2": 1,
+        "Vpol_d3": 0,
+        "Vpol_d4": 1,
+        "Vpol_d5": 0,
+        "Vpol_d6": 1,
+        "Vpol_d7": 0,
+        "Vpol_d8": 1,
+        "Vpol_d9": 0,
+        "Vpol_d10": 1,
+        "Vpol_clk": 1,
+        "Vpol_clkb": 0,
+        "Vpol_d11": 0,
+        "Vpol_d12": 1,
+        "Vpol_d13": 0,
+        "Vpol_d14": 1,
+        "Vpol_d15": 0,
+        "Vpol_d16": 1,
+        "Vpol_d17": 0,
+        "Vpol_d18": 1,
+        "Vpol_d19": 0,
+        "Vpol_sp0": 1,
+        "Vpol_sp1": 0
+      },
+      "measurements": [
+        {
+          "name": "t_d0",
+          "unit": "s",
+          "spice": ".meas tran t_d0 WHEN v(ds0)=0 RISE=1"
+        },
+        {
+          "name": "t_d1",
+          "unit": "s",
+          "spice": ".meas tran t_d1 WHEN v(ds1)=0 FALL=1"
+        },
+        {
+          "name": "t_d2",
+          "unit": "s",
+          "spice": ".meas tran t_d2 WHEN v(ds2)=0 RISE=1"
+        },
+        {
+          "name": "t_d3",
+          "unit": "s",
+          "spice": ".meas tran t_d3 WHEN v(ds3)=0 FALL=1"
+        },
+        {
+          "name": "t_d4",
+          "unit": "s",
+          "spice": ".meas tran t_d4 WHEN v(ds4)=0 RISE=1"
+        },
+        {
+          "name": "t_d5",
+          "unit": "s",
+          "spice": ".meas tran t_d5 WHEN v(ds5)=0 FALL=1"
+        },
+        {
+          "name": "t_d6",
+          "unit": "s",
+          "spice": ".meas tran t_d6 WHEN v(ds6)=0 RISE=1"
+        },
+        {
+          "name": "t_d7",
+          "unit": "s",
+          "spice": ".meas tran t_d7 WHEN v(ds7)=0 FALL=1"
+        },
+        {
+          "name": "t_d8",
+          "unit": "s",
+          "spice": ".meas tran t_d8 WHEN v(ds8)=0 RISE=1"
+        },
+        {
+          "name": "t_d9",
+          "unit": "s",
+          "spice": ".meas tran t_d9 WHEN v(ds9)=0 FALL=1"
+        },
+        {
+          "name": "t_d10",
+          "unit": "s",
+          "spice": ".meas tran t_d10 WHEN v(ds10)=0 RISE=1"
+        },
+        {
+          "name": "t_d11",
+          "unit": "s",
+          "spice": ".meas tran t_d11 WHEN v(ds11)=0 FALL=1"
+        },
+        {
+          "name": "t_d12",
+          "unit": "s",
+          "spice": ".meas tran t_d12 WHEN v(ds12)=0 RISE=1"
+        },
+        {
+          "name": "t_d13",
+          "unit": "s",
+          "spice": ".meas tran t_d13 WHEN v(ds13)=0 FALL=1"
+        },
+        {
+          "name": "t_d14",
+          "unit": "s",
+          "spice": ".meas tran t_d14 WHEN v(ds14)=0 RISE=1"
+        },
+        {
+          "name": "t_d15",
+          "unit": "s",
+          "spice": ".meas tran t_d15 WHEN v(ds15)=0 FALL=1"
+        },
+        {
+          "name": "t_d16",
+          "unit": "s",
+          "spice": ".meas tran t_d16 WHEN v(ds16)=0 RISE=1"
+        },
+        {
+          "name": "t_d17",
+          "unit": "s",
+          "spice": ".meas tran t_d17 WHEN v(ds17)=0 FALL=1"
+        },
+        {
+          "name": "t_d18",
+          "unit": "s",
+          "spice": ".meas tran t_d18 WHEN v(ds18)=0 RISE=1"
+        },
+        {
+          "name": "t_d19",
+          "unit": "s",
+          "spice": ".meas tran t_d19 WHEN v(ds19)=0 FALL=1"
+        },
+        {
+          "name": "vddio_min_d19",
+          "unit": "V",
+          "spice": ".meas tran vddio_min_d19 MIN v(VDDIO_tx_s21) FROM=1.8n TO=4n"
+        },
+        {
+          "name": "vss_max_d19",
+          "unit": "V",
+          "spice": ".meas tran vss_max_d19 MAX v(VSS_tx_s21) FROM=1.8n TO=4n"
+        }
+      ]
+    },
+    {
+      "name": "centre_all_rise",
+      "analysis": {
+        "kind": "tran",
+        "args": "5p 6n 0 5p"
+      },
+      "reset": true,
+      "alter": {
+        "Rf_VDDIO_tx_end0": 1000000000.0,
+        "Rf_VDDIO_tx_s11": 0.001,
+        "Rf_VDDIO_tx_end1": 1000000000.0,
+        "Rf_VDDIO_rx_end0": 1000000000.0,
+        "Rf_VDDIO_rx_s11": 0.001,
+        "Rf_VDDIO_rx_end1": 1000000000.0,
+        "Rf_VSS_tx_end0": 1000000000.0,
+        "Rf_VSS_tx_s11": 0.001,
+        "Rf_VSS_tx_end1": 1000000000.0,
+        "Rf_VSS_rx_end0": 1000000000.0,
+        "Rf_VSS_rx_s11": 0.001,
+        "Rf_VSS_rx_end1": 1000000000.0,
+        "Vpol_d0": 1,
+        "Vpol_d1": 1,
+        "Vpol_d2": 1,
+        "Vpol_d3": 1,
+        "Vpol_d4": 1,
+        "Vpol_d5": 1,
+        "Vpol_d6": 1,
+        "Vpol_d7": 1,
+        "Vpol_d8": 1,
+        "Vpol_d9": 1,
+        "Vpol_d10": 1,
+        "Vpol_clk": 1,
+        "Vpol_clkb": 0,
+        "Vpol_d11": 1,
+        "Vpol_d12": 1,
+        "Vpol_d13": 1,
+        "Vpol_d14": 1,
+        "Vpol_d15": 1,
+        "Vpol_d16": 1,
+        "Vpol_d17": 1,
+        "Vpol_d18": 1,
+        "Vpol_d19": 1,
+        "Vpol_sp0": 1,
+        "Vpol_sp1": 1
+      },
+      "measurements": [
+        {
+          "name": "t_d0",
+          "unit": "s",
+          "spice": ".meas tran t_d0 WHEN v(ds0)=0 RISE=1"
+        },
+        {
+          "name": "t_d1",
+          "unit": "s",
+          "spice": ".meas tran t_d1 WHEN v(ds1)=0 RISE=1"
+        },
+        {
+          "name": "t_d2",
+          "unit": "s",
+          "spice": ".meas tran t_d2 WHEN v(ds2)=0 RISE=1"
+        },
+        {
+          "name": "t_d3",
+          "unit": "s",
+          "spice": ".meas tran t_d3 WHEN v(ds3)=0 RISE=1"
+        },
+        {
+          "name": "t_d4",
+          "unit": "s",
+          "spice": ".meas tran t_d4 WHEN v(ds4)=0 RISE=1"
+        },
+        {
+          "name": "t_d5",
+          "unit": "s",
+          "spice": ".meas tran t_d5 WHEN v(ds5)=0 RISE=1"
+        },
+        {
+          "name": "t_d6",
+          "unit": "s",
+          "spice": ".meas tran t_d6 WHEN v(ds6)=0 RISE=1"
+        },
+        {
+          "name": "t_d7",
+          "unit": "s",
+          "spice": ".meas tran t_d7 WHEN v(ds7)=0 RISE=1"
+        },
+        {
+          "name": "t_d8",
+          "unit": "s",
+          "spice": ".meas tran t_d8 WHEN v(ds8)=0 RISE=1"
+        },
+        {
+          "name": "t_d9",
+          "unit": "s",
+          "spice": ".meas tran t_d9 WHEN v(ds9)=0 RISE=1"
+        },
+        {
+          "name": "t_d10",
+          "unit": "s",
+          "spice": ".meas tran t_d10 WHEN v(ds10)=0 RISE=1"
+        },
+        {
+          "name": "t_d11",
+          "unit": "s",
+          "spice": ".meas tran t_d11 WHEN v(ds11)=0 RISE=1"
+        },
+        {
+          "name": "t_d12",
+          "unit": "s",
+          "spice": ".meas tran t_d12 WHEN v(ds12)=0 RISE=1"
+        },
+        {
+          "name": "t_d13",
+          "unit": "s",
+          "spice": ".meas tran t_d13 WHEN v(ds13)=0 RISE=1"
+        },
+        {
+          "name": "t_d14",
+          "unit": "s",
+          "spice": ".meas tran t_d14 WHEN v(ds14)=0 RISE=1"
+        },
+        {
+          "name": "t_d15",
+          "unit": "s",
+          "spice": ".meas tran t_d15 WHEN v(ds15)=0 RISE=1"
+        },
+        {
+          "name": "t_d16",
+          "unit": "s",
+          "spice": ".meas tran t_d16 WHEN v(ds16)=0 RISE=1"
+        },
+        {
+          "name": "t_d17",
+          "unit": "s",
+          "spice": ".meas tran t_d17 WHEN v(ds17)=0 RISE=1"
+        },
+        {
+          "name": "t_d18",
+          "unit": "s",
+          "spice": ".meas tran t_d18 WHEN v(ds18)=0 RISE=1"
+        },
+        {
+          "name": "t_d19",
+          "unit": "s",
+          "spice": ".meas tran t_d19 WHEN v(ds19)=0 RISE=1"
+        },
+        {
+          "name": "vddio_min_d19",
+          "unit": "V",
+          "spice": ".meas tran vddio_min_d19 MIN v(VDDIO_tx_s21) FROM=1.8n TO=4n"
+        },
+        {
+          "name": "vss_max_d19",
+          "unit": "V",
+          "spice": ".meas tran vss_max_d19 MAX v(VSS_tx_s21) FROM=1.8n TO=4n"
+        }
+      ]
+    },
+    {
+      "name": "centre_all_fall",
+      "analysis": {
+        "kind": "tran",
+        "args": "5p 6n 0 5p"
+      },
+      "reset": true,
+      "alter": {
+        "Rf_VDDIO_tx_end0": 1000000000.0,
+        "Rf_VDDIO_tx_s11": 0.001,
+        "Rf_VDDIO_tx_end1": 1000000000.0,
+        "Rf_VDDIO_rx_end0": 1000000000.0,
+        "Rf_VDDIO_rx_s11": 0.001,
+        "Rf_VDDIO_rx_end1": 1000000000.0,
+        "Rf_VSS_tx_end0": 1000000000.0,
+        "Rf_VSS_tx_s11": 0.001,
+        "Rf_VSS_tx_end1": 1000000000.0,
+        "Rf_VSS_rx_end0": 1000000000.0,
+        "Rf_VSS_rx_s11": 0.001,
+        "Rf_VSS_rx_end1": 1000000000.0,
+        "Vpol_d0": 0,
+        "Vpol_d1": 0,
+        "Vpol_d2": 0,
+        "Vpol_d3": 0,
+        "Vpol_d4": 0,
+        "Vpol_d5": 0,
+        "Vpol_d6": 0,
+        "Vpol_d7": 0,
+        "Vpol_d8": 0,
+        "Vpol_d9": 0,
+        "Vpol_d10": 0,
+        "Vpol_clk": 0,
+        "Vpol_clkb": 1,
+        "Vpol_d11": 0,
+        "Vpol_d12": 0,
+        "Vpol_d13": 0,
+        "Vpol_d14": 0,
+        "Vpol_d15": 0,
+        "Vpol_d16": 0,
+        "Vpol_d17": 0,
+        "Vpol_d18": 0,
+        "Vpol_d19": 0,
+        "Vpol_sp0": 0,
+        "Vpol_sp1": 0
+      },
+      "measurements": [
+        {
+          "name": "t_d0",
+          "unit": "s",
+          "spice": ".meas tran t_d0 WHEN v(ds0)=0 FALL=1"
+        },
+        {
+          "name": "t_d1",
+          "unit": "s",
+          "spice": ".meas tran t_d1 WHEN v(ds1)=0 FALL=1"
+        },
+        {
+          "name": "t_d2",
+          "unit": "s",
+          "spice": ".meas tran t_d2 WHEN v(ds2)=0 FALL=1"
+        },
+        {
+          "name": "t_d3",
+          "unit": "s",
+          "spice": ".meas tran t_d3 WHEN v(ds3)=0 FALL=1"
+        },
+        {
+          "name": "t_d4",
+          "unit": "s",
+          "spice": ".meas tran t_d4 WHEN v(ds4)=0 FALL=1"
+        },
+        {
+          "name": "t_d5",
+          "unit": "s",
+          "spice": ".meas tran t_d5 WHEN v(ds5)=0 FALL=1"
+        },
+        {
+          "name": "t_d6",
+          "unit": "s",
+          "spice": ".meas tran t_d6 WHEN v(ds6)=0 FALL=1"
+        },
+        {
+          "name": "t_d7",
+          "unit": "s",
+          "spice": ".meas tran t_d7 WHEN v(ds7)=0 FALL=1"
+        },
+        {
+          "name": "t_d8",
+          "unit": "s",
+          "spice": ".meas tran t_d8 WHEN v(ds8)=0 FALL=1"
+        },
+        {
+          "name": "t_d9",
+          "unit": "s",
+          "spice": ".meas tran t_d9 WHEN v(ds9)=0 FALL=1"
+        },
+        {
+          "name": "t_d10",
+          "unit": "s",
+          "spice": ".meas tran t_d10 WHEN v(ds10)=0 FALL=1"
+        },
+        {
+          "name": "t_d11",
+          "unit": "s",
+          "spice": ".meas tran t_d11 WHEN v(ds11)=0 FALL=1"
+        },
+        {
+          "name": "t_d12",
+          "unit": "s",
+          "spice": ".meas tran t_d12 WHEN v(ds12)=0 FALL=1"
+        },
+        {
+          "name": "t_d13",
+          "unit": "s",
+          "spice": ".meas tran t_d13 WHEN v(ds13)=0 FALL=1"
+        },
+        {
+          "name": "t_d14",
+          "unit": "s",
+          "spice": ".meas tran t_d14 WHEN v(ds14)=0 FALL=1"
+        },
+        {
+          "name": "t_d15",
+          "unit": "s",
+          "spice": ".meas tran t_d15 WHEN v(ds15)=0 FALL=1"
+        },
+        {
+          "name": "t_d16",
+          "unit": "s",
+          "spice": ".meas tran t_d16 WHEN v(ds16)=0 FALL=1"
+        },
+        {
+          "name": "t_d17",
+          "unit": "s",
+          "spice": ".meas tran t_d17 WHEN v(ds17)=0 FALL=1"
+        },
+        {
+          "name": "t_d18",
+          "unit": "s",
+          "spice": ".meas tran t_d18 WHEN v(ds18)=0 FALL=1"
+        },
+        {
+          "name": "t_d19",
+          "unit": "s",
+          "spice": ".meas tran t_d19 WHEN v(ds19)=0 FALL=1"
+        },
+        {
+          "name": "vddio_min_d19",
+          "unit": "V",
+          "spice": ".meas tran vddio_min_d19 MIN v(VDDIO_tx_s21) FROM=1.8n TO=4n"
+        },
+        {
+          "name": "vss_max_d19",
+          "unit": "V",
+          "spice": ".meas tran vss_max_d19 MAX v(VSS_tx_s21) FROM=1.8n TO=4n"
+        }
+      ]
+    },
+    {
+      "name": "centre_alternate",
+      "analysis": {
+        "kind": "tran",
+        "args": "5p 6n 0 5p"
+      },
+      "reset": true,
+      "alter": {
+        "Rf_VDDIO_tx_end0": 1000000000.0,
+        "Rf_VDDIO_tx_s11": 0.001,
+        "Rf_VDDIO_tx_end1": 1000000000.0,
+        "Rf_VDDIO_rx_end0": 1000000000.0,
+        "Rf_VDDIO_rx_s11": 0.001,
+        "Rf_VDDIO_rx_end1": 1000000000.0,
+        "Rf_VSS_tx_end0": 1000000000.0,
+        "Rf_VSS_tx_s11": 0.001,
+        "Rf_VSS_tx_end1": 1000000000.0,
+        "Rf_VSS_rx_end0": 1000000000.0,
+        "Rf_VSS_rx_s11": 0.001,
+        "Rf_VSS_rx_end1": 1000000000.0,
+        "Vpol_d0": 1,
+        "Vpol_d1": 0,
+        "Vpol_d2": 1,
+        "Vpol_d3": 0,
+        "Vpol_d4": 1,
+        "Vpol_d5": 0,
+        "Vpol_d6": 1,
+        "Vpol_d7": 0,
+        "Vpol_d8": 1,
+        "Vpol_d9": 0,
+        "Vpol_d10": 1,
+        "Vpol_clk": 1,
+        "Vpol_clkb": 0,
+        "Vpol_d11": 0,
+        "Vpol_d12": 1,
+        "Vpol_d13": 0,
+        "Vpol_d14": 1,
+        "Vpol_d15": 0,
+        "Vpol_d16": 1,
+        "Vpol_d17": 0,
+        "Vpol_d18": 1,
+        "Vpol_d19": 0,
+        "Vpol_sp0": 1,
+        "Vpol_sp1": 0
+      },
+      "measurements": [
+        {
+          "name": "t_d0",
+          "unit": "s",
+          "spice": ".meas tran t_d0 WHEN v(ds0)=0 RISE=1"
+        },
+        {
+          "name": "t_d1",
+          "unit": "s",
+          "spice": ".meas tran t_d1 WHEN v(ds1)=0 FALL=1"
+        },
+        {
+          "name": "t_d2",
+          "unit": "s",
+          "spice": ".meas tran t_d2 WHEN v(ds2)=0 RISE=1"
+        },
+        {
+          "name": "t_d3",
+          "unit": "s",
+          "spice": ".meas tran t_d3 WHEN v(ds3)=0 FALL=1"
+        },
+        {
+          "name": "t_d4",
+          "unit": "s",
+          "spice": ".meas tran t_d4 WHEN v(ds4)=0 RISE=1"
+        },
+        {
+          "name": "t_d5",
+          "unit": "s",
+          "spice": ".meas tran t_d5 WHEN v(ds5)=0 FALL=1"
+        },
+        {
+          "name": "t_d6",
+          "unit": "s",
+          "spice": ".meas tran t_d6 WHEN v(ds6)=0 RISE=1"
+        },
+        {
+          "name": "t_d7",
+          "unit": "s",
+          "spice": ".meas tran t_d7 WHEN v(ds7)=0 FALL=1"
+        },
+        {
+          "name": "t_d8",
+          "unit": "s",
+          "spice": ".meas tran t_d8 WHEN v(ds8)=0 RISE=1"
+        },
+        {
+          "name": "t_d9",
+          "unit": "s",
+          "spice": ".meas tran t_d9 WHEN v(ds9)=0 FALL=1"
+        },
+        {
+          "name": "t_d10",
+          "unit": "s",
+          "spice": ".meas tran t_d10 WHEN v(ds10)=0 RISE=1"
+        },
+        {
+          "name": "t_d11",
+          "unit": "s",
+          "spice": ".meas tran t_d11 WHEN v(ds11)=0 FALL=1"
+        },
+        {
+          "name": "t_d12",
+          "unit": "s",
+          "spice": ".meas tran t_d12 WHEN v(ds12)=0 RISE=1"
+        },
+        {
+          "name": "t_d13",
+          "unit": "s",
+          "spice": ".meas tran t_d13 WHEN v(ds13)=0 FALL=1"
+        },
+        {
+          "name": "t_d14",
+          "unit": "s",
+          "spice": ".meas tran t_d14 WHEN v(ds14)=0 RISE=1"
+        },
+        {
+          "name": "t_d15",
+          "unit": "s",
+          "spice": ".meas tran t_d15 WHEN v(ds15)=0 FALL=1"
+        },
+        {
+          "name": "t_d16",
+          "unit": "s",
+          "spice": ".meas tran t_d16 WHEN v(ds16)=0 RISE=1"
+        },
+        {
+          "name": "t_d17",
+          "unit": "s",
+          "spice": ".meas tran t_d17 WHEN v(ds17)=0 FALL=1"
+        },
+        {
+          "name": "t_d18",
+          "unit": "s",
+          "spice": ".meas tran t_d18 WHEN v(ds18)=0 RISE=1"
+        },
+        {
+          "name": "t_d19",
+          "unit": "s",
+          "spice": ".meas tran t_d19 WHEN v(ds19)=0 FALL=1"
+        },
+        {
+          "name": "vddio_min_d19",
+          "unit": "V",
+          "spice": ".meas tran vddio_min_d19 MIN v(VDDIO_tx_s21) FROM=1.8n TO=4n"
+        },
+        {
+          "name": "vss_max_d19",
+          "unit": "V",
+          "spice": ".meas tran vss_max_d19 MAX v(VSS_tx_s21) FROM=1.8n TO=4n"
+        }
+      ]
+    },
+    {
+      "name": "both_all_rise",
+      "analysis": {
+        "kind": "tran",
+        "args": "5p 6n 0 5p"
+      },
+      "reset": true,
+      "alter": {
+        "Rf_VDDIO_tx_end0": 0.001,
+        "Rf_VDDIO_tx_s11": 1000000000.0,
+        "Rf_VDDIO_tx_end1": 0.001,
+        "Rf_VDDIO_rx_end0": 0.001,
+        "Rf_VDDIO_rx_s11": 1000000000.0,
+        "Rf_VDDIO_rx_end1": 0.001,
+        "Rf_VSS_tx_end0": 0.001,
+        "Rf_VSS_tx_s11": 1000000000.0,
+        "Rf_VSS_tx_end1": 0.001,
+        "Rf_VSS_rx_end0": 0.001,
+        "Rf_VSS_rx_s11": 1000000000.0,
+        "Rf_VSS_rx_end1": 0.001,
+        "Vpol_d0": 1,
+        "Vpol_d1": 1,
+        "Vpol_d2": 1,
+        "Vpol_d3": 1,
+        "Vpol_d4": 1,
+        "Vpol_d5": 1,
+        "Vpol_d6": 1,
+        "Vpol_d7": 1,
+        "Vpol_d8": 1,
+        "Vpol_d9": 1,
+        "Vpol_d10": 1,
+        "Vpol_clk": 1,
+        "Vpol_clkb": 0,
+        "Vpol_d11": 1,
+        "Vpol_d12": 1,
+        "Vpol_d13": 1,
+        "Vpol_d14": 1,
+        "Vpol_d15": 1,
+        "Vpol_d16": 1,
+        "Vpol_d17": 1,
+        "Vpol_d18": 1,
+        "Vpol_d19": 1,
+        "Vpol_sp0": 1,
+        "Vpol_sp1": 1
+      },
+      "measurements": [
+        {
+          "name": "t_d0",
+          "unit": "s",
+          "spice": ".meas tran t_d0 WHEN v(ds0)=0 RISE=1"
+        },
+        {
+          "name": "t_d1",
+          "unit": "s",
+          "spice": ".meas tran t_d1 WHEN v(ds1)=0 RISE=1"
+        },
+        {
+          "name": "t_d2",
+          "unit": "s",
+          "spice": ".meas tran t_d2 WHEN v(ds2)=0 RISE=1"
+        },
+        {
+          "name": "t_d3",
+          "unit": "s",
+          "spice": ".meas tran t_d3 WHEN v(ds3)=0 RISE=1"
+        },
+        {
+          "name": "t_d4",
+          "unit": "s",
+          "spice": ".meas tran t_d4 WHEN v(ds4)=0 RISE=1"
+        },
+        {
+          "name": "t_d5",
+          "unit": "s",
+          "spice": ".meas tran t_d5 WHEN v(ds5)=0 RISE=1"
+        },
+        {
+          "name": "t_d6",
+          "unit": "s",
+          "spice": ".meas tran t_d6 WHEN v(ds6)=0 RISE=1"
+        },
+        {
+          "name": "t_d7",
+          "unit": "s",
+          "spice": ".meas tran t_d7 WHEN v(ds7)=0 RISE=1"
+        },
+        {
+          "name": "t_d8",
+          "unit": "s",
+          "spice": ".meas tran t_d8 WHEN v(ds8)=0 RISE=1"
+        },
+        {
+          "name": "t_d9",
+          "unit": "s",
+          "spice": ".meas tran t_d9 WHEN v(ds9)=0 RISE=1"
+        },
+        {
+          "name": "t_d10",
+          "unit": "s",
+          "spice": ".meas tran t_d10 WHEN v(ds10)=0 RISE=1"
+        },
+        {
+          "name": "t_d11",
+          "unit": "s",
+          "spice": ".meas tran t_d11 WHEN v(ds11)=0 RISE=1"
+        },
+        {
+          "name": "t_d12",
+          "unit": "s",
+          "spice": ".meas tran t_d12 WHEN v(ds12)=0 RISE=1"
+        },
+        {
+          "name": "t_d13",
+          "unit": "s",
+          "spice": ".meas tran t_d13 WHEN v(ds13)=0 RISE=1"
+        },
+        {
+          "name": "t_d14",
+          "unit": "s",
+          "spice": ".meas tran t_d14 WHEN v(ds14)=0 RISE=1"
+        },
+        {
+          "name": "t_d15",
+          "unit": "s",
+          "spice": ".meas tran t_d15 WHEN v(ds15)=0 RISE=1"
+        },
+        {
+          "name": "t_d16",
+          "unit": "s",
+          "spice": ".meas tran t_d16 WHEN v(ds16)=0 RISE=1"
+        },
+        {
+          "name": "t_d17",
+          "unit": "s",
+          "spice": ".meas tran t_d17 WHEN v(ds17)=0 RISE=1"
+        },
+        {
+          "name": "t_d18",
+          "unit": "s",
+          "spice": ".meas tran t_d18 WHEN v(ds18)=0 RISE=1"
+        },
+        {
+          "name": "t_d19",
+          "unit": "s",
+          "spice": ".meas tran t_d19 WHEN v(ds19)=0 RISE=1"
+        },
+        {
+          "name": "vddio_min_d19",
+          "unit": "V",
+          "spice": ".meas tran vddio_min_d19 MIN v(VDDIO_tx_s21) FROM=1.8n TO=4n"
+        },
+        {
+          "name": "vss_max_d19",
+          "unit": "V",
+          "spice": ".meas tran vss_max_d19 MAX v(VSS_tx_s21) FROM=1.8n TO=4n"
+        }
+      ]
+    },
+    {
+      "name": "both_all_fall",
+      "analysis": {
+        "kind": "tran",
+        "args": "5p 6n 0 5p"
+      },
+      "reset": true,
+      "alter": {
+        "Rf_VDDIO_tx_end0": 0.001,
+        "Rf_VDDIO_tx_s11": 1000000000.0,
+        "Rf_VDDIO_tx_end1": 0.001,
+        "Rf_VDDIO_rx_end0": 0.001,
+        "Rf_VDDIO_rx_s11": 1000000000.0,
+        "Rf_VDDIO_rx_end1": 0.001,
+        "Rf_VSS_tx_end0": 0.001,
+        "Rf_VSS_tx_s11": 1000000000.0,
+        "Rf_VSS_tx_end1": 0.001,
+        "Rf_VSS_rx_end0": 0.001,
+        "Rf_VSS_rx_s11": 1000000000.0,
+        "Rf_VSS_rx_end1": 0.001,
+        "Vpol_d0": 0,
+        "Vpol_d1": 0,
+        "Vpol_d2": 0,
+        "Vpol_d3": 0,
+        "Vpol_d4": 0,
+        "Vpol_d5": 0,
+        "Vpol_d6": 0,
+        "Vpol_d7": 0,
+        "Vpol_d8": 0,
+        "Vpol_d9": 0,
+        "Vpol_d10": 0,
+        "Vpol_clk": 0,
+        "Vpol_clkb": 1,
+        "Vpol_d11": 0,
+        "Vpol_d12": 0,
+        "Vpol_d13": 0,
+        "Vpol_d14": 0,
+        "Vpol_d15": 0,
+        "Vpol_d16": 0,
+        "Vpol_d17": 0,
+        "Vpol_d18": 0,
+        "Vpol_d19": 0,
+        "Vpol_sp0": 0,
+        "Vpol_sp1": 0
+      },
+      "measurements": [
+        {
+          "name": "t_d0",
+          "unit": "s",
+          "spice": ".meas tran t_d0 WHEN v(ds0)=0 FALL=1"
+        },
+        {
+          "name": "t_d1",
+          "unit": "s",
+          "spice": ".meas tran t_d1 WHEN v(ds1)=0 FALL=1"
+        },
+        {
+          "name": "t_d2",
+          "unit": "s",
+          "spice": ".meas tran t_d2 WHEN v(ds2)=0 FALL=1"
+        },
+        {
+          "name": "t_d3",
+          "unit": "s",
+          "spice": ".meas tran t_d3 WHEN v(ds3)=0 FALL=1"
+        },
+        {
+          "name": "t_d4",
+          "unit": "s",
+          "spice": ".meas tran t_d4 WHEN v(ds4)=0 FALL=1"
+        },
+        {
+          "name": "t_d5",
+          "unit": "s",
+          "spice": ".meas tran t_d5 WHEN v(ds5)=0 FALL=1"
+        },
+        {
+          "name": "t_d6",
+          "unit": "s",
+          "spice": ".meas tran t_d6 WHEN v(ds6)=0 FALL=1"
+        },
+        {
+          "name": "t_d7",
+          "unit": "s",
+          "spice": ".meas tran t_d7 WHEN v(ds7)=0 FALL=1"
+        },
+        {
+          "name": "t_d8",
+          "unit": "s",
+          "spice": ".meas tran t_d8 WHEN v(ds8)=0 FALL=1"
+        },
+        {
+          "name": "t_d9",
+          "unit": "s",
+          "spice": ".meas tran t_d9 WHEN v(ds9)=0 FALL=1"
+        },
+        {
+          "name": "t_d10",
+          "unit": "s",
+          "spice": ".meas tran t_d10 WHEN v(ds10)=0 FALL=1"
+        },
+        {
+          "name": "t_d11",
+          "unit": "s",
+          "spice": ".meas tran t_d11 WHEN v(ds11)=0 FALL=1"
+        },
+        {
+          "name": "t_d12",
+          "unit": "s",
+          "spice": ".meas tran t_d12 WHEN v(ds12)=0 FALL=1"
+        },
+        {
+          "name": "t_d13",
+          "unit": "s",
+          "spice": ".meas tran t_d13 WHEN v(ds13)=0 FALL=1"
+        },
+        {
+          "name": "t_d14",
+          "unit": "s",
+          "spice": ".meas tran t_d14 WHEN v(ds14)=0 FALL=1"
+        },
+        {
+          "name": "t_d15",
+          "unit": "s",
+          "spice": ".meas tran t_d15 WHEN v(ds15)=0 FALL=1"
+        },
+        {
+          "name": "t_d16",
+          "unit": "s",
+          "spice": ".meas tran t_d16 WHEN v(ds16)=0 FALL=1"
+        },
+        {
+          "name": "t_d17",
+          "unit": "s",
+          "spice": ".meas tran t_d17 WHEN v(ds17)=0 FALL=1"
+        },
+        {
+          "name": "t_d18",
+          "unit": "s",
+          "spice": ".meas tran t_d18 WHEN v(ds18)=0 FALL=1"
+        },
+        {
+          "name": "t_d19",
+          "unit": "s",
+          "spice": ".meas tran t_d19 WHEN v(ds19)=0 FALL=1"
+        },
+        {
+          "name": "vddio_min_d19",
+          "unit": "V",
+          "spice": ".meas tran vddio_min_d19 MIN v(VDDIO_tx_s21) FROM=1.8n TO=4n"
+        },
+        {
+          "name": "vss_max_d19",
+          "unit": "V",
+          "spice": ".meas tran vss_max_d19 MAX v(VSS_tx_s21) FROM=1.8n TO=4n"
+        }
+      ]
+    },
+    {
+      "name": "both_alternate",
+      "analysis": {
+        "kind": "tran",
+        "args": "5p 6n 0 5p"
+      },
+      "reset": true,
+      "alter": {
+        "Rf_VDDIO_tx_end0": 0.001,
+        "Rf_VDDIO_tx_s11": 1000000000.0,
+        "Rf_VDDIO_tx_end1": 0.001,
+        "Rf_VDDIO_rx_end0": 0.001,
+        "Rf_VDDIO_rx_s11": 1000000000.0,
+        "Rf_VDDIO_rx_end1": 0.001,
+        "Rf_VSS_tx_end0": 0.001,
+        "Rf_VSS_tx_s11": 1000000000.0,
+        "Rf_VSS_tx_end1": 0.001,
+        "Rf_VSS_rx_end0": 0.001,
+        "Rf_VSS_rx_s11": 1000000000.0,
+        "Rf_VSS_rx_end1": 0.001,
+        "Vpol_d0": 1,
+        "Vpol_d1": 0,
+        "Vpol_d2": 1,
+        "Vpol_d3": 0,
+        "Vpol_d4": 1,
+        "Vpol_d5": 0,
+        "Vpol_d6": 1,
+        "Vpol_d7": 0,
+        "Vpol_d8": 1,
+        "Vpol_d9": 0,
+        "Vpol_d10": 1,
+        "Vpol_clk": 1,
+        "Vpol_clkb": 0,
+        "Vpol_d11": 0,
+        "Vpol_d12": 1,
+        "Vpol_d13": 0,
+        "Vpol_d14": 1,
+        "Vpol_d15": 0,
+        "Vpol_d16": 1,
+        "Vpol_d17": 0,
+        "Vpol_d18": 1,
+        "Vpol_d19": 0,
+        "Vpol_sp0": 1,
+        "Vpol_sp1": 0
+      },
+      "measurements": [
+        {
+          "name": "t_d0",
+          "unit": "s",
+          "spice": ".meas tran t_d0 WHEN v(ds0)=0 RISE=1"
+        },
+        {
+          "name": "t_d1",
+          "unit": "s",
+          "spice": ".meas tran t_d1 WHEN v(ds1)=0 FALL=1"
+        },
+        {
+          "name": "t_d2",
+          "unit": "s",
+          "spice": ".meas tran t_d2 WHEN v(ds2)=0 RISE=1"
+        },
+        {
+          "name": "t_d3",
+          "unit": "s",
+          "spice": ".meas tran t_d3 WHEN v(ds3)=0 FALL=1"
+        },
+        {
+          "name": "t_d4",
+          "unit": "s",
+          "spice": ".meas tran t_d4 WHEN v(ds4)=0 RISE=1"
+        },
+        {
+          "name": "t_d5",
+          "unit": "s",
+          "spice": ".meas tran t_d5 WHEN v(ds5)=0 FALL=1"
+        },
+        {
+          "name": "t_d6",
+          "unit": "s",
+          "spice": ".meas tran t_d6 WHEN v(ds6)=0 RISE=1"
+        },
+        {
+          "name": "t_d7",
+          "unit": "s",
+          "spice": ".meas tran t_d7 WHEN v(ds7)=0 FALL=1"
+        },
+        {
+          "name": "t_d8",
+          "unit": "s",
+          "spice": ".meas tran t_d8 WHEN v(ds8)=0 RISE=1"
+        },
+        {
+          "name": "t_d9",
+          "unit": "s",
+          "spice": ".meas tran t_d9 WHEN v(ds9)=0 FALL=1"
+        },
+        {
+          "name": "t_d10",
+          "unit": "s",
+          "spice": ".meas tran t_d10 WHEN v(ds10)=0 RISE=1"
+        },
+        {
+          "name": "t_d11",
+          "unit": "s",
+          "spice": ".meas tran t_d11 WHEN v(ds11)=0 FALL=1"
+        },
+        {
+          "name": "t_d12",
+          "unit": "s",
+          "spice": ".meas tran t_d12 WHEN v(ds12)=0 RISE=1"
+        },
+        {
+          "name": "t_d13",
+          "unit": "s",
+          "spice": ".meas tran t_d13 WHEN v(ds13)=0 FALL=1"
+        },
+        {
+          "name": "t_d14",
+          "unit": "s",
+          "spice": ".meas tran t_d14 WHEN v(ds14)=0 RISE=1"
+        },
+        {
+          "name": "t_d15",
+          "unit": "s",
+          "spice": ".meas tran t_d15 WHEN v(ds15)=0 FALL=1"
+        },
+        {
+          "name": "t_d16",
+          "unit": "s",
+          "spice": ".meas tran t_d16 WHEN v(ds16)=0 RISE=1"
+        },
+        {
+          "name": "t_d17",
+          "unit": "s",
+          "spice": ".meas tran t_d17 WHEN v(ds17)=0 FALL=1"
+        },
+        {
+          "name": "t_d18",
+          "unit": "s",
+          "spice": ".meas tran t_d18 WHEN v(ds18)=0 RISE=1"
+        },
+        {
+          "name": "t_d19",
+          "unit": "s",
+          "spice": ".meas tran t_d19 WHEN v(ds19)=0 FALL=1"
+        },
+        {
+          "name": "vddio_min_d19",
+          "unit": "V",
+          "spice": ".meas tran vddio_min_d19 MIN v(VDDIO_tx_s21) FROM=1.8n TO=4n"
+        },
+        {
+          "name": "vss_max_d19",
+          "unit": "V",
+          "spice": ".meas tran vss_max_d19 MAX v(VSS_tx_s21) FROM=1.8n TO=4n"
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "name": "t15_column_end_all_rise",
+      "unit": "s",
+      "spec_row": "T-15",
+      "expr": "max(max(max(max(max(end_all_rise.t_d0, end_all_rise.t_d1), max(end_all_rise.t_d2, end_all_rise.t_d3)), max(max(end_all_rise.t_d4, end_all_rise.t_d5), max(end_all_rise.t_d6, end_all_rise.t_d7))), max(max(max(end_all_rise.t_d8, end_all_rise.t_d9), max(end_all_rise.t_d10, end_all_rise.t_d11)), max(max(end_all_rise.t_d12, end_all_rise.t_d13), max(end_all_rise.t_d14, end_all_rise.t_d15)))), max(max(end_all_rise.t_d16, end_all_rise.t_d17), max(end_all_rise.t_d18, end_all_rise.t_d19))) - min(min(min(min(min(end_all_rise.t_d0, end_all_rise.t_d1), min(end_all_rise.t_d2, end_all_rise.t_d3)), min(min(end_all_rise.t_d4, end_all_rise.t_d5), min(end_all_rise.t_d6, end_all_rise.t_d7))), min(min(min(end_all_rise.t_d8, end_all_rise.t_d9), min(end_all_rise.t_d10, end_all_rise.t_d11)), min(min(end_all_rise.t_d12, end_all_rise.t_d13), min(end_all_rise.t_d14, end_all_rise.t_d15)))), min(min(end_all_rise.t_d16, end_all_rise.t_d17), min(end_all_rise.t_d18, end_all_rise.t_d19)))",
+      "limits": {
+        "max": 6e-11,
+        "min": -6e-11
+      }
+    },
+    {
+      "name": "t15_column_end_all_fall",
+      "unit": "s",
+      "spec_row": "T-15",
+      "expr": "max(max(max(max(max(end_all_fall.t_d0, end_all_fall.t_d1), max(end_all_fall.t_d2, end_all_fall.t_d3)), max(max(end_all_fall.t_d4, end_all_fall.t_d5), max(end_all_fall.t_d6, end_all_fall.t_d7))), max(max(max(end_all_fall.t_d8, end_all_fall.t_d9), max(end_all_fall.t_d10, end_all_fall.t_d11)), max(max(end_all_fall.t_d12, end_all_fall.t_d13), max(end_all_fall.t_d14, end_all_fall.t_d15)))), max(max(end_all_fall.t_d16, end_all_fall.t_d17), max(end_all_fall.t_d18, end_all_fall.t_d19))) - min(min(min(min(min(end_all_fall.t_d0, end_all_fall.t_d1), min(end_all_fall.t_d2, end_all_fall.t_d3)), min(min(end_all_fall.t_d4, end_all_fall.t_d5), min(end_all_fall.t_d6, end_all_fall.t_d7))), min(min(min(end_all_fall.t_d8, end_all_fall.t_d9), min(end_all_fall.t_d10, end_all_fall.t_d11)), min(min(end_all_fall.t_d12, end_all_fall.t_d13), min(end_all_fall.t_d14, end_all_fall.t_d15)))), min(min(end_all_fall.t_d16, end_all_fall.t_d17), min(end_all_fall.t_d18, end_all_fall.t_d19)))",
+      "limits": {
+        "max": 6e-11,
+        "min": -6e-11
+      }
+    },
+    {
+      "name": "t15_column_end_alternate",
+      "unit": "s",
+      "spec_row": "T-15",
+      "expr": "max(max(max(max(max(end_alternate.t_d0, end_alternate.t_d1), max(end_alternate.t_d2, end_alternate.t_d3)), max(max(end_alternate.t_d4, end_alternate.t_d5), max(end_alternate.t_d6, end_alternate.t_d7))), max(max(max(end_alternate.t_d8, end_alternate.t_d9), max(end_alternate.t_d10, end_alternate.t_d11)), max(max(end_alternate.t_d12, end_alternate.t_d13), max(end_alternate.t_d14, end_alternate.t_d15)))), max(max(end_alternate.t_d16, end_alternate.t_d17), max(end_alternate.t_d18, end_alternate.t_d19))) - min(min(min(min(min(end_alternate.t_d0, end_alternate.t_d1), min(end_alternate.t_d2, end_alternate.t_d3)), min(min(end_alternate.t_d4, end_alternate.t_d5), min(end_alternate.t_d6, end_alternate.t_d7))), min(min(min(end_alternate.t_d8, end_alternate.t_d9), min(end_alternate.t_d10, end_alternate.t_d11)), min(min(end_alternate.t_d12, end_alternate.t_d13), min(end_alternate.t_d14, end_alternate.t_d15)))), min(min(end_alternate.t_d16, end_alternate.t_d17), min(end_alternate.t_d18, end_alternate.t_d19)))",
+      "limits": {
+        "max": 6e-11,
+        "min": -6e-11
+      }
+    },
+    {
+      "name": "t15_column_centre_all_rise",
+      "unit": "s",
+      "spec_row": "T-15",
+      "expr": "max(max(max(max(max(centre_all_rise.t_d0, centre_all_rise.t_d1), max(centre_all_rise.t_d2, centre_all_rise.t_d3)), max(max(centre_all_rise.t_d4, centre_all_rise.t_d5), max(centre_all_rise.t_d6, centre_all_rise.t_d7))), max(max(max(centre_all_rise.t_d8, centre_all_rise.t_d9), max(centre_all_rise.t_d10, centre_all_rise.t_d11)), max(max(centre_all_rise.t_d12, centre_all_rise.t_d13), max(centre_all_rise.t_d14, centre_all_rise.t_d15)))), max(max(centre_all_rise.t_d16, centre_all_rise.t_d17), max(centre_all_rise.t_d18, centre_all_rise.t_d19))) - min(min(min(min(min(centre_all_rise.t_d0, centre_all_rise.t_d1), min(centre_all_rise.t_d2, centre_all_rise.t_d3)), min(min(centre_all_rise.t_d4, centre_all_rise.t_d5), min(centre_all_rise.t_d6, centre_all_rise.t_d7))), min(min(min(centre_all_rise.t_d8, centre_all_rise.t_d9), min(centre_all_rise.t_d10, centre_all_rise.t_d11)), min(min(centre_all_rise.t_d12, centre_all_rise.t_d13), min(centre_all_rise.t_d14, centre_all_rise.t_d15)))), min(min(centre_all_rise.t_d16, centre_all_rise.t_d17), min(centre_all_rise.t_d18, centre_all_rise.t_d19)))",
+      "limits": {
+        "max": 6e-11,
+        "min": -6e-11
+      }
+    },
+    {
+      "name": "t15_column_centre_all_fall",
+      "unit": "s",
+      "spec_row": "T-15",
+      "expr": "max(max(max(max(max(centre_all_fall.t_d0, centre_all_fall.t_d1), max(centre_all_fall.t_d2, centre_all_fall.t_d3)), max(max(centre_all_fall.t_d4, centre_all_fall.t_d5), max(centre_all_fall.t_d6, centre_all_fall.t_d7))), max(max(max(centre_all_fall.t_d8, centre_all_fall.t_d9), max(centre_all_fall.t_d10, centre_all_fall.t_d11)), max(max(centre_all_fall.t_d12, centre_all_fall.t_d13), max(centre_all_fall.t_d14, centre_all_fall.t_d15)))), max(max(centre_all_fall.t_d16, centre_all_fall.t_d17), max(centre_all_fall.t_d18, centre_all_fall.t_d19))) - min(min(min(min(min(centre_all_fall.t_d0, centre_all_fall.t_d1), min(centre_all_fall.t_d2, centre_all_fall.t_d3)), min(min(centre_all_fall.t_d4, centre_all_fall.t_d5), min(centre_all_fall.t_d6, centre_all_fall.t_d7))), min(min(min(centre_all_fall.t_d8, centre_all_fall.t_d9), min(centre_all_fall.t_d10, centre_all_fall.t_d11)), min(min(centre_all_fall.t_d12, centre_all_fall.t_d13), min(centre_all_fall.t_d14, centre_all_fall.t_d15)))), min(min(centre_all_fall.t_d16, centre_all_fall.t_d17), min(centre_all_fall.t_d18, centre_all_fall.t_d19)))",
+      "limits": {
+        "max": 6e-11,
+        "min": -6e-11
+      }
+    },
+    {
+      "name": "t15_column_centre_alternate",
+      "unit": "s",
+      "spec_row": "T-15",
+      "expr": "max(max(max(max(max(centre_alternate.t_d0, centre_alternate.t_d1), max(centre_alternate.t_d2, centre_alternate.t_d3)), max(max(centre_alternate.t_d4, centre_alternate.t_d5), max(centre_alternate.t_d6, centre_alternate.t_d7))), max(max(max(centre_alternate.t_d8, centre_alternate.t_d9), max(centre_alternate.t_d10, centre_alternate.t_d11)), max(max(centre_alternate.t_d12, centre_alternate.t_d13), max(centre_alternate.t_d14, centre_alternate.t_d15)))), max(max(centre_alternate.t_d16, centre_alternate.t_d17), max(centre_alternate.t_d18, centre_alternate.t_d19))) - min(min(min(min(min(centre_alternate.t_d0, centre_alternate.t_d1), min(centre_alternate.t_d2, centre_alternate.t_d3)), min(min(centre_alternate.t_d4, centre_alternate.t_d5), min(centre_alternate.t_d6, centre_alternate.t_d7))), min(min(min(centre_alternate.t_d8, centre_alternate.t_d9), min(centre_alternate.t_d10, centre_alternate.t_d11)), min(min(centre_alternate.t_d12, centre_alternate.t_d13), min(centre_alternate.t_d14, centre_alternate.t_d15)))), min(min(centre_alternate.t_d16, centre_alternate.t_d17), min(centre_alternate.t_d18, centre_alternate.t_d19)))",
+      "limits": {
+        "max": 6e-11,
+        "min": -6e-11
+      }
+    },
+    {
+      "name": "t15_column_both_all_rise",
+      "unit": "s",
+      "spec_row": "T-15",
+      "expr": "max(max(max(max(max(both_all_rise.t_d0, both_all_rise.t_d1), max(both_all_rise.t_d2, both_all_rise.t_d3)), max(max(both_all_rise.t_d4, both_all_rise.t_d5), max(both_all_rise.t_d6, both_all_rise.t_d7))), max(max(max(both_all_rise.t_d8, both_all_rise.t_d9), max(both_all_rise.t_d10, both_all_rise.t_d11)), max(max(both_all_rise.t_d12, both_all_rise.t_d13), max(both_all_rise.t_d14, both_all_rise.t_d15)))), max(max(both_all_rise.t_d16, both_all_rise.t_d17), max(both_all_rise.t_d18, both_all_rise.t_d19))) - min(min(min(min(min(both_all_rise.t_d0, both_all_rise.t_d1), min(both_all_rise.t_d2, both_all_rise.t_d3)), min(min(both_all_rise.t_d4, both_all_rise.t_d5), min(both_all_rise.t_d6, both_all_rise.t_d7))), min(min(min(both_all_rise.t_d8, both_all_rise.t_d9), min(both_all_rise.t_d10, both_all_rise.t_d11)), min(min(both_all_rise.t_d12, both_all_rise.t_d13), min(both_all_rise.t_d14, both_all_rise.t_d15)))), min(min(both_all_rise.t_d16, both_all_rise.t_d17), min(both_all_rise.t_d18, both_all_rise.t_d19)))",
+      "limits": {
+        "max": 6e-11,
+        "min": -6e-11
+      }
+    },
+    {
+      "name": "t15_column_both_all_fall",
+      "unit": "s",
+      "spec_row": "T-15",
+      "expr": "max(max(max(max(max(both_all_fall.t_d0, both_all_fall.t_d1), max(both_all_fall.t_d2, both_all_fall.t_d3)), max(max(both_all_fall.t_d4, both_all_fall.t_d5), max(both_all_fall.t_d6, both_all_fall.t_d7))), max(max(max(both_all_fall.t_d8, both_all_fall.t_d9), max(both_all_fall.t_d10, both_all_fall.t_d11)), max(max(both_all_fall.t_d12, both_all_fall.t_d13), max(both_all_fall.t_d14, both_all_fall.t_d15)))), max(max(both_all_fall.t_d16, both_all_fall.t_d17), max(both_all_fall.t_d18, both_all_fall.t_d19))) - min(min(min(min(min(both_all_fall.t_d0, both_all_fall.t_d1), min(both_all_fall.t_d2, both_all_fall.t_d3)), min(min(both_all_fall.t_d4, both_all_fall.t_d5), min(both_all_fall.t_d6, both_all_fall.t_d7))), min(min(min(both_all_fall.t_d8, both_all_fall.t_d9), min(both_all_fall.t_d10, both_all_fall.t_d11)), min(min(both_all_fall.t_d12, both_all_fall.t_d13), min(both_all_fall.t_d14, both_all_fall.t_d15)))), min(min(both_all_fall.t_d16, both_all_fall.t_d17), min(both_all_fall.t_d18, both_all_fall.t_d19)))",
+      "limits": {
+        "max": 6e-11,
+        "min": -6e-11
+      }
+    },
+    {
+      "name": "t15_column_both_alternate",
+      "unit": "s",
+      "spec_row": "T-15",
+      "expr": "max(max(max(max(max(both_alternate.t_d0, both_alternate.t_d1), max(both_alternate.t_d2, both_alternate.t_d3)), max(max(both_alternate.t_d4, both_alternate.t_d5), max(both_alternate.t_d6, both_alternate.t_d7))), max(max(max(both_alternate.t_d8, both_alternate.t_d9), max(both_alternate.t_d10, both_alternate.t_d11)), max(max(both_alternate.t_d12, both_alternate.t_d13), max(both_alternate.t_d14, both_alternate.t_d15)))), max(max(both_alternate.t_d16, both_alternate.t_d17), max(both_alternate.t_d18, both_alternate.t_d19))) - min(min(min(min(min(both_alternate.t_d0, both_alternate.t_d1), min(both_alternate.t_d2, both_alternate.t_d3)), min(min(both_alternate.t_d4, both_alternate.t_d5), min(both_alternate.t_d6, both_alternate.t_d7))), min(min(min(both_alternate.t_d8, both_alternate.t_d9), min(both_alternate.t_d10, both_alternate.t_d11)), min(min(both_alternate.t_d12, both_alternate.t_d13), min(both_alternate.t_d14, both_alternate.t_d15)))), min(min(both_alternate.t_d16, both_alternate.t_d17), min(both_alternate.t_d18, both_alternate.t_d19)))",
+      "limits": {
+        "max": 6e-11,
+        "min": -6e-11
+      }
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "timeout_s": 1160
+  },
+  "batch": {
+    "capacity_wait_s": 600
+  }
+}

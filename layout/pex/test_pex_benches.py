@@ -735,6 +735,8 @@ def main() -> int:
             mock.patch.object(column, "slot_plan", return_value={"pitch_um": 55, "slots": {}}) as slots,
             mock.patch.object(column, "rail_width_um", return_value=2.0) as rail,
             mock.patch.object(column, "metal3_sheet_ohm_sq", return_value=0.088),
+            mock.patch.object(column, "strap_width_um", return_value=10.0) as strap,
+            mock.patch.object(column, "topmetal1_sheet_ohm_sq", return_value=0.018),
             mock.patch.object(column, "corner_decks", return_value=("", "", [])),
         ):
             got = klt_argv(lambda: column.main([]))
@@ -743,6 +745,9 @@ def main() -> int:
             check(f"column_rail_probe.run: {name} receives the alternate manifest stream",
                   geometry.call_args_list == [mock.call(klayout.db, expected_stream)],
                   str(geometry.call_args_list))
+        check("column_rail_probe.run: strap_width_um measures each rail's strap on the alternate manifest stream",
+              strap.call_args_list == [mock.call(klayout.db, expected_stream, net) for net in column.RAILS],
+              str(strap.call_args_list))
         check("column_rail_probe.run: klt pex receives the alternate manifest stream",
               got[0] == str(expected_stream), got[0])
 
@@ -760,6 +765,11 @@ def main() -> int:
         for manifest, path in ((ex, stream), (alt, alt_stream)):
             got = streams_read(getattr(column, name), manifest)
             check(f"column_rail_probe.{name}: reads the stream the manifest names "
+                  f"({manifest['layout']})", got == [str(path)], str(got))
+    for net in column.RAILS:
+        for manifest, path in ((ex, stream), (alt, alt_stream)):
+            got = streams_read(lambda db, s, net=net: column.strap_width_um(db, s, net), manifest)
+            check(f"column_rail_probe.strap_width_um: reads the stream the manifest names for {net} "
                   f"({manifest['layout']})", got == [str(path)], str(got))
 
     # 15. The T-15 column-skew leg (#541): the plan is the shipped stream's, the bench is
@@ -800,18 +810,28 @@ def main() -> int:
     defined = {ln.split()[0] for ln in lines if ln.split() and ln.split()[0][0].upper() in "VIBRCL"}
     cards = {ln.split()[0]: ln.split()[1:] for ln in lines if ln.split() and ln.split()[0][0] in "RVBCX"}
     width, sheet, pitch = plan["rail_width_um"], plan["metal3_sheet_ohm_sq"], plan["pitch_um"]
+    straps, strap_sheet = plan["strap_width_um"], plan["topmetal1_sheet_ohm_sq"]
     want_strip = sheet * pitch * column.SLOTS / width
+    check("column_plan.json measures a TopMetal1 strap on every rail, each lowering the strip's per-slot resistance",
+          sorted(straps) == sorted(column.RAILS) and strap_sheet > 0
+          and all(straps[n] > 0 and g.column_per_slot(plan, n) < sheet * pitch / width for n in column.RAILS),
+          f"{straps} at {strap_sheet:g} ohm/sq")
     for rail in ("VDDIO_tx", "VDDIO_rx", "VSS_tx", "VSS_rx"):
+        net = rail.split("_")[0]
         segs = {k: float(v[2]) for k, v in cards.items() if k.startswith(f"R{rail}_") and not k.startswith("Rf_")}
-        check(f"{g.COLUMN}: the {rail} rail is the drawn strip, {column.SLOTS} segments end to end",
-              len(segs) == column.SLOTS and abs(sum(segs.values()) - want_strip) < 1e-9 * want_strip,
-              f"{len(segs)} segments summing to {sum(segs.values()):.6g}, want {want_strip:.6g}")
-        ladder = g.column_ladder(plan)
-        check(f"{g.COLUMN}: the {rail} rail is the probe's ladder (2.561 ohm slots, half slots at the ends, the pair cell's 1.5)",
+        want = g.column_per_slot(plan, net) * column.SLOTS
+        check(f"{g.COLUMN}: the {rail} rail is the drawn strip in parallel with its strap, {column.SLOTS} segments end to end",
+              len(segs) == column.SLOTS and abs(sum(segs.values()) - want) < 1e-9 * want,
+              f"{len(segs)} segments summing to {sum(segs.values()):.6g}, want {want:.6g} "
+              f"(strip alone {want_strip:.6g})")
+        ladder = g.column_ladder(plan, net)
+        check(f"{g.COLUMN}: the {rail} rail is the probe's ladder ({g.column_per_slot(plan, net):.4g} ohm slots, "
+              f"half slots at the ends, the pair cell's 1.5)",
               all(abs(segs[f"R{rail}_{a}_{b}"] - r) <= 1e-9 * r for a, b, r in ladder))
     check(f"{g.COLUMN}: the probe's deck and the committed bench put the same rail between the same nodes",
-          [(a, b) for a, b, _ in g.column_ladder(plan)] == [(a, b) for a, b, _ in column.rail_ladder(
-              {f"s{s['slot']}": s["attach_x_um"] for s in plan["slots"]}, pitch * column.SLOTS, width, sheet)])
+          [(a, b) for a, b, _ in g.column_ladder(plan, column.RAILS[0])] == [(a, b) for a, b, _ in column.rail_ladder(
+              {f"s{s['slot']}": s["attach_x_um"] for s in plan["slots"]}, pitch * column.SLOTS, width, sheet,
+              column.plan_strap(plan, column.RAILS[0]))])
     feeds = {k[3:]: (float(v[2]), v[0], v[1]) for k, v in cards.items() if k.startswith("Rf_")}
     check(f"{g.COLUMN}: twelve feed resistors, one per tap of each rail and column, fed from the supply or from ground",
           sorted(feeds) == sorted(f"{n}_{s}_{t}" for n, s, t in g.feed_resistors("end"))

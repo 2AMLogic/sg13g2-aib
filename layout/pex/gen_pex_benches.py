@@ -597,10 +597,11 @@ def _inlined(rel: str) -> str:
 # skew the shared VDDIO/VSS rails add across the physical column is the part DR-0038
 # declares not covered (#541). Under the pin no extraction of the assembled column yields
 # a usable rail (layout/pex/README.md, "The T-15 column-skew bench"), so the rail is
-# composed here from the drawn strip and the cells are the four drawn ones a link leg
-# extracts, one instance per slot -- the multi-top rules of a link leg (LINK_DUT,
-# link_pins). The plan (slot order, pitch, strip width, sheet resistance) is measured on
-# the stream by column_rail_probe.py --write-plan: this generator runs without klayout.
+# composed here from the drawn strip and the TopMetal1 strap over it (#609), and the cells
+# are the four drawn ones a link leg extracts, one instance per slot -- the multi-top rules
+# of a link leg (LINK_DUT, link_pins). The plan (slot order, pitch, both widths, both sheet
+# resistances) is measured on the stream by column_rail_probe.py --write-plan: this
+# generator runs without klayout.
 COLUMN = "column_skew"
 COLUMN_PLAN = "column_plan.json"
 COLUMN_ROWS = ["T-15"]
@@ -673,25 +674,34 @@ def _stim_cards() -> list:
     return [found[n] for n in COLUMN_STIM_CARDS]
 
 
-def column_ladder(plan: dict) -> list:
-    """[(node_a, node_b, ohms)] of one rail, column end to end, a node per cell pin (column_rail_probe.rail_ladder)."""
+def column_ladder(plan: dict, net: str) -> list:
+    """[(node_a, node_b, ohms)] of `net`'s rail, column end to end, a node per cell pin
+    (column_rail_probe.rail_ladder: the strip in parallel with the plan's strap)."""
     attach = {f"s{s['slot']}": s["attach_x_um"] for s in plan["slots"]}
     return column.rail_ladder(attach, plan["pitch_um"] * column.SLOTS,
-                              plan["rail_width_um"], plan["metal3_sheet_ohm_sq"])
+                              plan["rail_width_um"], plan["metal3_sheet_ohm_sq"], column.plan_strap(plan, net))
 
 
-def column_head(per_slot: float) -> str:
+def column_per_slot(plan: dict, net: str) -> float:
+    """`net`'s rail between two slots, strip and strap in parallel (column_rail_probe.plan_ohm_per_slot)."""
+    return column.plan_ohm_per_slot(plan, net)
+
+
+def column_head(per_slot: dict) -> str:
     """What the bench is and every assumption it makes, as the head paragraph before the DUT `.include`."""
+    rails = " and ".join(f"{net} {per_slot[net]:.4f}" for net in column.RAILS)
     return f"""\
 * T-15 column skew with both ends drawn cells: the {column.SLOTS} slots of the I/O column on
 * their rails, for `klt pex` (T1 item 6; the layout-dependent skew DR-0038 declares not
 * covered). Each TX is the drawn aib_io_tx and each RX the drawn aib_io_rx, the clk | clkb
 * pair the drawn aib_io_tx_clk / aib_io_rx_clk, in the slot order layout/gen_io_column.py
 * draws (D0..D10, CLK|CLKB, D11..D19, SP0, SP1; benches/{COLUMN_PLAN}, measured on the
-* stream). Between adjacent slots' rail pins sits the drawn Metal3 strip at the deck's own
-* sheet resistance, {per_slot:.4f} ohm per slot: composed here, because no extraction of the
-* assembled column yields a usable rail under the pin (layout/pex/README.md, "The T-15
-* column-skew bench"). Every wire crosses the declared channel (ch_device_load = 1, as
+* stream). Between adjacent slots' rail pins sits the drawn rail, {rails} ohm per slot:
+* the Metal3 strip in parallel with the TopMetal1 power strap over it
+* (layout/gen_io_column.py, power_strap; #609), each at the deck's own sheet resistance,
+* composed here because no extraction of the assembled column yields a usable rail under
+* the pin (layout/pex/README.md, "The T-15 column-skew bench"). Every wire crosses the
+* declared channel (ch_device_load = 1, as
 * sim/mc's single-edge benches) to its receiver pad, with 5 fF on each receiver output, and
 * switches at 2 ns with a 100 ps ramp between ground and the supply. The request's steps
 * set where the rails are fed (one end, the centre, both ends; {FEED_ON_OHM:g} ohm, the
@@ -705,7 +715,7 @@ def column_head(per_slot: float) -> str:
 def column_body() -> str:
     """The column bench body without its DUT `.include`: head, the declared channel, then the column."""
     plan = column_plan()
-    per_slot = plan["metal3_sheet_ohm_sq"] * plan["pitch_um"] / plan["rail_width_um"]
+    per_slot = {net: column_per_slot(plan, net) for net in column.RAILS}
     wires = column_wires(plan)
 
     def din_of(wire: str) -> str:
@@ -723,11 +733,12 @@ def column_body() -> str:
         L += [f"Vpol_{w.lower()} pol_{w.lower()} 0 DC {column.polarities('all_rise')[w]}",
               f"Bdin_{w.lower()} din_{w.lower()} 0 V = v(pol_{w.lower()})*v(d_up) + (1-v(pol_{w.lower()}))*v(d_dn)"]
     L.append("")
-    for net in ("VDDIO", "VSS"):
-        L.append(f"* the {net} rail of each column: the drawn Metal3 strip, {per_slot:.6g} ohm per slot, a node per cell pin")
+    for net in column.RAILS:
+        L.append(f"* the {net} rail of each column: the drawn Metal3 strip in parallel with its TopMetal1 "
+                 f"strap, {per_slot[net]:.6g} ohm per slot, a node per cell pin")
         for side in ("tx", "rx"):
             L += [f"R{net}_{side}_{a}_{b} {net}_{side}_{a} {net}_{side}_{b} {ohm:.10g}"
-                  for a, b, ohm in column_ladder(plan)]
+                  for a, b, ohm in column_ladder(plan, net)]
     L += ["", f"* the feeds: one resistor per tap, {FEED_ON_OHM:g} ohm where a step feeds the rail "
               f"and {FEED_OFF_OHM:g} ohm where it does not (netlist defaults: the one-end feed)"]
     L += [f"Rf_{net}_{side}_{tap} {FEED_SOURCE[net]} {net}_{side}_{tap} {_ohms(ohm)}"
