@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 from manifest_pins import sha  # noqa: E402
 
 GDS = HERE.parent / "aib_io_column.gds"
-DECK = ROOT / "sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs"
+DECK = (ROOT / "sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs").resolve()
 DIODE_COUNTS = {"aib_io_tx": 2, "aib_io_rx": 2, "aib_io_tx_clk": 4,
                 "aib_io_rx_clk": 4, "aib_io_column": 96}
 
