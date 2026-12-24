@@ -122,7 +122,7 @@ deck omits the two ESD diodes per unit (above); any extracted result carries tha
 On `c98eb155…`, before the L1 route (#182), the nine-case column probe at TT, 1.2 V and
 27 °C keeps every column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps
 at the worst of the nine (one end, alternate; "The T-15 column-skew bench" below), and on
-the shipped stream `f9d84ab6…` the same nine read within 0.05 ps of those, 28.46 ps at the
+the shipped stream `f9d84ab6…` the same nine read within 0.053 ps of those, 28.46 ps at the
 worst ([records/20261224T160755Z](records/20261224T160755Z/record.json)). The 45-corner
 campaign that would make this a PVT result is still refused by the batch fleet
 (2AMLogic/2am#10101; "The 45-corner campaign").
@@ -3085,7 +3085,7 @@ named is the earliest and the latest lane.
 
 The schematic side reads 14.35 / 18.68 / 19.25 ps from one end, 2.90 / 4.08 / 6.08 ps from
 the centre and 3.37 / 4.68 / 6.68 ps from both ends. Against `c98eb155…` no spread moved
-by more than 0.05 ps: the DR-0042 pair in the data receiver (#591) and the L1 route with
+by more than 0.053 ps: the DR-0042 pair in the data receiver (#591) and the L1 route with
 its capacitors (#182) draw no rail and no strap, and they leave the column's rail skew
 where the straps put it. The three questions the campaign has to state are unchanged: the
 feed position, whether the clock and spare slots switch with the data lanes, and the
