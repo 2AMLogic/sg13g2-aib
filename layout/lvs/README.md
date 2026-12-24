@@ -6,9 +6,10 @@ KLayout 0.30.12. The digital comparison continues to use the curated SG13G2 deck
 ## Promoted pad with connected TopMetal2 (2026-12-21, straps 2026-12-24)
 
 Each row below reports a strict port match against the committed schematic-derived
-reference on stream `b47a2b92…` (the #609 TopMetal1 power straps over the rails under the
-fixed L1 route, #182; the same counts held on `b5fe8a73…` before either). Device counts are
-after the runset's parallel-device combination. Every external port pairs with its own name.
+reference on stream `1695064d…` (the 24 L1 compensation capacitors, #182, on the fixed route over
+the #609 straps; the same counts held on `b47a2b92…` and `b5fe8a73…` before them, the column's
+831 devices and no capacitor then). Device counts are after the runset's parallel-device
+combination. Every external port pairs with its own name.
 The straps carry `VDDIO` and `VSS` texts on `126/25` beside the rails' own on `30/25`; the
 runset reads both as the same net, and no pin count moved.
 
@@ -18,14 +19,14 @@ runset reads both as the same net, and no pin count moved.
 | aib_io_tx | 24 | 2 | 7 |
 | aib_io_rx_clk | 19 | 4 | 6 |
 | aib_io_tx_clk | 47 | 4 | 9 |
-| aib_io_column | 831 | 72 | 77 |
+| aib_io_column | 855 | 72 | 77 |
 
 The pair and column use the runset's deep mode. It extracts the poly resistors in
 their unit's orientation before composing mirrored instances. Each pair and the
 column expose their own datatype-25 port names. Column pads follow physical slots
 0–47, and DIN and DOUT each follow slots 0–23 of their respective half. The four
-sources are `sg13_lv_nmos`, `sg13_lv_pmos`, `rppd` and `diodevdd_2kv`. The column
-report pairs all 431 nets. Moving one clamp finger's gate to VDDIO in the negative
+sources are `sg13_lv_nmos`, `sg13_lv_pmos`, `rppd`, `diodevdd_2kv` and, in the
+column only, `cap_cmim`. The column report pairs all 431 nets. Moving one clamp finger's gate to VDDIO in the negative
 control produces a mismatch and identifies that reference finger.
 
 **The L1 pad joins (#182).** The column now carries a fixed TopMetal2 route from TX pad k
@@ -35,19 +36,26 @@ so the reference builds RX slot i on the TX pad's net and the column names 77 po
 node of its lane. The layout side matches that: `gen_io_column.py` writes no port text on
 those 24 RX pads. The runset's parallel-device combination then merges each lane's two
 VDDIO–pad–VSS `diodevdd_2kv`, so the column has 72 devices of that class where it had 96,
-and 831 devices and 431 nets where it had 879 and 455. `check_runset_reports.py` checks
-the 77 pin pairs by name, the 72 diodes, and the port list itself: `PAD`, `PAD$1` …
-`PAD$23` and no `PAD$24` … `PAD$47`.
+and 831 devices and 431 nets where it had 879 and 455.
 
-Two join negative controls are derived beside the clamp one, each differing from the
-column reference in RX slot 0's pad net only:
+**The L1 compensation capacitors (#182).** Each lane also carries one `cap_cmim` from the lane
+net to VSS (`layout/README.md`). The runset extracts all 24 from MIM over Metal5 with Vmim to a
+TopMetal1 island; none share both terminals, so none combine, and the column compares 855 devices,
+24 of them capacitors, on the same 431 nets and 77 ports: the reference builds one `C` card per
+lane, `Cl<k> PAD$k VSS cap_cmim w=46.58U l=3U m=1`, at the size the generator draws.
+`check_runset_reports.py` checks the 77 pin pairs by name, the 72 diodes, the 24 capacitors on
+both sides, and the port list itself: `PAD`, `PAD$1` … `PAD$23` and no `PAD$24` … `PAD$47`.
 
-| Control | Seeded change | Result on `b47a2b92…` |
+Three column negative controls are derived beside the clamp one, two differing from the
+column reference in RX slot 0's pad net only and one in lane 0's capacitor:
+
+| Control | Seeded change | Result on `1695064d…` |
 |---|---|---|
 | `neg/aib_io_column.missing_join.ref.spice` | RX slot 0 on a pad net of its own again, `PAD$24` a port | `mismatch`: `PAD$24` present only on the reference side, `R0ESD_DP1` and `R0ESD_MN1_F0` without a counterpart, `R0ESD_RESD` paired with different terminals |
 | `neg/aib_io_column.swapped_join.ref.spice` | RX slot 0 on lane 1's pad | `mismatch`: `R0ESD_RESD` paired with different terminals; nets `PAD` and `PAD$1` paired with different connectivity |
+| `neg/aib_io_column.missing_cap.ref.spice` | lane 0's `Cl0` capacitor left out, 23 cards | `mismatch`: one layout `cap_cmim` without a counterpart; nets `PAD` and `VSS` paired with different connectivity |
 
-`check_runset_reports.py` requires both statuses and those markers.
+`check_runset_reports.py` requires each status and those markers.
 
 Full report replay can differ across runs. On the earlier stream
 (`bb8237d6…`), three consecutive
@@ -199,6 +207,7 @@ anchor must match its source exactly once:
 | `neg/aib_io_column.rewired.ref.spice` | the `aib_io_column` reference as just built, not the committed file | gate of `Mt0esd_Mclamp_f0`: `VSS` -> `VDDIO` | the generator exits non-zero naming the anchor |
 | `neg/aib_io_column.missing_join.ref.spice` | the `aib_io_column` reference as just built | RX slot 0's pad net: `PAD` -> `PAD$24`, a port again | same (the slot is built by `column()`, not substituted) |
 | `neg/aib_io_column.swapped_join.ref.spice` | the `aib_io_column` reference as just built | RX slot 0's pad net: `PAD` -> `PAD$1` | same |
+| `neg/aib_io_column.missing_cap.ref.spice` | the `aib_io_column` reference as just built | lane 0's compensation capacitor `Cl0` not written (the lane keeps its pad join) | same |
 | `neg/pdk_diodevdd_2kv.rewired.ref.spice` | the `pdk_diodevdd_2kv` reference as just built | `DDp1 VDDIO PAD VSS` -> `DDp1 VDDIO VSS PAD`: the anode strip and the substrate ring exchanged | same |
 | `neg/aib_channel_dir.rewired.v` | `../pnr/.klt/place-and-route/aib_channel_dir.v` | `.A1(tx_wire[0])` -> `.A1(rx_wire[0])` | same |
 
@@ -238,8 +247,9 @@ for top in pdk_diodevdd_2kv aib_io_rx aib_io_tx aib_io_rx_clk aib_io_tx_clk aib_
   "${analog[@]}" klt lvs "$top.request.json" --format json > "$out/$top.json" || exit 1
   jq -e '.status == "match"' "$out/$top.json" || exit 1
 done
-# The column's negative control and the two join controls (#182) must each mismatch.
-for neg in neg missing_join swapped_join; do
+# The column's negative control, the two join controls and the missing-capacitor control (#182)
+# must each mismatch.
+for neg in neg missing_join swapped_join missing_cap; do
   (cd neg && "${analog[@]}" klt lvs "aib_io_column.$neg.request.json" --format json > "$out/$neg.json")
   jq -e '.status == "mismatch"' "$out/$neg.json" || exit 1
 done

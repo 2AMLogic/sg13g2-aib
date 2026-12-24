@@ -131,7 +131,9 @@ def build_record(directory, report, pinned):
                  "lookback, charged between the two nets; additive, not deducted from either net's substrate "
                  "fringe term; first-order, at the curated sg13g2 deck's nominal corner, quasi-static, no "
                  "fringe shielding, not calibrated against a measured structure. Every pair here is on "
-                 "TopMetal2 (lateral_levels 6), the layer the route is drawn on. "
+                 "TopMetal2 (lateral_levels 6), the layer the route is drawn on, and where two lanes' "
+                 "compensation capacitors (#182) face each other the pair is also on TopMetal1 (5); each "
+                 "pair's levels are in its row. "
                  "--parasitics-top-cell-only splits ground terms only, so a pair's value is for the whole "
                  "lane nets, route and pad plates alike",
         "use": "a crosstalk term between signal lanes, not a loading term: it is not added to the "

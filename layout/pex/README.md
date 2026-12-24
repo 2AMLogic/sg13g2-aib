@@ -104,7 +104,7 @@ with a TopMetal1 power strap over each rail, under the L1 route (#182).
 They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
-[Current extraction record](records/20261224T045053Z/record.json)
+[Current extraction record](records/20261224T083828Z/record.json)
 
 On `c98eb155…`, before the L1 route (#182), the nine-case column probe at TT, 1.2 V and
 27 °C keeps every column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps
@@ -136,7 +136,8 @@ as evidence of that stream only.
 | `records/20261221T211917Z` | extraction only, zero delta rows | `b5fe8a73…` | superseded by `20261224T034051Z` |
 | `records/20261224T022845Z` | pin probe, substrate tied, one corner | `b5fe8a73…` | superseded stream, not re-run on `c98eb155…` or `b47a2b92…` |
 | `records/20261224T034051Z` | extraction only, zero delta rows | `c98eb155…` | superseded by `20261224T045053Z` |
-| `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | current (the L1 route, #182, over the #609 straps) |
+| `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | superseded by `20261224T083828Z` |
+| `records/20261224T083828Z` | extraction only, zero delta rows | `1695064d…` | current (the 24 L1 compensation capacitors, #182, on the route over the #609 straps; the four cells' device and net counts unchanged) |
 | `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | current, graded under T-15; measured before the L1 route (#182), which draws no rail and no strap |
 
 The column-skew records are cited in `measurements/row-evidence.json`: the

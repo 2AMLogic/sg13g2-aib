@@ -84,7 +84,7 @@ WIRES = [f"D{i}" for i in range(DATA_LANES)] + ["CLK", "CLKB", "SP0", "SP1"]
 FEEDS = ("end", "centre", "both")
 PATTERNS = ("all_rise", "all_fall", "alternate")
 EDGE_NS, TRAN_NS = 2.0, 6.0    # one edge at 2 ns, 100 ps ramp, as sim/mc's single-edge benches
-EXTRACTION_RECORD = HERE / "records/20261224T045053Z"
+EXTRACTION_RECORD = HERE / "records/20261224T083828Z"
 
 
 # --- the stream -----------------------------------------------------------------
