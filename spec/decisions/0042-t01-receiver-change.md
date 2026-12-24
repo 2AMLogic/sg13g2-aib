@@ -126,10 +126,13 @@ exists, and the fixture says nothing about the redrawn cell's own extraction.
   (`sha256 b73d51e4…`, byte-identical to the cell the 45-corner study above staged) and
   `design/aib_rx_data.sch` draws it; `klt netlist --check` passes on every design netlist
   (`signoff/attest/item1-analog.json`). The pre-layout record with the fixture on that very
-  netlist is the study's `fixture/` run (45 of 45, 6 to 12 open phases); the channel-eye family
-  is re-run bare on the adopted tree as the grade of record, and the records of landing-order
-  steps 3 and 4 are cited where they have landed, each entry under *Caveats* naming the one
-  still pending. No limit moved.
+  netlist is the study's `fixture/` run (45 of 45, 6 to 12 open phases). Of landing-order step 3,
+  T-25 is re-run (`sim/esd-transient/records/20261224T114521Z/`, 16 / 16, within 0.5 % on every
+  reading); the other records of steps 3 and 4 are pending on the batch fleet, which admitted
+  none of them on 2026-12-24, and each is declared under a dated entry in
+  `scripts/ci/netlist_closure_allowlist.json` naming #591 until its re-run lands. The 32 errors
+  at `mos_ss/1.080V/-40C` stand until the `delta links` record on `f9d84ab6…` does. No limit
+  moved.
 - **Landing order.** Each step keeps the tree's evidence consistent, so no step lands alone:
   1. `design/aib_rx_data.sch` and `klt netlist` for `design/aib_rx_data.spice`; the derived
      `layout/lvs/*.ref.spice` with `neg/` (`gen_reference.py`) and `layout/pex/benches/*.dut.spice`
