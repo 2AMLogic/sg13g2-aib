@@ -10,6 +10,9 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-24
 
+- **PR #629**: test(channel-eye): add a T-01 receiver margin probe
+- **PR #627**: feat: strap the I/O column rails on TopMetal1 to cut the lane skew
+- **PR #626**: record(sim): add the T-15 poly-resistor mismatch record and reword the item 6 gaps
 - **PR #616**: fix: clear the four mandatory maximum-deck rules on the I/O column
 - **PR #608**: feat: integrate promoted pad diodes and verify column LVS
 - **Issue #614** (closed): Investigate four mandatory maximum-DRC rules omitted by the curated I/O column deck (11,450 markers on main)
