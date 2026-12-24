@@ -114,12 +114,13 @@ the recorded sigma):
   `sf/1.08V/-40C` to -3.97, 1.9 and 0.3 ps outside. `nand_p2x` and `nand_p3x` move every
   corner further the same way. The shift is 4 to 6 ps at every corner because the predriver's
   overlap is a design property, not a corner property.
-- **A wider output NMOS does the same from the other side** (`xmn30`: SS inside, FF and SF
-  1.1 to 3.0 ps outside): the falling edge is what both levers speed up.
+- **A wider output NMOS does the same from the other side** (`xmn30`: `ss/1.08V/125C`
+  inside, `ss/1.08V/27C` 0.9 ps outside, `ff/1.08V/125C` and `sf/1.08V/-40C` 3.0 and 1.1 ps
+  outside): the falling edge is what both levers speed up.
 - **Widening the whole predriver exposes the output pair's own mismatch.** With the NAND
   pull-down and the NOR pull-up also 2x (`nand_2x`, `predrv_2x`, `predrv_4x`) the fight
   drops to about 10 ps on both edges and the falling edge is left to the 22 um NMOS leg
-  alone, which at SS and FS is slower than the 54 um PMOS leg: the skew goes 15 to 33 ps
+  alone, which at SS and FS is slower than the 54 um PMOS leg: the skew goes 13 to 37 ps
   positive. The fight the design has today is also what holds the rising edge back.
 - **The receivers are not a lever**: their input sizing moves the mean by under 0.5 ps.
 

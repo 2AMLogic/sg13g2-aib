@@ -121,9 +121,9 @@ the receiver-loading difference between the two lane types is 0.1 to 0.2 ps. Wit
 recorded sigmas the 7σ bound leaves |mean| <= 0.7 ps at `ss/1.080V/125C` and 3.6 ps at
 `ff/1.080V/125C`, and the mean's corner spread (+4.8 to -3.1 ps) is wider than the two
 windows allow together, so no re-centring closes both sides: the single-lever resizes
-screened there (NAND pull-up 1.5x to 3x, output NMOS 16u and 30u) bring SS inside and push
-FF/SF out by 0.3 to 6 ps, and widening the whole predriver exposes the output pair's own
-mismatch (+15 to +37 ps). The sigma's device-group attribution and the candidates'
+screened there (NAND pull-up 1.5x to 3x, output NMOS 16u and 30u) bring SS inside, or to
+within 0.9 ps of it, and push FF/SF out by 0.3 to 6 ps, and widening the whole predriver
+exposes the output pair's own mismatch (+13 to +37 ps). The sigma's device-group attribution and the candidates'
 Monte Carlo readings are three fleet requests in that directory, refused for fleet
 capacity on 2026-12-24 (`batch_no_capacity`, 2am#9936); the local probes there are
 single-corner nominal readings, not records. The row's status is unchanged.
