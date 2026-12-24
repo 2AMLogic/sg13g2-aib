@@ -8,6 +8,11 @@ Vddio vddio 0 dc 1.2
 
 * -- tristated pin: the pad is forced through the zero-volt series source Vacp,
 * whose current is the pin current and which carries the AC stimulus.
+* Substrate reference: the extraction returns its ground capacitors through the
+* global net vsubs, which its own 1e12 ohm tie holds at DC only. Vvsubs holds
+* it at bench VSS at AC as well, so the pin capacitance is the pad's own and
+* does not depend on what else in the bench shares vsubs (#551).
+Vvsubs vsubs 0 DC 0
 Vpf pf 0 dc 0
 Bpin pb 0 V=v(pf)*v(vddio)
 Vacp pad_p pb dc 0 ac 0

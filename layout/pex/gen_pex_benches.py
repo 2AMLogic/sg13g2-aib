@@ -230,6 +230,19 @@ def dut_text(top: str) -> str:
 #                         T-24 (pad capacitance at the RX pin -- spec/target-spec.md
 #                         binds T-24 "at the receiver pin", so this is its leg)
 # The TX capacitance is supplementary. The RX pad is the T-24 measurement point.
+#
+# Substrate reference. The extraction returns every ground capacitor through one
+# synthesized, SPICE-global net `vsubs`, which its own 1e12 ohm tie holds at DC
+# only: at the 500 MHz AC point that tie is open, so a bench that states nothing
+# leaves `vsubs` floating and the pin's capacitance returns through every other
+# instance's pad -- the reading follows the bench, not the pin (#551). A leg
+# that reads a capacitance therefore holds `vsubs` at bench VSS with one
+# SUBSTRATE_TIE card, written into the sub-bench that reads it. The extraction
+# itself is unchanged (--substrate-tie-ohms is not used): the reference is the
+# bench's statement, and the extracted netlists stay the pinned extraction
+# record's. layout/pex/README.md, "Substrate reference", says why VSS is the
+# physical return. The column-skew bench states the same card (column_body).
+SUBSTRATE_TIE = "Vvsubs vsubs 0 DC 0"
 LEGS = {
     "aib_io_tx": {
         "sources": {"Ih", "Il", "Voef", "Vdinf", "Vpunf", "Vpdf", "Vpf", "Vacp.ac"},
@@ -251,6 +264,10 @@ Il vddio pad_l dc 0
 
 * -- tristated pin: controls as fractions of VDDIO, so one request tracks every
 * supply corner. Default state: output disabled, DIN low, PUN high, PD low.
+* Substrate reference for the T-24 reading, supplementary to the RX pin's: as
+* in the RX bench, Vvsubs holds the extraction's vsubs at bench VSS at AC, so
+* the reading is the pin's and not the bench's (#551).
+Vvsubs vsubs 0 DC 0
 Voef oef 0 dc 0
 Vdinf dinf 0 dc 0
 Vpunf punf 0 dc 1
@@ -278,6 +295,11 @@ Vddio vddio 0 dc 1.2
 
 * -- tristated pin: the pad is forced through the zero-volt series source Vacp,
 * whose current is the pin current and which carries the AC stimulus.
+* Substrate reference: the extraction returns its ground capacitors through the
+* global net vsubs, which its own 1e12 ohm tie holds at DC only. Vvsubs holds
+* it at bench VSS at AC as well, so the pin capacitance is the pad's own and
+* does not depend on what else in the bench shares vsubs (#551).
+Vvsubs vsubs 0 DC 0
 Vpf pf 0 dc 0
 Bpin pb 0 V=v(pf)*v(vddio)
 Vacp pad_p pb dc 0 ac 0
@@ -414,6 +436,12 @@ def _step_refs(expr: str) -> list:
     return out
 
 
+def substrate_ties(text: str) -> list:
+    """The cards of a bench body that hold `vsubs` (`V<name> vsubs ...`), comments aside."""
+    return [ln.strip() for ln in text.splitlines()
+            if len(ln.split()) > 1 and ln.split()[0][0] in "Vv" and ln.split()[1] == "vsubs"]
+
+
 def bench_text(top: str, dut: str = None) -> str:
     """One bench body: the single DUT `.include`, then this leg's stimulus.
 
@@ -422,6 +450,10 @@ def bench_text(top: str, dut: str = None) -> str:
     the rule `klt pex` hard-errors on (two or more, and it cannot tell which is
     the DUT) and the whole reason the item 5 benches cannot be handed to it.
     It is the line `klt pex` re-points at the extracted netlist.
+
+    The substrate reference is checked the same way: a leg that reads T-24
+    states exactly the one SUBSTRATE_TIE card, and no bench states another
+    card on `vsubs`.
     """
     body = LEGS[top]["body"] if top in LEGS else link_body(top) if top in LINKS else column_body()
     head, _, rest = body.partition("\n\n")
@@ -429,6 +461,12 @@ def bench_text(top: str, dut: str = None) -> str:
     # `.include` inside a comment, which is no directive.
     if any(ln.strip().lower().startswith((".include", ".inc ")) for ln in body.splitlines()):
         raise SystemExit(f"{top}: the bench body must not carry its own .include")
+    ties = substrate_ties(body)
+    wants = top in LEGS and "T-24" in LEGS[top]["rows"]
+    allowed = ([SUBSTRATE_TIE],) if wants else ([], [SUBSTRATE_TIE])
+    if ties not in allowed:
+        raise SystemExit(f"{top}: substrate tie cards {ties}, but a leg that reads T-24 "
+                         f"states exactly one {SUBSTRATE_TIE!r} and no bench states any other")
     return f'{head}\n.include "{dut or top + ".dut.spice"}"\n\n{rest}'
 
 
