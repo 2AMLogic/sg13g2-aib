@@ -129,12 +129,12 @@ supersede (2026-12-05 on this pad; the 2026-11 re-runs on the split cells and th
 pad, TX behind a second `XResd`) and the failing 2026-11-08 T-10 record stay committed as
 append-only evidence. All five tables say where the binding corner sits.
 
-The #524 sections repeat the T-15 and T-16 campaigns with the PDK's poly-resistor mismatch
-sections selected beside the MOS ones, at the same bench, seed, draw count and window, so each
-stands beside the MOS-only campaign it repeats: that campaign's sigma and bounded margin are
-two further columns, and the paragraph above each table states how far the resistor sections
-moved the spread. They ran no control of their own; the bench's control is the one the MOS-only
-record beside them ran.
+Each #524 section repeats one of the T-15 and T-16 campaigns with the PDK's poly-resistor
+mismatch sections selected beside the MOS ones, at the same bench, seed, draw count and
+window, so it stands beside the MOS-only campaign it repeats: that campaign's sigma and
+bounded margin are two further columns, and the paragraph above each table states how far the
+resistor sections moved the spread. None ran a control of its own; the bench's control is the
+one the MOS-only record beside it ran.
 
 """
 
