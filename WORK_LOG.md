@@ -10,6 +10,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-24
 
+- **PR #637**: docs: propose the balanced PMOS pair for the data receiver (DR-0042)
+- **PR #633**: feat(layout): draw the L1 TopMetal2 loopback route and record its R/C
+- **PR #628**: fix: hold the extracted substrate at bench VSS in the T-24 benches
+- **PR #632**: fix: resolve the LVS deck path so a symlinked PDK directory passes
+- **Issue #630** (closed): check_runset_reports.py fails when sim/build/pdk is a symlink
 - **PR #629**: test(channel-eye): add a T-01 receiver margin probe
 - **PR #627**: feat: strap the I/O column rails on TopMetal1 to cut the lane skew
 - **PR #626**: record(sim): add the T-15 poly-resistor mismatch record and reword the item 6 gaps
