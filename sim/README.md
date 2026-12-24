@@ -390,7 +390,6 @@ sim/channel-eye/run_channel_eye.sh ch                 # batch fleet; writes reco
 sim/channel-eye/run_channel_eye.sh ch-spread          # the +-20 % R/C spread, 180 units (T-12)
 sim/channel-eye/run_channel_eye.sh tc                 # procedure: "Record harness" above
 sim/channel-eye/run_channel_eye.sh l1                 # 135 corners (PVT-FULL x 3 R/C points)
-sim/channel-eye/run_channel_eye.sh t16-landing        # the T-16 binding corner at three pad landings (3 units)
 ```
 
 Corners: the 45-unit PVT-FULL grid of `sim/pvt_full.py` (`mos_{tt,ss,ff,sf,fs}` x VDDIO
@@ -743,7 +742,8 @@ runs them concurrently: `#5544`).
 `XDp2` with `diodevdd_2kv` re-opens this row. Three records, all on the committed bench
 (`tb_ch_spread.cir`: the implemented TX, `aib_rx_data` data lanes, `aib_rx_inv` clock lanes)
 and the #251 corner conventions, through three `run_channel_eye.sh` kinds and two requests out
-of the one `request("ch")` builder (`gen_channel_eye.py`, `t16_requests`):
+of the one `request("ch")` builder (both since removed from the tree, #652; the note after the
+landing record names the commit that carries them):
 
 - `channel-eye/records/20261205T072713Z-t16-xdp2-base-screen/` — the **baseline**: the #251
   screen corners (`mos_ss`, `mos_fs`; 1.08 V; −40/125 °C; `kr = kc = 1.2`) in both receiver
@@ -778,12 +778,12 @@ far-end load and DR-0031's first-order sum estimates the receiver pin at about 1
 once the pad landing is counted, and neither T-16 fixture above carries that load (the
 declared one is a linear 100 fF, the grid the cells alone at `cfar=0`). Another request out
 of the same `request("ch")` builder, `request_t16_landing.json` (`gen_channel_eye.py`,
-`landing_request()`), runs the grid's binding unit -- `mos_ss` / 1.32 V / 27 °C, `kr` 0.8,
-`kc` 1.2 -- on `tb_ch_landing.cir`: `channel_link.inc`'s physical branch card for card plus
-one linear capacitor at each far pin, the landing as its own top-level parameter
-`ch_landing_c`, at 0, 22.3 fF (the landing's bottom plate by area) and 29.946 fF (the T-24
-total at 108.9 fF on this corner). `channel_link.inc` itself is untouched: it is in the
-cited grids' closures.
+`landing_request()`), ran the grid's binding unit -- `mos_ss` / 1.32 V / 27 °C, `kr` 0.8,
+`kc` 1.2 -- on `tb_ch_landing.cir` (request, deck and builder since removed from the tree,
+#652; see the note below): `channel_link.inc`'s physical branch card for card plus one
+linear capacitor at each far pin, the landing as its own top-level parameter `ch_landing_c`,
+at 0, 22.3 fF (the landing's bottom plate by area) and 29.946 fF (the T-24 total at 108.9 fF
+on this corner). `channel_link.inc` itself is untouched: it is in the cited grids' closures.
 
 - `channel-eye/records/20261208T052926Z-t16-landing/` — 3 units, 3/3 pass, `klt` exit 0,
   **run on the local backend with the pinned client**: the fleet submit
@@ -798,6 +798,21 @@ cited grids' closures.
   (unrecorded) tie it to the committed records: the grid's own deck run on the same host is
   bit-identical to the landing-0 unit on all 67 shared measurements, and the declared-load
   deck reproduces the spread record's 493.000 ps to the digit.
+
+The inputs of the three studies above were removed from the working tree after the studies
+closed (#652): the requests `request_t16_xdp2_screen.json`, `request_t16_xdp2_grid.json` and
+`request_t16_landing.json`, the deck `tb_ch_landing.cir`, the `t16_requests` and
+`landing_request` builders in `gen_channel_eye.py`, and the `t16-xdp2-base-screen`,
+`t16-xdp2-screen`, `t16-xdp2-grid` and `t16-landing` kinds of `run_channel_eye.sh`. Each
+record directory keeps its own `request.json` and deck, and `tb_ch_spread.cir` is unchanged.
+They are in git history at `4a5a3bf`, the commit the removal was made against, e.g.
+`git show 4a5a3bf:sim/channel-eye/gen_channel_eye.py`. The generator command is
+`python3 -I sim/channel-eye/gen_channel_eye.py`, and its `--check` compares byte for byte: at
+`4a5a3bf` it passes, and `request_t16_landing.json` and `tb_ch_landing.cir` there are
+byte-identical to the landing record's own `request.json` and deck. The three XDp2 records'
+`request.json` are what the generator produced before the #494, #499 and #501 changes to
+`request("ch")` moved the live copies away from them: byte for byte its output at `f24e551`,
+which recorded the screen and the grid, and at `67012fa`, which recorded the baseline.
 
 **T-01 count window (#494):** T-01 counted the DOUT mid-rail crossings inside one PRBS period
 aligned to the launched edges, [14, 141) ns, and the receiver output lags a launched edge by
