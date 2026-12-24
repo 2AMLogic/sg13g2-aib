@@ -8,7 +8,7 @@
 * inlined verbatim below:
 *   design/aib_pad_esd.spice sha256:415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f
 *   design/aib_tx_data.spice sha256:667c53139825da4804873cab2f2038c4576063c466dfb9ce16c1a9a527bbf545
-*   design/aib_rx_data.spice sha256:7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774
+*   design/aib_rx_data.spice sha256:b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9
 *   design/aib_rx_inv.spice sha256:8cd42264f8014ff28951be5fb52e9ed94fadb94b89fc99aba5291e6d6b8b90fe
 * cell aib_io_tx
 .subckt aib_io_tx DIN OE PAD PD PUN VDDIO VSS
@@ -75,6 +75,8 @@ XRdiv2 vrn VSS VSS rppd w=0.5u l=48u m=1 b=0
 XMtail s1 VDDIO VSS VSS sg13_lv_nmos w=2u l=0.5u ng=2 m=1
 XMnp d1 PAD s1 VSS sg13_lv_nmos w=1u l=0.5u ng=2 m=1
 XMnn d2 vrn s1 VSS sg13_lv_nmos w=1u l=0.5u ng=2 m=1
+XMpp d1 PAD VDDIO VDDIO sg13_lv_pmos w=0.75u l=0.25u ng=1 m=1
+XMpn d2 vrn VDDIO VDDIO sg13_lv_pmos w=0.75u l=0.25u ng=1 m=1
 XMlp d2 d2 VDDIO VDDIO sg13_lv_pmos w=4u l=0.25u ng=4 m=1
 XMln d1 d2 VDDIO VDDIO sg13_lv_pmos w=4u l=0.25u ng=4 m=1
 XMi2p DOUT d1 VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1

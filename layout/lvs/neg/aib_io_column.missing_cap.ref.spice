@@ -3,7 +3,7 @@
 * Plain-element form for `klt lvs`; flattened from the item 1 netlists:
 *   design/aib_pad_esd.spice sha256:415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f
 *   design/aib_tx_data.spice sha256:667c53139825da4804873cab2f2038c4576063c466dfb9ce16c1a9a527bbf545
-*   design/aib_rx_data.spice sha256:7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774
+*   design/aib_rx_data.spice sha256:b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9
 *   design/aib_rx_inv.spice sha256:8cd42264f8014ff28951be5fb52e9ed94fadb94b89fc99aba5291e6d6b8b90fe
 *   design/aib_tx_clk.spice sha256:35de4d0bc6f1ad109c1477efa0cde485ae7a39f1b90005e92a2a0fd7db55e248
 *   design/aib_rx_clk.spice sha256:3675d8bb85f776fda07a1183adfd3b846062bd034c49d054a4f905cf58a95bb7
@@ -3362,6 +3362,8 @@ Mr0rx_Mnp_f0 r0rx/d1 PADI_R0 r0rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr0rx_Mnp_f1 r0rx/d1 PADI_R0 r0rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr0rx_Mnn_f0 r0rx/d2 r0rx/vrn r0rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr0rx_Mnn_f1 r0rx/d2 r0rx/vrn r0rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr0rx_Mpp_f0 r0rx/d1 PADI_R0 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr0rx_Mpn_f0 r0rx/d2 r0rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr0rx_Mlp_f0 r0rx/d2 r0rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr0rx_Mlp_f1 r0rx/d2 r0rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr0rx_Mlp_f2 r0rx/d2 r0rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3414,6 +3416,8 @@ Mr1rx_Mnp_f0 r1rx/d1 PADI_R1 r1rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr1rx_Mnp_f1 r1rx/d1 PADI_R1 r1rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr1rx_Mnn_f0 r1rx/d2 r1rx/vrn r1rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr1rx_Mnn_f1 r1rx/d2 r1rx/vrn r1rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr1rx_Mpp_f0 r1rx/d1 PADI_R1 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr1rx_Mpn_f0 r1rx/d2 r1rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr1rx_Mlp_f0 r1rx/d2 r1rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr1rx_Mlp_f1 r1rx/d2 r1rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr1rx_Mlp_f2 r1rx/d2 r1rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3466,6 +3470,8 @@ Mr2rx_Mnp_f0 r2rx/d1 PADI_R2 r2rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr2rx_Mnp_f1 r2rx/d1 PADI_R2 r2rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr2rx_Mnn_f0 r2rx/d2 r2rx/vrn r2rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr2rx_Mnn_f1 r2rx/d2 r2rx/vrn r2rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr2rx_Mpp_f0 r2rx/d1 PADI_R2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr2rx_Mpn_f0 r2rx/d2 r2rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr2rx_Mlp_f0 r2rx/d2 r2rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr2rx_Mlp_f1 r2rx/d2 r2rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr2rx_Mlp_f2 r2rx/d2 r2rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3518,6 +3524,8 @@ Mr3rx_Mnp_f0 r3rx/d1 PADI_R3 r3rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr3rx_Mnp_f1 r3rx/d1 PADI_R3 r3rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr3rx_Mnn_f0 r3rx/d2 r3rx/vrn r3rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr3rx_Mnn_f1 r3rx/d2 r3rx/vrn r3rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr3rx_Mpp_f0 r3rx/d1 PADI_R3 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr3rx_Mpn_f0 r3rx/d2 r3rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr3rx_Mlp_f0 r3rx/d2 r3rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr3rx_Mlp_f1 r3rx/d2 r3rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr3rx_Mlp_f2 r3rx/d2 r3rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3570,6 +3578,8 @@ Mr4rx_Mnp_f0 r4rx/d1 PADI_R4 r4rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr4rx_Mnp_f1 r4rx/d1 PADI_R4 r4rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr4rx_Mnn_f0 r4rx/d2 r4rx/vrn r4rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr4rx_Mnn_f1 r4rx/d2 r4rx/vrn r4rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr4rx_Mpp_f0 r4rx/d1 PADI_R4 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr4rx_Mpn_f0 r4rx/d2 r4rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr4rx_Mlp_f0 r4rx/d2 r4rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr4rx_Mlp_f1 r4rx/d2 r4rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr4rx_Mlp_f2 r4rx/d2 r4rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3622,6 +3632,8 @@ Mr5rx_Mnp_f0 r5rx/d1 PADI_R5 r5rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr5rx_Mnp_f1 r5rx/d1 PADI_R5 r5rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr5rx_Mnn_f0 r5rx/d2 r5rx/vrn r5rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr5rx_Mnn_f1 r5rx/d2 r5rx/vrn r5rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr5rx_Mpp_f0 r5rx/d1 PADI_R5 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr5rx_Mpn_f0 r5rx/d2 r5rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr5rx_Mlp_f0 r5rx/d2 r5rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr5rx_Mlp_f1 r5rx/d2 r5rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr5rx_Mlp_f2 r5rx/d2 r5rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3674,6 +3686,8 @@ Mr6rx_Mnp_f0 r6rx/d1 PADI_R6 r6rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr6rx_Mnp_f1 r6rx/d1 PADI_R6 r6rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr6rx_Mnn_f0 r6rx/d2 r6rx/vrn r6rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr6rx_Mnn_f1 r6rx/d2 r6rx/vrn r6rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr6rx_Mpp_f0 r6rx/d1 PADI_R6 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr6rx_Mpn_f0 r6rx/d2 r6rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr6rx_Mlp_f0 r6rx/d2 r6rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr6rx_Mlp_f1 r6rx/d2 r6rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr6rx_Mlp_f2 r6rx/d2 r6rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3726,6 +3740,8 @@ Mr7rx_Mnp_f0 r7rx/d1 PADI_R7 r7rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr7rx_Mnp_f1 r7rx/d1 PADI_R7 r7rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr7rx_Mnn_f0 r7rx/d2 r7rx/vrn r7rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr7rx_Mnn_f1 r7rx/d2 r7rx/vrn r7rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr7rx_Mpp_f0 r7rx/d1 PADI_R7 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr7rx_Mpn_f0 r7rx/d2 r7rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr7rx_Mlp_f0 r7rx/d2 r7rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr7rx_Mlp_f1 r7rx/d2 r7rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr7rx_Mlp_f2 r7rx/d2 r7rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3778,6 +3794,8 @@ Mr8rx_Mnp_f0 r8rx/d1 PADI_R8 r8rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr8rx_Mnp_f1 r8rx/d1 PADI_R8 r8rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr8rx_Mnn_f0 r8rx/d2 r8rx/vrn r8rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr8rx_Mnn_f1 r8rx/d2 r8rx/vrn r8rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr8rx_Mpp_f0 r8rx/d1 PADI_R8 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr8rx_Mpn_f0 r8rx/d2 r8rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr8rx_Mlp_f0 r8rx/d2 r8rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr8rx_Mlp_f1 r8rx/d2 r8rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr8rx_Mlp_f2 r8rx/d2 r8rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3830,6 +3848,8 @@ Mr9rx_Mnp_f0 r9rx/d1 PADI_R9 r9rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr9rx_Mnp_f1 r9rx/d1 PADI_R9 r9rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr9rx_Mnn_f0 r9rx/d2 r9rx/vrn r9rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr9rx_Mnn_f1 r9rx/d2 r9rx/vrn r9rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr9rx_Mpp_f0 r9rx/d1 PADI_R9 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr9rx_Mpn_f0 r9rx/d2 r9rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr9rx_Mlp_f0 r9rx/d2 r9rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr9rx_Mlp_f1 r9rx/d2 r9rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr9rx_Mlp_f2 r9rx/d2 r9rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -3882,6 +3902,8 @@ Mr10rx_Mnp_f0 r10rx/d1 PADI_R10 r10rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr10rx_Mnp_f1 r10rx/d1 PADI_R10 r10rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr10rx_Mnn_f0 r10rx/d2 r10rx/vrn r10rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr10rx_Mnn_f1 r10rx/d2 r10rx/vrn r10rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr10rx_Mpp_f0 r10rx/d1 PADI_R10 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr10rx_Mpn_f0 r10rx/d2 r10rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr10rx_Mlp_f0 r10rx/d2 r10rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr10rx_Mlp_f1 r10rx/d2 r10rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr10rx_Mlp_f2 r10rx/d2 r10rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4018,6 +4040,8 @@ Mr13rx_Mnp_f0 r13rx/d1 PADI_R13 r13rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr13rx_Mnp_f1 r13rx/d1 PADI_R13 r13rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr13rx_Mnn_f0 r13rx/d2 r13rx/vrn r13rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr13rx_Mnn_f1 r13rx/d2 r13rx/vrn r13rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr13rx_Mpp_f0 r13rx/d1 PADI_R13 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr13rx_Mpn_f0 r13rx/d2 r13rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr13rx_Mlp_f0 r13rx/d2 r13rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr13rx_Mlp_f1 r13rx/d2 r13rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr13rx_Mlp_f2 r13rx/d2 r13rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4070,6 +4094,8 @@ Mr14rx_Mnp_f0 r14rx/d1 PADI_R14 r14rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr14rx_Mnp_f1 r14rx/d1 PADI_R14 r14rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr14rx_Mnn_f0 r14rx/d2 r14rx/vrn r14rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr14rx_Mnn_f1 r14rx/d2 r14rx/vrn r14rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr14rx_Mpp_f0 r14rx/d1 PADI_R14 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr14rx_Mpn_f0 r14rx/d2 r14rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr14rx_Mlp_f0 r14rx/d2 r14rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr14rx_Mlp_f1 r14rx/d2 r14rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr14rx_Mlp_f2 r14rx/d2 r14rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4122,6 +4148,8 @@ Mr15rx_Mnp_f0 r15rx/d1 PADI_R15 r15rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr15rx_Mnp_f1 r15rx/d1 PADI_R15 r15rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr15rx_Mnn_f0 r15rx/d2 r15rx/vrn r15rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr15rx_Mnn_f1 r15rx/d2 r15rx/vrn r15rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr15rx_Mpp_f0 r15rx/d1 PADI_R15 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr15rx_Mpn_f0 r15rx/d2 r15rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr15rx_Mlp_f0 r15rx/d2 r15rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr15rx_Mlp_f1 r15rx/d2 r15rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr15rx_Mlp_f2 r15rx/d2 r15rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4174,6 +4202,8 @@ Mr16rx_Mnp_f0 r16rx/d1 PADI_R16 r16rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr16rx_Mnp_f1 r16rx/d1 PADI_R16 r16rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr16rx_Mnn_f0 r16rx/d2 r16rx/vrn r16rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr16rx_Mnn_f1 r16rx/d2 r16rx/vrn r16rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr16rx_Mpp_f0 r16rx/d1 PADI_R16 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr16rx_Mpn_f0 r16rx/d2 r16rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr16rx_Mlp_f0 r16rx/d2 r16rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr16rx_Mlp_f1 r16rx/d2 r16rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr16rx_Mlp_f2 r16rx/d2 r16rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4226,6 +4256,8 @@ Mr17rx_Mnp_f0 r17rx/d1 PADI_R17 r17rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr17rx_Mnp_f1 r17rx/d1 PADI_R17 r17rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr17rx_Mnn_f0 r17rx/d2 r17rx/vrn r17rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr17rx_Mnn_f1 r17rx/d2 r17rx/vrn r17rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr17rx_Mpp_f0 r17rx/d1 PADI_R17 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr17rx_Mpn_f0 r17rx/d2 r17rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr17rx_Mlp_f0 r17rx/d2 r17rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr17rx_Mlp_f1 r17rx/d2 r17rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr17rx_Mlp_f2 r17rx/d2 r17rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4278,6 +4310,8 @@ Mr18rx_Mnp_f0 r18rx/d1 PADI_R18 r18rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr18rx_Mnp_f1 r18rx/d1 PADI_R18 r18rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr18rx_Mnn_f0 r18rx/d2 r18rx/vrn r18rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr18rx_Mnn_f1 r18rx/d2 r18rx/vrn r18rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr18rx_Mpp_f0 r18rx/d1 PADI_R18 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr18rx_Mpn_f0 r18rx/d2 r18rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr18rx_Mlp_f0 r18rx/d2 r18rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr18rx_Mlp_f1 r18rx/d2 r18rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr18rx_Mlp_f2 r18rx/d2 r18rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4330,6 +4364,8 @@ Mr19rx_Mnp_f0 r19rx/d1 PADI_R19 r19rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr19rx_Mnp_f1 r19rx/d1 PADI_R19 r19rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr19rx_Mnn_f0 r19rx/d2 r19rx/vrn r19rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr19rx_Mnn_f1 r19rx/d2 r19rx/vrn r19rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr19rx_Mpp_f0 r19rx/d1 PADI_R19 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr19rx_Mpn_f0 r19rx/d2 r19rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr19rx_Mlp_f0 r19rx/d2 r19rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr19rx_Mlp_f1 r19rx/d2 r19rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr19rx_Mlp_f2 r19rx/d2 r19rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4382,6 +4418,8 @@ Mr20rx_Mnp_f0 r20rx/d1 PADI_R20 r20rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr20rx_Mnp_f1 r20rx/d1 PADI_R20 r20rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr20rx_Mnn_f0 r20rx/d2 r20rx/vrn r20rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr20rx_Mnn_f1 r20rx/d2 r20rx/vrn r20rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr20rx_Mpp_f0 r20rx/d1 PADI_R20 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr20rx_Mpn_f0 r20rx/d2 r20rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr20rx_Mlp_f0 r20rx/d2 r20rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr20rx_Mlp_f1 r20rx/d2 r20rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr20rx_Mlp_f2 r20rx/d2 r20rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4434,6 +4472,8 @@ Mr21rx_Mnp_f0 r21rx/d1 PADI_R21 r21rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr21rx_Mnp_f1 r21rx/d1 PADI_R21 r21rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr21rx_Mnn_f0 r21rx/d2 r21rx/vrn r21rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr21rx_Mnn_f1 r21rx/d2 r21rx/vrn r21rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr21rx_Mpp_f0 r21rx/d1 PADI_R21 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr21rx_Mpn_f0 r21rx/d2 r21rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr21rx_Mlp_f0 r21rx/d2 r21rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr21rx_Mlp_f1 r21rx/d2 r21rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr21rx_Mlp_f2 r21rx/d2 r21rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4486,6 +4526,8 @@ Mr22rx_Mnp_f0 r22rx/d1 PADI_R22 r22rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr22rx_Mnp_f1 r22rx/d1 PADI_R22 r22rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr22rx_Mnn_f0 r22rx/d2 r22rx/vrn r22rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr22rx_Mnn_f1 r22rx/d2 r22rx/vrn r22rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr22rx_Mpp_f0 r22rx/d1 PADI_R22 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr22rx_Mpn_f0 r22rx/d2 r22rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr22rx_Mlp_f0 r22rx/d2 r22rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr22rx_Mlp_f1 r22rx/d2 r22rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr22rx_Mlp_f2 r22rx/d2 r22rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
@@ -4538,6 +4580,8 @@ Mr23rx_Mnp_f0 r23rx/d1 PADI_R23 r23rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr23rx_Mnp_f1 r23rx/d1 PADI_R23 r23rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr23rx_Mnn_f0 r23rx/d2 r23rx/vrn r23rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
 Mr23rx_Mnn_f1 r23rx/d2 r23rx/vrn r23rx/s1 VSS sg13_lv_nmos L=0.5U W=0.5U
+Mr23rx_Mpp_f0 r23rx/d1 PADI_R23 VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
+Mr23rx_Mpn_f0 r23rx/d2 r23rx/vrn VDDIO VDDIO sg13_lv_pmos L=0.25U W=0.75U
 Mr23rx_Mlp_f0 r23rx/d2 r23rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr23rx_Mlp_f1 r23rx/d2 r23rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U
 Mr23rx_Mlp_f2 r23rx/d2 r23rx/d2 VDDIO VDDIO sg13_lv_pmos L=0.25U W=1U

@@ -197,11 +197,17 @@ RX_INV_DEVICES = [
 ]
 # The adopted data receiver (#398, the #386 study's rx__vref): NMOS input pair against a
 # matched rppd VDDIO/2 divider, PMOS mirror load, ~100 uA tail, restore inverter at half
-# the committed width. Table w is the drawn finger width; the netlists carry w*ng total.
+# the committed width. DR-0042 (#591) adds a balanced PMOS pair from VDDIO beside the NMOS
+# pair (Mpp, Mpn): with the pad low Mpp is a full-overdrive pull-up on d1, where the
+# mirror's few microamperes closed the DOUT sampling eye once the extracted wire
+# capacitance was on d1 and d2. Table w is the drawn finger width; the netlists carry
+# w*ng total.
 RX_DATA_DEVICES = [
     ("Mtail", "nmos", 1.0, 0.5, 2, dict(D="s1", G="VDDIO", S="VSS")),
     ("Mnp", "nmos", 0.5, 0.5, 2, dict(D="d1", G="PADI", S="s1")),
     ("Mnn", "nmos", 0.5, 0.5, 2, dict(D="d2", G="vrn", S="s1")),
+    ("Mpp", "pmos", 0.75, 0.25, 1, dict(D="d1", G="PADI", S="VDDIO")),
+    ("Mpn", "pmos", 0.75, 0.25, 1, dict(D="d2", G="vrn", S="VDDIO")),
     ("Mlp", "pmos", 1.0, 0.25, 4, dict(D="d2", G="d2", S="VDDIO")),
     ("Mln", "pmos", 1.0, 0.25, 4, dict(D="d1", G="d2", S="VDDIO")),
     ("Mi2p", "pmos", 2.0, 0.13, 1, dict(D="DOUT", G="d1", S="VDDIO")),
@@ -906,8 +912,9 @@ def build_rx_data(ctx, router):
 
     rppd(ctx, "Rdiv1", *res["Rdiv1"][:2], 3.5, 23, res["Rdiv1"][2], res["Rdiv1"][3])
     rppd(ctx, "Rdiv2", *res["Rdiv2"][:2], 3.5, 25, res["Rdiv2"][2], res["Rdiv2"][3])
+    # The mirror row: load, restore PMOS, then the DR-0042 pair east of it.
     x = 3.5
-    for nm in ("Mlp", "Mln", "Mi2p"):
+    for nm in ("Mlp", "Mln", "Mi2p", "Mpp", "Mpn"):
         x = put(nm, x + 2.0, 29) + 0.6
     x = 3.5
     x = put("Mtail", x, 33) + 2.0

@@ -197,9 +197,10 @@ decided in [DR-0042](../spec/decisions/0042-t01-receiver-change.md)).** With 2.3
 without any fixture at 21 corners and more at 24, fewer at none. Without the fixture it passes at
 45 of 45 as well, with the committed count at 43 corners and more at 2. Every other CH row is
 inside its limit at every corner; T-09, T-15, T-16 and T-18 are read at the pins and are identical
-to the committed record, and T-26 moves from 0.707 to 0.700 pJ/bit at its binding corner. The cell
-is still not in `design/`: DR-0042 adopts it together with its redraw, because the netlist, the
-LVS references, the stream and the records that cite them are one closure.
+to the committed record, and T-26 moves from 0.707 to 0.700 pJ/bit at its binding corner. Since
+2026-12-24 the cell is in `design/` (`design/aib_rx_data.spice`, `sha256 b73d51e4…`, byte-identical
+to the staged candidate) and drawn on stream `f9d84ab6…` (DR-0042, "Adoption"); the netlist, the
+LVS references, the stream and the records that cite them landed as one closure.
 
 ## pdk-smoke
 
@@ -232,7 +233,7 @@ gives its backend and corner grid.
 |---|---|---|
 | dc-static | `dc-static/records/20261205T073331Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
-| esd-transient (data RX) | `esd-transient/records/20261205T073253Z/report.json` | T-25 |
+| esd-transient (data RX) | `esd-transient/records/20261224T114521Z/report.json` | T-25 |
 | channel-eye (CH, nominal) | `channel-eye/records/20261205T112338Z-ch/report.json` | T-15, T-18, T-26 |
 | channel-eye (CH, spread, declared 100 fF load) | `channel-eye/records/20261205T111232Z-ch-spread/report.json.gz` | T-16 |
 | clock-path (CH) | `clock-path/records/20261205T101615Z/report.json` | T-17 CH passes. The manifest retains its TC gap. |
@@ -1277,7 +1278,8 @@ claimed from a transient. See `sim/esd-transient/README.md` and DR-0031.
 
 **DR-0034 re-run (issue #196, ruling q314):** the same bench on the cell with the conducting
 secondary clamp `XDp2 = diodevdd_2kv`, record `esd-transient/records/20261205T073253Z/`
-(klt exit 0, 16/16 graded measurements pass). The receiver-isolation screen passes: peak PADI
+(klt exit 0, 16/16 graded measurements pass), re-run on the DR-0042 receiver pair as
+`esd-transient/records/20261224T114521Z/` (16/16, within 0.5 % on every reading; #591). The receiver-isolation screen passes: peak PADI
 is 2.338 V powered and 1.138 V unpowered against 3.5 V (6.346 V and 5.146 V in
 `records/20261203T175539Z/` on the antenna diode), and `XDp2` carries 23.40 mA at each crest.
 The current manifest cites this record. See `sim/esd-transient/README.md` and DR-0034.

@@ -20,6 +20,12 @@ v {xschem version=3.4.7 file_version=1.3
 * corner-section rppd: the committed T-10 Monte Carlo varies MOS mismatch
 * only, no independent resistor-pair mismatch (documented in the adoption
 * record).
+* DR-0042 (#591): a balanced PMOS pair from VDDIO beside the NMOS pair,
+* Mpp (gate PAD, drain d1) and Mpn (gate vrn, drain d2), 0.75u/0.25u each.
+* At the trip point both gates sit at vrn and the pair is balanced; with
+* the pad low Mpp is a full-overdrive pull-up on d1, so the DOUT fall no
+* longer waits on the mirror's few microamperes where the tail is starved
+* (the two extracted wire capacitors at mos_ss/1.080V/-40C, DR-0041).
 }
 G {}
 K {}
@@ -47,6 +53,16 @@ C {lab_pin.sym} 1100 170 0 0 {name=l13 lab=d2}
 C {lab_pin.sym} 1060 200 0 0 {name=l14 lab=vrn}
 C {lab_pin.sym} 1100 230 0 0 {name=l15 lab=s1}
 C {lab_pin.sym} 1100 200 0 0 {name=l16 lab=VSS}
+C {sg13g2_pr/sg13_lv_pmos.sym} 1280 200 0 0 {name=Mpp model=sg13_lv_pmos w=0.75u l=0.25u ng=1 m=1}
+C {lab_pin.sym} 1300 230 0 0 {name=l33 lab=d1}
+C {lab_pin.sym} 1260 200 0 0 {name=l34 lab=PAD}
+C {lab_pin.sym} 1300 170 0 0 {name=l35 lab=VDDIO}
+C {lab_pin.sym} 1300 200 0 0 {name=l36 lab=VDDIO}
+C {sg13g2_pr/sg13_lv_pmos.sym} 1480 200 0 0 {name=Mpn model=sg13_lv_pmos w=0.75u l=0.25u ng=1 m=1}
+C {lab_pin.sym} 1500 230 0 0 {name=l37 lab=d2}
+C {lab_pin.sym} 1460 200 0 0 {name=l38 lab=vrn}
+C {lab_pin.sym} 1500 170 0 0 {name=l39 lab=VDDIO}
+C {lab_pin.sym} 1500 200 0 0 {name=l40 lab=VDDIO}
 C {sg13g2_pr/sg13_lv_pmos.sym} 200 450 0 0 {name=Mlp model=sg13_lv_pmos w=4u l=0.25u ng=4 m=1}
 C {lab_pin.sym} 220 480 0 0 {name=l17 lab=d2}
 C {lab_pin.sym} 180 450 0 0 {name=l18 lab=d2}

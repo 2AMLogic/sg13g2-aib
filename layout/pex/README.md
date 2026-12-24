@@ -99,12 +99,25 @@ The limits pull in opposite directions and neither is quantified here, so T-24 s
 
 ## Bond pads with perimeter TopVia2
 
-The four current extraction-only reports bind stream `b47a2b92…`, the #609 stream
-with a TopMetal1 power strap over each rail, under the L1 route (#182).
-They contain 50 data RX, 136 data TX, 80 clock RX and 272 clock TX devices.
+The four current extraction-only reports bind stream `f9d84ab6…`: the DR-0042 balanced PMOS
+pair in the data receiver (#591) over the 24 L1 compensation capacitors (#182) on the route
+over the #609 TopMetal1 power strap over each rail.
+They contain 52 data RX (50 before the pair), 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
-[Current extraction record](records/20261224T083828Z/record.json)
+[Current extraction record](records/20261224T110047Z/record.json)
+
+**No simulated link leg binds `f9d84ab6…` yet.** The 45-corner `delta links` campaign that is
+T-01's acceptance result on the redrawn stream (#591) is pending: on 2026-12-24 the fleet refused
+every one of its shards (`batch_no_capacity`, then `lost_shard` on the provisioning budget) and no
+record was written. Until a `delta links` record on this stream is cited here, the T-01 reading is
+the older streams' 32 errors at `mos_ss/1.080V/-40C` (`records/20261213T064802Z`,
+`records/20261213T161444Z`), which the pair has not yet retired with an extracted result. The
+pre-layout qualification with the diagnosed fixture is
+[`sim/channel-eye/records/20261224T054744Z-t01-rx-candidate/`](../../sim/channel-eye/records/20261224T054744Z-t01-rx-candidate/README.md)
+(DR-0042): 0 bit errors at 45 of 45 corners with 2.35 fF on `d2` and 2.76 fF on `d1`, on a
+receiver byte-identical to the adopted `design/aib_rx_data.spice` (`b73d51e4…`). The extraction
+deck omits the two ESD diodes per unit (above); any extracted result carries that caveat.
 
 On `c98eb155…`, before the L1 route (#182), the nine-case column probe at TT, 1.2 V and
 27 °C keeps every column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps
@@ -137,7 +150,8 @@ as evidence of that stream only.
 | `records/20261224T022845Z` | pin probe, substrate tied, one corner | `b5fe8a73…` | superseded stream, not re-run on `c98eb155…` or `b47a2b92…` |
 | `records/20261224T034051Z` | extraction only, zero delta rows | `c98eb155…` | superseded by `20261224T045053Z` |
 | `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | superseded by `20261224T083828Z` |
-| `records/20261224T083828Z` | extraction only, zero delta rows | `1695064d…` | current (the 24 L1 compensation capacitors, #182, on the route over the #609 straps; the four cells' device and net counts unchanged) |
+| `records/20261224T083828Z` | extraction only, zero delta rows | `1695064d…` | superseded by `20261224T110047Z` |
+| `records/20261224T110047Z` | extraction only, zero delta rows | `f9d84ab6…` | current (the DR-0042 receiver pair, #591, over the L1 route with its capacitors and the #609 straps; data RX 52 devices) |
 | `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | current, graded under T-15; measured before the L1 route (#182), which draws no rail and no strap |
 
 The column-skew records are cited in `measurements/row-evidence.json`: the
@@ -196,7 +210,8 @@ minimum was 0.6512 V and the TX VSS maximum was 0.1644 V. This run used klt
 From the repo root with the pinned PDK installed, this Bash example reads the GDS,
 label layers and pin lists from `benches/extraction.json`. The expected RX header
 has four pins and the TX header has seven. Their current netlist hashes start
-with `52f382e3` and `b78eb816`, respectively. [Extraction record](records/20261224T034051Z/record.json)
+with `d289cd6d` and `b78eb816`, respectively (`52f382e3` for the RX before the DR-0042 pair).
+[Extraction record](records/20261224T110047Z/record.json)
 
 ```bash
 source sim/harness/env.sh

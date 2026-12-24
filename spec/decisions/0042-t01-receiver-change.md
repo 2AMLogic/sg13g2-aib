@@ -1,9 +1,9 @@
 # DR-0042: A balanced PMOS pair in the data receiver for post-layout T-01 (issue #591)
 
-**Status**: proposed. The receiver change this record decides is qualified pre-layout below and is
-**not yet in `design/`**. It is adopted, drawn and extracted by the pull requests that follow, in
-the order under "Effects on other work"; this record is ratified by the one that adopts the
-netlist. The builder does not ratify it (DR-0001).
+**Status**: proposed; ratified by the merge of the pull request that carries it (DR-0001, issue
+#591). That pull request adopts the netlist in `design/` and lands its redraw with every
+structural record re-run on the redrawn stream ("Adoption" under *Caveats and effects on other
+work*). The builder does not ratify it (DR-0001).
 **Numbering**: DR-0042. `origin/main` @ `5b682fb` holds records to `0040`; #592 (open) holds `0041`.
 **Rows**: T-01 (`SIM`, item 5; its post-layout leg under item 7). **Amends**: nothing. No Target,
 Fallback or Stretch cell moves and no limit is relaxed. No recorded result changes: `7.analog`
@@ -41,7 +41,8 @@ threshold, which is what is high at that corner.
    same.
    - **At the trip point the pair is balanced.** With `PAD` at `vrn` both PMOS devices see the same
      gate voltage, each side of the pair carries `I_n + I_p`, and the mirror stays balanced: the
-     threshold stays at the divider's `VDDIO/2`.
+     **nominal** threshold stays at the divider's `VDDIO/2`. This says nothing about mismatch: the
+     pair adds a threshold offset term of its own (*Caveats*, T-10).
    - **With the pad low it is a full-overdrive pull-up on `d1`.** `XMpp` turns on with VDDIO at its
      gate-to-source, so the DOUT fall no longer waits for the mirror's few microamperes.
    - **It adds no standing current path.** With the pad low `XMpp` charges `d1` to VDDIO and then
@@ -52,10 +53,18 @@ threshold, which is what is high at that corner.
    (2.34 and 2.76 fF) on each node. The bench, the channel-eye request and T-01's sampling grid are
    the committed ones, through `sim/channel-eye/t01_rx_margin_probe.py`.
 3. **Adopt it in `design/` only together with its redraw.** The netlist, the LVS references, the
-   stream and the records that cite them are one closure (below); a netlist that lands alone
-   leaves the LVS references describing two devices the stream does not draw.
-4. **No bound is relaxed.** T-01's grade is unchanged and the fixture is not a substitute for the
-   extracted result: acceptance is the `delta links` record on the redrawn stream (#591).
+   stream and the structural records that cite them are one closure and land together; a netlist
+   that lands alone leaves the LVS references describing two devices the stream does not draw.
+   **The simulated records may lag that landing**, on these conditions: each cited record left
+   stale by the netlist change has a dated entry in `scripts/ci/netlist_closure_allowlist.json`
+   naming #591 (the list is shrink-only, and an entry is dropped when its re-run lands), and no
+   such record is evidence about the adopted receiver. A generated report or grade that still
+   prints a verdict from one of them is reporting the superseded netlist.
+4. **No bound is relaxed, and acceptance takes two records.** T-01's grade is unchanged and the
+   fixture is not a substitute for the extracted result: acceptance is the `delta links` record on
+   the redrawn stream **and** the T-10 Monte Carlo on the adopted netlist, inside T-10's ±60 mV at
+   3σ (#591). Merging the pull request that carries this record adopts the change; it does not
+   meet either acceptance condition.
 
 ## Measured results (pre-layout, simulated)
 
@@ -122,6 +131,20 @@ exists, and the fixture says nothing about the redrawn cell's own extraction.
   `d1` and `d2`, a gate to `PADI` and to `vrn`, and its wire capacitance. The acceptance result is
   the `delta links` record with both ends extracted on the redrawn stream; nothing here retires
   the 32 errors.
+- **Adoption (2026-12-24).** `design/aib_rx_data.spice` carries the pair as decided
+  (`sha256 b73d51e4…`, byte-identical to the cell the 45-corner study above staged) and
+  `design/aib_rx_data.sch` draws it; `klt netlist --check` passes on every design netlist
+  (`signoff/attest/item1-analog.json`). The pre-layout record with the fixture is the study's
+  `fixture/` run (45 of 45, 6 to 12 open phases). Its receiver (`sha256 19165b1c…`) is not
+  byte-identical to the adopted netlist: it is that netlist plus the two fixture capacitors,
+  `Cfix_d2` 2.35 fF and `Cfix_d1` 2.76 fF (the study's `bare/` receiver is byte-identical).
+  Of landing-order step 3,
+  T-25 is re-run (`sim/esd-transient/records/20261224T114521Z/`, 16 / 16, within 0.5 % on every
+  reading); the other records of steps 3 and 4 are pending on the batch fleet, which admitted
+  none of them on 2026-12-24, and each is declared under a dated entry in
+  `scripts/ci/netlist_closure_allowlist.json` naming #591 until its re-run lands. The 32 errors
+  at `mos_ss/1.080V/-40C` stand until the `delta links` record on `f9d84ab6…` does. No limit
+  moved.
 - **Landing order.** Each step keeps the tree's evidence consistent, so no step lands alone:
   1. `design/aib_rx_data.sch` and `klt netlist` for `design/aib_rx_data.spice`; the derived
      `layout/lvs/*.ref.spice` with `neg/` (`gen_reference.py`) and `layout/pex/benches/*.dut.spice`
@@ -132,20 +155,23 @@ exists, and the fixture says nothing about the redrawn cell's own extraction.
      the mirror row's placement in `build_rx_data`
      (`for nm in ("Mlp", "Mln", "Mi2p", "Mpp", "Mpn")`), which puts them east of the restore PMOS,
      from about x = 27 µm, inside the cell's 55 × 100 µm.
-     **A scratch trial of these two edits** (a copy of the generator over a scratch design tree
-     holding the candidate netlist; nothing committed, no record, trial stream `cba5ee26…`)
-     completed: the maze router left no terminal unrouted, `check_io_column.py` passed 95 / 95,
-     the curated `sg13g2` deck reported 0 violations on the whole stream (klt 0.10.0), the foundry
-     maximum deck reported M1.c1, pSD.i, M2.d and LU.a at 0 (`check_max_drc.py`), and `klt lvs`
-     matched `aib_io_rx` (17 devices) and `aib_io_column` (923 devices, 455 nets, 101 pins) against
-     the references `gen_reference.py` builds from the candidate (klt 0.10.9). ERC, `stats/`, the
-     item 2 attestation and the extractions were not trialed. The stream's sha256 changes, so every
-     record bound to it is re-run: the structural checks, the curated-deck and maximum-deck DRC
-     records, the LVS reports including the seeded negative control, ERC, `stats/`, the item 2
-     attestation and the four `klt pex --extract-only` reports.
+     **The redraw as committed** (stream `f9d84ab6…`, the pair over the #182 L1 route with its
+     24 compensation capacitors and the #609 straps; `layout/README.md`): the maze router left no
+     terminal unrouted, `check_io_column.py` passed 107 / 107 and the stream is byte-reproducible,
+     the curated `sg13g2` deck reported 0 violations on the whole stream
+     (`layout/records/20261224T110207Z`, klt 0.10.0), the foundry maximum deck reported M1.c1,
+     pSD.i, M2.d and LU.a at 0 (`check_max_drc.py`) and the pad stack its 336 `Pad.d1R`, and
+     `klt lvs` matched `aib_io_rx` (17 devices, 9 nets, 4 pins; 15 before) and `aib_io_column`
+     (899 devices, 431 nets, 77 pins; 855 before) against the references `gen_reference.py`
+     builds from the adopted netlist (klt 0.10.9), with the clamp control and the three join and
+     capacitor controls still `mismatch`. ERC is `clean` with its spec regenerated for the two
+     new gates, `stats/`, the item 1 and item 2 envelopes are regenerated, and the four `klt pex
+     --extract-only` reports read the data RX at 52 devices (50 before)
+     (`layout/pex/records/20261224T110047Z/`). The L1 route and lane-coupling extractions read as
+     they did before the pair: the route did not move.
   3. The records whose closure includes `design/aib_rx_data.spice`, which `scripts/ci/
      check_netlist_closure.py` names as of this tree: channel-eye `ch` and `ch-spread` (T-01,
-     T-15, T-16, T-18, T-26), clock-path CH, L1 and L2, dc-static (T-06, T-07, T-08, T-11, T-28),
+     T-15, T-16, T-18, T-26), clock-path CH, L1 and L2, dc-static (T-06, T-07, T-08, T-11, T-24, T-28),
      esd-transient (T-25) and the item 6 T-10 and T-19 Monte Carlo; then
      `layout/pex/run_pex.sh delta pins` (the receiver's T-07, T-11 and T-24 legs), `delta links`
      and `delta column`.
@@ -154,8 +180,14 @@ exists, and the fixture says nothing about the redrawn cell's own extraction.
 - **T-24.** The pair puts one more gate on `PADI`, about 0.19 µm² per device. The extracted pin
   capacitance is re-read by the pin campaign; T-24 already reads over its 100 fF bound on the
   extracted pin (#551).
-- **T-10.** The pair's own mismatch enters the threshold offset, so the T-10 Monte Carlo (±60 mV
-  at 3σ) is re-run, not carried over.
+- **T-10.** The pair's own mismatch is a new term in the threshold offset, and no Monte Carlo has
+  been run on the adopted cell. Each PMOS is 0.1875 µm² of gate against 0.5 µm² for each NMOS
+  input device, so at a comparable area coefficient its σ(ΔVth) is about 1.6x larger. In the DC
+  probe of the EE ratification review on #646 (nominal devices; a review probe, not a recorded
+  result), 20 mV on `XMpp`'s gate moved the trip point by 3.4, 4.8 and 7.0 mV at
+  `ss/1.08V/-40C`, `tt/1.20V/27C` and `sf/1.32V/125C`, that is, the pair carries about 17 to 35 %
+  of the input-referred weight. The committed T-10 record predates the pair and does not bound
+  this term. The re-run is an acceptance condition (Decision 4), not carried over.
 - **T-14.** Full T-01 closure also needs the revised design against T-14's data-to-clock skew
   under its `SIM-MC` and `PEX` criteria (DR-0041, item 3).
 - **Simulated, not silicon.** Every number here is an ngspice result. The 500 Mb/s fallback was

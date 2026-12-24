@@ -3,23 +3,24 @@
 The analog comparisons use the SG13G2 v0.3.0 PDK runset with klt 0.10.9 and
 KLayout 0.30.12. The digital comparison continues to use the curated SG13G2 deck.
 
-## Promoted pad with connected TopMetal2 (2026-12-21, straps 2026-12-24)
+## Promoted pad with connected TopMetal2 (2026-12-21, straps 2026-12-24, receiver pair 2026-12-24)
 
 Each row below reports a strict port match against the committed schematic-derived
-reference on stream `1695064d…` (the 24 L1 compensation capacitors, #182, on the fixed route over
-the #609 straps; the same counts held on `b47a2b92…` and `b5fe8a73…` before them, the column's
-831 devices and no capacitor then). Device counts are after the runset's parallel-device
+reference on stream `f9d84ab6…` (the DR-0042 balanced PMOS pair in `aib_io_rx`, #591, over the
+24 L1 compensation capacitors, #182, on the fixed route over the #609 straps; the same counts
+held on `1695064d…` and, before the capacitors, on `b47a2b92…` and `b5fe8a73…`, except the two
+rows the pair changes, marked). Device counts are after the runset's parallel-device
 combination. Every external port pairs with its own name.
 The straps carry `VDDIO` and `VSS` texts on `126/25` beside the rails' own on `30/25`; the
 runset reads both as the same net, and no pin count moved.
 
 | Top | Matched devices | Physical diodevdd_2kv | Matched pins |
 |---|---:|---:|---:|
-| aib_io_rx | 15 | 2 | 4 |
+| aib_io_rx | 17 (15 before #591) | 2 | 4 |
 | aib_io_tx | 24 | 2 | 7 |
 | aib_io_rx_clk | 19 | 4 | 6 |
 | aib_io_tx_clk | 47 | 4 | 9 |
-| aib_io_column | 855 | 72 | 77 |
+| aib_io_column | 899 (855 before #591) | 72 | 77 |
 
 The pair and column use the runset's deep mode. It extracts the poly resistors in
 their unit's orientation before composing mirrored instances. Each pair and the
@@ -40,8 +41,9 @@ and 831 devices and 431 nets where it had 879 and 455.
 
 **The L1 compensation capacitors (#182).** Each lane also carries one `cap_cmim` from the lane
 net to VSS (`layout/README.md`). The runset extracts all 24 from MIM over Metal5 with Vmim to a
-TopMetal1 island; none share both terminals, so none combine, and the column compares 855 devices,
-24 of them capacitors, on the same 431 nets and 77 ports: the reference builds one `C` card per
+TopMetal1 island; none share both terminals, so none combine, and the column compared 855 devices,
+24 of them capacitors, on the same 431 nets and 77 ports (899 since #591 added the receiver pair
+to the 22 data receive slots): the reference builds one `C` card per
 lane, `Cl<k> PAD$k VSS cap_cmim w=46.58U l=3U m=1`, at the size the generator draws.
 `check_runset_reports.py` checks the 77 pin pairs by name, the 72 diodes, the 24 capacitors on
 both sides, and the port list itself: `PAD`, `PAD$1` … `PAD$23` and no `PAD$24` … `PAD$47`.
@@ -49,13 +51,24 @@ both sides, and the port list itself: `PAD`, `PAD$1` … `PAD$23` and no `PAD$24
 Three column negative controls are derived beside the clamp one, two differing from the
 column reference in RX slot 0's pad net only and one in lane 0's capacitor:
 
-| Control | Seeded change | Result on `1695064d…` |
+| Control | Seeded change | Result on `f9d84ab6…` (the same on `1695064d…`) |
 |---|---|---|
 | `neg/aib_io_column.missing_join.ref.spice` | RX slot 0 on a pad net of its own again, `PAD$24` a port | `mismatch`: `PAD$24` present only on the reference side, `R0ESD_DP1` and `R0ESD_MN1_F0` without a counterpart, `R0ESD_RESD` paired with different terminals |
 | `neg/aib_io_column.swapped_join.ref.spice` | RX slot 0 on lane 1's pad | `mismatch`: `R0ESD_RESD` paired with different terminals; nets `PAD` and `PAD$1` paired with different connectivity |
 | `neg/aib_io_column.missing_cap.ref.spice` | lane 0's `Cl0` capacitor left out, 23 cards | `mismatch`: one layout `cap_cmim` without a counterpart; nets `PAD` and `VSS` paired with different connectivity |
 
 `check_runset_reports.py` requires each status and those markers.
+
+**The DR-0042 receiver pair (#591).** `aib_io_rx` draws two more devices, `Mpp` and `Mpn`
+(`sg13_lv_pmos` 0.75 / 0.25 µm, drains `d1` and `d2`, gates `PADI` and `vrn`, sources VDDIO),
+and the reference built from `design/aib_rx_data.spice` names them `Mpp` / `Mpn`: the cell
+compares 17 / 17 devices, 9 / 9 nets and 4 / 4 pins where it compared 15; no net is added,
+`d1`, `d2`, `PADI`, `vrn` and `VDDIO` all existing. The column compares 899 / 899 devices, the
+44 new PMOS being the pair in each of the 22 data receive slots (D0–D19 and the two spares);
+the clock receive cells draw no pair, and the 431 nets and 77 pins are unchanged. The clamp
+control and the three join and capacitor controls still read `mismatch` with the markers above,
+their reference side carrying the pair too. Every report binds stream `f9d84ab6…` (klt 0.10.9,
+KLayout 0.30.12).
 
 Full report replay can differ across runs. On the earlier stream
 (`bb8237d6…`), three consecutive
