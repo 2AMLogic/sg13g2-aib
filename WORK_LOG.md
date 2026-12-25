@@ -8,6 +8,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-25
+
+- **Issue #659** (closed): Remove the six archived pre-DR-0031 LVS reports from layout/lvs (3.4 MB; git history keeps them)
+
 ### 2026-12-24
 
 - **PR #657**: sim(dc-static): retire the superseded DR-0018 2kv bench leg (diodevdd_2kv is now the design)

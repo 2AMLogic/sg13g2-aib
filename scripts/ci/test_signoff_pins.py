@@ -28,6 +28,9 @@ SRC = HERE / "check_design_sources.py"
 SDF7 = HERE / "check_item7_sdf.py"
 PNR_PINS = HERE / "check_pnr_pins.py"
 EV_PINS = HERE / "check_evidence_pins.py"
+IO_COLUMN = REPO / "layout/check_io_column.py"
+SLOTS_RECORD = "layout/stats/io_column_slots.json"
+STREAM = "layout/aib_io_column.gds"
 
 
 class AttestedPathsTests(unittest.TestCase):
@@ -660,6 +663,120 @@ class CharacterizationReportTests(unittest.TestCase):
         out = self.scenario(repoint, "--check")
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("does not grade", out.stderr)
+
+    def test_t02_t03_t04_pass_from_records_of_the_type_their_spec_rows_name(self):
+        # T-02 `RTL`; T-03 `LAYOUT`, `RTL`; T-04 `NETLIST` (spec/target-spec.md, DR-0027).
+        rows = json.loads((REPO / "measurements/row-evidence.json").read_text())["rows"]
+        report = (REPO / "measurements/characterization-report.md").read_text().splitlines()
+        for row in ("T-02", "T-03", "T-04"):
+            line = next(l for l in report if l.startswith(f"| {row} |"))
+            self.assertIn("| pass |", line, row)
+            self.assertNotIn("not-yet-measured", line)
+            for e in rows[row]:
+                self.assertTrue((REPO / e["record"]).is_file(), e["record"])
+        rtl = "signoff/attest/item5-digital/fv_datapath_n20.json"
+        self.assertEqual({e["record"] for e in rows["T-02"]}, {rtl})
+        self.assertEqual({posixpath.dirname(e["record"]) for e in rows["T-03"]},
+                         {posixpath.dirname(rtl), "layout/stats"})
+        self.assertEqual({e["record"] for e in rows["T-04"]}, {"sim/clock-path/clk_pair_structure.json"})
+        t04 = next(l for l in report if l.startswith("| T-04 |"))
+        self.assertIn("netlist connectivity on the modeled channel and measures nothing", t04)
+
+    def test_t03_grades_twenty_tx_and_rx_wires_from_rtl_and_layout(self):
+        rows = json.loads((REPO / "measurements/row-evidence.json").read_text())["rows"]["T-03"]
+        rtl = [e for e in rows if e["record"].endswith("fv_datapath_n20.json")]
+        layout = [e for e in rows if e["record"] == SLOTS_RECORD]
+        self.assertEqual(sorted(e["basis"].split()[2] for e in rtl), ["RX", "TX"])
+        self.assertEqual({e["field"] for e in rtl}, {"environment.parameters.N"})
+        self.assertEqual(sorted(e["field"] for e in layout),
+                         ["columns.aib_io_column_rx.data", "columns.aib_io_column_tx.data"])
+        for e in rtl + layout:
+            self.assertEqual((e["op"], e["value"]), ("==", 20), e["field"])
+            self.assertFalse(e.get("supporting_only"), e["field"])
+
+    def test_t03_record_with_19_data_slots_fails_the_row(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.populate(root)
+            shutil.copy(REPO / STREAM, root / STREAM)
+            p = root / SLOTS_RECORD
+            record = json.loads(p.read_text())
+            column = record["columns"]["aib_io_column_tx"]
+            column["order"].remove("D19")   # a TX column drawn with 19 data slots
+            column.update(slots=23, data=19, status="fail")
+            record["status"] = "fail"
+            p.write_text(json.dumps(record))
+            # The record is faithful to what it read, so its integrity check passes it ...
+            checked = run(IO_COLUMN, "--root", root, "--check-record", SLOTS_RECORD)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            # ... and the row's grade is what fails: 19 is not the 20 the spec target names.
+            result = run(GEN, "--root", root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            line = next(l for l in (root / "measurements/characterization-report.md").read_text().splitlines()
+                        if l.startswith("| T-03 |"))
+            self.assertIn(": 19 (needs == 20)", line)
+            self.assertIn("| fail |", line)
+
+
+class IoColumnSlotRecordTests(unittest.TestCase):
+    """layout/check_io_column.py --check-record (#660), run without klayout as CI runs it: the
+    committed T-03 slot record must bind the shipped stream by sha256, and every count and
+    verdict in it must follow from the slot labels it lists."""
+
+    def check(self, edit=None, stream=None):
+        """--check-record on a scratch copy of the committed record and the shipped stream."""
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            (root / SLOTS_RECORD).parent.mkdir(parents=True)
+            shutil.copy(REPO / SLOTS_RECORD, root / SLOTS_RECORD)
+            gds = (REPO / STREAM).read_bytes() if stream is None else stream
+            (root / STREAM).write_bytes(gds)
+            if edit:
+                record = json.loads((root / SLOTS_RECORD).read_text())
+                edit(record)
+                (root / SLOTS_RECORD).write_text(json.dumps(record))
+            return run(IO_COLUMN, "--root", root, "--check-record", SLOTS_RECORD)
+
+    def test_the_committed_record_binds_the_shipped_stream(self):
+        result = run(IO_COLUMN, "--check-record", SLOTS_RECORD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_a_stream_that_moved_under_the_record_fails_naming_both_hashes(self):
+        pinned = json.loads((REPO / SLOTS_RECORD).read_text())["stream"]["content_hash"]
+        result = self.check(stream=b"GDS rewritten")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"stale: the record describes stream {pinned[:15]}, the shipped stream hashes to "
+                      "sha256:", result.stderr)
+        self.assertIn("re-run with --record", result.stderr)
+
+    def test_a_count_that_does_not_follow_from_the_labels_fails(self):
+        def edit(record):
+            record["columns"]["aib_io_column_rx"]["data"] = 19
+        result = self.check(edit)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("aib_io_column_rx: data is 19, but its 24 slot labels give 20", result.stderr)
+
+    def test_a_verdict_that_contradicts_the_columns_fails(self):
+        def edit(record):
+            column = record["columns"]["aib_io_column_tx"]
+            column["order"].remove("D19")
+            column.update(slots=23, data=19, status="fail")
+            record["status"] = "pass"
+        result = self.check(edit)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("status is 'pass', but the columns read aib_io_column_tx fail, aib_io_column_rx pass",
+                      result.stderr)
+
+    def test_a_record_that_is_not_the_slot_census_of_this_stream_is_refused(self):
+        for tamper in (lambda r: r["stream"].update(path="layout/other.gds"),
+                       lambda r: r["stream"].update(scope="external"),
+                       lambda r: r.update(kind="t22-t23-layout-measured"),
+                       lambda r: r.pop("columns"),
+                       lambda r: r["columns"].pop("aib_io_column_rx"),
+                       lambda r: r["columns"]["aib_io_column_tx"].update(order=[])):
+            with self.subTest(tamper=tamper):
+                self.assertEqual(self.check(tamper).returncode, 1)
 
 
 class DesignSourcesTests(unittest.TestCase):

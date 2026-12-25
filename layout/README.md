@@ -30,7 +30,7 @@ in [`pnr/`](pnr/README.md).
 |---|---|
 | `gen_io_column.py` | draws the stream from the design netlists and the PDK control primitive |
 | `aib_io_column.gds` | committed stream, written by the generator (no timestamps, byte-reproducible) |
-| `check_io_column.py` | structural checks: unit cell 55 x 100 um, column length, mirror symmetry about the column centre, gap-free abutment, no device shape under the pad opening |
+| `check_io_column.py` | structural checks: unit cell 55 x 100 um, column length, mirror symmetry about the column centre, gap-free abutment, no device shape under the pad opening; `--record` also writes `stats/io_column_slots.json`, the T-03 slot record (data, clock and spare slot counts per column, bound to the stream by sha256); `--check-record` is its PDK-free half |
 | `check_pad_drc.py` | runs the foundry maximum deck on the column and the pad-stack tables with a test seal ring |
 | `check_max_drc.py` | runs the foundry maximum deck for the four mandatory rules the curated deck omits (M1.c1, pSD.i, M2.d, LU.a) and fails on any count above its ceiling in `max_drc_ceilings.json`; `--check-record` is its PDK-free half |
 | `max_drc_ceilings.json` | the per-rule ceilings and the deck hash, KLayout version, top and run mode the counts were verified with |
@@ -56,6 +56,9 @@ K="uvx --from klayout-tools==$(cat signoff/KLT_VERSION)"
 $K python -I layout/gen_io_column.py -o layout/aib_io_column.gds
 $K klt diff layout/aib_io_column.gds <(git show HEAD:layout/aib_io_column.gds)   # equal after a clean regenerate
 $K python -I layout/check_io_column.py layout/aib_io_column.gds
+$K python -I layout/check_io_column.py layout/aib_io_column.gds \
+    --record layout/stats/io_column_slots.json     # T-03 slot record, rewritten in place
+python3 -I layout/check_io_column.py --check-record layout/stats/io_column_slots.json   # what CI runs
 python3 -I layout/record_stats.py
 $K python -I layout/attest_item2.py analog     # rewrites signoff/attest/item2-analog.json
 $K python -I layout/l1_route_pex.py -o layout/records/<utc-stamp>   # L1 route R/C, append-only
@@ -135,6 +138,14 @@ cell was drawn to that box; the contents are what must fit, and they do (every d
 shape is inside it). The verdict of record for both rows is the item 8 aggregate
 (`measurements/characterization-report.md`), which cites this record through
 `measurements/row-evidence.json`; the numbers here are its input, not a second grading.
+
+`stats/io_column_slots.json` (from `check_io_column.py --record`, #660) is the T-03 record.
+For each column it lists the wire each of the 24 slots carries, read from the stream's
+TM1lbl labels: 20 data, CLK, CLKB and the 2 spares, bound to the stream by its sha256.
+It is rewritten in place when the stream is regenerated. `--check-record` (PDK-free, what
+CI runs) fails when the record does not name the shipped stream's sha256, or when a count
+or verdict in it does not follow from the labels it lists. The T-03 grade is the item 8
+aggregate's, on the record's `data` counts; this record is its input.
 
 ### DR-0017 regeneration (#140)
 

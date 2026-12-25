@@ -47,9 +47,11 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   reference (#551); the campaign still needs those loads and a fleet run. The preceding stream's 45-corner pin and link
   campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  15 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 10 are `not-yet-measured`. T-15 moved
-  from `fail` to `not-yet-measured` when its column spread came inside the limit at TT on the strapped
-  stream (#609); its item 6 gap stays declared for the 45-corner column campaign (#541).
+  18 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 7 are `not-yet-measured`. T-02, T-03
+  and T-04 pass from the RTL round trips, the column's slot record (20 TX and 20 RX data wires)
+  and the clock-pair structure record (#660). T-15 moved from `fail` to `not-yet-measured` when
+  its column spread came inside the limit at TT on the strapped stream (#609); its item 6 gap
+  stays declared for the 45-corner column campaign (#541).
 
 Both promoted pads have pre-layout channel simulations over CH-3MM-RC at
 nominal R/C and across the ±20 % spread. Column DRC reads `met`. The promoted layout meets T-22 and T-23 at their target limits.
@@ -90,7 +92,8 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
   sampling-margin confirmation (#194), which also needs T-21.
 - **Grade T-03 (wires per direction) in the item 8 report**, after #248. Done
   when `measurements/row-evidence.json` cites an RTL and a layout record for
-  N = 20 and the row no longer reads `not-yet-measured`. No issue yet.
+  N = 20 and the row no longer reads `not-yet-measured`. Done in #660, which
+  also graded T-02 and T-04.
 - **Pin the AIB 1.2 §3.3.1 shift pattern against the RTL** (#27), after #29.
 
 ## Later

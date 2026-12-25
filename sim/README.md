@@ -1001,7 +1001,24 @@ python3 -I sim/clock-path/gen_clock_path.py --check   # generated files fresh?
 cd sim/clock-path && klt sim request.json --dry-run   # 45 corners
 sim/clock-path/run_clock_path.sh                      # batch fleet; writes records/<UTC>/
                                                       # procedure: "Record harness" above
+python3 -I sim/clock-path/check_clk_pair.py --record sim/clock-path/clk_pair_structure.json
+                                                      # T-04 arrangement record: after any edit
+                                                      # to design/*_clk.spice or the clock decks
+python3 -I sim/clock-path/check_clk_pair.py --check-record sim/clock-path/clk_pair_structure.json
+                                                      # what CI runs: fresh, verdict reproduces
 ```
+
+**T-04's arrangement record (the item 8 citation, #660).** `clock-path/clk_pair_structure.json`
+is what `measurements/row-evidence.json` cites for T-04, the `NETLIST` leg DR-0027 names.
+`check_clk_pair.py` asserts, in `design/aib_tx_clk.spice`, `design/aib_rx_clk.spice` and the three
+testbenches, that clk and clkb are each driven at the TX by their own driver, carried through the
+modeled channel to their own RX pin, and converted to single-ended at the RX. The record shows
+netlist connectivity on the modeled channel and measures nothing: no level, no bound and no
+corner, and nothing about a real die-to-die channel. It is not a `klt sim` record: `--record`
+rewrites it in place with the verdict and the sha256 of every input, and a failing arrangement
+writes a failing record, which fails the row. `--check-record` (stdlib-only, CI) fails when an
+input no longer hashes to its pin, when the input list is not what the checker reads, or when
+the verdict does not reproduce from the tree.
 
 **Status (2026-11-13): the 45-corner record exists.** Record `clock-path/records/20261113T095936Z/`
 (simulated, CH-3MM-RC, 45 corners, batch backend, 15 jobs of 3 corners; job ids in the record's
