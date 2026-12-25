@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "kind": "io_column_slots",
+  "record": "io-column-slots-layout-measured",
+  "basis": "layout-measured: the TM1lbl slot labels of the committed column stream, read by layout/check_io_column.py; pre-extraction. The record says which wire each of the 24 slots of each column carries and nothing more: DRC and LVS of this stream are graded in their own records (layout/records/, layout/lvs/)",
+  "scope": "CH (the channel the die provides: 20 TX + 20 RX data wires in one balanced column); TC covers whatever subset the shuttle seat holds (DR-0003)",
+  "stream": {
+    "path": "layout/aib_io_column.gds",
+    "scope": "repo",
+    "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
+  },
+  "tool": {
+    "script": "layout/check_io_column.py",
+    "klt_version": "0.10.0",
+    "klayout_version": "0.30.14"
+  },
+  "columns": {
+    "aib_io_column_tx": {
+      "order": [
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "CLK",
+        "CLKB",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "SP0",
+        "SP1"
+      ],
+      "slots": 24,
+      "data": 20,
+      "clock": 2,
+      "spare": 2,
+      "status": "pass"
+    },
+    "aib_io_column_rx": {
+      "order": [
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "CLK",
+        "CLKB",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "SP0",
+        "SP1"
+      ],
+      "slots": 24,
+      "data": 20,
+      "clock": 2,
+      "spare": 2,
+      "status": "pass"
+    }
+  },
+  "status": "pass"
+}

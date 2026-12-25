@@ -515,8 +515,14 @@ how 13 rows — three of them recorded failures — read `not-yet-measured` here
 while already being cited for item 5 and item 6 (issue #230). The map may still
 carry extra entries the manifest does not cite; the check is one-directional.
 
-**Item 8 reads `unmet` / `check_failed`.** The aggregate records 15 passes,
-5 failures and 10 `not-yet-measured` rows. T-19 fails on the adopted receiver
+**Item 8 reads `unmet` / `check_failed`.** The aggregate records 18 passes,
+5 failures and 7 `not-yet-measured` rows. T-02 (RTL, `fv_datapath_n20.json`), T-03 (RTL and the
+layout slot record `layout/stats/io_column_slots.json`: 20 TX and 20 RX data wires in each) and
+T-04 (the netlist structure record `sim/clock-path/clk_pair_structure.json`, which shows
+connectivity on the modeled channel and measures nothing) pass from records the manifest does
+not cite under items 5 or 6; `check_io_column.py --check-record` and
+`check_clk_pair.py --check-record` in `scripts/ci/check_local.sh` keep those two records bound to
+the stream and netlists they were written from (#660). T-19 fails on the adopted receiver
 (`sim/mc/records/20261123T094302Z-t19/`). T-09 exceeds the peak limit in the direct-drive L2
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
 duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
