@@ -1,0 +1,365 @@
+{
+  "record": "clock-path",
+  "utc_stamp": "20261212T232548Z",
+  "kind": "simulated",
+  "family": "l1",
+  "claim_scope": "TC (L1 on-die RC loopback model: chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load, nominal and independent +-20 % kr_l1/kc_l1; never a CH claim); stimulus is an ideal 50 % complementary 500 MHz clock",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "klt_exit_code": 0,
+  "corners": 225,
+  "rows": {
+    "T-02": {
+      "verdict": "reported",
+      "pass": 900,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    },
+    "T-04": {
+      "verdict": "reported",
+      "pass": 1125,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    },
+    "T-17": {
+      "verdict": "pass",
+      "pass": 1350,
+      "fail": 0,
+      "error": 0,
+      "binding": {
+        "corner": "mos_sf/1.080V/-40C/kc_l1=0.8,kr_l1=1.2",
+        "measurement": "t17_dcd_c",
+        "value": -0.00525505,
+        "why": "smallest margin"
+      }
+    }
+  },
+  "param_groups": {
+    "kc_l1=0.8,kr_l1=0.8": {
+      "corners": 45,
+      "rows": {
+        "T-02": {
+          "verdict": "reported",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-04": {
+          "verdict": "reported",
+          "pass": 225,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-17": {
+          "verdict": "pass",
+          "pass": 270,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_sf/1.080V/-40C/kc_l1=0.8,kr_l1=0.8",
+            "measurement": "t17_dcd_c",
+            "value": -0.00520544,
+            "why": "smallest margin"
+          }
+        }
+      }
+    },
+    "kc_l1=0.8,kr_l1=1.2": {
+      "corners": 45,
+      "rows": {
+        "T-02": {
+          "verdict": "reported",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-04": {
+          "verdict": "reported",
+          "pass": 225,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-17": {
+          "verdict": "pass",
+          "pass": 270,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_sf/1.080V/-40C/kc_l1=0.8,kr_l1=1.2",
+            "measurement": "t17_dcd_c",
+            "value": -0.00525505,
+            "why": "smallest margin"
+          }
+        }
+      }
+    },
+    "kc_l1=1,kr_l1=1": {
+      "corners": 45,
+      "rows": {
+        "T-02": {
+          "verdict": "reported",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-04": {
+          "verdict": "reported",
+          "pass": 225,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-17": {
+          "verdict": "pass",
+          "pass": 270,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ff/1.080V/-40C/kc_l1=1,kr_l1=1",
+            "measurement": "t17_dcd_c",
+            "value": -0.00415536,
+            "why": "smallest margin"
+          }
+        }
+      }
+    },
+    "kc_l1=1.2,kr_l1=0.8": {
+      "corners": 45,
+      "rows": {
+        "T-02": {
+          "verdict": "reported",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-04": {
+          "verdict": "reported",
+          "pass": 225,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-17": {
+          "verdict": "pass",
+          "pass": 270,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.320V/125C/kc_l1=1.2,kr_l1=0.8",
+            "measurement": "t17_dcd_c",
+            "value": 0.00434999,
+            "why": "smallest margin"
+          }
+        }
+      }
+    },
+    "kc_l1=1.2,kr_l1=1.2": {
+      "corners": 45,
+      "rows": {
+        "T-02": {
+          "verdict": "reported",
+          "pass": 180,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-04": {
+          "verdict": "reported",
+          "pass": 225,
+          "fail": 0,
+          "error": 0,
+          "binding": null
+        },
+        "T-17": {
+          "verdict": "pass",
+          "pass": 270,
+          "fail": 0,
+          "error": 0,
+          "binding": {
+            "corner": "mos_ss/1.320V/125C/kc_l1=1.2,kr_l1=1.2",
+            "measurement": "t17_dcd_c",
+            "value": 0.00433072,
+            "why": "smallest margin"
+          }
+        }
+      }
+    }
+  },
+  "report_only_ranges": {
+    "t02_cf_dr": {
+      "spec_row": "T-02",
+      "min": [
+        5.06788e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C/params:kc_l1=1.2,kr_l1=0.8"
+      ],
+      "max": [
+        6.10136e-10,
+        "mos_fs/vdd_rx=1.080_vdd_tx=1.080V/125C/params:kc_l1=1.2,kr_l1=1.2"
+      ]
+    },
+    "t02_cr_df": {
+      "spec_row": "T-02",
+      "min": [
+        6.07749e-10,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C/params:kc_l1=1.2,kr_l1=1.2"
+      ],
+      "max": [
+        1.21082e-09,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C/params:kc_l1=0.8,kr_l1=0.8"
+      ]
+    },
+    "t02_df_cf": {
+      "spec_row": "T-02",
+      "min": [
+        -2.27946e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C/params:kc_l1=0.8,kr_l1=0.8"
+      ],
+      "max": [
+        3.77753e-10,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C/params:kc_l1=1.2,kr_l1=1.2"
+      ]
+    },
+    "t02_dr_cr": {
+      "spec_row": "T-02",
+      "min": [
+        3.97474e-10,
+        "mos_fs/vdd_rx=1.080_vdd_tx=1.080V/125C/params:kc_l1=1.2,kr_l1=1.2"
+      ],
+      "max": [
+        5.07113e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C/params:kc_l1=1.2,kr_l1=1.2"
+      ]
+    },
+    "t04_latency_s": {
+      "spec_row": "T-04",
+      "min": [
+        1.71045e-10,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C/params:kc_l1=0.8,kr_l1=0.8"
+      ],
+      "max": [
+        4.23195e-10,
+        "mos_ss/vdd_rx=1.080_vdd_tx=1.080V/-40C/params:kc_l1=1.2,kr_l1=1.2"
+      ]
+    },
+    "t04_xlevel_out_f_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.459136,
+        "mos_sf/vdd_rx=1.320_vdd_tx=1.320V/-40C/params:kc_l1=0.8,kr_l1=1.2"
+      ],
+      "max": [
+        -0.0758694,
+        "mos_fs/vdd_rx=1.320_vdd_tx=1.320V/27C/params:kc_l1=0.8,kr_l1=1.2"
+      ]
+    },
+    "t04_xlevel_out_r_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.459136,
+        "mos_sf/vdd_rx=1.320_vdd_tx=1.320V/-40C/params:kc_l1=0.8,kr_l1=1.2"
+      ],
+      "max": [
+        -0.0758695,
+        "mos_fs/vdd_rx=1.320_vdd_tx=1.320V/27C/params:kc_l1=0.8,kr_l1=1.2"
+      ]
+    },
+    "t04_xlevel_pin_f_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.0421472,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C/params:kc_l1=0.8,kr_l1=0.8"
+      ],
+      "max": [
+        0.0311882,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C/params:kc_l1=1.2,kr_l1=0.8"
+      ]
+    },
+    "t04_xlevel_pin_r_v": {
+      "spec_row": "T-04",
+      "min": [
+        -0.0421472,
+        "mos_ff/vdd_rx=1.320_vdd_tx=1.320V/-40C/params:kc_l1=0.8,kr_l1=0.8"
+      ],
+      "max": [
+        0.0311882,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C/params:kc_l1=1.2,kr_l1=0.8"
+      ]
+    },
+    "t17_hi_c": {
+      "spec_row": "T-17",
+      "min": [
+        9.8949e-10,
+        "mos_sf/vdd_rx=1.080_vdd_tx=1.080V/-40C/params:kc_l1=0.8,kr_l1=1.2"
+      ],
+      "max": [
+        1.0087e-09,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C/params:kc_l1=1.2,kr_l1=0.8"
+      ]
+    },
+    "t17_hi_cb": {
+      "spec_row": "T-17",
+      "min": [
+        9.8949e-10,
+        "mos_sf/vdd_rx=1.080_vdd_tx=1.080V/-40C/params:kc_l1=0.8,kr_l1=1.2"
+      ],
+      "max": [
+        1.0087e-09,
+        "mos_ss/vdd_rx=1.320_vdd_tx=1.320V/125C/params:kc_l1=1.2,kr_l1=0.8"
+      ]
+    },
+    "t17_per_c": {
+      "spec_row": "T-17",
+      "min": [
+        2e-09,
+        "mos_ff/vdd_rx=1.080_vdd_tx=1.080V/-40C/params:kc_l1=0.8,kr_l1=0.8"
+      ],
+      "max": [
+        2e-09,
+        "mos_tt/vdd_rx=1.320_vdd_tx=1.320V/27C/params:kc_l1=1.2,kr_l1=1.2"
+      ]
+    },
+    "t17_per_cb": {
+      "spec_row": "T-17",
+      "min": [
+        2e-09,
+        "mos_ff/vdd_rx=1.080_vdd_tx=1.080V/-40C/params:kc_l1=0.8,kr_l1=0.8"
+      ],
+      "max": [
+        2e-09,
+        "mos_tt/vdd_rx=1.320_vdd_tx=1.320V/27C/params:kc_l1=1.2,kr_l1=1.2"
+      ]
+    }
+  },
+  "load_assumptions": "Declared L1 on-die RC model (spec/test-configuration.md, DR-0009): 3 mm CH-3MM-RC ladder with route inductance removed (l_mm=0), cfar=0 so the physical aib_pad_esd and aib_rx_clk cells load each far end, swept at nominal (1.0, 1.0) and all four independent +-20 % (kr_l1, kc_l1) box corners. The physical TopMetal2 route is not yet drawn or extracted (#182); on silicon T-17 in L1 is observed indirectly through shmoo asymmetry rather than directly probed at the TX pad.",
+  "t04_bound": "none: spec/target-spec.md T-04 states no numeric crossing bound; crossing level and latency are reported",
+  "t02_bound": "none: SIM half reports data-to-clock edge times; the capture aperture (T-19) and margin (T-20) are not graded here",
+  "batch_job_ids": [
+    "klt-sim-eb042e44a71d",
+    "klt-sim-d48f20ef467d",
+    "klt-sim-057e9630d6b0",
+    "klt-sim-d9f233e930bb",
+    "klt-sim-121344b7d919",
+    "klt-sim-bf2591ba851f",
+    "klt-sim-9b55019d9c12",
+    "klt-sim-cd0bd7c5166f",
+    "klt-sim-5b3c8e7e56a2",
+    "klt-sim-c00d43a11085",
+    "klt-sim-76441ff15780",
+    "klt-sim-f39c836a98dd",
+    "klt-sim-5718726afa35",
+    "klt-sim-b784f3c569d9",
+    "klt-sim-17e7bf89a4e9"
+  ],
+  "runner_klt_version": [
+    "0.10.0"
+  ]
+}

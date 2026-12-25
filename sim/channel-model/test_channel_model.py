@@ -43,7 +43,7 @@ sys.path.insert(0, str(HERE))
 import gen_channel_model as gen  # noqa: E402
 
 SPEC_CIR = gen.HERE.parent.parent / "spec" / "channel" / "channel_rc.cir"
-POST = gen.HERE.parent / "channel-eye" / "channel_eye_post.py"
+POST = gen.HERE.parent / "harness" / "row_summary.py"
 
 
 # --- parsing the netlist under test -------------------------------------------

@@ -15,7 +15,7 @@ define a receiver capture aperture.
 
 Adopt the AIB 1.2 skew, duty-cycle and eye numbers as the target, in UI, and add
 the rows AIB 1.2 does not give: a receiver capture aperture (T-19, 0.15 UI) and a
-sampling-margin row (T-20, ≥ 0.10 UI) closed by the allocation in
+sampling-margin row (T-20, ≥ 0.10 UI) with the allocation in
 `target-spec.md` ("Timing budget"):
 0.40 − 0.15 − 0.03 − 0.0625 − 0.05 = 0.1075 UI, which is 7.5 ps over the target
 margin at 1 Gb/s. The allocation is a proposal whose lines are each a verified row;
@@ -38,6 +38,11 @@ specifies, from the centre of the eye (§4.1, bullet list). They are statistical
 
 ## Consequences
 
-The budget leaves 7.5 ps of slack at 1 Gb/s. The sibling DLL's draft
-spacing error alone consumes about 40 ps of it (dll-interface.md, D-5): the budget
+Charging T-16 once leaves 7.5 ps of slack at 1 Gb/s. Opposite signed offsets
+at the two DDR boundaries can charge 2B = 0.06 UI, leaving 0.0775 UI against
+the 0.10 UI target. T-20 closure depends on joint lane and edge timing.
+[DR-0019 common-window accounting](0019-skew-definition-for-14-sigma-peak-to-peak.md#request-limits-and-timing-budget)
+
+Under the original allocation, the sibling DLL's draft
+spacing error alone consumes about 40 ps (dll-interface.md, D-5): the budget
 does not close with the sibling's current draft, and the finding is filed there.

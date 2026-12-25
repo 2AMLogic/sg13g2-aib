@@ -11,7 +11,7 @@
         "path": "signoff/attest/item1-digital.inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:a519cbeabfafcd2f4189ae6f7454276b861fd29dcb2bc02c5225b9ae72be309e"
+      "content_hash": "sha256:d08b606d97bc5a425ae04c1ff572c08e5600f68f4c777240afc92492c339579d"
     }
   }
 }

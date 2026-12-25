@@ -1,0 +1,21 @@
+* tb_ch_landing.cir -- CH-3MM-RC at the DR-0034 grid's physical receiver connection, with the
+* receiver pad landing's capacitance as its own top-level parameter (issue #522: T-12's 0.1 pF
+* far-end load against T-24's 100 fF target, reconciled at an estimated 108.9 fF pin total).
+* `link` is sim/harness/channel_link.inc's ch_device_load=1 branch, card for card -- that file
+* is in the cited grids' netlist closures and is not edited -- plus one linear capacitor at
+* the far pin, Cland rxp gnd {ch_landing_c}. ch_landing_c=0 is the grid's deck. The landing
+* sits beside the cells' own nonlinear load: it is folded into neither existing fixture (the
+* declared 100 fF total with the receiver sensing a copy, nor the cells alone at cfar=0).
+* ch_kr and ch_kc scale the line as in tb_ch_spread.cir. request_t16_landing.json runs the
+* T-16 grid's binding corner with the three of them zipped by index.
+.include ../../spec/channel/channel_rc.cir
+.include ../../design/aib_tx_data.spice
+.include ../../design/aib_rx_data.spice
+.include ../../design/aib_rx_inv.spice
+.include ../../design/aib_pad_esd.spice
+.param ch_kr=1 ch_kc=1 ch_landing_c=0
+.subckt link txp rxp gnd
+Xch txp rxp gnd chan_rlc len_mm=3 kr={ch_kr} kc={ch_kc} cfar=0
+Cland rxp gnd {ch_landing_c}
+.ends link
+.include tb_body.inc

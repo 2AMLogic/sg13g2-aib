@@ -3,10 +3,11 @@
 An AIB Gen1-class die-to-die parallel I/O channel on IHP SG13G2, built to a
 ratified spec with every claim traced to a recorded result.
 
-Status as of 2026-11-15, `main` @ `432a578`.
+Planning snapshot of 2026-12-05. Signoff evidence below reviewed on
+2026-12-12 against `main` at `fbfe06f`.
 
 The verdict of record is [`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)
-(grader pinned at 0.9.0 in `signoff/KLT_VERSION`); the per-row table is
+(grader pinned in `signoff/KLT_VERSION`); the per-row table is
 [`measurements/characterization-report.md`](measurements/characterization-report.md).
 [`WORK_PLAN.md`](WORK_PLAN.md) is a generated snapshot of tracker labels; this
 file is the reasoned sequence. The checklist in tracking issue #3 predates
@@ -14,37 +15,44 @@ the signoff record.
 
 ## Where it stands
 
-**T1 signoff record: 16 of 22 rows `met`, 1 `not_applicable`, 5 `unmet`.**
+**16 of 22 T1 rows meet signoff, five are unmet and one is inapplicable.**
 
-Items 1 to 4 (design sources, layout, DRC, LVS) and 9 to 11 (testbenches,
-hygiene, power delivery) read `met` in both partitions, as do `5.digital` and
-`7.digital`; `6.digital` is `not_applicable`. The unmet rows are `5.analog`,
-`6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
-`signoff/README.md`):
+Both partitions meet items 1–4 and 9–11. Digital also meets items 5 and 7,
+and digital item 6 is inapplicable. The PDK runset matched all 96 physical
+pad diodes on the redrawn column. The remaining rows are recorded below.
+[Signoff record](signoff/block-manifest.signoff.json)
 
-- **Item 5 / analog.** Of 18 declared rows, fourteen are cited and pass over
-  PVT-FULL: T-01, T-06 to T-09, T-11, T-12, T-15 to T-18, T-24, T-26,
-  T-28. T-12 is cited from the channel-model conformance record
-  (`sim/channel-model/`, #384; DR-0029, proposed) and covers the netlist
-  against its declared table, not the table against silicon. The four
-  declared gaps keep the item `unmet` / `partial_coverage`: T-20, T-21, T-25,
-  T-29 as open work (#194, #195, #196, #176). DR-0026 removed T-02 and T-04, and DR-0028 removes T-05: the
-  operator ruled on 2026-11-18 that the ungraded SIM leg leaves the row set,
-  its measured load and delay staying reported inputs to T-20 and T-13.
-- **Item 6 / analog.** T-15, T-16 (2026-11-20 re-run, #385) and T-19 pass their
-  sigma gates (`sim/mc/README.md`); T-10 is recorded and fails (#386 tracks its
-  re-run on the current cells); T-13 and T-14 have no campaign on `main` (#136).
-- **Item 7 / analog.** The four I/O cells extract cleanly, but nothing is
-  graded: `klt pex` cannot yet simulate an sg13g2 extraction
-  ([klayout-tools#5491](https://github.com/2AMLogic/klayout-tools/issues/5491)).
-  No spec row has been measured post-layout.
+- **Item 5 / analog.** Twelve of 18 rows are covered. The six declared gaps
+  are T-09, T-17, T-20, T-21, T-24 and T-29. DR-0034 gave the pad a conducting secondary clamp:
+  T-25's 0.5 A transient passes its receiver-isolation screen, and T-16's
+  physical-receiver and declared 100 fF spread fixtures both pass. Item 5 cites
+  the declared-load spread for T-16 and the nominal and spread sampled-bit
+  records for T-01 (#564). T-09 and T-17 retain test-configuration gaps.
+  T-24 has passing data RX schematic readings (86.57 fF worst case) and awaits the clock-pin sweep. T-20, T-21
+  and T-29 remain open in #194, #195 and #446. T-12 verifies the channel
+  netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
+  removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
+  delay measurements remain inputs to T-20 and T-13.
+- **Item 6 / analog.** T-10 passes and T-19 fails on the #398 data receiver.
+  T-13 and T-14 fail their pooled gates. On both promoted pads, the T-15 and T-16
+  controls missed 500 fF at `rxi`. The December 5 10:32Z controls detected
+  1.5 pF at `rxp` (DR-0035). T-16 misses its per-corner 7σ gate at two of
+  45 corners (DR-0037), with MOS mismatch alone and with poly-resistor mismatch
+  beside the MOS (#524, records of 2026-12-24). T-15 passes the pair gate under
+  both. Its gaps include diode mismatch (#524, also applies to T-16), extracted
+  column skew (#541), and
+  off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
+- **Item 7 / analog.** Four extraction reports bind the redrawn stream. The curated
+  extractor omits the ESD primitives. The T-24 pin benches define their substrate
+  reference (#551); the campaign still needs those loads and a fleet run. The preceding stream's 45-corner pin and link
+  campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  19 pass, 1 fails (T-10) and 10 are `not-yet-measured`.
+  15 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 10 are `not-yet-measured`. T-15 moved
+  from `fail` to `not-yet-measured` when its column spread came inside the limit at TT on the strapped
+  stream (#609); its item 6 gap stays declared for the 45-corner column campaign (#541).
 
-On the README's maturity ladder: I/O cells simulated across PVT, channel
-simulated end to end over CH-3MM-RC (with the ±20 % R/C spread run of #252),
-I/O column drawn with DRC and LVS `met`. Post-layout re-verification is the
-first rung not reached.
+Both promoted pads have pre-layout channel simulations over CH-3MM-RC at
+nominal R/C and across the ±20 % spread. Column DRC reads `met`. The promoted layout meets T-22 and T-23 at their target limits.
 
 ## Now
 
@@ -87,10 +95,14 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
 
 ## Later
 
-- **Post-layout delta for item 7 / analog** (#226): the 45-corner campaign
-  is committed and waits on klayout-tools#5491; the multi-top capability the
-  graded run needs is klayout-tools#5494. Question: does the
-  extracted netlist hold the pre-layout margins, T-16 and T-19 above all?
+- **Post-layout T-01** (#577): with both ends of the link extracted, the data
+  receiver closes the DOUT sampling eye at `mos_ss/1.080V/-40C`. Question: which
+  cell's parasitics do it, the receiver's input behind the ESD resistor, its
+  output, or the forwarded clock's timing?
+- **Post-layout T-24** (#551): T-24's `PEX` benches now pin the substrate
+  reference; the 45-corner re-run with them is open, and its verdict also rests
+  on the ESD loads the curated extractor omits. (T-08 post-layout closed in
+  #552 / DR-0040.)
 - **Post-layout legs of T-13 and T-14, and the T-30 signoff row**, after
   item 7 / analog. Question: what does the pre-layout campaign (#136) show?
 - **A `consumes:` edge to the SG13G2 DLL canary.** Question: does the
@@ -110,19 +122,17 @@ Waiting on a maintainer decision:
 - **#107** rewrites the T-05 shift redundancy and conflicts with `main`; a
   triage note on #29 says a later merged change may have superseded it.
 - **Spec questions**: T-21 placement-error allocation (#9); the T-21 SIM
-  half, which this repo cannot close without designing a DLL (#195); the
-  T-24/T-25 pad-diode trade that gates the ESD transient (#196); T-12's disposition
-  (DR-0029, proposed) awaits ratification.
+  half, which this repo cannot close without designing a DLL (#195); T-12's disposition
+  (DR-0029, proposed) awaits ratification. The T-24/T-25 pad-diode trade that
+  once gated the ESD transient was ruled (q210, q314) and is carried by the
+  proposed DR-0031 and DR-0034 (#196).
 - **Proposed removals** awaiting a decision: #213, #220, #241, #245, #261,
   #285. New `loom:hermit` proposals land between stamps; the live set is the
   tracker's open `loom:operator` queue, not this list.
 
-Waiting on an upstream tool fix: klayout-tools#5491, for item 7 / analog
-(#226).
-
-Item 5 / analog stays `unmet` with four declared gaps. The spec questions
-above hold T-21 and T-25. Items 6 and 8 cannot read `met` while
-T-10 fails and T-13 / T-14 have no campaign; the spec is not relaxed for that.
+Item 5 / analog stays `unmet` on its six declared gaps. The spec questions
+above hold T-21. The failing T-13, T-14, T-16 and T-19 statistical
+measurements and the remaining coverage gaps keep items 6 and 8 open.
 
 ## Not planned
 

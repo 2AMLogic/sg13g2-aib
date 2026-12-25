@@ -119,25 +119,26 @@
   },
   "analysis": {
     "kind": "tran",
-    "args": "2p 141n 0 5p"
+    "args": "2p 141n 0 5p",
+    "linearize": true
   },
   "measurements": [
     {
       "spec_row": "T-01",
       "unit": "count",
-      "expr": "mean(abs((v(douta)-0.5*v(vdd_arx) gt 0)[1,length(time)-1]-(v(douta)-0.5*v(vdd_arx) gt 0)[0,length(time)-2])*(time[1,length(time)-1] ge 14e-9)*(time[1,length(time)-1] lt 141e-9))*(length(time)-1)",
+      "expr": "mean(abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-(tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[0,length(tran1.time)-2])*(tran1.time[1,length(tran1.time)-1] ge 16e-9)*(tran1.time[1,length(tran1.time)-1] lt 135e-9))*(length(tran1.time)-1)",
       "name": "t01_dout_edges_a"
     },
     {
       "spec_row": "T-01",
       "unit": "count",
-      "expr": "mean(abs((v(doutb)-0.5*v(vdd_brx) gt 0)[1,length(time)-1]-(v(doutb)-0.5*v(vdd_brx) gt 0)[0,length(time)-2])*(time[1,length(time)-1] ge 14e-9)*(time[1,length(time)-1] lt 141e-9))*(length(time)-1)",
+      "expr": "mean(abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-(tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[0,length(tran1.time)-2])*(tran1.time[1,length(tran1.time)-1] ge 16e-9)*(tran1.time[1,length(tran1.time)-1] lt 135e-9))*(length(tran1.time)-1)",
       "name": "t01_dout_edges_b"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
-      "expr": "(vecmax(v(rxa))-vecmax(v(vdd_arx)))/vecmax(v(vdd_arx))",
+      "expr": "(vecmax(tran1.v(rxa))-vecmax(tran1.v(vdd_arx)))/vecmax(tran1.v(vdd_arx))",
       "limits": {
         "max": 0.25
       },
@@ -146,7 +147,7 @@
     {
       "unit": "ratio",
       "spec_row": "T-09",
-      "expr": "(0-vecmin(v(rxa)))/vecmax(v(vdd_arx))",
+      "expr": "(0-vecmin(tran1.v(rxa)))/vecmax(tran1.v(vdd_arx))",
       "limits": {
         "max": 0.25
       },
@@ -155,25 +156,25 @@
     {
       "unit": "s",
       "spec_row": "T-09",
-      "spice": ".meas tran t09_dwell_over_a INTEG par('u(v(rxa)-1.25*v(vdd_arx))') FROM=14n TO=141n",
+      "expr": "(vecmax(sortorder((((v(rxa)-1.25*v(vdd_arx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((v(rxa)-1.25*v(vdd_arx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((v(rxa)-1.25*v(vdd_arx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((v(rxa)-1.25*v(vdd_arx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
       "limits": {
         "max": 4e-10
       },
-      "name": "t09_dwell_over_a"
+      "name": "t09_longest_over_a"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
-      "spice": ".meas tran t09_dwell_under_a INTEG par('u(-0.25*v(vdd_arx)-v(rxa))') FROM=14n TO=141n",
+      "expr": "(vecmax(sortorder((((-0.25*v(vdd_arx)-v(rxa)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((-0.25*v(vdd_arx)-v(rxa)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((-0.25*v(vdd_arx)-v(rxa)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((-0.25*v(vdd_arx)-v(rxa)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
       "limits": {
         "max": 4e-10
       },
-      "name": "t09_dwell_under_a"
+      "name": "t09_longest_under_a"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
-      "expr": "(vecmax(v(rxb))-vecmax(v(vdd_brx)))/vecmax(v(vdd_brx))",
+      "expr": "(vecmax(tran1.v(rxb))-vecmax(tran1.v(vdd_brx)))/vecmax(tran1.v(vdd_brx))",
       "limits": {
         "max": 0.25
       },
@@ -182,7 +183,7 @@
     {
       "unit": "ratio",
       "spec_row": "T-09",
-      "expr": "(0-vecmin(v(rxb)))/vecmax(v(vdd_brx))",
+      "expr": "(0-vecmin(tran1.v(rxb)))/vecmax(tran1.v(vdd_brx))",
       "limits": {
         "max": 0.25
       },
@@ -191,25 +192,25 @@
     {
       "unit": "s",
       "spec_row": "T-09",
-      "spice": ".meas tran t09_dwell_over_b INTEG par('u(v(rxb)-1.25*v(vdd_brx))') FROM=14n TO=141n",
+      "expr": "(vecmax(sortorder((((v(rxb)-1.25*v(vdd_brx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((v(rxb)-1.25*v(vdd_brx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((v(rxb)-1.25*v(vdd_brx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((v(rxb)-1.25*v(vdd_brx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
       "limits": {
         "max": 4e-10
       },
-      "name": "t09_dwell_over_b"
+      "name": "t09_longest_over_b"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
-      "spice": ".meas tran t09_dwell_under_b INTEG par('u(-0.25*v(vdd_brx)-v(rxb))') FROM=14n TO=141n",
+      "expr": "(vecmax(sortorder((((-0.25*v(vdd_brx)-v(rxb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((-0.25*v(vdd_brx)-v(rxb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((-0.25*v(vdd_brx)-v(rxb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((-0.25*v(vdd_brx)-v(rxb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
       "limits": {
         "max": 4e-10
       },
-      "name": "t09_dwell_under_b"
+      "name": "t09_longest_under_b"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
-      "expr": "(vecmax(v(rxc))-vecmax(v(vdd_crx)))/vecmax(v(vdd_crx))",
+      "expr": "(vecmax(tran1.v(rxc))-vecmax(tran1.v(vdd_crx)))/vecmax(tran1.v(vdd_crx))",
       "limits": {
         "max": 0.25
       },
@@ -218,7 +219,7 @@
     {
       "unit": "ratio",
       "spec_row": "T-09",
-      "expr": "(0-vecmin(v(rxc)))/vecmax(v(vdd_crx))",
+      "expr": "(0-vecmin(tran1.v(rxc)))/vecmax(tran1.v(vdd_crx))",
       "limits": {
         "max": 0.25
       },
@@ -227,25 +228,25 @@
     {
       "unit": "s",
       "spec_row": "T-09",
-      "spice": ".meas tran t09_dwell_over_c INTEG par('u(v(rxc)-1.25*v(vdd_crx))') FROM=14n TO=141n",
+      "expr": "(vecmax(sortorder((((v(rxc)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((v(rxc)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((v(rxc)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((v(rxc)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
       "limits": {
         "max": 4e-10
       },
-      "name": "t09_dwell_over_c"
+      "name": "t09_longest_over_c"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
-      "spice": ".meas tran t09_dwell_under_c INTEG par('u(-0.25*v(vdd_crx)-v(rxc))') FROM=14n TO=141n",
+      "expr": "(vecmax(sortorder((((-0.25*v(vdd_crx)-v(rxc)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((-0.25*v(vdd_crx)-v(rxc)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((-0.25*v(vdd_crx)-v(rxc)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((-0.25*v(vdd_crx)-v(rxc)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
       "limits": {
         "max": 4e-10
       },
-      "name": "t09_dwell_under_c"
+      "name": "t09_longest_under_c"
     },
     {
       "unit": "ratio",
       "spec_row": "T-09",
-      "expr": "(vecmax(v(rxcb))-vecmax(v(vdd_crx)))/vecmax(v(vdd_crx))",
+      "expr": "(vecmax(tran1.v(rxcb))-vecmax(tran1.v(vdd_crx)))/vecmax(tran1.v(vdd_crx))",
       "limits": {
         "max": 0.25
       },
@@ -254,7 +255,7 @@
     {
       "unit": "ratio",
       "spec_row": "T-09",
-      "expr": "(0-vecmin(v(rxcb)))/vecmax(v(vdd_crx))",
+      "expr": "(0-vecmin(tran1.v(rxcb)))/vecmax(tran1.v(vdd_crx))",
       "limits": {
         "max": 0.25
       },
@@ -263,20 +264,20 @@
     {
       "unit": "s",
       "spec_row": "T-09",
-      "spice": ".meas tran t09_dwell_over_cb INTEG par('u(v(rxcb)-1.25*v(vdd_crx))') FROM=14n TO=141n",
+      "expr": "(vecmax(sortorder((((v(rxcb)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((v(rxcb)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((v(rxcb)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((v(rxcb)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
       "limits": {
         "max": 4e-10
       },
-      "name": "t09_dwell_over_cb"
+      "name": "t09_longest_over_cb"
     },
     {
       "unit": "s",
       "spec_row": "T-09",
-      "spice": ".meas tran t09_dwell_under_cb INTEG par('u(-0.25*v(vdd_crx)-v(rxcb))') FROM=14n TO=141n",
+      "expr": "(vecmax(sortorder((((-0.25*v(vdd_crx)-v(rxcb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((-0.25*v(vdd_crx)-v(rxcb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((-0.25*v(vdd_crx)-v(rxcb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((-0.25*v(vdd_crx)-v(rxcb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
       "limits": {
         "max": 4e-10
       },
-      "name": "t09_dwell_under_cb"
+      "name": "t09_longest_under_cb"
     },
     {
       "unit": "J",

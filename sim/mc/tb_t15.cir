@@ -6,9 +6,8 @@
 .include ../../design/aib_tx_data.spice
 .include ../../design/aib_rx_data.spice
 .include ../../design/aib_pad_esd.spice
-.subckt link txp rxp gnd
-Xch txp rxp gnd chan_rlc len_mm=3
-.ends link
+.param ch_kr=1 ch_kc=1 ch_device_load=1
+.include ../harness/channel_link.inc
 .include edge_lane.inc
 Vdd_atx vdd_atx 0 DC 1.2
 Vdd_arx vdd_arx 0 DC 1.2

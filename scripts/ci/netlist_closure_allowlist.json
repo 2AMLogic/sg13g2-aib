@@ -1,4 +1,82 @@
 {
   "description": "Known-stale netlist-closure members of cited sim records, each pending the re-run its reason names. Shrink-only: scripts/ci/check_netlist_closure.py fails on an entry that no longer mismatches, so an entry is dropped when its re-run lands, never edited to cover a new mismatch (#405).",
-  "entries": []
+  "entries": [
+    {
+      "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/clock-path/records/20261205T101615Z/report.json",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/dc-static/records/20261205T073331Z/report.json",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/mc/records/20261123T092848Z-t10/yield.json",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/mc/records/20261123T092848Z-t10/yield.json",
+      "member": "sim/mc/tb_t10_ctl.cir",
+      "sha256": "6de19551dce633d1a921765cd4502eebadf9d3fe09b1e6da122a79dd3d430df3",
+      "added": "2026-12-24",
+      "reason": "sim/mc/tb_t10_ctl.cir changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    },
+    {
+      "record": "sim/mc/records/20261123T094302Z-t19/yield.json",
+      "member": "design/aib_rx_data.spice",
+      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
+      "added": "2026-12-24",
+      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
+    }
+  ]
 }

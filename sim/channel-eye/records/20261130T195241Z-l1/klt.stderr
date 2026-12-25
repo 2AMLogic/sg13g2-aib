@@ -1,0 +1,109 @@
+klt sim: notice: splitting 135 units into 20 batch jobs of at most 7 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-c37637ce2e13 submitting to s3://<bucket>/jobs/klt-sim-c37637ce2e13
+klt: batch job klt-sim-710c71141af9 submitting to s3://<bucket>/jobs/klt-sim-710c71141af9
+klt: batch job klt-sim-b8252d018aa7 submitting to s3://<bucket>/jobs/klt-sim-b8252d018aa7
+klt: batch job klt-sim-cc91ddcbd290 submitting to s3://<bucket>/jobs/klt-sim-cc91ddcbd290
+klt: batch job klt-sim-b0c6cfbe5a21 submitting to s3://<bucket>/jobs/klt-sim-b0c6cfbe5a21
+klt: batch job klt-sim-7f4c5fe5993d submitting to s3://<bucket>/jobs/klt-sim-7f4c5fe5993d
+klt: batch job klt-sim-4a52fe612e65 submitting to s3://<bucket>/jobs/klt-sim-4a52fe612e65
+klt: batch job klt-sim-207906eaca93 submitting to s3://<bucket>/jobs/klt-sim-207906eaca93
+klt: batch job klt-sim-297a078004cd submitting to s3://<bucket>/jobs/klt-sim-297a078004cd
+klt: batch job klt-sim-fb6d114f4053 submitting to s3://<bucket>/jobs/klt-sim-fb6d114f4053
+klt: batch job klt-sim-f0ff67a89943 submitting to s3://<bucket>/jobs/klt-sim-f0ff67a89943
+klt: batch job klt-sim-b823417e7f80 submitting to s3://<bucket>/jobs/klt-sim-b823417e7f80
+klt: batch job klt-sim-25a8efc3e818 submitting to s3://<bucket>/jobs/klt-sim-25a8efc3e818
+klt: batch job klt-sim-ff3d943fa175 submitting to s3://<bucket>/jobs/klt-sim-ff3d943fa175
+klt: batch job klt-sim-040a7e15661f submitting to s3://<bucket>/jobs/klt-sim-040a7e15661f
+klt: batch job klt-sim-2a2afafd1a4a submitting to s3://<bucket>/jobs/klt-sim-2a2afafd1a4a
+klt: batch job klt-sim-27d3395b5f46 submitting to s3://<bucket>/jobs/klt-sim-27d3395b5f46
+klt: batch job klt-sim-0ddb651332d2 submitting to s3://<bucket>/jobs/klt-sim-0ddb651332d2
+klt: batch job klt-sim-7352a5bf8e0a submitting to s3://<bucket>/jobs/klt-sim-7352a5bf8e0a
+klt: batch job klt-sim-051af63a7c64 submitting to s3://<bucket>/jobs/klt-sim-051af63a7c64
+klt sim: batch job klt-sim-25a8efc3e818: submitted
+klt sim: shards 0/20 launched, 1 launching, 19 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-7f4c5fe5993d: submitted
+klt sim: batch job klt-sim-b0c6cfbe5a21: submitted
+klt sim: batch job klt-sim-b8252d018aa7: submitted
+klt sim: batch job klt-sim-cc91ddcbd290: submitted
+klt sim: batch job klt-sim-207906eaca93: submitted
+klt sim: batch job klt-sim-297a078004cd: submitted
+klt sim: batch job klt-sim-710c71141af9: submitted
+klt sim: batch job klt-sim-27d3395b5f46: submitted
+klt sim: batch job klt-sim-2a2afafd1a4a: submitted
+klt sim: batch job klt-sim-040a7e15661f: submitted
+klt sim: batch job klt-sim-f0ff67a89943: submitted
+klt sim: batch job klt-sim-25a8efc3e818 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-25a8efc3e818`
+klt sim: batch job klt-sim-b0c6cfbe5a21 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-b0c6cfbe5a21`
+klt sim: batch job klt-sim-7f4c5fe5993d launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-7f4c5fe5993d`
+klt sim: batch job klt-sim-cc91ddcbd290 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-cc91ddcbd290`
+klt sim: batch job klt-sim-c37637ce2e13: submitted
+klt sim: batch job klt-sim-207906eaca93 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-207906eaca93`
+klt sim: batch job klt-sim-710c71141af9 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-710c71141af9`
+klt sim: batch job klt-sim-297a078004cd launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-297a078004cd`
+klt sim: batch job klt-sim-25a8efc3e818: done
+klt sim: batch job klt-sim-b0c6cfbe5a21: done
+klt sim: batch job klt-sim-27d3395b5f46 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-27d3395b5f46`
+klt sim: batch job klt-sim-7f4c5fe5993d: done
+klt sim: batch job klt-sim-cc91ddcbd290: done
+klt sim: batch job klt-sim-ff3d943fa175: submitted
+klt sim: batch job klt-sim-051af63a7c64: submitted
+klt sim: batch job klt-sim-4a52fe612e65: submitted
+klt sim: batch job klt-sim-7352a5bf8e0a: submitted
+klt sim: batch job klt-sim-207906eaca93 state=no status.json yet elapsed=36s
+klt sim: batch job klt-sim-710c71141af9: running
+klt sim: batch job klt-sim-710c71141af9 state=running elapsed=30s
+klt sim: batch job klt-sim-0ddb651332d2: submitted
+klt sim: batch job klt-sim-297a078004cd: done
+klt sim: batch job klt-sim-27d3395b5f46: done
+klt sim: batch job klt-sim-fb6d114f4053: submitted
+klt sim: batch job klt-sim-b823417e7f80: submitted
+klt sim: shards 9/20 launched, 11 launching, 0 pending, 4 collected; launch rate 3.1/min, ETA 4m
+klt sim: batch job klt-sim-2a2afafd1a4a launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-2a2afafd1a4a`
+klt sim: batch job klt-sim-040a7e15661f launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-040a7e15661f`
+klt sim: batch job klt-sim-b8252d018aa7 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-b8252d018aa7`
+klt sim: batch job klt-sim-f0ff67a89943 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-f0ff67a89943`
+klt sim: batch job klt-sim-207906eaca93: done
+klt sim: batch job klt-sim-710c71141af9: done
+klt sim: batch job klt-sim-c37637ce2e13 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-c37637ce2e13`
+klt sim: batch job klt-sim-2a2afafd1a4a: running
+klt sim: batch job klt-sim-2a2afafd1a4a state=running elapsed=36s
+klt sim: batch job klt-sim-040a7e15661f: done
+klt sim: batch job klt-sim-b8252d018aa7: done
+klt sim: batch job klt-sim-f0ff67a89943: running
+klt sim: batch job klt-sim-f0ff67a89943 state=running elapsed=51s
+klt sim: batch job klt-sim-051af63a7c64 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-051af63a7c64`
+klt sim: batch job klt-sim-ff3d943fa175 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-ff3d943fa175`
+klt sim: batch job klt-sim-c37637ce2e13: done
+klt sim: batch job klt-sim-4a52fe612e65 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-4a52fe612e65`
+klt sim: batch job klt-sim-051af63a7c64: running
+klt sim: batch job klt-sim-051af63a7c64 state=running elapsed=14s
+klt sim: batch job klt-sim-ff3d943fa175: running
+klt sim: batch job klt-sim-2a2afafd1a4a: done
+klt sim: batch job klt-sim-ff3d943fa175 state=running elapsed=18s
+klt sim: batch job klt-sim-4a52fe612e65: running
+klt sim: batch job klt-sim-4a52fe612e65 state=running elapsed=11s
+klt sim: batch job klt-sim-f0ff67a89943: done
+klt sim: batch job klt-sim-051af63a7c64: done
+klt sim: batch job klt-sim-ff3d943fa175: done
+klt sim: batch job klt-sim-4a52fe612e65: done
+klt sim: batch job klt-sim-7352a5bf8e0a launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-7352a5bf8e0a`
+klt sim: batch job klt-sim-0ddb651332d2 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-0ddb651332d2`
+klt sim: batch job klt-sim-7352a5bf8e0a state=no status.json yet elapsed=4s
+klt sim: batch job klt-sim-0ddb651332d2 state=no status.json yet elapsed=4s
+klt sim: batch job klt-sim-fb6d114f4053 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-fb6d114f4053`
+klt sim: batch job klt-sim-fb6d114f4053 state=no status.json yet elapsed=2s
+klt sim: shards 20/20 launched, 0 launching, 0 pending, 16 collected; launch rate 4.0/min, ETA 0m
+klt sim: batch job klt-sim-b823417e7f80 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-b823417e7f80`
+klt sim: batch job klt-sim-b823417e7f80 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-7352a5bf8e0a: running
+klt sim: batch job klt-sim-7352a5bf8e0a state=running elapsed=36s
+klt sim: batch job klt-sim-0ddb651332d2: running
+klt sim: batch job klt-sim-0ddb651332d2 state=running elapsed=38s
+klt sim: batch job klt-sim-fb6d114f4053: running
+klt sim: batch job klt-sim-fb6d114f4053 state=running elapsed=33s
+klt sim: batch job klt-sim-b823417e7f80: running
+klt sim: batch job klt-sim-b823417e7f80 state=running elapsed=32s
+klt sim: batch job klt-sim-7352a5bf8e0a: done
+klt sim: batch job klt-sim-0ddb651332d2: done
+klt sim: batch job klt-sim-fb6d114f4053: done
+klt sim: batch job klt-sim-b823417e7f80: done

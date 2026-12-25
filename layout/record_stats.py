@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Write layout/stats/*.json: `klt stats` of the unit cells and the abutted pair, and the
-T-22 / T-23 summary derived from them (layout-measured, pre-extraction).
+"""Write layout/stats/t22-t23.json: the T-22 / T-23 summary derived from the `klt stats`
+bounding boxes of the unit cells and the abutted pair (layout-measured, pre-extraction).
 
 From the repo root, with the pinned klt (signoff/KLT_VERSION):
     python3 -I layout/record_stats.py
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -18,29 +19,21 @@ T22_TARGET_UM, T23_LIMIT_UM2 = 55.0, 5500.0
 def klt_stats(cell, version):
     out = subprocess.run(
         ["uvx", "--from", f"klayout-tools=={version}", "klt", "stats", GDS, "--top", cell,
-         "--per-layer", "--format", "json"], check=True, capture_output=True, text=True).stdout
+         "--format", "json"], check=True, capture_output=True, text=True).stdout
     return json.loads(out)
 
 
 def main():
     version = open("signoff/KLT_VERSION").read().strip()
     os.makedirs("layout/stats", exist_ok=True)
-    stats = {}
-    for cell in CELLS:
-        stats[cell] = klt_stats(cell, version)
-        # The stream path is the only host-dependent field; keep the repo-relative one.
-        stats[cell]["file"] = GDS
-        with open(f"layout/stats/{cell}.stats.json", "w") as f:
-            json.dump(stats[cell], f, indent=2, sort_keys=True)
-            f.write("\n")
-    def bbox(cell):
-        b = stats[cell]["bbox_um"]
-        return b["width"] if isinstance(b, dict) else None
+    stats = {cell: klt_stats(cell, version) for cell in CELLS}
     summary = {"record": "t22-t23-layout-measured", "klt_version": version, "stream": GDS,
                "basis": "layout-measured: klt stats bounding box of the drawn cell, pad included; "
                         "pre-extraction, so no extracted device or parasitic area is in these numbers. "
                         "DRC and LVS of this stream are graded in their own records (layout/records/, "
                         "layout/lvs/); this record neither runs nor reports them", "cells": {}}
+    with open(GDS, "rb") as stream:
+        summary["stream_sha256"] = hashlib.sha256(stream.read()).hexdigest()
     for cell in CELLS:
         b = stats[cell]["bbox_um"]
         w, h = (b["width"], b["height"]) if isinstance(b, dict) else (b[2] - b[0], b[3] - b[1])

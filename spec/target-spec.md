@@ -35,27 +35,36 @@ are reported as mean, sigma and the tail used, not as a single corner value.
 
 | ID | Parameter | Target | Fallback | Stretch | Verification | PVT | AIB 1.2 basis | Scope |
 |---|---|---|---|---|---|---|---|---|
-| T-01 | Rate per wire (DDR) | 1 Gb/s (500 MHz forwarded clock; UI 1000 ps) | 500 Mb/s (250 MHz; UI 2000 ps) | 2 Gb/s (1 GHz; UI 500 ps) | `SIM`: eye at far-end RX over the channel model meets T-14 at the rate; `MEAS` (TC) later | PVT-FULL | §1.3.1.2, Table 2: AIB 1.2 sets a *minimum* operating data rate of no more than 2 Gb/s for the DDR configuration and no maximum; it does not define 1 Gb/s as a rate. The target and fallback are this repo's choice (DR-0002) | CH + TC (BOTH) |
+| T-01 | Rate per wire (DDR) | **1 Gb/s per wire** (500 MHz forwarded clock; UI 1000 ps) | 500 Mb/s (250 MHz; UI 2000 ps) | **2 Gb/s per wire** (1 GHz; UI 500 ps): a stretch goal, not a recorded result | `SIM`: eye at far-end RX over the channel model meets T-14 at the rate; `MEAS` (TC) later | PVT-FULL | §1.3.1.2, Table 2: AIB 1.2 sets a *minimum* operating data rate of no more than 2 Gb/s for the DDR configuration and no maximum; it does not define 1 Gb/s as a rate. The target and fallback are this repo's choice (DR-0002) | CH + TC (BOTH) |
 | T-02 | Data exchange format | DDR (data on both clock edges); SDR path present as a test mode | DDR only | — | `RTL` for the format; no `SIM` leg. The DDR timing is graded by T-16, T-19 and T-20, which carry the numbers, and the clock-path `t02_*` edge-separation measurements are reported inputs to those rows (DR-0022, DR-0026) | PVT-FULL | §2.1.3.1–2.1.3.2, Figures 16–17 | BOTH |
 | T-03 | Data wires per direction (N) | 20 TX + 20 RX (one balanced channel) | 8 + 8 (below the AIB 1.2 channel minimum; a test-vehicle size only) | 40 + 40 | `LAYOUT`, `RTL` | n/a (structural) | §1.3.4.1 Table 4: balanced channels at ≤ 55 µm bump pitch carry 20–80 data signals per direction in steps of 20 | CH (the channel) ; TC covers whatever subset the shuttle seat holds (DR-0003) |
 | T-04 | Forwarded clock | one forwarded clock per direction, **quasi-differential** (clk + clkb pair, both driven and received) | single-ended clock + on-die complement at the RX | — | `NETLIST` for the arrangement (both wires driven and received, converted to single-ended at the RX; connectivity of the clock-path netlists, `sim/clock-path/check_clk_pair.py`, DR-0027); no `SIM` leg. The clk/clkb crossing-level measurements over PVT-FULL are **reported evidence only**: AIB 1.2 states no crossing requirement, and every consequence of a displaced crossing is graded by T-17, T-16, T-06, T-09 and T-18 (DR-0022, DR-0026) | PVT-FULL | §2.1.6.3, Figures 20–21 | BOTH |
 | T-05 | Spare wires and redundancy | 2 spare wires per direction (4 per 20 TX + 20 RX channel); shift redundancy: both spares at one end of each direction's 20 wires; a faulty wire reroutes two positions toward them in both chiplets; one fault per direction repairable (DR-0016) | none (no spares) | — | `RTL` (mux function, all single-fault positions, 20 cases per direction, 40 total, DR-0016). **The remap sits ahead of the TX input register** (DR-0024): `tx_remap` on each of the `d0` and `d1` buses, feeding the slice inputs in the half-rate domain, *not* a gate on the serialized wire. The input register re-times it, so the remap's **in-lane added delay at the TX output is zero by construction**, for the common term and for the select-dependent one alike: this row contributes no data-to-clock offset to T-20 and no repair-state skew to T-13. The remap's delay becomes setup time on the datapath path into that register, at 500 MHz, where synthesis and P&R grade it (item 7 / digital). There is **no `SIM` leg** (DR-0028). The PVT-FULL measurements of the *rejected* in-lane placement — `sim/redundancy-mux/` — are DR-0024's evidence and are reported, never graded (DR-0023, DR-0024): one minimum-strength in-lane stage costs up to 0.184 UI of common added delay at 1 Gb/s and a sized stage does not bring that near the 7.5 ps the timing budget has spare, while the select-dependent term is 0.289 ps worst case. No bound of T-13, T-19 or T-20 changes on this row's account | PVT-FULL for the delay; n/a for the function | §3.3.1, Figures 43–44; §3.3.1.1 neighbor-cell capability. **Deviates**: §3.3.1 gives two spares per channel shared by both directions; this repo carries two per direction, four per channel, to keep each direction's column self-contained (DR-0016) | CH for the repair claim; **TC covers the mux function only** (no assembly exists to produce an open or short; DR-0003) |
 | T-06 | Signal levels | full-rail CMOS at VDDIO: VOH ≥ VDDIO − 0.1 V at DC, VOL ≤ 0.1 V (thin-oxide devices only; no 3.3 V devices in the data path) | — | reduced swing below VDDIO | `SIM` | PVT-FULL | **Deviates**: §4.1 Table 17 specifies a 0.7–0.9 V output swing; this repo signals at the full VDDIO swing (1.2 V nominal) because the reduced-swing baseline was rejected for the 1 Gb/s target (DR-0004) | BOTH |
 | T-07 | Termination | none (unterminated, point-to-point) | — | — | `SIM` | PVT-FULL | §1.3.4 context; the AIB 1.2 signalling is unterminated (no termination parameter exists in Table 17) | BOTH |
-| T-08 | Driver output impedance | 40 Ω to 80 Ω at VOH/VOL operating points, all PVT-FULL | 30 Ω to 120 Ω | 40–60 Ω | `SIM` (DC I–V of driver at both rails) | PVT-FULL | not defined by AIB 1.2. Chosen to source-match the 50 Ω channel (channel-model.md §Derived quantities) within ±40 % so reflections at the unterminated far end are bounded; DR-0004 | BOTH |
+| T-08 | Driver output impedance | 40 Ω to 80 Ω at VOH/VOL operating points, all PVT-FULL | 30 Ω to 120 Ω | 40–60 Ω | `SIM` (DC I–V of driver at both rails) | PVT-FULL | Project source-matching target for the modeled 50 Ω channel (−20 % to +60 % relative to Z0). AIB 1.2 leaves driver resistance unspecified. See DR-0004 and channel-model.md §Derived quantities. | BOTH |
 | T-09 | Overshoot / undershoot at the receiver pin | ≤ 0.25 × VOS peak (0.3 V at VOS = 1.2 V) and ≤ 0.4 ns above that level, both polarities | ≤ 0.35 × VOS | — | `SIM` over the channel model (CH); `SIM` over the loopbacks (TC) | PVT-FULL | §4.2 Table 18: VOA = 0.25·VOS, TOD ≤ 0.4 ns (same for under-shoot). Applied with this repo's own VOS (T-06), not AIB 1.2's | CH and TC, each in its own setup. **TC is expected to fail the CH limit** with a wire-bond loopback; that is a documented property of that configuration, not a spec relaxation (test-configuration.md) |
 | T-10 | Receiver threshold | VDDIO/2 within ±60 mV (±5 % of VDDIO at 1.2 V; arithmetic) at all PVT-FULL corners **including 3σ mismatch** | ±80 mV | — | `SIM-MC` | PVT-FULL | not defined by AIB 1.2. The AIB 1.2 eye-height mask is ±90 mV around the midpoint (§4.1 Table 17, VEH); the 3σ threshold offset must lie inside the ±90 mV eye with margin (±60 mV target leaves 30 mV; ±80 mV fallback leaves 10 mV) | BOTH. **STAT** |
 | T-11 | Receiver hysteresis | none by design; if added, ≤ 60 mV (below the ±90 mV VEH) | ≤ 90 mV | — | `SIM` | PVT-FULL | not defined by AIB 1.2; bound derived from VEH (§4.1 Table 17) | BOTH |
+
+**T-01, recorded simulation context (CH).** The target is **1 Gb/s per wire** and
+**2 Gb/s per wire** is a stretch goal, not a recorded result. At 1 Gb/s per wire, over the
+modeled channel only, the corrected channel-eye spread record
+`sim/channel-eye/records/20261205T111232Z-ch-spread/` counts **57 DOUT transitions on each
+lane at all 180 corners** (PVT-FULL at each of the four `kr` / `kc` pairs of the ±20 % R/C
+spread of CH-3MM-RC, T-12; declared 100 fF far-end load), 360 of 360 counts passing. That
+result is **simulated and pre-layout**: an edge count at the rate, not a BER, not the test
+configuration (TC) and not silicon.
 
 ## Table 2: channel, timing, I/O cell
 
 | ID | Parameter | Target | Fallback | Stretch | Verification | PVT | AIB 1.2 basis | Scope |
 |---|---|---|---|---|---|---|---|---|
 | T-12 | Channel model | **CH-3MM-RC**: 3 mm line, R = 5.5 Ω/mm, C = 0.20 pF/mm, L = 0.5 nH/mm, far-end load 0.1 pF, defined in [`channel-model.md`](channel-model.md) and `channel/channel_rc.cir` | **CH-1MM**: 1 mm (same per-mm values) | **CH-5MM**: 5 mm | `SIM` | PVT-FULL, plus channel R/C ±20 % (DR-0005) | not defined by AIB 1.2 (its Table 17 has a "Trace" column of eye width only; §1.3.2 gives no trace model) | **CH only.** No test uses it as silicon |
-| T-13 | Data-to-data skew, TX output (UI at near-side output) | ≤ 0.04 UI (40 ps at 1 Gb/s) | ≤ 0.08 UI | ≤ 0.04 UI (20 ps at 2 Gb/s) | `SIM-MC` over PVT-FULL; `PEX` after layout | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.3.3 Table 7 (tDS 0.04 UI near-side output) | BOTH. **STAT** |
-| T-14 | Data-to-clock skew, TX output | ≤ 0.02 UI (20 ps at 1 Gb/s) | ≤ 0.04 UI | ≤ 0.02 UI (10 ps at 2 Gb/s) | `SIM-MC`; `PEX` | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.3.3 Table 7 (tDCS 0.02 UI) | BOTH. **STAT** |
-| T-15 | Data-to-data skew, RX input (after the channel) | ≤ 0.06 UI (60 ps at 1 Gb/s) | ≤ 0.12 UI | ≤ 0.06 UI | `SIM` over the channel model; `SIM-MC` for the array | PVT-FULL | §2.1.3.3 Table 7 (tDS 0.06 UI far-side input) | CH (the channel adds skew); the TC value is reported separately and is not the channel's. **STAT** |
-| T-16 | Data-to-clock skew, RX input | ≤ 0.03 UI (30 ps at 1 Gb/s) | ≤ 0.06 UI | ≤ 0.03 UI | `SIM` over the channel model; `SIM-MC` | PVT-FULL | §2.1.3.3 Table 7 (tDCS 0.03 UI) | CH. **STAT** |
+| T-13 | Data-to-data skew, TX output (UI at near-side output) | ≤ 0.04 UI (40 ps at 1 Gb/s) | ≤ 0.08 UI | ≤ 0.04 UI (20 ps at 2 Gb/s) | `SIM-MC` over PVT-FULL; `PEX` after layout | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.3.3 Table 7 (tDS 0.04 UI near-side output) | BOTH. **STAT** ([DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)) |
+| T-14 | Data-to-clock skew, TX output | ≤ 0.02 UI (20 ps at 1 Gb/s) | ≤ 0.04 UI | ≤ 0.02 UI (10 ps at 2 Gb/s) | `SIM-MC`; `PEX` | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.3.3 Table 7 (tDCS 0.02 UI) | BOTH. **STAT** ([DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)) |
+| T-15 | Data-to-data skew, RX input (after the channel) | ≤ 0.06 UI (60 ps at 1 Gb/s) | ≤ 0.12 UI | ≤ 0.06 UI | `SIM` over the channel model; `SIM-MC` for the array | PVT-FULL | AIB 1.2 §2.1.3.3 Table 7 and AIB 2.0 Table 9, Gen1 (tDS 0.06 UI far-side input). Standards benchmark only. No named-part measurement is cited. | CH (the channel adds skew); the TC value is reported separately and is not the channel's. **STAT** ([DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)) |
+| T-16 | Data-to-clock skew, RX input | ≤ 0.03 UI (30 ps at 1 Gb/s) | ≤ 0.06 UI | ≤ 0.03 UI | `SIM` over the channel model; `SIM-MC` | PVT-FULL | AIB 1.2 §2.1.3.3 Table 7 and AIB 2.0 Table 9, Gen1 (tDCS 0.03 UI far-side input). Standards benchmark only. No named-part measurement is cited. | CH. **STAT** ([DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)) |
 | T-17 | Forwarded-clock duty-cycle distortion at TX output | ±3 % (DDR) | ±5 % | ±3 % | `SIM` | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.6.5 Table 8 (tFDCD: DDR ±3 %, SDR ±10 %) | BOTH |
 | T-18 | Eye at the far-end RX input (width) | ≥ 0.40 UI valid window, ≥ ±90 mV eye height around VDDIO/2 | ≥ 0.30 UI | ≥ 0.40 UI | `SIM` (eye over PRBS-7 at the rate, channel model) | PVT-FULL | §4.1 Table 17 (tEW far end 0.40 UI; VEH ±90 mV). The AIB 1.2 near-end width (0.56 UI) and trace consumption (0.1 UI) are reported alongside | CH |
 | T-19 | Receiver capture window (setup + hold aperture) **referred to the RX pin**, including mismatch | ≤ 0.15 UI (150 ps at 1 Gb/s) | ≤ 0.25 UI | ≤ 0.15 UI (75 ps at 2 Gb/s) | `SIM-MC` of the capture flop/latch with the data and clock input paths, **driven and reported at the RX pins** for both data polarities on both clock edges (DR-0021) | PVT-FULL | not defined by AIB 1.2 (it defines the eye at the pin, not the capture aperture). Allocation in §Timing budget below; DR-0006. **Reference node**: the RX pin (`rxa`, `rxc`/`rxcb`), the node T-16 and T-18 are graded at, so the input stage is inside the aperture and no node between the last pin-referred row and the capture flop is uncharged — DR-0021 | BOTH. **STAT** |
@@ -67,8 +76,8 @@ are reported as mean, sigma and the tail used, not as a single corner value.
 | T-25 | ESD protection target | **Proposed target equals AIB 1.2 Table 19 at 55 µm pitch: CDM ≥ 70 V and 0.5 A discharge current**; a *human-body-model class* is not specified (AIB 1.2 does not define one) | the PDK's own `sg13g2_io` pad cells at 80 µm pitch (T-22 fallback), protection level as the PDK's ESD documents state; those documents are not in PDK `v0.3.0` `libs.doc` (DR-0008) | CDM ≥ 70 V at ≤ 40 µm pitch | `LAYOUT` (clamp + diode area and current-path width by `klt`), `SIM` (diode/clamp transient at the 0.5 A pulse), `MEAS` (none planned; no ESD tester access is in scope) | n/a | §4.3 Table 19 | BOTH for the cell. Which pads of the shuttle part face the package, and so need more than this level, is decided in DR-0008 |
 | T-26 | Energy per bit, TX + RX (**simulated**) | ≤ 1 pJ/bit | ≤ 2 pJ/bit | ≤ 0.5 pJ/bit (not reachable at full swing on `CH-3MM-RC`: DR-0004) | `SIM`: integrated supply energy of the full channel (TX, channel model, RX, clock share) over PRBS-7 at the rate, divided by bits delivered | PVT-FULL; reported at tt/1.2 V/27 °C as the headline and at the worst-case supply corner | not defined by AIB 1.2 | CH (the channel capacitance sets it). The TC figure with bond-pad loads is a different, larger number and is reported separately; it is not a channel claim. **Simulated; no measurement exists** |
 | T-27 | Latency, sequential part (TX input register to RX output register) | TX ≤ 1.5 clock cycles (3 UI) and RX ≤ 1.5 clock cycles (3 UI), sequential delay only | — | — | `RTL` (cycle accounting) | n/a | §2.1.7 Table 9: the DDR-capable (Plus) configuration allows 1.5 clock cycles (3 UI) each way, the base SDR configuration 1 cycle (1 UI); analog delays are excluded | BOTH |
-| T-28 | Tristate and weak pulls on every pin | tristate on all outputs; selectable weak pull-up / pull-down / none, 10–20 kΩ equivalent | tristate only | — | `SIM` (leakage, pull strength), `RTL` (control) | PVT-FULL | §2.1.4; §2.1.5 | BOTH |
-| T-29 | Test and loopback modes | on-die loopback L1 and wire-bond loopback L2 as defined in test-configuration.md; both selectable per wire group | L1 only | — | `RTL`, `SIM` | PVT-FULL | not defined by AIB 1.2 (it has JTAG-style test provisions in §5 that this repo does not adopt; the issue's scope is loopback) | TC |
+| T-28 | Tristate and weak pulls on every pin | tristate on all outputs; selectable weak pull-up / pull-down / none, 10–20 kΩ equivalent | tristate only | — | `SIM` (leakage, pull strength), `RTL` (control) | PVT-FULL | §§2.1.4, 2.1.5. A released pad with both pulls off needs an external driver or bias for a defined receiver level ([DR-0032](decisions/0032-per-group-output-enable.md)). Otherwise select one pull when a defined idle level is required: one `pull_sel` per wire group, weak pull-down at power-up and through reset, reaching every TX pin of the drawn column and no RX pin ([DR-0036](decisions/0036-weak-pull-selection.md)). | BOTH |
+| T-29 | Test and loopback modes | on-die loopback L1 and wire-bond loopback L2 as defined in test-configuration.md; both selectable per wire group | L1 only | — | `RTL`, `SIM` | PVT-FULL | not defined by AIB 1.2 (it has JTAG-style test provisions in §5 that this repo does not adopt; the issue's scope is loopback). On the drawn column, releasing a group's data drivers also releases its forwarded CLK and CLKB ([DR-0032](decisions/0032-per-group-output-enable.md)). | TC |
 | T-30 | Signoff | DRC + LVS clean with the I/O column included, post-layout re-verified | — | — | `LAYOUT` (`klt drc`, `klt lvs`, `klt signoff`), `PEX` | n/a | not defined by AIB 1.2 | BOTH |
 
 ## Timing budget (the basis of T-20)
@@ -87,7 +96,13 @@ has a verification row, and T-20 checks the sum using the results.
 | − forwarded-clock + DLL jitter, peak-to-peak (all contributors in the block's clock path) | 0.050 | 50 | T-21 |
 | **= margin left** | **0.1075** | **107.5** | **T-20 ≥ 0.10 UI** |
 
-The margin line closes by 7.5 ps at the target. The fallback rate (UI 2000 ps)
+With one 0.030 UI charge for T-16, the allocation leaves 7.5 ps above target.
+If opposite signed offsets at the two DDR boundaries consume 2B = 0.060 UI,
+the common window falls to 0.0775 UI, below T-20's 0.10 UI target. Closure
+depends on the common sampling phase across lanes and both edges at each corner.
+[DR-0019 timing-budget accounting](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md#request-limits-and-timing-budget)
+
+The fallback rate (UI 2000 ps)
 doubles every absolute figure and costs nothing in the UI budget. The 2 Gb/s
 stretch halves the absolute values and is not shown to close on these allocations
 (a 75 ps aperture and a 31 ps step are both demanding on this node); that is why
@@ -104,19 +119,26 @@ largest hold requirement across the four pairings. DR-0021 gives the bounds
 using separate rising and falling delays for each path.
 [DR-0021, decision 2](decisions/0021-t19-reference-node.md#2-one-sampling-phase-must-satisfy-both-data-polarities-and-both-clock-edges)
 
-**The adopted receiver fails the recorded D-pin test.** On the supply-referenced
-data receiver, the simulated November 23 run found a worst recorded D-pin
+**The recorded adopted receiver fails the D-pin test.** On the supply-referenced
+data receiver as first adopted (#398, `4b73f7c`), the simulated November 23 run found a worst recorded D-pin
 aperture of **541.2365 ps**, with **151 of 900** mismatch draws over 150 ps.
 Its pin-referred result is open. The bench drives the flop clock directly,
 while the design uses inverter clock receivers. #190 carries the data
 output-stage revision and T-19 re-run.
+[DR-0042](decisions/0042-t01-receiver-change.md) has since added a PMOS pair to
+this cell; the record predates that change and no T-19 result for the changed
+cell is recorded.
 [Adopted T-19 record](../sim/mc/records/20261123T094302Z-t19/record.json)
 
-The earlier inverter receiver gave **99.52 ps** worst pin-referred at the
-bench's 100 ps slew, assuming matched data and clock delays and the same
-flop setup and hold for every pairing. Under those assumptions the
-four-pairing result reduces to `t_su + t_h + 2·|Δ_rx|` for the shared rise/fall
-delay difference. T-20's **0.1075 UI** is the allocated margin. Its evidence
+For the earlier inverter receiver, the cited record reports a worst aperture of
+**68.60 ps**, referred to the D pin, from one posedge flop with an ideal clock
+and no clock receiver in the bench. It reports no pin-referred value. DR-0021
+derives **99.52 ps** from that record's per-draw results by adding `2·|Δ_rx|`,
+the data path's rise/fall delay difference, to each draw's aperture. This
+assumes clock-path delays equal to the data-path delays and the same flop setup
+and hold for every pairing, neither of which the record measured. The 99.52 ps
+is a derived estimate at the bench's 100 ps slew, not a recorded result.
+T-20's **0.1075 UI** is the allocated margin. Its evidence
 status is **not-yet-measured**.
 [Historical T-19 record](../sim/mc/records/20261112T082047Z-t19/record.json) ·
 [Characterization report](../measurements/characterization-report.md)

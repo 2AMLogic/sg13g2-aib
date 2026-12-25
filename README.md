@@ -15,18 +15,37 @@ reference. The data-path RTL and its cocotb benches exist, as do the analog I/O
 cells (`design/`) and a structurally checked I/O column stream (`layout/`).
 Per the committed T1 signoff record
 ([`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)),
-16 of 22 T1 signoff rows read `met` — items 3 (DRC) and 4 (LVS) clean with the
-I/O column included, and digital corner and post-route verification
-(`5.digital`, `7.digital`). Five rows read `unmet`, each for the reason its
-record gives: `5.analog` `partial_coverage` — 14 of the 18 declared analog SIM
-rows covered by four cited PVT-FULL `klt sim` records, 4 declared gaps;
-`6.analog` `check_failed` — four cited Monte Carlo campaigns, of which T-19
-fails, T-10, T-15 and T-16 pass, and T-13/T-14 are declared gaps with no
-campaign yet; `7.analog` `check_failed` — four cited `klt pex` runs extracted
-the I/O cells and graded nothing; `8.analog` and `8.digital` `check_failed` —
-the item-8 aggregate envelopes read `fail` (19 pass, 1 fail, 10
-not-yet-measured, of 30 spec rows). No spec row has been measured post-layout;
-every number here is simulated. DRC clean carries the deck's own disclosure:
+16 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
+including its 96 pad diodes, on the PDK runset. Analog LVS (`4.analog`) and
+power delivery (`11.analog`) both meet their criteria. Five rows read `unmet`.
+`5.analog` reads `partial_coverage`: no cited row fails, and ten simulation
+records cover twelve of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
+receiver-isolation screen with the conducting secondary clamp. T-16 passes both
+CH spread fixtures, with 23.42 ps of margin on the physical receiver and 23.00 ps
+on the declared 100 fF load. Item 5 cites the declared-load spread for T-16.
+The data RX schematic passes its 100 fF screen at 86.57 fF. Its post-layout
+leg is recorded under item 7, and T-24 awaits the clock-pin sweep.
+For `6.analog`, T-10 passes and T-19 fails. On December 5, the T-15 and T-16
+controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`. The 10:32Z replacement
+controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
+draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate, also with
+poly-resistor mismatch beside the MOS mismatch (#524; `sim/mc/records/20261224T014451Z-t15-rmm/`), with gaps for
+diode mismatch (no per-instance model in the pinned PDK, #524), extracted column skew (#541; at
+TT the strapped column is inside the limit on the shipped stream, 28.46 ps at the worst of nine feed
+and switching cases against 929 ps before #609, `layout/pex/records/20261224T160755Z/`; its 45-corner campaign
+is parked on the batch fleet's capacity defect, 2AMLogic/2am#10101) and
+off-typical process statistics (DR-0038 and DR-0039, #558). With 1,000 draws
+per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
+corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C, and by
+2.61 ps and 1.54 ps at the same corners with poly-resistor mismatch beside the
+MOS (#524; `sim/mc/records/20261224T060329Z-t16-rmm/`).
+T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
+`7.analog` reads `nothing_checked`. Four PEX extraction reports bind the
+promoted stream. Its total pad capacitance and 45-corner delta campaign remain
+open. T-22 and T-23 meet their geometric limits. The item 8 characterization
+report counts 15 passing rows, five failing rows (T-09 in L2, T-13, T-14,
+T-16 and T-19), and ten unmeasured rows; T-15 left the failing rows for the unmeasured ones
+when its column spread came inside the limit and its item 6 gap stayed declared. DRC clean carries the deck's own disclosure:
 no violation of the rules the curated sg13g2 deck evaluates, not full sg13g2
 DRC signoff — the latch-up and pad rules are not transcribed, the deck has no
 ESD rules at all, and the pad/ESD structure is covered only by the generic
@@ -82,7 +101,7 @@ see [`spec/test-configuration.md`](spec/test-configuration.md).
 
 | Parameter (row) | Target | Fallback | Stretch |
 |---|---|---|---|
-| Rate per wire, DDR (T-01) | 1 Gb/s (500 MHz forwarded clock) | 500 Mb/s | 2 Gb/s |
+| Rate per wire, DDR (T-01) | 1 Gb/s per wire (500 MHz forwarded clock) | 500 Mb/s | 2 Gb/s per wire (stretch goal) |
 | Data wires per direction (T-03) | 20 TX + 20 RX + forwarded clock | 8 + 8 | 40 + 40 |
 | Spare wires (T-05) | 2 per channel, shift redundancy | none | — |
 | Signalling (T-06) | unterminated, full-rail CMOS at VDDIO (1.2 V) | — | reduced swing |
@@ -93,22 +112,26 @@ see [`spec/test-configuration.md`](spec/test-configuration.md).
 | Energy per bit, TX + RX (T-26, simulated) | ≤ 1 pJ/bit | ≤ 2 pJ/bit | ≤ 0.5 pJ/bit |
 | Signoff (T-30) | DRC + LVS clean, I/O column included | — | — |
 
+**Rate per wire (T-01).** The DDR target is **1 Gb/s per wire**; **2 Gb/s per wire** is a
+stretch goal, not a recorded result. The 1 Gb/s point is simulated, pre-layout, over the
+modeled die-to-die channel (CH): the corrected channel-eye spread record
+([`20261205T111232Z-ch-spread`](sim/channel-eye/records/20261205T111232Z-ch-spread/README.md))
+counts 57 DOUT transitions on each lane at all 180 corners — PVT-FULL at each of the four
+R/C pairs of CH-3MM-RC's ±20 % spread, with the declared 100 fF far-end load — 360 of 360
+passing. This historical check counted edges. The December 12 sampled-bit runs
+found a sampling phase with zero bit errors at every [nominal corner](sim/channel-eye/records/20261212T210051Z-ch/rows.json)
+and every [spread corner](sim/channel-eye/records/20261212T211433Z-ch-spread/rows.json).
+
 Maturity ladder: spec ratified → I/O cell simulated across PVT → channel
 simulated end to end over the channel model → I/O column DRC-clean →
 assembled and LVS-clean → post-layout re-verification → shuttle seat →
 measured silicon. **Current position: spec ratified; digital data-path
 verification, PDK/synthesis smoke, analog I/O cells and a structurally checked
-I/O column stream — graded in the signoff record above. DRC and LVS clean, I/O
-column included (DRC under the deck's own disclosure, not full sg13g2 DRC
-signoff: latch-up and pad rules not transcribed, no ESD rules, the pad/ESD
-structure covered only by generic base-layer rules). Five T1 rows read
-`unmet`, each for the reason its record gives — `5.analog` partial coverage
-(14 of 18 declared SIM rows covered, 4 declared gaps), `6.analog` four cited
-Monte Carlo campaigns with T-19 failing, T-10, T-15 and T-16 passing, and
-T-13/T-14 declared gaps with no campaign yet, `7.analog` four cited `klt pex` runs that extracted
-the I/O cells and graded nothing, `8.analog`/`8.digital` aggregate envelopes
-reading `fail`. No spec row has been measured post-layout; every number is
-simulated.**
+I/O column stream — graded in the signoff record above. Column DRC passes within the deck's coverage.
+Analog and digital LVS and power delivery pass. Five T1 rows remain unmet.
+They cover analog simulation, statistical verification, post-layout simulation
+and the two characterization aggregates. The four redrawn PEX extractions omit
+the ESD diodes. The 45-corner DR-0040 results apply to the preceding stream.**
 
 ## Reproducing results
 

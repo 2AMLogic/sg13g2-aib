@@ -1,0 +1,351 @@
+# DR-0033: what "selectable per wire group" means for T-29, and no loopback mux in the I/O cell
+
+**Status**: proposed (DR-0001, issue #2). Decision 1 records the existing I/O-cell
+interface. Decision 2 defers the choice of loopback architecture until the current layout
+is measured. The ratified T-29 target still requires both electrical paths to be selectable
+per wire group. This record documents a fixed-path test-vehicle option for later review.
+**Rows**: T-29. The Target, `L1 only` Fallback, `RTL`/`SIM` verification,
+`PVT-FULL` grid, and `TC` scope remain in force.
+The report also introduces `supporting_only` for observations that help explain another
+row. A limit-bearing check cited this way must also appear with its limit and scope under
+the row it grades. On the current cells, the nominal CH run (`20261205T112338Z-ch`, 45 corners)
+and spread run (`20261205T111232Z-ch-spread`, 180 corners) measured maximum pin excursions
+of 0.01895548 and 0.02096615 × VOS respectively, both below 0.25. The maximum cumulative
+time beyond threshold was 0 s in each run. Formal CH citation belongs to #435. Physical
+TC L1 coverage is open. TC L2 exceeds the peak limit at 0.2692231 × VOS, while its longest
+single excursion passes the 400 ps limit (28-30 ps; `20261206T080342Z-tc`, #501).
+T-29 cites that run as context and still requires a received-bit comparison (#446).
+Issue #176. Builds on [DR-0009](0009-test-configuration-and-loopbacks.md), which defines
+L1 and L2 and is not changed here.
+
+## The question
+
+T-29 asks for "on-die loopback L1 and wire-bond loopback L2 as defined in
+`test-configuration.md`; both selectable per wire group", verified `RTL` and `SIM`, scope
+TC. Issue #176 observed that none of the five cells in `design/` has a mode input and
+concluded that the `SIM` half of T-29 is unverifiable: "there is nothing to select".
+
+Two things therefore need deciding:
+
+1. Does the analog I/O cell gain a loopback mux?
+2. What does "selectable per wire group" resolve to electrically, for each loopback, and
+   which RTL control state corresponds to each?
+
+## Evidence
+
+The original checks used `main` at `70b7d23` on 2026-11-13. The T-24 comparison and current-cell
+L2 evidence below also use the 2026-11-23, 2026-12-03 and 2026-12-05 characterizations
+(DR-0031 adopted `diodevdd_2kv` at `XDp1`, DR-0034 adopted `diodevdd_2kv` at `XDp2`, and
+`2707563` fixed `tb_body.inc` so `Xtx` drives `txp` directly).
+
+- **The cell port lists in #176 are correct.** `git grep -n "^.subckt" -- design/*.spice`:
+  `aib_tx_data DIN OE PUN PD PAD VDDIO VSS`, `aib_rx_data PAD DOUT VDDIO VSS`,
+  `aib_tx_clk CLK_D CLKB_D OE PUN PD CLK_PAD CLKB_PAD VDDIO VSS`,
+  `aib_rx_clk CLK_PAD CLKB_PAD CLK_O CLKB_O VDDIO VSS`,
+  `aib_pad_esd PAD PADI VDDIO VSS`. No cell has a mode input, and no cell carries a path
+  from a TX input to an RX output other than through the pad.
+- **The ratified spec does not ask for one.** `test-configuration.md` "L1: on-die
+  loopback" defines L1 as a TX pin driving an RX pin *of the same die* through a
+  TopMetal2 route sized to emulate `CH-3MM-RC`, with "the real I/O cells at both ends,
+  with their real pad (if any) and ESD structures, so the capacitance at the pin is the
+  one T-24 specifies". DR-0009 says the same and adds, under "Limits", that the route
+  reproduces the model's R and C by extraction check and *not* its inductance.
+  `test-configuration.md` further states that L2 "exists to get the loopback off the die"
+  and that a property of a configuration "is not ... a reason to relax T-09 **or to
+  change the cell** to pass L2". So the loopbacks are defined as *configurations of the
+  existing cells*, not as a cell mode.
+- **An L2 `SIM` exists and matches `test-configuration.md`'s overshoot physics.** `sim/channel-eye/tb_tc.cir`
+  is the declared L2 loop (2 nH per bond wire, two wires, 0.5 pF per pin) between the existing
+  `aib_tx_data` / `aib_pad_esd` / `aib_rx_data` (and `aib_rx_inv` on clock lanes) cells.
+  On the current DR-0034 cells (`design/aib_pad_esd.spice` `415582ef`) and the direct-drive
+  `tb_body.inc` (`00f413a5`, where `Xtx` connects to `txp` directly), the 45-corner record
+  [December 6 L2 row digest](../../sim/channel-eye/records/20261206T080342Z-tc/rows.json)
+  records four failures out of 720 T-09 checks (`klt` exit 3). All four are peak overshoot
+  at `mos_ff`/1.32 V/−40 °C: `0.2692231 × VOS` on C, `0.2678272 × VOS` on CB,
+  and `0.2675502 × VOS` on A and B against `0.25 × VOS`. The 360 individual-excursion
+  readings pass the 400 ps limit, with maxima of 28 ps on A/B and 30 ps on C/CB.
+  The December 5 run (`20261205T113137Z-tc`) used a cumulative-time check over the
+  127 ns window. The December 6 result supersedes it for T-09 grading and confirms
+  `test-configuration.md`'s predicted overshoot failure (`Q ≈ 2`). Earlier archived
+  L2 records reported only `0.0077 × VOS` (`20261108T221445Z-tc`, exact `0.007697`) and
+  `0.0058 × VOS` (`20261110T083756Z-tc`, exact `0.005812`; both `0` fails)
+  because their pre-`2707563` `tb_body.inc` (`468ad582`) wired `Xtx` to `txi`
+  *behind* `XResd` (the ESD isolation resistor in `aib_pad_esd.spice`), putting series
+  resistance ahead of the bond wire and overdamping the 4 nH / 0.5 pF LC loop well below
+  `Q = 1`. Neither record was previously referenced by T-29.
+- **The RTL input named `l1` is not the spec's L1 electrical path.** `rtl/aib_datapath.v`
+  line 29: `.wire_i(l1 ? tx_wire[i] : rx_wire[i])`. That path is inside the datapath and
+  contains neither I/O cell, no pad and no route. `verification/test_datapath.py`
+  exercises it (`l1_round_trip_ddr`, `l1_round_trip_sdr`, and `l1_ignores_rx_wire`, which
+  confirms the select is real by showing a decoy `rx_wire` corrupts the round trip at
+  `l1 = 0` and not at `l1 = 1`). The module's only control inputs are `sdr` and `l1`;
+  **there is no L2 control input.**
+- **One datapath serves both directions.** In `rtl/aib_channel_dir.v`, 20 payload bits
+  pass through the T-05 remaps into `aib_datapath #(.N(22))`. Its 22 TX slices drive
+  `tx_wire[21:0]` on `clk`. Its 22 RX slices sample `rx_wire[21:0]` on `rx_clk`.
+  The single `sdr` input controls the TX slices and the single `l1` input controls the
+  RX slices' digital source. The wrapper's `tx_en` and `rx_en` select spare-wire remaps.
+- **The L1 route does not exist in layout.**
+  `grep -n -i "topmetal2\|TM2\|loopback" layout/gen_io_column.py` returns nothing.
+- **The current T-24 margin depends on pad bias and is tight under DR-0034.**
+  [DR-0031](0031-adopt-diodevdd-2kv-and-t25-transient.md) adopted `diodevdd_2kv` at `XDp1`
+  and [DR-0034](0034-secondary-diode-xdp2.md) adopted `diodevdd_2kv` at `XDp2`. On the
+  current DR-0034 data receiver schematic the pin capacitance is **62.23 / 69.95 / 86.57 fF**
+  at 0 / VDDIO/2 / VDDIO, worst of 45 pre-layout corners, leaving **37.77 / 30.05 / 13.43 fF**
+  to the 100 fF limit before the pad landing (~22.3 fF bottom plate alone, ~108.9 fF sum),
+  routing and clock pins (DR-0034). On the preceding DR-0031 schematic (antenna-diode `XDp2`),
+  the same sweep measured 41.91 / 46.43 / 55.80 fF (margins 58.09 / 53.57 / 44.20 fF). The
+  historical November 23 composite tristated TX plus RX pin reached 91.84 / 97.57 /
+  110.89 fF (a −10.89 fF margin at VDDIO) on the earlier pad and benches.
+  [December 5 DR-0034 dc-static record](../../sim/dc-static/records/20261205T073331Z/report.json) ·
+  [December 3 DR-0031 dc-static record](../../sim/dc-static/records/20261203T200536Z/report.json) ·
+  [November 23 composite-pin record](../../sim/dc-static/records/20261123T211634Z/report.json)
+- **The pre-DR-0031 T-24 numbers are historical.** The 2026-11-23 record
+  `sim/dc-static/records/20261123T091724Z` used the 4.5 µm × 4.5 µm `dpantenna` primary diode: worst pin capacitance 92.42 fF at
+  VDDIO (7.58 fF margin), 84.44 fF at VDDIO/2 (15.56 fF) and 80.91 fF at 0 V (19.09 fF).
+  [November 23 dc-static record](../../sim/dc-static/records/20261123T091724Z/report.json)
+- **The historical diode comparison used VDDIO/2.** The November 8 cell with a
+  4.5 µm × 4.5 µm `dpantenna` at `XDp1` reached 96.42 fF at that bias, leaving
+  3.6 fF of margin. Replacing that diode with `diodevdd_2kv` raised the worst-case
+  pin capacitance by 12.5 fF to 108.9 fF, exceeding T-24 by 8.9 fF on that variant.
+  [DR-0017](0017-driver-series-resistor-and-esd-diode-area.md) ·
+  [DR-0018 diode substitution](0018-dedicated-esd-diode-capacitance-vs-t24.md)
+
+## What "wire group" is, and what "selectable" resolves to
+
+**A wire group is the set of physical data and spare wires in one direction that share
+one forwarded clock.** The T-03/T-05 target is 22 wires per group (20 data and two
+spares), plus the T-04 clock pair. The T-03 eight-data-wire and T-05 no-spares
+fallbacks together give eight wires per direction. At one chiplet, `tx_wire[21:0]`
+is the outbound group and `rx_wire[21:0]` is the inbound group. An electrical loop
+connects TX cells of the outbound group to RX cells of the inbound group on the same
+die. The proposed group `OE` controls the outbound drivers. The receiver observes the
+returned sequence on the inbound wires.
+
+| | L1 (on-die) | L2 (wire bond) |
+|---|---|---|
+| Physical path | TopMetal2 from TX pins to the paired RX pins, sized to `CH-3MM-RC` R and C within ±20 % | TX bond pads through bond wires and package trace to the paired RX bond pads |
+| Enable and observe | Assert the source group's `OE` and read the routed RX pins | Assert the source group's `OE` and read the bonded RX pins |
+| Disable | Set `OE = 0`, `PUN = 1`, `PD = 0` to release its TX pads (T-28) | Same three pin levels as L1 |
+| RTL control state | `l1 = 0` — the RX slices must sample `rx_wire`, i.e. the **real RX cell output**, for the analog path to be in the measurement | `l1 = 0`, for the same reason |
+| `sdr` | either; `sdr = 1` is the slower test mode of T-02, independent of the loopback | either |
+
+Two consequences, stated plainly because they are easy to get wrong:
+
+1. **`l1 = 1` is not L1.** It is a *digital-only* loopback of the datapath: each RX slice
+   samples its own `tx_wire` inside the module, so no I/O cell, pad, ESD structure or
+   route is in the path. The round-trip and decoy tests support the digital bypass only.
+   Both electrical paths use `l1 = 0`. A group OE tied high would pass every bypass test.
+   The proposed T-29 RTL check must exercise the outbound group OE (#484) and the
+   electrical bench must observe its effect at the pads and paired receivers (#446).
+2. **A fixed-path test vehicle would use routing and bonding to assign L1 or L2.**
+   Per outbound group, a tester would enable its TX drivers and observe the paired RX
+   group. An analog switch at a shared pin would add load at the node T-24 limits.
+   Separate pins and I/O cells per path avoid that shared load and remain the
+   implementation candidate for runtime selection per group.
+
+   The historical antenna-diode cell used the full target pitch (55 µm) and area
+   (5,500 µm²). At those dimensions, duplicating a data cell would use 110 µm of
+   column and 11,000 µm² per wire, above the 5,500 µm² T-23 target and within its
+   14,400 µm² fallback. Twenty duplicated data wires would occupy 2.2 mm of column
+   before spares and clocks. T-22 and T-23 remain unmeasured on the current layout.
+   Compare the redrawn, LVS-verified DR-0034 cells against available pad sites,
+   column length, and area per wire before ruling out duplication. #435 tracks the
+   electrical reruns and records the redraw and LVS dependency separately.
+   [Historical layout measurements](../../layout/stats/t22-t23.json)
+
+   **A whole-channel build gives one electrical turnaround; a split assignment gives both
+   on different wires.** If every outbound pin of a build is routed L1, or every one is
+   bonded L2, the tester has one electrical mode on that part. After an L2 failure it cannot
+   repeat L1 on the same pins to separate a package fault from an I/O-cell fault.
+
+   **Split assignment (test-vehicle option for #182).** Its L1-routed and L2-bonded
+   pins would be disjoint. `test-configuration.md` T-03 bounds
+   each setup's wire count separately ("the subset the seat holds", "the pads the package
+   allows"). A single build can therefore route some existing TX/RX pairs on die (L1) and
+   bond the others through the package (L2) with **no extra pad and no extra cell for data** (clock coverage is the exception, below):
+   each pair is one TX and one RX cell either way, and only the route or bond differs.
+   - *Coverage.* Wires routed L1 are not bonded, so each mode covers fewer wires than
+     a whole-channel build: L1 covers the routed subset and L2 the bonded subset, and the
+     two sum to the 22 outbound / 22 inbound wires. The split of the 20 data wires and
+     the clock pair between modes is not designed here (#182).
+   - *Clock coverage.* T-04 supplies one CLK/CLKB pair per direction, and the column
+     generator places that pair once, among 20 data and two spare slots. With disjoint
+     fixed routes the pair takes one path only: routed through L1, L2 data has no clock
+     returned through the bonds; bonded for L2, L1 data has no clock returned through the
+     on-die route. A shared sampling clock can still test the data on both paths, but
+     forwarded-clock behavior is covered only on the path the clock actually takes.
+     Covering it on both paths needs a second pair, which the existing pinout does not
+     provide: that is extra or reassigned pins (the coverage that costs is for #182 to
+     account), not something the split gives for free. Clock-lane loopback
+     also remains outside the evidence regardless (the L1 bench's clock lanes use
+     `aib_rx_inv` and `aib_tx_data`, not the clock cells).
+   - *OE.* The outbound group is the unit that shares an OE. Enabling the subsets
+     independently needs one OE per subset (at least two, plus the clock pair if it is
+     split), where the whole-channel build needs one per group. The RTL does not yet
+     expose group OE at all (#484), so the added cost is extra enable bits and routing at
+     the wrapper, not a cell change. Tying the subset OEs together would drive the
+     bonded pins whenever the on-die ones drive, and is the case #446 must fail.
+   - *Diagnostic coverage.* A split exercises both electrical paths on disjoint
+     wires. Either path can respond differently to a common fault. For example,
+     lower driver resistance can increase ringing in the L2 bond loop while the
+     L1 RC path still passes. An L2-only failure therefore cannot localize a fault
+     to the package. The tester cannot rerun the failing bonded wire through L1.
+     Each path also covers fewer data wires than a whole-channel fixture.
+   - *Use.* The permanent on-die route dedicates its wires to the test vehicle.
+     The L1-routed wires are unavailable for an in-system die-to-die link in that build.
+
+   The public references describe selectable loopbacks on other interfaces. OCP BoW
+   describes an intra-slice loopback using TX tristate switches at the bumps. AMD's
+   serial JESD204 PHY exposes four selectable PCS/PMA turnarounds. Synopsys advertises
+   die-to-die and loopback tests for its UCIe MTR IP without specifying per-group
+   selection. These comparisons do not establish equivalent fault isolation for
+   fixed, disjoint paths on AIB.
+   [OCP BoW 2.0, §17.2](https://www.opencompute.org/documents/bow-specification-v2-0d-final-pdf/) ·
+   [AMD PG198, transceiver control](https://docs.amd.com/r/en-US/pg198-jesd204-phy/Transceiver-Control) ·
+   [Synopsys UCIe MTR IP](https://www.synopsys.com/solutions/silicon-lifecycle-management/structural-monitors/slm-ucie-mtr-ip.html)
+
+## Decision
+
+1. **No loopback mux is added to any cell in `design/`, and no cell revision is made.**
+   The analog loopbacks are configurations of the existing cells, exactly as DR-0009 and
+   `test-configuration.md` define them.
+2. **Retain the ratified T-29 selection requirement and defer the architecture.**
+   Compare the duplicated-pad implementation with the current pad-site, column-length,
+   and area budgets after the redraw and LVS. If it fits, it remains the candidate
+   for runtime selection. If the measured cost makes it infeasible, any proposal to
+   replace runtime selection with fixed paths needs a separate operator decision and
+   spec change (DR-0001) that explicitly accepts the loss of same-wire fault isolation.
+   The ratified `L1 only` fallback would remove L2 coverage entirely. It remains
+   available if the operator explicitly chooses that trade-off. The unmeasured
+   footprint and the L2 T-09 peak failure do not establish a reason to invoke it now.
+3. **T-29 electrical selection still needs RTL and SIM evidence.**
+   - The RTL tests `l1_round_trip_ddr`, `l1_round_trip_sdr` and `l1_ignores_rx_wire`
+     in `verification/test_datapath.py` exercise the internal RX source mux and
+     serializer/deserializer. Their results in `signoff/attest/item5-digital/fv_datapath_n20.json`
+     support the bypass only. The RTL check for independent control of each source
+     group's OE is open (#484). Issue #446 covers pad release and received bits.
+   - **L1 simulation is supporting evidence (#446).** The 135-corner November 30
+     run used pad `4de31ffa`, put TX behind `XResd` (`def72463`), and used
+     `cfar=0.1 pF`. The [December 6 nominal L1 run](../../sim/channel-eye/records/20261206T110413Z-l1-nominal/README.md)
+     used the current DR-0034 pad (`415582ef`), direct TX drive (`00f413a5`), and
+     `cfar=0`. It is a local one-corner run assembled with the postprocessor and record
+     writer. It establishes that the committed bench returns readings at nominal
+     conditions. T-01 and T-09 remain report-only in the L1 bench pending physical
+     route and current-cell coverage.
+   - **L2 simulation is supporting evidence for T-29 (TC scope).** The December 6
+     run grades the T-09 peak and longest excursion separately under T-09. It is
+     a pin-excursion test with the transmitter held enabled. The L2 peak failure
+     is carried forward at TC scope.
+   The L1 and L2 records' T-01 edge counts are not cited: a complemented PRBS keeps every
+   edge, so an edge count cannot show that bits were received correctly, and neither loopback
+   request grades it (`d7bb6b3`). The live CH requests grade sampled DOUT against the launched bits (#499).
+   All T-29 entries are supporting results at **TC**
+   scope, and T-29 remains `not-yet-measured` (#446).
+4. **The spec tables keep their ratified wording.** T-29 retains L1 and L2 in the
+   Target cell, `L1 only` in the Fallback cell, `RTL`/`SIM` verification,
+   `PVT-FULL` and `TC`. The T-09 peak and duration limits remain in force.
+
+## Alternatives rejected
+
+- **A loopback mux inside the I/O cell** (a mode input on `aib_tx_data` / `aib_rx_data`,
+  or a new cell revision). DR-0009 and `test-configuration.md` define L1 by its
+  on-die route and L2 by its wire bonds. Both paths use the existing I/O cells.
+  A pin-side mux would add transistor and routing capacitance at the node T-24 limits.
+  The historical `dpantenna` cells left only 7.58 fF there at VDDIO; the DR-0031 `diodevdd_2kv`
+  data receiver left 44.20 fF, the current DR-0034 data receiver (`XDp2 = diodevdd_2kv`)
+  leaves only 13.43 fF (86.57 fF schematic, ~108.9 fF with pad landing). The historical
+  November 23 composite TX+RX run measured 110.89 fF on an earlier pad and bench. Determining whether a
+  particular mux fits would require characterizing its load at each pad bias. It would
+  also take area in the 55 µm-pitch cell and require new PVT-FULL, LVS and DRC checks.
+- **Declaring the `SIM` half of T-29 a permanent gap.** The nominal L1 and
+  current-cell L2 recordings show that the electrical paths can be simulated with
+  the existing cells. Verification of the ratified selection and coverage remains open.
+- **Blocking all runtime selection on the pin capacitance result.** A shared pin-side
+  switch adds load to the T-24 node. Duplicated pads and I/O cells give each path its
+  own pin. Historical composite-pin capacitance describes a shared node and cannot
+  estimate the load of two independent paths. Decision 2 leaves duplication open
+  pending current layout measurements.
+- **Leaving it to #54.** #54 is the clock-path family; it recorded that the mux is absent
+  and that T-29 was not claimable from that family, and decided nothing.
+
+## What is not shown
+
+- **The L1 route is not in layout.** `layout/gen_io_column.py` has no TopMetal2 loopback
+  route. The archived sweep sampled three paired R/C settings (0.8/0.8, 1/1, 1.2/1.2).
+  Physical coverage requires the current cells over PVT-FULL with independent R and C
+  extrema, including mixed pairs such as 0.8/1.2. `test-configuration.md` requires the band to be
+  confirmed by `klt extract` / `klt pex` on the real route, with an added explicit
+  capacitor if the route alone is short of the model's C. #182 tracks that extraction.
+- **The route's inductance is not reproduced** (DR-0009 "Limits"): `tb_l1.cir` sets
+  `l_mm = 0`. A real TopMetal2 line has inductance; this bench does not model it. With
+  `l_mm = 0` the link is a pure RC ladder, which cannot overshoot. At the channel model's
+  L, Z0 = sqrt(L/C) is about 50 ohm. Damping also depends on the 16.5 ohm route
+  resistance and driver impedance (T-08 target 40–80 ohm). A claim about ringing on
+  a fabricated route needs its parasitic inductance and those terminations. The historical L1 readings describe excursions on the RC bench.
+  The live L1 request reports the peaks and the longest single excursion (#501) for each pin and polarity.
+  A physical-route T-09 grade requires the route parasitics and a per-excursion duration.
+  L1 T-01 also needs a sampled DOUT comparison against known transmitted bits (#446).
+- **The far-end term in the archived run is the model's.** The run's `tb_l1.cir` keeps the channel model's default
+  `cfar = 0.1 pF`, on top of the real cells' own pin capacitance, as the archived
+  `20261130T195241Z-l1` run did, so that run over-counts the pin load by that term.
+  The live `tb_l1.cir` now sets `cfar=0`, as `sim/harness/channel_link.inc` does when
+  `tb_ch.cir` connects the real cells, so a #446 rerun does not double-count it.
+- **The outbound group still needs RTL output-enable control (#484).** The TX cell has
+  an `OE` pin. The wrapper exposes repair controls and the datapath exposes `sdr` and
+  `l1`. Issue #484 must verify that each outbound group's OE follows its own control.
+- **The #446 fixed-path diagnostic can use two fixtures or independent split subsets.**
+  Instantiate one source group A with its own TX and RX cells and the fixed L1 RC route.
+  Instantiate a second source group B with separate TX and RX cells and the L2 bond
+  network. These two simulated channel instances supply the two independent OEs.
+  Use current cells, set `l1 = 0` when sampling through RTL, and drive distinct known
+  sequences. Enable A while B is disabled, then swap. At the active receiver compare
+  sampled DOUT bits with that source's sequence. At the inactive source set **OE low,
+  PUN high, PD low**, keep toggling DIN, and verify that an external weak bias holds
+  PAD. Those levels turn off the driver and both independent weak pulls
+  (`design/aib_tx_data.spice`, `sim/dc-static/tb_pin.cir`). Tying the OEs together
+  must fail isolation. Complementing the expected bits must fail the sequence check.
+  This verifies independent fixture controls and each fixed path. It cannot demonstrate
+  switching paths or isolating package faults on the *same wire*. A split-assignment
+  build exercises both paths on one die on different wires, with the same checks applied
+  per subset; it too gives up same-wire isolation, and its one clock pair is covered on one path only (see "Split assignment").
+
+  The cited L1 and L2 benches held the TX enables high. T-29 stays
+  `not-yet-measured` until RTL and SIM demonstrate the required group selection,
+  pad release, and received-bit correctness. A target claim also needs both paths
+  selectable for the same group.
+- **No silicon.** T-29 is TC-scoped: it is what a part *could* show. Every number cited
+  for it today is simulated or an RTL functional result.
+- **Clock-lane loopback** remains outside the evidence. The L1 bench's clock
+  lanes use `aib_rx_inv` (the receiver `aib_rx_clk` instantiates) and `aib_tx_data`, not
+  the `aib_tx_clk` / `aib_rx_clk` cells themselves. Both paths need the actual
+  clock driver and receiver to claim forwarded-clock coverage in #446. Specify which
+  data wires each fixture covers and whether CLK/CLKB return over TopMetal2 or
+  the package bonds. A common bench sampling clock only exercises the data paths.
+
+## Effects on other work
+
+- #501 (merged as #503) grades the longest individual T-09 excursion. The December 6
+  L2 run provides the duration grade. The live L1 request reports `t09_longest_*`.
+
+- `rtl/aib_datapath.v`'s port named `l1` denotes the digital select, not the spec's L1,
+  and the module has no L2 control. Renaming the port and documenting the absence of an
+  L2 control is RTL work and is **filed as #181, not done here** (this record does not change
+  `rtl/`). `scripts/ci/gen_item6_digital.py`'s T-29 reason text, which claimed both modes
+  are selected by RTL control inputs, is corrected by the pull request carrying this
+  record because it is a generated signoff input, not design.
+- The TopMetal2 L1 route in `layout/` and its `klt extract` / `klt pex` R/C check are
+  owed by this record and filed as **#182**.
+- #499 implemented the sampled-bit T-01 grade in the CH requests. Both loopbacks
+  report the edge count. #446 covers received-bit correctness in the L1 and L2 fixtures.
+- If a later decision adopts an in-cell mux after all, T-24 (DR-0017, DR-0018, DR-0031, DR-0034), T-22/T-23
+  and the LVS references move with it, and the L1 record here would be superseded rather
+  than amended.
+
+## Tool friction
+
+The December 5 T-09 bench integrated time above threshold across the measurement
+window. The December 6 run measures the longest contiguous excursion per pin (#501).
+The `corners.params` axis of `klt sim` carried the three paired R/C settings
+directly (`alterparam` + `reset`), and `klt sim` rejects a `corners.params` name that no
+top-level `.param` declares, so a silently-ignored sweep is not a risk here.

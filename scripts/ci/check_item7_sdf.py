@@ -41,8 +41,8 @@ def check(root: Path) -> list:
         return [f"{block['source']['file']}: sha256 differs from the manifest pin; re-cite deliberately"]
     gen = load_generator(root)
     raw = src.read_text()
-    want = {"aib_datapath_route.tb.sdf": gen.scope_sdf(raw, False),
-            "aib_datapath_route.tb.neg_timing.sdf": gen.scope_sdf(raw, True)}
+    want = {"aib_channel_dir_route.tb.sdf": gen.scope_sdf(raw, False)[0],
+            "aib_channel_dir_route.tb.neg_timing.sdf": gen.scope_sdf(raw, True)[0]}
     errs += manifest_pins.verify_pins(root, KEY, block)
     pins = {Path(f["file"]).name: f for f in block["files"]}
     if set(pins) != set(want):

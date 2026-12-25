@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Self-tests of the repo-wide CI hygiene and meta-guards: every generator parses
-its flags strictly and is fresh, the one check list is complete, the test
-aggregator loads exactly the suites that list runs, and no private copy of a
-shared builder, pin helper or digest formula has regrown.
+its flags strictly and is fresh, the one check list is complete, and no private
+copy of a shared builder, pin helper or digest formula has regrown.
 
 Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_ci_guards.py
 python3 -I drops this directory from sys.path, hence the insert below (the check_record_not_ignored.py idiom).
 """
 import fnmatch
 import importlib.util
+import json
 import posixpath
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -201,6 +202,10 @@ CANDIDATE_GLOBS = ("gen_*.py", "check_*.py", "test_*.py", "test_*.sh")
 # table stays for coverage that lives in a specific non-freshness suite, like
 # the T-19 bench below.
 COVERED = {
+    "sim/harness/check_report_complete.py": (
+        "sim/harness/test_check_report_complete.py",
+        "checks committed DC and ESD reports and distinguishes measured failures from incomplete analyses",
+    ),
     "sim/mc/capture_window/gen_t19.py": (
         "sim/mc/capture_window/test_t19.py",
         "test_generated_files_are_fresh compares both T-19 netlists, the same comparison --check makes",
@@ -213,8 +218,24 @@ EXEMPT = {
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
     "verification/test_shift_redundancy.py":
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
+    "verification/test_channel_dir.py":
+        "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
+    "verification/test_wire_group.py":
+        "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
     "layout/check_io_column.py":
         "needs the pinned klt environment (imports klayout.db); CI-only, like the klt signoff steps",
+    "layout/check_nwell_spacing.py":
+        "needs the KLayout application (run as `klayout -b -r`, imports klayout.db) and has no "
+        "pass/fail verdict: it prints a net-blind NWell spacing census for NW.b1, which no deck "
+        "here checks. No CI job re-derives its committed output, "
+        "layout/records/20261224T110207Z/nwell_spacing.json; it is run by hand after a redraw",
+    "layout/lvs/gen_pdk_control.py":
+        "needs the pinned klt environment and the PDK (imports klayout.db, reads the PDK's "
+        "sg13g2_pr.gds); its --check rebuilds the stream from the PDK's own diodevdd_2kv cell "
+        "and compares bytes, which is the only proof the committed control stream IS the PDK's "
+        "device, and no CI job runs it. It is run by hand at a klt re-pin (layout/lvs/README.md "
+        "reproduce block). The PDK-free layout/lvs/check_pdk_control.py (listed, #523) is a "
+        "different property: it binds each report to the committed files, not the stream to the PDK",
     "layout/erc/gen_specs.py":
         "generator with no check mode: its two ERC specs are committed signoff inputs "
         "regenerated only at a klt re-pin (signoff/README.md:429), so proving them fresh "
@@ -223,8 +244,7 @@ EXEMPT = {
     "sim/gen_common.py": "the shared write-or-check helper (#227); imported, never run",
     "scripts/ci/test_checkers.py":
         "aggregator entry point: signoff/attest/item10.inventory.json and `npm test` run it by name, "
-        "and it only loads the sibling suites; AggregatorSuitesMatchCheckListTests (#406) asserts "
-        "that it loads and that its SUITES names exactly the suites check_local.sh runs",
+        "and it loads the suites registered in check_local.sh",
 }
 
 # Generators for which strict flag parsing cannot be asserted in PDK-free CI, with the
@@ -383,14 +403,14 @@ class CheckListCompletenessTests(unittest.TestCase):
 
     def test_the_freshness_set_covers_the_generators_the_table_no_longer_lists(self):
         # #395: the four COVERED entries that pointed back at this file are
-        # gone; their coverage is the freshness run itself, which the real-tree
+        # gone (the io-cell-study one left the tree with its study, #647);
+        # their coverage is the freshness run itself, which the real-tree
         # completeness test above exercises. This pins the membership: if one
         # of these generators leaves the derived set (EXEMPT, NO_CHECK_FLAG, or
         # no longer tracked) it must regain a run line or a table entry, or the
         # test above fails.
         for gen in ("sim/channel-eye/gen_channel_eye.py",
                     "sim/clock-path/gen_clock_path.py",
-                    "sim/io-cell-study/gen_io_cell.py",
                     "sim/redundancy-mux/gen_redundancy_mux.py"):
             self.assertIn(gen, FRESHNESS_SUBJECTS)
             self.assertNotIn(gen, COVERED)
@@ -419,7 +439,8 @@ class CheckListCompletenessTests(unittest.TestCase):
         self.assertNotIn("scripts/ci/check_netlist_closure.py", EXEMPT)
 
     def test_the_cocotb_bench_modules_are_exempt_with_reasons(self):
-        for mod in ("verification/test_datapath.py", "verification/test_shift_redundancy.py"):
+        for mod in ("verification/test_datapath.py", "verification/test_shift_redundancy.py",
+                    "verification/test_channel_dir.py", "verification/test_wire_group.py"):
             self.assertIn(mod, EXEMPT)
             self.assertIn("cocotb", EXEMPT[mod])
 
@@ -574,116 +595,6 @@ class CheckListCompletenessTests(unittest.TestCase):
                               files={"sim/c/gen_c.py": "runs gen_d.py"})
         self.assertTrue(any("covering file sim/c/gen_c.py is not itself in" in e
                             for e in errors), errors)
-
-
-# ---------------------------------------------------------------------------
-# The aggregator loads exactly the suites the check list runs (#406)
-#
-# Since #401 CI runs each scripts/ci suite through its own check_local.sh line,
-# so no CI job imports scripts/ci/test_checkers.py: only `npm test` and the
-# item 10 audit do. A SUITES entry and a run line could therefore drift apart,
-# or the aggregator itself could stop loading, with CI green and the failure
-# surfacing only at signoff.
-# ---------------------------------------------------------------------------
-
-AGGREGATOR = "scripts/ci/test_checkers.py"
-LISTED_SUITE = re.compile(r"python3 -I scripts/ci/(test_\w+)\.py")
-
-
-def load_suites(path):
-    """Execute the aggregator at `path` as the module `test_checkers`; return its SUITES.
-
-    The module-level run `python3 -I scripts/ci/test_checkers.py` performs before
-    unittest.main: it defines SUITES and load_tests and runs no test -- which is
-    why this guard may load the aggregator even while running under it.
-    """
-    spec = importlib.util.spec_from_file_location("test_checkers", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.SUITES
-
-
-def suite_list_errors(check_list_text, suites):
-    """Return a sorted list of ways SUITES and the check list's suite run lines disagree.
-
-    Pure: both inputs are passed in, so each drift direction can be tested
-    against a fixture without touching the real tree. The check list is read for
-    its `python3 -I scripts/ci/test_*.py` run lines, comments dropped.
-    """
-    listed = LISTED_SUITE.findall(strip_sh_comments(check_list_text))
-    errors = []
-    if "test_checkers" in listed:
-        errors.append(f"{AGGREGATOR} is run by {CHECK_LIST}: that runs every suite it loads "
-                      "twice (#401); drop the run line, and never add the aggregator to its own SUITES")
-    for name in sorted(set(listed) - set(suites) - {"test_checkers"}):
-        errors.append(f"{name}: run by {CHECK_LIST} but absent from SUITES, so `npm test` "
-                      "and the item 10 audit run fewer tests than CI")
-    for name in sorted(set(suites) - set(listed)):
-        errors.append(f"{name}: in SUITES but not run by {CHECK_LIST}, so no CI job runs it")
-    return sorted(errors)
-
-
-class AggregatorSuitesMatchCheckListTests(unittest.TestCase):
-    """#406: `npm test`, the item 10 audit and CI run the same suites."""
-
-    def suites(self, path):
-        try:
-            return load_suites(path)
-        except Exception as e:
-            self.fail(f"{AGGREGATOR} does not load ({e!r}); no CI job runs it, so only "
-                      "`npm test` and the item 10 audit would notice")
-
-    # -- the real tree -------------------------------------------------------
-
-    def test_the_aggregator_loads_exactly_the_suites_the_check_list_runs(self):
-        errors = suite_list_errors((REPO / CHECK_LIST).read_text(), self.suites(REPO / AGGREGATOR))
-        self.assertEqual(errors, [], "\n" + "\n".join(errors))
-
-    # -- the failure modes, against a fixture pair ---------------------------
-    #
-    # The pair is patched rather than the real tree edited, so a failing
-    # assertion here can never leave the working tree dirty.
-
-    FIX_LIST = ('# not CI: python3 -I scripts/ci/test_checkers.py would run every suite twice\n'
-                'run "a" python3 -I scripts/ci/test_a.py\n'
-                'run "b" python3 -I scripts/ci/test_b.py\n')
-    FIX_SUITES = ("test_a", "test_b")
-
-    def fixture(self, text=None, suites=None):
-        return suite_list_errors(text if text is not None else self.FIX_LIST,
-                                 suites if suites is not None else self.FIX_SUITES)
-
-    def test_an_aggregator_that_does_not_load_fails_the_guard(self):
-        with tempfile.TemporaryDirectory() as t:
-            broken = Path(t) / "test_checkers.py"
-            for text in ('SUITES = ("test_a", "test_b"\n',
-                         'SUITES = ("test_a",)\nimport no_such_suite\n',
-                         'pass\n'):
-                with self.subTest(text=text):
-                    broken.write_text(text)
-                    with self.assertRaises(self.failureException):
-                        self.suites(broken)
-            with self.subTest(text="missing file"):
-                with self.assertRaises(self.failureException):
-                    self.suites(Path(t) / "gone.py")
-
-    def test_a_suite_the_check_list_runs_but_the_aggregator_omits_fails(self):
-        self.assertEqual(self.fixture(suites=("test_a",)), [
-            "test_b: run by scripts/ci/check_local.sh but absent from SUITES, so `npm test` "
-            "and the item 10 audit run fewer tests than CI"])
-
-    def test_a_suite_the_aggregator_loads_but_the_check_list_omits_fails(self):
-        self.assertEqual(self.fixture(suites=("test_a", "test_b", "test_c")), [
-            "test_c: in SUITES but not run by scripts/ci/check_local.sh, so no CI job runs it"])
-
-    def test_the_aggregator_run_by_the_check_list_fails(self):
-        text = self.FIX_LIST + 'run "all" python3 -I scripts/ci/test_checkers.py\n'
-        errors = self.fixture(text=text)
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("runs every suite it loads twice", errors[0])
-
-    def test_a_clean_pair_reports_nothing(self):
-        self.assertEqual(self.fixture(), [])
 
 
 # ---------------------------------------------------------------------------
@@ -1140,6 +1051,124 @@ class NoPrivateCopyOfAPinHelperTests(unittest.TestCase):
                                            ok={"sim/gone/gen_gone.py:sha": "r"})
         self.assertTrue(any("no longer tracked" in e for e in errors), errors)
         self.assertFalse(any("outside this guard's scope" in e for e in errors), errors)
+
+
+class PdkControlBindsInputsTests(unittest.TestCase):
+    """check_pdk_control.py must tie each report to the control's own stream and card, not to
+    whatever files the report names (a wrong card or a stale stream must fail PDK-free)."""
+
+    def load(self):
+        spec = importlib.util.spec_from_file_location(
+            "check_pdk_control", REPO / "layout" / "lvs" / "check_pdk_control.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def errors(self, mod, which, edit_request=None, edit_report=None):
+        import json
+        path, request, gds, card, want = mod.CONTROLS[which]
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            req = json.loads(request.read_text())
+            rep = json.loads(path.read_text())
+            if edit_request:
+                edit_request(req)
+            if edit_report:
+                edit_report(rep)
+            # mirror the control's layout so the request's relative names resolve in the copy
+            lvs = td / "lvs"
+            (lvs / "neg").mkdir(parents=True)
+            for f in (mod.GDS, mod.POS_CARD, mod.NEG_CARD):
+                (lvs / f.relative_to(mod.HERE)).write_bytes(f.read_bytes())
+            rel_req = lvs / request.relative_to(mod.HERE)
+            rel_rep = lvs / path.relative_to(mod.HERE)
+            rel_req.write_text(json.dumps(req))
+            rel_rep.write_text(json.dumps(rep))
+            g, c = (lvs / x.relative_to(mod.HERE) for x in (gds, card))
+            return mod.check(rel_rep, rel_req, g, c, want)
+
+    def test_committed_controls_pass(self):
+        mod = self.load()
+        for which in (0, 1):
+            self.assertEqual(self.errors(mod, which), [])
+
+    def test_positive_request_redirected_to_negative_card_fails(self):
+        mod = self.load()
+        neg = "neg/pdk_diodevdd_2kv.rewired.ref.spice"
+
+        def edit(req):
+            req["reference"]["netlist"] = neg
+        errs = self.errors(mod, 0, edit_request=edit)
+        self.assertTrue(any("request reference" in e for e in errs), errs)
+
+    def test_negative_request_redirected_to_positive_card_fails(self):
+        mod = self.load()
+        pos = "../pdk_diodevdd_2kv.ref.spice"
+
+        def edit(req):
+            req["reference"]["netlist"] = pos
+        errs = self.errors(mod, 1, edit_request=edit)
+        self.assertTrue(any("request reference" in e for e in errs), errs)
+
+    def test_report_naming_another_layout_fails(self):
+        mod = self.load()
+
+        def edit(rep):
+            rep["layout"] = "saved_copy.gds"
+        errs = self.errors(mod, 0, edit_report=edit)
+        self.assertTrue(any("report layout" in e for e in errs), errs)
+
+    def test_stale_digest_fails(self):
+        mod = self.load()
+
+        def edit(rep):
+            rep["environment"]["layout_sha256"] = "0" * 64
+        errs = self.errors(mod, 1, edit_report=edit)
+        self.assertTrue(any("layout_sha256" in e for e in errs), errs)
+
+
+class RunsetReportsDeckPathTests(unittest.TestCase):
+    CHECKER = REPO / "layout" / "lvs" / "check_runset_reports.py"
+
+    def export(self, td):
+        spec = importlib.util.spec_from_file_location("check_runset_reports", self.CHECKER)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        root = Path(td) / "repo"
+        (root / "scripts" / "ci").mkdir(parents=True)
+        shutil.copy2(REPO / MANIFEST_PINS, root / MANIFEST_PINS)
+        shutil.copytree(mod.HERE, root / mod.HERE.relative_to(REPO),
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(mod.GDS, root / mod.GDS.relative_to(REPO))
+        return root, root / self.CHECKER.relative_to(REPO)
+
+    def link_pdk(self, root, target):
+        target.mkdir()
+        (root / "sim" / "build").mkdir(parents=True)
+        (root / "sim" / "build" / "pdk").symlink_to(target, target_is_directory=True)
+
+    def test_a_symlinked_pdk_directory_keeps_the_check_green(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, checker = self.export(td)
+            r = run(checker, cwd=root)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.link_pdk(root, Path(td) / "elsewhere")
+            r = run(checker, cwd=root)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_a_request_naming_another_deck_still_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, checker = self.export(td)
+            for name in ("aib_io_tx.request.json", "aib_io_tx.runset.report.json"):
+                path = checker.parent / name
+                body = json.loads(path.read_text())
+                body["deck_file"] = "other.lvs"
+                path.write_text(json.dumps(body))
+            r = run(checker, cwd=root)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.link_pdk(root, Path(td) / "elsewhere")
+            r = run(checker, cwd=root)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
 
 
 if __name__ == "__main__":

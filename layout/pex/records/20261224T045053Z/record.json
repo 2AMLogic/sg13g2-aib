@@ -1,0 +1,53 @@
+{
+  "record": "pex",
+  "mode": "extract",
+  "item": "7.analog",
+  "klt_version": "0.10.0",
+  "layout_sha256": "b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+  "generated_by": "layout/pex/run_pex.sh",
+  "reports": [
+    "aib_io_rx.extract.report.json",
+    "aib_io_rx_clk.extract.report.json",
+    "aib_io_tx.extract.report.json",
+    "aib_io_tx_clk.extract.report.json"
+  ],
+  "legs": "pins",
+  "summary": {
+    "aib_io_rx.extract.report.json": {
+      "status": "not_checked",
+      "device_count": 50,
+      "net_count": 9,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+      "delta_rows": 0,
+      "delta_errors": 0
+    },
+    "aib_io_rx_clk.extract.report.json": {
+      "status": "not_checked",
+      "device_count": 80,
+      "net_count": 10,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+      "delta_rows": 0,
+      "delta_errors": 0
+    },
+    "aib_io_tx.extract.report.json": {
+      "status": "not_checked",
+      "device_count": 136,
+      "net_count": 17,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+      "delta_rows": 0,
+      "delta_errors": 0
+    },
+    "aib_io_tx_clk.extract.report.json": {
+      "status": "not_checked",
+      "device_count": 272,
+      "net_count": 29,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:b47a2b922a82a8a2fb9d2b01d4708581ea21b5550f43f29580966e8451a9aeba",
+      "delta_rows": 0,
+      "delta_errors": 0
+    }
+  }
+}

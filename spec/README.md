@@ -30,6 +30,7 @@ reference, not a quotation.
 | Short name | What | Pin |
 |---|---|---|
 | **AIB 1.2** | *Advanced Interface Bus (AIB) Specification*, Revision 1.2 (the Gen1 revision), `AIB_Specification 1_2.pdf` in `chipsalliance/AIB-specification` | commit `096a97006a1e46dbab51b4e16ca99e6193dd16cb` |
+| **AIB 2.0** | *Advanced Interface Bus (AIB) Specification*, Revision 2.0, Table 9 Gen1 column, [public specification](https://github.com/chipsalliance/AIB-specification/blob/096a97006a1e46dbab51b4e16ca99e6193dd16cb/AIB_Specification%202_0.pdf) | same commit as AIB 1.2 |
 | **PDK** | IHP-Open-PDK `v0.3.0`, the pin in [`sim/pdk.json`](../sim/pdk.json) | `.fetched-version` of the install read: `0.3.0` |
 | **PDK-proc** | `libs.doc/doc/SG13G2_os_process_spec.pdf`, Rev. 1.2 | in PDK `v0.3.0` |
 | **PDK-lay** | `libs.doc/doc/SG13G2_os_layout_rules.pdf`, Rev. 0.4 (2024-12-19) | in PDK `v0.3.0` |

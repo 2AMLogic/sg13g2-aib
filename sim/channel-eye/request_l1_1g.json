@@ -1,0 +1,283 @@
+{
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "netlist": "tb_l1.cir",
+  "backend": "batch",
+  "corners": {
+    "process": [
+      {
+        "name": "mos_tt",
+        "sections": [
+          "mos_tt",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      },
+      {
+        "name": "mos_ss",
+        "sections": [
+          "mos_ss",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ss"
+          }
+        ]
+      },
+      {
+        "name": "mos_ff",
+        "sections": [
+          "mos_ff",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ff"
+          }
+        ]
+      },
+      {
+        "name": "mos_sf",
+        "sections": [
+          "mos_sf",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      },
+      {
+        "name": "mos_fs",
+        "sections": [
+          "mos_fs",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd_atx": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_arx": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_btx": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_brx": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_crx": [
+        1.08,
+        1.2,
+        1.32
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ],
+    "params": {
+      "kr_l1": [
+        0.8,
+        1.0,
+        1.2
+      ],
+      "kc_l1": [
+        0.8,
+        1.0,
+        1.2
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "2p 141n 0 5p",
+    "linearize": true
+  },
+  "measurements": [
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean(abs((tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[1,length(tran1.time)-1]-(tran1.v(douta)-0.5*tran1.v(vdd_arx) gt 0)[0,length(tran1.time)-2])*(tran1.time[1,length(tran1.time)-1] ge 16e-9)*(tran1.time[1,length(tran1.time)-1] lt 135e-9))*(length(tran1.time)-1)",
+      "name": "t01_dout_edges_a"
+    },
+    {
+      "spec_row": "T-01",
+      "unit": "count",
+      "expr": "mean(abs((tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[1,length(tran1.time)-1]-(tran1.v(doutb)-0.5*tran1.v(vdd_brx) gt 0)[0,length(tran1.time)-2])*(tran1.time[1,length(tran1.time)-1] ge 16e-9)*(tran1.time[1,length(tran1.time)-1] lt 135e-9))*(length(tran1.time)-1)",
+      "name": "t01_dout_edges_b"
+    },
+    {
+      "unit": "ratio",
+      "spec_row": "T-09",
+      "expr": "(vecmax(tran1.v(rxa))-vecmax(tran1.v(vdd_arx)))/vecmax(tran1.v(vdd_arx))",
+      "name": "t09_over_a"
+    },
+    {
+      "unit": "ratio",
+      "spec_row": "T-09",
+      "expr": "(0-vecmin(tran1.v(rxa)))/vecmax(tran1.v(vdd_arx))",
+      "name": "t09_under_a"
+    },
+    {
+      "unit": "s",
+      "spec_row": "T-09",
+      "expr": "(vecmax(sortorder((((v(rxa)-1.25*v(vdd_arx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((v(rxa)-1.25*v(vdd_arx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((v(rxa)-1.25*v(vdd_arx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((v(rxa)-1.25*v(vdd_arx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
+      "name": "t09_longest_over_a"
+    },
+    {
+      "unit": "s",
+      "spec_row": "T-09",
+      "expr": "(vecmax(sortorder((((-0.25*v(vdd_arx)-v(rxa)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((-0.25*v(vdd_arx)-v(rxa)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((-0.25*v(vdd_arx)-v(rxa)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((-0.25*v(vdd_arx)-v(rxa)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
+      "name": "t09_longest_under_a"
+    },
+    {
+      "unit": "ratio",
+      "spec_row": "T-09",
+      "expr": "(vecmax(tran1.v(rxb))-vecmax(tran1.v(vdd_brx)))/vecmax(tran1.v(vdd_brx))",
+      "name": "t09_over_b"
+    },
+    {
+      "unit": "ratio",
+      "spec_row": "T-09",
+      "expr": "(0-vecmin(tran1.v(rxb)))/vecmax(tran1.v(vdd_brx))",
+      "name": "t09_under_b"
+    },
+    {
+      "unit": "s",
+      "spec_row": "T-09",
+      "expr": "(vecmax(sortorder((((v(rxb)-1.25*v(vdd_brx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((v(rxb)-1.25*v(vdd_brx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((v(rxb)-1.25*v(vdd_brx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((v(rxb)-1.25*v(vdd_brx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
+      "name": "t09_longest_over_b"
+    },
+    {
+      "unit": "s",
+      "spec_row": "T-09",
+      "expr": "(vecmax(sortorder((((-0.25*v(vdd_brx)-v(rxb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((-0.25*v(vdd_brx)-v(rxb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((-0.25*v(vdd_brx)-v(rxb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((-0.25*v(vdd_brx)-v(rxb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
+      "name": "t09_longest_under_b"
+    },
+    {
+      "unit": "ratio",
+      "spec_row": "T-09",
+      "expr": "(vecmax(tran1.v(rxc))-vecmax(tran1.v(vdd_crx)))/vecmax(tran1.v(vdd_crx))",
+      "name": "t09_over_c"
+    },
+    {
+      "unit": "ratio",
+      "spec_row": "T-09",
+      "expr": "(0-vecmin(tran1.v(rxc)))/vecmax(tran1.v(vdd_crx))",
+      "name": "t09_under_c"
+    },
+    {
+      "unit": "s",
+      "spec_row": "T-09",
+      "expr": "(vecmax(sortorder((((v(rxc)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((v(rxc)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((v(rxc)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((v(rxc)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
+      "name": "t09_longest_over_c"
+    },
+    {
+      "unit": "s",
+      "spec_row": "T-09",
+      "expr": "(vecmax(sortorder((((-0.25*v(vdd_crx)-v(rxc)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((-0.25*v(vdd_crx)-v(rxc)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((-0.25*v(vdd_crx)-v(rxc)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((-0.25*v(vdd_crx)-v(rxc)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
+      "name": "t09_longest_under_c"
+    },
+    {
+      "unit": "ratio",
+      "spec_row": "T-09",
+      "expr": "(vecmax(tran1.v(rxcb))-vecmax(tran1.v(vdd_crx)))/vecmax(tran1.v(vdd_crx))",
+      "name": "t09_over_cb"
+    },
+    {
+      "unit": "ratio",
+      "spec_row": "T-09",
+      "expr": "(0-vecmin(tran1.v(rxcb)))/vecmax(tran1.v(vdd_crx))",
+      "name": "t09_under_cb"
+    },
+    {
+      "unit": "s",
+      "spec_row": "T-09",
+      "expr": "(vecmax(sortorder((((v(rxcb)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((v(rxcb)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((v(rxcb)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((v(rxcb)-1.25*v(vdd_crx)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
+      "name": "t09_longest_over_cb"
+    },
+    {
+      "unit": "s",
+      "spec_row": "T-09",
+      "expr": "(vecmax(sortorder((((-0.25*v(vdd_crx)-v(rxcb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[1,floor(length(time)-length(time)*mean(((-0.25*v(vdd_crx)-v(rxcb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-1]-sortorder((((-0.25*v(vdd_crx)-v(rxcb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15)*(1+time[length(time)-1])+time))[0,floor(length(time)-length(time)*mean(((-0.25*v(vdd_crx)-v(rxcb)) gt 0)*(time ge 14e-9-1e-15)*(time lt 141e-9-1e-15))+0.5)-2])-1)*2e-12",
+      "name": "t09_longest_under_cb"
+    },
+    {
+      "unit": "J",
+      "spec_row": "T-26",
+      "spice": ".meas tran t26_energy_per_bit_simulated_j INTEG par('-(v(vdd_atx)*i(vdd_atx)+v(vdd_arx)*i(vdd_arx)+(v(vdd_ctx)*i(vdd_ctx)+v(vdd_crx)*i(vdd_crx))/20)/127') FROM=14n TO=141n",
+      "name": "t26_energy_per_bit_simulated_j"
+    },
+    {
+      "unit": "J",
+      "spec_row": "T-26",
+      "spice": ".meas tran e_lane_a_tx_j INTEG par('-(v(vdd_atx)*i(vdd_atx))') FROM=14n TO=141n",
+      "name": "e_lane_a_tx_j"
+    },
+    {
+      "unit": "J",
+      "spec_row": "T-26",
+      "spice": ".meas tran e_lane_a_rx_j INTEG par('-(v(vdd_arx)*i(vdd_arx))') FROM=14n TO=141n",
+      "name": "e_lane_a_rx_j"
+    },
+    {
+      "unit": "J",
+      "spec_row": "T-26",
+      "spice": ".meas tran e_clock_lane_j INTEG par('-(v(vdd_ctx)*i(vdd_ctx)+v(vdd_crx)*i(vdd_crx))') FROM=14n TO=141n",
+      "name": "e_clock_lane_j"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "timeout_s": 480
+  },
+  "remote": {
+    "hosts": 20
+  }
+}

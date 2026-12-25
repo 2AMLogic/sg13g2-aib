@@ -6,6 +6,47 @@ What the shuttle part can actually exercise, and which rows of
 run: a shuttle die is packaged by wire bond. Two loopbacks stand in for it, and
 neither is the channel. Decision: [DR-0009](decisions/0009-test-configuration-and-loopbacks.md).
 
+## Wire-group integration requirements
+
+The delivered I/O column exposes a shared active-high `OE` for its strong TX
+drivers. Power-up release depends on the chip integration. It must hold `OE`
+low as VDDIO rises, even if the core is unpowered, and through reset until an
+explicit group enable. For example, use an on-die pull-down from the column's
+`OE` to VSS and isolate the core enable driver in high impedance until its
+supply is valid and it can drive a known low. The pad pulls (`PUN`, `PD`) act
+on a different net.
+
+The same column exposes one `PUN` and one `PD` for the weak pulls of all its
+TX units, clock pair included ([DR-0036](decisions/0036-weak-pull-selection.md)).
+The integration supplies `pull_sel = 00` at power-up and throughout reset,
+which the wrapper decodes to `(PUN, PD) = (1, 1)`, the weak pull-down, and
+must hold those two levels at the column until a powered driver can, as it
+must hold `OE` low.
+
+`PUN` and `PD` are two nets, and `(0, 1)` ties VDDIO to VSS through both pull
+resistors (DR-0032 point 6): their driver must not let `PD` change before
+`PUN` at a mode change. The wrapper's model carries no delay between the two
+and shows only the decoded states.
+
+The chip integrator owns verification at the physical column input under T-28.
+Run a transient simulation with the actual OE source, including VDDIO rising
+before the core supply, and check that `OE` stays low and the strong data and
+clock drivers stay off through reset. Exercise the first explicit enable after
+reset in the integrated RTL control test. Both checks are open. The same
+simulation should read `(PUN, PD) = (1, 1)` at the column's pull inputs through
+power-up and reset, and a legal pair through the first mode change; that check
+is open too. The existing DC runs measure leakage and pull strength with
+imposed controls. The wire-group RTL bench supplies its own low `oe` and its
+reset `pull_sel`, and reads the decoded pair back
+([DR-0036](decisions/0036-weak-pull-selection.md)); the integrated OE and
+pull-control source is not yet verified at the physical column input.
+
+For either T-29 loopback on the drawn column, disabling a group releases all
+20 data drivers, both spares and both forwarded-clock drivers together.
+A released group therefore supplies no CLK/CLKB for sampling returned data.
+The wire-group RTL bench supplies its own receive clock.
+See [DR-0032](decisions/0032-per-group-output-enable.md).
+
 ## The two loopbacks
 
 ### L1: on-die loopback

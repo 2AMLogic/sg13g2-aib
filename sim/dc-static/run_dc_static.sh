@@ -2,7 +2,6 @@
 # run_dc_static.sh -- PVT-FULL dc-static family (T-06 / T-07 / T-08 / T-11 / T-24 / T-28).
 #
 #   sim/dc-static/run_dc_static.sh nominal     # request.json, the committed cells (the cited record)
-#   sim/dc-static/run_dc_static.sh 2kv         # request_2kv.json, the DR-0018 diodevdd_2kv variant
 #   sim/dc-static/run_dc_static.sh esd-diode   # request_esd_diode.json, pad-diode extraction only
 #
 # The submit-and-record procedure is shared with sim/channel-eye/run_channel_eye.sh and
@@ -35,20 +34,21 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-kind="${1:?usage: run_dc_static.sh nominal|2kv|esd-diode}"
+kind="${1:?usage: run_dc_static.sh nominal|esd-diode}"
 shift
 
 # T-06, T-08, T-11, T-24, T-28 and the two-row T-07/T-28 pin current; the ungraded
 # rx_up/rx_dn trip points carry no tNN_ prefix and so grade nothing.
 row_map='{"t06_": "T-06",
+          "t07_": "T-07",
           "t07_t28_": ["T-07", "T-28"],
           "t08_": "T-08",
           "t11_": "T-11",
           "t24_": "T-24",
           "t28_": "T-28"}'
-t24_label='extracted-capacitance estimate from model small-signal admittance at 500 MHz; no bond pad (PDK bondpad is an empty placeholder); post-layout PEX out of scope'
+t24_label='aib_io_rx data pad (ESD and RX input), extracted-capacitance estimate from model small-signal admittance at 500 MHz; no bond pad (PDK bondpad is an empty placeholder); post-layout PEX out of scope'
 row_source='rows are grouped by the --row-map prefix map in run_dc_static.sh, not by a spec_row tag: the committed request declares none and its graded measurements are step-level. signoff/block-manifest.json still asserts these six rows for item 5 / analog (tool gap 2AMLogic/klayout-tools#5462).'
-t25_note='T-25 (ESD level) is not evaluated by this record: no ESD-transient simulation is run here. See spec/decisions/0017-driver-series-resistor-and-esd-diode-area.md.'
+t25_note='T-25 (ESD level) is not evaluated by this record: no ESD-transient simulation is run here. See spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md and sim/esd-transient/.'
 # extra flags for the post-processor, per leg; only a leg may opt itself in
 post_flags=()
 
@@ -62,22 +62,12 @@ case "${kind}" in
     tail_fields="$(python3 -I -c 'import json,sys; print(json.dumps(
       {"row_source": sys.argv[1], "t25_note": sys.argv[2]}))' "${row_source}" "${t25_note}")"
     ;;
-  2kv)
-    req=request_2kv.json ; suffix="-2kv" ; rec=dc-static-2kv
-    copy=(--copy tb_drive.cir --copy tb_pin.cir --copy tb_rx_hyst.cir)
-    head_fields="$(python3 -I -c 'import json,sys; print(json.dumps(
-      {"claim_scope": "BOTH (channel and test configuration); no channel model used",
-       "variant": "DR-0018 probe: tb_dc_static_2kv.cir includes design/aib_pad_esd_2kv.spice (XDp1 = diodevdd_2kv). The committed design/aib_pad_esd.spice is NOT changed by this record.",
-       "t24_label": sys.argv[1]}))' "${t24_label}")"
-    tail_fields="$(python3 -I -c 'import json,sys; print(json.dumps(
-      {"row_source": sys.argv[1], "t25_note": sys.argv[2]}))' "${row_source}" "${t25_note}")"
-    ;;
   esd-diode)
     # extraction only: request_esd_diode.json carries no `limits` anywhere, so nothing is
     # graded, `rows` is empty by construction and the numbers live in report_only_ranges.
     # --allow-empty-rows states that to the post-processor so the empty `rows` is written
     # instead of refused (#267/#281): it stays in THIS arm, never in the common exec --
-    # the graded nominal/2kv legs must not acquire it.
+    # the graded nominal leg must not acquire it.
     req=request_esd_diode.json ; suffix="-esd-diode" ; rec=dc-static-esd-diode
     copy=() ; row_map='{}'
     post_flags=(--allow-empty-rows)

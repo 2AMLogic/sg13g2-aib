@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Generator for the AIB I/O cell and I/O column stream (layout/aib_io_column.gds).
 
-Direct geometry on IHP SG13G2 base layers through klayout.db; no PDK PCell is
-used (the PDK's PCell library cannot be loaded in this environment, see
-layout/README.md). Run with the pinned klt environment, from the repo root:
+Direct geometry on IHP SG13G2 base layers through klayout.db, with the PDK's
+fixed diodevdd_2kv cell copied from the committed LVS positive control. Run with the pinned klt environment, from the repo root:
 
     uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" python -I \
         layout/gen_io_column.py -o layout/aib_io_column.gds
@@ -13,21 +12,25 @@ design/ (device type, W, L, ng and the net each terminal sits on); the device
 table below repeats those numbers and `check_against_netlists()` fails the run
 if design/*.spice and this table disagree.
 
-`--check` runs that comparison alone and exits: it needs no klayout and no PDK
-(plain `python3 -I layout/gen_io_column.py --check`), which is how the CI
-evidence job runs it, so the table cannot drift from the netlists between
-regenerations. The geometry path runs the same comparison first and then
-imports klayout.
+`--check` runs that comparison, the L1 route plan and its compensation capacitors and exits: it needs no klayout
+and no PDK (plain `python3 -I layout/gen_io_column.py --check`), which is how the CI
+evidence job runs it, so the table cannot drift from the netlists and the 24 lanes cannot
+drift from equal length between regenerations. The geometry path runs the same checks first
+and then imports klayout.
 
 Cells written: aib_io_tx, aib_io_rx (data unit, 55 x 100 um, the #398 supply-referenced
 receiver), aib_io_rx_inv (the committed inverter receiver the clock pair uses),
 aib_io_tx_clk, aib_io_rx_clk (clk | clkb pairs), aib_io_column_tx, aib_io_column_rx and
-the top cell aib_io_column.
+the top cell aib_io_column. The top cell also draws the L1 on-die loopback route (#182): one
+TopMetal2 path per lane from TX pad k to RX pad k, all 24 lanes the same drawn length, and one
+compensation capacitor per lane from the lane net to VSS, all tapped at one path distance.
 
 Intra-cell routing is done by a small deterministic maze router (Metal2
 vertical-preferred, Metal3 horizontal-preferred, 0.8 um grid) so the stream is
 reproducible. Nothing here is DRC, LVS or extraction clean by claim: those are
-separate checks (see layout/README.md).
+separate checks (see layout/README.md). Over each VDDIO/VSS rail a TopMetal1
+power strap runs edge to edge as well (`power_strap`, #609), so the switching
+current of the column no longer crosses the Metal3 rail's 2.56 ohm per slot alone.
 """
 import argparse
 import heapq
@@ -42,10 +45,11 @@ DBU = 0.001
 LAY = dict(
     Activ=(1, 0), GatPoly=(5, 0), Cont=(6, 0), nSD=(7, 0), M1=(8, 0), Pas=(9, 0),
     M2=(10, 0), pSD=(14, 0), SalBlock=(28, 0), V2=(29, 0), M3=(30, 0), NWell=(31, 0),
-    Sub=(40, 0), V3=(49, 0), M4=(50, 0), V4=(66, 0), M5=(67, 0), Text=(63, 0),
-    Recog=(99, 31), Ext=(111, 0), TV1=(125, 0), TM1=(126, 0), PolyRes=(128, 0),
+    Sub=(40, 0), dfpad=(41, 0), V3=(49, 0), M4=(50, 0), V4=(66, 0), M5=(67, 0),
+    Ext=(111, 0), TV1=(125, 0), TM1=(126, 0), PolyRes=(128, 0),
+    TV2=(133, 0), TM2=(134, 0), MIM=(36, 0), Vmim=(129, 0),
     V1=(19, 0), Bnd=(189, 0),
-    M1lbl=(8, 1), M2lbl=(10, 1), M3lbl=(30, 1), TM1lbl=(126, 1),
+    M2lbl=(10, 25), M3lbl=(30, 25), TM1lbl=(126, 25), SlotText=(126, 1),
     M2pin=(10, 2), M3pin=(30, 2), TM1pin=(126, 2),
 )
 
@@ -59,15 +63,84 @@ NCOL = 67              # columns 0..66 -> x 1.2 .. 54.0
 ROW_LO, ROW_HI = 3, 66  # routable rows -> y 4.0 .. 54.4
 WIRE = 0.3             # M2/M3 wire width
 VIA = 0.19             # Via1/Via2 size
+LANDING = 0.4          # isolated Via1 landing on M2; M2.d minimum area 0.144 um2
+ENDCAP = 0.06          # M1 beyond the end contact of a stripe; M1.c1 endcap 0.05
+TAP_M1 = 0.31          # bulk-tap Metal1 half-width; M1.c1 endcap 0.05 around 0.17 contact offsets
+PSD_HALO = 0.31        # pSD around a PFET; pSD.i enclosure of the gate 0.30
+LU_TIE_REACH = 20.0    # LU.a: P+Activ inside NWell within 20 um of an nSD-NWell tie
 
 VSS_RAIL_ROW = 1       # rows 0..2
 VDD_RAIL_ROW = 64      # rows 63..65
 TRACK_ROWS = {"OE": 60, "PUN": 61, "PD": 62}  # TX shared control tracks (M3)
 
+# Power straps over the rails (#609). Every cell's switching current ran on the 1.6 um
+# Metal3 rail alone: 2.56 ohm per slot and 61 ohm end to end, and with all 24 wires
+# switching, a lane's arrival moved with its distance from the feed (layout/pex/README.md,
+# "The T-15 column-skew bench"). A TopMetal1 band (0.018 ohm/sq in the pinned deck, against
+# Metal3's 0.088) now runs edge to edge over each rail in the routing area, where TopMetal1
+# was unused below the pad, joined to the rail by one Via3/Via4/TopVia1 stack per cell, and
+# continues by abutment as the rails do. The bands stop 1.8 um (TM1.b's 1.64 um and
+# margin) short of the pad's TopMetal1. The stack sits between the Via2s every unit
+# lands on its rails. The VDDIO stack is staggered: its TopVia1 row is inside the band,
+# its Via3 row on the rail. The rail feed is still undefined (DR-0038);
+# column_rail_probe.py measures both conductors.
+STRAP_W = 20.0                      # TopMetal1 band width over each rail (10 um left the worst corner 4% under the limit)
+STRAP_X0, STRAP_N, STRAP_PITCH = 28.4, 9, 1.2   # the stack: first cut centre, cut count, pitch
+STACK_CUT, STACK_TV1 = 0.19, 0.42   # Via3/Via4 and TopVia1 cut size, as the pad stack draws them
+TM1_SPACE = 1.64                    # TM1.b, TopMetal1 to the pad's TopMetal1
+VDD_TV1_INSET = 0.73                # the VDDIO TopVia1 row below the band's top edge: TV1.d and margin
+
 # Pad (DR-0007: pad >= 30 um wide, no devices under it, cell beside the pad).
-PAD_OPEN = (7.5, 56.0, 47.5, 96.0)     # passivation opening, 40 x 40 um
-PAD_TM1 = (5.5, 54.0, 49.5, 98.0)      # topmost metal, 2 um overlap
-PAD_PLATE = (6.0, 54.2, 49.0, 97.4)    # M3/M4/M5 landing under the pad stack
+PAD_OPEN = (8.0, 56.0, 38.0, 86.0)     # passivation opening, 30 x 30 um
+PAD_UPPER = (5.4, 53.4, 40.6, 88.6)    # M5/TM1/TM2 and dfpad, 2.60 um beyond Passiv
+PAD_PLATE = (6.5, 54.2, 39.2, 87.4)    # M3/M4 landing under the pad stack
+
+# L1 on-die loopback route (spec/test-configuration.md, #182, operator ruling 2026-12-12 option a):
+# one TopMetal2 path per lane, TX pad k to RX pad k for all 24 slots, emulating CH-3MM-RC.
+L1_SQUARES = 1500.0      # CH-3MM-RC: 16.5 ohm at the RSTM2 typical 11 mohm/sq
+L1_S = 2.0               # TopMetal2 space, TM2.b
+L1_TOOTH_MARGIN = 0.5    # the shortest tooth stands the width plus the space plus this above
+                         # its band, so every tooth is at least a pitch tall
+L1_MARGIN = 4.0          # the outermost right stub, beyond the RX column edge
+L1_EXIT = 7.5            # every pad stub runs this far before it turns (Pad.fR asks 7.0)
+L1_W_STEP = 0.001        # route width granularity (the plan solves the width, L1_SQUARES wide)
+
+# L1 line-C compensation (spec/test-configuration.md, "L1: on-die loopback": an added explicit
+# capacitor when the route alone is short of CH-3MM-RC's 0.60 pF line; the route alone reads
+# 0.386 pF, layout/records/20261224T044801Z). One cap_cmim per lane, all 24 alike, from the lane
+# net to VSS, every one tapped at the same path distance from the TX plate edge: the midpoint
+# of the lane, where one lumped capacitor stands for the distributed line. The lanes are nested
+# and each straight run of one lane lies at another lane's path distance (TX stub 7.5 to
+# 329.5 um, right stub 101.6 to 549.9 um, lower band 30 to 1431 um long), so the midpoint is
+# the only segment-free choice: on lanes 0..8 it lands on the straight band after the last
+# tooth, on the others in the meander comb, on a tooth, a band-level link or a tooth-top link.
+# The midpoint itself leaves lane 9's TopVia2 0.26 um short of its link, so the tap is the
+# nearest path distance at which every lane's TopVia2 is enclosed by its own band (`l1_cap_tap`).
+# The plates follow the PDK's cap_cmim PyCell (sg13g2_pycell_lib/ihp/cmim_code.py): MIM w x l,
+# Metal5 around it by Mim_c, a TopMetal1 island over Vmim cuts of TV1_a at the PyCell's 0.84 um
+# spacing, inset Mim_d and enclosed TV1_d. MIM.e keeps TopMetal1 outside a plate 0.60 um from
+# it, so the island is reached only from above: one TopVia2 from the lane's own band. The island
+# is two cut rows by two columns, 2.52 um square, so it stays within a tooth or link; the plate
+# is 3.0 um tall, so it lies in the lane's own band region whatever the tap lands on, under no
+# other lane's TopMetal2. The bottom plate drops through Via4 / Metal4 / Via3 to a Metal3 track
+# that joins a VSS trunk outside the column, which meets the VSS rail's right end. The lane net
+# gains the island alone, so the route and its R are unchanged.
+L1_CAP_W = 46580           # MIM length along the band, nm; with the route's extracted C it makes 0.60 pF
+L1_CAP_L = 3000            # MIM height across the band, nm
+L1_CAP_ROWS, L1_CAP_COLS = 2, 2     # Vmim cut rows across the band, columns along it
+L1_TAP_STEP, L1_TAP_REACH = 10, 20000   # the tap search's step and how far from the midpoint it looks, nm
+CMIM_AREA_FF_UM2 = 1.5     # cornerCAP.lib cap_typ cap_carea, cmim_core's CJ
+CMIM_PERIM_FF_UM = 0.04    # cmim_core's CJSW, 40E-18
+MIM_ENC = 600              # Mim.c, Metal5 enclosure of MIM
+MIM_CUT_INSET = 360        # Mim.d, MIM enclosure of its via
+MIM_CUT, MIM_CUT_PITCH = 420, 1260   # the PyCell draws the Vmim cuts at TV1_a, 0.84 apart
+ISLAND_ENC = 420           # TV1.d, the island's enclosure of every cut
+L1_TAP_VIA = 900           # TV2.a, the fixed TopVia2 size
+L1_TAP_ENC = 500           # TV2.c / TV2.d, TopMetal1 and TopMetal2 enclosure of TopVia2
+VSS_CUT, VSS_CUT_PITCH = 190, 600     # Vn.a, the Via3 / Via4 cut size; the pitch leaves Vn.b room
+VSS_LANDING = 1400         # Metal4 between the two cuts under the bottom plate, Mn.e around a cut
+VSS_TRACK_W = 2000         # the Metal3 track, the trunk and the rail connector
+L1_VSS_TRUNK_X = 2656000   # the trunk, outside the column and under the lanes' right stubs
 
 
 def gx(i):
@@ -124,11 +197,17 @@ RX_INV_DEVICES = [
 ]
 # The adopted data receiver (#398, the #386 study's rx__vref): NMOS input pair against a
 # matched rppd VDDIO/2 divider, PMOS mirror load, ~100 uA tail, restore inverter at half
-# the committed width. Table w is the drawn finger width; the netlists carry w*ng total.
+# the committed width. DR-0042 (#591) adds a balanced PMOS pair from VDDIO beside the NMOS
+# pair (Mpp, Mpn): with the pad low Mpp is a full-overdrive pull-up on d1, where the
+# mirror's few microamperes closed the DOUT sampling eye once the extracted wire
+# capacitance was on d1 and d2. Table w is the drawn finger width; the netlists carry
+# w*ng total.
 RX_DATA_DEVICES = [
     ("Mtail", "nmos", 1.0, 0.5, 2, dict(D="s1", G="VDDIO", S="VSS")),
     ("Mnp", "nmos", 0.5, 0.5, 2, dict(D="d1", G="PADI", S="s1")),
     ("Mnn", "nmos", 0.5, 0.5, 2, dict(D="d2", G="vrn", S="s1")),
+    ("Mpp", "pmos", 0.75, 0.25, 1, dict(D="d1", G="PADI", S="VDDIO")),
+    ("Mpn", "pmos", 0.75, 0.25, 1, dict(D="d2", G="vrn", S="VDDIO")),
     ("Mlp", "pmos", 1.0, 0.25, 4, dict(D="d2", G="d2", S="VDDIO")),
     ("Mln", "pmos", 1.0, 0.25, 4, dict(D="d1", G="d2", S="VDDIO")),
     ("Mi2p", "pmos", 2.0, 0.13, 1, dict(D="DOUT", G="d1", S="VDDIO")),
@@ -139,10 +218,7 @@ RX_DATA_RES = [
     ("Rdiv2", 0.5, 48.0, "vrn", "VSS"),
 ]
 # aib_pad_esd: diodes (anode, cathode), clamp, series resistor.
-ESD_DIODES = [
-    ("Dp1", "p", 4.5, "PAD", "VDDIO"),    # p+ in nwell: anode PAD, nwell VDDIO
-    ("Dp2", "p", 2.0, "PADI", "VDDIO"),
-]
+ESD_DIODES = {"Dp1": "PAD", "Dp2": "PADI"}
 # Secondary NMOS-side element: grounded-gate NMOS junction (D=PADI, G=S=B=VSS), not a diode.
 ESD_MN1 = ("Mn1", "nmos", 2.0, 0.13, 10, dict(D="PAD", G="VSS", S="VSS"))
 ESD_MN2 = ("Mn2", "nmos", 1.0, 0.13, 1, dict(D="PADI", G="VSS", S="VSS"))
@@ -204,13 +280,9 @@ def check_against_netlists(design_dir):
     nodes, kv = esd["Mclamp"]
     assert nodes[:3] == ["VDDIO", "VSS", "VSS"] and int(kv["ng"]) == ESD_CLAMP[4]
     assert abs(num(kv["w"]) - ESD_CLAMP[2] * ESD_CLAMP[4]) < 1e-9 and abs(num(kv["l"]) - ESD_CLAMP[3]) < 1e-9
-    for name, kind, size, a, b in ESD_DIODES:
+    for name, anode in ESD_DIODES.items():
         nodes, kv = esd[name]
-        assert abs(num(kv["w"]) - size) < 1e-9 and abs(num(kv["l"]) - size) < 1e-9, name
-        if kind == "p":
-            assert nodes[:2] == [a, b] and nodes[2] == "dpantenna", name
-        else:
-            assert nodes[:2] == [b, a] and nodes[2] == "dantenna", name
+        assert nodes == ["VDDIO", anode, "VSS", "diodevdd_2kv"] and kv == {"m": "1"}, name
     for tbl, drain in ((ESD_MN1, "PAD"), (ESD_MN2, "PADI")):
         nodes, kv = esd[tbl[0]]
         assert nodes[:4] == [drain, "VSS", "VSS", "VSS"] and nodes[4].endswith(tbl[1]), tbl[0]
@@ -293,7 +365,7 @@ def nodes_in_bar(x0, x1, yc, d=None, need_extend=True):
     return [(cm, row)], (min(x0, gxc - 0.15), max(x1, gxc + 0.15))
 
 
-def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None):
+def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0):
     """Multi-finger MOS. Fingers run vertically, S/D regions alternate (S first).
 
     x0: left edge of Activ. rs: grid row of the source bus (Metal1, horizontal).
@@ -325,21 +397,22 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None):
         for k in range(n):
             d.rect("Cont", cx, cy0 + 0.34 * k, cx + 0.16, cy0 + 0.34 * k + 0.16)
         if i % 2 == 0:
-            d.rect("M1", cx, ys - 0.15, cx + 0.16, cy0 + span)
+            d.rect("M1", cx, ys - 0.15, cx + 0.16, r3(cy0 + span + ENDCAP))
             s_x.append(cx)
         else:
-            d.rect("M1", cx, cy0, cx + 0.16, yd + 0.15)
+            d.rect("M1", cx, r3(cy0 - ENDCAP), cx + 0.16, yd + 0.15)
             d_x.append(cx)
     for bus_y, xs, pin in ((ys, s_x, "S"), (yd, d_x, "D")):
         bx0, bx1 = xs[0], xs[-1] + 0.16
         nodes, ext = nodes_in_bar(bx0, bx1, bus_y)
         if ext:
             bx0, bx1 = ext
-        d.rect("M1", bx0, bus_y - 0.15, bx1, bus_y + 0.15)
+        extra = drain_extra if pin == "D" else 0.0
+        d.rect("M1", bx0, bus_y - 0.15, bx1, bus_y + 0.15 + extra)
         ctx.add_term(Term(nets[pin], nodes, f"{name}.{pin}"))
     # Implants and well.
     if kind == "pmos":
-        d.rect("pSD", x0 - 0.18, y0 - 0.18, ax1 + 0.18, y0 + w + 0.18)
+        d.rect("pSD", x0 - PSD_HALO, r3(y0 - PSD_HALO), ax1 + PSD_HALO, r3(y0 + w + PSD_HALO))
     # Gate landing on a grid node left of the device.
     gc = int(math.floor((x0 - 0.9 - OX) / P))
     gr = gate_row if gate_row is not None else row_of((bar_y0 + bar_y1) / 2)
@@ -355,27 +428,38 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None):
     tc = int(math.ceil((ax1 + 0.9 + 0.39 - OX) / P))
     tr = row_of(y0 + w / 2)
     txx, tyy = gx(tc), gy(tr)
-    d.rect_c("Activ", txx, tyy, 0.39)
-    for dx in (-0.17, 0.17):
-        for dy in (-0.17, 0.17):
-            d.rect_c("Cont", txx + dx, tyy + dy, 0.08)
-    d.rect_c("M1", txx, tyy, 0.25)
+
+    def tap(cx):
+        d.rect_c("Activ", cx, tyy, 0.39)
+        for dx in (-0.17, 0.17):
+            for dy in (-0.17, 0.17):
+                d.rect_c("Cont", cx + dx, tyy + dy, 0.08)
+        d.rect_c("M1", cx, tyy, TAP_M1)
+
+    tap(txx)
     if kind == "pmos":
         wx0, wx1 = x0 - 0.31, txx + 0.39 + 0.31
         wy0 = min(y0 - 0.31, tyy - 0.39 - 0.31)
         wy1 = max(y0 + w + 0.31, tyy + 0.39 + 0.31)
+        if txx - 0.39 - x0 > LU_TIE_REACH - 2.0:
+            # LU.a: the far end of a wide device is beyond the reach of the right-hand tie,
+            # so it gets a second one on the gate-landing column.
+            assert tr != gr, ("left bulk tap lands on the gate landing", name)
+            tap(gxx)
+            # Each tap needs its own route; nodes in a single Term are alternatives.
+            ctx.add_term(Term("VDDIO", [(gc, tr)], f"{name}.B_left"))
+            wx0 = min(wx0, gxx - 0.39 - 0.31)
         d.rect("NWell", wx0, wy0, wx1, wy1)
-        d.text("Text", txx, tyy, "well")
+        # These are ordinary ohmic body ties. A PDK "well" text marks a separate ntap1 device.
         ctx.add_term(Term("VDDIO", [(tc, tr)], f"{name}.B"))
     else:
         d.rect_c("pSD", txx, tyy, 0.57)
         d.rect_c("Sub", txx, tyy, 0.39)
-        d.text("Text", txx, tyy, "sub!")
         ctx.add_term(Term("VSS", [(tc, tr)], f"{name}.B"))
     return r3(txx + 0.5 + (0.31 if kind == "pmos" else 0)), rd
 
 
-def rppd(ctx, name, w, l, x0, row, net_a, net_b):
+def rppd(ctx, name, w, l, x0, row, net_a, net_b, strap_rows=None):
     """Horizontal P+ poly resistor (rppd) body x0..x0+l at grid row `row`; heads at both ends."""
     d = ctx.d
     yc = gy(row)
@@ -395,74 +479,55 @@ def rppd(ctx, name, w, l, x0, row, net_a, net_b):
             d.rect("Cont", cx, cyk, cx + 0.16, cyk + 0.16)
         mx0, mx1 = cx - 0.15, cx + 0.31
         my = max(span / 2 + 0.07, 0.3)
-        d.rect("M1", mx0, yc - my, mx1, yc + my)
-        # M1 stub to the nearest grid column on the same row.
         c = col_of(cx + 0.08)
         xs = gx(c)
-        d.rect("M1", min(xs - 0.15, mx0), yc - 0.15, max(xs + 0.15, mx1), yc + 0.15)
-        ctx.add_term(Term(net, [(c, row)], f"{name}.{side}"))
+        if strap_rows:
+            r0, r1 = strap_rows
+            hx0, hx1 = min(xs - 0.15, mx0), max(xs + 0.15, mx1)
+            d.rect("M1", hx0, yc - my, hx1, yc + my)
+            for rr in range(r0, r1 + 1):
+                d.rect_c("V1", xs, gy(rr), VIA / 2)
+            ctx.add_term(Term(net, [(c, rr) for rr in range(r0, r1 + 1)], f"{name}.{side}"))
+        else:
+            d.rect("M1", mx0, yc - my, mx1, yc + my)
+            # M1 stub to the nearest grid column on the same row.
+            d.rect("M1", min(xs - 0.15, mx0), yc - 0.15, max(xs + 0.15, mx1), yc + 0.15)
+            ctx.add_term(Term(net, [(c, row)], f"{name}.{side}"))
     return x0 + l + hl + 0.5
 
 
-def diode(ctx, name, kind, size, cx_col, cy_row, net_a, net_c):
-    """dpantenna ('p': p+ in nwell, anode net_a on the plate, nwell tie net_c on the ring) or
-    dantenna ('n': n+ plate, cathode net_a; p+ ring tie net_c). Centered on a grid node."""
+def pad_diodes(ctx, router, primitive):
+    """Place the two fixed PDK cells around the pad and bring their pins to the routing grid.
+
+    The PDK pins are M2 for VDD and PAD, M1 for VSS. Dp1 is rotated above
+    the pad, putting its PAD pin over the landing for a direct Via2 array.
+    Dp2 is upright to its right. Both n-well pins strap directly to the M3 rail.
+    """
     d = ctx.d
-    cx, cy = gx(cx_col), gy(cy_row)
-    h = size / 2
-    d.rect_c("Activ", cx, cy, h)
-    d.rect_c("Recog", cx, cy, h)
-    n = int((size - 0.14 + 0.18 + 1e-9) // 0.34)
-    span = n * 0.16 + (n - 1) * 0.18
-    for i in range(n):
-        for j in range(n):
-            d.rect("Cont", cx - span / 2 + 0.34 * i, cy - span / 2 + 0.34 * j,
-                   cx - span / 2 + 0.34 * i + 0.16, cy - span / 2 + 0.34 * j + 0.16)
-    mh = span / 2 + 0.07
-    d.rect_c("M1", cx, cy, mh)
-    nodes = [(c, r) for c in range(NCOL) for r in range(ROW_HI + 1)
-             if abs(gx(c) - cx) <= mh - 0.15 and abs(gy(r) - cy) <= mh - 0.15]
-    ctx.add_term(Term(net_a, nodes, f"{name}.plate"))
-    # Tie ring (Activ 0.3 wide, 0.5 clear of the plate).
-    r0, r1 = h + 0.5, h + 0.8
-    for (a, b, c_, e) in ((cx - r1, cy - r1, cx + r1, cy - r0), (cx - r1, cy + r0, cx + r1, cy + r1),
-                          (cx - r1, cy - r0, cx - r0, cy + r0), (cx + r0, cy - r0, cx + r1, cy + r0)):
-        d.rect("Activ", a, b, c_, e)
-        d.rect("M1", a, b, c_, e)
-    # Ring contacts, every 0.5 um along each side (centered, inside the 0.3 wide ring).
-    k = int((2 * r1 - 0.3) / 0.5)
-    for i in range(k + 1):
-        px = cx - r1 + 0.07 + 0.5 * i
-        if px + 0.16 > cx + r1 - 0.07:
-            break
-        d.rect("Cont", px, cy - r1 + 0.07, px + 0.16, cy - r1 + 0.23)
-        d.rect("Cont", px, cy + r1 - 0.23, px + 0.16, cy + r1 - 0.07)
-    for i in range(int((2 * r0 - 0.3) / 0.5) + 1):
-        py = cy - r0 + 0.11 + 0.5 * i
-        if py + 0.16 > cy + r0 - 0.11:
-            break
-        d.rect("Cont", cx - r1 + 0.07, py, cx - r1 + 0.23, py + 0.16)
-        d.rect("Cont", cx + r1 - 0.23, py, cx + r1 - 0.07, py + 0.16)
-    if kind == "p":
-        d.rect_c("pSD", cx, cy, h + 0.18)
-        d.rect_c("NWell", cx, cy, r1 + 0.24)
-        d.text("Text", cx - r1 + 0.15, cy, "well")
-        tie_lbl = None
-    else:
-        d.rect("pSD", cx - r1 - 0.18, cy - r1 - 0.18, cx + r1 + 0.18, cy - r0 + 0.18)
-        d.rect("pSD", cx - r1 - 0.18, cy + r0 - 0.18, cx + r1 + 0.18, cy + r1 + 0.18)
-        d.rect("pSD", cx - r1 - 0.18, cy - r0, cx - r0 + 0.18, cy + r0)
-        d.rect("pSD", cx + r0 - 0.18, cy - r0, cx + r1 + 0.18, cy + r0)
-        for (a, b, c_, e) in ((cx - r1, cy - r1, cx + r1, cy - r0), (cx - r1, cy + r0, cx + r1, cy + r1),
-                              (cx - r1, cy - r0, cx - r0, cy + r0), (cx + r0, cy - r0, cx + r1, cy + r0)):
-            d.rect("Sub", a, b, c_, e)
-        d.text("Text", cx - r1 + 0.15, cy, "sub!")
-    # Tie stub: M1 from the top ring strip straight up to a grid row clear of the ring.
-    top = cy + r1
-    tr = int(math.ceil((top + 0.6 - OY) / P - 1e-9))
-    d.rect("M1", cx - 0.15, cy + r0, cx + 0.15, gy(tr) + 0.15)
-    ctx.add_term(Term(net_c, [(cx_col, tr)], f"{name}.tie"))
-    return cx + r1 + 0.31, tr
+    for angle, x, y in ((db.Trans.R90, 40.0, 89.0), (db.Trans.R0, 43.5, 58.0)):
+        d.cell.insert(db.CellInstArray(primitive.cell_index(),
+                                      db.Trans(angle, round(x / DBU), round(y / DBU))))
+    # Dp1 anode: M2 pin overlaps the north edge of the M3 landing.
+    for i in range(13):
+        d.rect_c("V2", 12.0 + 1.6 * i, 87.14, VIA / 2)
+    # Dp1 VDD exits west, clear of both interdigitated M2 electrodes.
+    d.rect("M2", 0.8, 97.6, 9.0, 98.4)
+    for col, pin_y in ((0, 98.4), (65, 64.0)):
+        x = gx(col)
+        d.rect("M2", x - 0.4, gy(VDD_RAIL_ROW) - 0.4, x + 0.4, pin_y)
+        for row in range(VDD_RAIL_ROW, ROW_HI + 1):
+            router.own("VDDIO", 0, col, row)
+        # Router.emit places Via2s at the nodes shared with the M3 rail.
+    # VSS pins and the protected secondary anode reach the ordinary router.
+    for col, pin_y in ((48, 91.0), (60, 58.7)):
+        x = gx(col)
+        d.rect("M1", x - 0.18, gy(ROW_HI) - 0.15, x + 0.18, pin_y)
+        ctx.add_term(Term("VSS", [(col, ROW_HI)], "ESD.VSS"))
+    col = 52
+    x, y = gx(col), gy(ROW_HI)
+    d.rect("M2", x - 0.25, y - 0.25, x + 0.25, 67.0)
+    d.rect_c("M1", x, y, 0.2)
+    ctx.add_term(Term(ESD_DIODES["Dp2"], [(col, ROW_HI)], "Dp2.PAD"))
 
 
 # --------------------------------------------------------------------------
@@ -572,17 +637,39 @@ class Router:
                     d.rect(lay, x - WIRE / 2, y - WIRE / 2, gx(c + dc) + WIRE / 2, gy(r + dr) + WIRE / 2)
             if (1 - L, c, r) in keys and self.owner[(1 - L, c, r)] == net and L == 0:
                 d.rect_c("V2", x, y, VIA / 2)
-                d.rect_c("M2", x, y, WIRE / 2)
+                d.rect_c("M2", x, y, LANDING / 2)
                 d.rect_c("M3", x, y, WIRE / 2)
         for (c, r), net in self.used_via1.items():
             x, y = gx(c), gy(r)
             d.rect_c("V1", x, y, VIA / 2)
-            d.rect_c("M2", x, y, WIRE / 2)
+            d.rect_c("M2", x, y, LANDING / 2)
 
 
 # --------------------------------------------------------------------------
 # Unit cells
 # --------------------------------------------------------------------------
+def power_strap(ctx, net, band_y0, band_y1, rail_y, stack):
+    """A TopMetal1 power band over the rail `net` and the stack that joins them (#609).
+
+    The band runs edge to edge (`band_y0..band_y1`) and carries the rail's name on
+    `TM1lbl`, beside the rail's own `M3lbl`. `rail_y` is the rail's centre, where the
+    Via3 row lands. `stack` is (topvia1_y, metal4_y, metal5_y): the TopVia1 and Via4 row
+    and the y span of the two landings that enclose it and the Via3 row.
+    """
+    d = ctx.d
+    d.rect("TM1", 0, band_y0, CELL_W, band_y1)
+    d.text("TM1lbl", 1.0, (band_y0 + band_y1) / 2, net)
+    x0, x1 = STRAP_X0 - 0.6, r3(STRAP_X0 + STRAP_PITCH * (STRAP_N - 1) + 0.6)
+    tv1_y, m4, m5 = stack
+    d.rect("M4", x0, m4[0], x1, m4[1])
+    d.rect("M5", x0, m5[0], x1, m5[1])
+    for i in range(STRAP_N):
+        x = r3(STRAP_X0 + STRAP_PITCH * i)
+        d.rect_c("V3", x, rail_y, STACK_CUT / 2)
+        d.rect_c("V4", x, tv1_y, STACK_CUT / 2)
+        d.rect_c("TV1", x, tv1_y, STACK_TV1 / 2)
+
+
 def rails_and_pad(ctx, router, tx):
     d = ctx.d
     # Cell boundary.
@@ -603,9 +690,20 @@ def rails_and_pad(ctx, router, tx):
             for c in range(NCOL):
                 router.own(net, 1, c, row)
                 ctx.anchor(net, 1, c, row)
-    # Pad stack: M3/M4/M5 plates, via arrays, TopVia1, TopMetal1, passivation opening.
+    # Power straps (#609). The VDDIO band hangs below the pad's TopMetal1 by TM1.b and
+    # keeps its TopVia1 row inside itself, so its Via3 row on the rail is the one offset;
+    # the Metal4 landing bridges the two rows and stops 0.8 short of the pad's Metal4
+    # plate (M4.f, 0.60 for a parallel run past 10 um). The VSS stack is straight.
+    vdd_top = r3(PAD_UPPER[1] - TM1_SPACE - 0.16)
+    tv1_y = r3(vdd_top - VDD_TV1_INSET)
+    power_strap(ctx, "VDDIO", r3(vdd_top - STRAP_W), vdd_top, gy(VDD_RAIL_ROW),
+                (tv1_y, (r3(tv1_y - 0.47), r3(PAD_PLATE[1] - 0.8)), (r3(tv1_y - 0.47), r3(tv1_y + 0.43))))
+    power_strap(ctx, "VSS", 0.0, STRAP_W, gy(VSS_RAIL_ROW),
+                (gy(VSS_RAIL_ROW), (gy(VSS_RAIL_ROW) - 1.1, gy(VSS_RAIL_ROW) + 1.1),
+                 (gy(VSS_RAIL_ROW) - 1.1, gy(VSS_RAIL_ROW) + 1.1)))
+    # Pad stack: M3/M4/M5 plates and via arrays up to the exposed TopMetal2.
     px0, py0, px1, py1 = PAD_PLATE
-    for lay in ("M3", "M4", "M5"):
+    for lay in ("M3", "M4"):
         d.rect(lay, px0, py0, px1, py1)
     def varray(layer, size, pitch):
         nx = int((px1 - px0 - 1.2) // pitch) + 1
@@ -618,9 +716,19 @@ def rails_and_pad(ctx, router, tx):
     varray("V3", 0.19, 1.2)
     varray("V4", 0.19, 1.2)
     varray("TV1", 0.42, 1.2)
-    d.rect("TM1", *PAD_TM1)
+    # Pad.kR keeps each 0.90 um cut outside the bond opening. The four
+    # centered rows leave 0.25 um to Passiv and 1.45 um of metal enclosure.
+    x0, y0, x1, y1 = PAD_OPEN
+    for i in range(12):
+        offset = 1.80 + 2.4 * i
+        for x in (x0 - 0.70, x1 + 0.70):
+            d.rect_c("TV2", x, y0 + offset, 0.45)
+        for y in (y0 - 0.70, y1 + 0.70):
+            d.rect_c("TV2", x0 + offset, y, 0.45)
+    for layer in ("M5", "TM1", "TM2", "dfpad"):
+        d.rect(layer, *PAD_UPPER)
     d.rect("Pas", *PAD_OPEN)
-    d.text("TM1lbl", (PAD_TM1[0] + PAD_TM1[2]) / 2, (PAD_TM1[1] + PAD_TM1[3]) / 2, "PAD")
+    d.text("TM1lbl", (PAD_UPPER[0] + PAD_UPPER[2]) / 2, (PAD_UPPER[1] + PAD_UPPER[3]) / 2, "PAD")
     for c in range(NCOL):
         if px0 + 0.15 <= gx(c) <= px1 - 0.15:
             for r in range(ROW_HI, ROW_HI + 1):
@@ -641,7 +749,7 @@ def add_pin(ctx, router, net, col, y_label):
     ctx.anchor(net, 0, col, ROW_LO)
 
 
-def build_unit(layout, name, tx, rxbuild=None):
+def build_unit(layout, primitive, name, tx, rxbuild=None):
     cell = layout.create_cell(name)
     d = Draw(layout, cell)
     ctx = Ctx(d)
@@ -651,33 +759,21 @@ def build_unit(layout, name, tx, rxbuild=None):
     # --- ESD block (aib_pad_esd) --------------------------------------------
     # Type, W, L, ng, size and nets come from the checked device table; only the
     # placement (x, source row, gate row) is local to the drawing.
-    esd_diode = {e[0]: e for e in ESD_DIODES}
+    pad_diodes(ctx, router, primitive)
 
-    def put_esd_mos(entry, x0, rs, grow):
+    def put_esd_mos(entry, x0, rs, grow, drain_extra=0.0):
         nm, typ, w, l, ng, nets = entry
-        return mos(ctx, typ, w, l, ng, x0, rs, nets, nm, gate_row=grow)
-
-    def put_esd_diode(nm, cx_col, cy_row):
-        _, kind, size, net_a, net_c = esd_diode[nm]
-        return diode(ctx, nm, kind, size, cx_col, cy_row, net_a, net_c)
+        return mos(ctx, typ, w, l, ng, x0, rs, nets, nm, gate_row=grow, drain_extra=drain_extra)
 
     band_row = 5
-    # Mn1 / Dp1 / clamp / Resd / small diodes, left to right, one band.
-    c_dn1 = col_of(3.2 + 5.8)
-    r_dn1 = band_row + 8
     # Mn1: grounded-gate nmos (D=PAD, G=S=B=VSS), the PAD-to-VSS drain-junction diode.
-    put_esd_mos(ESD_MN1, 4.4, band_row + 5, band_row + 8)
-    c_dp1 = col_of(gx(c_dn1) + 5.8 + 1.6 + 3.3)
-    put_esd_diode("Dp1", c_dp1, r_dn1)
-    xr = gx(c_dp1) + 3.65
+    put_esd_mos(ESD_MN1, 4.4, band_row + 5, band_row + 8, drain_extra=2.0 if tx else 0.0)
     # Clamp -- drawn with its own l, longer than the logic devices'.
-    put_esd_mos(ESD_CLAMP, r3(xr + 1.4), band_row + 1, band_row + 6)
-    # Resd and the secondary diodes.
+    put_esd_mos(ESD_CLAMP, 24.65, band_row + 1, band_row + 6)
+    # Resd and the secondary grounded-gate NMOS.
     rname, rw, rl, ra, rb = ESD_RES
-    rppd(ctx, rname, rw, rl, r3(xr + 1.6), band_row + 15, ra, rb)
-    c_dp2 = col_of(51.6)   # clear of the clamp bulk tap (shared node at 49.5)
-    put_esd_diode("Dp2", c_dp2, band_row + 3)
-    put_esd_mos(ESD_MN2, r3(gx(c_dp2) - 0.6), band_row + 8, band_row + 11)
+    rppd(ctx, rname, rw, rl, 24.85, band_row + 15, ra, rb)
+    put_esd_mos(ESD_MN2, 51.0, band_row + 8, band_row + 11)
     if tx:
         build_tx(ctx, router)
     else:
@@ -696,9 +792,24 @@ def build_unit(layout, name, tx, rxbuild=None):
             continue
         router.route_net(net, allt[net], ctx.anchors.get(net, []))
     router.emit(d)
-    for f in router.failed:
-        print('UNROUTED', name, f, file=sys.stderr)
+    if router.failed:
+        raise ValueError(f"{name}: unrouted terminals {router.failed}")
     return cell
+
+
+def wide_bus(ctx, router, net, layer, c0, c1, r0, r1):
+    lay = "M2" if layer == 0 else "M3"
+    ctx.d.rect(lay, gx(c0) - WIRE / 2, gy(r0) - WIRE / 2, gx(c1) + WIRE / 2, gy(r1) + WIRE / 2)
+    for c in range(c0, c1 + 1):
+        for r in range(r0, r1 + 1):
+            router.own(net, layer, c, r)
+            ctx.anchor(net, layer, c, r)
+
+
+def via_grid(d, layer, c0, c1, r0, r1):
+    for c in range(c0, c1 + 1):
+        for r in range(r0, r1 + 1):
+            d.rect_c(layer, gx(c), gy(r), VIA / 2)
 
 
 def build_tx(ctx, router):
@@ -706,16 +817,16 @@ def build_tx(ctx, router):
     res = {n: (w, l, a, b) for n, w, l, a, b in TX_RES}
     add_pin(ctx, router, "DIN", col_of(4.0), 0)
 
-    def put(nm, x, row, grow=None):
+    def put(nm, x, row, grow=None, drain_extra=0.0):
         t, w, l, ng, nets = dev[nm]
-        return mos(ctx, t, w, l, ng, r3(x), row, nets, nm, gate_row=grow)[0]
+        return mos(ctx, t, w, l, ng, r3(x), row, nets, nm, gate_row=grow, drain_extra=drain_extra)[0]
 
-    def put_res(nm, x, row):
+    def put_res(nm, x, row, strap_rows=None):
         w, l, a, b = res[nm]
-        return rppd(ctx, nm, w, l, x, row, a, b)
+        return rppd(ctx, nm, w, l, x, row, a, b, strap_rows=strap_rows)
 
-    put("Mp", 5.0, 25, 27)
-    put("Mn", 28.0, 33)
+    put("Mp", 5.0, 25, 27, drain_extra=2.0)
+    put("Mn", 28.0, 33, drain_extra=2.0)
     # Row 33 holds the four predriver pmos, then Mn at x = 28.0. The ng = 4
     # pull-ups Mnr1p / Mnr2p (#164) are 1.14 um wider each, so with the 2.0 um
     # device gap this row used, Mnr2p's nwell bulk tap landed on Mn and shorted
@@ -732,12 +843,50 @@ def build_tx(ctx, router):
         x = put(nm, x + 1.5, 53)
     put_res("Rpu", 28.0, 56)
     put_res("Rpd", 28.0, 58)
-    put_res("Rsp", 45.0, 41)
-    put_res("Rsn", 50.5, 41)
+    put_res("Rsp", 45.0, 41, strap_rows=(35, 47))
+    put_res("Rsn", 50.5, 41, strap_rows=(35, 47))
+
+    d = ctx.d
+    # Wide M2/M3 output buses for DP, DN and PAD (T-08 post-layout resistance).
+    # DP: Mp drain (c=22..40, r=28..30) -> Rsp.L (c=53..54, r=28..47).
+    wide_bus(ctx, router, "DP", 0, 22, 40, 28, 30)
+    via_grid(d, "V1", 22, 40, 28, 30)
+    wide_bus(ctx, router, "DP", 1, 22, 54, 28, 30)
+    via_grid(d, "V2", 22, 40, 28, 30)
+    wide_bus(ctx, router, "DP", 0, 53, 54, 28, 47)
+    via_grid(d, "V2", 53, 54, 28, 30)
+
+    # DN: Mn drain (c=35..48, r=36..38) -> Rsn.L (c=60..61, r=35..47).
+    wide_bus(ctx, router, "DN", 0, 35, 48, 36, 38)
+    via_grid(d, "V1", 35, 48, 36, 38)
+    wide_bus(ctx, router, "DN", 1, 35, 61, 36, 38)
+    via_grid(d, "V2", 35, 48, 36, 38)
+    wide_bus(ctx, router, "DN", 0, 60, 61, 35, 47)
+    via_grid(d, "V2", 60, 61, 36, 38)
+
+    # PAD: Rsp.R / Rsn.R -> PAD_PLATE (r=66) and ESD (Mn1.D, Resd.L).
+    wide_bus(ctx, router, "PAD", 0, 56, 58, 13, 66)
+    wide_bus(ctx, router, "PAD", 1, 46, 58, 66, 66)
+    via_grid(d, "V2", 56, 58, 66, 66)
+    wide_bus(ctx, router, "PAD", 0, 63, 64, 35, 47)
+    wide_bus(ctx, router, "PAD", 1, 56, 64, 41, 43)
+    via_grid(d, "V2", 56, 58, 41, 43)
+    via_grid(d, "V2", 63, 64, 41, 43)
+    wide_bus(ctx, router, "PAD", 1, 6, 58, 13, 15)
+    via_grid(d, "V2", 56, 58, 13, 15)
+    wide_bus(ctx, router, "PAD", 0, 6, 10, 14, 15)
+    via_grid(d, "V1", 6, 10, 14, 15)
+    via_grid(d, "V2", 6, 10, 14, 15)
+    wide_bus(ctx, router, "PAD", 0, 29, 29, 13, 20)
+    via_grid(d, "V2", 29, 29, 13, 15)
+    via_grid(d, "V1", 29, 29, 20, 20)
 
 
 def build_rx_inv(ctx, router):
     """The clock-pair unit: the committed inverter receiver as drawn before the #398 split."""
+    # Bring the clock RX pad feed under the M3 landing on M2. This places
+    # the Via2 inside the plate and removes the short M3 exit (Pad.fR).
+    wide_bus(ctx, router, "PAD", 0, col_of(3.6), col_of(6.8), ROW_HI, ROW_HI)
     dev = {n: (t, w, l, ng, nets) for n, t, w, l, ng, nets in RX_INV_DEVICES}
     add_pin(ctx, router, "DOUT", col_of(4.0), 0)
     x = 3.5
@@ -763,8 +912,9 @@ def build_rx_data(ctx, router):
 
     rppd(ctx, "Rdiv1", *res["Rdiv1"][:2], 3.5, 23, res["Rdiv1"][2], res["Rdiv1"][3])
     rppd(ctx, "Rdiv2", *res["Rdiv2"][:2], 3.5, 25, res["Rdiv2"][2], res["Rdiv2"][3])
+    # The mirror row: load, restore PMOS, then the DR-0042 pair east of it.
     x = 3.5
-    for nm in ("Mlp", "Mln", "Mi2p"):
+    for nm in ("Mlp", "Mln", "Mi2p", "Mpp", "Mpn"):
         x = put(nm, x + 2.0, 29) + 0.6
     x = 3.5
     x = put("Mtail", x, 33) + 2.0
@@ -786,12 +936,43 @@ def place(parent, child, slot, mirrored, width):
     parent.insert(db.CellInstArray(child.cell_index(), t))
 
 
+def named_port(d, layer, x, y, name):
+    # A coincident landing presents the metal and its name at this hierarchy level.
+    d.rect_c(layer, x, y, 0.10)
+    d.text(layer + "lbl", x, y, name)
+
+
+def shared_ports(d, tx):
+    for net, row in (("VSS", VSS_RAIL_ROW), ("VDDIO", VDD_RAIL_ROW)):
+        named_port(d, "M3", 1.0, gy(row), net)
+    if tx:
+        for net, row in TRACK_ROWS.items():
+            named_port(d, "M3", 1.0, gy(row), net)
+
+
+def slot_ports(d, slot, mirrored, pad_number, signal, signal_number, pad_port=True):
+    def local_x(x):
+        return slot * CELL_W + (CELL_W - x if mirrored else x)
+
+    def numbered(net, index):
+        return f"{net}${index}" if index else net
+
+    if pad_port:
+        named_port(d, "TM1", local_x((PAD_UPPER[0] + PAD_UPPER[2]) / 2),
+                   (PAD_UPPER[1] + PAD_UPPER[3]) / 2, numbered("PAD", pad_number))
+    named_port(d, "M2", local_x(gx(col_of(4.0))), 0.5, numbered(signal, signal_number))
+
+
 def build_pair(layout, name, unit):
     """clk | clkb pair of two unit cells; slot parity follows the column (left cell mirrored)."""
     cell = layout.create_cell(name)
     place(cell, unit, 0, True, CELL_W)
     place(cell, unit, 1, False, CELL_W)
     d = Draw(layout, cell)
+    tx = name == "aib_io_tx_clk"
+    shared_ports(d, tx)
+    for slot in (0, 1):
+        slot_ports(d, slot, slot == 0, slot, "DIN" if tx else "DOUT", slot if tx else 1 - slot)
     d.rect("Bnd", 0, 0, 2 * CELL_W, CELL_H)
     return cell
 
@@ -821,29 +1002,388 @@ def build_column(layout, name, unit, pair, role):
         place(cell, unit, k, k % 2 == 1, CELL_W)
         k += 1
     for k, nm in enumerate(names):
-        d.text("TM1lbl", k * CELL_W + CELL_W / 2, CELL_H / 2, f"{role}_{nm}")
+        d.text("SlotText", k * CELL_W + CELL_W / 2, CELL_H / 2, f"{role}_{nm}")
     return cell
+
+
+def pad_centre_x(slot):
+    return slot * CELL_W + (CELL_W - (PAD_UPPER[0] + PAD_UPPER[2]) / 2 if slot % 2 else
+                            (PAD_UPPER[0] + PAD_UPPER[2]) / 2)
+
+
+def l1_plan():
+    """The 24 L1 lanes: (width_nm, [lane]), every lane the same drawn TopMetal2 length.
+
+    Lane k is one path from TX pad k to RX pad k (24 slots apart) with no via: up from the TX
+    pad, right along its own band above the pads, down around the right end of the RX column,
+    left below the cells and up into the RX pad. The bands nest (lane 0 highest and outermost,
+    lane 23 lowest and innermost), which is what keeps 24 such paths from crossing on one
+    layer; it also makes each lane longer than the one inside it, so lanes 1..23 carry a series
+    meander on their band whose teeth bring them to lane 0's length. The tallest tooth lifts
+    every band above it, which the loop solves. All arithmetic is in integer nm, so the lengths
+    are exactly equal after rounding; the width is solved so each lane draws L1_SQUARES squares.
+    """
+    n_lane, nm = 24, 1000
+    s = int(round(L1_S * nm))
+    cx = int(round((PAD_UPPER[0] + PAD_UPPER[2]) / 2 * nm))
+    a = [int(round(pad_centre_x(k) * nm)) for k in range(n_lane)]
+    w = 4.0
+    for _ in range(20):
+        width = int(round(w * nm)) // 2 * 2     # even, so the half-width is a whole nm
+        p = width + s
+        hmin = width + s + int(round(L1_TOOTH_MARGIN * nm))
+        step = 6 * p + int(round(2 * CELL_W * nm))
+        lanes = [dict(k=k, a=a[k], b=a[k] + int(round(24 * CELL_W * nm)),
+                      x=int(round((48 * CELL_W + L1_MARGIN) * nm)) + (23 - k) * p, teeth=[])
+                 for k in range(n_lane)]
+        for k in range(1, n_lane):
+            lane = lanes[k]
+            n0 = (k * step + 2 * (lane["a"] - (k * int(round(CELL_W * nm)) + cx))
+                  + 2 * sum(l["teeth"][0] for l in lanes[1:k]))
+            n_box = (lane["x"] - lane["a"] - 2 * width - 2 * s) // p + 1
+            n_lim = (n0 + 2 * hmin) // (hmin + s // 2)
+            n = min(n_box, n_lim)
+            n -= n % 2
+            assert n >= 4, ("L1 comb does not fit lane", k)
+            tall = -(-n0 // (n - 2))
+            base, extra = divmod(n0 + tall, n - 1)
+            assert base >= hmin and base + bool(extra) <= tall, ("L1 comb teeth", k)
+            lane["teeth"] = [tall] + [base + (1 if i < extra else 0) for i in range(n - 1)]
+        y = round((PAD_UPPER[3] + L1_EXIT) * nm)
+        for k in range(n_lane - 1, -1, -1):
+            lanes[k]["y"] = y
+            if k:
+                y += p + lanes[k]["teeth"][0]
+        for lane in lanes:
+            lane["yl"] = -s - width - (23 - lane["k"]) * p
+        length = [lane_length(lane, width) for lane in lanes]
+        w = round(length[0] / nm / L1_SQUARES / L1_W_STEP) * L1_W_STEP
+    return width, lanes
+
+
+def lane_rects(lane, width):
+    """The lane's TopMetal2 rectangles in integer nm (x0, y0, x1, y1), tiling the path without
+    overlap: the two pad stubs, then the upper band carrying the meander, the right stub and the
+    lower band. The meander is in series: the band stops at the first tooth and resumes after
+    the last, the teeth stand on the band level, and each gap is bridged by one link,
+    alternately at a tooth top and at the band level, so the current must climb every tooth."""
+    w2 = width // 2
+    y, yl, x, a, b = lane["y"], lane["yl"], lane["x"], lane["a"], lane["b"]
+    # The line starts at the plate edges; the plates themselves are the bond pads, not the line.
+    pt, pb = round(PAD_UPPER[3] * 1000), round(PAD_UPPER[1] * 1000)
+    r = [(a - w2, pt, a + w2, y), (b - w2, yl + width, b + w2, pb)]
+    p = width + int(round(L1_S * 1000))
+    teeth = lane["teeth"]
+    x0 = a + width + int(round(L1_S * 1000))
+    r.append((a - w2, y, x0 + w2 if teeth else x + w2, y + width))
+    for i, tooth in enumerate(teeth):
+        cx = x0 + i * p
+        r.append((cx - w2, y + width, cx + w2, y + width + tooth))
+        if i % 2 == 0:
+            top = y + width + min(tooth, teeth[i + 1])
+            r.append((cx + w2, top - width, cx + p - w2, top))          # link at the tooth top
+        elif i + 1 < len(teeth):
+            r.append((cx - w2, y, cx + p + w2, y + width))              # link at the band level
+    if teeth:
+        r.append((x0 + (len(teeth) - 1) * p - w2, y, x + w2, y + width))
+    r += [(x - w2, yl + width, x + w2, y), (b - w2, yl, x + w2, yl + width)]
+    return r
+
+
+def lane_length(lane, width):
+    """Drawn length of one lane in nm: its wire area divided by the width (exact: every
+    rectangle is one width thick)."""
+    return sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in lane_rects(lane, width)) // width
+
+
+def check_l1_plan(width, lanes):
+    """Fail unless the plan is what the route claims: equal lengths, L1_SQUARES squares, and no
+    two lanes closer than L1_S anywhere. Stdlib only, like check_against_netlists."""
+    tooth_min = width + int(round(L1_S * 1000)) + int(round(L1_TOOTH_MARGIN * 1000))
+    assert all(t >= tooth_min for l in lanes for t in l["teeth"]), "an L1 tooth is shorter than a pitch"
+    lengths = [lane_length(l, width) for l in lanes]
+    assert max(lengths) == min(lengths), ("L1 lanes differ in drawn length", lengths)
+    squares = lengths[0] / width
+    assert abs(squares - L1_SQUARES) < 0.01 * L1_SQUARES, ("L1 squares", squares)
+    s = int(round(L1_S * 1000))
+    grid = {}
+    for i, lane in enumerate(lanes):
+        for x0, y0, x1, y1 in lane_rects(lane, width):
+            assert x1 > x0 and y1 > y0
+            for gx_ in range((x0 - s) // 20000, (x1 + s) // 20000 + 1):
+                for gy_ in range((y0 - s) // 20000, (y1 + s) // 20000 + 1):
+                    grid.setdefault((gx_, gy_), []).append((i, x0, y0, x1, y1))
+    for cells in grid.values():
+        for ii, (i, ax0, ay0, ax1, ay1) in enumerate(cells):
+            for j, bx0, by0, bx1, by1 in cells[ii + 1:]:
+                if i != j:
+                    assert max(ax0 - bx1, bx0 - ax1, ay0 - by1, by0 - ay1) >= s - 1, \
+                        ("L1 lanes too close", i, j)
+    return lengths[0] / width
+
+
+def draw_l1_route(d, width, lanes):
+    """Draw every lane; each pad stub is run on to the pad centre so it overlaps its plate."""
+    yc = (PAD_UPPER[1] + PAD_UPPER[3]) / 2
+    for lane in lanes:
+        rects = lane_rects(lane, width)
+        for i, (x0, y0, x1, y1) in enumerate(rects):
+            if i == 0:
+                y0 = yc * 1000
+            elif i == 1:
+                y1 = yc * 1000
+            d.rect("TM2", x0 / 1000.0, y0 / 1000.0, x1 / 1000.0, y1 / 1000.0)
+
+
+def lane_series(lane, width):
+    """`lane_rects` in the order the current crosses them, TX plate edge to RX plate edge:
+    [(x0, y0, x1, y1, side)], `side` the side of the rectangle the current enters by. The comb
+    alternates a tooth and the link that leaves it, at a tooth top or at the band level."""
+    w, w2 = width, width // 2
+    y, yl, x, a, b = lane["y"], lane["yl"], lane["x"], lane["a"], lane["b"]
+    pt, pb = round(PAD_UPPER[3] * 1000), round(PAD_UPPER[1] * 1000)
+    p = w + int(round(L1_S * 1000))
+    teeth = lane["teeth"]
+    x0 = a + w + int(round(L1_S * 1000))
+    out = [(a - w2, pt, a + w2, y, "bottom"),
+           (a - w2, y, (x0 + w2) if teeth else (x + w2), y + w, "left")]
+    for i, tooth in enumerate(teeth):
+        cx = x0 + i * p
+        if i % 2 == 0:
+            top = y + w + min(tooth, teeth[i + 1])
+            out += [(cx - w2, y + w, cx + w2, y + w + tooth, "bottom"),
+                    (cx + w2, top - w, cx + p - w2, top, "left")]
+        else:
+            out.append((cx - w2, y + w, cx + w2, y + w + tooth, "top"))
+            if i + 1 < len(teeth):
+                out.append((cx - w2, y, cx + p + w2, y + w, "left"))
+    if teeth:
+        out.append((x0 + (len(teeth) - 1) * p - w2, y, x + w2, y + w, "left"))
+    out += [(x - w2, yl + w, x + w2, y, "top"),
+            (b - w2, yl, x + w2, yl + w, "right"),
+            (b - w2, yl + w, b + w2, pb, "bottom")]
+    return out
+
+
+def lane_arc(lane, width, s):
+    """(x, y, index) in nm of the point at path distance `s` from the TX plate edge, on the
+    rectangle's centreline. The rectangles of `lane_series` count in order, each by its area
+    over the width -- the accounting of `lane_length`, so a lane ends at exactly its drawn
+    length -- then by the distance from the entered end inside the rectangle that holds `s`."""
+    for i, (x0, y0, x1, y1, side) in enumerate(lane_series(lane, width)):
+        length = (x1 - x0) * (y1 - y0) // width
+        if s < length:
+            cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+            dx, dy = {"bottom": (cx, y0 + s), "top": (cx, y1 - s),
+                      "left": (x0 + s, cy), "right": (x1 - s, cy)}[side]
+            return dx, dy, i
+        s -= length
+    raise AssertionError(("path distance beyond the lane", lane["k"]))
+
+
+def cmim_cap_ff(w, l):
+    """The drawn cap_cmim's capacitance by the PDK model the extractor uses (cmim_core)."""
+    return CMIM_AREA_FF_UM2 * (w / 1000.0) * (l / 1000.0) + CMIM_PERIM_FF_UM * 2 * (w + l) / 1000.0
+
+
+def cmim_plates(w, l, rows, cols):
+    """The cap_cmim plate set of drawn size w x l (nm), the way the PDK's cap_cmim PyCell lays it
+    out, origin at the MIM's lower-left corner: {layer: [(x0, y0, x1, y1), ...]}. Metal5 encloses
+    the MIM by Mim_c. The Vmim cuts are TV1_a squares at the PyCell's 0.84 um spacing, inset
+    Mim_d and centred in the plate, `rows` of them across the band and `cols` along it; the
+    TopMetal1 island lies TV1_d beyond the outer cuts, so it is centred on the plate and never
+    leaves it."""
+    over, pitch, cut, enc = MIM_CUT_INSET, MIM_CUT_PITCH, MIM_CUT, ISLAND_ENC
+
+    def run(n):
+        return n * pitch - (pitch - cut) + 2 * over
+
+    assert run(cols) <= w and run(rows) <= l, ("the Vmim array does not fit the plate", w, l)
+    xs = [over + (w - run(cols)) // 2 + pitch * i for i in range(cols)]
+    ys = [over + (l - run(rows)) // 2 + pitch * j for j in range(rows)]
+    island = (xs[0] - enc, ys[0] - enc, xs[-1] + cut + enc, ys[-1] + cut + enc)
+    assert 0 <= island[0] and 0 <= island[1] and island[2] <= w and island[3] <= l, "the island leaves the plate"
+    return dict(MIM=[(0, 0, w, l)],
+                M5=[(-MIM_ENC, -MIM_ENC, w + MIM_ENC, l + MIM_ENC)],
+                Vmim=[(x, y, x + cut, y + cut) for y in ys for x in xs],
+                TM1=[island])
+
+
+def tap_box(x, y):
+    """The TopVia2 of a tap at (x, y) with the enclosure TV2.c asks of the TopMetal2 above it."""
+    e = L1_TAP_VIA // 2 + L1_TAP_ENC
+    return (x - e, y - e, x + e, y + e)
+
+
+def covers(rects, box):
+    """Whether the closed rectangles cover the closed box: exact, a sweep over the rectangles'
+    x-edges inside the box, each slab having to be covered in y by the rectangles spanning it."""
+    x0, y0, x1, y1 = box
+    xs = sorted({x for r in rects for x in (r[0], r[2]) if x0 < x < x1} | {x0, x1})
+    for a, b in zip(xs, xs[1:]):
+        y = y0
+        for lo, hi in sorted((max(y0, r[1]), min(y1, r[3])) for r in rects if r[0] <= a and b <= r[2]):
+            if lo > y:
+                break
+            y = max(y, hi)
+        if y < y1:
+            return False
+    return True
+
+
+def overlap(p, q):
+    return p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]
+
+
+def gap(p, q):
+    return max(p[0] - q[2], q[0] - p[2], p[1] - q[3], q[1] - p[3])
+
+
+def l1_cap_plan(width, lanes, tap):
+    """[(k, x, y, plates)] for taps at path distance `tap` from the TX plate edge: (x, y) in nm
+    the centre of the lane's MIM and of the TopVia2 that taps it."""
+    return [(lane["k"], *lane_arc(lane, width, tap)[:2],
+             cmim_plates(L1_CAP_W, L1_CAP_L, L1_CAP_ROWS, L1_CAP_COLS)) for lane in lanes]
+
+
+def cap_stacks(plan):
+    """Per lane, in nm: the TopMetal1 island, the MIM and the Metal5 around a tap's centre."""
+    half = L1_CAP_W // 2
+    out = []
+    for k, x, y, plates in plan:
+        ox, oy = x - half, y - L1_CAP_L // 2
+        out.append(dict(k=k,
+                        island=(ox + plates["TM1"][0][0], oy + plates["TM1"][0][1],
+                                ox + plates["TM1"][0][2], oy + plates["TM1"][0][3]),
+                        mim=(ox, oy, ox + L1_CAP_W, oy + L1_CAP_L),
+                        m5=(ox - MIM_ENC, oy - MIM_ENC, ox + L1_CAP_W + MIM_ENC, oy + L1_CAP_L + MIM_ENC)))
+    return out
+
+
+def cap_plan_ok(width, lanes, tap):
+    """Whether taps at path distance `tap` hold: every lane's TopMetal2 encloses its TopVia2,
+    and no two lanes' capacitors lie under one another's band or closer than the deck asks
+    (MIM to MIM by Mim.b, Metal5 to Metal5 by Mn.f, island to island by TM1.b, an island to
+    another lane's MIM by MIM.e)."""
+    plan = l1_cap_plan(width, lanes, tap)
+    stacks = cap_stacks(plan)
+    for lane, (k, x, y, _) in zip(lanes, plan):
+        if not covers(lane_rects(lane, width), tap_box(x, y)):
+            return False
+    for i, a in enumerate(stacks):
+        for b in stacks:
+            if a is not b and any(overlap(a[key], r) for key in ("island", "mim", "m5") for r in lane_rects(lanes[b["k"]], width)):
+                return False
+        for b in stacks[i + 1:]:
+            if any(gap(a[p], b[q]) < lim for p, q, lim in
+                   (("mim", "mim", 600), ("m5", "m5", 600), ("island", "island", 1640),
+                    ("island", "mim", 600), ("mim", "island", 600))):
+                return False
+    return True
+
+
+def l1_cap_tap(width, lanes):
+    """The path distance of every compensation capacitor's tap from the TX plate edge, in nm:
+    the lane's midpoint, or the nearest distance (in L1_TAP_STEP) at which `cap_plan_ok` holds."""
+    mid = lane_length(lanes[0], width) // 2
+    for n in range(0, L1_TAP_REACH // L1_TAP_STEP + 1):
+        for sign in ((1,) if n == 0 else (1, -1)):
+            tap = mid + sign * n * L1_TAP_STEP
+            if cap_plan_ok(width, lanes, tap):
+                return tap
+    raise AssertionError(("no path distance near the midpoint holds a capacitor plan", L1_TAP_REACH))
+
+
+def check_l1_caps(width, lanes, plan):
+    """Fail unless the capacitor plan is what it claims. Stdlib only, like check_l1_plan."""
+    tap = l1_cap_tap(width, lanes)
+    assert plan == l1_cap_plan(width, lanes, tap), "the plan is not the one at the common path distance"
+    assert abs(tap - lane_length(lanes[0], width) // 2) <= L1_TAP_REACH
+    stacks = cap_stacks(plan)
+    for lane, (k, x, y, plates) in zip(lanes, plan):
+        assert lane["k"] == k and plates == plan[0][3], ("the capacitors are not all alike", k)
+        series = lane_series(lane, width)
+        assert sorted(r[:4] for r in series) == sorted(lane_rects(lane, width)), ("lane_series is not lane_rects", k)
+        assert sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1, _ in series) // width == lane_length(lane, width)
+        island, via = stacks[k]["island"], (x - L1_TAP_VIA // 2, y - L1_TAP_VIA // 2, x + L1_TAP_VIA // 2, y + L1_TAP_VIA // 2)
+        e = L1_TAP_ENC
+        assert covers(lane_rects(lane, width), tap_box(x, y)), ("TopVia2 leaves the lane", k)
+        assert island[0] <= via[0] - e and island[1] <= via[1] - e and via[2] + e <= island[2] \
+            and via[3] + e <= island[3], ("the island does not enclose TopVia2", k)
+    assert cap_plan_ok(width, lanes, tap), "two lanes' capacitors conflict"
+    # The VSS network: the trunk stands outside the column beyond every plate, the connector
+    # overlaps the rail, and the trunk spans the rail up to the highest lane's track.
+    rail_y = round(gy(VSS_RAIL_ROW) * 1000)
+    ys = [y for _, _, y, _ in plan]
+    assert L1_VSS_TRUNK_X > 48 * CELL_W * 1000 and L1_VSS_TRUNK_X > max(x for _, x, _, _ in plan) + L1_CAP_W // 2, \
+        "the VSS trunk is inside the column or under a plate"
+    assert rail_y + VSS_TRACK_W // 2 >= round((gy(VSS_RAIL_ROW) + 0.8) * 1000), "the connector does not meet the rail"
+    assert rail_y - VSS_TRACK_W // 2 <= min(ys) - VSS_TRACK_W // 2, "the trunk's foot is above the lowest track"
+    assert VSS_LANDING // 2 - (VSS_CUT_PITCH // 2 + VSS_CUT // 2) >= 240, "Metal4 does not enclose its Via3 by Mn.e"
+    assert VSS_CUT_PITCH - VSS_CUT >= 220, "the VSS cuts are closer than Vn.b"
+    return cmim_cap_ff(L1_CAP_W, L1_CAP_L)
+
+
+def draw_l1_caps(d, width, lanes, plan):
+    """Draw the compensation capacitors and the VSS network under their bottom plates."""
+    k_ = 1000.0
+    trunk_x1 = L1_VSS_TRUNK_X + VSS_TRACK_W
+    rail_y = round(gy(VSS_RAIL_ROW) * 1000)
+    top = max(y for _, _, y, _ in plan) + VSS_TRACK_W // 2
+    # The VSS rail ends at the column's right edge; the connector overlaps its last 2 um and
+    # the trunk runs up outside the column, past the lowest lane's track to the highest.
+    d.rect("M3", (48 * CELL_W * 1000 - VSS_TRACK_W) / k_, (rail_y - VSS_TRACK_W // 2) / k_,
+           trunk_x1 / k_, (rail_y + VSS_TRACK_W // 2) / k_)
+    d.rect("M3", L1_VSS_TRUNK_X / k_, (rail_y - VSS_TRACK_W // 2) / k_, trunk_x1 / k_, top / k_)
+    for _, x, y, plates in plan:
+        ox, oy = x - L1_CAP_W // 2, y - L1_CAP_L // 2
+        for layer, rects in plates.items():
+            for x0, y0, x1, y1 in rects:
+                d.rect(layer, (ox + x0) / k_, (oy + y0) / k_, (ox + x1) / k_, (oy + y1) / k_)
+        d.rect_c("TV2", x / k_, y / k_, L1_TAP_VIA / 2000.0)
+        for dx in (-1, 1):
+            for dy in (-1, 1):
+                cx, cy = x + dx * VSS_CUT_PITCH // 2, y + dy * VSS_CUT_PITCH // 2
+                d.rect_c("V4", cx / k_, cy / k_, VSS_CUT / 2000.0)
+                d.rect_c("V3", cx / k_, cy / k_, VSS_CUT / 2000.0)
+        d.rect_c("M4", x / k_, y / k_, VSS_LANDING / 2000.0)
+        d.rect("M3", (x - VSS_TRACK_W // 2) / k_, (y - VSS_TRACK_W // 2) / k_,
+               trunk_x1 / k_, (y + VSS_TRACK_W // 2) / k_)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--output", default="layout/aib_io_column.gds")
     ap.add_argument("--check", action="store_true",
-                    help="verify the device table against design/*.spice and exit 0; "
-                         "stdlib-only (klayout is imported only on the geometry path), "
-                         "no layout is allocated and nothing is written")
+                    help="verify the device table against design/*.spice, the L1 route plan (24 lanes "
+                         "of equal length) and its compensation capacitors (one per lane, at one path "
+                         "distance) and exit 0; stdlib-only (klayout is imported only on the "
+                         "geometry path), no layout is allocated and nothing is written")
     args = ap.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
     check_against_netlists(os.path.join(here, "..", "design"))
+    width, lanes = l1_plan()
+    squares = check_l1_plan(width, lanes)
+    tap = l1_cap_tap(width, lanes)
+    plan = l1_cap_plan(width, lanes, tap)
+    cap_ff = check_l1_caps(width, lanes, plan)
     if args.check:
         return
+    print(f"L1 route: width {width / 1000:g} um, {len(lanes)} lanes, {squares:.2f} squares each; "
+          f"{len(lanes)} compensation capacitors of {L1_CAP_W / 1000:g} x {L1_CAP_L / 1000:g} um, "
+          f"{cap_ff:.3f} fF each by cmim_core, tapped {tap / 1000:g} um from the TX plate edge "
+          f"({100 * tap / lane_length(lanes[0], width):.2f} % of the lane)")
     global db
     import klayout.db as db
     layout = db.Layout()
     layout.dbu = DBU
-    tx = build_unit(layout, "aib_io_tx", True)
-    rx = build_unit(layout, "aib_io_rx", False, build_rx_data)
-    rxi = build_unit(layout, "aib_io_rx_inv", False, build_rx_inv)
+    control = db.Layout()
+    control.read(os.path.join(here, "lvs", "pdk_diodevdd_2kv.ctl.gds"))
+    primitive = layout.create_cell("diodevdd_2kv")
+    primitive.copy_tree(control.cell("diodevdd_2kv"))
+    tx = build_unit(layout, primitive, "aib_io_tx", True)
+    rx = build_unit(layout, primitive, "aib_io_rx", False, build_rx_data)
+    rxi = build_unit(layout, primitive, "aib_io_rx_inv", False, build_rx_inv)
     txp = build_pair(layout, "aib_io_tx_clk", tx)
     rxp = build_pair(layout, "aib_io_rx_clk", rxi)
     ctx_ = build_column(layout, "aib_io_column_tx", tx, txp, "TX")
@@ -851,6 +1391,18 @@ def main():
     top = layout.create_cell("aib_io_column")
     top.insert(db.CellInstArray(ctx_.cell_index(), db.Trans(db.Trans.R0, 0, 0)))
     top.insert(db.CellInstArray(crx.cell_index(), db.Trans(db.Trans.R0, int(round(24 * CELL_W / DBU)), 0)))
+    d = Draw(layout, top)
+    shared_ports(d, True)
+    for slot in range(48):
+        # The central pair itself is mirrored: local slot 1 is first and
+        # mirrored, local slot 0 is second and upright (same parity as data).
+        tx_slot = slot < 24
+        # The L1 route joins RX pad k to TX pad k on TopMetal2, so an RX pad of the column is an
+        # internal node of lane k and carries no port of its own: one port, PAD k, per lane.
+        slot_ports(d, slot, slot % 2 == 1, slot, "DIN" if tx_slot else "DOUT", slot % 24,
+                   pad_port=tx_slot)
+    draw_l1_route(d, width, lanes)
+    draw_l1_caps(d, width, lanes, plan)
     opts = db.SaveLayoutOptions()
     opts.format = 'GDS2'
     opts.gds2_write_timestamps = False

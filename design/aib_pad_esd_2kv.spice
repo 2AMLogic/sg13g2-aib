@@ -1,14 +1,15 @@
-** Variant of aib_pad_esd.spice for DR-0018 (issue #147): the primary diode XDp1
-** (dpantenna, antenna-diode model) is replaced by the PDK pad diode
-** diodevdd_2kv (sg13g2_esd.lib). Same subckt name and ports, so a testbench
-** selects it by including this file instead of aib_pad_esd.spice. Not the
-** committed netlist; adopted only if DR-0018 says so.
+** DR-0018 evidence variant of aib_pad_esd.spice (issue #147), the netlist of
+** request_2kv.json: the primary diode XDp1 is the PDK pad diode diodevdd_2kv
+** (sg13g2_esd.lib) and XResd keeps the l=2u the committed cell had before #251.
+** XDp2 follows the committed cell (DR-0034, issue #196: diodevdd_2kv), so the bench
+** differs from the design in the series resistor alone. Same subckt name and ports,
+** so a testbench selects it by including this file instead of aib_pad_esd.spice.
 .subckt aib_pad_esd PAD PADI VDDIO VSS
 *.PININFO PAD:B PADI:B VDDIO:B VSS:B
 XDp1 VDDIO PAD VSS diodevdd_2kv
 XMn1 PAD VSS VSS VSS sg13_lv_nmos w=20u l=0.13u ng=10 m=1
 XMclamp VDDIO VSS VSS VSS sg13_lv_nmos w=40u l=0.35u ng=20 m=1
 XResd PAD PADI VSS rppd w=2u l=2u m=1 b=0
-XDp2 PADI VDDIO dpantenna l=2u w=2u
+XDp2 VDDIO PADI VSS diodevdd_2kv
 XMn2 PADI VSS VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 .ends

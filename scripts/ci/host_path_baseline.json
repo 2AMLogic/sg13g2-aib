@@ -1,5 +1,5 @@
 {
-  "comment": "Records already on main when #437 landed; left byte-identical (DR-0030). Only shrinks.",
+  "comment": "Records already on main when #437 landed; left byte-identical (DR-0030). Only shrinks, except that it grew once on 2026-11-30 (#454, operator ruling) by sim/redundancy-mux/records/20261113T174852Z/report.json.gz, committed 2026-11-13 before the checker reached main and merged afterwards from held PR #249.",
   "files": [
     "layout/pex/records/20261113T130846Z/aib_io_rx.envbackend.pex.report.json",
     "layout/pex/records/20261113T130846Z/aib_io_rx.named.pex.report.json",
@@ -72,6 +72,7 @@
     "sim/mc/records/20261123T094302Z-t19/report.json.gz",
     "sim/mc/records/20261123T094302Z-t19/report_ctl.json.gz",
     "sim/redundancy-mux/records/20261113T160050Z/report.json.gz",
+    "sim/redundancy-mux/records/20261113T174852Z/report.json.gz",
     "sim/rx-threshold-study/records/20261121T084734Z-screen/report.json.gz",
     "sim/rx-threshold-study/records/20261121T090435Z-hyst/report.json.gz",
     "sim/rx-threshold-study/records/20261121T091822Z-mc/report.json.gz",

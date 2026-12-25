@@ -20,6 +20,11 @@ two-inverter cells for both data and clock. In #398 the data path adopted a
 supply-referenced receiver. The two clock legs kept the inverter as
 `aib_rx_inv`. The November 23 records characterize this split.
 
+"Adopted" below means that split as first adopted (`4b73f7c`).
+[DR-0042](0042-t01-receiver-change.md) has since added a balanced PMOS pair to
+`aib_rx_data`. The November 23 results predate that change, and no T-19 result
+for the changed cell is recorded.
+
 ## Pinned sources
 
 All timing results here are **simulated, pre-layout**. The channel-eye and
@@ -101,7 +106,7 @@ measures rising-data setup and falling-data hold on one posedge
 | Largest recorded D-pin aperture | 68.60 ps | **541.2365 ps** |
 | D-pin draws over 150 ps | 0 of 900 | **151 of 900** |
 | D-pin σ-to-spec (target 7) | 9.78 | 0.47 |
-| RX-pin aperture | 99.52 ps worst, 0 of 900 over 150 ps, under the matched-cell assumptions | Open pending split-path evidence |
+| RX-pin aperture (not a recorded result) | Derived estimate: 99.52 ps worst, 0 of 900 over 150 ps, under the matched-cell assumptions | Open pending split-path evidence |
 
 On the **adopted receiver**, eight corner means exceed 150 ps. The worst
 readable mean is 442.1 ps at `ss`/1.08 V/27 °C, dominated by hold.
@@ -112,7 +117,10 @@ The characterization report records T-19 as **fail** on this D-pin evidence.
 The bench supplies data delays but omits the inverter clock legs and the
 other capture pairings needed for a pin-referred result.
 
-For the **earlier inverter only**, applying decision 2 draw by draw gives
+The November 12 record itself reports only the D-pin aperture (68.60 ps worst).
+Its bench has no clock receiver, and it reports no pin-referred value. For the
+**earlier inverter only**, this decision derives one from the record's per-draw
+results. Applying decision 2 draw by draw gives
 `t19_aperture_ps + 2·abs(cw.dr − cw.df)` with all delays in ps. Δ_rx ran from
 −1.44 to +19.52 ps. The pin-referred mean was 42.5 ps and the worst was
 **99.52 ps** at `sf`/1.08 V/125 °C (60.48 + 2 × 19.52), about 50 ps below

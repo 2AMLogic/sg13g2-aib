@@ -8,7 +8,7 @@
 * `lane_clk` is the same lane on aib_rx_inv, the committed inverter receiver the clock pair
 * (aib_rx_clk) uses in both legs. tb_t16.cir instantiates lane_clk for its clock pair.
 .subckt lane din dout rxp vtx vrx
-Xtx   din vtx vtx 0 txi vtx 0 aib_tx_data
+Xtx   din vtx vtx 0 txp vtx 0 aib_tx_data
 Xesdt txp txi vtx 0 aib_pad_esd
 Xlnk  txp rxp 0 link
 Xesdr rxp rxi vrx 0 aib_pad_esd
@@ -16,7 +16,7 @@ Xrx   rxi dout vrx 0 aib_rx_data
 Cdout dout 0 5f
 .ends lane
 .subckt lane_clk din dout rxp vtx vrx
-Xtx   din vtx vtx 0 txi vtx 0 aib_tx_data
+Xtx   din vtx vtx 0 txp vtx 0 aib_tx_data
 Xesdt txp txi vtx 0 aib_pad_esd
 Xlnk  txp rxp 0 link
 Xesdr rxp rxi vrx 0 aib_pad_esd

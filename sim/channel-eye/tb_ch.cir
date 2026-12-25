@@ -6,7 +6,6 @@
 .include ../../design/aib_rx_data.spice
 .include ../../design/aib_rx_inv.spice
 .include ../../design/aib_pad_esd.spice
-.subckt link txp rxp gnd
-Xch txp rxp gnd chan_rlc len_mm=3
-.ends link
+.param ch_kr=1 ch_kc=1 ch_device_load=0
+.include ../harness/channel_link.inc
 .include tb_body.inc

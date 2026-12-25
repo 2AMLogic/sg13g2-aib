@@ -2,12 +2,12 @@
   "schema": "klt.functional_verification.request/1",
   "engine": "icarus",
   "sources": [
-    "../../layout/pnr/.klt/place-and-route/aib_datapath.v",
+    "../../layout/pnr/.klt/place-and-route/aib_channel_dir.v",
     "@PDK_ROOT@/ihp-sg13g2/libs.ref/sg13g2_stdcell/verilog/sg13g2_udp.v",
     "@PDK_ROOT@/ihp-sg13g2/libs.ref/sg13g2_stdcell/verilog/sg13g2_stdcell.v",
-    "../tb_datapath_postroute.v"
+    "../tb_channel_dir_postroute.v"
   ],
-  "hdl_toplevel": "tb_datapath_postroute",
+  "hdl_toplevel": "tb_channel_dir_postroute",
   "testbench": {
     "module": "test_datapath",
     "search_path": ".."

@@ -1,0 +1,55 @@
+{
+  "stream_sha256": "bcaa68822e54e8378ec2733ec344f7f2eae1aab8f1f952442a774facd11a8317",
+  "klayout_version": "KLayout 0.30.12",
+  "top": "aib_io_column",
+  "runset": "sg13g2_maximal.drc",
+  "runset_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+  "run_mode": "flat",
+  "rule_categories_reported": 272,
+  "total_markers": 11760,
+  "markers_by_rule": {
+    "M1.c1": {
+      "count": 7466,
+      "rule_text": "Min. Metal1 endcap enclosure of Cont (For contacts at Metal1 corners at least one side must be treated as an endcap and for the other sides rule M1.c can be applied.) = 0.05"
+    },
+    "pSD.i": {
+      "count": 3676,
+      "rule_text": "Min. pSD enclosure of PFET gate not inside ThickGateOx = 0.30"
+    },
+    "Pad.d1R": {
+      "count": 336,
+      "rule_text": "Min. recommended Pad to Activ (inside chip area) space = 11.20"
+    },
+    "M2.d": {
+      "count": 258,
+      "rule_text": "Min. Metal2 area (µm²) = 0.144"
+    },
+    "LU.a": {
+      "count": 24,
+      "rule_text": "Max. space from any portion of P+Activ inside NWell to an nSD-NWell tie = 20.00"
+    }
+  },
+  "rules_with_zero_markers": 267,
+  "baseline_main": {
+    "commit": "270dd12c64b705ebc9c7f6cc98df572429e4f724",
+    "stream_sha256": "40c21f25898be6b55b24d66351c19e53903ca8eebcfebbf40d257bfc3dd77d08",
+    "total_markers": 11738,
+    "markers_by_rule": {
+      "M1.c1": 7466,
+      "pSD.i": 3676,
+      "M2.d": 284,
+      "Cnt.b1": 96,
+      "Slt.c.M3": 48,
+      "Slt.c.M4": 48,
+      "Slt.c.M5": 48,
+      "Slt.c.TM1": 48,
+      "LU.a": 24
+    }
+  },
+  "reading": "All 11,760 markers fall under five rules. M1.c1, pSD.i and LU.a have the same counts on main, so this redraw did not add them; M2.d fell from 284 to 258. Pad.d1R appears with bond-pad recognition (dfpad). M1.c1, pSD.i, M2.d and LU.a are mandatory rules the curated deck does not check, so the curated deck's clean result does not cover them. All five are open.",
+  "not_covered": [
+    "NW.b1 (net-aware; see nwell_spacing.json)",
+    "density and antenna decks",
+    "die-level seal-ring rules"
+  ]
+}

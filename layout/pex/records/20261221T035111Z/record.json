@@ -1,0 +1,85 @@
+{
+  "record": "pex",
+  "mode": "probe",
+  "item": "7.analog",
+  "klt_version": "0.10.0",
+  "layout_sha256": "bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+  "generated_by": "layout/pex/run_pex.sh",
+  "reports": [
+    "column_skew.named.pex.report.json"
+  ],
+  "legs": "column",
+  "request_modifications": {
+    "_comment": "What run_pex.sh changed in the committed benches/request_*.json before each run. Each request as it ran is pinned by request_<tag>.json.sha256: a delta request runs in place for every leg, and its pin is the committed file's own sha256; only a probe request is staged, rewritten.",
+    "named": {
+      "corners": "narrowed to the single typical corner, every supply 1.200 V, 27 C",
+      "backend": "local",
+      "options.keep_artifacts": true
+    },
+    "envbackend": {
+      "corners": "narrowed to the single typical corner, every supply 1.200 V, 27 C",
+      "backend": "field deleted, so it resolves from $KLT_SIM_BACKEND (defect 1 reproduction)",
+      "options.keep_artifacts": true
+    }
+  },
+  "link_extraction": {
+    "column_skew": {
+      "tops": [
+        "aib_io_tx",
+        "aib_io_rx",
+        "aib_io_tx_clk",
+        "aib_io_rx_clk"
+      ],
+      "pins": [
+        "DIN",
+        "DIN$1",
+        "OE",
+        "DOUT",
+        "DOUT$1",
+        "PAD",
+        "PAD$1",
+        "PD",
+        "PUN",
+        "VDDIO",
+        "VSS"
+      ],
+      "rows": [
+        "T-15"
+      ],
+      "flags": "--top aib_io_tx --top aib_io_rx --top aib_io_tx_clk --top aib_io_rx_clk --pins DIN,DIN$1,OE,DOUT,DOUT$1,PAD,PAD$1,PD,PUN,VDDIO,VSS --rename-declared-pins"
+    }
+  },
+  "summary": {
+    "column_skew.named.pex.report.json": {
+      "status": "fail",
+      "device_count": 538,
+      "net_count": 65,
+      "body_bias": "biased",
+      "input_content_hash": "sha256:bb8237d64d2e76a9ed99edf2d2aedced2b52bd8a36a95a9d4598929fbc43e84d",
+      "delta_rows": 207,
+      "delta_errors": 0,
+      "tops": {
+        "aib_io_tx": {
+          "device_count": 136,
+          "net_count": 17,
+          "netlist_sha256": "30a91eeb90fd33f13fcccd5e2b5d457a810b6c16847510019127aafe7a7b3df2"
+        },
+        "aib_io_rx": {
+          "device_count": 50,
+          "net_count": 9,
+          "netlist_sha256": "5632286cf9fdbe6f8991ad1a19b997786fc44347e0cabc3fd2983ee6dcfda106"
+        },
+        "aib_io_tx_clk": {
+          "device_count": 272,
+          "net_count": 29,
+          "netlist_sha256": "f6722f4474cf086b7f05f8796bea43229c9e8ab62409058c9df274ad5de6f71b"
+        },
+        "aib_io_rx_clk": {
+          "device_count": 80,
+          "net_count": 10,
+          "netlist_sha256": "9864216146de1b04cc5fa8997473e67408157c3b219f0a34aa6f3e1cb52dd6ad"
+        }
+      }
+    }
+  }
+}

@@ -72,20 +72,23 @@ and the family's
 own `record.json` fields. None submits anything itself, so a fleet-handling fix lands once
 (#189; the two original copies had drifted apart on four fleet behaviours).
 
-**All three item 5 (analog) families are on it.** dc-static was the last one recorded by
+**All three item 5 (analog) batch families are on it.** dc-static was the last one recorded by
 hand, from a README recipe, and its four records have four different shapes — none holding
 the request or the bench, none recording `klt_exit_code`, and the one the manifest cites
 holding no `record.json` at all (#228). Those four are append-only evidence and are
-unchanged; `run_dc_static.sh nominal|2kv|esd-diode` is the procedure for the next run.
+unchanged; `run_dc_static.sh nominal|esd-diode` is the procedure for the next run.
 
 A tool or fleet error writes **no** record (exit 6) and prints the
 `CHANNEL_EYE_WORK=<dir> CHANNEL_EYE_RESUME=1` line that retries the same batch jobs
 (`CLOCK_PATH_*`, `DC_STATIC_*` and `REDUNDANCY_MUX_*` for the other three runners); there is
-no local fallback. Only klt's summary sentence `were submitted but never launched` discards a
-record — a successful `--resume` prints the same words per shard it recovers, and that
-record is kept. The redundancy-mux record of 2026-11-13 is exactly that case: the first
-submit left one of 15 shards unlaunched and wrote nothing, and the retry launched it and
-kept the record.
+no local fallback. Two reports are that error rather than a result: klt's summary sentence
+`were submitted but never launched`, and a report with a `batch_job_failed` or `lost_shard`
+diagnostic on any corner (#526, #570: a batch job failed before any simulation ran or a shard
+was lost, which klt also reports as exit 4 — the same exit code as a genuine unmeasurable
+result, which ran an engine and is still recorded). A successful `--resume` prints the same
+`never launched` words per shard it recovers, and that record is kept. The redundancy-mux
+record of 2026-11-13 is exactly that case: the first submit left one of 15 shards unlaunched
+and wrote nothing, and the retry launched it and kept the record.
 
 `rows` is grouped by spec row. channel-eye and clock-path declare `spec_row` on each
 measurement in the request, so the post-processor reads the grouping straight off it.
@@ -120,6 +123,17 @@ read only `environment.remote.job_id`, which a sharded run never sets. Those rec
 append-only evidence and were not edited: their job ids are in each record's `klt.stderr`
 and in the 45 `fleet` entries of its `report.json.gz`.
 
+`sim/harness/row_summary.py` labels each row's binding corner as `<process>/<supply>/<temp>` (plus
+`/<params>` when a `corners.params` axis is present), collapsing equal named rails to
+`<voltage>V` and keeping a bare supply segment (`1.080V`, `novdd`) verbatim. Records written
+before #185 label the binding corner `<process>/mixed/<temp>` across channel-eye, clock-path
+and the other families sharing this post-processor because of a post-processor labelling bug
+(`short_corner()` did not strip `klt`'s trailing `V` on the final named rail before comparing
+values and treated bare supply segments as an empty rail set). Those records are append-only
+evidence and were not edited: the rails in those runs were equal at every corner, the supply is
+recoverable from `corner_id` in each record's own `report.json.gz`, and the benches did not
+change.
+
 **A record's `README.md` is narrative, not a measured datum.** Every data file in a record
 directory is frozen once committed, but a record README's *prose* may be corrected against
 the record's own data — and has been: `3cceaea` corrected the T-17 graded count in
@@ -132,6 +146,61 @@ one push's `evidence` job fail even though the pull-request job passes; the next
 leaves record files alone clears it. The checker's docstring already says READMEs "may
 change", which its `is_record()` does not implement for a README nested in a record
 directory. Correct the prose, never a datum, and only before the record merges.
+
+## T-01 receiver margin probe (issue #591)
+
+`sim/channel-eye/t01_rx_margin_probe.py` is the pre-layout diagnostic DR-0041's closure step
+needs: the committed CH-3MM-RC bench, request and T-01 sampling grid, unchanged, with a candidate
+`aib_rx_data` in place of the committed cell and the diagnosed wire capacitance added to ground
+inside it. It is a diagnostic, not a record: one corner on the local ngspice, two or more on the
+batch fleet. The grade of record is the batch family above.
+
+```bash
+source sim/harness/env.sh
+python3 -I sim/channel-eye/t01_rx_margin_probe.py --caps d2=2.35f,d1=2.74f            # committed receiver, binding corner
+python3 -I sim/channel-eye/t01_rx_margin_probe.py --rx cand.spice --caps d2=2.35f,d1=2.74f \
+    --corner ss:1.08:-40 --corner sf:1.08:-40 --corner fs:1.08:-40 --corner ss:1.08:27 \
+    --corner sf:1.08:27 --corner fs:1.08:27 --backend batch                           # a candidate, six corners
+python3 -I sim/channel-eye/t01_rx_margin_probe.py --rx cand.spice --caps d2=2.35f,d1=2.76f \
+    --corner <15 corners: one per process for each of 3 supply, temperature pairs> \
+    --backend batch --json probe.json --report report.json --keep                   # all 45, kept
+python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest                          # no klt, PDK or ngspice
+```
+
+It stages a copy of the bench under `sim/build/` with the candidate receiver, narrows the committed
+request to the corners named (their process, supply and temperature values, crossed), and adds one
+sample counter per phase beside the committed `t01_bit_err_ph*`, so a phase that selected fewer
+than 127 samples is refused rather than read as open. `--diagnose` adds report-only operating-point
+rows of lane A's receiver, `--report` keeps klt's own report of every measurement and `--keep`
+leaves the staged bench and request in place. The committed measurements are compared against the
+generator first, so `t01_bit_errors` is the item 5 measurement.
+
+**What it showed (2026-12-24, klt 0.10.0, the committed cell at `9d1537a`; local single-corner
+runs, simulated, not records).** With 2.35 fF at `d2` and 2.74 fF at `d1`, the committed receiver
+leaves one open phase at `ss/1.08V/-40C`, as DR-0041's schematic control does. A crossing trace of
+that run puts the RX pin at 248–252 ps after the TX-input edge for both polarities, the DOUT rise
+at 360–459 ps and the DOUT fall at 1312–1322 ps. At this corner `vrn` is 0.540 V and the tail node
+11.7 mV: the pair conducts about 10 µA at `vrn`, and the mirror's copy of it charges `d1` at about
+0.8 V/ns, while the input device at full overdrive discharges `d1` several times faster. The eye
+is the interval between those two lags, so the fall alone sets its width. Skewing the restore
+inverter cannot redress it, because its trip point cannot fall below the NMOS threshold, which is
+what is high at this corner. A second PMOS pair from VDDIO, gates on `PAD` and `vrn` and drains on
+`d1` and `d2` (`XMpp`, `XMpn`, 0.75 um / 0.25 um each), carries no net current into `d1` at the
+trip point and adds a full-overdrive pull-up when the pad is low. With the same fixture it leaves
+10 open phases at `ss/1.08V/-40C` and 9 at `fs/1.08V/-40C`, both at 0 errors.
+
+**The candidate at all 45 corners (2026-12-24, klt 0.10.0, batch fleet, simulated;
+[`records/20261224T054744Z-t01-rx-candidate/`](channel-eye/records/20261224T054744Z-t01-rx-candidate/README.md),
+decided in [DR-0042](../spec/decisions/0042-t01-receiver-change.md)).** With 2.35 fF at `d2` and
+2.76 fF at `d1`, at least the issue's acceptance values on each node, the candidate passes
+`t01_bit_errors` = 0 at 45 of 45 corners with 6 to 12 open phases: the committed cell's count
+without any fixture at 21 corners and more at 24, fewer at none. Without the fixture it passes at
+45 of 45 as well, with the committed count at 43 corners and more at 2. Every other CH row is
+inside its limit at every corner; T-09, T-15, T-16 and T-18 are read at the pins and are identical
+to the committed record, and T-26 moves from 0.707 to 0.700 pJ/bit at its binding corner. Since
+2026-12-24 the cell is in `design/` (`design/aib_rx_data.spice`, `sha256 b73d51e4…`, byte-identical
+to the staged candidate) and drawn on stream `f9d84ab6…` (DR-0042, "Adoption"); the netlist, the
+LVS references, the stream and the records that cite them landed as one closure.
 
 ## pdk-smoke
 
@@ -156,34 +225,34 @@ record; N = 8 function is covered by `verification/klt/datapath_n8.json`.
 
 ## Item 5 / analog: the declared row set
 
-The four families below are the T1 item 5 (analog) campaign. `signoff/block-manifest.json`
-cites one envelope per family under `evidence."5.analog"` and declares the **full** analog
-`SIM` row set under `spec_rows."5.analog"`. Item 5 / analog reads `unmet` /
-`partial_coverage`: every cited envelope passes, no covered row is uncovered, and four rows
-are declared gaps. See `signoff/README.md` ("Item 5 / analog evidence") for the grading rules.
-
-**Cited records** (each 45 corners, batch fleet, `klt sim` 0.9.0, PDK v0.3.0):
+The item 5 grader counts twelve of the 18 declared analog SIM rows as covered from ten
+cited records. Item 5 reads `unmet` / `partial_coverage` with six declared gaps. Each record
+gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
-| dc-static | `dc-static/records/20261123T001034Z/report.json` | T-06, T-07, T-08, T-11, T-24, T-28 |
-| channel-eye (CH) | `channel-eye/records/20261123T001529Z-ch/report.json` | T-01, T-09, T-15, T-16, T-18, T-26 |
-| clock-path | `clock-path/records/20261123T001348Z/report.json` | T-17 |
+| dc-static | `dc-static/records/20261205T073331Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
+| esd-transient (data RX) | `esd-transient/records/20261224T114521Z/report.json` | T-25 |
+| channel-eye (CH, nominal) | `channel-eye/records/20261205T112338Z-ch/report.json` | T-15, T-18, T-26 |
+| channel-eye (CH, spread, declared 100 fF load) | `channel-eye/records/20261205T111232Z-ch-spread/report.json.gz` | T-16 |
+| clock-path (CH) | `clock-path/records/20261205T101615Z/report.json` | T-17 CH passes. The manifest retains its TC gap. |
+| clock-path (TC) | `clock-path/records/20261212T232548Z-l1/report.json.gz`, `clock-path/records/20261212T232407Z-l2/report.json.gz` | T-17 passes the modeled L1 and L2 sweeps. |
+| channel-eye (CH, sampled bits) | `channel-eye/records/20261212T210051Z-ch/report.json.gz`, `channel-eye/records/20261212T211433Z-ch-spread/report.json.gz` | T-01 sampled-bit comparison at nominal R/C and across the spread |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
 derives their coverage from the envelope and catches a wrong `rows` entry. **The dc-static
-report has no `spec_row` tags**, so its six rows are `asserted` in `detail.row_sources` —
+report has no `spec_row` tags**, so its five cited rows are `asserted` in `detail.row_sources` —
 taken on this manifest's word, with nothing in the grader checking them. They were checked by
 hand against the report; see `signoff/README.md` ("The declared row set is load-bearing, not
 decorative") for the per-row measurements and bounds, and re-check them there whenever a
 dc-static `rows` entry changes. Tool gap: `2AMLogic/klayout-tools#5462`.
 
 The grader still takes the manifest's word, but the grouping itself is no longer unchecked:
-`sim/harness/test_batch_record.sh` case 8 runs the record harness over this same cited
-`report.json` and checks that `run_dc_static.sh`'s prefix map reproduces exactly these six
-rows, their 45-corner pass counts and T-24's binding corner (#228). That is a check on the
-row *grouping*, not on the manifest's claim that these six are the rows item 5 covers.
+`sim/harness/test_batch_record.sh` case 8 runs the record harness over a historical dc-static
+`report.json` and checks that `run_dc_static.sh`'s prefix map reproduces the six bench rows,
+their 45-corner pass counts and T-24's binding corner (#228). The data RX schematic
+contributes a T-24 reading. Signoff also requires clock-pin and extracted-load evidence.
 
 The **TC** channel-eye record (`channel-eye/records/20261110T083756Z-tc/`) is deliberately
 **not** cited: it carries the same row ids from the test configuration, and item 5 would then
@@ -191,8 +260,8 @@ mix a modeled-channel claim with a test-configuration one. `spec/test-configurat
 those apart.
 
 **Declared gaps.** A gap keeps item 5 / analog `unmet`; it is not a deferral of the row.
-All four are *pending* — a measurement that has not been made yet, and the gap closes
-when it is. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
+T-09 and T-17 pass on CH and retain TC gaps. The table also lists the T-24
+pin-capacitance gap and three rows awaiting their original measurements. **T-12 is not a gap** (DR-0029, proposed): the channel-model conformance family
 `sim/channel-model/` (below) covers it. T-02, T-04 and T-05 are no longer declared: DR-0026 removes the T-02/T-04 `SIM`
 legs and DR-0028 removes T-05's (no bound exists in the specification for any of the three),
 so the "plain `SIM` leg" rule yields this 18-row set mechanically. T-05's measured load and
@@ -202,10 +271,12 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 
 | row | why no envelope covers it | issue |
 |---|---|---|
+| T-09 | CH passes. L1 needs a current-cell rerun and extracted routing. L2 exceeds the peak excursion limit at four pins. | #446, #182 |
+| T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20261205T101615Z/rows.json), [225 modeled L1](clock-path/records/20261212T232548Z-l1/rows.json) and [45 modeled L2](clock-path/records/20261212T232407Z-l2/rows.json) corners. L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
-| T-25 | 0.5 A diode/clamp transient blocked on the T-24/T-25 device trade (DR-0017, DR-0018) | #196 |
-| T-29 | no loopback mux exists in `design/`, so L1/L2 cannot be exercised; also a TC row | #176 |
+| T-24 | data RX schematic only (86.57 fF worst case with the DR-0034 secondary clamp), clock-pin sweep and total extracted pin load pending | #196 |
+| T-29 | TC records leave per-group enable and received-bit checks open on the current cells | #446 |
 
 `SIM-MC` rows (T-10, T-13, T-14, T-19) belong to item 6, not here.
 
@@ -233,13 +304,14 @@ margin in the design, with the 470-530 ps window and the declared +20 % channel-
 **19.92 ps** worst-case T-16 margin across the four spread pairs
 ([`channel-eye/records/20261118T220000Z-t16-sizing/README.md`](channel-eye/records/20261118T220000Z-t16-sizing/README.md)).
 
-The spread record is **supporting evidence for the six dependent rows, not cited for T-12**. Probed
-with the pinned grader (klt 0.9.0, a scratch copy of the manifest, nothing committed): citing
-it with `rows: ["T-12"]` grades item 5 `unmet` / `invalid_evidence` ("a member names a row
+The spread record documents the earlier pad. The [DR-0031 evidence review](../spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
+lists the subsequent nominal and spread runs on both promoted pads.
+In a scratch manifest with klt 0.9.0, citing the earlier run
+with `rows: ["T-12"]` grades item 5 `unmet` / `invalid_evidence` ("a member names a row
 that is undeclared or a declared gap") while T-12 is a declared gap, and `unmet` /
 `partial_coverage` with `uncovered_rows: ["T-12"]` once it is not — because coverage is
-derived from the `spec_row` tags the report carries, and no measurement carries T-12. So the
-six dependent rows keep their nominal citation (`20261123T001529Z-ch`), unchanged.
+derived from the `spec_row` tags the report carries, and no measurement carries T-12. The earlier
+nominal channel run (`20261123T001529Z-ch`) is also historical.
 
 ### The decompressed `report.json` copies
 
@@ -261,43 +333,63 @@ gzip -dc sim/clock-path/records/20261123T001348Z/report.json.gz \
 campaign (#42, #53): PRBS-7 at 1 Gb/s through four lanes (data A, its complement B, and the
 clk/clkb forwarded-clock pair), each `aib_tx_data` -> `aib_pad_esd` -> link ->
 `aib_pad_esd` -> `aib_rx_data` (`.include`d from `design/`, never copied). Rows:
-T-01 (bit transfer: DOUT edge count over one PRBS period), T-18 (best 0.40 UI window of
-the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot peak and dwell, four RX
-pins), T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
+T-01 (bit transfer: each lane's sampled DOUT against its own launched stream over one PRBS
+period at a searched sampling phase, #499; the DOUT edge count of #494 is a diagnostic),
+T-18 (best 0.40 UI window of the RX-pin eye, height >= 90 mV), T-09 (overshoot/undershoot
+peak, and the longest single excursion beyond 0.25 x VOS per pin, both polarities; four RX pins; #501),
+T-26 (supply energy per bit of TX, RX and the clock lane shared over N = 20
 wires; **simulated**, the record says so), and the single-instance halves of T-15
 (opposite-polarity edges on A/B) and T-16 (data edge to center-aligned clock edge, nominal
 0.5 UI). The array and Monte Carlo halves of T-14/T-15/T-16 are #44's.
 
-Two separate requests keep the claims apart: `request_ch_1g.json` is **CH-3MM-RC**
+Three separate requests keep the claims apart: `request_ch_1g.json` is **CH-3MM-RC**
 (`spec/channel/channel_rc.cir`, nominal kr = kc = 1); `request_tc_1g.json` is the **L2
 wire-bond loopback** of `spec/test-configuration.md` (2 nH per wire, 0.5 pF per pin,
-declared). TC grades only T-09 (expected to fail there; recorded, not relaxed); its T-01 and
-T-26 are report-only, and T-15/T-16/T-18 are not observable in L2 and are not requested.
+declared); `request_l1_1g.json` is the **L1 on-die loopback** (DR-0033), an RC route
+emulating the model's R and C with its inductance removed per DR-0009 "Limits"
+(`tb_l1.cir`: `chan_rlc` at `l_mm = 0`). L2 grades only T-09 (expected to fail there;
+recorded, not relaxed); its T-01 and T-26 are report-only. L1 reports the T-09 peak excursions on A, B, C and CB
+and the longest single excursion each polarity makes beyond its threshold within the 127 ns window
+(`t09_longest_*`, #501; eight readings, one per pin and polarity).
+The RC model omits route inductance.
+These observations carry no physical-route T-09 grade. L1 also reports T-26 energy and
+T-01 edge counts. Its received-bit comparison is open in #446. T-15/T-16/T-18 are not
+observable in either loopback and are not requested. L1 adds a third corner axis
+(`corners.params`): the route's −20 %, nominal and +20 % R and C points, zipped so R and C
+move together, so its grid is 135 corners against the other two requests' 45. The request declares `remote.hosts = 20`, so `klt sim --dry-run` plans 20 jobs of at most 7
+units (3480 s of the 3600 s fleet ceiling), the shape `run_channel_eye.sh l1` submits. Its one
+remaining dry-run warning, that the client cannot verify `corners.params` support before launch,
+is a tool-side limit of an unpublished runner image identity, not a request defect. Both
+loopbacks are **TC** and neither is ever cited for a CH row.
 `gen_channel_eye.py` writes `prbs7_stim.inc` and the requests (`--check` for staleness);
-the 75 CH measurements are generated, not hand-written.
+the 98 CH measurements are generated, not hand-written.
 
-A third request, `request_ch_spread_1g.json`, is the **same CH claim at the declared
+A fourth request, `request_ch_spread_1g.json`, is the **same CH claim at the declared
 +-20 % channel R/C spread** that T-12's grid column asks for (#193): PVT-FULL once at each
 of the four (kr, kc) pairs in {0.8, 1.2}, so 45 x 4 = 180 units. It comes out of the same
 `request("ch")` builder with only the netlist and an added `corners.params` axis changed,
-so its measurements and limits cannot drift from the nominal request. Two mechanics are
-worth knowing: `corners.params` can target a **top-level** `.param` only, which is why
-`tb_ch_spread.cir` exists (it is `tb_ch.cir` with `kr`/`kc` lifted to `.param ch_kr`/
-`ch_kc`, leaving the nominal bench the records cite untouched); and the axis is **zipped
-by index, not crossed**, so the four pairs are spelled out as
+so its measurements and limits cannot drift from the nominal request. The nominal and spread decks share the
+same line and termination. The spread request varies the top-level `ch_kr` and
+`ch_kc` parameters. With `ch_device_load=0`, the total at each far pin is
+100 fF and the receiver senses that voltage through a unity-gain source. With
+`ch_device_load=1`, the attached RX and ESD present their own nonlinear load.
+The T-15/T-16 mismatch benches use the device load. The spread axis is zipped
+by index, so the four pairs are spelled out as
 `ch_kr: [0.8, 0.8, 1.2, 1.2]`, `ch_kc: [0.8, 1.2, 0.8, 1.2]`. All four are run because R
 and C spread independently and which combination binds differs by row -- the two diagonal
 corners alone cannot bound a row whose worst case is off-diagonal. The corner ids gain a
-trailing `params:` segment, which `channel_eye_post.py` splits off to group one row
+trailing `params:` segment, which `sim/harness/row_summary.py` splits off to group one row
 summary per spread corner into the record's `param_groups` (and so that the segment is not
 mistaken for the temperature).
 
 ```bash
-python3 -I sim/channel-eye/test_channel_eye.py        # generator + post-processor self-tests
+python3 -I sim/channel-eye/test_channel_eye.py        # generator and bench self-tests
+python3 -I sim/harness/test_row_summary.py            # shared row-summariser self-tests
 cd sim/channel-eye && klt sim request_ch_1g.json --dry-run   # 45 corners
 sim/channel-eye/run_channel_eye.sh ch                 # batch fleet; writes records/<UTC>-ch/
 sim/channel-eye/run_channel_eye.sh ch-spread          # the +-20 % R/C spread, 180 units (T-12)
 sim/channel-eye/run_channel_eye.sh tc                 # procedure: "Record harness" above
+sim/channel-eye/run_channel_eye.sh l1                 # 135 corners (PVT-FULL x 3 R/C points)
 ```
 
 Corners: the 45-unit PVT-FULL grid of `sim/pvt_full.py` (`mos_{tt,ss,ff,sf,fs}` x VDDIO
@@ -460,11 +552,14 @@ the bench up on the batch fleet (2026-10-27, `mos_tt`, 1.20 V, 27 C):
    **not** satisfied. No bound changed, no grid submitted.
    **Grounded-gate NMOS in place of `XDn1` (issue #94 increment 1, fleet, `klt` 0.8.1,
    `--backend batch`, `main` @ `3f99254`; unrecorded scratch probes, not a PVT record).**
-   Scratch cell copies in `channel-eye/scratch94/` (`design/` untouched) replace `XDn1`
+   Scratch cell copies (`design/` untouched) replace `XDn1`
    (PAD to VSS `dantenna` 10u x 10u) with an `sg13_lv_nmos` whose drain is `PAD` and whose
    gate, source and bulk are `VSS` (the #60 `XMn2` pattern): variant a `w=20u l=0.13u ng=10`,
-   variant b `w=4u l=0.13u ng=2` (variant b is the lane A probe row only; its scratch copies were dropped
-   from the repo per the #111 operator ruling, and only variant a is kept). All rows `mos_tt` / 1.20 V / 27 C unless stated.
+   variant b `w=4u l=0.13u ng=2` (variant b is the lane A probe row only). The copies were kept
+   under `channel-eye/scratch94/`, since removed: variant b's were dropped per the #111 operator
+   ruling, which kept variant a's because variant a was the committed cell, and variant a's were
+   dropped as well once `9e2577b` resized `design/aib_pad_esd.spice`, so the scratch copy no
+   longer matched the committed cell. All rows `mos_tt` / 1.20 V / 27 C unless stated.
    | Probe | Job | Result |
    |---|---|---|
    | lane A, CH, variant a, `tran 2p 45n` | `klt-sim-0157da63ede9` | completes, 1.9 s (committed cell aborts at 22.4664 ns) |
@@ -596,7 +691,7 @@ measurements at 45/45 corners; the binding point is now `mos_ss/mixed/-40C` `t16
 the bench and the spec are unchanged. DIN input capacitance of the cell rises (NOR PMOS gate area
 doubled); the upstream driver of DIN is not modelled in this bench.
 
-**Re-run on the current pad cell (#408):** record `channel-eye/records/20261123T001529Z-ch/`
+**Historical re-run on the #408 pad cell:** record `channel-eye/records/20261123T001529Z-ch/`
 (simulated, CH-3MM-RC, 45 corners, batch backend, 45 jobs of 1 unit, `klt` exit 0; job ids in the
 record's `batch_job_ids`). `20261111T235838Z-ch` predates `e47bb80` (`XResd` l 0.5u -> 1u), so its
 `environment.netlist_closure` names `design/aib_pad_esd.spice` at `78e22362...` while the tree holds
@@ -642,7 +737,255 @@ client, so both are pinned in `gen_channel_eye.py` (ceiling undocumented:
 `2AMLogic/klayout-tools#4675`; the ceiling treats a job's units as serial although the runner
 runs them concurrently: `#5544`).
 
+**T-16 re-check with the conducting secondary clamp (DR-0034, issue #196, ruling q314):** the
+#251 sizing study named `XResd` the T-25-relevant element, so replacing the secondary diode
+`XDp2` with `diodevdd_2kv` re-opens this row. Three records, all on the committed bench
+(`tb_ch_spread.cir`: the implemented TX, `aib_rx_data` data lanes, `aib_rx_inv` clock lanes)
+and the #251 corner conventions, through three `run_channel_eye.sh` kinds and two requests out
+of the one `request("ch")` builder (both since removed from the tree, #652; the note after the
+landing record names the commit that carries them):
+
+- `channel-eye/records/20261205T072713Z-t16-xdp2-base-screen/` — the **baseline**: the #251
+  screen corners (`mos_ss`, `mos_fs`; 1.08 V; −40/125 °C; `kr = kc = 1.2`) in both receiver
+  deck modes, on the cell as it was before `XDp2` changed (`design/aib_pad_esd.spice` at
+  `06541ba`, pinned in its closure). 8 units, all six rows pass. T-16's worst margin is
+  25.14 ps with the declared load (`ch_device_load=0`) and 25.41 ps with the physical one.
+- `channel-eye/records/20261205T075310Z-t16-xdp2-screen/` — the same screen on the DR-0034
+  cell: 24.57 / 24.27 ps. **The change costs 0.57 ps and 1.14 ps of margin**: every
+  falling-data edge arrives earlier and every rising-data edge later, by at most 0.58 ps and
+  1.14 ps per edge.
+- `channel-eye/records/20261205T075053Z-t16-xdp2-grid/` — the #251 finalist grid (PVT-FULL × the four
+  `(kr, kc)` pairs, 180 units) in the physical receiver connection (`ch_device_load=1`, the T-15/T-16 mismatch benches' mode). klt exit 0,
+  180/180, all 1440 T-16 measurements inside 470-530 ps. The eight edges span 493.42-505.87 ps
+  and the **worst margin is 23.42 ps** against the 30 ps (0.03 UI) target — binding
+  `mos_ss`/1.32 V/27 °C, `kr` 0.8 / `kc` 1.2, `t16_df_cf_long` — and 53.42 ps from the 60 ps
+  fallback edge. Per pair: 24.13 / 23.42 / 24.32 / 23.74 ps (`record.json` →
+  `param_groups`). For T-16 the manifest cites the
+  [declared 100 fF spread](channel-eye/records/20261205T111232Z-ch-spread/rows.json)
+  (`ch_device_load=0`), which passes with `t16_df_cf_long` at 493.000 ps, a
+  23.000 ps margin. The item 6 mismatch records and
+  their negative controls are listed in DR-0031's evidence review.
+
+The grid was run on the new cell only, so its 23.42 ps is its own margin and the screen pair is
+what measures the change. Both fleet submits were refused capacity for their last shards
+(`batch_no_capacity`; the harness writes no record for a partial grid);
+`CHANNEL_EYE_WORK=... CHANNEL_EYE_RESUME=1` relaunched the same batch jobs and both records
+were written whole. See
+[`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
+
+**The far-end load against the estimated pin load (issue #522):** T-12 declares a 0.1 pF
+far-end load and DR-0031's first-order sum estimates the receiver pin at about 108.9 fF
+once the pad landing is counted, and neither T-16 fixture above carries that load (the
+declared one is a linear 100 fF, the grid the cells alone at `cfar=0`). Another request out
+of the same `request("ch")` builder, `request_t16_landing.json` (`gen_channel_eye.py`,
+`landing_request()`), ran the grid's binding unit -- `mos_ss` / 1.32 V / 27 °C, `kr` 0.8,
+`kc` 1.2 -- on `tb_ch_landing.cir` (request, deck and builder since removed from the tree,
+#652; see the note below): `channel_link.inc`'s physical branch card for card plus one
+linear capacitor at each far pin, the landing as its own top-level parameter `ch_landing_c`,
+at 0, 22.3 fF (the landing's bottom plate by area) and 29.946 fF (the T-24 total at 108.9 fF
+on this corner). `channel_link.inc` itself is untouched: it is in the cited grids' closures.
+
+- `channel-eye/records/20261208T052926Z-t16-landing/` — 3 units, 3/3 pass, `klt` exit 0,
+  **run on the local backend with the pinned client**: the fleet submit
+  (`run_channel_eye.sh t16-landing`, job `klt-sim-bfebb74dec16`) was refused before running
+  on the runner-client version pair (#525), and the record was assembled by hand as the
+  L1 nominal one was. **T-16's binding edge `t16_df_cf_long` reads 493.422 / 493.076 /
+  492.978 ps: 23.42 / 23.08 / 22.98 ps against the 30 ps target.** The landing costs
+  0.35-0.44 ps of the grid's margin; against the declared-load fixture's 493.000 ps the
+  22.3 fF landing sits inside the bracket and the 108.9 fF total reads 0.022 ps beyond it.
+  T-16 passes at the estimated load and no number moves; the statement is in
+  `spec/channel-model.md`. Supporting evidence, cited as no row. Two local probes
+  (unrecorded) tie it to the committed records: the grid's own deck run on the same host is
+  bit-identical to the landing-0 unit on all 67 shared measurements, and the declared-load
+  deck reproduces the spread record's 493.000 ps to the digit.
+
+The inputs of the three studies above were removed from the working tree after the studies
+closed (#652): the requests `request_t16_xdp2_screen.json`, `request_t16_xdp2_grid.json` and
+`request_t16_landing.json`, the deck `tb_ch_landing.cir`, the `t16_requests` and
+`landing_request` builders in `gen_channel_eye.py`, and the `t16-xdp2-base-screen`,
+`t16-xdp2-screen`, `t16-xdp2-grid` and `t16-landing` kinds of `run_channel_eye.sh`. Each
+record directory keeps its own `request.json` and deck, and `tb_ch_spread.cir` is unchanged.
+They are in git history at `4a5a3bf`, the commit the removal was made against, e.g.
+`git show 4a5a3bf:sim/channel-eye/gen_channel_eye.py`. The generator command is
+`python3 -I sim/channel-eye/gen_channel_eye.py`, and its `--check` compares byte for byte: at
+`4a5a3bf` it passes, and `request_t16_landing.json` and `tb_ch_landing.cir` there are
+byte-identical to the landing record's own `request.json` and deck. The three XDp2 records'
+`request.json` are what the generator produced before the #494, #499 and #501 changes to
+`request("ch")` moved the live copies away from them: byte for byte its output at `f24e551`,
+which recorded the screen and the grid, and at `67012fa`, which recorded the baseline.
+
+**T-01 count window (#494):** T-01 counted the DOUT mid-rail crossings inside one PRBS period
+aligned to the launched edges, [14, 141) ns, and the receiver output lags a launched edge by
+0.26-1.17 ns depending on corner and polarity. Where that lag is one UI — `mos_ss`/1.08 V/27 °C,
+`kr` 0.8 — a fall crosses on both boundaries at once and the #435 spread run of the DR-0034 cell
+read 65 on lane A; a start-only guard, [15, 141), reads 63 on lane A and 64 on lane B at that
+corner and 62 on lane A at −40 °C. `edge_lag_window()` in `gen_channel_eye.py` now places both
+boundaries on bit edges no crossing can reach for any lag up to 1.5 ns (invariant to any lag
+under 2 UI) and reads the expected count off the pattern: window [16, 135) ns, **57 edges of
+the pattern's 64**, limit 56.5-57.5. No limit was widened and no `spec/` row changed. Three
+records on the committed cell (`design/aib_pad_esd.spice` at `415582ef`), through
+`run_channel_eye.sh`:
+
+- `channel-eye/records/20261205T111232Z-ch-spread/` — the ±20 % spread, 180 units in 23 jobs,
+  `klt` exit 0. **All six rows pass at all four spread corners, and T-01 reads 57.0 on both
+  lanes at all 180 units**, including the two that read 65 (`mos_ss`/1.08 V/27 °C at `kr` 0.8
+  with `kc` 0.8 and 1.2). The probes that sized the window (two single units and a 24-unit
+  fleet probe, all unrecorded) are in that record's `README.md`.
+- `channel-eye/records/20261205T112338Z-ch/` — the nominal channel, 45 corners in 45 jobs of
+  1 unit, `klt` exit 0: all six rows pass 45/45, T-01 at 57.0 on both lanes. It carries a
+  decompressed `report.json` beside the `.gz`, for whoever cites it.
+- `channel-eye/records/20261205T113137Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
+  exit 3. T-01 is report-only there and reads 57.0 on both lanes at 45/45. **T-09 fails at
+  `mos_ff`/−40 °C**: 8 measurements, overshoot 26.8-26.9 % against 25 % and cumulative
+  dwell (`t09_dwell_*`, the integral of every excursion, retired by #501) 0.96 ns
+  against 0.4 ns on all four pins. That is what `spec/test-configuration.md` states for L2
+  ("expected to fail; reported"); the earlier TC record `20261110T083756Z-tc` passed it on the pre-#398
+  bench. Recorded as-is; the T-01 change does not touch T-09, and the result is not #494's.
+
+**T-09 duration grade (#501):** T-09 bounds each excursion (AIB 1.2 §4.2 Table 18: at most
+0.4 ns above 0.25 × VOS), but the bench summed them: `.meas ... INTEG` of the threshold
+indicator over the window, so two 0.25 ns excursions read 0.5 ns. `measurements(kind)` now
+emits `t09_longest_{over,under}_{lane}` in place of `t09_dwell_*`: `analysis.linearize`
+resamples the plot at the 2 ps tran step and an `expr` counts the longest run of gated
+samples (the largest index gap between consecutive zero samples, less one), in seconds,
+against the same 0.4 ns limit. ngspice vectors have no gather and no running extremum, so
+no closed form exists on the solver's own points, and one `.meas TRIG/TARG` per excursion
+needs a fixed card count; the tool gap is `2AMLogic/klayout-tools#9115`. Every other
+expression keeps the solver's own points by reading the original plot (`tran1.`), because
+the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
+
+- `channel-eye/records/20261206T084233Z-ch/` — the nominal channel, 45 corners, `klt` exit 0:
+  all six rows pass 45/45 and `t09_longest_*` reads 0 on all four pins and both polarities
+  at every corner, as the retired cumulative integral did. **Every other measurement is
+  bit-identical to `20261205T112338Z-ch`**: 2295 expression values and 720 `.meas` values,
+  across two runs that mixed c7i, m7i and m6i fleet instances, so reading the original
+  plot did keep them on the solver's own points. Peak memory per corner is about 601 MB
+  against 196 MB (the resampled copy of `save all`); the runtime is unchanged (median 25.0 s
+  against 26.5 s). It ran before #499 merged, so it grades T-01 on the edge counts
+  (`t01_dout_edges_a` / `_b`), not the bit comparison: it is not the record the
+  full sampled-bit campaign below requires.
+- `channel-eye/records/20261206T080342Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
+  exit 3. **The longest excursion is 28 ps on rxa and rxb and 30 ps on rxc and rxcb**, at
+  `mos_ff`/1.32 V/−40 °C, where the cumulative integral read 0.96-1.92 ns: the duration
+  limit passes at 45/45 corners and no undershoot excursion exists at any corner. **T-09
+  still fails there, on the four overshoot peaks alone** (26.75-26.92 % against 25 %), as
+  `spec/test-configuration.md` expects for L2. Of the other measurements, 448 expression
+  values and the 180 `.meas` values match `20261205T113137Z-tc` bit for bit; `t09_under_a`
+  and `t09_under_cb` at `mos_ss`/1.20 V/−40 °C differ in the last one or two digits
+  (relative 3e-7 and 7e-7), a difference the CH run above does not show. Peak memory per
+  corner is about 498 MB against 165 MB.
+- A local single-corner probe (unrecorded, klt 0.9.0 `--backend local`): at `mos_tt`/1.20 V/
+  27 °C on CH all 67 pre-existing expression and `.meas` values are bit-identical with and
+  without the change and `t09_longest_*` reads 0 on all four pins; the `mos_ff`/1.32 V/−40 °C
+  TC corner reads 28/28/30/30 ps.
+- `test_channel_eye.py`: two 0.25 ns excursions pass at 0.25 ns where their sum (0.5 ns)
+  fails, one 0.50 ns excursion fails, and an excursion open at either window edge counts its
+  overlap; the count is checked against its definition on random patterns, and through
+  ngspice on a synthetic deck where one is installed.
+
+The crossing lag at the
+`mos_tt`, `mos_sf` and `mos_fs` corners remains unmeasured (all count 57).
+
+**T-01 grade: sampled bits (#499, DR-0033):** the edge count cannot show error-free
+reception -- lane B launches the complement of lane A and the same 57 edges -- so no request
+grades on it any more: `t01_dout_edges_{a,b}` are report-only in all six requests, and the
+two records above are T-01 **supporting evidence only** (their `pass` rests on the counts).
+The CH requests grade T-01 on the bits instead (`gen_channel_eye.py`, `t01_bit_compare()`):
+each lane's DOUT is read once per UI of [14, 141) ns, at the first solver sample at or after
+i UI + 1 ns + S for a sampling phase S, and compared with the bit that lane launched for
+that UI. The expected bit is read off `expa`/`expb`, the lane's launched stream delayed by
+1 ns, which the CH requests carry as a `stimulus` block (klt appends each signal to every
+corner deck as a PWL source): it comes from the pattern and the sampling clock alone, never
+from DOUT, and no netlist of a committed record's closure changes. The latency is one UI
+because the DOUT crossing lags its launch by 0.26-1.17 ns, past the UI at the slow corners;
+S is searched over one UI at the eye's 50 ps step, the sampling-alignment search a
+forwarded-clock receiver does. The grade passes when one phase reads all 127 period bits of
+both lanes correctly. Because [14, 141) ns is the simulated time, the bits read are 13-139:
+one period, rotated by one bit (bit 13 is the period's last bit, carried by the cyclic
+prefix). Measurements: `t01_bit_err_ph00..19` (bits misread per phase, both lanes),
+`t01_bit_errors` (the smallest of them, limit <= 0), `t01_open_phases` (report-only, the DOUT
+sampling eye's width in phases) and `t01_samples_compared` (limit 2540 +/- 0.5: one sample per
+UI and phase, so a phase that selected nothing cannot read zero errors vacuously). A phase is
+open once every crossing into a bit has landed and none leaving it has, so the grade holds for
+any lag under 2 UI whose rise-to-fall difference leaves an eye at least one step wide; at the
+narrowest probed corner (rise 0.44, fall 1.15 ns) that eye is 0.29 ns.
+
+Checked without a record: `test_channel_eye.py` models the expressions on ideal DOUTs over
+the #494 lag table and seven solver grids (correct reception passes; either lane inverted
+fails with all 127 bits misread while the count still reads 57; a shut eye or a lane 2 UI
+behind fails), and the generated expressions were evaluated by ngspice 47.1 on a synthetic
+deck and then on this deck as single local units through `klt sim --backend local` (one
+corner per request, about 32 s each):
+
+| unit | `t01_bit_errors` | open phases | edges A / B | `klt` exit |
+|---|---|---|---|---|
+| `mos_ss` / 1.08 V / 27 °C | 0 | 10 | 57 / 57 | 0 |
+| the same, lane A's reference inverted | **127** | 0 | 57 / 57 | 3 |
+| `mos_ss` / 1.08 V / −40 °C | 0 | 6 | 57 / 57 | 0 |
+| the same, lane A's reference inverted | **127** | 0 | 57 / 57 | 3 |
+
+The [landing screen](channel-eye/records/20261208T052926Z-t16-landing/rows.json) exercises
+the sampled-bit grade at one PVT and R/C corner with three landing loads.
+The December 12 runs found a sampling phase with zero bit errors on both lanes at 1 Gb/s
+per wire at all 45 [nominal corners](channel-eye/records/20261212T210051Z-ch/rows.json) and
+180 [spread corners](channel-eye/records/20261212T211433Z-ch-spread/rows.json). The item 5
+grader counts T-01 as covered from these sampled-bit results. Both runs also pass the T-18
+far-end RX eye check. At every corner, at least 11 candidate 0.40 UI windows met the ±90 mV
+threshold around midrail. The smallest best-window clearance from midrail was 0.5390 V
+nominal and 0.5384 V across the spread.
+
+The [ratified T-01 SIM criterion](../spec/target-spec.md#table-1-rate-channel-signalling)
+references T-14 for the far-end RX eye. T-14 defines TX data-to-clock skew and fails its
+pooled SIM-MC gate. The cross-reference remains open pending a spec decision on whether
+T-01 should cite T-18.
+
+`test_channel_eye.py` requires `t01_bit_errors` for a current T-01 citation. Not probed: the DOUT lag at the
+`mos_tt`, `mos_sf` and `mos_fs` corners and in the physical receiver connection
+(`ch_device_load` 1, the T-16 grid's deck). The L2 loopback keeps the report-only count: it
+declares no latency.
+
+**L1 record (#176, DR-0033): `channel-eye/records/20261130T195241Z-l1/`** — the record of the **L1 on-die loopback**, run on the
+`tb_l1.cir` it archives, with the 4.5 µm `dpantenna` `aib_pad_esd.spice` (`4de31ffa`) and a
+`tb_body.inc` with `Xtx` on `txi` behind `XResd` (`def72463`). It is **historical,
+supporting evidence only**: `DR-0031` (`2be70f1`, `diodevdd_2kv`), `DR-0034` (`69334dd`, conducting `XDp2`) and `2707563` (`Xtx` on `txp`) came after it, and
+the current-cell PVT-FULL rerun is open in #446. It supersedes
+`20261113T105218Z-l1`, which was run before the bench gained its `aib_rx_inv` include and
+before `e47bb80` / `4b73f7c` (kept, append-only, not cited). The
+[December 6 nominal L1 run](channel-eye/records/20261206T110413Z-l1-nominal/README.md)
+is supporting evidence from a locally run, manually assembled one-corner record on the
+current cells. T-29 also cites the December 6 current-cell L2 record
+(`20261206T080342Z-tc`, above) as supporting evidence. The cited fixtures held TX enabled.
+T-29's per-group and received-sequence checks are open (#446).
+Scope is TC. The 135 simulated corners cover PVT-FULL x the route's −20 %, nominal and +20 % R and C points (`corners.params`
+zips `kr_l1`/`kc_l1`, so R and C move together), 20 batch jobs of 7 units, `klt sim` exit 0,
+135/135 corners `pass`. T-01 is not graded in L1 (the November 30 record's `rows.json` still carries the
+`pass` it was given under the earlier request, kept append-only and not cited as a T-01 pass):
+`dout` edge count 64.0 on both data lanes at every corner is supporting only, because an edge
+count does not detect wrong bits. The archived request passed 2160/2160 T-09 checks on its
+RC model. Its worst pin excursion was 0.0074 × VOS and its maximum cumulative time above
+threshold was zero. The live L1 request reports peak excursions and longest individual excursions without limits. T-26 is **report-only** in L1 per `spec/test-configuration.md` and is
+**simulated**: 0.346 pJ/bit (`mos_ss`/−40 C/0.8) to 0.800 pJ/bit (`mos_ff`/125 C/1.2),
+rising monotonically with the route's C, which cross-checks that the R/C axis took effect.
+T-15/T-16/T-18 are not observable in L1 and are not requested. No bound was changed and
+nothing under `design/` or `spec/` was edited to produce it.
+
+*Declared gaps* (also in the record's `README.md`): the TopMetal2 route is **not in
+`layout/`**, so the ±20 % band is the declared emulation tolerance of
+`test-configuration.md`, not an extracted R/C — the `klt extract` / `klt pex` check is owed
+and filed as #182; the route's inductance is not reproduced (`l_mm = 0`, DR-0009 "Limits");
+and the archived run's `tb_l1.cir` kept the model's default `cfar = 0.1 pF` on top of the
+real cells' pin capacitance. The live `tb_l1.cir` now sets `cfar=0` (as `sim/harness/channel_link.inc`
+does for `tb_ch.cir` with the real cells), so that run's pin load is not the one a rerun gets. The RTL input named `l1` is the digital
+select, not this configuration (#181).
+
 ## clock-path
+
+The DR-0031 and DR-0034 nominal-channel simulations used the declared 100 fF
+load. T-17 passed all 45 corners on each pad. The binding `t17_dcd_c` was
+−0.457% on [DR-0031](clock-path/records/20261205T092241Z/rows.json) and
+−0.414% on [DR-0034](clock-path/records/20261205T101615Z/rows.json) against
+the ±3% bound. The [item 5 gap table](#item-5--analog-the-declared-row-set)
+records the subsequent L1 and L2 results and the remaining physical coverage gaps.
 
 `sim/clock-path/` is the PVT-FULL clock-path family of the T1 item 5 (analog) campaign
 (#42, #54): `aib_tx_clk` -> `aib_pad_esd` -> CH-3MM-RC -> `aib_pad_esd` -> `aib_rx_clk`, plus
@@ -651,7 +994,7 @@ distortion at the TX output, |DCD| <= 3 %, ideal 50 % input so only the TX clock
 contributes), T-04 (clk/clkb crossing at the RX pins and outputs; report-only, since
 `spec/target-spec.md` gives no numeric crossing bound) and T-02 (SIM half: data edge versus
 both clock edges at the RX; report-only, T-19/T-20 are not graded here). All rows are CH claims.
-T-21 and T-29 are declared gaps (no DLL-side model, no loopback mux in `design/`).
+T-21 and T-29 are gaps in this clock-path bench, which exercises the modeled channel.
 
 ```bash
 python3 -I sim/clock-path/gen_clock_path.py --check   # generated files fresh?
@@ -680,21 +1023,22 @@ and `design/` and `spec/` are untouched.
   **alternate DDR half-period at the RX output is off-centre by up to 0.103 UI** (397.4 ps instead
   of 500 ps at `mos_sf`, 1.08 V, -40 C). Only -20.7 ps of that is at the TX pad (T-17); the rest is
   added after the pad, dominantly by the receiver. This does **not** contradict T-16, which
-  channel-eye grades at the RX *pins* (before the receiver) and which passes 45/45 on current
-  `main` — the two measure different nodes. Whether the T-20 margin still closes is a T-19/T-20
+  channel-eye grades at the RX *pins* (before the receiver) and which passed 45/45 on the earlier
+  antenna-diode pad — the two measure different nodes. Whether the T-20 margin still closes is a T-19/T-20
   budget question, filed as #177; this record relaxes no bound.
 - **T-21 and T-29 are declared gaps**, not claimed: T-21 needs a DLL-side model this repo does not
-  build (scope discipline), and no loopback mux exists in the five `design/` cells for T-29 (which
-  is a TC row besides). Follow-ups: #175 (T-21), #176 (T-29).
+  build (scope discipline). T-29 requires a TC loopback test with per-group enable and observation.
+  Follow-ups: #175 (T-21), #446 (T-29).
 
 See the record's `README.md` for the per-corner numbers and the decomposition.
 
-**Re-run on the current pad cell (#408):** record `clock-path/records/20261123T001348Z/`
+**Historical re-run on the #408 pad cell:** record `clock-path/records/20261123T001348Z/`
 (simulated, CH-3MM-RC, 45 corners, batch backend, 15 jobs of 3 corners, `klt` exit 0; job ids in
 the record's `batch_job_ids`). `20261113T095936Z` predates `e47bb80` (`XResd` l 0.5u -> 1u), so its
 `environment.netlist_closure` names `design/aib_pad_esd.spice` at `78e22362...` while the tree holds
 `4de31ffa...`; this record closes against the tree. **T-17 still passes at 45/45 corners**
-(270/270 graded measurements) but the worst case deepens **-1.036 % -> -1.140 %** at the same
+(90/90 duty-cycle distortion checks, plus 180 high-time and period readings)
+but the worst case deepens **-1.036 % -> -1.140 %** at the same
 `mos_sf`, 1.08 V, -40 C corner, leaving 1.86 % of the +/-3 % bound; D-9 / G3 stays untriggered.
 T-04 and T-02 stay reported, not graded: the pair now crosses the RX **pins** -26.7 .. +11.5 mV
 from VDDIO/2 (no longer within 20 mV; T-04 states no numeric bound either way), the RX **output**
@@ -770,11 +1114,17 @@ is instantiated or re-synthesized.
 ```bash
 python3 -I sim/redundancy-mux/gen_redundancy_mux.py --check   # generated files fresh?
 cd sim/redundancy-mux && klt sim request.json --dry-run       # 45 corners
-cd sim/redundancy-mux && klt sim request_tt.json --backend local \
-    --report-out /tmp/rm_tt.json --format json                # one corner, ~25 s, no fleet
 sim/redundancy-mux/run_redundancy_mux.sh                      # batch fleet; writes records/<UTC>/
                                                               # procedure: "Record harness" above
 ```
+
+Both records' `README.md` files name `request_tt.json`, a single-corner local probe that was
+removed from the working tree after the study closed (#470). It was this `request.json` with
+`corners` narrowed to one corner (`mos_tt` 1.20 V 27 C), `backend` `local`, no `batch` and
+`timeout_s` 300 -- a probe, never design evidence; no record is written from it. It is in git
+history at the pre-removal commit `ae717b8`, e.g.
+`git show ae717b8:sim/redundancy-mux/request_tt.json`. A one-corner check of the bench today is
+the same narrowing of `request.json`, run with `--backend local`.
 
 ### First record (2026-11-13): the drive-1 stand-in
 
@@ -896,23 +1246,57 @@ Re-check after the #142 predriver change: `dc-static/records/20261112T001207Z/` 
 so T-06/T-08/T-24 (and T-07, T-11, T-28) are unchanged in verdict. Report only, no
 `record.json`.
 
-Re-run on the current pad cell (#408): `dc-static/records/20261123T001034Z/` (batch job
+Historical re-run on the #408 pad cell: `dc-static/records/20261123T001034Z/` (batch job
 `klt-sim-ac6b06b68783`, same `request.json`, written by the entry point against the
 post-`e47bb80` cells): 45/45 corners pass, 810/810 measurements pass — no verdict moved; only
 T-24's extracted capacitance shifted (worst 84.2 / 96.4 / 90.3 -> 83.9 / 96.4 / 90.0 fF at
-pad 0 / VDDIO/2 / VDDIO). This is the record the manifest cites.
+pad 0 / VDDIO/2 / VDDIO). Record `20261203T200536Z` measured
+55.80 fF worst on the implemented data receiver with the DR-0031 primary diode.
+
+**DR-0034 re-check (issue #196, ruling q314):** record
+`dc-static/records/20261205T073331Z/` (batch job `klt-sim-c71b9f3e51e9`,
+`run_dc_static.sh nominal`), the same request on the cell with the conducting secondary clamp
+`XDp2 = diodevdd_2kv`: 45/45 corners, 810/810 measurements pass, no verdict moved. T-24's
+data RX schematic capacitance is 62.23 / 69.95 / 86.57 fF at pad 0 / VDDIO/2 / VDDIO, an
+increment of 20.3 / 23.5 / 30.8 fF over `20261203T200536Z` and 13.43 fF inside the 100 fF
+target at the binding corner. The current manifest cites this record. It is the schematic
+estimate, not the row's total: DR-0031's first-order sum with the pad landing is about
+109 fF, and the extracted load is still open.
 
 The four records above were built by hand. The next run goes through
-`sim/dc-static/run_dc_static.sh nominal|2kv|esd-diode` on the shared procedure ("Record
+`sim/dc-static/run_dc_static.sh nominal|esd-diode` on the shared procedure ("Record
 harness" above, #228); nothing here is back-filled.
 
 ## io-cell-study
 
-`sim/io-cell-study/` is the issue #196 study of the PDK's own `sg13g2_io` pad cells as the AIB
-pin (operator ruling q107): pin capacitance (T-24), driver output resistance (T-08) and a receiver
-level check, one 45-corner `klt sim` request on the batch fleet through the shared procedure
-(`run_io_cell.sh`). Record `records/20261118T213945Z/` (first batch job `klt-sim-3b19c005842a`): 45/45 corners
-solved, nothing graded. Simulated. The cell that fits both T-24's and T-08's fallback columns is
-`IOPadInOut16mA` (163-195 fF; 46-107 / 37-88 ohm), only at its own 3.0-3.6 V `iovdd`; T-16 over the
-channel with this cell is **not measured** (the cell's transient does not converge in ngspice 47).
-See `sim/io-cell-study/README.md`.
+`sim/io-cell-study/` is the closed issue #196 study of the PDK's own `sg13g2_io` pad cells as the
+AIB pin (operator ruling q107): pin capacitance (T-24), driver output resistance (T-08) and a
+receiver level check, one 45-corner `klt sim` request on the batch fleet through the shared
+procedure. Record `records/20261118T213945Z/` (first batch job `klt-sim-3b19c005842a`): 45/45
+corners solved, nothing graded. Simulated. The cell that fits both T-24's and T-08's fallback
+columns is `IOPadInOut16mA` (163-195 fF; 46-107 / 37-88 ohm), only at its own 3.0-3.6 V `iovdd`;
+T-16 over the channel with this cell is **not measured** (the cell's transient does not converge
+in ngspice 47). No switch was proposed (DR-0031 adopted `diodevdd_2kv`), and the study's generator,
+runner, bench and request were removed (#647); the record and its README stay, with the commit to
+recover them from. See `sim/io-cell-study/README.md`.
+
+## esd-transient
+
+`sim/esd-transient/` is the T-25 SIM leg (issue #196, operator ruling q210, DR-0031): one
+0.5 A CDM-class triangular pulse into PAD -- both polarities, VDDIO powered and unpowered --
+on the implemented `aib_io_rx` data pad (ESD plus RX), one nominal corner (`mos_tt`, 1.20 V, 27 C), local
+backend, through `run_esd_transient.sh` (a thin entry point over `sim/harness/batch_record.sh`
+with `--backend local` and `--plain-report`: a single-unit local run). T-25's grid column is n/a, so this is a
+single-configuration bench; the bounds were fixed in DR-0031 before the run and are not
+edited after it. Signed branch currents are sampled at 1.2 ns and 51.2 ns. Three DC model-check steps report the conduction models the transient
+credits (the pad diode's forward I-V at the powered and unpowered rail, XMn1's drain-body
+junction in the negative-pulse direction). Simulated; no MEAS exists and no CDM level is
+claimed from a transient. See `sim/esd-transient/README.md` and DR-0031.
+
+**DR-0034 re-run (issue #196, ruling q314):** the same bench on the cell with the conducting
+secondary clamp `XDp2 = diodevdd_2kv`, record `esd-transient/records/20261205T073253Z/`
+(klt exit 0, 16/16 graded measurements pass), re-run on the DR-0042 receiver pair as
+`esd-transient/records/20261224T114521Z/` (16/16, within 0.5 % on every reading; #591). The receiver-isolation screen passes: peak PADI
+is 2.338 V powered and 1.138 V unpowered against 3.5 V (6.346 V and 5.146 V in
+`records/20261203T175539Z/` on the antenna diode), and `XDp2` carries 23.40 mA at each crest.
+The current manifest cites this record. See `sim/esd-transient/README.md` and DR-0034.

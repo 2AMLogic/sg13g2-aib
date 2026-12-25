@@ -13,8 +13,10 @@ check does not trust the code it polices.
 Records are append-only evidence, so the offenders already on main are not rewritten: they
 are listed in scripts/ci/host_path_baseline.json (DR-0030). A baselined file passes; a file
 not in the baseline fails, as does a baseline entry whose file no longer exists or no longer
-offends (the list must only shrink, never go stale). `/tmp/` scratch paths are accepted by
-DR-0030 and are not matched.
+offends (the list must only shrink, never go stale). It grew once, on 2026-11-30 (#454, operator
+ruling): sim/redundancy-mux/records/20261113T174852Z/report.json.gz was committed 2026-11-13,
+before this checker reached main, and merged afterwards from held PR #249; otherwise it only
+shrinks. `/tmp/` scratch paths are accepted by DR-0030 and are not matched.
 
 Exit 0 clean, 1 on a finding.
 """

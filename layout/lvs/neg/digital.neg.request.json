@@ -1,12 +1,12 @@
 {
   "engine": "klayout",
   "layout": {
-    "netlist": "../aib_datapath.gate.spice",
-    "top": "aib_datapath"
+    "netlist": "../aib_channel_dir.gate.spice",
+    "top": "aib_channel_dir"
   },
   "reference": {
-    "netlist": "aib_datapath.rewired.v",
-    "top": "aib_datapath",
+    "netlist": "aib_channel_dir.rewired.v",
+    "top": "aib_channel_dir",
     "form": "gate-level-verilog",
     "library": "sg13g2_stdcell",
     "pdk": "ihp-sg13g2"

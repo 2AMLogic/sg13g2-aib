@@ -6,6 +6,7 @@ Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_signoff_pins.py
 python3 -I drops this directory from sys.path, hence the inserts below (the
 check_design_sources.py idiom).
 """
+import gzip
 import hashlib
 import json
 import posixpath
@@ -16,6 +17,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_characterization_report import row_table  # noqa: E402
 import manifest_pins  # noqa: E402  (the one manifest pin definition, #283)
 from _checker_test_helpers import HERE, REPO, run  # noqa: E402
 
@@ -473,13 +475,167 @@ class CharacterizationReportTests(unittest.TestCase):
             for line in unmapped:
                 self.assertIn("not-yet-measured", line)
 
+    def test_t09_historical_ch_and_l1_do_not_inherit_current_l2_peak_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            checks = []
+            for setup, peak in [("CH", 0.01), ("L1", 0.0074), ("L2", 0.2692231)]:
+                record = f"{setup}.json"
+                (root / record).write_text(json.dumps({"peak": peak}))
+                checks.append(dict(record=record, field="peak", op="<=", value=0.25,
+                                   scope="CH" if setup == "CH" else "TC", setup=setup,
+                                   criterion="peak", corner="fast", basis="peak / VOS"))
+
+            def report(historical):
+                table, counts = row_table(root, [("T-09", "Pin excursions")],
+                                          {"T-09": checks}, historical, set())
+                return table[-1].split("|")[6].strip().split("<br>"), counts
+
+            status, counts = report({"CH.json", "L1.json"})
+            self.assertEqual(status, ["fail", "CH: not-yet-measured", "TC L1: not-yet-measured",
+                                      "TC L2: fail (peak: fail, single-excursion duration: not-yet-measured)"])
+            self.assertEqual(counts["fail"], 1)
+
+            # With the L2 failure superseded, a current CH peak alone cannot pass T-09.
+            status, counts = report({"L1.json", "L2.json"})
+            self.assertEqual(status[0], "not-yet-measured")
+            self.assertIn("CH: not-yet-measured (peak: pass, single-excursion duration: not-yet-measured)", status)
+            self.assertIn("TC L2: not-yet-measured", status)
+            self.assertEqual(counts["not-yet-measured"], 1)
+
+            # A current observation can be reported while its formal citation is pending.
+            checks[0]["supporting_only"] = True
+            del checks[0]["op"], checks[0]["value"]
+            status, counts = report({"L1.json"})
+            self.assertIn("CH: measured (awaiting grading citation)", status)
+            self.assertIn("TC L1: not-yet-measured", status)
+            self.assertEqual(counts["fail"], 1)
+            status, counts = report({"L1.json", "L2.json"})
+            self.assertEqual(counts["not-yet-measured"], 1)
+
+    def test_supporting_results_do_not_grade_the_row(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.populate(root)
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            # T-06 passes. Cite its numbers for a second row as historical context.
+            graded = evidence["rows"]["T-06"]
+            supporting = [dict(e, supporting_only=True) for e in graded]
+            evidence["rows"]["T-29"] = supporting
+            # Borrow a failing L2 check. T-09 owns it, so T-06 still passes.
+            l2 = next(e for e in evidence["rows"]["T-09"]
+                      if "20261206T080342Z-tc" in e["record"] and e["field"] == "rows.T-09.binding.value")
+            graded.append(dict(l2, supporting_only=True))
+            p.write_text(json.dumps(evidence))
+            result = run(GEN, "--root", root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            lines = (root / "measurements/characterization-report.md").read_text().splitlines()
+            partial = next(line for line in lines if line.startswith("| T-29 |"))
+            self.assertIn("| not-yet-measured |", partial)
+            self.assertIn(supporting[0]["record"], partial)
+            self.assertIn("| pass |", next(line for line in lines if line.startswith("| T-06 |")))
+
+    def test_supporting_only_citation_cannot_cover_manifest(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            for entry in evidence["rows"]["T-06"]:
+                entry["supporting_only"] = True
+            p.write_text(json.dumps(evidence))
+        result = self.scenario(edit)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not grade", result.stderr)
+
+    def test_historical_supporting_observation_cannot_borrow_a_limit(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            l1 = next(e for e in evidence["rows"]["T-29"] if "20261130T195241Z-l1" in e["record"])
+            l1.update(op="==", value=0)
+            p.write_text(json.dumps(evidence))
+        result = self.scenario(edit)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("historical limit", result.stderr)
+
+    def test_supporting_limit_requires_the_same_check_on_its_own_row(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            row = evidence["rows"]["T-09"]
+            check = next(e for e in row if "20261206T080342Z-tc" in e["record"]
+                         and e["field"] == "rows.T-09.binding.value")
+            evidence["rows"]["T-01"].append(dict(check))
+            check["value"] = 0.30
+            p.write_text(json.dumps(evidence))
+        result = self.scenario(edit)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("cite the same check and scope under T-09", result.stderr)
+
+    def test_historical_reading_is_displayed_without_pass_credit(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.populate(root)
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            record = evidence["rows"]["T-05"][0]["record"]
+            evidence["historical_records"].append(record)
+            p.write_text(json.dumps(evidence))
+            envelope = root / "signoff/attest/item8.json"
+            before = json.loads(envelope.read_text())["metrics"]
+            self.assertEqual(run(GEN, "--root", root).returncode, 0)
+            after = json.loads(envelope.read_text())["metrics"]
+            self.assertEqual(after["rows_pass"], before["rows_pass"] - 1)
+            self.assertEqual(after["rows_not_yet_measured"], before["rows_not_yet_measured"] + 1)
+            lines = (root / "measurements/characterization-report.md").read_text().splitlines()
+            row = next(line for line in lines if line.startswith("| T-05 |"))
+            self.assertIn("Historical RTL simulation", row)
+            self.assertIn("| not-yet-measured |", row)
+            self.assertIn(record, row)
+
+    def test_historical_record_cannot_satisfy_manifest_citation(self):
+        def edit(root):
+            p = root / "measurements/row-evidence.json"
+            evidence = json.loads(p.read_text())
+            evidence["historical_records"].append(evidence["rows"]["T-06"][0]["record"])
+            p.write_text(json.dumps(evidence))
+        out = self.scenario(edit)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("does not grade", out.stderr)
+
+    def test_partial_row_keeps_its_readings_and_still_reports_a_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            self.populate(root)
+            manifest = root / "signoff/block-manifest.json"
+            data = json.loads(manifest.read_text())
+            row = next(r for r in data["spec_rows"]["5.analog"] if r["id"] == "T-06")
+            row["gap"] = "One required measurement is outstanding"
+            manifest.write_text(json.dumps(data))
+
+            def report_row():
+                result = run(GEN, "--root", root)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = (root / "measurements/characterization-report.md").read_text()
+                return next(line for line in report.splitlines() if line.startswith("| T-06 |"))
+
+            partial = report_row()
+            self.assertIn("| not-yet-measured |", partial)
+            self.assertIn("simulated DC", partial)
+
+            mapping = root / "measurements/row-evidence.json"
+            evidence = json.loads(mapping.read_text())
+            evidence["rows"]["T-06"][0]["value"] = 1  # the measured margin is under 0.1 V
+            mapping.write_text(json.dumps(evidence))
+            self.assertIn("| fail |", report_row())
+
     def test_manifest_cited_row_missing_from_map_fails(self):
         """A row the manifest cites as evidence must be graded, not silently not-yet-measured."""
         def drop(r):
             p = r / "measurements/row-evidence.json"
             d = json.loads(p.read_text())
             man = json.loads((r / "signoff/block-manifest.json").read_text())["evidence"]
-            cited = [row for k in ("5.analog", "6.analog") for e in man[k] for row in e["rows"]]
+            cited = [row for k in ("5.analog", "6.analog") for e in man[k] for row in e.get("rows", [])]
             victim = next(row for row in cited if row in d["rows"])
             del d["rows"][victim]
             p.write_text(json.dumps(d, indent=2) + "\n")
@@ -493,7 +649,8 @@ class CharacterizationReportTests(unittest.TestCase):
             p = r / "measurements/row-evidence.json"
             d = json.loads(p.read_text())
             man = json.loads((r / "signoff/block-manifest.json").read_text())["evidence"]
-            cited = [(e["file"], row) for k in ("5.analog", "6.analog") for e in man[k] for row in e["rows"]]
+            cited = [(e["file"], row) for k in ("5.analog", "6.analog")
+                     for e in man[k] for row in e.get("rows", [])]
             f, victim = next((f, row) for f, row in cited if row in d["rows"])
             keep = posixpath.dirname(f)
             for entry in d["rows"][victim]:
@@ -529,7 +686,7 @@ class DesignSourcesTests(unittest.TestCase):
 
     def test_stale_netlist_fails(self):
         def edit(r):
-            nl = next((r / "design/synth/.klt").rglob("aib_datapath_synth.v"))
+            nl = next((r / "design/synth/.klt").rglob("aib_channel_dir_synth.v"))
             with open(nl, "a") as f:
                 f.write("// x\n")
         self.assertNotEqual(self.check(edit), 0)
@@ -560,8 +717,8 @@ class Item7SdfTests(unittest.TestCase):
             shutil.copy(REPO / "verification/klt/run_evidence.py", root / "verification/klt/run_evidence.py")
             shutil.copy(REPO / "signoff/KLT_VERSION", root / "signoff/KLT_VERSION")
             shutil.copy(REPO / "signoff/block-manifest.json", root / "signoff/block-manifest.json")
-            shutil.copy(REPO / "layout/pnr/.klt/place-and-route/aib_datapath_route.sdf",
-                        root / "layout/pnr/.klt/place-and-route/aib_datapath_route.sdf")
+            shutil.copy(REPO / "layout/pnr/.klt/place-and-route/aib_channel_dir_route.sdf",
+                        root / "layout/pnr/.klt/place-and-route/aib_channel_dir_route.sdf")
             for f in (REPO / "signoff/attest/item7-digital").glob("*.sdf"):
                 shutil.copy(f, root / "signoff/attest/item7-digital" / f.name)
             if mutate:
@@ -573,13 +730,13 @@ class Item7SdfTests(unittest.TestCase):
 
     def test_edited_derived_sdf_fails(self):
         def edit(r):
-            with open(r / "signoff/attest/item7-digital/aib_datapath_route.tb.sdf", "a") as f:
+            with open(r / "signoff/attest/item7-digital/aib_channel_dir_route.tb.sdf", "a") as f:
                 f.write("\n")
         self.assertNotEqual(self.check(edit).returncode, 0)
 
     def test_edited_source_sdf_fails(self):
         def edit(r):
-            with open(r / "layout/pnr/.klt/place-and-route/aib_datapath_route.sdf", "a") as f:
+            with open(r / "layout/pnr/.klt/place-and-route/aib_channel_dir_route.sdf", "a") as f:
                 f.write("\n")
         self.assertNotEqual(self.check(edit).returncode, 0)
 
@@ -604,7 +761,7 @@ class Item7SdfTests(unittest.TestCase):
         # absent file died in a traceback instead of reporting it (#283). The
         # exit code alone cannot tell those apart (both are 1); the stderr can.
         def edit(r):
-            (r / "signoff/attest/item7-digital/aib_datapath_route.tb.sdf").unlink()
+            (r / "signoff/attest/item7-digital/aib_channel_dir_route.tb.sdf").unlink()
         r = self.check(edit)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("file is missing", r.stderr)
@@ -620,7 +777,7 @@ class PnrPinTests(unittest.TestCase):
             pnr.mkdir(parents=True)
             (root / "signoff").mkdir()
             shutil.copy(REPO / "signoff/block-manifest.json", root / "signoff/block-manifest.json")
-            for n in ("aib_datapath_route.spef", "aib_datapath.def"):
+            for n in ("aib_channel_dir_route.spef", "aib_channel_dir.def"):
                 shutil.copy(REPO / "layout/pnr/.klt/place-and-route" / n, pnr / n)
             if mutate:
                 mutate(root)
@@ -639,13 +796,13 @@ class PnrPinTests(unittest.TestCase):
 
     def test_edited_spef_fails(self):
         def edit(r):
-            with open(r / "layout/pnr/.klt/place-and-route/aib_datapath_route.spef", "a") as f:
+            with open(r / "layout/pnr/.klt/place-and-route/aib_channel_dir_route.spef", "a") as f:
                 f.write("\n")
         self.assertNotEqual(self.check(edit), 0)
 
     def test_edited_def_fails(self):
         def edit(r):
-            with open(r / "layout/pnr/.klt/place-and-route/aib_datapath.def", "a") as f:
+            with open(r / "layout/pnr/.klt/place-and-route/aib_channel_dir.def", "a") as f:
                 f.write("\n")
         self.assertNotEqual(self.check(edit), 0)
 
@@ -676,11 +833,18 @@ class EvidencePinsTests(unittest.TestCase):
 
     STREAM = "layout/aib_stream.gds"
     NETLIST = "design/synth/aib_netlist.v"
+    DEF = "layout/pnr/.klt/place-and-route/aib_channel_dir.def"
     SCHEMS = ("design/a_pad.sch", "design/b_pad.sch", "design/c_pad.sch")
     RECORD = "layout/pex/records/20260101T000000Z/aib_io_tx.extract.report.json"
     PNR = "layout/pnr/request.report.json"
     MULTI = "signoff/attest/item1-analog.json"
-    FV = "signoff/fv_post_route.json"
+    FV = "signoff/attest/item5-digital/fv_datapath.json"
+    FV_RTL = "rtl/aib_datapath.v"
+    FV_BENCH = "verification/tb_datapath.v"
+    FV_POST_ROUTE = "signoff/attest/item7-digital/fv_post_route.json"
+    # a `klt sta` run on the routed DEF (geometry_source: routed, #247): its stream
+    # is named only by `def_path`, the last key of the resolution table
+    STA_INPUT = "signoff/attest/item5-digital/sta_clk_input.json"
     STALE = "layout/pex/records/20250101T000000Z/superseded.extract.report.json"
     SPEC = "signoff/item6/digital-spec.json"
     STATEMENT = "signoff/item6/digital-statement.json"
@@ -710,6 +874,7 @@ class EvidencePinsTests(unittest.TestCase):
     def tree(self, root):
         for rel, text in [(self.STREAM, "stream bytes v1\n"),
                           (self.NETLIST, "module m; endmodule\n"),
+                          (self.DEF, "DEFUNITS 1000;\n"),
                           *[(s, f"schematic {s}\n") for s in self.SCHEMS]]:
             self.put_raw(root, rel, text)
         self.put(root, self.RECORD, {
@@ -736,7 +901,38 @@ class EvidencePinsTests(unittest.TestCase):
                           for s in self.SCHEMS],
             }},
         })
-        self.put(root, self.FV, {"status": "pass"})
+        rtl = self.put_raw(root, self.FV_RTL, "module datapath; endmodule\n")
+        bench = self.put_raw(root, self.FV_BENCH, "module tb; endmodule\n")
+        rtl_sha = hashlib.sha256(rtl.read_bytes()).hexdigest()
+        bench_sha = hashlib.sha256(bench.read_bytes()).hexdigest()
+        self.put(root, self.FV, {
+            "engine": "icarus",
+            "provenance": {"input": {
+                "role": "source",
+                "content_hash": manifest_pins.sha((rtl_sha + bench_sha).encode()),
+            }},
+            "environment": {"sources": [
+                {"path": self.FV_BENCH, "scope": "repo", "sha256": bench_sha},
+                {"path": self.FV_RTL, "scope": "repo", "sha256": rtl_sha},
+            ]},
+        })
+        self.put(root, self.FV_POST_ROUTE, {
+            "engine": "icarus",
+            "provenance": {"input": {"role": "source", "content_hash": "sha256:" + "1" * 64}},
+            "environment": {"sources": [
+                {"path": None, "scope": "external", "sha256": "2" * 64},
+            ]},
+        })
+        self.put(root, self.STA_INPUT, {
+            "geometry_source": "routed",
+            "def_path": {"path": self.DEF, "scope": "repo"},
+            "spef_path": {"path": "layout/pnr/.klt/place-and-route/aib_channel_dir_route.spef",
+                          "scope": "repo"},
+            "verilog_path": None,
+            "provenance": {"input": {
+                "content_hash": manifest_pins.sha((root / self.DEF).read_bytes()),
+                "role": "layout"}},
+        })
         self.put(root, self.SPEC, {"rows": [1, 2]})
         self.put(root, self.STATEMENT, {"statement": "ok"})
         self.put(root, self.STALE, {
@@ -749,7 +945,8 @@ class EvidencePinsTests(unittest.TestCase):
                 "7.analog": [{"file": self.RECORD}],
                 "11.digital": [{"file": self.PNR}],
                 "1.analog": {"file": self.MULTI, "content_hash": "sha256:" + "1" * 64},
-                "5.digital": [{"file": self.FV}],
+                "5.digital": [{"file": self.FV}, {"file": self.STA_INPUT}],
+                "7.digital": [{"file": self.FV_POST_ROUTE}],
                 "6.digital": {"not_applicable": {
                     "spec": {"file": self.SPEC, "content_hash": "sha256:" + "2" * 64},
                     "statement": {"file": self.STATEMENT,
@@ -783,6 +980,17 @@ class EvidencePinsTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn(self.PNR, r.stderr)
 
+    def test_edited_routed_def_fails_through_def_path(self):
+        # The DEF-mode `klt sta` record names its stream only by `def_path`;
+        # a P&R re-run that moves the DEF must be caught on it like any other.
+        def edit(r):
+            with open(r / self.DEF, "a") as f:
+                f.write("edited\n")
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.STA_INPUT, r.stderr)
+        self.assertIn(self.DEF, r.stderr)
+
     def test_edited_multi_source_path_fails(self):
         def edit(r):
             with open(r / self.SCHEMS[1], "a") as f:
@@ -790,6 +998,64 @@ class EvidencePinsTests(unittest.TestCase):
         r = self.check(edit)
         self.assertEqual(r.returncode, 1)
         self.assertIn(self.SCHEMS[1], r.stderr)
+
+    def test_edited_fv_rtl_fails(self):
+        def edit(root):
+            self.put_raw(root, self.FV_RTL, "module edited; endmodule\n")
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV, r.stderr)
+        self.assertIn(self.FV_RTL, r.stderr)
+
+    def test_fv_source_hash_is_checked_even_when_aggregate_matches(self):
+        def edit(root):
+            record = json.loads((root / self.FV).read_text())
+            record["environment"]["sources"][0]["sha256"] = "0" * 64
+            self.put(root, self.FV, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV_BENCH, r.stderr)
+        self.assertIn("hashes to", r.stderr)
+
+    def test_fv_aggregate_is_checked_even_when_source_hashes_match(self):
+        def edit(root):
+            record = json.loads((root / self.FV).read_text())
+            record["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
+            self.put(root, self.FV, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV, r.stderr)
+        self.assertIn("source aggregate", r.stderr)
+
+    def test_fv_missing_or_empty_sources_fail_closed(self):
+        for sources in ({}, {"sources": []}, {"sources": {"path": self.FV_RTL}}):
+            with self.subTest(environment=sources):
+                def edit(root):
+                    record = json.loads((root / self.FV).read_text())
+                    record["environment"] = sources
+                    self.put(root, self.FV, record)
+                r = self.check(edit)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn(self.FV, r.stderr)
+                self.assertIn("environment.sources", r.stderr)
+
+    def test_fv_external_sources_require_the_post_route_record(self):
+        def edit(root):
+            record = json.loads((root / self.FV_POST_ROUTE).read_text())
+            self.put(root, self.FV, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV, r.stderr)
+
+    def test_post_route_mixed_sources_do_not_qualify_for_the_exception(self):
+        def edit(root):
+            record = json.loads((root / self.FV_POST_ROUTE).read_text())
+            fv = json.loads((root / self.FV).read_text())
+            record["environment"]["sources"].append(fv["environment"]["sources"][0])
+            self.put(root, self.FV_POST_ROUTE, record)
+        r = self.check(edit)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(self.FV_POST_ROUTE, r.stderr)
 
     def test_a_record_matching_no_resolution_key_fails_closed(self):
         def edit(r):
@@ -800,7 +1066,7 @@ class EvidencePinsTests(unittest.TestCase):
         r = self.check(edit)
         self.assertEqual(r.returncode, 1)
         self.assertIn(self.RECORD, r.stderr)
-        self.assertIn("tried provenance.input.path, file, layout, netlist, verilog_path",
+        self.assertIn("tried provenance.input.path, file, layout, netlist, verilog_path, def_path",
                       r.stderr)
 
     def test_an_empty_multi_source_paths_list_fails_closed(self):
@@ -876,6 +1142,53 @@ class EvidencePinsTests(unittest.TestCase):
         def edit(r):
             (r / "signoff/block-manifest.json").unlink()
         self.assertEqual(self.check(edit).returncode, 1)
+
+    def test_gzipped_cited_record_passes_and_catches_stale_stream(self):
+        gz_record = "sim/channel-eye/records/20260101T000000Z-ch-spread/report.json.gz"
+
+        def add_gz(r):
+            payload = json.dumps({
+                "netlist": {"path": self.NETLIST, "scope": "repo"},
+                "provenance": {"input": {
+                    "content_hash": manifest_pins.sha((r / self.NETLIST).read_bytes()),
+                    "role": "netlist",
+                }},
+            }).encode()
+            p = r / gz_record
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(gzip.compress(payload))
+            man_path = r / "signoff/block-manifest.json"
+            man = json.loads(man_path.read_text())
+            man["evidence"]["5.analog"] = [{"file": gz_record}]
+            man_path.write_text(json.dumps(man, indent=1) + "\n")
+
+        self.assertEqual(self.check(add_gz).returncode, 0)
+
+        def edit_stream(r):
+            add_gz(r)
+            with open(r / self.NETLIST, "a") as f:
+                f.write("// edited\n")
+
+        res = self.check(edit_stream)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn(gz_record, res.stderr)
+        self.assertIn(self.NETLIST, res.stderr)
+
+    def test_corrupt_gzipped_cited_record_fails(self):
+        gz_record = "sim/channel-eye/records/20260101T000000Z-ch-spread/report.json.gz"
+
+        def add_bad_gz(r):
+            p = r / gz_record
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"not a gzip stream")
+            man_path = r / "signoff/block-manifest.json"
+            man = json.loads(man_path.read_text())
+            man["evidence"]["5.analog"] = [{"file": gz_record}]
+            man_path.write_text(json.dumps(man, indent=1) + "\n")
+
+        res = self.check(add_bad_gz)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn(gz_record, res.stderr)
 
 
 if __name__ == "__main__":

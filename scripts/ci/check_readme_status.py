@@ -4,7 +4,7 @@
 Stdlib only; PDK-free. Usage: python3 -I scripts/ci/check_readme_status.py [--root DIR]
 
 README.md states the T1 met count in exactly one anchored sentence —
-"16 of 22 T1 signoff rows read `met`" — and this checks that sentence against
+"14 of 22 T1 signoff rows read `met`" — and this checks that sentence against
 `t1_met_count` / `t1_item_count` in `signoff/block-manifest.signoff.json`.
 It fails when the sentence is absent, when the two integers differ from the
 record (either one), or when more than one sentence matches — the last so the

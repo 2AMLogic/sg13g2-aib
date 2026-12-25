@@ -1,0 +1,91 @@
+{
+  "record": "channel-eye",
+  "utc_stamp": "20261206T080342Z",
+  "kind": "simulated",
+  "family": "tc",
+  "claim_scope": "TC (L2 wire-bond loopback, declared values)",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "klt_exit_code": 3,
+  "corners": 45,
+  "rows": {
+    "T-01": {
+      "verdict": "reported",
+      "pass": 90,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    },
+    "T-09": {
+      "verdict": "fail",
+      "pass": 716,
+      "fail": 4,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ff/mixed/-40C",
+        "measurement": "t09_over_c",
+        "value": 0.2692231,
+        "why": "fail"
+      }
+    },
+    "T-26": {
+      "verdict": "reported",
+      "pass": 180,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    }
+  },
+  "energy_label": "T-26 energy per bit is SIMULATED; no measurement exists",
+  "batch_job_ids": [
+    "klt-sim-fc6dbc7f0688",
+    "klt-sim-206a4c295ab0",
+    "klt-sim-bfcbc6b8ef4d",
+    "klt-sim-8dccdeba418c",
+    "klt-sim-d7a9848330ae",
+    "klt-sim-837685bf06c5",
+    "klt-sim-01233913a95d",
+    "klt-sim-7b9b09c41e0b",
+    "klt-sim-670bdf3bde10",
+    "klt-sim-08b5986c7991",
+    "klt-sim-45a06acbc566",
+    "klt-sim-94a3208b2643",
+    "klt-sim-c6b1d2460fd9",
+    "klt-sim-d027e7a03dc5",
+    "klt-sim-8c665f47d6a2",
+    "klt-sim-29acaeb3248e",
+    "klt-sim-11028b4bae82",
+    "klt-sim-47b5ddc1fc6e",
+    "klt-sim-a47e21da8810",
+    "klt-sim-b7f04da170b5",
+    "klt-sim-43f1091aae37",
+    "klt-sim-918ceaa2faf8",
+    "klt-sim-b0aaef5f6bec",
+    "klt-sim-fb19401bfe47",
+    "klt-sim-4c11989ffadc",
+    "klt-sim-1d84d20072f7",
+    "klt-sim-2f5930267fb7",
+    "klt-sim-cf0c58ca53a6",
+    "klt-sim-359cc59fb9fe",
+    "klt-sim-4c00368a4186",
+    "klt-sim-dff851f6721f",
+    "klt-sim-157df6daf279",
+    "klt-sim-e9511323cb63",
+    "klt-sim-eeb9e3224537",
+    "klt-sim-9760c45d02b6",
+    "klt-sim-1fc585495abc",
+    "klt-sim-d1ceaeae2db1",
+    "klt-sim-d4225b2d3ac5",
+    "klt-sim-211d2c68f161",
+    "klt-sim-eab3e02b31ce",
+    "klt-sim-6eee32ec0c41",
+    "klt-sim-4652142689c7",
+    "klt-sim-be60abb8b52d",
+    "klt-sim-5736da7c6255",
+    "klt-sim-c3737c36477b"
+  ],
+  "runner_klt_version": [
+    "0.9.0"
+  ]
+}

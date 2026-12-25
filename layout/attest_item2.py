@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 
-PNR_GDS = "layout/pnr/.klt/place-and-route/aib_datapath.gds"
+PNR_GDS = "layout/pnr/.klt/place-and-route/aib_channel_dir.gds"
 REPORT = "layout/pnr/request.report.json"
 ITEMS = {
     "analog": ("layout/aib_io_column.gds", "signoff/attest/item2-analog.json",

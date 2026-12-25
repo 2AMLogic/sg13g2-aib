@@ -37,11 +37,11 @@ JOB_FIELDS = {"batch_job_id", "batch_job_ids", "runner_klt_version"}
 
 # the families sim/harness/batch_record.sh drives; the other sim/ record families
 # (mc, pdk-smoke, rtl-synth, the T-16 attribution probes) follow a different procedure.
-FAMILIES = ("channel-eye", "clock-path", "redundancy-mux")
+FAMILIES = ("channel-eye", "clock-path", "esd-transient", "redundancy-mux")
 
 
-def committed_records():
-    for family in FAMILIES:
+def committed_records(families=FAMILIES):
+    for family in families:
         for p in sorted((SIM / family).glob("records/*/record.json")):
             if (p.parent / "report.json.gz").is_file() and (p.parent / "rows.json").is_file():
                 yield p.parent
@@ -101,7 +101,7 @@ class ReplayTests(unittest.TestCase):
         No minimum count is asserted: the copies go away when that grader bug is fixed, and a
         record with no `report.json` excludes nothing, so there is nothing to check there.
         """
-        for rec in committed_records():
+        for rec in committed_records((*FAMILIES, "dc-static")):
             copy = rec / "report.json"
             if not copy.is_file():
                 continue
@@ -302,12 +302,18 @@ class NoDriftTests(unittest.TestCase):
     """The duplication this harness replaced must not grow back."""
 
     ENTRY_POINTS = (SIM / "channel-eye/run_channel_eye.sh", SIM / "clock-path/run_clock_path.sh",
+                    SIM / "esd-transient/run_esd_transient.sh",
                     SIM / "redundancy-mux/run_redundancy_mux.sh")
 
     def test_only_the_shared_script_submits_to_the_fleet(self):
         for p in self.ENTRY_POINTS:
-            self.assertNotIn("--backend batch", p.read_text(),
+            text = p.read_text()
+            self.assertNotIn("--backend batch", text,
                              f"{p.name} submits its own request; the shared procedure should")
+            self.assertNotIn("write_record.py", text,
+                             f"{p.name} writes its own record; the shared procedure should")
+            self.assertNotIn("row_summary.py", text,
+                             f"{p.name} summarizes its own rows; the shared procedure should")
         self.assertIn("--backend batch", (HERE / "batch_record.sh").read_text())
 
     def test_the_never_launched_match_is_the_summary_sentence_only(self):
@@ -348,9 +354,11 @@ class EntryPointTests(unittest.TestCase):
             self.fail(f"no committed {in_dir} record matching {match}")
         return newest
 
-    def assert_matches_committed(self, cfg, rec, data):
+    def assert_matches_committed(self, cfg, rec, data, skip_fields=()):
         """The entry point's family fields and copy list must reproduce a committed record."""
         for k, v in list(cfg["fields_head"].items()) + list(cfg["fields_tail"].items()):
+            if k in skip_fields:
+                continue
             self.assertEqual(v, data.get(k), f"{rec.name}: field {k!r}")
         request = json.loads((rec / "request.json").read_text())
         bench = set(cfg["copy"]) | {request["netlist"]}
@@ -382,7 +390,37 @@ class EntryPointTests(unittest.TestCase):
         self.assertEqual(cfg["max_units_per_job"], "3")
         self.assertEqual(cfg["env_prefix"], "CLOCK_PATH")
         self.assertTrue(cfg["report_only_ranges"])
-        self.assert_matches_committed(cfg, *self.committed("clock-path"))
+        self.assert_matches_committed(cfg, *self.committed("clock-path", family=None))
+
+    def test_clock_path_l1(self):
+        cfg = self.dry_run(SIM / "clock-path/run_clock_path.sh", "l1")
+        self.assertEqual(cfg["record"], "clock-path")
+        self.assertEqual(cfg["record_suffix"], "-l1")
+        self.assertEqual(cfg["request"], "request_l1.json")
+        self.assertEqual(cfg["env_prefix"], "CLOCK_PATH")
+        self.assertTrue(cfg["report_only_ranges"])
+        self.assert_matches_committed(cfg, *self.committed("clock-path", family="l1"))
+
+    def test_clock_path_l2(self):
+        cfg = self.dry_run(SIM / "clock-path/run_clock_path.sh", "l2")
+        self.assertEqual(cfg["record"], "clock-path")
+        self.assertEqual(cfg["record_suffix"], "-l2")
+        self.assertEqual(cfg["request"], "request_l2.json")
+        self.assertEqual(cfg["env_prefix"], "CLOCK_PATH")
+        self.assertTrue(cfg["report_only_ranges"])
+        self.assert_matches_committed(cfg, *self.committed("clock-path", family="l2"))
+
+    def test_esd_transient(self):
+        cfg = self.dry_run(SIM / "esd-transient/run_esd_transient.sh")
+        self.assertEqual(cfg["record"], "esd-transient")
+        self.assertEqual(cfg["record_suffix"], "")
+        self.assertEqual(cfg["backend"], "local")
+        self.assertEqual(cfg["max_units_per_job"], "")
+        self.assertEqual(cfg["env_prefix"], "")
+        self.assertTrue(cfg["plain_report"])
+        self.assertFalse(cfg["report_only_ranges"])
+        self.assertEqual(cfg["row_map"], {"t25_": "T-25"})
+        self.assert_matches_committed(cfg, *self.committed("esd-transient"))
 
     def test_redundancy_mux(self):
         cfg = self.dry_run(SIM / "redundancy-mux/run_redundancy_mux.sh")
@@ -391,9 +429,15 @@ class EntryPointTests(unittest.TestCase):
         self.assertEqual(cfg["max_units_per_job"], "3")
         self.assertEqual(cfg["env_prefix"], "REDUNDANCY_MUX")
         self.assertTrue(cfg["report_only_ranges"])
-        # T-05's SIM leg has no bound of its own (DR-0023); the record must say so itself.
+        # T-05 carries no SIM leg (DR-0028) and the record must say it carries no bound.
         self.assertTrue(cfg["fields_tail"]["t05_bound"].startswith("none:"))
-        self.assert_matches_committed(cfg, *self.committed("redundancy-mux"))
+        self.assertIn("neither T-20 nor T-13 receives a term from T-05",
+                      cfg["fields_tail"]["t05_bound"])
+        # t05_bound is provenance prose that DR-0024 restated: the committed records keep
+        # the superseded T-20/T-13 attribution because records are append-only, so that one
+        # field is not compared against them. Every other field and the copy list still are.
+        self.assert_matches_committed(cfg, *self.committed("redundancy-mux"),
+                                      skip_fields=("t05_bound",))
 
     def test_committed_selects_the_newest_record_not_the_first(self):
         """The bench comparison tracks the newest run of a family, not the first (#232).

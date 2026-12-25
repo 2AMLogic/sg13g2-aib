@@ -1,0 +1,78 @@
+{
+  "record": "mc-t14",
+  "utc_stamp": "20261210T000625Z",
+  "kind": "simulated, pre-layout",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "row": "T-14",
+  "design_commit": "main at 2db89d1: the DR-0031 / DR-0034 pad (XDp1 and XDp2 = diodevdd_2kv, design/aib_pad_esd.spice sha256 415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f), the implemented aib_tx_data / aib_tx_clk driving PAD directly (DR-0031). Supersedes the 2026-11-12 record for the current pad; that record (pad sha256 78e22362, TX on PADI) stays committed as append-only evidence",
+  "klt_version": "0.10.0 client and runner (uvx throwaway environment; the fleet's sim image pins klt 0.10.0 and refuses a 0.9 client, batch_runner_version_mismatch, #525) while signoff/KLT_VERSION stays 0.9.0",
+  "claim_scope": "Pre-layout skew of one unloaded TX-pad pair for the edge combination in this bench, on the current pad cell. CH closure requires the declared channel load and lane and DDR-edge coverage. TC array skew requires the on-die array shmoo. Not a wire-bond loopback result.",
+  "bench": "tb_t14.cir: data lane A (aib_tx_data) rises, the center-aligned aib_tx_clk pair (padc - padcb) crosses zero 500 ps later; the graded quantity is data-to-clock delay at the TX pad nodes minus the nominal 0.5 UI (the TX drives PAD directly)",
+  "skew_definition": "signed difference, limits +-bound, target_sigma 7 each side (DR-0019)",
+  "requests": {
+    "nominal": "request_t14.json",
+    "negative_control": "request_t14_ctl.json"
+  },
+  "reports": {
+    "nominal": "report.json.gz",
+    "negative_control": "report_ctl.json.gz"
+  },
+  "yield_report": "yield.json",
+  "sample_set": "samples.json",
+  "batch_job_ids": {
+    "nominal": [
+      "klt-sim-0acdad52428b",
+      "klt-sim-88700ce7aa69",
+      "klt-sim-2c5748190a99"
+    ],
+    "negative_control": [
+      "klt-sim-555a311ba27b",
+      "klt-sim-b74c9f2a1837",
+      "klt-sim-629b7a416ee4"
+    ]
+  },
+  "monte_carlo": {
+    "vary": "mismatch",
+    "corners": 45,
+    "samples_per_corner": 20,
+    "seed": 4418,
+    "samples": 900,
+    "errored": 0,
+    "negative_control_seed": 4419,
+    "negative_control_samples": 900,
+    "negative_control_errored": 0
+  },
+  "sample_size": {
+    "required_n": 183,
+    "verdict": "sufficient",
+    "confidence": 0.95,
+    "target_ci_halfwidth": 0.01,
+    "observed_ci_halfwidth": 0.0020451832587852214,
+    "basis": "pooled zero-failure Clopper-Pearson; the pilot run is the recorded run"
+  },
+  "result": {
+    "status": "fail",
+    "unit": "ps",
+    "mean": 0.45469166666666627,
+    "sigma": 3.50881694911387,
+    "min": -15.7587,
+    "max": 9.114,
+    "tail": "worst draw 15.8 ps against the +-20 ps limit",
+    "empirical_yield": 1.0,
+    "empirical_yield_ci": {
+      "low": 0.9959096334824296,
+      "high": 1.0
+    },
+    "sigma_to_spec": 5.5703414047487945,
+    "sigma_to_spec_ci": {
+      "low": 5.304706953934341,
+      "high": 5.835975855563247
+    },
+    "target_sigma": 7,
+    "normality": "rejected",
+    "negative_control": "detected"
+  },
+  "note": "T-14 on the current pad (DR-0034, TX on PAD) FAILS the pooled 7-sigma gate, as measured: lower confidence bound 5.30 against 7 (sigma-to-spec 5.57); pooled over the 45-corner grid mean 0.5 ps, sigma 3.5 ps, worst draw 15.8 ps against 20. No draw is outside the limit; the row fails on the tail the spec asks for. The distribution is not normal (Anderson-Darling rejected). Pooled grid, as for T-10. Recorded, not tuned; the limit and the sigma convention are not relaxed. Negative control: extra 2 pF on the data lane's pad (tb_t14_ctl.cir, not design evidence), mean control draw -150.1 ps, 0 of 900 pass, detected. All 900 nominal and 900 control draws measured, none errored. The control request's three batch shards report state `failed` only because every degraded draw misses its limit (klt exit 3); every shard returned its units. Both requests use the PVT-FULL dio_ss and dio_ff sections at ss and ff, as the current top-level requests do; the 2026-11-12 records used dio_tt there and TX on PADI, so the two campaigns are not a like-for-like pair."
+}

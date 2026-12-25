@@ -1,0 +1,33 @@
+* IHP-Open-PDK v0.3.0 (sim/pdk.json), sg13g2_moslv_stat.lib:63, pmos muew.
+* The pm expression copies the PDK's missing comma. pw samples the corrected form.
+* Recheck the expression and the typical-mean nominal in cornerMOSlv.lib on a PDK pin change.
+* Run: ngspice -b sim/mc/probe_muew_frozen.cir (one run, no corner grid). Seeded (setseed 1), so it
+* reproduces exactly under ngspice-47: dm = 3.420342e-14 (frozen), dw = 2.493945e-02, mm = 1.052000e+00.
+.param sg13g2_lv_pmos_muew_norm=1.0520
+.param num_sigmas=1
+.param pm='gauss(sg13g2_lv_pmos_muew_norm,     0.0235  num_sigmas)'
+.param pw=1.0520
+V1 m 0 dc {pm}
+V2 w 0 dc {pw}
+R1 m 0 1k
+R2 w 0 1k
+.control
+setseed 1
+let ng = 2000
+let sm = unitvec(ng)
+let sw = unitvec(ng)
+let i = 0
+while i < ng
+  alterparam pw = gauss(1.0520,0.0235,1)
+  reset
+  op
+  let sm[i] = v(m)
+  let sw[i] = v(w)
+  let i = i + 1
+end
+let dm = stddev(sm)
+let dw = stddev(sw)
+let mm = mean(sm)
+print dm dw mm
+.endc
+.end

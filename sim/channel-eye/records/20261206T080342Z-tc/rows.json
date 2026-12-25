@@ -1,0 +1,61 @@
+{
+  "label": "tc",
+  "corners": 45,
+  "kind": "simulated",
+  "rows": {
+    "T-01": {
+      "verdict": "reported",
+      "measurements": [
+        "t01_dout_edges_a",
+        "t01_dout_edges_b"
+      ],
+      "pass": 90,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    },
+    "T-09": {
+      "verdict": "fail",
+      "measurements": [
+        "t09_longest_over_a",
+        "t09_longest_over_b",
+        "t09_longest_over_c",
+        "t09_longest_over_cb",
+        "t09_longest_under_a",
+        "t09_longest_under_b",
+        "t09_longest_under_c",
+        "t09_longest_under_cb",
+        "t09_over_a",
+        "t09_over_b",
+        "t09_over_c",
+        "t09_over_cb",
+        "t09_under_a",
+        "t09_under_b",
+        "t09_under_c",
+        "t09_under_cb"
+      ],
+      "pass": 716,
+      "fail": 4,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ff/mixed/-40C",
+        "measurement": "t09_over_c",
+        "value": 0.2692231,
+        "why": "fail"
+      }
+    },
+    "T-26": {
+      "verdict": "reported",
+      "measurements": [
+        "e_clock_lane_j",
+        "e_lane_a_rx_j",
+        "e_lane_a_tx_j",
+        "t26_energy_per_bit_simulated_j"
+      ],
+      "pass": 180,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    }
+  }
+}
