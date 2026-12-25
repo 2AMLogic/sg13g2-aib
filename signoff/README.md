@@ -168,9 +168,9 @@ reports, the isolated PDK control and their checks are in the LVS directory.
 `spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, twelve covered and
 six declared gaps. The item reads **`unmet` / `partial_coverage`** with
 `failed_rows: []` and `uncovered_rows: []`: every cited row passes and the gaps keep it
-unmet. The simulated data RX pad passes the 100 fF screen at all 45 corners (86.57 fF worst
-case with the DR-0034 secondary clamp). T-24 awaits clock-pin sweeps
-and extraction of the landing and routing. T-25's 0.5 A pulse now passes the 3.5 V PADI screen
+unmet. The simulated data RX pad passes the 100 fF screen at all 45 corners (87.54 fF worst
+case with the DR-0034 secondary clamp), as do both clock RX pads (83.96 fF). T-24 awaits
+extraction of the landing and routing. T-25's 0.5 A pulse now passes the 3.5 V PADI screen
 in both supply states with the conducting secondary clamp ([DR-0034](../spec/decisions/0034-secondary-diode-xdp2.md),
 proposed; the q314 ruling): peak PADI is 2.338 V powered and 1.138 V unpowered, against
 6.346 V and 5.146 V on the antenna diode (`sim/esd-transient/records/20261203T175539Z/`).
@@ -200,7 +200,7 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 
 | envelope | rows | result |
 |---|---|---|
-| `sim/dc-static/records/20261205T073331Z/report.json` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners. The record also supplies partial T-24 evidence. Data RX schematic maxima are 62.23 / 69.95 / 86.57 fF at 0 / half / full VDDIO with the DR-0034 secondary clamp (41.91 / 46.43 / 55.80 fF before it). Full bias at FF, 1.08 V, 125 °C binds. |
+| `sim/dc-static/records/20261225T202230Z/report.json` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners. The record also supplies partial T-24 evidence. Schematic maxima at 0 / half / full VDDIO with the DR-0034 secondary clamp are 64.57 / 72.60 / 87.54 fF on the data RX pin (full bias at FF, 1.08 V, 125 °C binds) and 65.39 / 81.39 / 83.96 fF on each clock RX pin (SF, 1.08 V, 125 °C). |
 | `sim/channel-model/records/20261121T000100Z/report.json` | T-12 | 675/675 corners pass (CH, simulated; netlist vs declared table) |
 | `sim/esd-transient/records/20261224T114521Z/report.json` | T-25 | Passes the 3.5 V isolation bound on the DR-0042 cell. On the positive pulse, data RX peak PADI is 2.338 V powered and 1.138 V unpowered; the secondary clamp carries 23.40 mA. All 16 graded measurements pass. |
 | `sim/channel-eye/records/20261205T112338Z-ch/report.json` | T-15, T-18, T-26 | All three pass at 45 nominal CH corners. |

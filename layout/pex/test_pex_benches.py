@@ -222,6 +222,10 @@ def main() -> int:
         item5 |= {m["name"] for m in g.dc.DC_TOP}
         check(f"{top}: measurement names are the item 5 set",
               set(names) <= item5, f"extra: {sorted(set(names) - item5)}")
+        # The PEX legs meter a data pad only: none may carry a clock-pin reading.
+        clock = {m["name"] for s in g.dc.clock_cap_steps() for m in s["measurements"]}
+        check(f"{top}: no clock-pin measurement", not set(names) & clock,
+              f"clock-pin names: {sorted(set(names) & clock)}")
         check(f"{top}: every measurement is declared in MEASUREMENT_NEEDS",
               all(n in g.MEASUREMENT_NEEDS for n in names))
 
@@ -400,7 +404,7 @@ def main() -> int:
           not _cards_carried([driver], continued)[0])
 
     # 12. The split must preserve every DC measurement, including partial evidence
-    #     such as data-pin capacitance while the clock-pin sweep is outstanding.
+    #     such as data-pin capacitance while the extracted clock-pin leg is outstanding.
     manifest = json.loads((ROOT / "signoff/block-manifest.json").read_text())
     dc_reports = [e for e in manifest["evidence"]["5.analog"] if "dc-static" in e["file"]]
     measured = set()

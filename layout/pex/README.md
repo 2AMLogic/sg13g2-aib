@@ -3224,8 +3224,8 @@ pads. Each PEX leg can probe only its own extracted top.
 | `channel-eye` link (all four `--top`) | T-01, T-09, T-15, T-16, T-18, T-26 | the family's 98 measurements |
 | `clock-path` link (all four `--top`) | T-17 (T-04 and T-02 report-only) | the family's 15 measurements |
 
-`aib_io_rx` is the data-pin leg of T-24. The clock RX pins also need their own
-capacitance sweep. T-28 is TX-only: the receiver cell has no weak pulls, so the two pull steps are dropped
+`aib_io_rx` is the data-pin leg of T-24. The clock RX pins have no extracted
+capacitance leg: their sweep is schematic-only (`sim/dc-static`). T-28 is TX-only: the receiver cell has no weak pulls, so the two pull steps are dropped
 from that leg rather than reported from a default state under a T-28 name
 (`gen_pex_benches.py`, `MEASUREMENT_NEEDS`). Each PEX leg uses the same limits as `sim/dc-static/gen_dc_static.py`, so the spec
 bound stays the only threshold and no delta tolerance is invented.

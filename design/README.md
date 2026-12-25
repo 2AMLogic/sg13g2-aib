@@ -103,9 +103,9 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   (`python3 -I layout/gen_io_column.py --check`).
 
 T-24's data RX schematic estimate is 86.57 fF. Adding the estimated landing
-brings it to 108.9 fF. At that load the [T-16 landing screen](../sim/channel-eye/records/20261208T052926Z-t16-landing/rows.json)
-retains 22.98 ps of margin at the binding corner. The clock-pin sweep is open,
-and #551 tracks the extracted data-pin measurement. DR-0017 states the original
+brings it to 108.9 fF (on the current cells the data pin reads 87.54 fF and each clock pin
+83.96 fF, `sim/dc-static/records/20261225T202230Z/`). At that load the [T-16 landing screen](../sim/channel-eye/records/20261208T052926Z-t16-landing/rows.json)
+retains 22.98 ps of margin at the binding corner. #551 tracks the extracted data-pin measurement. DR-0017 states the original
 T-24/T-25 trade. The forwarded-clock alignment (DLL) is out of scope.
 
 ## Receive split (#398): the data lanes take the supply-referenced receiver
