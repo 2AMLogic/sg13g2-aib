@@ -123,12 +123,25 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I layout/test_l1_coupling_pex.py
   run "Self-test the L1 route plan's lane-spacing guard (synthetic lanes across the 20 um grid lines)" \
     python3 -I layout/test_gen_io_column.py
+  # The T-03 slot record the item 8 report cites (layout/stats/io_column_slots.json, #660):
+  # the manifest does not cite it, so the citation walk of check_evidence_pins.py below never
+  # reaches it. The record must bind the shipped stream by sha256 and every count must follow
+  # from the slot labels it lists, or a regenerated stream (#248) leaves a passing record
+  # describing a column that no longer exists. Committed JSON only: re-reading the labels
+  # needs klayout, which this job does not have.
+  run "Check the committed T-03 slot record binds the shipped column stream and follows from its labels" \
+    python3 -I layout/check_io_column.py --check-record layout/stats/io_column_slots.json
   run "Check every attested path matches its envelope's content_hash" \
     python3 -I scripts/ci/check_attested_paths.py
   run "Check the item 6 digital not_applicable documents are fresh against the spec" \
     python3 -I scripts/ci/gen_item6_digital.py
   run "Check T-04's clk/clkb arrangement is wired through the clock-path netlists (DR-0027)" \
     python3 -I sim/clock-path/check_clk_pair.py
+  # The T-04 record the item 8 report cites (sim/clock-path/clk_pair_structure.json, #660):
+  # same gap as the slot record above, for the netlists. Every input must still hash to its
+  # pin, the input list must be exactly what the checker reads, and the verdict must reproduce.
+  run "Check the committed T-04 structure record is fresh against its input netlists and reproduces" \
+    python3 -I sim/clock-path/check_clk_pair.py --check-record sim/clock-path/clk_pair_structure.json
 
   # The two sim bench self-tests. Each asserts its generated files are fresh
   # against the generator, so neither needs its own `gen_*.py --check` line:

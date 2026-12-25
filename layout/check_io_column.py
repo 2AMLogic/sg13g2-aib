@@ -5,15 +5,34 @@ and the DR-0016 slot order).
 Run with the pinned klt environment from the repo root:
     uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" python -I layout/check_io_column.py layout/aib_io_column.gds
 Exit 0 only if every check passes. These are structural checks, not DRC.
+
+Add --record layout/stats/io_column_slots.json to also write the slot record the item 8
+report cites for T-03 (measurements/row-evidence.json): the data, clock and spare slot counts
+of each column, bound to the stream by its sha256.
+
+    python3 -I layout/check_io_column.py --check-record layout/stats/io_column_slots.json
+verifies a committed slot record without klayout or the PDK, and is what CI runs: the record
+must name the shipped stream and its sha256 (a regenerated stream leaves it stale, the #248
+shape check_evidence_pins.py covers for manifest citations), and every count and verdict must
+follow from the slot labels the record lists.
 """
+import argparse
+import hashlib
+import importlib.metadata
+import json
 import os
 import re
 import sys
-
-import klayout.db as db
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_io_column import L1_CAP_L, L1_CAP_W, cmim_cap_ff, l1_cap_plan, l1_cap_tap, l1_plan  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+STREAM = "layout/aib_io_column.gds"
+COLUMNS = ("aib_io_column_tx", "aib_io_column_rx")
+SLOT_KIND = "io_column_slots"
+SLOT_REQUIRED = ("schema_version", "kind", "basis", "scope", "stream", "tool", "columns", "status")
 
 PITCH, DEPTH, SLOTS = 55.0, 100.0, 24
 DEVICE_LAYERS = [(1, 0), (5, 0), (6, 0), (8, 0), (31, 0), (14, 0)]
@@ -29,6 +48,8 @@ SLOT_LBL_RE = re.compile(r"^(?:TX|RX)_(D(?:1[0-9]|[0-9])|SP[01]|CLKB?)$")
 N_DATA, N_SPARE = 20, 2
 WIRE_OF = dict([(f"D{i}", i) for i in range(N_DATA)]
                + [(f"SP{i}", N_DATA + i) for i in range(N_SPARE)])
+# The slot labels one column carries, whichever slot each sits in: 20 data, 2 spares, CLK, CLKB.
+SLOT_WIRES = sorted([f"D{i}" for i in range(N_DATA)] + [f"SP{i}" for i in range(N_SPARE)] + ["CLK", "CLKB"])
 
 
 def metal_clusters(ly, cell):
@@ -94,9 +115,109 @@ def slot_labels(ly, cell):
     return out
 
 
-def main(path):
+def slot_census(order):
+    """Counts by role of one column's slot labels in slot order, with the verdict T-03 reads."""
+    return {"order": list(order),
+            "slots": len(order),
+            "data": sum(n.startswith("D") for n in order),
+            "clock": sum(n in ("CLK", "CLKB") for n in order),
+            "spare": sum(n.startswith("SP") for n in order),
+            "status": "pass" if sorted(order) == SLOT_WIRES else "fail"}
+
+
+def package_version(name):
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def make_slot_record(digest, columns, tool):
+    """What --record commits: each column's census, bound to the stream by its sha256."""
+    return {
+        "schema_version": 1,
+        "kind": SLOT_KIND,
+        "record": "io-column-slots-layout-measured",
+        "basis": "layout-measured: the TM1lbl slot labels of the committed column stream, read by "
+                 "layout/check_io_column.py; pre-extraction. The record says which wire each of "
+                 "the 24 slots of each column carries and nothing more: DRC and LVS of this stream "
+                 "are graded in their own records (layout/records/, layout/lvs/)",
+        "scope": "CH (the channel the die provides: 20 TX + 20 RX data wires in one balanced "
+                 "column); TC covers whatever subset the shuttle seat holds (DR-0003)",
+        "stream": {"path": STREAM, "scope": "repo", "content_hash": "sha256:" + digest},
+        "tool": tool,
+        "columns": columns,
+        "status": "pass" if all(c["status"] == "pass" for c in columns.values()) else "fail",
+    }
+
+
+def check_slot_record(record, digest):
+    """Raise ValueError naming the first way the record disagrees with the stream or itself."""
+    for key in SLOT_REQUIRED:
+        if key not in record:
+            raise ValueError(f"record has no {key}")
+    if record["kind"] != SLOT_KIND:
+        raise ValueError(f"kind is {record['kind']!r}, not {SLOT_KIND!r}")
+    stream = record["stream"]
+    if not isinstance(stream, dict) or (stream.get("path"), stream.get("scope")) != (STREAM, "repo"):
+        raise ValueError(f"stream must name the repo-scoped {STREAM}, found {stream!r}")
+    if stream.get("content_hash") != "sha256:" + digest:
+        raise ValueError(f"stale: the record describes stream {str(stream.get('content_hash'))[:15]}, "
+                         f"the shipped stream hashes to sha256:{digest[:8]}; re-run with --record")
+    columns = record["columns"]
+    found = sorted(columns) if isinstance(columns, dict) else columns
+    if not isinstance(columns, dict) or found != sorted(COLUMNS):
+        raise ValueError(f"columns must be exactly {list(COLUMNS)}, found {found!r}")
+    for name, col in columns.items():
+        order = col.get("order") if isinstance(col, dict) else None
+        if not isinstance(order, list) or not all(isinstance(n, str) for n in order):
+            raise ValueError(f"{name}: order must list the slot labels in slot order")
+        want = slot_census(order)
+        for key in ("slots", "data", "clock", "spare", "status"):
+            if col.get(key) != want[key]:
+                raise ValueError(f"{name}: {key} is {col.get(key)!r}, but its {len(order)} slot labels give {want[key]!r}")
+    status = "pass" if all(c["status"] == "pass" for c in columns.values()) else "fail"
+    read = ", ".join(f"{name} {col['status']}" for name, col in columns.items())
+    if record["status"] != status:
+        raise ValueError(f"status is {record['status']!r}, but the columns read {read}")
+
+
+def main(argv=None):
+    global db
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("stream", nargs="?", type=Path, help=f"stream to check (default: <root>/{STREAM})")
+    ap.add_argument("--root", type=Path, default=ROOT,
+                    help="repository root the record's paths resolve against (default: this checkout)")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--record", type=Path, help="also write the slot record here")
+    mode.add_argument("--check-record", type=Path,
+                      help="verify a committed slot record against the stream and itself instead, "
+                           "without klayout or the PDK")
+    args = ap.parse_args(argv)
+    stream = args.stream if args.stream else args.root / STREAM
+    try:
+        digest = hashlib.sha256(stream.read_bytes()).hexdigest()
+    except OSError as exc:
+        ap.error(f"cannot read the stream {stream}: {exc.strerror}")
+    record_path = args.check_record or args.record
+    if record_path is not None and not record_path.is_absolute():
+        record_path = args.root / record_path
+    if args.check_record:
+        try:
+            record = json.loads(record_path.read_text())
+            check_slot_record(record, digest)
+        except (OSError, TypeError, ValueError) as exc:
+            sys.exit(f"check_io_column.py: {exc}")
+        print(f"slot record {args.check_record} matches stream {digest[:8]}: " + ", ".join(
+            f"{name} {col['data']} data + {col['clock']} clock + {col['spare']} spare in {col['slots']} slots"
+            for name, col in record["columns"].items()))
+        return 0
+    if args.record and stream.resolve() != (args.root / STREAM).resolve():
+        ap.error(f"--record describes {STREAM}; it takes no other stream")
+    # klayout is imported here, and only here: --check-record reads committed JSON alone.
+    import klayout.db as db
     ly = db.Layout()
-    ly.read(path)
+    ly.read(stream)
     k = 1000
     ok = True
 
@@ -203,7 +324,8 @@ def main(path):
               and anodes == {cluster_at(l2n, r, x, esd_res[0].center().y * ly.dbu)
                              for x in (esd_res[0].left * ly.dbu - 0.28,
                                        esd_res[0].right * ly.dbu + 0.28)})
-    for col in ("aib_io_column_tx", "aib_io_column_rx"):
+    census = {}
+    for col in COLUMNS:
         c = ly.cell(col)
         bb = c.dbbox()
         check(f"{col} length is {SLOTS} x {PITCH} um", abs(bb.width() - SLOTS * PITCH) < 1e-6, f"{bb.width()} um")
@@ -231,12 +353,11 @@ def main(path):
         # the wrong end; these four read the labels that say which slot carries which wire.
         labs = slot_labels(ly, c)
         order = [nm for _, nm in labs]
+        census[col] = slot_census(order)
         check(f"{col}: exactly one slot label per slot, slots 0..{SLOTS - 1}",
               [s for s, _ in labs] == list(range(SLOTS)), str([s for s, _ in labs]))
         check(f"{col}: {N_DATA} data + {N_SPARE} spare + CLK + CLKB slot labels",
-              sorted(order) == sorted([f"D{i}" for i in range(N_DATA)]
-                                      + [f"SP{i}" for i in range(N_SPARE)] + ["CLK", "CLKB"]),
-              ",".join(order))
+              census[col]["status"] == "pass", ",".join(order))
         sp = [i for i, nm in enumerate(order) if nm.startswith("SP")]
         check(f"{col}: the two spares are adjacent and at one end of the column (DR-0016)",
               len(sp) == N_SPARE and sp == list(range(sp[0], sp[0] + N_SPARE))
@@ -250,6 +371,17 @@ def main(path):
         rng = list(range(N_DATA + N_SPARE))
         check(f"{col}: wires 0..{N_DATA + N_SPARE - 1} run monotonically along the column "
               f"(DR-0016 two-wire shift)", wires in (rng, rng[::-1]), str(wires))
+    # Written from the census alone, pass or fail, before any later check can return early: the
+    # record says what the slot labels are, and the exit code below is the whole structure's.
+    if args.record:
+        record = make_slot_record(digest, census, {"script": "layout/check_io_column.py",
+                                                   "klt_version": package_version("klayout-tools"),
+                                                   "klayout_version": getattr(db, "__version__", None)})
+        record_path.parent.mkdir(parents=True, exist_ok=True)
+        record_path.write_text(json.dumps(record, indent=2) + "\n")
+        print(f"wrote {args.record}: status {record['status']}, " + ", ".join(
+            f"{name} {col['data']} data + {col['clock']} clock + {col['spare']} spare"
+            for name, col in census.items()))
     # T-22 uses the cell bounding box. The bond-pad openings on mirrored
     # slots have their own centre spacing and Pad.bR edge clearance (DR-0007).
     column = ly.cell("aib_io_column")
@@ -423,4 +555,4 @@ def main(path):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "layout/aib_io_column.gds"))
+    sys.exit(main())

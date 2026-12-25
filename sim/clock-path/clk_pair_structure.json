@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "clk_pair_structure",
+  "checker": "sim/clock-path/check_clk_pair.py",
+  "status": "pass",
+  "errors": [],
+  "basis": "netlist connectivity: both clock legs are driven at the TX by their own driver, each is carried through the channel to its own RX pin, and the RX converts each to single-ended (aib_rx_inv). Checked in design/aib_tx_clk.spice, design/aib_rx_clk.spice and each clock-path testbench (DR-0027)",
+  "scope": "CH: the modeled channel's testbench wiring. Measures nothing: no level, no bound and no corner. It says nothing about a real die-to-die channel or about the clk/clkb crossing level, which stays reported evidence (DR-0022, DR-0026)",
+  "inputs": [
+    {
+      "path": "design/aib_tx_clk.spice",
+      "scope": "repo",
+      "sha256": "sha256:35de4d0bc6f1ad109c1477efa0cde485ae7a39f1b90005e92a2a0fd7db55e248"
+    },
+    {
+      "path": "design/aib_rx_clk.spice",
+      "scope": "repo",
+      "sha256": "sha256:3675d8bb85f776fda07a1183adfd3b846062bd034c49d054a4f905cf58a95bb7"
+    },
+    {
+      "path": "sim/clock-path/tb_clock_path.cir",
+      "scope": "repo",
+      "sha256": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1"
+    },
+    {
+      "path": "sim/clock-path/tb_clock_path_l1.cir",
+      "scope": "repo",
+      "sha256": "sha256:1f10b645c2803f86958a789523a20bd624bb65e55dd6808d29df21ef5048d886"
+    },
+    {
+      "path": "sim/clock-path/tb_clock_path_l2.cir",
+      "scope": "repo",
+      "sha256": "sha256:465a1162d4f8c20bd3af3fcc2577c6a6e48a6ad1731e94ff789a7d3ff1a45c7b"
+    }
+  ]
+}

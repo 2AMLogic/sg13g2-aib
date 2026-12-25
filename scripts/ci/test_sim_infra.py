@@ -22,6 +22,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import manifest_pins  # noqa: E402  (the one digest formula, #283)
 from _checker_test_helpers import HERE, REPO, run  # noqa: E402
 
 CORNERS = HERE / "check_corner_bundles.py"
@@ -1108,6 +1109,115 @@ class ClkPairStructureTests(unittest.TestCase):
                     (deck, "Xlcb  txpcb rxpcb 0 link",
                      f"Xlcb  txpcb rxpcb 0 {marker} clock leg\n+ link {marker} model"),
                 ]), 0)
+
+    # The structure record the item 8 report cites for T-04 (#660): --record writes it,
+    # --check-record keeps it honest. A scratch tree holds the three required inputs and
+    # neither TC deck, so a deck added to it below is an input the record never saw.
+    REC = "clk_pair_structure.json"
+    COMMITTED = REPO / "sim/clock-path" / REC
+    SHORT = (FILES[0], "Xclkb CLKB_D OE PUN PD CLKB_PAD", "Xclkb CLKB_D OE PUN PD CLK_PAD")
+
+    def tree(self, edits=()):
+        """A scratch root holding the checker's committed inputs, edited as given."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for f in set(self.FILES) | {r for r, _, _ in edits}:
+            (root / f).parent.mkdir(parents=True, exist_ok=True)
+            text = (REPO / f).read_text()
+            for r, o, n in edits:
+                if f == r:
+                    self.assertIn(o, text)
+                    text = text.replace(o, n)
+            (root / f).write_text(text)
+        return root
+
+    def write_record(self, root):
+        """Run --record in root: (process result, the record written, its path)."""
+        path = root / self.REC
+        result = run(self.SCRIPT, "--root", root, "--record", path)
+        self.assertTrue(path.is_file(), result.stderr)
+        return result, json.loads(path.read_text()), path
+
+    def test_the_committed_record_is_fresh(self):
+        result = run(self.SCRIPT, "--check-record", self.COMMITTED)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_record_pins_every_input_and_agrees_with_the_tree(self):
+        root = self.tree()
+        result, record, path = self.write_record(root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((record["status"], record["errors"]), ("pass", []))
+        self.assertEqual([i["path"] for i in record["inputs"]], list(self.FILES))
+        for pin in record["inputs"]:
+            self.assertEqual(pin["scope"], "repo")
+            self.assertEqual(pin["sha256"], manifest_pins.sha((root / pin["path"]).read_bytes()))
+        checked = run(self.SCRIPT, "--root", root, "--check-record", path)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+
+    def test_a_clkb_shorted_to_clk_gives_a_failing_record(self):
+        # The record is evidence of a failure too: the TX-cell short that
+        # test_clkb_pad_shorted_to_clk_in_the_tx_cell_fails grades, written down with its pins.
+        root = self.tree([self.SHORT])
+        result, record, path = self.write_record(root)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(record["status"], "fail")
+        self.assertTrue(any("share their PAD net" in e for e in record["errors"]), record["errors"])
+        # It is a faithful record, so the freshness check passes it; the report's row fails on it.
+        self.assertEqual(run(self.SCRIPT, "--root", root, "--check-record", path).returncode, 0)
+
+    def test_a_record_left_behind_by_an_edited_netlist_is_stale(self):
+        root = self.tree()
+        self.write_record(root)
+        cell = root / self.FILES[1]
+        cell.write_text(cell.read_text() + "* one more comment line\n")
+        result = run(self.SCRIPT, "--root", root, "--check-record", self.REC)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{self.FILES[1]}: hashes to sha256:", result.stderr)
+        self.assertIn("stale, re-run with --record", result.stderr)
+        self.write_record(root)
+        self.assertEqual(run(self.SCRIPT, "--root", root, "--check-record", self.REC).returncode, 0)
+
+    def test_a_record_whose_input_has_been_removed_is_refused(self):
+        root = self.tree()
+        self.write_record(root)
+        (root / self.FILES[2]).unlink()
+        result = run(self.SCRIPT, "--root", root, "--check-record", self.REC)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{self.FILES[2]}: is missing, the record pins sha256:", result.stderr)
+
+    def test_a_record_whose_verdict_contradicts_its_findings_or_the_tree_fails(self):
+        root = self.tree()
+        _, record, path = self.write_record(root)
+        for tamper, complaint in (({"status": "fail"}, "status is 'fail' beside 0 error(s)"),
+                                  ({"errors": ["invented"]}, "status is 'pass' beside 1 error(s)"),
+                                  ({"errors": ["invented"], "status": "fail"}, "does not reproduce")):
+            with self.subTest(tamper=tamper):
+                path.write_text(json.dumps(dict(record, **tamper)))
+                result = run(self.SCRIPT, "--root", root, "--check-record", path)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(complaint, result.stderr)
+
+    def test_a_record_that_is_not_a_structure_record_is_refused(self):
+        other = dict(json.loads(self.COMMITTED.read_text()), kind="other")
+        for text, complaint in (("[]", "not a JSON object"), (json.dumps(other), "kind is 'other'"),
+                                ("{", "not readable as JSON")):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as t:
+                path = Path(t) / self.REC
+                path.write_text(text)
+                result = run(self.SCRIPT, "--check-record", path)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(complaint, result.stderr)
+
+    def test_a_record_does_not_cover_a_deck_it_was_not_written_against(self):
+        root = self.tree()
+        self.write_record(root)
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        (root / deck).write_text((REPO / deck).read_text())
+        result = run(self.SCRIPT, "--root", root, "--check-record", self.REC)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"but the checker reads ['design/aib_rx_clk.spice', 'design/aib_tx_clk.spice', "
+                      f"'sim/clock-path/tb_clock_path.cir', '{deck}']", result.stderr)
 
 
 class TxSkewPadWiringTests(unittest.TestCase):
