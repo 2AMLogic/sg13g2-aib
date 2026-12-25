@@ -52,6 +52,17 @@ forgetting it here is a hard error rather than a row that quietly reads
   PVT or mismatch result fails the row. A historical record cannot satisfy a
   manifest citation.
 
+A record the manifest does not cite is bound to its inputs by its own checker,
+not by that citation walk: `layout/stats/io_column_slots.json` (T-03, the
+wire each slot of each column carries) by `layout/check_io_column.py
+--check-record`, and `sim/clock-path/clk_pair_structure.json` (T-04, the clock
+pair's netlist connectivity) by `sim/clock-path/check_clk_pair.py
+--check-record`. Both are in `scripts/ci/check_local.sh` and fail when the
+record is stale against the stream or netlists it was written from, or when a
+count or verdict in it does not follow from what it lists. The row is graded
+here on the record's readings (`data == 20`, `status == pass`), so a record
+that reads 19 fails T-03 and a failing T-04 record fails T-04 (#660).
+
 Grading only a `fail` count is not enough where a record can also report a row
 without limits (`verdict: reported`, as the clock-path record does for T-02 and
 T-04): grade the record's own `verdict` alongside the count.

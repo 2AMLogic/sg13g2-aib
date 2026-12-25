@@ -130,6 +130,82 @@
         "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC at +-20 % R/C spread, kr/kc in {0.8, 1.2}, 100 fF far-end load, T-12 sensitivity grid) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 at all 180/180 units; t01_open_phases spans 5 (mos_ff/1.320V/-40C, kc = 0.8) to 11 (mos_ss/1.080V/125C, kc = 1.2); diagnostic DOUT edge count is 57.0 on both lanes at every unit."
       }
     ],
+    "T-02": [
+      {
+        "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
+        "field": "tests[name=ddr_round_trip].status",
+        "op": "==",
+        "value": "passed",
+        "corner": "n/a (function)",
+        "scope": "BOTH",
+        "basis": "RTL simulation, N = 20, DDR exchange format: a PRBS-7 word per wire launched and captured on both clock edges, bit-exact",
+        "note": "RTL leg only: T-02 carries no SIM leg (DR-0026). The bench is the digital datapath on a zero-delay wire, so this grades the exchange format and not its timing: the DDR timing is graded by T-16, T-19 and T-20, which carry the numbers, and the clock-path t02_* edge-separation measurements are reported inputs to those rows (DR-0022)."
+      },
+      {
+        "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
+        "field": "tests[name=sdr_round_trip].status",
+        "op": "==",
+        "value": "passed",
+        "corner": "n/a (function)",
+        "scope": "BOTH",
+        "basis": "RTL simulation, N = 20, SDR test mode: the same round trip with sdr asserted, bit-exact",
+        "note": "RTL leg only: T-02 carries no SIM leg (DR-0026). The bench is the digital datapath on a zero-delay wire, so this grades the exchange format and not its timing: the DDR timing is graded by T-16, T-19 and T-20, which carry the numbers, and the clock-path t02_* edge-separation measurements are reported inputs to those rows (DR-0022)."
+      }
+    ],
+    "T-03": [
+      {
+        "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
+        "field": "environment.parameters.N",
+        "op": "==",
+        "value": 20,
+        "corner": "n/a (structural)",
+        "scope": "CH",
+        "basis": "RTL simulation, TX data wires per direction: the datapath parameter N widths the TX word",
+        "note": "One balanced channel, 20 TX + 20 RX data wires (AIB 1.2 section 1.3.4.1, Table 4, cited by section). RTL: aib_datapath has one width parameter N, and its generate loop instantiates the TX and the RX slice of each of the N wires, so N = 20 is 20 TX and 20 RX; the T-02 round trip drives a PRBS-7 stream on every wire. Layout: each column is 24 slots carrying 20 data wires, the clk/clkb pair and the 2 spares (DR-0010, DR-0016), read from the stream's slot labels and bound to it by sha256 (layout/check_io_column.py --check-record). CH is the channel the die provides; TC covers whatever subset the shuttle seat holds (DR-0003)."
+      },
+      {
+        "record": "signoff/attest/item5-digital/fv_datapath_n20.json",
+        "field": "environment.parameters.N",
+        "op": "==",
+        "value": 20,
+        "corner": "n/a (structural)",
+        "scope": "CH",
+        "basis": "RTL simulation, RX data wires per direction: the same parameter N widths the RX word",
+        "note": "One balanced channel, 20 TX + 20 RX data wires (AIB 1.2 section 1.3.4.1, Table 4, cited by section). RTL: aib_datapath has one width parameter N, and its generate loop instantiates the TX and the RX slice of each of the N wires, so N = 20 is 20 TX and 20 RX; the T-02 round trip drives a PRBS-7 stream on every wire. Layout: each column is 24 slots carrying 20 data wires, the clk/clkb pair and the 2 spares (DR-0010, DR-0016), read from the stream's slot labels and bound to it by sha256 (layout/check_io_column.py --check-record). CH is the channel the die provides; TC covers whatever subset the shuttle seat holds (DR-0003)."
+      },
+      {
+        "record": "layout/stats/io_column_slots.json",
+        "field": "columns.aib_io_column_tx.data",
+        "op": "==",
+        "value": 20,
+        "corner": "n/a (structural)",
+        "scope": "CH",
+        "basis": "layout-measured, data slot labels of the drawn aib_io_column_tx: 20 data, CLK and CLKB, 2 spares in 24 slots",
+        "note": "One balanced channel, 20 TX + 20 RX data wires (AIB 1.2 section 1.3.4.1, Table 4, cited by section). RTL: aib_datapath has one width parameter N, and its generate loop instantiates the TX and the RX slice of each of the N wires, so N = 20 is 20 TX and 20 RX; the T-02 round trip drives a PRBS-7 stream on every wire. Layout: each column is 24 slots carrying 20 data wires, the clk/clkb pair and the 2 spares (DR-0010, DR-0016), read from the stream's slot labels and bound to it by sha256 (layout/check_io_column.py --check-record). CH is the channel the die provides; TC covers whatever subset the shuttle seat holds (DR-0003)."
+      },
+      {
+        "record": "layout/stats/io_column_slots.json",
+        "field": "columns.aib_io_column_rx.data",
+        "op": "==",
+        "value": 20,
+        "corner": "n/a (structural)",
+        "scope": "CH",
+        "basis": "layout-measured, data slot labels of the drawn aib_io_column_rx: 20 data, CLK and CLKB, 2 spares in 24 slots",
+        "note": "One balanced channel, 20 TX + 20 RX data wires (AIB 1.2 section 1.3.4.1, Table 4, cited by section). RTL: aib_datapath has one width parameter N, and its generate loop instantiates the TX and the RX slice of each of the N wires, so N = 20 is 20 TX and 20 RX; the T-02 round trip drives a PRBS-7 stream on every wire. Layout: each column is 24 slots carrying 20 data wires, the clk/clkb pair and the 2 spares (DR-0010, DR-0016), read from the stream's slot labels and bound to it by sha256 (layout/check_io_column.py --check-record). CH is the channel the die provides; TC covers whatever subset the shuttle seat holds (DR-0003)."
+      }
+    ],
+    "T-04": [
+      {
+        "record": "sim/clock-path/clk_pair_structure.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "n/a (structural)",
+        "scope": "CH",
+        "basis": "netlist connectivity check of design/aib_tx_clk.spice, design/aib_rx_clk.spice and the three clock-path testbenches (sim/clock-path/check_clk_pair.py)",
+        "note": "NETLIST leg (DR-0027). The record shows netlist connectivity on the modeled channel and measures nothing: no level, no bound and no corner. It asserts that clk and clkb are each driven at the TX by their own driver, carried through the channel to their own RX pin, and converted to single-ended at the RX, in aib_tx_clk, aib_rx_clk and the three clock-path testbenches. It holds for the modeled-channel testbench wiring (CH-3MM-RC), not for a real die-to-die channel. The clk/clkb crossing-level measurements are reported evidence only (DR-0022, DR-0026); every consequence of a displaced crossing is graded by T-17, T-16, T-06, T-09 and T-18."
+      }
+    ],
     "T-05": [
       {
         "record": "signoff/attest/item5-digital/fv_shift_redundancy.json",

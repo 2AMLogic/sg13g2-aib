@@ -36,7 +36,9 @@ edges. Their cell-level results apply to CH or TC only at the stated slew.
 |---|---|---|
 | Adopted (`4b73f7c`) | `design/aib_rx_data.spice`, `design/aib_rx_clk.spice`, `design/README.md` | Supply-referenced data path, inverter clock legs and the output-stage disposition |
 | Adopted | `sim/mc/records/20261123T094302Z-t19/` | D-pin aperture, per-draw results, sweep saturation and recorded failure |
-| Adopted | `sim/clock-path/records/20261123T091724Z/`, `sim/channel-eye/records/20261123T093440Z-ch/` | Edge separations at the RX outputs and T-16/T-18 at the pins |
+| Adopted | `sim/clock-path/records/20261123T091724Z/` | Edge separations at the RX outputs |
+| DR-0034 pad, before DR-0042 | `sim/channel-eye/records/20261205T112338Z-ch/`, `sim/channel-eye/records/20261205T111232Z-ch-spread/` | T-16/T-18 at the pins, single instance |
+| DR-0034 pad | `sim/mc/records/20261208T151641Z-t16/` | T-16's Monte Carlo leg at the pins (recorded failure) |
 | Earlier inverter (`8107ae0`) | `sim/mc/records/20261112T082047Z-t19/` | D-pin aperture and per-draw pad-to-D delays for the matched-cell calculation |
 | Earlier inverter | `sim/clock-path/records/20261113T095936Z/`, `sim/channel-eye/records/20261111T235838Z-ch/` | The original 0.103 UI observation and its pin-side comparison |
 
@@ -48,8 +50,15 @@ Grade the setup and hold window at the data and forwarded-clock pins
 (`rxa`, `rxc`/`rxcb`). This includes the delays from those pins to the
 flop's D and sampling-clock inputs. T-18 checks the 0.40 UI eye at the data
 pin. T-16 checks eight data-to-clock intervals at the pins, including
-opposite-direction edges. On the adopted receiver's channel-eye run, T-18
-passes 1845/1845 checks and T-16 passes 360/360. T-17 already accounts for
+opposite-direction edges. The current pin-side records are on the DR-0034 pad.
+T-18 passes 1845/1845 checks on the nominal channel. T-16's row is graded
+**fail**: its single-instance channel leg passes 1440/1440 checks over the
+channel spread, but its Monte Carlo leg has a minimum 7-σ window margin of
+−1.18 ps (≥ 0 required; `sim/mc/records/20261208T151641Z-t16/`). The channel-eye
+records predate DR-0042's change to `aib_rx_data`, so they are not evidence
+about the current receiver (DR-0042 decision 3). The argument here is that
+T-16 and T-18 own the effects up to the pins, whether or not those rows pass.
+T-17 already accounts for
 TX clock duty-cycle distortion. Charging the whole 0.103 UI observed across
 the earlier lane to T-19 would count effects upstream of the RX pins twice.
 
@@ -91,7 +100,13 @@ phase. Moving the phase cannot widen the intersection.
 For positive Δ_rx the falling-clock 1 sets setup and the rising-clock 1
 sets hold. For negative Δ_rx the rising-clock 0 sets setup and the
 falling-clock 0 sets hold. This gives **`t_su + t_h + 2·|Δ_rx|`** for the
-earlier inverter model. The adopted supply-referenced data path and inverter
+earlier inverter model. The assumption leaves out one term. The clock leg is a
+separate receiver instance with its own mismatch draw and load, and its
+rise/fall difference `c_r − c_f` enters at full weight
+(`t_su + t_h + |d_r − d_f| + |c_r − c_f|` for pairing-independent setup and
+hold). The estimate substitutes the data path's `|Δ_rx|` for it, so the clock
+instance's own spread is never sampled. The resulting error in the estimate's
+mean, σ and worst draw is unmeasured. The adopted supply-referenced data path and inverter
 clock path require the separate delays above.
 
 ### 3. T-19 evidence for the adopted receiver and the earlier inverter
@@ -107,6 +122,7 @@ measures rising-data setup and falling-data hold on one posedge
 | D-pin draws over 150 ps | 0 of 900 | **151 of 900** |
 | D-pin σ-to-spec (target 7) | 9.78 | 0.47 |
 | RX-pin aperture (not a recorded result) | Derived estimate: 99.52 ps worst, 0 of 900 over 150 ps, under the matched-cell assumptions | Open pending split-path evidence |
+| RX-pin σ-to-spec (target 7, not a recorded result) | Derived estimate: **5.78, below the gate** | Open pending split-path evidence |
 
 On the **adopted receiver**, eight corner means exceed 150 ps. The worst
 readable mean is 442.1 ps at `ss`/1.08 V/27 °C, dominated by hold.
@@ -125,9 +141,12 @@ Its bench has no clock receiver, and it reports no pin-referred value. For the
 **earlier inverter only**, this decision derives one from the record's per-draw
 results. Applying decision 2 draw by draw gives
 `t19_aperture_ps + 2·abs(cw.dr − cw.df)` with all delays in ps. Δ_rx ran from
-−1.44 to +19.52 ps. The pin-referred mean was 42.5 ps and the worst was
-**99.52 ps** at `sf`/1.08 V/125 °C (60.48 + 2 × 19.52), about 50 ps below
-150 ps. This historical estimate uses row 1's measured setup and hold for
+−1.44 to +19.52 ps. The pin-referred mean was 42.5 ps, σ was 18.6 ps and the
+worst was **99.52 ps** at `sf`/1.08 V/125 °C (60.48 + 2 × 19.52). T-19 is a
+**STAT** row, graded on σ-to-spec ≥ 7 (DR-0019, DR-0037), not on the worst
+draw. The pooled estimate is (150 − 42.5) / 18.6 = **5.78**, which misses that
+gate, although no draw exceeds 150 ps. The D-pin 9.78 does not carry over to
+the pins. This historical estimate uses row 1's measured setup and hold for
 the other three pairings and assumes the clock delays match the data delays
 in each draw. The setup and hold thresholds each carry the 10 ps sweep's
 ±5 ps quantisation.
@@ -193,9 +212,9 @@ separations and crossing levels are report-only (DR-0026, DR-0027).
 - **Use one pairing, or halve the loss by re-centring an alternating pattern.**
   Either choice can miss the pairing that sets the opposite bound. Even in
   the matched-cell case the full DDR stream pays the asymmetry on both sides.
-- **Use the earlier inverter's passing margin or the full 0.103 UI for the
-  adopted data receiver.** The former assumes matching clock and data delays
-  at 100 ps slew. The latter includes pre-pin effects. The current D-pin
+- **Use the earlier inverter's estimate or the full 0.103 UI for the adopted
+  data receiver.** The former misses the STAT gate and assumes matching clock
+  and data delays at 100 ps slew. The latter includes pre-pin effects. The current D-pin
   failure and the two distinct receiver paths require their own evidence.
 - **Add a numerical analog bound to T-02 or T-04.** Their graded criteria
   are format and connectivity. T-16, T-19 and T-20 carry the DDR timing limits.
@@ -206,8 +225,9 @@ The T-19 `SIM-MC` result used in the budget must cover both sampling edges
 and report the aperture at the RX pins. The adopted design has a recorded
 D-pin failure on the pre-DR-0042 cell, no result on the current cell and an
 open pin-referred result. #591 tracks the D-pin re-run and #190 the
-pin-referred closure. The November 12 passing estimate remains historical
-evidence for the inverter receiver.
+pin-referred closure. The estimate derived from the November 12 record remains
+historical context for the inverter receiver. Its σ-to-spec of 5.78 misses the
+STAT gate.
 
 The DR-0006 allocation leaves **0.1075 UI**, or 107.5 ps at 1 Gb/s.
 T-20 remains **not-yet-measured** in `measurements/characterization-report.md`.

@@ -139,7 +139,9 @@ derives **99.52 ps** from that record's per-draw results by adding `2·|Δ_rx|`,
 the data path's rise/fall delay difference, to each draw's aperture. This
 assumes clock-path delays equal to the data-path delays and the same flop setup
 and hold for every pairing, neither of which the record measured. The 99.52 ps
-is a derived estimate at the bench's 100 ps slew, not a recorded result.
+is a derived estimate at the bench's 100 ps slew, not a recorded result. No draw
+exceeds 150 ps, but T-19 is **STAT** and the same pin-referred population has a
+pooled σ-to-spec of **5.78** (mean 42.5 ps, σ 18.6 ps), below the required 7.
 T-20's **0.1075 UI** is the allocated margin. Its evidence
 status is **not-yet-measured**.
 [Historical T-19 record](../sim/mc/records/20261112T082047Z-t19/record.json) ·

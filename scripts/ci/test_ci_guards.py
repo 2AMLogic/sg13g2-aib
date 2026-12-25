@@ -181,8 +181,10 @@ class GeneratorFreshnessTests(unittest.TestCase):
 # layout/attest_item2.py is deliberately OUTSIDE the discovery set: it matches
 # none of the four globs, and widening them to reach it would also pull in
 # every other non-checker script in the tree. It needs the pinned klt
-# environment (it imports klayout_tools.signoff), so it is the same class as
-# the layout/check_io_column.py exemption below and would be exempt anyway.
+# environment (it imports klayout_tools.signoff), so it would be exempt anyway.
+# layout/check_io_column.py needs that environment for its stream checks, but
+# since #660 its --check-record lane is PDK-free and listed, so it is a
+# listed candidate like any other.
 # ---------------------------------------------------------------------------
 
 CHECK_LIST = "scripts/ci/check_local.sh"
@@ -222,8 +224,6 @@ EXEMPT = {
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
     "verification/test_wire_group.py":
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
-    "layout/check_io_column.py":
-        "needs the pinned klt environment (imports klayout.db); CI-only, like the klt signoff steps",
     "layout/check_nwell_spacing.py":
         "needs the KLayout application (run as `klayout -b -r`, imports klayout.db) and has no "
         "pass/fail verdict: it prints a net-blind NWell spacing census for NW.b1, which no deck "

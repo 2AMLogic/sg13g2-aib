@@ -2142,7 +2142,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:f11d6f3b639674bc1771f4afe5a3968e2cf0299b1b28f447b0907f29c9cfa3d8",
+          "content_hash": "sha256:dc8bbea955d538a49d448ecc501e2d5fbf8d1f8af7a48c2cb4ff8f8b278c3479",
           "status": "ratified",
           "row_count": 5
         },
@@ -2291,7 +2291,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:7bc1801bd86af091c6b52495368ef4a07e3f10c95f6fcc749548748dc4c7543c",
+          "content_hash": "sha256:db8f709ef01e68307aef56b2fd8c1a11b1c97d97f10b9991dab986eeae74c877",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2316,7 +2316,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:7bc1801bd86af091c6b52495368ef4a07e3f10c95f6fcc749548748dc4c7543c",
+          "content_hash": "sha256:db8f709ef01e68307aef56b2fd8c1a11b1c97d97f10b9991dab986eeae74c877",
           "input_verified": true,
           "exit_status": 0
         },
