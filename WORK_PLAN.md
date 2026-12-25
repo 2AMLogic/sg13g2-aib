@@ -6,7 +6,7 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T18:16:23Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T04:47:34Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -25,17 +25,21 @@ _None._
 
 - **#194**: T-20 SIM leg: no end-to-end sampling-margin confirmation exists, and two of its inputs are open *(held)*
 - **#195**: T-21 SIM half of the forwarded-clock alignment contract is still a gap after #175 *(held)*
-- **#541**: T-15 item 6: extracted 20-lane column-skew link bench has no owner (split from #535) *(held)*
-- **#551**: T-24 PEX leg: the extracted pin capacitance depends on the bench's substrate reference, not only on the pin (recorded failing at 101.4–116.2 fF) *(held)*
+- **#541**: T-15 item 6: extracted 20-lane column-skew link bench has no owner (split from #535)
+- **#551**: T-24 PEX leg: the extracted pin capacitance depends on the bench's substrate reference, not only on the pin (recorded failing at 101.4–116.2 fF)
 - **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted
-- **#591**: Change the data receiver so T-01 holds with both link ends extracted (DR-0041) *(held)*
-- **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608 *(held)*
+- **#591**: Change the data receiver so T-01 holds with both link ends extracted (DR-0041)
+- **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#541**: T-15 item 6: extracted 20-lane column-skew link bench has no owner (split from #535)
+- **#551**: T-24 PEX leg: the extracted pin capacitance depends on the bench's substrate reference, not only on the pin (recorded failing at 101.4–116.2 fF)
+- **#591**: Change the data receiver so T-01 holds with both link ends extracted (DR-0041)
+- **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608
+- **#621**: Remove the two superseded delta-table blocks from layout/pex/README.md: GitHub truncates the 636 KiB file at 500 KiB
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -70,15 +74,16 @@ Issues carrying `loom:curated`.
 - **#177**: RX receiver buffer adds up to 0.103 UI of DDR half-period off-centring after the pin, where T-16 is graded *(curated)*
 - **#195**: T-21 SIM half of the forwarded-clock alignment contract is still a gap after #175 *(curated)* *(held)*
 - **#467**: rtl/aib_channel_dir.v:8 header comment is stale after the #247 re-synthesis (fold into the next re-synthesis) *(curated)* *(held)*
-- **#541**: T-15 item 6: extracted 20-lane column-skew link bench has no owner (split from #535) *(curated)* *(held)*
-- **#551**: T-24 PEX leg: the extracted pin capacitance depends on the bench's substrate reference, not only on the pin (recorded failing at 101.4–116.2 fF) *(curated)* *(held)*
+- **#541**: T-15 item 6: extracted 20-lane column-skew link bench has no owner (split from #535) *(curated)*
+- **#551**: T-24 PEX leg: the extracted pin capacitance depends on the bench's substrate reference, not only on the pin (recorded failing at 101.4–116.2 fF) *(curated)*
 - **#577**: T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted *(curated)*
-- **#591**: Change the data receiver so T-01 holds with both link ends extracted (DR-0041) *(curated)* *(held)*
-- **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608 *(curated)* *(held)*
+- **#591**: Change the data receiver so T-01 holds with both link ends extracted (DR-0041) *(curated)*
+- **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608 *(curated)*
+- **#660**: Grade T-02, T-03 and T-04 in the item 8 report from RTL, layout and netlist records *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#621**: Remove the two superseded delta-table blocks from layout/pex/README.md: GitHub truncates the 636 KiB file at 500 KiB *(hermit)* *(held)*
+_None._
 
 ## Epics
 
@@ -91,12 +96,12 @@ _None._
 | Operator merge-risk holds | 1 |
 | Very important | 0 |
 | Important | 7 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 5 |
 | In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 9 |
-| Architect / Hermit proposals | 1 |
+| Curated | 10 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
