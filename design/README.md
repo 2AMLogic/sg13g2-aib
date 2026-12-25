@@ -201,6 +201,11 @@ min(a+phi, c-phi) on the rising-data eye and min(b+phi, d-phi) on the falling-da
   it**; the worst mixed-lane falling-data separation (t02_df_cf = -139.5 ps, the ordering
   inversion) is included in the four separations above.
 
+  *Since this disposition,* [DR-0042](../spec/decisions/0042-t01-receiver-change.md) has
+  repaired `d1`, so the figures above describe the #398 cell. #591 carries the T-19 re-run on
+  the changed cell and #190 the pin-referred result and any further sizing
+  ([DR-0021](../spec/decisions/0021-t19-reference-node.md), decision 5).
+
 #190's rise/fall symmetry question now applies to this data path: the disposition above is
 the pre-#190 reading, and a #190 resize re-measures it. The spec's T-10 row, its +-80 mV
 fallback, the manifest's row set and every limit are untouched by this adoption.

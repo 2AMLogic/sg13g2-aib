@@ -123,11 +123,13 @@ using separate rising and falling delays for each path.
 data receiver as first adopted (#398, `4b73f7c`), the simulated November 23 run found a worst recorded D-pin
 aperture of **541.2365 ps**, with **151 of 900** mismatch draws over 150 ps.
 Its pin-referred result is open. The bench drives the flop clock directly,
-while the design uses inverter clock receivers. #190 carries the data
-output-stage revision and T-19 re-run.
+while the design uses inverter clock receivers.
 [DR-0042](decisions/0042-t01-receiver-change.md) has since added a PMOS pair to
 this cell; the record predates that change and no T-19 result for the changed
-cell is recorded.
+cell is recorded. The aperture is also unmeasured at `ss`/1.08 V/−40 °C, where
+the capture boundary left the sweep window. #591 carries the T-19 re-run on the
+changed cell; #190 carries the pin-referred result, over a window that contains
+every capture boundary, and any further sizing change.
 [Adopted T-19 record](../sim/mc/records/20261123T094302Z-t19/record.json)
 
 For the earlier inverter receiver, the cited record reports a worst aperture of

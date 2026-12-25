@@ -114,7 +114,10 @@ At `ss`/1.08 V/−40 °C the capture boundary leaves the −400 to +100 ps sweep
 window for some draws. The recorded maximum and failure count describe that
 sweep. A wider sweep at this corner is needed to bound the aperture.
 The characterization report records T-19 as **fail** on this D-pin evidence.
-The bench supplies data delays but omits the inverter clock legs and the
+That verdict reports the superseded cell:
+[DR-0042](0042-t01-receiver-change.md) Decision 3 says a record left stale by
+its netlist change is not evidence about the adopted receiver. T-19 has no
+result on the current `aib_rx_data`. The bench supplies data delays but omits the inverter clock legs and the
 other capture pairings needed for a pin-referred result.
 
 The November 12 record itself reports only the D-pin aperture (68.60 ps worst).
@@ -150,13 +153,27 @@ at representative data and clock slews, either by sweeping their relative
 phase at the RX pins or by measuring the separate delays and flop boundaries
 in decision 2 at the same operating condition and mismatch draw.
 
-### 5. #190 carries the adopted output-stage revision and T-19 re-run
+### 5. #591 re-runs T-19 on the repaired cell; #190 carries what remains
 
-The adopted stage's asymmetric output drives the hold-dominated D-pin
-failure. As recorded in `design/README.md`, #190 owns the output-stage
-revision and T-19 re-run. That work has a measured failure to address
-independently of #198's historical slew question. Check the revision's
-impact on T-10 threshold, T-11 hysteresis and T-24 input capacitance
+The November 23 record attributes its hold-dominated D-pin failure to the slow
+`d1` transition through the restore inverter. `d1` is the input stage's output,
+and its pull-up is limited by the PMOS mirror current at starved bias.
+[DR-0042](0042-t01-receiver-change.md) diagnoses that mechanism on T-01,
+rejects skewing the restore inverter and repairs `d1` with a balanced PMOS
+pair. Its effect on T-19 has not been measured.
+
+- **#591** owns that repair and the re-runs it implies, including the T-19
+  Monte Carlo on the changed cell.
+- **#190** (rise/fall symmetry and T-19 closure) owns what remains: the
+  pin-referred result under decision 2, and any further sizing change if T-19
+  still fails on the repaired cell.
+
+The re-run's sweep window must contain both capture boundaries for every draw
+at every PVT-FULL corner. The November 23 window of −400 to +100 ps did not at
+`ss`/1.08 V/−40 °C, so the aperture is unmeasured at that corner and the
+record's pooled σ-to-spec, which includes the clipped draws, is descriptive
+only. This work is independent of #198's historical slew question. Check any
+further revision's impact on T-10 threshold, T-11 hysteresis and T-24 input capacitance
 (which also loads the channel for T-12). A sizing change propagates
 to the layout, LVS references and signoff evidence under T-30.
 
@@ -187,8 +204,9 @@ separations and crossing levels are report-only (DR-0026, DR-0027).
 
 The T-19 `SIM-MC` result used in the budget must cover both sampling edges
 and report the aperture at the RX pins. The adopted design has a recorded
-D-pin failure and an open pin-referred result. #190 tracks the hardware
-revision and re-run. The November 12 passing estimate remains historical
+D-pin failure on the pre-DR-0042 cell, no result on the current cell and an
+open pin-referred result. #591 tracks the D-pin re-run and #190 the
+pin-referred closure. The November 12 passing estimate remains historical
 evidence for the inverter receiver.
 
 The DR-0006 allocation leaves **0.1075 UI**, or 107.5 ps at 1 Gb/s.
