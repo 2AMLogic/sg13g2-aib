@@ -110,14 +110,23 @@ reports have zero delta rows and `7.analog` grades `unmet / nothing_checked`.
 **No simulated link leg binds `f9d84ab6…` yet.** The 45-corner `delta links` campaign that is
 T-01's acceptance result on the redrawn stream (#591) is pending: on 2026-12-24 the fleet refused
 every one of its shards (`batch_no_capacity`, then `lost_shard` on the provisioning budget) and no
-record was written. Until a `delta links` record on this stream is cited here, the T-01 reading is
+record was written. On 2026-12-25 at 20:58Z `run_pex.sh delta links` was submitted again
+(`--wait-for-capacity 600`, `--max-units-per-job 3`) and the `channel_eye` leg failed the same
+way: 27 of its 30 shards were submitted but never launched (13 of 15 on the schematic side, 14 of
+15 on the extracted side), each after 6 launch attempts against a budget held by in-flight and
+durable holds, and klt graded 4116 of 4410 delta rows `lost_shard`. That is a fleet failure, not
+a reading of the design: the run was stopped before the `clock-path` leg, no record was
+committed, and nothing ran locally. The refusals are tracked in 2AMLogic/2am#10327, #10309 and
+#10251. Until a `delta links` record on this stream is cited here, the T-01 reading is
 the older streams' 32 errors at `mos_ss/1.080V/-40C` (`records/20261213T064802Z`,
 `records/20261213T161444Z`), which the pair has not yet retired with an extracted result. The
 pre-layout qualification with the diagnosed fixture is
 [`sim/channel-eye/records/20261224T054744Z-t01-rx-candidate/`](../../sim/channel-eye/records/20261224T054744Z-t01-rx-candidate/README.md)
-(DR-0042): 0 bit errors at 45 of 45 corners with 2.35 fF on `d2` and 2.76 fF on `d1`, on a
-receiver byte-identical to the adopted `design/aib_rx_data.spice` (`b73d51e4…`). The extraction
-deck omits the two ESD diodes per unit (above); any extracted result carries that caveat.
+(DR-0042): 0 bit errors at 45 of 45 corners with 2.35 fF on `d2` and 2.76 fF on `d1`. Its
+receiver (`19165b1c…`) is the adopted `design/aib_rx_data.spice` (`b73d51e4…`) plus those two
+fixture capacitors, `Cfix_d2` and `Cfix_d1`; the study's `bare/` receiver is the adopted netlist
+byte for byte. The extraction deck omits the two ESD diodes per unit (above); any extracted
+result carries that caveat.
 
 On `c98eb155…`, before the L1 route (#182), the nine-case column probe at TT, 1.2 V and
 27 °C keeps every column spread inside the 60 ps T-15 limit on the extracted side, 28.49 ps
@@ -125,7 +134,7 @@ at the worst of the nine (one end, alternate; "The T-15 column-skew bench" below
 the shipped stream `f9d84ab6…` the same nine read within 0.053 ps of those, 28.46 ps at the
 worst ([records/20261224T160755Z](records/20261224T160755Z/record.json)). The 45-corner
 campaign that would make this a PVT result is still refused by the batch fleet
-(2AMLogic/2am#10101; "The 45-corner campaign").
+("The 45-corner campaign" below; #541).
 Before the straps, on `b5fe8a73…`, the
 standalone `column_rail_probe.py --feeds end --patterns all_rise` replay matched all
 four netlist hashes, all 20 lanes crossed and D0 led D19 by 852.38 ps. The initial
