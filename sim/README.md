@@ -774,8 +774,8 @@ were written whole. See
 [`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
 
 **The far-end load against the estimated pin load (issue #522):** T-12 declares a 0.1 pF
-far-end load and DR-0031's first-order sum estimates the receiver pin at about 108.9 fF
-once the pad landing is counted, and neither T-16 fixture above carries that load (the
+far-end load. The December 5 receiver with the preceding 22.3 fF landing gave a
+first-order estimate of 108.9 fF (DR-0031). Neither T-16 fixture above carries that load (the
 declared one is a linear 100 fF, the grid the cells alone at `cfar=0`). Another request out
 of the same `request("ch")` builder, `request_t16_landing.json` (`gen_channel_eye.py`,
 `landing_request()`), ran the grid's binding unit -- `mos_ss` / 1.32 V / 27 °C, `kr` 0.8,
@@ -1276,11 +1276,15 @@ pad 0 / VDDIO/2 / VDDIO). Record `20261203T200536Z` measured
 `XDp2 = diodevdd_2kv`: 45/45 corners, 810/810 measurements pass, no verdict moved. T-24's
 data RX schematic capacitance is 62.23 / 69.95 / 86.57 fF at pad 0 / VDDIO/2 / VDDIO, an
 increment of 20.3 / 23.5 / 30.8 fF over `20261203T200536Z` and 13.43 fF inside the 100 fF
-target at the binding corner. The current manifest cites this record. It is the schematic
-estimate, not the row's total: DR-0031's first-order sum with the pad landing is about
-109 fF, and the extracted load is still open.
+target at the binding corner.
 
-The four records above were built by hand. The next run goes through
+The current manifest cites `dc-static/records/20261225T202230Z/` (batch job
+`klt-sim-3b42d1dcb007`). With the DR-0042 data receiver and both clock pins included,
+all 45 corners pass. The data pin peaks at 87.54 fF and each clock pin at 83.96 fF.
+Adding DR-0031's 14.1 fF estimate for the redrawn landing puts the data pin near
+101.6 fF. T-24 awaits extraction of the landing and routing.
+
+The first four records were built by hand. Current runs go through
 `sim/dc-static/run_dc_static.sh nominal|esd-diode` on the shared procedure ("Record
 harness" above, #228); nothing here is back-filled.
 

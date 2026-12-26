@@ -2,8 +2,10 @@
 
 `block-manifest.json` declares the block (`sg13g2-aib`, `mixed-signal`) and the
 evidence it cites. `block-manifest.signoff.json` is the committed verdict of
-record. The pinned grader credits 16 of 22 T1 rows. Both partitions meet items
-1–4 and 9–11. Digital meets items 5 and 7, and digital item 6 is inapplicable.
+record. The pinned grader credits 15 of 22 T1 rows.
+Analog item 9 awaits a fresh batch replay of the DC bench.
+Both partitions meet items
+1–4, 10 and 11. Digital meets items 5, 7 and 9, and digital item 6 is inapplicable.
 Analog item 5 has partial coverage, item 6 fails its statistical checks, and
 item 7 cites the four extraction-only reports (`nothing_checked`). Both item 8
 aggregates fail on T-09 in L2 and on T-13, T-14, T-16 and T-19. Grade from

@@ -1089,13 +1089,13 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 13,
+  "t1_met_count": 15,
   "t1_not_applicable_count": 1,
   "unmet_reason_counts": {
     "check_failed": 3,
     "nothing_checked": 1,
     "partial_coverage": 1,
-    "stale_evidence": 3
+    "stale_evidence": 1
   },
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:6df22f04827861ce3f33e4a8753e1bcee7c78c79fdd806e2d04802efab2f05ca",
@@ -2384,19 +2384,34 @@
       "partition_boundary": "I/O cells: data TX driver and RX receiver, clk/clkb forwarded-clock driver and receiver, pad/ESD structure; cells aib_tx_data, aib_rx_data, aib_tx_clk, aib_rx_clk, aib_pad_esd (design/); nets PAD, PADI, CLK_PAD, CLKB_PAD, VDDIO, VSS",
       "text": "a README stating what the block is, its spec table, and how to reproduce every result; a license; CI that at minimum keeps the harness and evidence formats valid.",
       "notes": [],
-      "status": "unmet",
-      "reason": "stale_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null,
-      "detail": {
+      "citation": {
+        "file": "signoff/attest/item10.json",
+        "command": null,
+        "kind": "generic",
+        "check_status": "pass",
+        "content_hash": "sha256:47a129fa482f96ca19b11fb545c89428e2b5c2a31faf36a323bc7f8afb748861",
+        "input_verified": true,
+        "exit_status": 0,
         "artifact_binding": {
-          "members": [
-            {
-              "path": "README.md",
-              "content_hash": "sha256:6cbcbf9fe4fa9d7e86f09e6edf8efad4a2265c068b4a6a06ba23442c55ee4ed7",
-              "status": "stale"
-            }
-          ]
+          "t1_item": 10,
+          "path": {
+            "path": "signoff/attest/item10.inventory.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:47a129fa482f96ca19b11fb545c89428e2b5c2a31faf36a323bc7f8afb748861",
+          "input_verified": true,
+          "summary": "T1 item 10 (Repo hygiene): 5/5 attestation checks passed (klt signoff --attest)",
+          "source": "signoff/attest/item10.inventory.json",
+          "attestation": {
+            "producer": "klt signoff --attest",
+            "inventory_schema_version": 1,
+            "check_count": 5,
+            "passed_count": 5,
+            "description": "Repo hygiene: README, license and CI workflow exist; the PDK-free CI checkers (harness self-test, evidence format) exit 0. The RTL benches are the item 9 cold start and run in the CI rtl job."
+          }
         }
       }
     },
@@ -2408,19 +2423,34 @@
       "partition_boundary": "aib_channel_dir contains the synthesized lane remaps and aib_datapath DDR registers. The integration must connect DIN/DOUT and the forwarded-clock nets CLK_D/CLKB_D and CLK_O/CLKB_O. The behavioral wrapper models the column's shared OE as input aib_wire_group.oe and its shared PUN and PD as input aib_wire_group.pull_sel, decoded to the cell inputs pun and pd (DR-0036). The chip integration supplies OE, the pull selection and the physical PUN and PD levels.",
       "text": "a README stating what the block is, its spec table, and how to reproduce every result; a license; CI that at minimum keeps the harness and evidence formats valid.",
       "notes": [],
-      "status": "unmet",
-      "reason": "stale_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null,
-      "detail": {
+      "citation": {
+        "file": "signoff/attest/item10.json",
+        "command": null,
+        "kind": "generic",
+        "check_status": "pass",
+        "content_hash": "sha256:47a129fa482f96ca19b11fb545c89428e2b5c2a31faf36a323bc7f8afb748861",
+        "input_verified": true,
+        "exit_status": 0,
         "artifact_binding": {
-          "members": [
-            {
-              "path": "README.md",
-              "content_hash": "sha256:6cbcbf9fe4fa9d7e86f09e6edf8efad4a2265c068b4a6a06ba23442c55ee4ed7",
-              "status": "stale"
-            }
-          ]
+          "t1_item": 10,
+          "path": {
+            "path": "signoff/attest/item10.inventory.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:47a129fa482f96ca19b11fb545c89428e2b5c2a31faf36a323bc7f8afb748861",
+          "input_verified": true,
+          "summary": "T1 item 10 (Repo hygiene): 5/5 attestation checks passed (klt signoff --attest)",
+          "source": "signoff/attest/item10.inventory.json",
+          "attestation": {
+            "producer": "klt signoff --attest",
+            "inventory_schema_version": 1,
+            "check_count": 5,
+            "passed_count": 5,
+            "description": "Repo hygiene: README, license and CI workflow exist; the PDK-free CI checkers (harness self-test, evidence format) exit 0. The RTL benches are the item 9 cold start and run in the CI rtl job."
+          }
         }
       }
     },

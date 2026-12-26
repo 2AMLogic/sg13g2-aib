@@ -15,9 +15,10 @@ reference. The data-path RTL and its cocotb benches exist, as do the analog I/O
 cells (`design/`) and a structurally checked I/O column stream (`layout/`).
 Per the committed T1 signoff record
 ([`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)),
-16 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
+15 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
 including its 96 pad diodes, on the PDK runset. Analog LVS (`4.analog`) and
-power delivery (`11.analog`) both meet their criteria. Five rows read `unmet`.
+power delivery (`11.analog`) both meet their criteria. Six rows read `unmet`.
+`9.analog` has stale evidence pending the 45-corner batch replay of the updated DC bench.
 `5.analog` reads `partial_coverage`: no cited row fails, and ten simulation
 records cover twelve of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
 receiver-isolation screen with the conducting secondary clamp. T-16 passes both

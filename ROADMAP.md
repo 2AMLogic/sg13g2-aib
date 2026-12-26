@@ -15,9 +15,10 @@ the signoff record.
 
 ## Where it stands
 
-**16 of 22 T1 rows meet signoff, five are unmet and one is inapplicable.**
+**15 of 22 T1 rows meet signoff, six are unmet and one is inapplicable.**
 
-Both partitions meet items 1–4 and 9–11. Digital also meets items 5 and 7,
+Analog item 9 awaits a fresh batch replay of the DC bench.
+Both partitions meet items 1–4, 10 and 11. Digital also meets items 5, 7 and 9,
 and digital item 6 is inapplicable. The PDK runset matched all 96 physical
 pad diodes on the redrawn column. The remaining rows are recorded below.
 [Signoff record](signoff/block-manifest.signoff.json)
