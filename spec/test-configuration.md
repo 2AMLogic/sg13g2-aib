@@ -95,7 +95,9 @@ Report this TC result separately from the T-20 CH analysis and end-to-end
 simulation. T-19 requires independent `SIM-MC` at the external RX pins,
 through the data and both clock pad networks to the capture flops, with
 both data polarities and both clock edges. Use waveforms representative of
-the claimed setup and retain the signed setup and hold results for each pairing.
+the claimed setup and retain the signed setup and hold brackets for each
+pairing. For T-20 analysis use their upper requirements as in DR-0021.
+The end-to-end shmoo already includes the receiver timing.
 
 ### L2: wire-bond loopback
 

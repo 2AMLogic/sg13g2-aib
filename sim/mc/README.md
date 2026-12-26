@@ -489,6 +489,10 @@ extend the sweep wherever either bracket is missing. DR-0042 has since
 changed the receiver.
 Both D-pin records remain available. #591 tracks the changed-cell re-run,
 #190 the sizing study and #670 the full RX-pin result under [DR-0021](../../spec/decisions/0021-t19-reference-node.md).
+For #670, retain the signed setup and hold brackets for all four pairings
+on each draw. Decisions 3 and 5 bound the effect of sweep resolution on the
+per-corner margin and require finer sweeps when the verdict is uncertain.
+Decision 6 uses the signed upper requirements in the T-20 analysis.
 
 ## Statistical conventions and open assumptions
 
@@ -497,7 +501,7 @@ Both D-pin records remain available. #591 tracks the changed-cell re-run,
   minus 0.5 UI for T-14/T-16) with request limits `+-bound` and `target_sigma` 7 on each side
   (DR-0019). The choice of population for closure and the common-window skew charge for T-20
   remain open. For RX skew, the per-corner rule is in [DR-0035](../../spec/decisions/0035-t15-t16-negative-control-seeds-the-receiver-pad-node.md).
-- T-19 (#138) is a one-sided width limit (150 ps) graded at `target_sigma` 7, the one-sided reading of the same
-  14 sigma peak-to-peak; the negedge flop (same cell, inverted clock) is not run as a second measurement and
-  no posedge/negedge difference was estimated; setup and hold are quantised to the 10 ps sweep step
-  (about 4.1 ps rms on the aperture).
+- The historical T-19 D-pin runs (#138) used a one-sided 150 ps limit at
+  `target_sigma` 7. They sampled only the posedge flop. The 10 ps sweep
+  step gives up to ±5 ps per bracketed boundary and ±10 ps on their sum.
+  The pin campaign needs both edges and the per-corner gate in DR-0021.

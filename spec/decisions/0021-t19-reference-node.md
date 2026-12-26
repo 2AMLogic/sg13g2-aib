@@ -193,9 +193,35 @@ the aperture draws **within each corner**. Report A*² and the 5 % cutoff
 of 0.752. If A*² exceeds 0.752, or the test cannot be evaluated, retain any
 computable margins as diagnostics and keep an item 6 gap for that corner. A positive
 margin cannot clear the gap. Require a supported tail model and a justified
-bound for the same one-sided requirement before grading it. For a supported
-normal model, a negative bounded margin fails the corner. Passing T-19
-requires every required corner and variation leg to pass.
+bound for the same one-sided requirement before grading it.
+
+**Sweep resolution.** Use the per-pairing signed brackets in decision 5.
+For each draw, sum the largest setup lower bound and the largest hold lower
+bound to get the aperture's lower bound. Repeat with the upper bounds.
+Report the point and bounded margins and A*² on the aperture midpoints.
+If the sweep resolution leaves support for the tail model uncertain, refine
+the sweep before grading.
+
+For a supported normal model, enclose the bounded margin over all apertures
+consistent with the brackets. Let `a_i` be each draw's aperture midpoint and
+`r_i` its half-width. The mean can move by at most `mean(r)`. The sample
+standard deviation can move by at most `b = sqrt(sum(r_i²)/(n−1))` because
+subtracting the mean can only shorten the vector of draw errors. With
+`s = stdev(a)`, `k = 7·f(n)` and the 150 ps limit at 1 Gb/s, one conservative
+interval for the margin in ps is
+
+```
+lower = 150 − mean(a) − mean(r) − k·(s + b)
+upper = 150 − mean(a) + mean(r) − k·max(0, s − b)
+```
+
+Pass the corner if the lower bound is nonnegative. Fail it if the upper
+bound is negative. Otherwise refine the brackets on the same draws and
+recompute the margins and model check. Keep the corner open in item 6
+until the verdict is resolved. A tighter enclosure may be used if it
+covers every consistent set of draws. Using only the largest aperture
+in every draw can miss a larger spread when individual draws move in
+opposite directions.
 
 For the historical matched-cell estimate, `n = 20` and `f(n) = 1.37041`.
 All 45 point margins clear zero. The three negative bounded margins occur
@@ -213,12 +239,19 @@ A*² is 0.9915 despite a +6.96 ps margin. The three negative margins are
 among the ten corners where the test did not reject. These diagnostics
 describe the historical cell-input estimate only.
 
+At `sf`/1.08 V/125 °C the 20 midpoint estimates give A*² = 0.6554 and a
+bounded margin of +3.528 ps. Within the two 10 ps brackets, increasing
+setup and hold by 2 ps each in every draw adds 4 ps to each aperture.
+This preserves the spread and A*² but moves the margin to −0.472 ps.
+With `r_i = 10 ps` the conservative interval above spans −104.89 to
++77.95 ps, so the midpoint result alone would leave this corner open.
+
 For the current-cell campaign, use pilot corner spreads and the smallest
 positive design margin to preselect draws **per corner**. Require the
 uncertainty allowance `7·s·(f(n)−1)` to fit inside that margin. A negative
 point margin already misses under the normal model. Record the draw count,
-both margins and any clipped boundaries for every corner. A clipped draw requires a bracketed
-re-run before grading the corner.
+both margins, the margin interval and any clipped boundaries for every
+corner. A clipped draw requires a bracketed re-run before grading the corner.
 
 This draw count sizes the **local mismatch** leg. For the separate process
 Monte Carlo leg, #670 must sample shared process variation about the PDK's
@@ -227,8 +260,14 @@ pairings on each trial's common process draw and document how local mismatch
 is included. Report the model sections, varied and fixed parameters, sample
 count and aperture distribution. If a required source of variation has no
 usable model, record its scope and disposition in the item 6 gap before
-grading. A required process leg with an open gap keeps T-19 unmeasured.
-Fixed process corners alone do not supply this distribution.
+grading. Fixed process corners alone do not supply this distribution.
+
+**Row grade.** Any supported failure on the current RX-pin design fails
+T-19, even if another corner or variation leg is missing. For example, a
+bracketed mismatch failure gives **fail** in item 8 while item 6 retains
+the missing process coverage. With no such failure, report
+**not-yet-measured** if any required coverage is open. Pass only when
+every required corner and variation leg passes.
 
 ### 4. The earlier 0.103 UI observation motivates a slew measurement
 
@@ -278,10 +317,16 @@ Its effect on T-19 has not been measured.
   for TC and retain any uncovered conditions as gaps.
 
 Declare the input slews, amplitudes and common modes for each bench at its
-stimulus nodes. For the pin campaign use decision 4. For every draw, record
-adjacent failing and capturing offsets for setup and hold. If either transition lacks a bracket, extend the sweep
-and repeat the draw. The 24 affected November 23 corners need that evidence
-to support a physical aperture claim. This work is independent of #198's
+stimulus nodes. For the pin campaign use decision 4. For every draw and
+pairing, record adjacent failing and capturing offsets for setup and hold.
+Express both ends of each bracket as signed pin requirements in decision 2's
+coordinates. For a phase sweep these are `x` for setup and `W − x` for hold.
+The capturing sample gives the upper requirement and the failing sample
+the lower one. For separate path measurements, propagate both ends through
+the signed delay equations, including any delay uncertainty. If either
+transition lacks a bracket, extend the sweep and repeat the draw. The 24
+affected November 23 corners need that evidence to support a physical
+aperture claim. This work is independent of #198's
 historical slew question. Check any further revision's impact on T-10
 threshold, T-11 hysteresis and T-24 input capacitance
 (which also loads the channel for T-12). A sizing change propagates
@@ -293,16 +338,22 @@ T-19 retains its target/fallback/stretch limits of 0.150/0.250/0.150 UI.
 For T-20, express all data-eye openings `o_i` and closings `q_i` in the same
 forwarded-clock phase coordinate (subtract the nominal DDR edge offset).
 Index `i` spans lanes, data polarities and both clock edges at the same
-operating condition. Use the signed pin-referred setup `s_i` and hold `h_i`
-from decision 2. The common sampling interval has endpoints
+operating condition. For the guaranteed interval use the signed upper
+requirements `s_i` and `h_i` from each pairing's resolved brackets in
+decision 5. The common sampling interval has endpoints
 
 ```
 L = max_i(o_i + s_i)
 R = min_i(q_i − h_i)
 ```
 
-These endpoints include receiver-to-receiver displacement. Include pin skew
-and duty distortion already present in the eye endpoints only once. Account
+The setup bound moves the opening later and the hold bound moves the closing
+earlier, even when a requirement is negative. Retain both ends of each
+bracket. If the guaranteed width misses the target but the lower requirements
+would allow it at the same phase and placement bound, refine the sweeps
+before grading the analysis. These endpoints include receiver-to-receiver
+displacement. Include pin skew and duty distortion already present in the
+eye endpoints only once. Account
 for jitter by moving the opening later by the early clock excursion and the
 closing earlier by the late excursion. Their sum is the peak-to-peak jitter
 `J`. Call the resulting endpoints `L′` and `R′`. At the selected phase

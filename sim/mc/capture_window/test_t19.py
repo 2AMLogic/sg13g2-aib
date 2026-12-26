@@ -87,6 +87,34 @@ class TimingEvidence(unittest.TestCase):
         self.assertIn("ss/1.080V/125C", rejected)
         self.assertAlmostEqual(margins["ss/1.080V/125C"], 6.96, places=2)
 
+        # DR-0021 decision 3. A uniform shift within both historical
+        # brackets flips the margin without changing the normality test.
+        corner = "sf/1.080V/125C"
+        draws = corners[corner]
+        self.assertAlmostEqual(margins[corner], 3.528, places=3)
+        shifted = [value + 2 + 2 for value in draws]
+        for values in (draws, shifted):
+            self.assertAlmostEqual(gen_per_corner.anderson_darling(values), 0.6554, places=4)
+        k = 7 * factor
+        self.assertAlmostEqual(150 - mean(shifted) - k * stdev(shifted), -0.472, places=3)
+
+        def margin_bounds(radius):
+            spread_error = radius * (len(draws) / (len(draws) - 1)) ** 0.5
+            lower = 150 - mean(draws) - radius - k * (stdev(draws) + spread_error)
+            upper = 150 - mean(draws) + radius - k * max(0, stdev(draws) - spread_error)
+            return lower, upper
+
+        # Two 10 ps steps give an aperture radius of 10 ps. Even moving
+        # every draw to its upper endpoint can understate the worst spread.
+        lower, upper = margin_bounds(10)
+        self.assertAlmostEqual(lower, -104.89, places=2)
+        self.assertAlmostEqual(upper, 77.95, places=2)
+        midpoint_mean = mean(draws)
+        extremes = [value + (10 if value >= midpoint_mean else -10) for value in draws]
+        self.assertLess(150 - mean(extremes) - k * stdev(extremes), margins[corner] - 10)
+        # Hypothetical refinement about the same midpoints.
+        self.assertGreaterEqual(margin_bounds(0.1)[0], 0)
+
     def test_november_23_hold_clipping_disclosed_in_item_8(self):
         record = HERE.parent / "records/20261123T094302Z-t19"
         # Read the first hold offset from the archived bench, even if a re-run
@@ -130,6 +158,21 @@ class TimingEvidence(unittest.TestCase):
                             f"maximum {max(clipped)} ps",
                             f"other {len(interior)} draws was {max(interior)} ps"):
             self.assertIn(observation, peak["note"])
+
+    def test_dr0021_signed_brackets_bound_the_common_phase(self):
+        # Different pairings bind setup and hold. A negative upper hold
+        # requirement extends the interval past the pin-eye closing.
+        setup = [(90, 100), (75, 85), (80, 90), (70, 80)]
+        hold = [(-40, -30), (-30, -20), (-25, -15), (-35, -25)]
+        apertures = [max(s[end] for s in setup) + max(h[end] for h in hold)
+                     for end in (0, 1)]
+        self.assertEqual(apertures, [65, 85])
+        opening = max(30 + s[1] for s in setup)
+        closing = min(430 - h[1] for h in hold)
+        self.assertEqual((opening, closing), (130, 445))
+        # 25 ps jitter per side and a placed phase of 205 ps give exactly
+        # 100 ps. Using the midpoints would overstate that width by 10 ps.
+        self.assertEqual(2 * min(205 - (opening + 25), closing - 25 - 205), 100)
 
     def test_dr0021_common_phase_examples(self):
         decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"

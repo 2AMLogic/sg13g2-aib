@@ -107,9 +107,10 @@ recovering 0.085 UI is necessary with the full 0.060 UI skew charge.
 DR-0006's original 0.1075 UI figure charged 0.030 UI skew and one
 0.0625 UI placement term.
 
-For closure, use the signed pin-eye opening plus pin-referred setup and
-the signed closing minus pin-referred hold for each lane, polarity and
-clock edge, referred to the same nominal DDR phase. Intersect those bounds
+For closure, add the signed setup upper bound to the pin-eye opening and
+subtract the signed hold upper bound from the closing for each lane,
+polarity and clock edge. Use the resolved T-19 brackets in the same
+nominal DDR phase coordinate. Intersect those bounds
 at the same corner, counting any skew already present in T-18 once. A
 receiver delay common to both data polarities of **one lane** shifts both
 its endpoints while preserving its T-19 aperture and T-16 pin skew. Only a
@@ -160,8 +161,15 @@ and independent clock mismatch. The pooled cell-input σ-to-spec of **5.78**
 (mean 42.5 ps, σ 18.6 ps) is descriptive.
 
 DR-0021 proposes a per-corner **STAT** gate on the mean plus seven times
-the one-sided 95 % upper bound on σ. The historical cell-input margins are
-conditional on normality. All 45 point margins are positive and three
+the one-sided 95 % upper bound on σ. Bound both the mean and spread over
+the sweep brackets. Refine the same draws if the margin can change the
+verdict. A supported current RX-pin failure fails T-19 even with an open
+process gap. With incomplete coverage and no such failure, the row is
+**not-yet-measured**.
+[DR-0021, decision 3](decisions/0021-t19-reference-node.md#3-t-19-evidence-for-the-adopted-receiver-and-the-earlier-inverter)
+
+The historical cell-input midpoint margins are conditional on normality.
+All 45 point margins are positive and three
 bounded margins are negative (worst −22.51 ps at `sf`/1.08 V/−40 °C).
 The adjusted Anderson–Darling test rejects 35 of 45 corners, all with
 positive bounded margins. A rejected corner remains an item 6 gap pending

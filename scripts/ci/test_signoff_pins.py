@@ -560,6 +560,19 @@ class CharacterizationReportTests(unittest.TestCase):
                     self.assertIn(f"{peak} (supporting only)", table[-1])
                     self.assertIn(f"{score} (supporting only)", table[-1])
 
+    def test_t19_current_mismatch_failure_takes_precedence_over_process_gap(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            mismatch = dict(record="mismatch.json", field="margin_ps", op=">=", value=0,
+                            corner="sf/1.080V/125C", scope="BOTH", basis="RX-pin mismatch margin (ps)")
+            for margin, expected in [(-1, "fail"), (0, "not-yet-measured")]:
+                with self.subTest(margin=margin):
+                    (root / mismatch["record"]).write_text(json.dumps({"margin_ps": margin}))
+                    table, counts = row_table(root, [("T-19", "RX-pin aperture")],
+                                              {"T-19": [mismatch]}, set(), {"T-19"})
+                    self.assertEqual(counts[expected], 1)
+                    self.assertEqual(table[-1].split("|")[6].strip(), expected)
+
     def test_supporting_only_citation_cannot_cover_manifest(self):
         def edit(root):
             p = root / "measurements/row-evidence.json"
