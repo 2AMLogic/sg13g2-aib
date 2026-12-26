@@ -335,10 +335,21 @@ to the layout, LVS references and signoff evidence under T-30.
 ### 6. Timing allocations and verification
 
 T-19 retains its target/fallback/stretch limits of 0.150/0.250/0.150 UI.
-For T-20, express all data-eye openings `o_i` and closings `q_i` in the same
-forwarded-clock phase coordinate (subtract the nominal DDR edge offset).
-Index `i` spans lanes, data polarities and both clock edges at the same
-operating condition. For the guaranteed interval use the signed upper
+For T-20, the DLL adds one delay `p` to both received clock edges. Index
+`i` spans lanes, data polarities and both clock edges at the same operating
+condition. Record the absolute pin-eye opening `O_i`, closing `Q_i` and
+associated unshifted RX differential clock crossing `t_i` on one time axis.
+The sampling instant at the pins is `t_i + p`. The allowed delay is
+
+```
+[O_i + s_i − t_i, Q_i − h_i − t_i]
+```
+
+Set `o_i = O_i − t_i` and `q_i = Q_i − t_i`. Use endpoints already relative
+to that observed crossing directly. For an eye folded modulo one UI, restore
+the bit's cycle before subtracting its observed crossing. Nominal DDR spacing
+alone loses the displacement of one clock edge relative to the other.
+For the guaranteed interval use the signed upper
 requirements `s_i` and `h_i` from each pairing's resolved brackets in
 decision 5. The common sampling interval has endpoints
 
@@ -353,9 +364,8 @@ bracket. If the guaranteed width misses the target but the lower requirements
 would allow it at the same phase and placement bound, refine the sweeps
 before grading the analysis. These endpoints include receiver-to-receiver
 displacement. Include pin skew and duty distortion already present in the
-eye endpoints only once. Account
-for jitter by moving the opening later by the early clock excursion and the
-closing earlier by the late excursion. Their sum is the peak-to-peak jitter
+crossing-relative endpoints only once. Move the opening later by the
+early clock excursion and the closing earlier by the late excursion. Their sum is the peak-to-peak jitter
 `J`. Call the resulting endpoints `L′` and `R′`. At the selected phase
 `p`, grade the **full symmetric window**
 `2·max(0, min(p − L′, R′ − p))`. Use the selected DLL phase with its
@@ -372,6 +382,20 @@ retain the signed endpoints and account only for uncertainty absent from
 that leg. The shmoo already includes the deterministic eye, skew and
 receiver timing. Follow the [L1 procedure](../test-configuration.md#l1-on-die-loopback)
 for the separate TC observation.
+
+**Clock displacement at 1 Gb/s.** Hold the absolute pin eyes fixed at
+[−200, 200] and [800, 1200] ps. Each pairing needs 60 ps setup and 60 ps
+hold. The rising crossing stays at 0 ps. With 25 ps jitter on each side
+and ±62.5 ps placement about the midpoint, all times below are in ps.
+
+| Falling crossing | L′ | R′ | Midpoint | Guaranteed symmetric width |
+|---:|---:|---:|---:|---:|
+| 1000 | −115 | 115 | 0 | 105 |
+| 1020 | −115 | 95 | −10 | 85 |
+
+The 20 ps late crossing moves the falling edge's allowed delay interval
+20 ps earlier. Even after recentring, the nearer clearance at either
+placement limit drops from 52.5 to 42.5 ps, changing a pass to a fail.
 
 For planning, suppose the lanes have aligned receiver interval centres, a
 0.400 UI pin eye, and a 0.150 UI aperture. If pin offsets span the full

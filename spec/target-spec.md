@@ -107,11 +107,14 @@ recovering 0.085 UI is necessary with the full 0.060 UI skew charge.
 DR-0006's original 0.1075 UI figure charged 0.030 UI skew and one
 0.0625 UI placement term.
 
-For closure, add the signed setup upper bound to the pin-eye opening and
-subtract the signed hold upper bound from the closing for each lane,
-polarity and clock edge. Use the resolved T-19 brackets in the same
-nominal DDR phase coordinate. Intersect those bounds
-at the same corner, counting any skew already present in T-18 once. A
+For T-20, one DLL delay applies to both received clock edges. For each lane,
+data polarity and clock edge, take the absolute pin-eye opening `O_i` and
+closing `Q_i` and the associated observed, unshifted RX differential clock
+crossing `t_i` on the same time axis. With signed setup and hold upper bounds
+`s_i` and `h_i` from the resolved T-19 brackets, intersect the allowed delays
+`[O_i + s_i − t_i, Q_i − h_i − t_i]` at the same corner. If both eye endpoints
+are already relative to that crossing, apply setup and hold directly.
+This counts T-16 skew and clock duty distortion once. A
 receiver delay common to both data polarities of **one lane** shifts both
 its endpoints while preserving its T-19 aperture and T-16 pin skew. Only a
 shift common to **all lanes and edges** can be absorbed by moving one phase.

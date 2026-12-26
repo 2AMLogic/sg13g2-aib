@@ -174,6 +174,30 @@ class TimingEvidence(unittest.TestCase):
         # 100 ps. Using the midpoints would overstate that width by 10 ps.
         self.assertEqual(2 * min(205 - (opening + 25), closing - 25 - 205), 100)
 
+    def test_dr0021_observed_clock_crossings(self):
+        decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"
+        table = decision.read_text().split("| Falling crossing |", 1)[1].split("\n\n", 1)[0]
+        rows = [list(map(int, row.replace("−", "-").strip("|").split("|")))
+                for row in table.splitlines()[2:]]
+        self.assertEqual([row[0] for row in rows], [1000, 1020])
+        for falling, left, right, centre, width in rows:
+            with self.subTest(falling=falling):
+                # Keep the absolute eyes fixed. Only the falling crossing moves.
+                eyes = [(-200, 200, 0), (800, 1200, falling)]
+                self.assertEqual(left, max(o + 60 - t for o, q, t in eyes) + 25)
+                self.assertEqual(right, min(q - 60 - t for o, q, t in eyes) - 25)
+                self.assertEqual(centre, (left + right) / 2)
+                # Check the placed clock directly in absolute time.
+                clearances = []
+                for placement in (-62.5, 62.5):
+                    for jitter in (-25, 25):
+                        delay = centre + placement + jitter
+                        for opening, closing, crossing in eyes:
+                            sample = crossing + delay
+                            clearances.extend([sample - opening - 60, closing - 60 - sample])
+                self.assertEqual(width, 2 * max(0, min(clearances)))
+                self.assertEqual(width >= 100, falling == 1000)
+
     def test_dr0021_common_phase_examples(self):
         decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"
         table = decision.read_text().split("| δ on lane A |", 1)[1].split("\n\n", 1)[0]
