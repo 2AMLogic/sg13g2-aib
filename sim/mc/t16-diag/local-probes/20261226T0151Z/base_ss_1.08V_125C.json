@@ -1,0 +1,11 @@
+{
+ "candidate": "base",
+ "corner": "ss/1.08V/125C",
+ "kind": "local single-corner probe, nominal devices, no Monte Carlo",
+ "skew_ps": 3.89,
+ "fall_minus_rise_rx_pad_ps": 8.27,
+ "gp_fall": 92.31,
+ "gp_rise": 140.78,
+ "gn_fall": 104.89,
+ "gn_rise": 86.59
+}

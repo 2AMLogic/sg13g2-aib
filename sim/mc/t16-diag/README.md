@@ -168,6 +168,49 @@ later the same day with `--wait-for-capacity 600` and was refused through the wh
 (`batch_concurrency_cap`, then `batch_no_capacity`); it has not run, and the candidate table
 above is still the local sweep's.
 
+**Current netlist, 2026-12-26.** Everything above reads the netlist of `86a7260`. Since then
+one file of the T-16 closure changed: `1d53038` (#591, DR-0042) added the PMOS input pair
+`XMpp`/`XMpn` to `design/aib_rx_data.spice` (sha256 `7863828c` -> `b73d51e4`; `aib_tx_data`,
+`aib_rx_inv`, the pad, `edge_lane.inc`, `tb_t16.cir` and the channel are byte-identical, and
+`gen_t16_diag.py --check` passes at `44d86a3`). The two T-16 records therefore predate the
+receiver the data lane now has, and the nominal skew of the current netlist at the two missing
+corners had not been read. Two single-corner probes of candidate `base` on the current tree
+([local-probes/20261226T0151Z/](local-probes/20261226T0151Z/), one `ngspice -b` each through
+`cand_screen.py`; not a grid, not a record):
+
+| Corner | Nominal skew, `86a7260` (table above) | Nominal skew, `44d86a3` | Record's MC mean | RX pad fall − rise | Bound margin at the record's sigma, nominal mean |
+|---|---:|---:|---:|---:|---:|
+| `ss/1.08V/125C` | +4.12 | **+3.89** | +3.89 | +8.27 (unchanged) | −2.23 ps (record: −2.22) |
+| `ss/1.08V/27C` | +4.80 | **+4.57** | +4.85 | +9.42 (unchanged) | −1.39 ps (record: −1.67) |
+
+The pair moves the mean by −0.23 ps at both corners and leaves the driver's fall-minus-rise
+at the RX pad where it was, as a receiver-only change should: the mechanism above is unchanged
+and the two SS corners still sit outside the window the recorded sigmas allow (|mean| ≤ 1.66
+and 3.18 ps for zero margin) by about what the records say. What this does **not** read is
+the sigma on the new receiver: the pair adds two 0.75 um / 0.25 um PMOS to every data lane's
+input, and only the Monte Carlo says whether that moves the 3.90 and 3.69 ps the margin is
+computed from. The screen's `m0` is the current netlist and gives that reading when it runs;
+until then the records' margins are the best available and are not the current baseline.
+
+**Fleet, 2026-12-26, 00:59 to 01:51 UTC.** `request_t16_screen.json` (1200 units, 12 shards,
+`--submit-only --wait-for-capacity 600`, `--check` and `--dry-run` clean first) was submitted
+four times from `loom-crew-1` and launched nothing: every attempt exhausted its 600 s after
+5 to 6 launch tries with `shared vCPU budget exceeded` against `BATCH_MAX_VCPU = 224`. Only
+the first and the fourth attempt printed a job id, `klt-sim-43f9346639a9` and
+`klt-sim-6c9cfc7727b4`; the second and third printed none. Nothing was simulated, no shard
+ran and no grid ran locally.
+The refusals' own figures: 64 + 544, 16 +
+224, 48 + 256, 96 + 128 vCPU (running + "in flight"), each with 64 vCPU of the in-flight
+figure "under 2 durable request(s) of finished job(s)" (2am#10251), so between −384 and 0 vCPU
+was left where the launch needs 32. `--list-jobs` read 1 to 6 instances running and 6 to 14
+launch reservations holding 192 to 448 vCPU throughout, the oldest 23 h; the instance cap
+never bound (1 to 6 of 50). Other jobs were admitted in the same windows, so this is the
+over-reserved budget of 2AMLogic/2am#10334 (evaluation holds counted against the bound,
+`loom:building`) and #10327 (undecided holds reported as admitted, `loom:building`), both
+open, not the idle fleet of #10289. `request_t16_mmattrib.json`, `request_t16_stages.json`
+and `request_t16_nomscreen.json` were not submitted: they add waiting launches to the same
+queue.
+
 ## Options this leaves for the ruling
 
 The acceptance criterion is "T-16 met at all 45 corners, or the miss recorded with a
