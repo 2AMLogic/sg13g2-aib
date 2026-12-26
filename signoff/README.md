@@ -71,10 +71,11 @@ pair, TX on PAD; #447). Both fail the pooled gate as measured (lower bounds 5.97
 per corner, T-13's 7σ window holds at 45 of 45 corners and T-14's misses at 3 (11 at a one-sided
 95 % bound on σ). The November 12 records on the superseded pad stay committed, uncited. DR-0019
 leaves the skew closure rule provisional. The T-13 and T-14 failures keep
-`6.analog` at `unmet` / `check_failed`. The November 23 T-19 failure
-(`sim/mc/records/20261123T094302Z-t19/`) is retained in item 8 as historical
-D-pin evidence. #591 tracks the D-pin re-run after DR-0042 and #190 the
-pin-referred aperture.
+`6.analog` at `unmet` / `check_failed`. Item 8 retains the November 23
+D-pin record's fail verdict (`sim/mc/records/20261123T094302Z-t19/`).
+All 151 above-limit values came from draws with no preceding failing hold
+offset. #591 tracks the D-pin re-run after DR-0042 and #190 the pin-referred
+aperture.
 
 ## Item 1 / digital attestation
 

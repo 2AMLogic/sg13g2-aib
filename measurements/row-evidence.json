@@ -1118,8 +1118,8 @@
         "field": "result.max",
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "#398 receiver, pre-layout simulation, worst setup + hold at the D-pin 50 % crossing (ps), 20 mismatch draws per corner",
-        "note": "The pre-DR-0042 cell failed the D-pin test on ideal 100 ps edges. 151 of 900 draws and eight corner means exceeded 150 ps. The worst readable mean was 442.1 ps at ss/1.080V/27C, dominated by hold. At ss/1.080V/-40C the sweep clipped capture boundaries, so the pooled score is descriptive. The record attributes the hold failure to the slow d1 transition through the restore inverter. DR-0042 repaired d1 with a balanced PMOS pair. The bench drove the flop clock directly. Item 6 declares the RX-pin aperture on the current cell open. #591 tracks the D-pin re-run and #190 the pin-referred result across both data polarities and both clock edges (DR-0021).",
+        "basis": "#398 receiver, pre-layout simulation, maximum reported D-pin value (ps, hold clipped), 20 mismatch draws per corner",
+        "note": "The pre-DR-0042 D-pin record reports fail on ideal 100 ps edges. In 405 of 900 draws across 24 corners the first hold offset already captured. All 151 values over 150 ps (maximum 541.2365 ps) and all draws in the eight above-limit corner means lack a hold bracket. The maximum among the other 495 draws was 32.8338 ps. The physical violation is unconfirmed and the pooled score includes clipped values. DR-0042 repaired d1 with a balanced PMOS pair. The bench drove the flop clock directly. Item 6 declares the RX-pin aperture on the current cell open. #591 tracks the D-pin re-run and #190 the pin-referred result across both data polarities and both clock edges (DR-0021).",
         "supporting_only": true
       },
       {

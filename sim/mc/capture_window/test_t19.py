@@ -3,10 +3,13 @@
 
 Run: python3 -I sim/mc/capture_window/test_t19.py
 """
+import gzip
+import json
 import re
 import sys
 import unittest
 from pathlib import Path
+from statistics import mean
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -42,6 +45,76 @@ class AperturePostProcessing(unittest.TestCase):
         got = [eval(row[k], {}, env) for k in ("t19_setup_ps", "t19_hold_ps", "t19_aperture_ps")]
         for a, b in zip(got, g.setup_hold_ps(xs, ys, dr, df)):
             self.assertAlmostEqual(a, b)
+
+
+class TimingEvidence(unittest.TestCase):
+    def test_november_23_hold_clipping_disclosed_in_item_8(self):
+        record = HERE.parent / "records/20261123T094302Z-t19"
+        # Read the first hold offset from the archived bench, even if a re-run
+        # changes the generator's sweep range.
+        bench = (record / "tb_t19.cir").read_text()
+        first_setup = pwl_points(bench, "Vxr")[0][1]
+        first_hold = pwl_points(bench, "Vyr")[0][1]
+        with gzip.open(record / "report.json.gz", "rt") as stream:
+            report = json.load(stream)
+
+        clipped, interior, corners = [], [], {}
+        for draw in report["corners"]:
+            values = {m["name"]: m["value"] for m in draw["measurements"]}
+            aperture = values["t19_aperture_ps"]
+            self.assertGreater(values["cw.xs"], first_setup)
+            at_start = values["cw.ys"] == first_hold
+            if at_start:
+                clipped.append(aperture)
+            else:
+                self.assertGreater(values["cw.ys"], first_hold)
+                interior.append(aperture)
+            corner = draw["corner_id"].rsplit("/", 1)[0]
+            corners.setdefault(corner, []).append((aperture, at_start))
+
+        high_means = [draws for draws in corners.values()
+                      if mean(aperture for aperture, _ in draws) > 150]
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(len(high_means), 8)
+        self.assertTrue(all(at_start for draws in high_means for _, at_start in draws))
+        self.assertLessEqual(max(interior), 150)
+        self.assertGreater(max(clipped), 150)
+
+        evidence = json.loads((HERE.parents[2] / "measurements/row-evidence.json").read_text())
+        peak = next(leg for leg in evidence["rows"]["T-19"]
+                    if leg["record"] == f"sim/mc/records/{record.name}/record.json"
+                    and leg["field"] == "result.max")
+        self.assertIn("hold clipped", peak["basis"])
+        affected = sum(any(at_start for _, at_start in draws) for draws in corners.values())
+        for observation in (f"{len(clipped)} of {report['corner_count']} draws across {affected} corners",
+                            f"{sum(a > 150 for a in clipped)} values over 150 ps",
+                            f"maximum {max(clipped)} ps",
+                            f"other {len(interior)} draws was {max(interior)} ps"):
+            self.assertIn(observation, peak["note"])
+
+    def test_dr0021_common_phase_examples(self):
+        decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"
+        table = decision.read_text().split("| δ on lane A |", 1)[1].split("\n\n", 1)[0]
+        rows = table.splitlines()[2:]
+        cases = set()
+        for row in rows:
+            delay_a, delay_b, opening, closing, width = map(int, row.strip("|").split("|"))
+            cases.add((delay_a, delay_b))
+            with self.subTest(delay_a=delay_a, delay_b=delay_b):
+                # Shift signed setup and hold in opposite directions. Every
+                # individual aperture stays at 150 ps.
+                intervals = [(pin + 100 + delay, pin + 400 - (50 - delay))
+                             for pin, delay in [(-30, delay_a), (30, delay_b)]]
+                left = max(lo for lo, hi in intervals)
+                right = min(hi for lo, hi in intervals)
+                self.assertEqual((left, right), (opening, closing))
+                midpoint = (left + right) / 2
+                for displacement in (-62.5, 62.5):
+                    phase = midpoint + displacement
+                    early = phase - 25 - left
+                    late = right - (phase + 25)
+                    self.assertEqual(2 * max(0, min(early, late)), width)
+        self.assertTrue({(0, 0), (10, 10), (0, 10), (0, 20)} <= cases)
 
 
 class Bench(unittest.TestCase):

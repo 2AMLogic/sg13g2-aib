@@ -3,10 +3,11 @@
 **Status**: **proposed**. Ratification requires a human merge under
 [DR-0001](0001-spec-structure-and-ratification.md).
 **Rows**: T-19 and T-20. This decision amends [DR-0006](0006-timing-budget.md)
-by naming the reference node for the 0.150 UI capture aperture. With one
-sampling phase, the T-16 limits permit a two-boundary skew cost of 0.060 UI.
-With the other terms at their allocations, that leaves **0.0775 UI**, 22.5 ps short of
-T-20 at 1 Gb/s. The original 0.1075 UI allocation assumes a 0.030 UI cost.
+by referring T-19 to the RX pins and defining T-20 as the symmetric window
+about one placed sampling phase. Even with aligned receiver centres, the
+allocated eye, aperture, two-boundary pin skew, jitter and signed placement
+error leave **0.015 UI** against the 0.10 UI target. The actual common
+window requires the signed interval endpoints from every lane.
 
 ## Context
 
@@ -95,8 +96,11 @@ T-21 sets one phase for both clock edges. With nominal DDR spacing at the
 pins (pin-side skew and duty distortion have their own rows), `x` must lie
 in the intersection of all four intervals. Thus the aperture at each draw is
 the **maximum setup column plus the maximum hold column**, which can come
-from different rows. A common data-to-clock delay offset moves the required
-phase. Moving the phase cannot widen the intersection.
+from different rows **of the same lane**. Retain the signed setup and hold
+for each pairing. Adding a delay δ to both data polarities on one lane
+adds δ to its setup and subtracts δ from its hold. Its aperture and its pin
+skew stay the same, while both sampling endpoints move by δ relative to the
+other lanes. Decision 6 uses those endpoints to find the common phase.
 
 **Earlier matched-cell case.** The historical calculation assumes
 `c_r = d_r`, `c_f = d_f` and the same flop setup and hold in every row. With
@@ -125,18 +129,23 @@ measures rising-data setup and falling-data hold on one posedge
 
 | Simulated result at 1 Gb/s | Earlier inverter (Nov 12) | Adopted receiver (Nov 23) |
 |---|---|---|
-| Largest recorded D-pin aperture | 68.60 ps | **541.2365 ps** |
-| D-pin draws over 150 ps | 0 of 900 | **151 of 900** |
+| Largest reported D-pin value | 68.60 ps | **541.2365 ps**, hold clipped |
+| Reported D-pin values over 150 ps | 0 of 900 | **151 of 900**, all hold-clipped |
 | Recorded pooled D-pin σ-to-spec (historical target 7) | 9.78 | 0.47 |
 | RX-pin aperture (not a recorded result) | Derived estimate: 99.52 ps worst, 0 of 900 over 150 ps, under the matched-cell assumptions | Open pending split-path evidence |
 | Pooled RX-pin σ-to-spec (derived diagnostic) | 5.78 under the matched-cell assumptions | Open |
 | RX-pin per-corner 7σ margin at the 95 % upper bound on σ (≥ 0 required) | Matched-cell estimate misses at 3 of 45 corners, worst −22.51 ps | Open |
 
-On the **adopted receiver**, eight corner means exceed 150 ps. The worst
-readable mean is 442.1 ps at `ss`/1.08 V/27 °C, dominated by hold.
-At `ss`/1.08 V/−40 °C the capture boundary leaves the −400 to +100 ps sweep
-window for some draws. The recorded maximum and failure count describe that
-sweep. A wider sweep at this corner is needed to bound the aperture.
+On the **adopted receiver**, the sweep infers each boundary midway between
+two offsets 10 ps apart. For hold, `cw.ys` is the first capturing offset.
+In **405 of 900 draws across 24 of 45 corners**, it equals the first offset
+tested (−400 ps). There is no preceding failing offset to bracket hold. This
+includes the 541.2365 ps maximum, all 151 values over 150 ps and every draw
+in the eight above-limit corner means, including the 442.1 ps mean at
+`ss`/1.08 V/27 °C. The largest value among the remaining **495 draws is
+32.8338 ps**. The clipped draws establish neither a physical violation nor
+a pass. Dropping them would bias the corner and pooled statistics.
+
 The November 23 record retains its **fail** verdict. Under
 [DR-0042 decision 3](0042-t01-receiver-change.md), item 8 displays its two
 D-pin observations as historical, supporting evidence. Item 6 declares a
@@ -180,8 +189,18 @@ For the current-cell campaign, use pilot corner spreads and the smallest
 positive design margin to preselect draws **per corner**. Require the
 uncertainty allowance `7·s·(f(n)−1)` to fit inside that margin. A negative
 point margin already misses. Record the draw count, both margins and any
-clipped boundaries for every corner. The historical pooled yield sample-size
-calculation does not size this campaign.
+clipped boundaries for every corner. A clipped draw requires a bracketed
+re-run before grading the corner.
+
+This draw count sizes the **local mismatch** leg. For the separate process
+Monte Carlo leg, #190 must sample shared process variation about the PDK's
+supported mean across the voltage and temperature grid. Keep the four
+pairings on each trial's common process draw and document how local mismatch
+is included. Report the model sections, varied and fixed parameters, sample
+count and aperture distribution. If a required source of variation has no
+usable model, record its scope and disposition in the item 6 gap before
+grading. A required process leg with an open gap keeps T-19 unmeasured.
+Fixed process corners alone do not supply this distribution.
 
 ### 4. The earlier 0.103 UI observation motivates a slew measurement
 
@@ -213,12 +232,11 @@ under the same stimulus, corner and mismatch draw.
 
 ### 5. #591 re-runs the D-pin bench and #190 covers the RX pins
 
-The November 23 record attributes its hold-dominated D-pin failure to the slow
-`d1` transition through the restore inverter. `d1` is the input stage's output,
-and its pull-up is limited by the PMOS mirror current at starved bias.
-[DR-0042](0042-t01-receiver-change.md) diagnoses that mechanism on T-01,
-rejects skewing the restore inverter and repairs `d1` with a balanced PMOS
-pair. Its effect on T-19 has not been measured.
+The November 23 record identified slow switching at `d1` through the restore
+inverter as a possible cause of large reported hold values. The clipped sweep
+cannot establish its contribution to the aperture. [DR-0042](0042-t01-receiver-change.md)
+diagnoses the transition on T-01 and repairs it with a balanced PMOS pair.
+Its effect on T-19 has not been measured.
 
 - **#591** owns that repair and the re-runs it implies, including the T-19
   Monte Carlo on the changed cell.
@@ -227,31 +245,73 @@ pair. Its effect on T-19 has not been measured.
   still fails on the repaired cell.
 
 Declare the pad slews, amplitudes and common modes for both re-runs as in
-decision 4. The sweep window must contain both capture boundaries for every draw
-at every PVT-FULL corner. The November 23 window of −400 to +100 ps did not at
-`ss`/1.08 V/−40 °C, so the aperture is unmeasured at that corner and the
-record's pooled σ-to-spec, which includes the clipped draws, is descriptive
-only. This work is independent of #198's historical slew question. Check any
-further revision's impact on T-10 threshold, T-11 hysteresis and T-24 input capacitance
+decision 4. For every draw, record adjacent failing and capturing offsets
+for setup and hold. If either transition lacks a bracket, extend the sweep
+and repeat the draw. The 24 affected November 23 corners need that evidence
+to support a physical aperture claim. This work is independent of #198's
+historical slew question. Check any further revision's impact on T-10
+threshold, T-11 hysteresis and T-24 input capacitance
 (which also loads the channel for T-12). A sizing change propagates
 to the layout, LVS references and signoff evidence under T-30.
 
 ### 6. Timing allocations and verification
 
 T-19 retains its target/fallback/stretch limits of 0.150/0.250/0.150 UI.
-For T-20, intersect the valid intervals of all lanes and both DDR edges at
-one phase per corner. For equal-width eyes displaced by signed pin offsets
-`e`, the common width is `W − (max e − min e)`. A common displacement
-only shifts the phase. Opposite displacements at the T-16 limits of ±0.030 UI
-can consume **0.060 UI**. Use that two-boundary cost when budgeting from the
-limits alone. A smaller charge requires joint pin timing at the same corner,
-with any skew already present in T-18's common eye counted once (DR-0019).
+For T-20, express all data-eye openings `o_i` and closings `q_i` in the same
+forwarded-clock phase coordinate (subtract the nominal DDR edge offset).
+Index `i` spans lanes, data polarities and both clock edges at the same
+operating condition. Use the signed pin-referred setup `s_i` and hold `h_i`
+from decision 2. The common sampling interval has endpoints
 
-At the allocated values for the other terms, the conservative budget is
-`0.400 − 0.150 − 0.060 − 0.0625 − 0.050 = 0.0775 UI`. To reach 0.10 UI,
-the additional skew cost may be at most **0.0375 UI**. DR-0006's 0.1075 UI
-planning figure assumes a 0.030 UI cost. Neither that cost nor the actual
-sampling margin has been demonstrated.
+```
+L = max_i(o_i + s_i)
+R = min_i(q_i − h_i)
+```
+
+These endpoints include receiver-to-receiver displacement. Include pin skew
+and duty distortion already present in the eye endpoints only once. Account
+for jitter by moving the opening later by the early clock excursion and the
+closing earlier by the late excursion. Their sum is the peak-to-peak jitter
+`J`. Call the resulting endpoints `L′` and `R′`. At the selected phase
+`p`, grade the **full symmetric window**
+`2·max(0, min(p − L′, R′ − p))`. Use the selected DLL phase with its
+placement error included. When only a placement bound is available, take
+the minimum over the allowed displacements. #194 must show at least 0.10 UI at one
+phase across all lanes and both edges at each required corner and confirm
+it end to end. Use CH for the claim and report TC separately.
+
+For planning, suppose the lanes have aligned receiver interval centres, a
+0.400 UI pin eye, and a 0.150 UI aperture. If pin offsets span the full
+±0.030 UI T-16 limits, their additional width cost is 0.060 UI. After
+0.050 UI peak-to-peak jitter the common interval is 0.140 UI wide. Its
+midpoint has 0.070 UI clearance on either side. A signed T-21 placement
+error of up to ±0.0625 UI about that midpoint leaves **0.0075 UI** on the
+nearer side, hence **0.015 UI** of guaranteed symmetric width in this
+example. Without a bound on relative receiver displacement, the scalar
+T-16 and T-19 limits alone guarantee no positive common width.
+
+For example, take two 400 ps pin eyes offset by −30 and +30 ps. Each
+receiver initially needs 100 ps setup and 50 ps hold. Add data delay δ
+to each indicated lane, keeping its aperture at 150 ps. These are example
+intervals in ps, using 50 ps peak-to-peak jitter and ±62.5 ps placement
+from the jitter-adjusted midpoint.
+
+| δ on lane A | δ on lane B | L | R | Guaranteed symmetric width |
+|---:|---:|---:|---:|---:|
+| 0 | 0 | 130 | 320 | 15 |
+| 10 | 10 | 140 | 330 | 15 |
+| 0 | 10 | 140 | 320 | 5 |
+| 0 | 20 | 150 | 320 | 0 |
+
+DR-0006's historical 0.1075 UI calculation charges 0.030 UI of skew and
+one 0.0625 UI placement term. The 0.0775 UI example in DR-0019 doubles
+the skew charge but still charges placement once. With the symmetric
+convention, even **zero**
+additional skew leaves only `0.400 − 0.150 − 0.050 − 2 × 0.0625 = 0.075 UI`.
+Meeting 0.10 UI at those allocations would require a skew cost ≤ −0.025 UI,
+which is infeasible. The other terms must recover at least 0.025 UI with
+zero skew, or 0.085 UI with 0.060 UI skew, even before any differential
+receiver displacement.
 
 T-02 grades the exchange format in RTL. T-04 grades the forwarded-clock
 arrangement with the netlist connectivity check. Their analog edge
@@ -261,8 +321,8 @@ separations and crossing levels are report-only (DR-0026, DR-0027).
 
 - **Add a receiver budget line or charge the loss to T-21.** The pin reference
   includes the receiver paths within T-19. Charging them again would deduct
-  the same receiver timing twice. A single T-21 phase
-  can place the sampling edge only within the intersection in decision 2.
+  the same receiver timing twice. Lane-dependent interval shifts enter T-20
+  through the endpoints in decision 6.
 - **Use one pairing, or halve the loss by re-centring an alternating pattern.**
   Either choice can miss the pairing that sets the opposite bound. Even in
   the matched-cell case the full DDR stream pays the asymmetry on both sides.
@@ -276,15 +336,17 @@ separations and crossing levels are report-only (DR-0026, DR-0027).
 ## Consequences
 
 The T-19 `SIM-MC` result used in the budget must cover both sampling edges
-and report the aperture at the RX pins. The adopted design has a recorded
-D-pin failure on the pre-DR-0042 cell, no result on the current cell and an
-open pin-referred result. #591 tracks the D-pin re-run and #190 the
+and report the aperture at the RX pins. The pre-DR-0042 D-pin record retains its archived
+**fail** verdict with unbracketed hold in every above-limit draw. The current
+RX-pin result is open. #591 tracks the D-pin re-run and #190 the
 pin-referred closure. The estimate derived from the November 12 record remains
 historical context for the inverter receiver. It misses the proposed per-corner
 bound at three corners.
 
-At the T-16 limits the two-boundary budget leaves **0.0775 UI**, or 77.5 ps
-at 1 Gb/s against the required 100 ps. T-20 remains **not-yet-measured**.
+With aligned receiver centres and the other terms at allocation, opposite
+T-16 offsets leave **15 ps** of symmetric width against the required 100 ps
+at 1 Gb/s. T-20 remains **not-yet-measured**.
+
 Issue #194 tracks the common-phase analysis and end-to-end confirmation.
 Its verification requires the pin-referred T-19 result and the other timing
 inputs, including the separate T-21 DLL evidence in

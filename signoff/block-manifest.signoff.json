@@ -1011,7 +1011,7 @@
       "id": "T-19",
       "item": 6,
       "state": "gap",
-      "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 D-pin test on the superseded #398 cell failed (541.2365 ps worst, 151/900 over 150 ps). #591 tracks the D-pin re-run and #190 the pin-referred SIM-MC.",
+      "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 #398 D-pin record retains its archived fail verdict. All 151/900 values above 150 ps (maximum 541.2365 ps) have unbracketed hold boundaries. #591 tracks the D-pin re-run and #190 the pin-referred SIM-MC.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -2107,7 +2107,7 @@
           },
           {
             "id": "T-19",
-            "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 D-pin test on the superseded #398 cell failed (541.2365 ps worst, 151/900 over 150 ps). #591 tracks the D-pin re-run and #190 the pin-referred SIM-MC."
+            "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 #398 D-pin record retains its archived fail verdict. All 151/900 values above 150 ps (maximum 541.2365 ps) have unbracketed hold boundaries. #591 tracks the D-pin re-run and #190 the pin-referred SIM-MC."
           }
         ],
         "unratified_rows": [],
@@ -2134,7 +2134,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:35ffb1805db38ea8ac925c547441744c90328ae36d390a9c857d6dd48b8e4f85",
+          "content_hash": "sha256:462d8826ec4310f7775db30f6f29832b56ebf83b1ca9471db04628ead7f9fb35",
           "status": "ratified",
           "row_count": 5
         },
@@ -2283,7 +2283,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:25f53394a87ab77b95db43604b92c2df52564c2078639a95d2da7cd80429ce4c",
+          "content_hash": "sha256:0521662370a9eb6155d4c978b583f4abfe5b8cae4dc55a7c175b304e095f087d",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2308,7 +2308,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:25f53394a87ab77b95db43604b92c2df52564c2078639a95d2da7cd80429ce4c",
+          "content_hash": "sha256:0521662370a9eb6155d4c978b583f4abfe5b8cae4dc55a7c175b304e095f087d",
           "input_verified": true,
           "exit_status": 0
         },

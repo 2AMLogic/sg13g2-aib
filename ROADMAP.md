@@ -34,7 +34,8 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
   delay measurements remain inputs to T-20 and T-13.
 - **Item 6 / analog.** T-10 passes. T-19 has an RX-pin coverage gap. The
-  D-pin test failed on the superseded #398 receiver.
+  archived #398 D-pin test reported fail. Every above-limit draw had an
+  unbracketed hold boundary.
   T-13 and T-14 fail their pooled gates. On both promoted pads, the T-15 and T-16
   controls missed 500 fF at `rxi`. The December 5 10:32Z controls detected
   1.5 pF at `rxp` (DR-0035). T-16 misses its per-corner 7σ gate at two of

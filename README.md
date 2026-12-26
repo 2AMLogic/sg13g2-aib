@@ -26,7 +26,8 @@ on the declared 100 fF load. Item 5 cites the declared-load spread for T-16.
 The data RX schematic passes its 100 fF screen at 86.57 fF. Its post-layout
 leg is recorded under item 7, and T-24 awaits the clock-pin sweep.
 For `6.analog`, T-10 passes. T-19 has a coverage gap at the RX pins. The
-archived #398 receiver failed the D-pin test before DR-0042. On December 5, the T-15 and T-16
+#398 D-pin record retains its archived fail verdict. Every above-limit draw
+captured at the first hold offset. On December 5, the T-15 and T-16
 controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`. The 10:32Z replacement
 controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
 draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate, also with

@@ -68,7 +68,7 @@ configuration (TC) and not silicon.
 | T-17 | Forwarded-clock duty-cycle distortion at TX output | ±3 % (DDR) | ±5 % | ±3 % | `SIM` | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.6.5 Table 8 (tFDCD: DDR ±3 %, SDR ±10 %) | BOTH |
 | T-18 | Eye at the far-end RX input (width) | ≥ 0.40 UI valid window, ≥ ±90 mV eye height around VDDIO/2 | ≥ 0.30 UI | ≥ 0.40 UI | `SIM` (eye over PRBS-7 at the rate, channel model) | PVT-FULL | §4.1 Table 17 (tEW far end 0.40 UI; VEH ±90 mV). The AIB 1.2 near-end width (0.56 UI) and trace consumption (0.1 UI) are reported alongside | CH |
 | T-19 | Receiver capture window (setup + hold aperture) **referred to the RX pin**, including mismatch | ≤ 0.15 UI (150 ps at 1 Gb/s) | ≤ 0.25 UI | ≤ 0.15 UI (75 ps at 2 Gb/s) | `SIM-MC` of the capture flop/latch with the data and clock input paths, **driven and reported at the RX pins** for both data polarities on both clock edges (DR-0021) | PVT-FULL | AIB 1.2 defines the eye at the pin. DR-0006 allocates the capture aperture in §Timing budget. No public AIB-part aperture is cited. **Reference node**: the RX pin (`rxa`, `rxc`/`rxcb`), the node T-16 and T-18 are graded at, so the input stage is inside the aperture and no node between the last pin-referred row and the capture flop is uncharged — DR-0021 | BOTH. **STAT** |
-| T-20 | Sampling-margin budget (the DDR capture window left after all uncertainty) | ≥ 0.10 UI (100 ps at 1 Gb/s) at every PVT-FULL corner | ≥ 0.05 UI | ≥ 0.10 UI | `ANALYSIS` fed by T-16, T-19, T-21, and the DLL interface (dll-interface.md); `SIM` end-to-end confirms | PVT-FULL | not defined by AIB 1.2 (derived; §Timing budget) | CH for the claim; TC value reported separately |
+| T-20 | Sampling-margin budget (full symmetric DDR window about one placed phase) | ≥ 0.10 UI (100 ps at 1 Gb/s) at every PVT-FULL corner | ≥ 0.05 UI | ≥ 0.10 UI | `ANALYSIS` fed by T-16, T-19, T-21, and the DLL interface (dll-interface.md); `SIM` end-to-end confirms | PVT-FULL | not defined by AIB 1.2 (derived; §Timing budget) | CH for the claim; TC value reported separately |
 | T-21 | Forwarded-clock alignment (RX sampling-clock placement) | step ≤ 1/8 UI (125 ps at 1 Gb/s, i.e. 16 steps per clock period); worst-case placement error (half a step plus phase-spacing error) ≤ 0.0625 UI; range ≥ one forwarded-clock period (2 ns at 1 Gb/s); lock ≤ 10 µs; DLL-added jitter ≤ 0.03 UI peak-to-peak | step ≤ 1/4 UI (8 steps per period); placement error ≤ 0.125 UI; jitter ≤ 0.05 UI p-p | step ≤ 1/16 UI | `SIM` of the interface contract (dll-interface.md); compared against the sibling | PVT-FULL | §2.1.6.7 (optional DLL phase selection), §3.2.3 (calibration, which an absent DLL shall still perform as if present); step, range, lock and jitter values are *not defined by AIB 1.2* (DR-0011) | BOTH |
 | T-22 | I/O cell pitch | 55 µm | 80 µm | 40 µm | `LAYOUT` (`klt` bounding box of the unit cell and its abutment) | n/a (geometric) | §1.3.4.1 Table 4 and §4.1 note: ≤ 55 µm bump pitch is the low-density class AIB 1.2 sizes its timing against. Floor from PDK-lay Pad.aR + Pad.bR = 38.4 µm; the PDK's own I/O cells are 80 µm wide (PDK-io LEF) | BOTH (the same cell is in both) |
 | T-23 | Area per wire (**simulated / pre-layout estimate**; replaced by the extracted-layout figure when layout exists) | ≤ 5500 µm² per data wire, I/O cell only (55 µm × 100 µm) | ≤ 14400 µm² (80 µm × 180 µm, the PDK I/O cell footprint) | ≤ 3200 µm² (40 µm × 80 µm) | `ANALYSIS` now; `LAYOUT` (`klt stats`) when the cell exists | n/a (geometric) | not defined by AIB 1.2. Depth chosen so a 20-wire column is 20 × 55 µm = 1.1 mm long | BOTH |
@@ -84,30 +84,41 @@ configuration (TC) and not silicon.
 
 Everything in UI of the 1 Gb/s target (1 UI = 1000 ps). The far-end valid eye is
 0.40 UI (AIB 1.2 §4.1 Table 17, tEW far end). The sampling clock has to land inside
-it. The table reproduces DR-0006's planning allocation with a single
-0.030 UI skew charge. T-20 grades the common window for one sampling phase.
+it. Under proposed DR-0021, T-20 grades twice the smaller clearance from the
+placed sampling phase to either edge of the common jitter-adjusted interval
+(zero if the phase falls outside). The following planning case assumes the
+receiver interval centres coincide before pin skew.
 
-| Contribution | UI | ps at 1 Gb/s | Row |
-|---|---|---|---|
-| Far-end valid eye | 0.400 | 400 | T-18 (AIB 1.2) |
-| − receiver capture aperture, referred to the RX pin | 0.150 | 150 | T-19 (node: DR-0021) |
-| − data-to-clock skew at RX input | 0.030 | 30 | T-16 (AIB 1.2) |
-| − alignment placement error (half a step of 1/8 UI plus phase-spacing error, worst case) | 0.0625 | 62.5 | T-21 |
-| − forwarded-clock + DLL jitter, peak-to-peak (all contributors in the block's clock path) | 0.050 | 50 | T-21 |
-| **= margin with the assumed skew charge** | **0.1075** | **107.5** | **T-20 ≥ 0.10 UI** |
+| Contribution to symmetric window at 1 Gb/s | UI | ps | Source |
+|---|---:|---:|---|
+| Far-end valid eye | 0.400 | 400 | T-18 |
+| − RX-pin capture aperture | 0.150 | 150 | T-19 |
+| − additional pin skew (opposite ±0.030 UI offsets) | 0.060 | 60 | T-16 |
+| − forwarded-clock and DLL jitter, peak-to-peak | 0.050 | 50 | T-21 and clock path |
+| Common width before placement | 0.140 | 140 | 0.070 UI clearance per side at midpoint |
+| − width consumed by signed placement error | 0.125 | 125 | 2 × 0.0625 UI, half a step plus phase-spacing error per side |
+| **Symmetric width about the placed phase** | **0.015** | **15** | **T-20 requires ≥ 0.10 UI** |
 
-**Budget from the limits alone.** T-16 permits ±0.030 UI per side. One phase
-must fit all lanes and both DDR boundaries, so opposite offsets can narrow
-their intersection by 0.060 UI. With that charge the margin is
-**0.0775 UI (77.5 ps), 22.5 ps below target**. With the other terms at their
-allocations, closure requires an additional skew cost ≤ 0.0375 UI. Establish
-that cost from the latest opening and earliest closing at the same corner,
-counting any skew already included in the T-18 eye once. A common offset on
-both boundaries shifts the phase without reducing the width.
-[DR-0019 timing-budget accounting](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md#request-limits-and-timing-budget)
+At the placement limit the nearer edge is 0.0075 UI away. Even at zero
+additional pin skew the symmetric width is only 0.075 UI. At these
+allocations the allowable skew cost for closure would be ≤ −0.025 UI.
+Recovering 0.025 UI elsewhere is necessary even with zero skew, and
+recovering 0.085 UI is necessary with the full 0.060 UI skew charge.
+DR-0006's original 0.1075 UI figure charged 0.030 UI skew and one
+0.0625 UI placement term.
 
-The fallback rate (UI 2000 ps)
-doubles every absolute figure and costs nothing in the UI budget. The 2 Gb/s
+For closure, use the signed pin-eye opening plus pin-referred setup and
+the signed closing minus pin-referred hold for each lane, polarity and
+clock edge, referred to the same nominal DDR phase. Intersect those bounds
+at the same corner, counting any skew already present in T-18 once. A
+receiver delay common to both data polarities of **one lane** shifts both
+its endpoints while preserving its T-19 aperture and T-16 pin skew. Only a
+shift common to **all lanes and edges** can be absorbed by moving one phase.
+The scalar row limits alone do not establish a positive common window.
+[DR-0021, decision 6](decisions/0021-t19-reference-node.md#6-timing-allocations-and-verification)
+
+At the fallback rate 1 UI is 2000 ps. Evaluate the common window with the
+fallback row limits and compare it to the 0.05 UI requirement. The 2 Gb/s
 stretch halves the absolute values and is not shown to close on these allocations
 (a 75 ps aperture and a 31 ps step are both demanding on this node); that is why
 the stretch must not drive the architecture (CLAUDE.md, DR-0002).
@@ -123,17 +134,17 @@ largest hold requirement across the four pairings. DR-0021 gives the bounds
 using separate rising and falling delays for each path.
 [DR-0021, decision 2](decisions/0021-t19-reference-node.md#2-one-sampling-phase-must-satisfy-both-data-polarities-and-both-clock-edges)
 
-**The November 23 receiver failed the D-pin test.** On the supply-referenced
-data receiver as first adopted (#398, `4b73f7c`), the simulated November 23 run found a worst recorded D-pin
-aperture of **541.2365 ps**, with **151 of 900** mismatch draws over 150 ps.
-Its pin-referred result is open. The bench drives the flop clock directly,
-while the design uses inverter clock receivers.
-[DR-0042](decisions/0042-t01-receiver-change.md) has since added a PMOS pair to
-this cell; the record predates that change and no T-19 result for the changed
-cell is recorded. The aperture is also unmeasured at `ss`/1.08 V/−40 °C, where
-the capture boundary left the sweep window. Item 8 retains the D-pin failure
-as supporting evidence and grades current T-19 **not-yet-measured**. #591
-carries the D-pin re-run on the changed cell. #190 carries the pin-referred
+**The November 23 D-pin record retains its archived fail verdict.** On the
+pre-DR-0042 receiver (#398, `4b73f7c`), 405 of 900 draws across 24 corners
+captured at the first hold offset (−400 ps). Every reported value above
+150 ps (151 draws, maximum 541.2365 ps) and every draw in the eight
+above-limit corner means lacked a preceding failing hold offset. The
+remaining 495 draws had a maximum of 32.8338 ps. A physical violation
+requires a bracketed sweep. The bench drove the flop clock directly.
+[DR-0042](decisions/0042-t01-receiver-change.md) subsequently added a PMOS
+pair to the data receiver. Item 8 retains the archived numbers as supporting
+evidence and grades current T-19 **not-yet-measured**. #591 carries the
+D-pin re-run on the changed cell. #190 carries the pin-referred
 result, with data and clock slew, swing and common mode declared and a sweep
 wide enough to capture every boundary, and any further sizing change.
 [Adopted T-19 record](../sim/mc/records/20261123T094302Z-t19/record.json)
@@ -145,7 +156,7 @@ derives **99.52 ps** from that record's per-draw results by adding `2·|Δ_rx|`,
 the data path's rise/fall delay difference, to each draw's aperture. This
 assumes clock-path delays equal to the data-path delays and the same flop setup
 and hold for every pairing, neither of which the record measured. The 99.52 ps
-is a derived estimate at the bench's 100 ps slew. The pooled σ-to-spec of
+is a derived estimate at `sf`/1.08 V/125 °C and the bench's 100 ps slew. The pooled σ-to-spec of
 **5.78** (mean 42.5 ps, σ 18.6 ps) is descriptive. The November 12 record
 rejects normality for the pooled D-pin draws, and the estimate omits independent
 clock-instance mismatch. DR-0021 proposes grading **STAT** at each corner on
