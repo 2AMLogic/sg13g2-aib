@@ -384,7 +384,9 @@ where no sampling phase of the DOUT eye is open (32 bit errors; the other 44 cor
 **Loaded T-08 and T-06 each pass 270/270 measurements** (two rails on data TX, CLK and CLKB
 at 45 corners). T-08 spans 45.21–77.45 Ω pull-up and 47.43–75.81 Ω pull-down against 40–80 Ω
 (DR-0040, #552). T-07, T-11, T-28, T-09, T-15, T-16, T-17, T-18 and T-26 also pass.
-The remaining two failing rows are tracked in #551 and #577.
+The remaining two failing rows are tracked in #551 and #591. DR-0041 reproduces the
+T-01 failure with the receiver alone on the pre-DR-0040 stream and measures the effect
+of its mirror-node capacitances.
 
 The clock-path citation reads `check_failed` without a failing row. Its report's own status is
 `error`: the four report-only T-02 measurements of the family's request, which are not item 7

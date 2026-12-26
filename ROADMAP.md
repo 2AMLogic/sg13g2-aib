@@ -98,10 +98,11 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
 
 ## Later
 
-- **Post-layout T-01** (#577): with both ends of the link extracted, the data
-  receiver closes the DOUT sampling eye at `mos_ss/1.080V/-40C`. Question: which
-  cell's parasitics do it, the receiver's input behind the ESD resistor, its
-  output, or the forwarded clock's timing?
+- **Post-layout T-01** (#591, DR-0041). On the pre-DR-0040 stream, the extracted receiver
+  alone reproduces the 32-error failure at `mos_ss/1.080V/-40C`. Removing the mirror-output capacitor
+  (`C_8` on `d1`) reopens four phases. Removing `C_7` on `d2` alone leaves the eye closed.
+  Adding the pair to ground in the schematic leaves one of six phases open. #591 tracks
+  the 45-corner link campaign on the redrawn receiver (DR-0042).
 - **Post-layout T-24** (#551): T-24's `PEX` benches now pin the substrate
   reference; the 45-corner re-run with them is open, and its verdict also rests
   on the ESD loads the curated extractor omits. (T-08 post-layout closed in

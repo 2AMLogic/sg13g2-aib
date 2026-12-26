@@ -274,7 +274,8 @@ campaign on the pre-DR-0040 stream and stays committed as history too.
 
 **Nothing in `spec/` is relaxed.** The T-08 change is a layout change (DR-0040: wide output-path
 metal and multi-via resistor straps), not a sizing one; no cell's netlist moved. T-24 and T-01 are
-recorded failing and tracked in #551 and #577. Every value here is a layout-extracted estimate, not
+recorded failing and tracked in #551 and #591. DR-0041 localizes the T-01 failure on
+the pre-DR-0040 stream (see "The T-01 failure" below). Every value here is a layout-extracted estimate, not
 silicon, and it is taken on the layout as drawn, which is not the DR-0031 cell: read "What the
 campaign measured" before quoting one.
 
@@ -1654,11 +1655,12 @@ schematic legs reproduce: `channel_eye` matches `sim/channel-eye/records/2026121
 differ are exactly the two T-04 `pin` levels at all 45 corners, which read another node by design.
 T-17's six measurements are identical at every corner. So a delta below is the extraction's.
 
-**T-01 fails extracted at one corner** and is tracked in #577. At `mos_ss/1.080V/-40C` no sampling
-phase of the twenty reads all 127 period bits of both lanes: the best phase misreads 32, where the
+**T-01 fails extracted at one corner** and is tracked in #591, diagnosed in DR-0041. At
+`mos_ss/1.080V/-40C` no sampling phase of the twenty reads all 127 period bits of both lanes:
+the best phase misreads 32, where the
 schematic side has 6 phases open, and the DOUT edge count falls from 57 to 31. At `mos_ss/1.080V/27C`
 the open phases fall from 10 to 4 and the row still passes. Every other corner passes. The
-pre-layout row passes at all 45.
+pre-layout row passes at all 45. Which cell and which parasitics do it is "The T-01 failure" below.
 
 **T-17 passes extracted at all 45 corners** with DCD −0.234 % … +0.784 % on clk and clkb against ± 3 %,
 from −0.414 % … +0.309 % on the schematic side, the largest extracted value at
@@ -1667,9 +1669,9 @@ report-only T-02 measurements, which are not item 7 rows (DR-0026) and carry no 
 DOUT crossing of the data lane on the extracted side at `mos_ss/1.080V/-40C` and produce a value at
 the other 44 corners. The grader reads that as `check_failed` for the whole citation, so
 `clock_path.pex.report.json` is cited `unmet` / `check_failed` for a row that passes; T-01's
-failure at the same corner in the channel-eye leg (#577) is the same phenomenon. The measurements
-were kept as the family defines them: dropping them after seeing the result would be selecting the
-evidence. The report-only clock-path latency (`t04_latency_s`) is 213–490 ps extracted against
+failure at the same corner in the channel-eye leg ("The T-01 failure", DR-0041) is the same
+phenomenon. The measurements were kept as the family defines them: dropping them after seeing
+the result would be selecting the evidence. The report-only clock-path latency (`t04_latency_s`) is 213–490 ps extracted against
 179–403 ps.
 
 **T-09, T-15, T-16, T-18 and T-26 pass extracted at every corner.** The largest pin peak is
@@ -1682,6 +1684,91 @@ nearer bound. The eye height (T-18) is 0.5371–0.6590 V against 90 mV, and the
 number of open eye windows (report-only) is 11 or 12 at every corner on both sides. Energy per bit
 (T-26) is 0.4484–0.7890 pJ simulated (0.3896–0.7071 pJ schematic) against 1 pJ.
 The largest value is at `mos_ff/1.320V/125C`.
+
+### The T-01 failure: which cell's parasitics close the eye
+
+`layout/pex/t01_localization_probe.py` runs the link campaign's failing corner
+(`mos_ss/1.080V/-40C`) in local ngspice. It reads the request, bench, schematic DUT
+and tool versions (klt 0.10.0 and KLayout 0.30.14) from `records/20261213T064802Z/`.
+The four single-top SPICE decks in `replay/20261213T064802Z/` reproduce the campaign
+netlists byte for byte. The probe reads the pre-DR-0040 GDS from Git at campaign commit
+`0be25a769457e1f81ac77f64a2233303d1a38652` and verifies its SHA-256 and all four deck
+hashes against `record.json` before staging any case. Use a checkout with that commit
+available. To regenerate the decks using the archived GDS and extraction arguments,
+add `--reextract` to the same command.
+
+To replay the receiver-only case and the single-capacitor removal from the repository
+root, use ngspice-47, uvx and the SG13G2 v0.3.0 PDK and OSDI models built with the
+[simulation setup](../../sim/README.md#reproduce).
+
+```bash
+source sim/harness/env.sh
+python3 -I layout/pex/t01_localization_probe.py \
+  --case aib_io_rx --case 'receiver, no C_8' --json /tmp/t01-replay.json
+```
+
+Before reporting bit errors, the probe requires a
+passing `t01_samples_compared` of 2,540 and 127 measured samples at each of the 20 phases.
+The `--json` output pairs `t01_bit_err_ph` and `t01_samples_ph` by phase index (00–19).
+The 45-corner campaign supplies the T-01 signoff grade.
+
+| Case | `t01_bit_errors` | `t01_open_phases` | DOUT edges, lanes A / B |
+|---|---:|---:|---|
+| **Swaps.** The link bench with these drawn cells extracted | | | |
+| none: the schematic side | 0 | 6 | 57 / 57 |
+| all four: the record's configuration | **32** | **0** | 31 / 31 |
+| `aib_io_rx` | **32** | **0** | 31 / 31 |
+| `aib_io_tx` | 0 | 6 | 57 / 57 |
+| `aib_io_rx_clk` | 0 | 6 | 57 / 57 |
+| `aib_io_tx_clk` | 0 | 6 | 57 / 57 |
+| **Receiver.** `aib_io_rx` extracted alone, one class of its parasitic cards removed | | | |
+| as extracted | **32** | **0** | 31 / 31 |
+| every capacitor | 0 | 5 | 57 / 57 |
+| every star resistor, set to 1 mΩ | **32** | **0** | 31 / 31 |
+| `C_7` only | **32** | **0** | 31 / 31 |
+| `C_8` only | 0 | 4 | 57 / 57 |
+| `C_7` and `C_8` together | 0 | 4 | 57 / 57 |
+| `CPAD` only (92.68 fF) | **32** | **0** | 31 / 31 |
+| `C_4` (PADI) only | **40** | **0** | 31 / 31 |
+| `C_6` (`vrn`) only | **32** | **0** | 31 / 31 |
+| `CDOUT` only | **32** | **0** | 31 / 31 |
+| `CVDDIO` and `CVSS` | **32** | **0** | 31 / 31 |
+| the antenna diodes replaced by the DR-0031 `diodevdd_2kv` | **32** | **0** | 31 / 31 |
+| **Schematic.** The schematic receiver with what the extraction adds | | | |
+| `C_7` and `C_8` as lumped capacitors to ground | 0 | 1 | 57 / 57 |
+| the PMOS mirror load widened 2x | 0 | 1 | 57 / 57 |
+| both | **64** | **0** | 31 / 31 |
+
+The receiver alone reproduces the complete extraction's 32 errors and 31 edges per lane. Its
+best phase is 10, one step earlier than phase 11 in the campaign. The TX-only window shifts
+from the schematic's phases 03–08 to 04–09. Each forwarded-clock cell alone retains 03–08.
+
+The PMOS mirror nodes carry `C_7` (2.288725 fF at `d2`, the diode-connected node) and `C_8`
+(2.706568 fF at `d1`, the output inverter's input). Removing `C_8` alone reopens phases
+05–08 with `C_7` present. Removing both gives the same result, while removing only `C_7`
+leaves 32 errors and zero open phases. Removing every explicit capacitor reopens five phases,
+one short of the schematic's six. The star resistances and extracted devices both remain
+in that control. Removing only the
+PADI capacitor (`C_4`) raises the minimum error count from 32 to 40 while both lanes still
+give 31 edges and no phase passes.
+
+With only `C_8` removed, the probe compared both lanes at 2,540 sampling instants.
+Each entry below applies to every phase in its range.
+
+| Phase index | UIs compared per phase | Bit errors per phase, lanes A + B |
+|---|---:|---:|
+| 00–04 | 127 | 64 |
+| 05–08 | 127 | 0 |
+| 09 | 127 | 32 |
+| 10–19 | 127 | 64 |
+
+In the schematic, adding both capacitors to ground leaves one of the original six phases
+open. Doubling the mirror width in this loaded schematic closes the last phase. In the
+extraction the capacitors return to `vsubs` with a 1 TΩ DC tie to ground. The hard-tied
+substrate trial failed to converge, so its effect remains open.
+
+DR-0041 keeps T-01 failing in signoff. Issue #591 tracks the receiver change and the
+45-corner extracted-link rerun on the DR-0031 redraw.
 
 ## The two defects (both fixed in klt 0.10.0; kept as the record of what blocked the item)
 
@@ -2166,6 +2253,7 @@ measured"), and whether the layout consumes that margin is answered under "Resul
 | `delta_tables.py` | derives the "Results" tables from a delta record; `--check` fails when the README block differs. For a column-skew record: the nine spreads, each step's lane arrivals relative to the earliest lane, and the rails |
 | `t24_reference_probe.py` | the local one-corner diagnostic behind "Substrate reference of the T-24 benches" and "What the campaign measured", point 3: the extracted netlist of each pin leg in five benches, the committed bodies as committed and with the bench's `vsubs` card deleted, plus the pin behind `CPAD`. Needs the PDK; not a record |
 | `column_rail_probe.py` | local diagnostic for the 24 drawn slots on the Metal3 rails and their TopMetal1 straps, in parallel, with three feed positions; reads its geometry and extracts its cells from the stream `benches/extraction.json` names. `--write-plan` measures the same into `benches/column_plan.json` for the generator, and a run refuses a plan that is not what the stream measures. Needs the PDK and the pinned deck. `--selftest` checks the generated deck without either dependency |
+| `t01_localization_probe.py` | local one-corner diagnostic behind "The T-01 failure": the link record's failing corner with one drawn cell at a time replaced by its verified extraction, the receiver's extraction with one class of parasitic cards removed at a time, and the schematic receiver with what the extraction adds. Needs the PDK; not a record. `--selftest` checks the DUT builder and the ablations without it |
 | `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the substrate reference (the T-24 benches' one `Vvsubs` card, the generator's refusals, the probe's distinct floating and tied cases and no deck with two sources on `vsubs`), of the column-skew leg (the plan is the shipped stream's, the bench is the probe's column, every step sets the feed and the switching in full, T-15's limits are the family's), of the delta records the README cites and of their tables, and of the one translation of the manifest into single-top and link arguments: the runner's command line and both local probes carry it, the manifest's stream included |
 | `test_run_pex.sh` | offline self-test of the runner's abort contract, of `extract`'s and every delta leg's command line (`delta` in place, `probe` staged), of the record's request pins, of the single-top arguments every `extract` call and pin leg carries and of the link arguments every link leg carries, whole and in order, that a failed argument helper stops the run before `klt pex` or a record, that a link family added to the generator runs under `links` and `all` with no runner edit, and that an unreadable leg list stops the run the same way, against a stubbed `klt pex` |
 
