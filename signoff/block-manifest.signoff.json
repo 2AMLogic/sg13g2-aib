@@ -1010,8 +1010,8 @@
     {
       "id": "T-19",
       "item": 6,
-      "state": "unattributable",
-      "gap": null,
+      "state": "gap",
+      "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 #398 D-pin record retains its archived fail verdict. All 151/900 values above 150 ps (maximum 541.2365 ps) have unbracketed hold boundaries. #591 tracks the D-pin re-run, #190 the sizing study and #670 the pin-referred SIM-MC including falling-edge capture and TC.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -2057,16 +2057,6 @@
             "undetected_negative_controls": [],
             "not_applicable_negative_controls": []
           }
-        },
-        {
-          "citation": "sim/mc/records/20261123T094302Z-t19/yield.json",
-          "rows": [
-            "T-19"
-          ],
-          "status": "unmet",
-          "reason": "check_failed",
-          "content_hash": "sha256:3e358c70ddba9b6dc03f5d262233caf742918734680e3e39d6a4f05becb37fd7",
-          "input_verified": true
         }
       ],
       "detail": {
@@ -2099,13 +2089,11 @@
         "hint": "the pinned content_hash is the sha256 of the evidence envelope file sim/mc/records/20261210T000625Z-t13/yield.json itself; content_hash must be the sha256 of the samples document sim/mc/records/20261210T000625Z-t13/samples.json (samples document), not the hash of the evidence envelope file",
         "failed_citations": [
           "sim/mc/records/20261210T000625Z-t13/yield.json",
-          "sim/mc/records/20261210T000625Z-t14/yield.json",
-          "sim/mc/records/20261123T094302Z-t19/yield.json"
+          "sim/mc/records/20261210T000625Z-t14/yield.json"
         ],
         "failed_rows": [
           "T-13",
-          "T-14",
-          "T-19"
+          "T-14"
         ],
         "uncovered_rows": [],
         "declared_gaps": [
@@ -2116,6 +2104,10 @@
           {
             "id": "T-16",
             "gap": "The DR-0037 per-corner 7-sigma gate fails with MOS mismatch alone at 2 of 45 corners (1000 draws per corner). At ss/1.080V/125C and ss/1.080V/27C, the binding one-sided 95 % upper bound on sigma gives margins of -2.22 ps and -1.67 ps, respectively, against +/-30 ps. The diagnostic point-estimate margins are -1.18 ps and -0.68 ps at those same corners. With poly-resistor mismatch enabled beside the MOS mismatch, the same gate fails at the same two corners (1000 draws per corner; sim/mc/records/20261224T060329Z-t16-rmm/, #524): -2.61 ps and -1.54 ps at the bound, -1.55 ps and -0.55 ps on the point estimates. Beside the MOS-only campaign the per-corner sigma ratio spans 0.96 to 1.05 and the draws exclude a mean added quadrature sigma above 0.33 ps, so the resistor term is below the resolution of this draw count and neither opens nor closes the gate. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps, so they vary at the corner only (filed generically as 2AMLogic/klayout-tools#9479, closed; the PDK limitation remains). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
+          },
+          {
+            "id": "T-19",
+            "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 #398 D-pin record retains its archived fail verdict. All 151/900 values above 150 ps (maximum 541.2365 ps) have unbracketed hold boundaries. #591 tracks the D-pin re-run, #190 the sizing study and #670 the pin-referred SIM-MC including falling-edge capture and TC."
           }
         ],
         "unratified_rows": [],
@@ -2142,7 +2134,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:b7f7fa2fd244ede207cf9638dd1c5ccf04b3b7f9e8d308daab9feb2e06e807ae",
+          "content_hash": "sha256:be166878e94e1fb750c7ea7f6f1e5ba0f8cc0f252b0ca123ba4b1b756992a011",
           "status": "ratified",
           "row_count": 5
         },
@@ -2291,7 +2283,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:5fafce16f5308aba9d3971456bd2c71e701e5cfb250c93addc232bf8c971264d",
+          "content_hash": "sha256:241671a1c07ad7130f71ae6927373580c03b881a67be31a595bfda4c869d8f0d",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2316,7 +2308,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:5fafce16f5308aba9d3971456bd2c71e701e5cfb250c93addc232bf8c971264d",
+          "content_hash": "sha256:241671a1c07ad7130f71ae6927373580c03b881a67be31a595bfda4c869d8f0d",
           "input_verified": true,
           "exit_status": 0
         },

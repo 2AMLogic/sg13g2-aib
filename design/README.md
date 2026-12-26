@@ -144,7 +144,7 @@ controls with 500 fF behind `XResd` missed the seed.
 | T-15 / T-16 RX-input skew (mismatch) | pass, unchanged by the split (T-16 pooled mean -0.3 ps, sigma 3.4 ps, worst -15.1 ps vs -30) | `sim/mc/records/20261123T093311Z-t15/`, `...-t16/` |
 | T-16 at the nominal channel | pass 45/45 (binding +9.5 ps-class margins, `mos_sf/mixed/-40C`), with T-01/T-09/T-18/T-26 | `sim/channel-eye/records/20261123T093440Z-ch/` |
 | t02 clock-path separations | the split's cost: `t02_cr_df` 586.8-1089.8 ps, `t02_df_cf` -139.5..392.1 ps at the RX outputs | `sim/clock-path/records/20261123T091724Z/` |
-| T-19 capture aperture | **FAILS on the adopted cell**: 151/900 draws over 150 ps, 8 corner means 156-442 ps (hold-dominated), window saturation at `ss/1.080V/-40C`; #190 carries the fix | `sim/mc/records/20261123T094302Z-t19/` |
+| T-19 capture aperture | **Archived #398 D-pin verdict: fail.** The first hold offset clipped 405/900 draws, including all 151 values over 150 ps. The largest of the other 495 was 32.8338 ps. The current RX-pin aperture is open. | `sim/mc/records/20261123T094302Z-t19/` |
 
 **Costs the ratification sees** (all simulated, labelled as such):
 
@@ -185,21 +185,20 @@ min(a+phi, c-phi) on the rising-data eye and min(b+phi, d-phi) on the falling-da
 - Limiting corner **`mos_ss/1.080V/-40C`**: phi* = +327.4 ps leaves **762.4 ps** of
   rising-eye margin and **187.9 ps** of falling-eye margin (the grid's worst; the best
   corner keeps 481.6 ps).
-- **Decision: the output stage stays as adopted, and the T-19 cost is recorded, not
-  hidden.** By the issue's stated test — one legal phase per operating condition against the
-  existing budget, read from the four separations — the phase exists at all 45 corners and the
-  binding 187.9 ps clears the 150 ps budget with 37.9 ps. The T-19 re-run on the adopted cell
-  (`sim/mc/records/20261123T094302Z-t19/`) adds the measured aperture: **the T-19 row itself
-  fails** (151 of 900 draws over 150 ps; 8 of 45 corners' means 156-442 ps, hold-dominated;
-  at `ss/1.080V/-40C` the capture boundary leaves the bench's sweep window), because the same
-  asymmetric output edge that shifts the t02 separations keeps the D pin moving through the
-  half-width restore inverter. Cross-checking the two records corner by corner: at every corner
-  where T-19's window contains the boundary, the measured rising-setup and falling-hold fit
-  inside the separation margins (worst phase-window width 599 ps at `ss/1.080V/27C`), so the
-  phase choice stands; the row's own 150 ps budget is what the cell misses. **#190 (rise/fall
-  symmetry of this cell) carries the output-stage revision and the T-19 re-run that closes
-  it**; the worst mixed-lane falling-data separation (t02_df_cf = -139.5 ps, the ordering
-  inversion) is included in the four separations above.
+- **Output-stage disposition.** The original #398 decision kept the output
+  stage based on the four separations. The phase analysis included the
+  mixed-lane ordering inversion (`t02_df_cf` = −139.5 ps). Its limiting
+  187.9 ps clearance exceeds the allocated 150 ps aperture by 37.9 ps. The separate T-19 D-pin
+  record reports **fail**. In 24 corners the hold sweep clipped, including
+  all draws in the eight corner means above 150 ps. At `ss/1.080V/27C` this
+  invalidates the aperture used in the earlier 599 ps phase-window estimate.
+  Establishing a physical aperture or its contribution to the common sampling
+  window requires bracketed setup and hold on the data and clock paths.
+
+  *Since this disposition,* [DR-0042](../spec/decisions/0042-t01-receiver-change.md) has
+  repaired `d1`, so the figures above describe the #398 cell. #591 carries the T-19 re-run on
+  the changed cell, #190 the sizing study and #670 the full RX-pin campaign
+  ([DR-0021](../spec/decisions/0021-t19-reference-node.md), decision 5).
 
 #190's rise/fall symmetry question now applies to this data path: the disposition above is
 the pre-#190 reading, and a #190 resize re-measures it. The spec's T-10 row, its +-80 mV

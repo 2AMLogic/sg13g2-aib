@@ -6,7 +6,7 @@ record. The pinned grader credits 16 of 22 T1 rows. Both partitions meet items
 1–4 and 9–11. Digital meets items 5 and 7, and digital item 6 is inapplicable.
 Analog item 5 has partial coverage, item 6 fails its statistical checks, and
 item 7 cites the four extraction-only reports (`nothing_checked`). Both item 8
-aggregates fail on T-09 in L2 and on T-13, T-14, T-16 and T-19. Grade from
+aggregates fail on T-09 in L2 and on T-13, T-14 and T-16. Grade from
 the repository root so evidence paths resolve.
 
 The grader version is pinned in one place, `signoff/KLT_VERSION`; the CI
@@ -33,7 +33,8 @@ hand-edit the record.
 derives `item6/digital-spec.json` (a ratified JSON row list for the five deterministic
 digital rows) from `spec/target-spec.md` and writes `item6/digital-statement.json`; the
 manifest binds both by hash. `spec_rows."6.analog"` declares all six STAT rows.
-The manifest cites `klt yield` for T-10 (passes) and T-19 (fails). In the
+The manifest cites `klt yield` for T-10 (passes). T-19 declares a gap
+pending current RX-pin evidence for both data polarities and clock edges. In the
 December 5 09:26Z and 10:16Z runs from #549, all four T-15 and T-16 yield reports on the DR-0031
 and DR-0034 pads returned `not_detected` for the 500 fF control at `rxi` behind
 `XResd`. Each passed its pooled nominal gate. The [DR-0031 evidence review](../spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
@@ -69,9 +70,12 @@ the 2026-12-10 current-pad records (`sim/mc/records/20261210T000625Z-t13/`, `-t1
 pair, TX on PAD; #447). Both fail the pooled gate as measured (lower bounds 5.97 and 5.30 against 7);
 per corner, T-13's 7σ window holds at 45 of 45 corners and T-14's misses at 3 (11 at a one-sided
 95 % bound on σ). The November 12 records on the superseded pad stay committed, uncited. DR-0019
-leaves the skew closure rule provisional. T-19's failure keeps `6.analog` at `unmet` / `check_failed`. The adopted
-receiver's slow asymmetric output edge widens its capture aperture past 150 ps
-at low-supply ss/sf corners (`sim/mc/records/20261123T094302Z-t19/`, issue #190).
+leaves the skew closure rule provisional. The T-13 and T-14 failures keep
+`6.analog` at `unmet` / `check_failed`. Item 8 retains the November 23
+D-pin record's fail verdict (`sim/mc/records/20261123T094302Z-t19/`).
+All 151 above-limit values came from draws with no preceding failing hold
+offset. #591 tracks the D-pin re-run after DR-0042, #190 the sizing study
+and #670 the RX-pin aperture including falling-edge capture and TC.
 
 ## Item 1 / digital attestation
 
@@ -516,14 +520,14 @@ while already being cited for item 5 and item 6 (issue #230). The map may still
 carry extra entries the manifest does not cite; the check is one-directional.
 
 **Item 8 reads `unmet` / `check_failed`.** The aggregate records 18 passes,
-5 failures and 7 `not-yet-measured` rows. T-02 (RTL, `fv_datapath_n20.json`), T-03 (RTL and the
+4 failures and 8 `not-yet-measured` rows. T-02 (RTL, `fv_datapath_n20.json`), T-03 (RTL and the
 layout slot record `layout/stats/io_column_slots.json`: 20 TX and 20 RX data wires in each) and
 T-04 (the netlist structure record `sim/clock-path/clk_pair_structure.json`, which shows
 connectivity on the modeled channel and measures nothing) pass from records the manifest does
 not cite under items 5 or 6; `check_io_column.py --check-record` and
 `check_clk_pair.py --check-record` in `scripts/ci/check_local.sh` keep those two records bound to
-the stream and netlists they were written from (#660). T-19 fails on the adopted receiver
-(`sim/mc/records/20261123T094302Z-t19/`). T-09 exceeds the peak limit in the direct-drive L2
+the stream and netlists they were written from (#660). T-19 reads `not-yet-measured`
+at its RX-pin reference. T-09 exceeds the peak limit in the direct-drive L2
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
 duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
 and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).

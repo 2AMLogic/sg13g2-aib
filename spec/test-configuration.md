@@ -60,14 +60,44 @@ capacitor. The cells at both ends are the real I/O cells, with their real pad
 (if any) and ESD structures, so the capacitance at the pin is the one T-24
 specifies.
 
-- Stimulus and observation are on-die: a PRBS generator and an error counter
-  (RTL, #3), plus a controllable sampling-clock phase. The analog eye is *not*
-  observable; the observable is an error count versus phase, supply and
-  temperature (a shmoo), which gives the capture window T-20 directly.
+- Sweep the sampling phase with the on-die PRBS generator and error counter
+  (RTL, #3). Record the error counts, bits tested, sweep step and phase
+  reference at each supply and temperature. The shmoo observes end-to-end
+  capture. The pin eye and the receiver's separate aperture are unobservable.
 - Nothing on this path leaves the die, so L1 carries no package ESD exposure
   and no bond-wire inductance.
 - **L1 is the better test of the I/O cell** (driver, receiver, ESD load, array
   skew), and is the setup the spec relies on for TC claims about the cell.
+
+#### Sampling margin on L1
+
+For each condition, retain the signed endpoints of the contiguous passing
+interval common to all tested lanes and both DDR edges, in the same phase
+coordinate as the selected sampling phase `p`. Use the outermost passing
+samples inside the interval, bracket each end with a failing sample and
+record any sweep limit. Keep disjoint intervals separate. Use the interval
+containing `p`, or report zero width if the selected phase fails. If the
+sweep cannot resolve a required endpoint, report the coverage gap.
+
+Apply [DR-0021, decision 6](decisions/0021-t19-reference-node.md#6-timing-allocations-and-verification).
+Move the opening later and closing earlier by the respective clock jitter
+excursions still to be covered. Record the adjusted endpoints `L′` and `R′`
+and the selected phase including placement error. Report both signed
+clearances `p − L′` and `R′ − p` and the full symmetric width
+`2·max(0, min(p − L′, R′ − p))`. If only a placement bound is known,
+take the minimum over its allowed shifts. Count each uncertainty once.
+
+For example, at 1 Gb/s an adjusted interval of −70 to +70 ps spans 140 ps.
+At either placement limit of ±62.5 ps about its midpoint, the nearer
+clearance is 7.5 ps. The **15 ps** symmetric width misses the 100 ps target.
+
+Report this TC result separately from the T-20 CH analysis and end-to-end
+simulation. T-19 requires independent `SIM-MC` at the external RX pins,
+through the data and both clock pad networks to the capture flops, with
+both data polarities and both clock edges. Use waveforms representative of
+the claimed setup and retain the signed setup and hold brackets for each
+pairing. For T-20 analysis use their upper requirements as in DR-0021.
+The end-to-end shmoo already includes the receiver timing.
 
 ### L2: wire-bond loopback
 
@@ -114,7 +144,8 @@ as one; `no` = the setup cannot exercise it.
 | T-15, T-16 | RX-input skew | CH only (the channel adds it) | no direct observation | no |
 | T-17 | Clock duty cycle | yes | indirect (shmoo asymmetry) | report |
 | T-18 | Far-end eye | CH only | no (error count, not eye) | no |
-| T-19, T-20 | Capture aperture, sampling margin | yes | **yes: measured as the shmoo window** | report |
+| T-19 | RX-pin capture aperture | `SIM-MC` | `SIM-MC` with L1 pin waveforms | `SIM-MC` with L2 pin waveforms |
+| T-20 | Symmetric sampling margin | analysis and end-to-end simulation | report at the selected phase | report at the selected phase |
 | T-21 | Clock alignment | interface contract | whatever alignment hardware is on the seat; the DLL is a sibling | no |
 | T-22, T-23 | Pitch, area | yes (layout) | yes | yes |
 | T-24 | Pad + ESD capacitance | yes | yes | report (bond pad dominates) |

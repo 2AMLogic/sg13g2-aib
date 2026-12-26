@@ -539,6 +539,40 @@ class CharacterizationReportTests(unittest.TestCase):
             self.assertIn(supporting[0]["record"], partial)
             self.assertIn("| pass |", next(line for line in lines if line.startswith("| T-06 |")))
 
+    def test_t19_d_pin_observations_cannot_grade_rx_pin_aperture(self):
+        evidence = json.loads((REPO / "measurements/row-evidence.json").read_text())
+        record = "sim/mc/records/20261123T094302Z-t19/record.json"
+        legs = [entry for entry in evidence["rows"]["T-19"] if entry["record"] == record]
+        self.assertCountEqual([e["field"] for e in legs], ["result.max", "result.sigma_to_spec"])
+
+        # Exercise the D-pin legs alone, including a passing re-run on a current cell.
+        # Neither the historical exclusion nor an open manifest gap should be needed.
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            path = root / record
+            path.parent.mkdir(parents=True)
+            for peak, score in [(541.2365, 0.47), (120, 8)]:
+                with self.subTest(peak=peak, score=score):
+                    path.write_text(json.dumps({"result": {"max": peak, "sigma_to_spec": score}}))
+                    table, counts = row_table(root, [("T-19", "RX-pin aperture")],
+                                              {"T-19": legs}, set(), set())
+                    self.assertEqual(counts["not-yet-measured"], 1)
+                    self.assertIn(f"{peak} (supporting only)", table[-1])
+                    self.assertIn(f"{score} (supporting only)", table[-1])
+
+    def test_t19_current_mismatch_failure_takes_precedence_over_process_gap(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            mismatch = dict(record="mismatch.json", field="margin_ps", op=">=", value=0,
+                            corner="sf/1.080V/125C", scope="BOTH", basis="RX-pin mismatch margin (ps)")
+            for margin, expected in [(-1, "fail"), (0, "not-yet-measured")]:
+                with self.subTest(margin=margin):
+                    (root / mismatch["record"]).write_text(json.dumps({"margin_ps": margin}))
+                    table, counts = row_table(root, [("T-19", "RX-pin aperture")],
+                                              {"T-19": [mismatch]}, set(), {"T-19"})
+                    self.assertEqual(counts[expected], 1)
+                    self.assertEqual(table[-1].split("|")[6].strip(), expected)
+
     def test_supporting_only_citation_cannot_cover_manifest(self):
         def edit(root):
             p = root / "measurements/row-evidence.json"
