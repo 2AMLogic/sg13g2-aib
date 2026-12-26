@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_io_column import L1_CAP_L, L1_CAP_W, cmim_cap_ff, l1_cap_plan, l1_cap_tap, l1_plan  # noqa: E402
+from gen_io_column import L1_CAP_L, L1_CAP_W, l1_cap_plan, l1_cap_tap, l1_plan  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 STREAM = "layout/aib_io_column.gds"
@@ -510,11 +510,6 @@ def main(argv=None):
           tap_cuts.count() == SLOTS
           and sorted((p.bbox() for p in tap_cuts.each()), key=lambda b: (b.left, b.bottom)) == tap_boxes,
           f"{tap_cuts.count()} tap cuts")
-    metal4 = db.Region(column.begin_shapes_rec(ly.layer(50, 0)))
-    via3 = db.Region(column.begin_shapes_rec(ly.layer(49, 0)))
-    via4 = db.Region(column.begin_shapes_rec(ly.layer(66, 0)))
-    metal3 = db.Region(column.begin_shapes_rec(ly.layer(30, 0)))
-    islands = (metal1_top & mim).merged()
     check("aib_io_column: each cap_cmim's TopMetal1 island lies inside its plate (MIM.e) and encloses its Vmim cuts",
           (metal1_top.interacting(mim) - mim).is_empty()
           and (vmim.sized(round(0.42 / ly.dbu)) - metal1_top).is_empty() and vmim.inside(mim).count() == vmim.count())
