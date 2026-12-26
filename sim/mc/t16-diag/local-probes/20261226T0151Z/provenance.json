@@ -1,0 +1,49 @@
+{
+ "kind": "two local single-corner probes, nominal devices, no Monte Carlo: one ngspice -b each, via sim/mc/t16-diag/cand_screen.py (the one-candidate-one-corner form of the candidate screen). Not a grid and not a record.",
+ "taken_utc": "2026-12-26T01:51Z",
+ "host_rule": "a single corner may run locally (sim/README.md); the multi-corner screen is the fleet request request_t16_screen.json, which the fleet refused again the same hour (README, Fleet 2026-12-26)",
+ "design_commit_base": "origin/main 44d86a3",
+ "why": "the Champion on #609 (2026-12-25): design/aib_rx_data.spice changed since 86a7260 (1d53038, DR-0042, added the PMOS input pair) and the two T-16 records predate it; the nominal skew of the current netlist at the two missing corners had not been read",
+ "ngspice": "47",
+ "pdk_release_tag": "v0.3.0",
+ "bench": "sim/mc/tb_t16.cir with stage probes, design/ as it is (candidate 'base': no resize)",
+ "netlist_closure_sha256": {
+  "design/aib_rx_data.spice": "b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9",
+  "design/aib_rx_inv.spice": "8cd42264f8014ff28951be5fb52e9ed94fadb94b89fc99aba5291e6d6b8b90fe",
+  "design/aib_tx_data.spice": "667c53139825da4804873cab2f2038c4576063c466dfb9ce16c1a9a527bbf545",
+  "design/aib_pad_esd.spice": "415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f",
+  "sim/mc/tb_t16.cir": "9a46b2578a34fe831437a53a834ca89bdb7b5de2ddcaa423b632a64f13b22808",
+  "sim/mc/edge_lane.inc": "119eba1b57db8621a589d1fa26fe4364307e26fa9e47c9aa70f1eb7c17da6c87",
+  "spec/channel/channel_rc.cir": "260eaf4695050d0f3d3ddba448614de5e2bb2855d58dffff1d66a7c322ca33cd",
+  "sim/harness/channel_link.inc": "d1a5d0a04c6a95ec453266eb5a774cc6e79b0caef1a91bf3a3d88f34243690d1",
+  "sim/mc/t16-diag/stage_probe.py": "a354794fab8c6d5d5f6eb77497a023fc53fe60df960b87a25463bbc2ac3cf7c7"
+ },
+ "commands": [
+  "source sim/harness/env.sh && python3 -I sim/mc/t16-diag/cand_screen.py base ss 1.08 125 --json sim/mc/t16-diag/local-probes/20261226T0151Z/base_ss_1.08V_125C.json",
+  "source sim/harness/env.sh && python3 -I sim/mc/t16-diag/cand_screen.py base ss 1.08 27  --json sim/mc/t16-diag/local-probes/20261226T0151Z/base_ss_1.08V_27C.json"
+ ],
+ "readings": {
+  "base_ss_1.08V_125C": {
+   "candidate": "base",
+   "corner": "ss/1.08V/125C",
+   "kind": "local single-corner probe, nominal devices, no Monte Carlo",
+   "skew_ps": 3.89,
+   "fall_minus_rise_rx_pad_ps": 8.27,
+   "gp_fall": 92.31,
+   "gp_rise": 140.78,
+   "gn_fall": 104.89,
+   "gn_rise": 86.59
+  },
+  "base_ss_1.08V_27C": {
+   "candidate": "base",
+   "corner": "ss/1.08V/27C",
+   "kind": "local single-corner probe, nominal devices, no Monte Carlo",
+   "skew_ps": 4.57,
+   "fall_minus_rise_rx_pad_ps": 9.42,
+   "gp_fall": 89.71,
+   "gp_rise": 142.33,
+   "gn_fall": 103.14,
+   "gn_rise": 90.12
+  }
+ }
+}

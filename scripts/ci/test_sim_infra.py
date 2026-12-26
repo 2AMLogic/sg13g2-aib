@@ -772,6 +772,35 @@ class PerCornerNativeWindowTests(unittest.TestCase):
         self.assertIn("**2 of 45 corners miss the 7-sigma window**", text)
         self.assertIn("(sigma x 1.0383 at n = 1000), **2 of 45 corners miss**", text)
 
+    def test_t16_probe_table_uses_the_full_precision_historical_bound(self):
+        diag = REPO / "sim/mc/t16-diag"
+        probes = diag / "local-probes/20261226T0151Z"
+        stage_probes = diag / "local-probes/20261224T0950Z/stage_probes.json"
+        previous = json.loads(stage_probes.read_text())["corners"]
+        readme_rows = (diag / "README.md").read_text().splitlines()
+        report = self.report()
+        record = self.record_grade()
+        factor = record["per_corner_bound"]["sigma_upper_factor"]
+        limit = next(m["limits"]["max"] for m in report["measurements"] if m["name"] == self.MEAS)
+        corners = self.rollup(report)["by_corner"]
+
+        for temperature in (125, 27):
+            probe = json.loads((probes / f"base_ss_1.08V_{temperature}C.json").read_text())
+            corner = probe["corner"]
+            with self.subTest(corner=corner):
+                entry, = (item for item in corners
+                          if item["corner_id"].startswith("ss/vdd_arx=1.080_")
+                          and item["corner_id"].endswith(f"/{temperature}C"))
+                headroom = limit - entry["sigma_window"]["k"] * entry["stddev"] * factor
+                conditional = f'{headroom - abs(probe["skew_ps"]):+.2f}'.replace("-", "−")
+                recorded = f'{headroom - abs(entry["mean"]):+.2f}'.replace("-", "−")
+                expected = (
+                    f'| `{corner}` | {previous[corner]["skew_ps"]:+.2f} | **{probe["skew_ps"]:+.2f}** '
+                    f'| {entry["mean"]:+.2f} | {probe["fall_minus_rise_rx_pad_ps"]:+.2f} (unchanged) '
+                    f'| {headroom:.2f} | {conditional} (record: {recorded}) |'
+                )
+                self.assertTrue(expected in readme_rows, f"Missing README row: {expected}")
+
     def test_a_window_status_that_contradicts_its_margin_fails(self):
         report = self.report()
         flipped = 0
