@@ -9,9 +9,9 @@ stays as `sim/mc/records/20261208T151641Z-t16/` (MOS mismatch) and
 on sigma (DR-0037), -2.61 ps and -1.54 ps with the resistor sections on. The limits and the
 gate are not touched here.
 
-Everything below is read on `origin/main` at `fa9b566` with the bench, cells and channel of
-those records. The two Monte Carlo records' means and the nominal probes agree to 0.25 ps,
-so the mechanism is the same with and without the resistor sections.
+The stage and candidate tables below were read at `fa9b566` with the bench, cells and
+channel of those records. The two Monte Carlo records' means and those nominal probes
+agree to about 0.25 ps at the reported corners.
 
 ## What T-16 compares
 
@@ -70,7 +70,7 @@ MOS-only record's at that corner.
 3. **What it is not.** The receiver-loading difference is 0.1 to 0.2 ps (last column), so the
    #398 receive split does not set the misses; doubling either receiver's input devices moves
    the nominal skew by under 0.5 ps (`rxinv_2x`, `rxdata_in2x` below). The channel is the same
-   for both lanes and the nominal skew equals the MC mean, so mismatch does not move the mean.
+   for both lanes.
 
 ## Why the window is missed, in numbers
 
@@ -128,7 +128,7 @@ the recorded sigma):
   drops to about 10 ps on both edges and the falling edge is left to the 22 um NMOS leg
   alone, which at SS and FS is slower than the 54 um PMOS leg: the skew goes 13 to 37 ps
   positive. The fight the design has today is also what holds the rising edge back.
-- **The receivers are not a lever**: their input sizing moves the mean by under 0.5 ps.
+- **Receiver sizing shifts nominal skew by under 0.5 ps** in these probes.
 
 None of these is proposed as a design change. Each is one nominal reading per corner of a
 bench copy; what decides whether any path closes the row is the sigma it leaves at
@@ -168,29 +168,32 @@ later the same day with `--wait-for-capacity 600` and was refused through the wh
 (`batch_concurrency_cap`, then `batch_no_capacity`); it has not run, and the candidate table
 above is still the local sweep's.
 
-**Current netlist, 2026-12-26.** Everything above reads the netlist of `86a7260`. Since then
-one file of the T-16 closure changed: `1d53038` (#591, DR-0042) added the PMOS input pair
+**Current netlist, 2026-12-26.** The earlier tables use the netlist of `86a7260`. Since then
+one file of the T-16 closure changed. Commit `1d53038` (#591, DR-0042) added the PMOS input pair
 `XMpp`/`XMpn` to `design/aib_rx_data.spice` (sha256 `7863828c` -> `b73d51e4`; `aib_tx_data`,
 `aib_rx_inv`, the pad, `edge_lane.inc`, `tb_t16.cir` and the channel are byte-identical, and
 `gen_t16_diag.py --check` passes at `44d86a3`). The two T-16 records therefore predate the
-receiver the data lane now has, and the nominal skew of the current netlist at the two missing
-corners had not been read. Two single-corner probes of candidate `base` on the current tree
-([local-probes/20261226T0151Z/](local-probes/20261226T0151Z/), one `ngspice -b` each through
-`cand_screen.py`; not a grid, not a record):
+receiver the data lane now has. Two single-corner probes of candidate `base` on the current
+tree used the non-mismatch device sections, with one `ngspice -b` invocation per corner
+through `cand_screen.py`. [Probe data](local-probes/20261226T0151Z/)
 
-| Corner | Nominal skew, `86a7260` (table above) | Nominal skew, `44d86a3` | Record's MC mean | RX pad fall − rise | Bound margin at the record's sigma, nominal mean |
-|---|---:|---:|---:|---:|---:|
-| `ss/1.08V/125C` | +4.12 | **+3.89** | +3.89 | +8.27 (unchanged) | −2.23 ps (record: −2.22) |
-| `ss/1.08V/27C` | +4.80 | **+4.57** | +4.85 | +9.42 (unchanged) | −1.39 ps (record: −1.67) |
+All values are in ps. The zero-margin column gives the largest absolute skew allowed
+by the historical MOS-only record's one-sided sigma bound. The conditional DR-0037 margin
+subtracts the current absolute nominal skew from that headroom. Both calculations use the
+record's full-precision sample sigma and bound factor.
 
-The pair moves the mean by −0.23 ps at both corners and leaves the driver's fall-minus-rise
-at the RX pad where it was, as a receiver-only change should: the mechanism above is unchanged
-and the two SS corners still sit outside the window the recorded sigmas allow (|mean| ≤ 1.66
-and 3.18 ps for zero margin) by about what the records say. What this does **not** read is
-the sigma on the new receiver: the pair adds two 0.75 um / 0.25 um PMOS to every data lane's
-input, and only the Monte Carlo says whether that moves the 3.90 and 3.69 ps the margin is
-computed from. The screen's `m0` is the current netlist and gives that reading when it runs;
-until then the records' margins are the best available and are not the current baseline.
+| Corner | Nominal skew, `86a7260` (table above) | Nominal skew, `44d86a3` | Record's MC mean | RX pad fall − rise | Zero-margin absolute skew | Conditional margin (record margin) |
+|---|---:|---:|---:|---:|---:|---:|
+| `ss/1.08V/125C` | +4.12 | **+3.89** | +3.89 | +8.27 (unchanged) | 1.67 | −2.22 (record: −2.22) |
+| `ss/1.08V/27C` | +4.80 | **+4.57** | +4.85 | +9.42 (unchanged) | 3.18 | −1.39 (record: −1.67) |
+
+With the added pair, nominal skew shifts by −0.23 ps at both corners and the RX-pad
+fall-minus-rise agrees with the earlier probes at the displayed precision. At 125 °C the
+earlier +4.12 ps nominal skew already differed from the +3.8869 ps mismatch mean by about
+0.23 ps. The conditional margins would fall short at both corners if the new mismatch
+means equaled the new nominal skews and the historical sigma bounds still applied. Both
+the mismatch means and sigmas for the current receiver are pending the screen's `m0`
+Monte Carlo runs.
 
 **Fleet, 2026-12-26, 00:59 to 01:51 UTC.** `request_t16_screen.json` (1200 units, 12 shards,
 `--submit-only --wait-for-capacity 600`, `--check` and `--dry-run` clean first) was submitted
@@ -199,17 +202,25 @@ four times from `loom-crew-1` and launched nothing: every attempt exhausted its 
 the first and the fourth attempt printed a job id, `klt-sim-43f9346639a9` and
 `klt-sim-6c9cfc7727b4`; the second and third printed none. Nothing was simulated, no shard
 ran and no grid ran locally.
-The refusals' own figures: 64 + 544, 16 +
-224, 48 + 256, 96 + 128 vCPU (running + "in flight"), each with 64 vCPU of the in-flight
-figure "under 2 durable request(s) of finished job(s)" (2am#10251), so between −384 and 0 vCPU
-was left where the launch needs 32. `--list-jobs` read 1 to 6 instances running and 6 to 14
-launch reservations holding 192 to 448 vCPU throughout, the oldest 23 h; the instance cap
-never bound (1 to 6 of 50). Other jobs were admitted in the same windows, so this is the
-over-reserved budget of 2AMLogic/2am#10334 (evaluation holds counted against the bound,
-`loom:building`) and #10327 (undecided holds reported as admitted, `loom:building`), both
-open, not the idle fleet of #10289. `request_t16_mmattrib.json`, `request_t16_stages.json`
-and `request_t16_nomscreen.json` were not submitted: they add waiting launches to the same
-queue.
+
+The refusals reported 64 + 544, 16 + 224, 48 + 256 and 96 + 128 vCPU (running + "in flight"),
+each with 64 vCPU of the in-flight figure "under 2 durable request(s) of finished job(s)"
+(2am#10251). This left between −384 and 0 vCPU available against 32 needed per launch.
+`--list-jobs` read 1 to 6 instances running and 6 to 14 launch reservations holding 192 to
+448 vCPU throughout, the oldest 23 h. The instance count stayed below its cap of 50, and
+other jobs were admitted in the same windows.
+
+Undecided evaluation holds may have contributed to the exhausted budget. The combined
+"in flight" figures leave their share unresolved, and the admission investigation remained
+open at the end of the window. [2AMLogic/2am#10334](https://github.com/2AMLogic/2am/issues/10334)
+
+The reporting issue closed at 01:37:36 UTC after the reporting fix merged. The fix reports
+undecided holds separately and preserves the admission rules.
+[2AMLogic/2am#10327](https://github.com/2AMLogic/2am/issues/10327)
+[2AMLogic/2am#10342](https://github.com/2AMLogic/2am/pull/10342)
+
+`request_t16_mmattrib.json`, `request_t16_stages.json` and `request_t16_nomscreen.json`
+were not submitted.
 
 ## Options this leaves for the ruling
 
@@ -220,8 +231,9 @@ ruling", and the ruling is the operator's. The diagnosis narrows it to:
    the sigma (its 40 to 54 ps overlap is set by small devices with 2 to 5 mV Vt mismatch
    driving large gates); the attribution request says how large. A predriver that shortens
    the fight *and* keeps the output pair balanced (`nand_p1.5x` is 0.9 ps inside at
-   `ss/1.08V/27C` on the mean alone) closes the row only if the FF/SF sigma falls with it;
-   the screen request reads that directly. This is a `design/` change and binds the layout,
+   `ss/1.08V/27C` using the nominal skew and historical sigma) closes the row only if
+   the FF/SF sigma falls with it. The screen measures that directly. This is a `design/`
+   change and binds the layout,
    LVS, extraction and signoff records of the cell, so it is its own issue with its own
    45 x 1,000 record.
 2. **Compress the mean's corner spread** in the output pair (`XMp`, `XMn`, `XRsp`, `XRsn`),
