@@ -45,7 +45,7 @@
         "role": "testbench",
         "path": "verification/test_shift_redundancy.py",
         "passed": true,
-        "content_hash": "sha256:428bb5ab27a196ceba35a5ba14a44a4d0dbe7add2278737c3fb52af5f7d6157e"
+        "content_hash": "sha256:7b530b0adee80a18411b6dae5f2e3736826120da87537c31b7763379443065b0"
       },
       {
         "check": "command",

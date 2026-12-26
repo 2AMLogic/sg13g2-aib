@@ -29,12 +29,20 @@ passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner. T-15 and T-
 2026-12-08 re-run of the DR-0035 campaigns on the DR-0034 pad with the implemented TX on PAD
 (#518, DR-0037): the same benches, cells and seeds as the 2026-12-05 records, at 200 (T-15)
 and 1000 (T-16) draws per corner, with the 7-sigma window declared to `klt sim` at every
-corner. Their corner windows include MOS mismatch only. Resistor and diode mismatch remain
-unquantified. Their controls, an extra 1.5 pF at the degraded lane's receiver pad node, put
-every draw at every corner outside the limit. The records they supersede (2026-12-05 on this
-pad; the 2026-11 re-runs on the split cells and the antenna-diode pad, TX behind a second
-`XResd`) and the failing 2026-11-08 T-10 record stay committed as append-only evidence. All
-five tables say where the binding corner sits.
+corner. Their corner windows include MOS mismatch only; the poly-resistor mismatch is measured
+beside them in the #524 sections below, and diode mismatch remains unquantified (PDK v0.3.0
+has no per-instance diode mismatch model). Their controls, an extra 1.5 pF at the degraded
+lane's receiver pad node, put every draw at every corner outside the limit. The records they
+supersede (2026-12-05 on this pad; the 2026-11 re-runs on the split cells and the antenna-diode
+pad, TX behind a second `XResd`) and the failing 2026-11-08 T-10 record stay committed as
+append-only evidence. All five tables say where the binding corner sits.
+
+Each #524 section repeats one of the T-15 and T-16 campaigns with the PDK's poly-resistor
+mismatch sections selected beside the MOS ones, at the same bench, seed, draw count and
+window, so it stands beside the MOS-only campaign it repeats: that campaign's sigma and
+bounded margin are two further columns, and the paragraph above each table states how far the
+resistor sections moved the spread. None ran a control of its own; the bench's control is the
+one the MOS-only record beside it ran.
 
 ## T-10 receiver threshold -- `t10_offset_mv` (mV), limits +-60 mV
 
@@ -594,4 +602,126 @@ Record `records/20261208T151641Z-t16/`: 45 corners x 20 draws, 900 outside the l
 | ss/1.080V/-40C | 20 | 20 | -145.204 | 5.257 | -104.464 |
 | ss/1.080V/27C | 20 | 20 | -148.968 | 4.071 | -112.805 |
 | ss/1.080V/125C | 20 | 20 | -150.596 | 6.227 | -110.720 |
+
+## T-15 RX data-to-data skew (CH), MOS + poly-resistor mismatch (#524) -- `t15_skew_ps` (ps), limits +-60 ps
+
+Record `records/20261224T014451Z-t15-rmm/`: 45 corners x 200 draws, 0 outside the limits (0.0 %), pooled mean 2.185 ps, pooled sigma (n-1) 5.590 ps.
+**0 of 45 corners hold out-of-limit draws; the binding corner is `ss/1.080V/125C`** (holder of the margin-ranked worst draw).
+
+**0 of 45 corners miss the 7-sigma window**. The smallest sigma-window margin is +23.876 ps at `ss/1.080V/125C`.
+
+The windows above are point estimates. At a one-sided 95 % chi-square upper bound on each corner's sigma (sigma x 1.0904 at n = 200), **0 of 45 corners miss**; the smallest margin is +21.353 ps at `ss/1.080V/125C` (DR-0035 section 4; the gate DR-0037 proposes to bind).
+
+Both windows assume a Gaussian tail at 7 sigma from the corner's own draws, which at this draw count reach at most +-4.0 sigma. Per-corner Anderson-Darling A*^2 (mean and sigma estimated; 5 % critical value 0.752) rejects normality at **4 of 45 corners**. It cannot test the tail beyond the draws, so the window is an extrapolation, not a measured 7-sigma tail (DR-0035 section 4).
+
+Beside the MOS-only campaign `records/20261208T151641Z-t15/` (the same bench, seed, draws per corner and window): its pooled sigma (n-1) is 5.596 ps against 5.590 ps here, and its corner sigmas span 1.874 to 4.102 ps. The per-corner sigma ratio (this campaign over MOS only) spans 0.903 to 1.069. The bounded 7-sigma margin moves by -1.640 to +2.713 ps over the corners; its minimum is +21.353 ps here at `ss/1.080V/125C`, against +20.380 ps there at `ss/1.080V/125C`. Averaged over the corners, the difference of sample variances (this campaign minus MOS only) is -0.018 ps^2 (standard error 0.187 ps^2), which excludes at one-sided 95 % a mean added quadrature sigma above 0.539 ps.
+
+| Corner | Draws | Outside limits | Mean (ps) | Sigma (ps, n-1) | Worst draw (ps) | 7-sigma window margin (ps) | A*^2 | Sigma, MOS only (ps) | Bounded margin, MOS only (ps) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ss/1.080V/125C | 200 | 0 | 8.227 | 3.985 | 24.259 | +23.876 | 0.390 | 4.102 | +20.380 |
+| ss/1.080V/27C | 200 | 0 | 9.893 | 3.718 | 19.201 | +24.083 | 0.667 | 3.504 | +23.370 |
+| ss/1.200V/-40C | 200 | 0 | 9.047 | 2.930 | 18.022 | +30.443 | 0.570 | 2.850 | +29.225 |
+| ss/1.200V/27C | 200 | 0 | 10.183 | 2.872 | 17.632 | +29.713 | 0.383 | 2.857 | +28.079 |
+| ss/1.200V/125C | 200 | 0 | 9.185 | 3.190 | 17.571 | +28.483 | 0.135 | 3.147 | +26.564 |
+| ss/1.320V/125C | 200 | 0 | 10.602 | 2.400 | 17.218 | +32.599 | 0.371 | 2.433 | +30.850 |
+| ss/1.080V/-40C | 200 | 0 | 7.783 | 3.547 | 17.141 | +27.384 | 0.341 | 3.745 | +23.614 |
+| ss/1.320V/27C | 200 | 0 | 10.342 | 2.510 | 16.646 | +32.086 | 0.374 | 2.616 | +29.548 |
+| ff/1.080V/27C | 200 | 0 | -5.686 | 3.130 | -16.322 | +32.401 | 0.793 | 3.036 | +31.152 |
+| ff/1.080V/-40C | 200 | 0 | -7.167 | 2.995 | -16.169 | +31.865 | 0.482 | 3.166 | +28.779 |
+| fs/1.080V/125C | 200 | 0 | 3.724 | 3.305 | 14.119 | +33.145 | 0.284 | 3.314 | +31.004 |
+| tt/1.080V/27C | 200 | 0 | 3.104 | 3.508 | 13.329 | +32.343 | 0.290 | 3.579 | +29.532 |
+| ff/1.080V/125C | 200 | 0 | -4.752 | 3.301 | -13.187 | +32.141 | 0.490 | 3.241 | +30.646 |
+| ss/1.320V/-40C | 200 | 0 | 7.781 | 2.243 | 12.853 | +36.516 | 0.252 | 2.248 | +34.945 |
+| sf/1.080V/-40C | 200 | 0 | -2.419 | 3.642 | -12.813 | +32.086 | 0.340 | 3.496 | +30.975 |
+| fs/1.080V/27C | 200 | 0 | 5.143 | 2.953 | 12.545 | +34.189 | 0.564 | 2.863 | +32.867 |
+| ff/1.200V/-40C | 200 | 0 | -6.334 | 2.289 | -12.441 | +37.645 | 1.085 | 2.348 | +35.754 |
+| ff/1.200V/125C | 200 | 0 | -3.305 | 3.004 | -12.343 | +35.664 | 1.091 | 2.960 | +33.902 |
+| fs/1.080V/-40C | 200 | 0 | 4.908 | 2.890 | 12.064 | +34.862 | 0.285 | 3.046 | +31.824 |
+| fs/1.200V/125C | 200 | 0 | 3.912 | 2.947 | 11.548 | +35.461 | 0.596 | 2.919 | +33.833 |
+| sf/1.200V/-40C | 200 | 0 | -1.728 | 2.659 | -11.440 | +39.656 | 0.776 | 2.647 | +38.235 |
+| fs/1.200V/27C | 200 | 0 | 4.429 | 2.942 | 11.370 | +34.975 | 0.454 | 2.810 | +34.102 |
+| fs/1.320V/125C | 200 | 0 | 4.856 | 2.724 | 11.338 | +36.078 | 0.321 | 2.743 | +33.793 |
+| fs/1.320V/27C | 200 | 0 | 4.912 | 2.258 | 11.283 | +39.282 | 0.216 | 2.256 | +37.719 |
+| sf/1.080V/125C | 200 | 0 | -0.616 | 3.643 | -11.237 | +33.879 | 0.282 | 3.696 | +31.448 |
+| tt/1.200V/125C | 200 | 0 | 3.023 | 2.954 | 11.186 | +36.300 | 0.400 | 2.885 | +35.089 |
+| sf/1.200V/27C | 200 | 0 | 0.894 | 2.950 | 11.177 | +38.458 | 0.219 | 2.761 | +37.872 |
+| tt/1.080V/125C | 200 | 0 | 1.905 | 3.344 | 11.070 | +34.687 | 0.225 | 3.703 | +29.857 |
+| tt/1.200V/27C | 200 | 0 | 2.468 | 2.794 | 10.992 | +37.974 | 0.453 | 2.728 | +36.572 |
+| tt/1.320V/125C | 200 | 0 | 4.125 | 2.640 | 10.952 | +37.396 | 0.135 | 2.616 | +35.821 |
+| ff/1.200V/27C | 200 | 0 | -5.053 | 2.410 | -10.871 | +38.076 | 0.602 | 2.454 | +36.372 |
+| fs/1.200V/-40C | 200 | 0 | 3.662 | 2.486 | 10.842 | +38.932 | 0.468 | 2.564 | +36.850 |
+| sf/1.200V/125C | 200 | 0 | 1.867 | 3.158 | 10.692 | +36.030 | 0.490 | 3.197 | +33.763 |
+| tt/1.080V/-40C | 200 | 0 | 2.207 | 3.401 | 10.354 | +33.984 | 0.479 | 3.324 | +32.367 |
+| sf/1.080V/27C | 200 | 0 | -0.163 | 3.534 | -10.202 | +35.101 | 0.255 | 3.547 | +32.822 |
+| tt/1.320V/27C | 200 | 0 | 2.672 | 2.408 | 9.430 | +40.470 | 0.536 | 2.401 | +38.979 |
+| fs/1.320V/-40C | 200 | 0 | 3.399 | 1.972 | 9.074 | +42.798 | 0.322 | 1.874 | +42.276 |
+| ff/1.320V/-40C | 200 | 0 | -4.130 | 1.998 | -8.798 | +41.886 | 0.448 | 1.969 | +40.803 |
+| tt/1.200V/-40C | 200 | 0 | 1.179 | 2.623 | 8.741 | +40.461 | 0.676 | 2.730 | +37.853 |
+| sf/1.320V/-40C | 200 | 0 | -3.354 | 2.065 | -8.610 | +42.193 | 0.229 | 1.933 | +41.780 |
+| ff/1.320V/27C | 200 | 0 | -2.980 | 2.039 | -8.514 | +42.747 | 0.244 | 2.043 | +41.491 |
+| sf/1.320V/125C | 200 | 0 | 2.392 | 2.353 | 7.794 | +41.140 | 0.589 | 2.344 | +39.843 |
+| ff/1.320V/125C | 200 | 0 | -1.865 | 2.437 | -7.623 | +41.077 | 0.633 | 2.443 | +39.612 |
+| tt/1.320V/-40C | 200 | 0 | 0.263 | 1.982 | 6.355 | +45.866 | 0.533 | 2.013 | +44.390 |
+| sf/1.320V/27C | 200 | 0 | -0.205 | 2.268 | 5.717 | +43.921 | 0.283 | 2.247 | +42.525 |
+
+## T-16 RX data-to-clock skew (CH), MOS + poly-resistor mismatch (#524) -- `t16_dev_from_half_ui_ps` (ps), limits +-30 ps
+
+Record `records/20261224T060329Z-t16-rmm/`: 45 corners x 1000 draws, 0 outside the limits (0.0 %), pooled mean 1.081 ps, pooled sigma (n-1) 3.633 ps.
+**0 of 45 corners hold out-of-limit draws; the binding corner is `ss/1.080V/125C`** (holder of the margin-ranked worst draw).
+
+**2 of 45 corners miss the 7-sigma window**. The smallest sigma-window margin is -1.555 ps at `ss/1.080V/125C`.
+
+The windows above are point estimates. At a one-sided 95 % chi-square upper bound on each corner's sigma (sigma x 1.0383 at n = 1000), **2 of 45 corners miss**; the smallest margin is -2.614 ps at `ss/1.080V/125C` (DR-0035 section 4; the gate DR-0037 proposes to bind).
+
+Both windows assume a Gaussian tail at 7 sigma from the corner's own draws, which at this draw count reach at most +-4.5 sigma. Per-corner Anderson-Darling A*^2 (mean and sigma estimated; 5 % critical value 0.752) rejects normality at **2 of 45 corners**. It cannot test the tail beyond the draws, so the window is an extrapolation, not a measured 7-sigma tail (DR-0035 section 4).
+
+Beside the MOS-only campaign `records/20261208T151641Z-t16/` (the same bench, seed, draws per corner and window): its pooled sigma (n-1) is 3.643 ps against 3.633 ps here, and its corner sigmas span 1.764 to 3.898 ps. The per-corner sigma ratio (this campaign over MOS only) spans 0.961 to 1.046. The bounded 7-sigma margin moves by -1.139 to +1.015 ps over the corners; its minimum is -2.614 ps here at `ss/1.080V/125C`, against -2.222 ps there at `ss/1.080V/125C`. Averaged over the corners, the difference of sample variances (this campaign minus MOS only) is -0.030 ps^2 (standard error 0.082 ps^2), which excludes at one-sided 95 % a mean added quadrature sigma above 0.325 ps.
+
+| Corner | Draws | Outside limits | Mean (ps) | Sigma (ps, n-1) | Worst draw (ps) | 7-sigma window margin (ps) | A*^2 | Sigma, MOS only (ps) | Bounded margin, MOS only (ps) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ss/1.080V/125C | 1000 | 0 | 3.910 | 3.949 | 16.369 | -1.555 | 0.321 | 3.898 | -2.222 |
+| ss/1.080V/27C | 1000 | 0 | 4.762 | 3.684 | 15.785 | -0.548 | 0.434 | 3.690 | -1.670 |
+| ss/1.080V/-40C | 1000 | 0 | 3.628 | 3.428 | 14.587 | +2.376 | 0.231 | 3.566 | +0.442 |
+| ss/1.200V/-40C | 1000 | 0 | 4.388 | 2.778 | 14.026 | +6.168 | 0.155 | 2.718 | +5.845 |
+| ss/1.200V/125C | 1000 | 0 | 4.473 | 2.981 | 13.987 | +4.657 | 0.458 | 2.964 | +4.044 |
+| sf/1.080V/125C | 1000 | 0 | -0.021 | 3.628 | -13.645 | +4.581 | 0.539 | 3.558 | +4.125 |
+| fs/1.080V/-40C | 1000 | 0 | 2.359 | 2.995 | 13.596 | +6.678 | 0.638 | 2.884 | +6.575 |
+| ff/1.080V/27C | 1000 | 0 | -2.312 | 3.107 | -13.547 | +5.939 | 0.305 | 3.209 | +4.324 |
+| ff/1.080V/125C | 1000 | 0 | -1.975 | 3.459 | -13.514 | +3.812 | 0.245 | 3.492 | +2.735 |
+| ss/1.320V/125C | 1000 | 0 | 4.892 | 2.786 | 13.460 | +5.606 | 0.309 | 2.796 | +4.773 |
+| sf/1.200V/125C | 1000 | 0 | 0.945 | 3.244 | 13.403 | +6.345 | 0.397 | 3.284 | +5.251 |
+| ff/1.080V/-40C | 1000 | 0 | -2.996 | 3.123 | -13.137 | +5.145 | 0.211 | 3.174 | +3.840 |
+| tt/1.080V/125C | 1000 | 0 | 1.243 | 3.681 | 12.880 | +2.988 | 0.202 | 3.520 | +3.140 |
+| fs/1.080V/27C | 1000 | 0 | 2.711 | 3.044 | 12.731 | +5.981 | 0.480 | 3.070 | +4.888 |
+| ff/1.200V/27C | 1000 | 0 | -2.295 | 2.419 | -12.706 | +10.774 | 0.441 | 2.445 | +9.866 |
+| ss/1.200V/27C | 1000 | 0 | 5.125 | 2.802 | 12.676 | +5.264 | 0.264 | 2.850 | +4.146 |
+| fs/1.080V/125C | 1000 | 0 | 1.832 | 3.224 | 12.506 | +5.598 | 0.234 | 3.226 | +4.678 |
+| tt/1.080V/27C | 1000 | 0 | 1.188 | 3.372 | 12.445 | +5.207 | 0.231 | 3.261 | +5.025 |
+| ss/1.320V/27C | 1000 | 0 | 4.720 | 2.547 | 11.957 | +7.454 | 0.231 | 2.597 | +6.364 |
+| ff/1.200V/-40C | 1000 | 0 | -3.090 | 2.052 | -11.547 | +12.547 | 0.312 | 2.098 | +11.678 |
+| ff/1.320V/125C | 1000 | 0 | -1.050 | 2.251 | -11.254 | +13.193 | 0.282 | 2.303 | +12.283 |
+| fs/1.200V/27C | 1000 | 0 | 2.242 | 2.606 | 11.197 | +9.516 | 0.312 | 2.670 | +8.402 |
+| sf/1.080V/27C | 1000 | 0 | -0.102 | 3.543 | -11.171 | +5.096 | 0.293 | 3.551 | +4.100 |
+| fs/1.200V/-40C | 1000 | 0 | 1.585 | 2.568 | 11.016 | +10.443 | 0.280 | 2.610 | +9.520 |
+| tt/1.200V/125C | 1000 | 0 | 1.372 | 2.969 | 10.980 | +7.843 | 0.429 | 3.058 | +6.296 |
+| tt/1.080V/-40C | 1000 | 0 | 0.854 | 3.281 | 10.886 | +6.181 | 0.192 | 3.319 | +5.176 |
+| ff/1.200V/125C | 1000 | 0 | -1.584 | 2.833 | -10.868 | +8.587 | 0.198 | 2.857 | +7.705 |
+| sf/1.200V/-40C | 1000 | 0 | -0.673 | 2.822 | -10.787 | +9.570 | 0.467 | 2.815 | +8.836 |
+| fs/1.200V/125C | 1000 | 0 | 1.967 | 2.955 | 10.757 | +7.351 | 0.228 | 3.011 | +6.168 |
+| fs/1.320V/125C | 1000 | 0 | 2.615 | 2.584 | 10.741 | +9.299 | 0.592 | 2.544 | +8.866 |
+| ss/1.320V/-40C | 1000 | 0 | 3.401 | 2.268 | 10.611 | +10.722 | 0.246 | 2.246 | +10.303 |
+| tt/1.320V/125C | 1000 | 0 | 1.862 | 2.647 | 10.488 | +9.609 | 0.218 | 2.688 | +8.446 |
+| sf/1.080V/-40C | 1000 | 0 | -0.956 | 3.496 | -10.392 | +4.575 | 0.456 | 3.485 | +3.729 |
+| sf/1.200V/27C | 1000 | 0 | 0.412 | 2.998 | 10.290 | +8.599 | 0.313 | 2.944 | +8.218 |
+| fs/1.320V/27C | 1000 | 0 | 2.629 | 2.122 | 9.653 | +12.519 | 0.468 | 2.190 | +11.532 |
+| tt/1.200V/27C | 1000 | 0 | 1.186 | 2.775 | -9.230 | +9.389 | 0.341 | 2.818 | +8.394 |
+| sf/1.320V/125C | 1000 | 0 | 1.118 | 2.674 | 9.112 | +10.167 | 0.305 | 2.634 | +9.766 |
+| tt/1.320V/27C | 1000 | 0 | 1.229 | 2.157 | 9.028 | +13.672 | 0.349 | 2.111 | +13.415 |
+| sf/1.320V/27C | 1000 | 0 | -0.313 | 2.113 | -8.164 | +14.899 | 0.401 | 2.139 | +14.243 |
+| fs/1.320V/-40C | 1000 | 0 | 1.884 | 1.787 | 8.043 | +15.606 | 0.741 | 1.764 | +15.282 |
+| tt/1.200V/-40C | 1000 | 0 | 0.192 | 2.670 | 7.971 | +11.120 | 0.985 | 2.682 | +10.291 |
+| ff/1.320V/-40C | 1000 | 0 | -2.055 | 1.746 | -7.778 | +15.724 | 0.460 | 1.770 | +15.010 |
+| sf/1.320V/-40C | 1000 | 0 | -1.382 | 1.954 | -7.379 | +14.941 | 0.500 | 2.001 | +14.126 |
+| ff/1.320V/27C | 1000 | 0 | -1.498 | 1.912 | -7.274 | +15.120 | 0.563 | 1.871 | +14.901 |
+| tt/1.320V/-40C | 1000 | 0 | 0.213 | 1.957 | 7.197 | +16.084 | 0.793 | 1.893 | +16.069 |
 

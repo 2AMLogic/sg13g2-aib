@@ -197,7 +197,7 @@ DC_RUNNER="${SIM_DIR}/dc-static/run_dc_static.sh"
 dc_dry() { "${DC_RUNNER}" "$1" --dry-run; }
 # shellcheck disable=SC2317  # invoked indirectly, through want() below
 dc_dry_quiet() { dc_dry "$1" >/dev/null; }
-for kind in nominal 2kv esd-diode; do
+for kind in nominal esd-diode; do
   want "the ${kind} kind resolves a configuration" dc_dry_quiet "${kind}"
 done
 # shellcheck disable=SC2317  # invoked indirectly, through want() below

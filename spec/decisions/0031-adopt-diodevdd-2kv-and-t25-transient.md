@@ -66,7 +66,7 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      which still carries the 4.5 µm antenna diode and is **not regenerated** here; the adopted
      device's well footprint (`sub_A = 224.96 µm²`) is far larger than the active it replaces,
      so any growth moves T-22 to its 80 µm fallback and T-23 toward its ≤ 14400 µm² fallback.
-     No T-22/T-23 reading is claimed for the promoted cell until #435 redraws it. The cell is
+     The December 21 redraw below supplies the promoted cell’s T-22/T-23 readings. The cell is
      intended to stay in the 55 µm class. The 80 µm fallback falls outside the
      55 µm AIB microbump pitch class. Cell abutment and bump pitch will need separate
      dimensions on the redraw. The Context section records the T-06 and T-08
@@ -77,13 +77,26 @@ and [screen circuit](../../sim/channel-eye/records/20261118T212634Z-t16sz-screen
      0, VDDIO/2 and VDDIO; `ff/1.080V/125C` at full bias binds) in
      `sim/dc-static/records/20261203T200536Z/`. The 44.20 fF difference is the budget for loads omitted from the data RX schematic.
      Each clock RX pin drives a different input and needs its own bias and PVT sweep.
-     For scale, `layout/gen_io_column.py` draws a 43.0 × 43.2 µm landing.
-     The nominal M3 area coefficient in the v0.3.0 PDK's
-     `ihp-sg13g2-extract.tech` is 11.994 aF/µm². Over bare substrate the
-     bottom plate alone contributes about 22.3 fF by area. With q314's estimated
-     26–34 fF secondary-clamp increment, the sum is about 104–112 fF before
-     fringe, routing and package contributions. This estimate assumes the old
-     landing dimensions. The redrawn cell needs extraction at the receiver pin. The 110.89 fF in
+     For scale, the preceding stream had a 43.0 × 43.2 µm landing (about 22.3 fF by
+     area, the figure behind the first-order sum below). The redrawn landing's
+     bottom plate is Metal3 (30/0), drawn 32.7 × 33.2 µm (1085.64 µm²) with a
+     Metal4 (50/0) plate of the same footprint above it
+     (`layout/gen_io_column.py`, `PAD_PLATE`). Stream `bcaa6882…` keeps that
+     footprint and draws Metal5, TopMetal1 and TopMetal2 at 35.2 × 35.2 µm
+     (1239.04 µm², `PAD_UPPER`), so 153.4 µm² of Metal5 overhangs the bottom
+     plate (EE-key F5, 2026-12-21).
+     The nominal area coefficients in the v0.3.0 PDK's
+     `ihp-sg13g2-extract.tech` are 11.994 aF/µm² for Metal3 and 7.136 aF/µm²
+     for Metal5. Taking both over bare substrate, the Metal3 plate contributes
+     about 13.0 fF and the Metal5 overhang about 1.1 fF, about 14.1 fF by area
+     (the preceding landing: 22.3 fF). With q314's estimated
+     26–34 fF secondary-clamp increment, the redrawn first-order sum is about
+     96–104 fF (about 100.7 fF at the 108.9 fF point; the preceding landing gave
+     104–112 fF) before fringe, routing and package contributions. It is not a
+     measurement. The first-order sum lands just over the 100 fF limit, so it
+     gives no support for a T-24 pass, and the row stays `not-yet-measured`
+     until extraction. The old-landing sum does not apply to the redraw.
+     The redrawn cell needs extraction at the receiver pin. The 110.89 fF in
      `20261123T211634Z` included a tristated TX at the same pad; DR-0018's 108.92 fF
      predates the #398 receiver. T-12 defines 100 fF as the **total** far-end load (RX, pad
      and ESD). A 200 fF allowance would need an independent timing justification and a
@@ -285,10 +298,10 @@ T-24 and T-16 rechecks to the next increment. Its data RX schematic capacitance 
 
 ## Effects on other work
 
-- For #523, align the LVS reference with the extractor's physical device and
-  verify PAD, VDDIO and VSS on the shipped PDK `diodevdd_2kv` as a positive
-  control. Then rerun all four per-cell requests and the signoff column on the
-  redrawn GDS. The current device counts and reproduction commands are in the
+- For #523, the shipped PDK `diodevdd_2kv` passes the positive control on the PDK
+  runset with PAD, VDDIO and VSS paired by name (see "Item `4.analog`, LVS leg"
+  below). The redraw and the four per-cell and signoff column reruns remain open.
+  The current device counts and reproduction commands are in the
   [LVS record](../../layout/lvs/README.md#dr-0031-per-cell-comparisons).
 - The #435 channel-eye, clock-path and RX skew mismatch records are listed below.
 - `design/aib_pad_esd_2kv.spice` stays as committed (evidence for DR-0018); its stale
@@ -340,6 +353,64 @@ record or result was edited.
   test, the 45-corner T-24 DC request and the T-25 transient. Item 9 records
   whether the benches ran. Item 5 records the T-25 failure.
 
+## Item `4.analog`, LVS leg (#523, 2026-12-08)
+
+The leg this record's "Effects on other work" names was measured on `main` at
+`6967112` with klt 0.9.0. No bound, record or result above is edited.
+
+- **The mechanism is not a reference/extractor disagreement about PAD, VDDIO and
+  VSS.** klt's curated `sg13g2` deck recognises no ESD device by design
+  (klayout-tools#3858; operator ruling klayout-tools#2864 routes ESD layouts to
+  the PDK's own runset, `klt lvs` engine `klayout-runset`), so `device_count: 0`
+  on the PDK's own cell is a coverage limit the deck warns about itself. That
+  engine also refuses the aligned card (`'D' element must have two nodes`, exit
+  1). There is nothing to align on it.
+- **Positive control, passing on the PDK runset.** `layout/lvs/pdk_diodevdd_2kv`
+  is one instance of the shipped `diodevdd_2kv` cell against the design's own
+  `XDp1` card in the PDK's LVS dialect (`DDp1 VDDIO PAD VSS diodevdd_2kv m=1`,
+  one three-terminal device, B E C). The runset extracts one device and pairs
+  PAD, VDDIO and VSS each with its own name
+  (`pdk_diodevdd_2kv.report.json`: `match`, 1 / 1 / 3 / 3 devices, nets, pins).
+  The reports record counts and net correspondence only: `extracted_netlist`
+  and `device_parameter_coverage` are `null`, so the device's terminal order
+  is not recorded, and `null` there means the JSON omits the coverage detail. The runset
+  does check `m`: the EE key changed only the card's `m=1` to `m=2` and klt 0.9.0 went from
+  `match` to `mismatch` on the committed GDS (reviewer reproduction, not committed). The
+  card's `m` is the design multiplier, equal to the extracted area only at the shipped cell's
+  `m=1`.
+  **klt 0.9.0 treats all three pin names as hints in this isolated `klayout-runset` compare.**
+  The control has one device and no other connectivity, so klt reports `match` for any
+  assignment of PAD, VDDIO and VSS to B, E and C. The B/E swap (`PAD VDDIO VSS`), the B/C swap
+  (`VSS PAD VDDIO`) and pairwise datatype-25 text exchanges returned `match` with crossed pairs
+  in `net_correspondence` (Judge reproduction at `7827c4e`, v0.3.0 deck, KLayout 0.30.12).
+  The native PDK deck in default strict-port mode reported both port mismatches on a PAD/VSS
+  label exchange (uncommitted EE-key reproduction). The committed seeded PAD/VSS exchange in
+  the card returns `match` in klt 0.9.0. The control passes only when all three expected pairs
+  appear in the correspondence, which `layout/lvs/check_pdk_control.py` asserts in CI on both
+  reports. The positive
+  wiring, read from the positive run's KLayout LVS database with `device.net_for_terminal`, is
+  C=VSS, B=VDDIO, E=PAD on layout and reference; that says nothing about the electrical
+  interchangeability of the junctions. The seeded defect is reference-side; the compare is
+  symmetric in which side carries the exchange; the layout-label exchanges above were run by
+  reviewers but none is committed, so only the reference-side swap has a committed report
+  (the December 21 redraw below adds a committed layout-side control). The report records KLayout 0.30.14 (`provenance.klayout_version`, the Python
+  module) and 0.30.12 (`environment.klayout_binary` `/usr/bin/klayout`, `engine_version`,
+  `provenance.runset.klayout_application_version`): the extraction ran on the 0.30.12 binary.
+- **Grade, re-read from these reports.** `4.analog` stays `unmet` / `check_failed`.
+  Its citation is unchanged (`aib_io_column.report.json`, `mismatch`), and the
+  four per-cell compares still mismatch on the committed GDS, which draws both
+  pad diodes as `dpantenna` (52 / 54, 138 / 140, 84 / 88, 276 / 280 devices,
+  drawn / reference). The criterion is not relaxed.
+- **Open, on #523.** (1) The redraw replaces `Dp1` on `PAD` (4.5 × 4.5 µm) and
+  `Dp2` on `PADI` (2 × 2 µm) with one 13.06 × 37.05 µm `diodevdd_2kv` at
+  each site, following DR-0034. The unit needs a new floorplan, and T-22,
+  T-23 and T-24 are read on the redrawn cell (Decision 2). (2) The
+  four cell requests and the column move to the PDK runset, their references to
+  the PDK dialect and the stream's pin labels to datatype 25, which is what that
+  runset reads; one stream change, with DRC, ERC, `stats/`, the item 2
+  attestation and the `klt pex` records re-run with it. (3) `4.analog` is
+  re-graded on the redrawn stream's column report.
+
 ## Evidence review (2026-12-12) — promoted-pad channel, clock and skew
 
 The report closures identify the two revisions of `design/aib_pad_esd.spice` by
@@ -389,3 +460,39 @@ and off-typical process statistics (declared under #542 and tracked in #558).
 [DR-0038](0038-t15-item6-coverage-disposition.md) sets out the coverage of the
 four-lane and typical-mean runs. [DR-0039](0039-t15-item6-statistical-questions-routed-to-operator.md)
 records the limits of the pinned PDK statistics.
+
+## Layout evidence after the redraw (2026-12-21, #523)
+
+The drawn TX and RX units each contain two PDK `diodevdd_2kv` cells with
+the native three-terminal wiring. The opening measures 30 × 30 µm. The
+unit measures 55 × 100 µm and the abutted clock pair spans 110 µm. T-22
+meets 55 µm and T-23 meets 5500 µm², both at the target limit. These readings
+bind stream `bcaa6882…`. The 48 candidate bond openings are offset in their
+mirrored cells. Their center spacings alternate between 64 and 46 µm
+(24 and 23 intervals respectively). The minimum edge clearance is 16 µm. [Measured dimensions](../../layout/stats/t22-t23.json)
+
+All four per-cell LVS comparisons match. In the 48-unit column the PDK runset
+matches 879 devices (including all 96 pad diodes), 455 nets and 101 named
+pins. The clamp-gate and PAD/VSS label-swap controls both mismatch. The
+0.10.9 LVS producer independently counts all 96 native diode cards in the
+reference source. Re-grading with the pinned klt 0.10.0 gives **4.analog met**
+and **11.analog met**.
+
+### Pad stack and bonding
+
+Each 35.2 × 35.2 µm TopMetal2 plate carries dfpad recognition and encloses
+Passiv by 2.60 µm. Four perimeter rows connect the plate through 48 TopVia2
+cuts outside the opening. The maximum deck reports zero Slt.c.TM2, Pad.kR
+and Pad.gR markers. The modular Passiv, TopVia2, TopMetal2 and Pad tables
+reported zero markers on the test-ring copy. [Foundry pad stack check](../../layout/README.md#foundry-pad-stack-check)
+
+The 30 × 30 µm opening seats both promoted diodes in the cell and is
+smaller than the sibling I/O ring's 50 × 50 µm fallback. DR-0009 records
+the geometry and the open shuttle assembly limits.
+[Shuttle bonding geometry](0009-test-configuration-and-loopbacks.md#shuttle-bonding-geometry)
+
+The T-24 limit is 100 fF. The curated
+PEX deck omits the physical ESD devices, so the redraw has no total-pin
+capacitance reading. [LVS results](../../layout/lvs/README.md) ·
+[Signoff record](../../signoff/block-manifest.signoff.json) ·
+[PEX evidence](../../layout/pex/README.md)

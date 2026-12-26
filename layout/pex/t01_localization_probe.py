@@ -15,9 +15,10 @@ Each case uses the campaign's klt version and archived `request_link_channel_eye
 to the one corner and the local backend exactly as `run_pex.sh probe` narrows it, on a staged copy
 of the archived `tb_link_channel_eye.cir` whose one `.include` points at the staged DUT. By default
 it loads the four extracted decks from `replay/20261213T064802Z/`. With `--reextract` it generates
-them from the GDS using the archived extraction arguments. Both paths verify the GDS and all four
-decks against the campaign's `layout_sha256` and `netlist_sha256` pins. Each case measures the sample count
-at each phase and requires 127 per phase and 2,540 overall. The wire capacitor
+them from the archived GDS using the campaign's extraction arguments. Both paths read the GDS
+from the campaign's Git revision and verify it and all four decks against the campaign's
+`layout_sha256` and `netlist_sha256` pins. Each case measures the sample count at each phase
+and requires 127 per phase and 2,540 overall. The wire capacitor
 values the schematic cases add are read from the extracted netlist's own `C_7` / `C_8` cards.
 
 It is a diagnostic for reading layout/pex/README.md and DR-0041, not a record: one corner, local
@@ -49,7 +50,8 @@ import gen_channel_eye as ce  # noqa: E402
 RECORD = HERE / "records" / "20261213T064802Z"      # the link-leg delta campaign
 REPLAY = HERE / "replay" / RECORD.name
 REQUEST = RECORD / "request_link_channel_eye.json"
-LAYOUT = HERE.parent / "aib_io_column.gds"
+LAYOUT = "layout/aib_io_column.gds"
+CAMPAIGN_REV = "0be25a769457e1f81ac77f64a2233303d1a38652"
 CELLS = ("aib_io_tx", "aib_io_rx", "aib_io_tx_clk", "aib_io_rx_clk")
 RX = "aib_io_rx"
 CORNER = dict(process="ss", supply_v=1.08, temperature_c=-40)   # the campaign's failing corner
@@ -169,21 +171,29 @@ def select_cases(table: dict, names) -> dict:
 
 
 # --- what runs -------------------------------------------------------------------
-def verify_layout(record: dict) -> None:
+def archived_layout(record: dict) -> bytes:
+    """Load the original stream, even after the live layout has been redrawn."""
+    try:
+        stream = subprocess.run(["git", "show", f"{CAMPAIGN_REV}:{LAYOUT}"], cwd=ROOT,
+                                capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SystemExit(f"t01_localization_probe: cannot read {LAYOUT} at {CAMPAIGN_REV}; "
+                         "replay requires a Git checkout with the campaign revision") from exc
     want_layout = record["layout_sha256"]
-    got_layout = hashlib.sha256(LAYOUT.read_bytes()).hexdigest()
+    got_layout = hashlib.sha256(stream).hexdigest()
     if got_layout != want_layout:
-        raise SystemExit(f"t01_localization_probe: layout/aib_io_column.gds is {got_layout[:8]}..., not the "
-                         f"stream the campaign extracted ({want_layout[:8]}...)")
+        raise SystemExit(f"t01_localization_probe: {LAYOUT} at {CAMPAIGN_REV} hashes to {got_layout}, "
+                         f"expected {want_layout}")
+    return stream
 
 
-def extract(work: Path, klt: list, ex: dict) -> None:
+def extract(work: Path, layout: Path, klt: list, ex: dict) -> None:
     """Regenerate the four decks in work using the campaign's extraction arguments."""
     labels = [x for role, (layer, dtype) in ex["label_layers"].items()
               for x in ("--label-layer", f"{role}={layer}/{dtype}")]
     for top in sorted(ex["tops"]):
         out = work / f"{top}.spice"
-        run = subprocess.run(klt + ["pex", str(LAYOUT), "--deck", ex["deck"], "--pdk", ex["pdk"],
+        run = subprocess.run(klt + ["pex", str(layout), "--deck", ex["deck"], "--pdk", ex["pdk"],
                                     "--top", top, "--pins", ",".join(ex["tops"][top]["pins"]),
                                     "--tie-declared-pins", "--rename-declared-pins", *labels,
                                     "--extract-only", "--outdir", str(work / "klt"), "-o", str(out)],
@@ -283,7 +293,7 @@ def run(args) -> int:
               file=sys.stderr)
         return 2
     record = json.loads((RECORD / "record.json").read_text())
-    verify_layout(record)
+    stream = archived_layout(record)
     report = json.loads((RECORD / "channel_eye.pex.report.json").read_text())
     klayout_version = report["provenance"]["klayout_version"]
     klt = ["uvx", "--from", f"klayout-tools=={record['klt_version']}",
@@ -293,7 +303,9 @@ def run(args) -> int:
         work = Path(tmp)
         directory = REPLAY
         if args.reextract:
-            extract(work, klt, json.loads((RECORD / "extraction.json").read_text()))
+            layout = work / Path(LAYOUT).name
+            layout.write_bytes(stream)
+            extract(work, layout, klt, json.loads((RECORD / "extraction.json").read_text()))
             directory = work
         texts = verified_netlists(directory, record)
         table = select_cases(cases(dut, extracted_block(texts[RX], RX)), args.case)
@@ -392,6 +404,13 @@ def selftest() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         staged = json.loads((stage(Path(tmp), dut) / "request.json").read_text())
         record = json.loads((RECORD / "record.json").read_text())
+        archived_layout(record)
+        try:
+            archived_layout({**record, "layout_sha256": "0" * 64})
+        except SystemExit as exc:
+            assert CAMPAIGN_REV in str(exc) and "hashes to" in str(exc)
+        else:
+            raise AssertionError("accepted a stream that differs from the link campaign")
         decks = verified_netlists(REPLAY, record)
         for top, deck in decks.items():
             (Path(tmp) / f"{top}.spice").write_text(deck)

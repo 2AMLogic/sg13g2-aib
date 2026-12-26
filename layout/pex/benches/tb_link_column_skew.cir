@@ -3,10 +3,12 @@
 * covered). Each TX is the drawn aib_io_tx and each RX the drawn aib_io_rx, the clk | clkb
 * pair the drawn aib_io_tx_clk / aib_io_rx_clk, in the slot order layout/gen_io_column.py
 * draws (D0..D10, CLK|CLKB, D11..D19, SP0, SP1; benches/column_plan.json, measured on the
-* stream). Between adjacent slots' rail pins sits the drawn Metal3 strip at the deck's own
-* sheet resistance, 2.5613 ohm per slot: composed here, because no extraction of the
-* assembled column yields a usable rail under the pin (layout/pex/README.md, "The T-15
-* column-skew bench"). Every wire crosses the declared channel (ch_device_load = 1, as
+* stream). Between adjacent slots' rail pins sits the drawn rail, VDDIO 0.0486 and VSS 0.0486 ohm per slot:
+* the Metal3 strip in parallel with the TopMetal1 power strap over it
+* (layout/gen_io_column.py, power_strap; #609), each at the deck's own sheet resistance,
+* composed here because no extraction of the assembled column yields a usable rail under
+* the pin (layout/pex/README.md, "The T-15 column-skew bench"). Every wire crosses the
+* declared channel (ch_device_load = 1, as
 * sim/mc's single-edge benches) to its receiver pad, with 5 fF on each receiver output, and
 * switches at 2 ns with a 100 ps ramp between ground and the supply. The request's steps
 * set where the rails are fed (one end, the centre, both ends; 0.001 ohm, the
@@ -157,104 +159,104 @@ Bdin_sp0 din_sp0 0 V = v(pol_sp0)*v(d_up) + (1-v(pol_sp0))*v(d_dn)
 Vpol_sp1 pol_sp1 0 DC 1
 Bdin_sp1 din_sp1 0 V = v(pol_sp1)*v(d_up) + (1-v(pol_sp1))*v(d_dn)
 
-* the VDDIO rail of each column: the drawn Metal3 strip, 2.56134 ohm per slot, a node per cell pin
-RVDDIO_tx_end0_s0 VDDIO_tx_end0 VDDIO_tx_s0 1.280669682
-RVDDIO_tx_s0_s1 VDDIO_tx_s0 VDDIO_tx_s1 2.561339363
-RVDDIO_tx_s1_s2 VDDIO_tx_s1 VDDIO_tx_s2 2.561339363
-RVDDIO_tx_s2_s3 VDDIO_tx_s2 VDDIO_tx_s3 2.561339363
-RVDDIO_tx_s3_s4 VDDIO_tx_s3 VDDIO_tx_s4 2.561339363
-RVDDIO_tx_s4_s5 VDDIO_tx_s4 VDDIO_tx_s5 2.561339363
-RVDDIO_tx_s5_s6 VDDIO_tx_s5 VDDIO_tx_s6 2.561339363
-RVDDIO_tx_s6_s7 VDDIO_tx_s6 VDDIO_tx_s7 2.561339363
-RVDDIO_tx_s7_s8 VDDIO_tx_s7 VDDIO_tx_s8 2.561339363
-RVDDIO_tx_s8_s9 VDDIO_tx_s8 VDDIO_tx_s9 2.561339363
-RVDDIO_tx_s9_s10 VDDIO_tx_s9 VDDIO_tx_s10 2.561339363
-RVDDIO_tx_s10_s11 VDDIO_tx_s10 VDDIO_tx_s11 3.842009045
-RVDDIO_tx_s11_s13 VDDIO_tx_s11 VDDIO_tx_s13 3.842009045
-RVDDIO_tx_s13_s14 VDDIO_tx_s13 VDDIO_tx_s14 2.561339363
-RVDDIO_tx_s14_s15 VDDIO_tx_s14 VDDIO_tx_s15 2.561339363
-RVDDIO_tx_s15_s16 VDDIO_tx_s15 VDDIO_tx_s16 2.561339363
-RVDDIO_tx_s16_s17 VDDIO_tx_s16 VDDIO_tx_s17 2.561339363
-RVDDIO_tx_s17_s18 VDDIO_tx_s17 VDDIO_tx_s18 2.561339363
-RVDDIO_tx_s18_s19 VDDIO_tx_s18 VDDIO_tx_s19 2.561339363
-RVDDIO_tx_s19_s20 VDDIO_tx_s19 VDDIO_tx_s20 2.561339363
-RVDDIO_tx_s20_s21 VDDIO_tx_s20 VDDIO_tx_s21 2.561339363
-RVDDIO_tx_s21_s22 VDDIO_tx_s21 VDDIO_tx_s22 2.561339363
-RVDDIO_tx_s22_s23 VDDIO_tx_s22 VDDIO_tx_s23 2.561339363
-RVDDIO_tx_s23_end1 VDDIO_tx_s23 VDDIO_tx_end1 1.280669682
-RVDDIO_rx_end0_s0 VDDIO_rx_end0 VDDIO_rx_s0 1.280669682
-RVDDIO_rx_s0_s1 VDDIO_rx_s0 VDDIO_rx_s1 2.561339363
-RVDDIO_rx_s1_s2 VDDIO_rx_s1 VDDIO_rx_s2 2.561339363
-RVDDIO_rx_s2_s3 VDDIO_rx_s2 VDDIO_rx_s3 2.561339363
-RVDDIO_rx_s3_s4 VDDIO_rx_s3 VDDIO_rx_s4 2.561339363
-RVDDIO_rx_s4_s5 VDDIO_rx_s4 VDDIO_rx_s5 2.561339363
-RVDDIO_rx_s5_s6 VDDIO_rx_s5 VDDIO_rx_s6 2.561339363
-RVDDIO_rx_s6_s7 VDDIO_rx_s6 VDDIO_rx_s7 2.561339363
-RVDDIO_rx_s7_s8 VDDIO_rx_s7 VDDIO_rx_s8 2.561339363
-RVDDIO_rx_s8_s9 VDDIO_rx_s8 VDDIO_rx_s9 2.561339363
-RVDDIO_rx_s9_s10 VDDIO_rx_s9 VDDIO_rx_s10 2.561339363
-RVDDIO_rx_s10_s11 VDDIO_rx_s10 VDDIO_rx_s11 3.842009045
-RVDDIO_rx_s11_s13 VDDIO_rx_s11 VDDIO_rx_s13 3.842009045
-RVDDIO_rx_s13_s14 VDDIO_rx_s13 VDDIO_rx_s14 2.561339363
-RVDDIO_rx_s14_s15 VDDIO_rx_s14 VDDIO_rx_s15 2.561339363
-RVDDIO_rx_s15_s16 VDDIO_rx_s15 VDDIO_rx_s16 2.561339363
-RVDDIO_rx_s16_s17 VDDIO_rx_s16 VDDIO_rx_s17 2.561339363
-RVDDIO_rx_s17_s18 VDDIO_rx_s17 VDDIO_rx_s18 2.561339363
-RVDDIO_rx_s18_s19 VDDIO_rx_s18 VDDIO_rx_s19 2.561339363
-RVDDIO_rx_s19_s20 VDDIO_rx_s19 VDDIO_rx_s20 2.561339363
-RVDDIO_rx_s20_s21 VDDIO_rx_s20 VDDIO_rx_s21 2.561339363
-RVDDIO_rx_s21_s22 VDDIO_rx_s21 VDDIO_rx_s22 2.561339363
-RVDDIO_rx_s22_s23 VDDIO_rx_s22 VDDIO_rx_s23 2.561339363
-RVDDIO_rx_s23_end1 VDDIO_rx_s23 VDDIO_rx_end1 1.280669682
-* the VSS rail of each column: the drawn Metal3 strip, 2.56134 ohm per slot, a node per cell pin
-RVSS_tx_end0_s0 VSS_tx_end0 VSS_tx_s0 1.280669682
-RVSS_tx_s0_s1 VSS_tx_s0 VSS_tx_s1 2.561339363
-RVSS_tx_s1_s2 VSS_tx_s1 VSS_tx_s2 2.561339363
-RVSS_tx_s2_s3 VSS_tx_s2 VSS_tx_s3 2.561339363
-RVSS_tx_s3_s4 VSS_tx_s3 VSS_tx_s4 2.561339363
-RVSS_tx_s4_s5 VSS_tx_s4 VSS_tx_s5 2.561339363
-RVSS_tx_s5_s6 VSS_tx_s5 VSS_tx_s6 2.561339363
-RVSS_tx_s6_s7 VSS_tx_s6 VSS_tx_s7 2.561339363
-RVSS_tx_s7_s8 VSS_tx_s7 VSS_tx_s8 2.561339363
-RVSS_tx_s8_s9 VSS_tx_s8 VSS_tx_s9 2.561339363
-RVSS_tx_s9_s10 VSS_tx_s9 VSS_tx_s10 2.561339363
-RVSS_tx_s10_s11 VSS_tx_s10 VSS_tx_s11 3.842009045
-RVSS_tx_s11_s13 VSS_tx_s11 VSS_tx_s13 3.842009045
-RVSS_tx_s13_s14 VSS_tx_s13 VSS_tx_s14 2.561339363
-RVSS_tx_s14_s15 VSS_tx_s14 VSS_tx_s15 2.561339363
-RVSS_tx_s15_s16 VSS_tx_s15 VSS_tx_s16 2.561339363
-RVSS_tx_s16_s17 VSS_tx_s16 VSS_tx_s17 2.561339363
-RVSS_tx_s17_s18 VSS_tx_s17 VSS_tx_s18 2.561339363
-RVSS_tx_s18_s19 VSS_tx_s18 VSS_tx_s19 2.561339363
-RVSS_tx_s19_s20 VSS_tx_s19 VSS_tx_s20 2.561339363
-RVSS_tx_s20_s21 VSS_tx_s20 VSS_tx_s21 2.561339363
-RVSS_tx_s21_s22 VSS_tx_s21 VSS_tx_s22 2.561339363
-RVSS_tx_s22_s23 VSS_tx_s22 VSS_tx_s23 2.561339363
-RVSS_tx_s23_end1 VSS_tx_s23 VSS_tx_end1 1.280669682
-RVSS_rx_end0_s0 VSS_rx_end0 VSS_rx_s0 1.280669682
-RVSS_rx_s0_s1 VSS_rx_s0 VSS_rx_s1 2.561339363
-RVSS_rx_s1_s2 VSS_rx_s1 VSS_rx_s2 2.561339363
-RVSS_rx_s2_s3 VSS_rx_s2 VSS_rx_s3 2.561339363
-RVSS_rx_s3_s4 VSS_rx_s3 VSS_rx_s4 2.561339363
-RVSS_rx_s4_s5 VSS_rx_s4 VSS_rx_s5 2.561339363
-RVSS_rx_s5_s6 VSS_rx_s5 VSS_rx_s6 2.561339363
-RVSS_rx_s6_s7 VSS_rx_s6 VSS_rx_s7 2.561339363
-RVSS_rx_s7_s8 VSS_rx_s7 VSS_rx_s8 2.561339363
-RVSS_rx_s8_s9 VSS_rx_s8 VSS_rx_s9 2.561339363
-RVSS_rx_s9_s10 VSS_rx_s9 VSS_rx_s10 2.561339363
-RVSS_rx_s10_s11 VSS_rx_s10 VSS_rx_s11 3.842009045
-RVSS_rx_s11_s13 VSS_rx_s11 VSS_rx_s13 3.842009045
-RVSS_rx_s13_s14 VSS_rx_s13 VSS_rx_s14 2.561339363
-RVSS_rx_s14_s15 VSS_rx_s14 VSS_rx_s15 2.561339363
-RVSS_rx_s15_s16 VSS_rx_s15 VSS_rx_s16 2.561339363
-RVSS_rx_s16_s17 VSS_rx_s16 VSS_rx_s17 2.561339363
-RVSS_rx_s17_s18 VSS_rx_s17 VSS_rx_s18 2.561339363
-RVSS_rx_s18_s19 VSS_rx_s18 VSS_rx_s19 2.561339363
-RVSS_rx_s19_s20 VSS_rx_s19 VSS_rx_s20 2.561339363
-RVSS_rx_s20_s21 VSS_rx_s20 VSS_rx_s21 2.561339363
-RVSS_rx_s21_s22 VSS_rx_s21 VSS_rx_s22 2.561339363
-RVSS_rx_s22_s23 VSS_rx_s22 VSS_rx_s23 2.561339363
-RVSS_rx_s23_end1 VSS_rx_s23 VSS_rx_end1 1.280669682
+* the VDDIO rail of each column: the drawn Metal3 strip in parallel with its TopMetal1 strap, 0.0485615 ohm per slot, a node per cell pin
+RVDDIO_tx_end0_s0 VDDIO_tx_end0 VDDIO_tx_s0 0.02428075436
+RVDDIO_tx_s0_s1 VDDIO_tx_s0 VDDIO_tx_s1 0.04856150871
+RVDDIO_tx_s1_s2 VDDIO_tx_s1 VDDIO_tx_s2 0.04856150871
+RVDDIO_tx_s2_s3 VDDIO_tx_s2 VDDIO_tx_s3 0.04856150871
+RVDDIO_tx_s3_s4 VDDIO_tx_s3 VDDIO_tx_s4 0.04856150871
+RVDDIO_tx_s4_s5 VDDIO_tx_s4 VDDIO_tx_s5 0.04856150871
+RVDDIO_tx_s5_s6 VDDIO_tx_s5 VDDIO_tx_s6 0.04856150871
+RVDDIO_tx_s6_s7 VDDIO_tx_s6 VDDIO_tx_s7 0.04856150871
+RVDDIO_tx_s7_s8 VDDIO_tx_s7 VDDIO_tx_s8 0.04856150871
+RVDDIO_tx_s8_s9 VDDIO_tx_s8 VDDIO_tx_s9 0.04856150871
+RVDDIO_tx_s9_s10 VDDIO_tx_s9 VDDIO_tx_s10 0.04856150871
+RVDDIO_tx_s10_s11 VDDIO_tx_s10 VDDIO_tx_s11 0.07284226307
+RVDDIO_tx_s11_s13 VDDIO_tx_s11 VDDIO_tx_s13 0.07284226307
+RVDDIO_tx_s13_s14 VDDIO_tx_s13 VDDIO_tx_s14 0.04856150871
+RVDDIO_tx_s14_s15 VDDIO_tx_s14 VDDIO_tx_s15 0.04856150871
+RVDDIO_tx_s15_s16 VDDIO_tx_s15 VDDIO_tx_s16 0.04856150871
+RVDDIO_tx_s16_s17 VDDIO_tx_s16 VDDIO_tx_s17 0.04856150871
+RVDDIO_tx_s17_s18 VDDIO_tx_s17 VDDIO_tx_s18 0.04856150871
+RVDDIO_tx_s18_s19 VDDIO_tx_s18 VDDIO_tx_s19 0.04856150871
+RVDDIO_tx_s19_s20 VDDIO_tx_s19 VDDIO_tx_s20 0.04856150871
+RVDDIO_tx_s20_s21 VDDIO_tx_s20 VDDIO_tx_s21 0.04856150871
+RVDDIO_tx_s21_s22 VDDIO_tx_s21 VDDIO_tx_s22 0.04856150871
+RVDDIO_tx_s22_s23 VDDIO_tx_s22 VDDIO_tx_s23 0.04856150871
+RVDDIO_tx_s23_end1 VDDIO_tx_s23 VDDIO_tx_end1 0.02428075436
+RVDDIO_rx_end0_s0 VDDIO_rx_end0 VDDIO_rx_s0 0.02428075436
+RVDDIO_rx_s0_s1 VDDIO_rx_s0 VDDIO_rx_s1 0.04856150871
+RVDDIO_rx_s1_s2 VDDIO_rx_s1 VDDIO_rx_s2 0.04856150871
+RVDDIO_rx_s2_s3 VDDIO_rx_s2 VDDIO_rx_s3 0.04856150871
+RVDDIO_rx_s3_s4 VDDIO_rx_s3 VDDIO_rx_s4 0.04856150871
+RVDDIO_rx_s4_s5 VDDIO_rx_s4 VDDIO_rx_s5 0.04856150871
+RVDDIO_rx_s5_s6 VDDIO_rx_s5 VDDIO_rx_s6 0.04856150871
+RVDDIO_rx_s6_s7 VDDIO_rx_s6 VDDIO_rx_s7 0.04856150871
+RVDDIO_rx_s7_s8 VDDIO_rx_s7 VDDIO_rx_s8 0.04856150871
+RVDDIO_rx_s8_s9 VDDIO_rx_s8 VDDIO_rx_s9 0.04856150871
+RVDDIO_rx_s9_s10 VDDIO_rx_s9 VDDIO_rx_s10 0.04856150871
+RVDDIO_rx_s10_s11 VDDIO_rx_s10 VDDIO_rx_s11 0.07284226307
+RVDDIO_rx_s11_s13 VDDIO_rx_s11 VDDIO_rx_s13 0.07284226307
+RVDDIO_rx_s13_s14 VDDIO_rx_s13 VDDIO_rx_s14 0.04856150871
+RVDDIO_rx_s14_s15 VDDIO_rx_s14 VDDIO_rx_s15 0.04856150871
+RVDDIO_rx_s15_s16 VDDIO_rx_s15 VDDIO_rx_s16 0.04856150871
+RVDDIO_rx_s16_s17 VDDIO_rx_s16 VDDIO_rx_s17 0.04856150871
+RVDDIO_rx_s17_s18 VDDIO_rx_s17 VDDIO_rx_s18 0.04856150871
+RVDDIO_rx_s18_s19 VDDIO_rx_s18 VDDIO_rx_s19 0.04856150871
+RVDDIO_rx_s19_s20 VDDIO_rx_s19 VDDIO_rx_s20 0.04856150871
+RVDDIO_rx_s20_s21 VDDIO_rx_s20 VDDIO_rx_s21 0.04856150871
+RVDDIO_rx_s21_s22 VDDIO_rx_s21 VDDIO_rx_s22 0.04856150871
+RVDDIO_rx_s22_s23 VDDIO_rx_s22 VDDIO_rx_s23 0.04856150871
+RVDDIO_rx_s23_end1 VDDIO_rx_s23 VDDIO_rx_end1 0.02428075436
+* the VSS rail of each column: the drawn Metal3 strip in parallel with its TopMetal1 strap, 0.0485615 ohm per slot, a node per cell pin
+RVSS_tx_end0_s0 VSS_tx_end0 VSS_tx_s0 0.02428075436
+RVSS_tx_s0_s1 VSS_tx_s0 VSS_tx_s1 0.04856150871
+RVSS_tx_s1_s2 VSS_tx_s1 VSS_tx_s2 0.04856150871
+RVSS_tx_s2_s3 VSS_tx_s2 VSS_tx_s3 0.04856150871
+RVSS_tx_s3_s4 VSS_tx_s3 VSS_tx_s4 0.04856150871
+RVSS_tx_s4_s5 VSS_tx_s4 VSS_tx_s5 0.04856150871
+RVSS_tx_s5_s6 VSS_tx_s5 VSS_tx_s6 0.04856150871
+RVSS_tx_s6_s7 VSS_tx_s6 VSS_tx_s7 0.04856150871
+RVSS_tx_s7_s8 VSS_tx_s7 VSS_tx_s8 0.04856150871
+RVSS_tx_s8_s9 VSS_tx_s8 VSS_tx_s9 0.04856150871
+RVSS_tx_s9_s10 VSS_tx_s9 VSS_tx_s10 0.04856150871
+RVSS_tx_s10_s11 VSS_tx_s10 VSS_tx_s11 0.07284226307
+RVSS_tx_s11_s13 VSS_tx_s11 VSS_tx_s13 0.07284226307
+RVSS_tx_s13_s14 VSS_tx_s13 VSS_tx_s14 0.04856150871
+RVSS_tx_s14_s15 VSS_tx_s14 VSS_tx_s15 0.04856150871
+RVSS_tx_s15_s16 VSS_tx_s15 VSS_tx_s16 0.04856150871
+RVSS_tx_s16_s17 VSS_tx_s16 VSS_tx_s17 0.04856150871
+RVSS_tx_s17_s18 VSS_tx_s17 VSS_tx_s18 0.04856150871
+RVSS_tx_s18_s19 VSS_tx_s18 VSS_tx_s19 0.04856150871
+RVSS_tx_s19_s20 VSS_tx_s19 VSS_tx_s20 0.04856150871
+RVSS_tx_s20_s21 VSS_tx_s20 VSS_tx_s21 0.04856150871
+RVSS_tx_s21_s22 VSS_tx_s21 VSS_tx_s22 0.04856150871
+RVSS_tx_s22_s23 VSS_tx_s22 VSS_tx_s23 0.04856150871
+RVSS_tx_s23_end1 VSS_tx_s23 VSS_tx_end1 0.02428075436
+RVSS_rx_end0_s0 VSS_rx_end0 VSS_rx_s0 0.02428075436
+RVSS_rx_s0_s1 VSS_rx_s0 VSS_rx_s1 0.04856150871
+RVSS_rx_s1_s2 VSS_rx_s1 VSS_rx_s2 0.04856150871
+RVSS_rx_s2_s3 VSS_rx_s2 VSS_rx_s3 0.04856150871
+RVSS_rx_s3_s4 VSS_rx_s3 VSS_rx_s4 0.04856150871
+RVSS_rx_s4_s5 VSS_rx_s4 VSS_rx_s5 0.04856150871
+RVSS_rx_s5_s6 VSS_rx_s5 VSS_rx_s6 0.04856150871
+RVSS_rx_s6_s7 VSS_rx_s6 VSS_rx_s7 0.04856150871
+RVSS_rx_s7_s8 VSS_rx_s7 VSS_rx_s8 0.04856150871
+RVSS_rx_s8_s9 VSS_rx_s8 VSS_rx_s9 0.04856150871
+RVSS_rx_s9_s10 VSS_rx_s9 VSS_rx_s10 0.04856150871
+RVSS_rx_s10_s11 VSS_rx_s10 VSS_rx_s11 0.07284226307
+RVSS_rx_s11_s13 VSS_rx_s11 VSS_rx_s13 0.07284226307
+RVSS_rx_s13_s14 VSS_rx_s13 VSS_rx_s14 0.04856150871
+RVSS_rx_s14_s15 VSS_rx_s14 VSS_rx_s15 0.04856150871
+RVSS_rx_s15_s16 VSS_rx_s15 VSS_rx_s16 0.04856150871
+RVSS_rx_s16_s17 VSS_rx_s16 VSS_rx_s17 0.04856150871
+RVSS_rx_s17_s18 VSS_rx_s17 VSS_rx_s18 0.04856150871
+RVSS_rx_s18_s19 VSS_rx_s18 VSS_rx_s19 0.04856150871
+RVSS_rx_s19_s20 VSS_rx_s19 VSS_rx_s20 0.04856150871
+RVSS_rx_s20_s21 VSS_rx_s20 VSS_rx_s21 0.04856150871
+RVSS_rx_s21_s22 VSS_rx_s21 VSS_rx_s22 0.04856150871
+RVSS_rx_s22_s23 VSS_rx_s22 VSS_rx_s23 0.04856150871
+RVSS_rx_s23_end1 VSS_rx_s23 VSS_rx_end1 0.02428075436
 
 * the feeds: one resistor per tap, 0.001 ohm where a step feeds the rail and 1e+09 ohm where it does not (netlist defaults: the one-end feed)
 Rf_VDDIO_tx_end0 vsup VDDIO_tx_end0 0.001
@@ -293,7 +295,7 @@ Xtx9 din_d9 vsup txp9 0 vsup VDDIO_tx_s9 VSS_tx_s9 aib_io_tx
 Xrx9 dout9 rxp9 VDDIO_rx_s9 VSS_rx_s9 aib_io_rx
 Xtx10 din_d10 vsup txp10 0 vsup VDDIO_tx_s10 VSS_tx_s10 aib_io_tx
 Xrx10 dout10 rxp10 VDDIO_rx_s10 VSS_rx_s10 aib_io_rx
-Xtx11 din_clkb din_clk vsup txp11 txp12 0 vsup VDDIO_tx_s11 VSS_tx_s11 aib_io_tx_clk
+Xtx11 din_clk din_clkb vsup txp11 txp12 0 vsup VDDIO_tx_s11 VSS_tx_s11 aib_io_tx_clk
 Xrx11 dout12 dout11 rxp11 rxp12 VDDIO_rx_s11 VSS_rx_s11 aib_io_rx_clk
 Xtx13 din_d11 vsup txp13 0 vsup VDDIO_tx_s13 VSS_tx_s13 aib_io_tx
 Xrx13 dout13 rxp13 VDDIO_rx_s13 VSS_rx_s13 aib_io_rx

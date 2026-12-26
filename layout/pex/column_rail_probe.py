@@ -2,9 +2,10 @@
 """Local diagnostic for the T-15 column-skew bench (item 6, issue #541).
 
 Lane-to-lane skew across the 20 data lanes of the drawn I/O column when every slot
-switches together, with the `VDDIO`/`VSS` rails modelled as the Metal3 strips the
-layout draws. Each invocation simulates one corner. `layout/pex/README.md`
-("The T-15 column-skew bench") quotes its output and states what it does not show.
+switches together, with the `VDDIO`/`VSS` rails modelled as the layout draws them: the
+Metal3 strips and, since #609, the TopMetal1 power strap over each, in parallel. Each
+invocation simulates one corner. `layout/pex/README.md` ("The T-15 column-skew bench")
+quotes its output and states what it does not show.
 
 Why the column is composed here rather than extracted. Under the pinned grader no
 extraction of the assembled column yields a usable rail (README, same section): the
@@ -14,13 +15,17 @@ along a chain through every terminal, which puts the Metal1/Metal2 terminal stub
 in series along the rail; `--resistance-graph` falls back to the legacy scalar. So
 the lanes are the drawn cells `klt pex` extracts (`aib_io_tx`, `aib_io_rx`, and the
 clk pair cells for the two centre slots), each with its own parasitics, and the rail
-between them is built in the bench from what the stream draws: the strip's measured
-width, the slot pitch and the deck's own Metal3 sheet resistance. Nothing is
-restated: the slot order and the rail width are read from the stream
-benches/extraction.json names, the sheet resistance from the pinned deck, the pin
+between them is built in the bench from what the stream draws: the strip's and the
+strap's measured widths, the slot pitch and the deck's own sheet resistances. Nothing is
+restated: the slot order and both widths are read from the stream
+benches/extraction.json names, the sheet resistances from the pinned deck, the pin
 lists and the extraction arguments from that manifest as well -- through the one
 translation of it into `klt pex` arguments, `extraction_args.py`, which `run_pex.sh`
 and `t24_reference_probe.py` use too -- and the PVT bundle from sim/pvt_full.py.
+
+The strap joins its rail by one via stack per cell, so its resistance between two cells'
+pins is in parallel with the strip's there; the stack's own resistance, a few milliohms
+over nine cuts, and the cell's own piece of strap are in that cell's extracted netlist.
 
 Feed assumptions, all declared. `layout/` defines no feed or power strap (DR-0038),
 so three feeds are probed, each with zero feed impedance: one end, the centre, and
@@ -67,8 +72,11 @@ import pvt_full  # noqa: E402  (the one PVT-FULL bundle definition; stdlib only)
 
 COLUMN_CELL = "aib_io_column_tx"      # both columns carry the same slot order
 UNIT_CELL = "aib_io_tx"
-SLOT_LABEL, RAIL_LABEL, RAIL_LAYER = (126, 1), (30, 1), (30, 0)   # TM1lbl, M3lbl, Metal3
+SLOT_LABEL, RAIL_LABEL, RAIL_LAYER = (126, 1), (30, 25), (30, 0)   # TM1lbl, M3lbl, Metal3
+STRAP_LABEL, STRAP_LAYER = (126, 25), (126, 0)                     # TM1lbl, TopMetal1
 METAL3 = 2          # klayout_tools/decks/sg13g2.py PARASITICS.metals, in stack order Metal1..TopMetal2
+TOPMETAL1 = 5       # the strap's level in the same stack
+RAILS = ("VDDIO", "VSS")
 DATA_LANES, SLOTS = 20, 24
 PAIR_SLOTS = (11, 12)          # the clk | clkb pair sits at the column centre (DR-0010)
 PLAN = "benches/column_plan.json"   # the measured plan the `klt pex` column leg is built from
@@ -76,10 +84,7 @@ WIRES = [f"D{i}" for i in range(DATA_LANES)] + ["CLK", "CLKB", "SP0", "SP1"]
 FEEDS = ("end", "centre", "both")
 PATTERNS = ("all_rise", "all_fall", "alternate")
 EDGE_NS, TRAN_NS = 2.0, 6.0    # one edge at 2 ns, 100 ps ramp, as sim/mc's single-edge benches
-# The two unit cells' extractions the pin-leg campaign simulated
-# (layout/pex/records/20261210T210852Z/, extraction.netlist_sha256).
-RECORDED_SHA256 = {"aib_io_tx": "7179e1d4fbac5db00cf9fa0cdc2418f9181ef9aa3b32e9ebb1966057a38b97d8",
-                   "aib_io_rx": "0637114faf52dd8b20d196b73eb09905e92a66e238a6eecc006ac249dd75f0d5"}
+EXTRACTION_RECORD = HERE / "records/20261224T110047Z"
 
 
 # --- the stream -----------------------------------------------------------------
@@ -128,18 +133,70 @@ def rail_width_um(db, stream: Path) -> float:
     return strips[0].area() * ly.dbu / strips[0].bbox().width()
 
 
+def strap_width_um(db, stream: Path, net: str) -> float:
+    """The area-equivalent width of the unit cell's `net` power strap, as drawn on TopMetal1.
+
+    The strap is the full-cell-width TopMetal1 polygon carrying the `net` label
+    (layout/gen_io_column.py, `power_strap`): it runs over the Metal3 rail, edge to edge
+    like it, and joins it through one Via3/Via4/TopVia1 stack per cell, so between two
+    cells' pins the two conductors carry the rail's current in parallel. Its area over its
+    length, as `rail_width_um` reads the strip.
+    """
+    ly = _layout(db, stream)
+    cell = ly.cell(UNIT_CELL)
+    label_y = [s.text.y for s in cell.each_shape(ly.find_layer(*STRAP_LABEL))
+               if s.is_text() and s.text.string == net]
+    right = cell.bbox().right
+    bands = [p for p in db.Region(cell.begin_shapes_rec(ly.find_layer(*STRAP_LAYER))).merged().each()
+             if p.bbox().left <= 0 and p.bbox().right >= right
+             and any(p.bbox().bottom <= y <= p.bbox().top for y in label_y)]
+    if len(label_y) != 1 or len(bands) != 1:
+        raise SystemExit(f"column_rail_probe: {len(bands)} full-width TopMetal1 polygons carry the "
+                         f"{len(label_y)} {net} label(s) in {UNIT_CELL}")
+    return bands[0].area() * ly.dbu / bands[0].bbox().width()
+
+
 def metal3_sheet_ohm_sq() -> float:
     """The pinned deck's own Metal3 sheet resistance."""
     from klayout_tools.decks import sg13g2
     return sg13g2.PARASITICS.metals[METAL3].sheet_res_ohm_sq
 
 
-def measured_plan(plan: dict, width: float, sheet: float, stream: Path, klt_version: str) -> dict:
+def topmetal1_sheet_ohm_sq() -> float:
+    """The pinned deck's own TopMetal1 sheet resistance."""
+    from klayout_tools.decks import sg13g2
+    return sg13g2.PARASITICS.metals[TOPMETAL1].sheet_res_ohm_sq
+
+
+def rail_ohm_per_um(width: float, sheet: float, strap_width: float = 0.0, strap_sheet: float = 0.0) -> float:
+    """One rail's resistance per um of column: the Metal3 strip in parallel with its TopMetal1 strap.
+
+    A strap of zero width is no strap: the strip alone, as before the straps were drawn (#609).
+    """
+    conductance = width / sheet + (strap_width / strap_sheet if strap_width else 0.0)
+    return 1.0 / conductance
+
+
+def plan_ohm_per_slot(plan: dict, net: str) -> float:
+    """What one slot of `net`'s rail measures on the plan: strip and strap in parallel."""
+    return rail_ohm_per_um(plan["rail_width_um"], plan["metal3_sheet_ohm_sq"],
+                           plan.get("strap_width_um", {}).get(net, 0.0),
+                           plan.get("topmetal1_sheet_ohm_sq", 0.0)) * plan["pitch_um"]
+
+
+def plan_strap(plan: dict, net: str) -> tuple:
+    """The plan's (strap width, strap sheet resistance) of `net`'s rail; (0, 0) when the stream draws none."""
+    return plan.get("strap_width_um", {}).get(net, 0.0), plan.get("topmetal1_sheet_ohm_sq", 0.0)
+
+
+def measured_plan(plan: dict, width: float, sheet: float, stream: Path, klt_version: str,
+                  strap_width: dict = None, strap_sheet: float = None) -> dict:
     """The `klt pex` column leg's plan as measured on `stream`: the shape of benches/column_plan.json.
 
-    The slot order and attach points as drawn, the rail strip's width, the deck's sheet
-    resistance, and the stream's own sha256 -- the one field a klayout-free reader can check
-    against the stream, which is how gen_pex_benches.py --check knows the plan is stale.
+    The slot order and attach points as drawn, the rail strip's width and the strap's, the
+    deck's two sheet resistances, and the stream's own sha256 -- the one field a klayout-free
+    reader can check against the stream, which is how gen_pex_benches.py --check knows the
+    plan is stale. `strap_width` is {net: um} over RAILS; absent means the stream draws no strap.
     """
     return {"_comment": "Measured on the stream by column_rail_probe.py --write-plan; "
                         "gen_pex_benches.py builds the column_skew leg from it and --check "
@@ -150,13 +207,16 @@ def measured_plan(plan: dict, width: float, sheet: float, stream: Path, klt_vers
             "slots": [{"slot": slot, "wire": wire, "attach_x_um": x}
                       for slot, (wire, x) in sorted(plan["slots"].items())],
             "rail_width_um": width,
-            "metal3_sheet_ohm_sq": sheet}
+            "metal3_sheet_ohm_sq": sheet,
+            "strap_width_um": strap_width or {net: 0.0 for net in RAILS},
+            "topmetal1_sheet_ohm_sq": strap_sheet if strap_sheet is not None else 0.0}
 
 
 def plan_of(db, stream: Path, klt_version: str) -> dict:
     """The plan measured on `stream` with klayout and the pinned deck: what --write-plan records."""
     return measured_plan(slot_plan(db, stream), rail_width_um(db, stream), metal3_sheet_ohm_sq(),
-                         stream, klt_version)
+                         stream, klt_version,
+                         {net: strap_width_um(db, stream, net) for net in RAILS}, topmetal1_sheet_ohm_sq())
 
 
 def klt_version() -> str:
@@ -176,7 +236,7 @@ def check_plan(measured: dict, plan: dict) -> str:
     """
     if plan.get("layout_sha256") != measured["layout_sha256"]:
         return "layout_sha256 is not the stream's"
-    for key in ("pitch_um", "slots", "metal3_sheet_ohm_sq"):
+    for key in ("pitch_um", "slots", "metal3_sheet_ohm_sq", "strap_width_um", "topmetal1_sheet_ohm_sq"):
         if plan.get(key) != measured[key]:
             return f"{key} differs"
     if abs(plan.get("rail_width_um", 0) - measured["rail_width_um"]) > 1e-9 * measured["rail_width_um"]:
@@ -191,22 +251,29 @@ def write_plan() -> int:
     plan = plan_of(db, extraction_args.layout(extraction), klt_version())
     path = HERE / PLAN
     path.write_text(json.dumps(plan, indent=2) + "\n")
+    strip = plan["metal3_sheet_ohm_sq"] * plan["pitch_um"] / plan["rail_width_um"]
+    straps = ", ".join(f"{net} {plan['strap_width_um'][net]:g} um" for net in RAILS)
     print(f"column_rail_probe: wrote {PLAN}: {len(plan['slots'])} slots at a {plan['pitch_um']:g} um "
-          f"pitch, rail {plan['rail_width_um']:.4f} um wide, sheet {plan['metal3_sheet_ohm_sq']:g} "
-          f"ohm/sq, stream {plan['layout_sha256'][:8]}..., deck klt {plan['klt_version']}")
+          f"pitch, rail {plan['rail_width_um']:.4f} um wide ({strip:.4g} ohm per slot on Metal3 alone), "
+          f"sheet {plan['metal3_sheet_ohm_sq']:g} ohm/sq; TopMetal1 straps {straps} at "
+          f"{plan['topmetal1_sheet_ohm_sq']:g} ohm/sq, {plan_ohm_per_slot(plan, 'VDDIO'):.4g} ohm per slot "
+          f"with the strap; stream {plan['layout_sha256'][:8]}..., deck klt {plan['klt_version']}")
     return 0
 
 
 # --- the bench ------------------------------------------------------------------
-def rail_ladder(attach_x: dict, column_um: float, width: float, sheet: float) -> list:
+def rail_ladder(attach_x: dict, column_um: float, width: float, sheet: float, strap=(0.0, 0.0)) -> list:
     """[(node_a, node_b, ohms)]: one rail from column end to end, a node per cell pin.
 
-    The resistance between two attach points is the strip between them,
-    sheet x (distance / width); the stubs from the column ends to the first and
-    last cell are included.
+    The resistance between two attach points is the strip between them at
+    `rail_ohm_per_um` -- the Metal3 strip in parallel with its TopMetal1 strap, `strap`
+    being (width, sheet resistance), a zero width meaning none -- so sheet x (distance /
+    width) when there is no strap; the stubs from the column ends to the first and last
+    cell are included.
     """
     nodes = [("end0", 0.0)] + sorted(attach_x.items(), key=lambda kv: kv[1]) + [("end1", column_um)]
-    return [(a, b, sheet * (xb - xa) / width) for (a, xa), (b, xb) in zip(nodes, nodes[1:])]
+    per_um = rail_ohm_per_um(width, sheet, *strap)
+    return [(a, b, per_um * (xb - xa)) for (a, xa), (b, xb) in zip(nodes, nodes[1:])]
 
 
 def wire_lane(wire: str) -> int:
@@ -260,8 +327,8 @@ def cell_bindings(pattern: str, slot: int, wire: str, side: str, din_of=None) ->
     din = (lambda w: din_of(w)) if din_of else (lambda w: "d_up" if pol[w] else "d_dn")
     if wire == "CLK|CLKB":
         clkb_slot = PAIR_SLOTS[1]
-        # In the LVS references, PAD (CLK) pairs with DIN$1/DOUT$1.
-        bind.update({"PAD$1": f"{side}p{clkb_slot}", "DIN": din("CLKB"), "DIN$1": din("CLK"),
+        # In the LVS references, PAD (CLK) pairs with TX DIN and RX DOUT$1.
+        bind.update({"PAD$1": f"{side}p{clkb_slot}", "DIN": din("CLK"), "DIN$1": din("CLKB"),
                      "DOUT": f"dout{clkb_slot}", "DOUT$1": f"dout{slot}"})
         return f"aib_io_{side}_clk", bind
     bind.update({"DIN": din(wire), "DOUT": f"dout{slot}"})
@@ -270,9 +337,11 @@ def cell_bindings(pattern: str, slot: int, wire: str, side: str, din_of=None) ->
 
 def bench(plan: dict, rail_w: float, sheet: float, feed: str, pattern: str,
           supply_v: float, temperature_c: int, netlists: dict, pins: dict,
-          channel: str, models: str, osdi: list) -> str:
+          channel: str, models: str, osdi: list, straps: dict = None) -> str:
     """The ngspice deck. `netlists`/`pins`: per drawn cell its extracted netlist and its
-    pin order (benches/extraction.json, the LVS reference order the extraction keeps)."""
+    pin order (benches/extraction.json, the LVS reference order the extraction keeps).
+    `straps`: {net: (strap width um, strap sheet resistance)}; absent, the plan's own."""
+    straps = straps if straps is not None else {net: plan_strap(plan, net) for net in RAILS}
     lanes = lane_slots({slot: wire for slot, (wire, _) in plan["slots"].items()})
     attach = {f"s{slot}": x for slot, (_, x) in plan["slots"].items()}
     column_um = plan["pitch_um"] * SLOTS
@@ -285,9 +354,9 @@ def bench(plan: dict, rail_w: float, sheet: float, feed: str, pattern: str,
          "* the substrate at AC ground, as layout/pex/README.md notes for an extracted netlist",
          "Vvsubs vsubs 0 DC 0"]
     for side in ("tx", "rx"):
-        for net in ("VDDIO", "VSS"):
+        for net in RAILS:
             L += [f"R{net}_{side}_{a}_{b} {net}_{side}_{a} {net}_{side}_{b} {ohm:.6g}"
-                  for a, b, ohm in rail_ladder(attach, column_um, rail_w, sheet)]
+                  for a, b, ohm in rail_ladder(attach, column_um, rail_w, sheet, straps[net])]
         for tap in feed_taps(feed):
             L += [f"Vf_VDDIO_{side}_{tap} vsup VDDIO_{side}_{tap} DC 0",
                   f"Vf_VSS_{side}_{tap} VSS_{side}_{tap} 0 DC 0"]
@@ -323,7 +392,7 @@ def measure(deck: str, ngspice: str) -> dict:
     times = {int(k[3:]): v * 1e12 for k, v in got.items() if k.startswith("t_d")}
     if len(times) != DATA_LANES:
         raise SystemExit(f"column_rail_probe: {len(times)} of {DATA_LANES} lanes crossed\n"
-                         + "\n".join(run.stdout.splitlines()[-12:]))
+                         + "\n".join((run.stdout + "\n" + run.stderr).splitlines()[-20:]))
     t0 = min(times.values())
     return {"arrivals_ps": [round(times[i] - t0, 2) for i in range(DATA_LANES)],
             "spread_ps": round(max(times.values()) - t0, 2),
@@ -332,14 +401,16 @@ def measure(deck: str, ngspice: str) -> dict:
 
 # --- what runs ------------------------------------------------------------------
 def extract(work: Path, klt: list, extraction: dict) -> tuple:
-    """The four drawn cells with the pin-leg campaign's own extraction arguments, which
-    `extraction_args.py` derives from `extraction` -- the stream it names included.
-
-    -> ({cell: netlist path}, {cell: pins}). The two unit cells must extract to the
-    netlists the pin-leg campaign simulated (extraction.netlist_sha256).
-    """
+    """Extract each cell with the manifest options and verify its stream and netlist hashes."""
+    stream_hash = "sha256:" + hashlib.sha256(extraction_args.layout(extraction).read_bytes()).hexdigest()
     netlists, pins = {}, {}
     for top in sorted(extraction["tops"]):
+        report_path = EXTRACTION_RECORD / f"{top}.extract.report.json"
+        report = json.loads(report_path.read_text())
+        if report["provenance"]["input"]["content_hash"] != stream_hash:
+            raise SystemExit(f"column_rail_probe: {report_path.name} in {EXTRACTION_RECORD.name} "
+                             f"describes a different stream from {stream_hash}")
+        expected = report["extraction"]["netlist_sha256"]
         out = work / f"{top}.spice"
         run = subprocess.run(klt + ["pex", *extraction_args.single_top(extraction, top),
                                     "--extract-only", "--outdir", str(work / "klt" / top),
@@ -349,9 +420,9 @@ def extract(work: Path, klt: list, extraction: dict) -> tuple:
             raise SystemExit(f"column_rail_probe: {top} extraction failed (exit {run.returncode})\n"
                              + run.stderr[-2000:])
         digest = hashlib.sha256(out.read_bytes()).hexdigest()
-        if top in RECORDED_SHA256 and digest != RECORDED_SHA256[top]:
+        if digest != expected:
             raise SystemExit(f"column_rail_probe: {top} extracts to {digest[:8]}..., not the netlist "
-                             f"the pin-leg campaign simulated ({RECORDED_SHA256[top][:8]}...)")
+                             f"recorded in {EXTRACTION_RECORD.name} ({expected[:8]}...)")
         netlists[top], pins[top] = str(out), extraction["tops"][top]["pins"]
     return netlists, pins
 
@@ -378,20 +449,25 @@ def run(args) -> int:
     stream = extraction_args.layout(extraction)
     plan, width = slot_plan(db, stream), rail_width_um(db, stream)
     sheet = metal3_sheet_ohm_sq()
+    straps = {net: strap_width_um(db, stream, net) for net in RAILS}
     # The committed plan is what the `klt pex` column leg was built from; this run has
     # just measured the same stream, so it is also the check that the plan is current.
     path = HERE / PLAN
     if path.exists():
-        why = check_plan(measured_plan(plan, width, sheet, stream, klt_version()),
+        why = check_plan(measured_plan(plan, width, sheet, stream, klt_version(), straps,
+                                       topmetal1_sheet_ohm_sq()),
                          json.loads(path.read_text()))
         if why:
             raise SystemExit(f"column_rail_probe: {PLAN} is stale ({why}); run --write-plan "
                              "and gen_pex_benches.py before the column leg is run again")
         print(f"plan: {PLAN} is what the stream measures")
-    per_slot = sheet * plan["pitch_um"] / width
+    strap_sheet = topmetal1_sheet_ohm_sq()
     print(f"rail: Metal3 strip {width:.4f} um wide (area over length) at a {plan['pitch_um']:g} um "
-          f"slot pitch, sheet {sheet:g} ohm/sq -> {per_slot:.4g} ohm per slot, "
-          f"{per_slot * SLOTS:.4g} ohm end to end")
+          f"slot pitch, sheet {sheet:g} ohm/sq -> {sheet * plan['pitch_um'] / width:.4g} ohm per slot alone")
+    for net in RAILS:
+        per_slot = rail_ohm_per_um(width, sheet, straps[net], strap_sheet) * plan["pitch_um"]
+        print(f"rail {net}: TopMetal1 strap {straps[net]:g} um wide, sheet {strap_sheet:g} ohm/sq; "
+              f"strip and strap in parallel {per_slot:.4g} ohm per slot, {per_slot * SLOTS:.4g} ohm end to end")
     print("slots: " + " ".join(wire for _, (wire, _) in sorted(plan["slots"].items())))
     print(f"corner: {args.process} / {args.supply_v:g} V / {args.temperature:g} C; arrivals in ps "
           f"from the earliest lane, D0..D19; VDDIO min and VSS max at D19's slot")
@@ -402,7 +478,8 @@ def run(args) -> int:
         for feed in args.feeds:
             for pattern in args.patterns:
                 deck = bench(plan, width, sheet, feed, pattern, args.supply_v, args.temperature,
-                             netlists, pins, channel, models, osdi)
+                             netlists, pins, channel, models, osdi,
+                             {net: (straps[net], strap_sheet) for net in RAILS})
                 r = measure(deck, args.ngspice)
                 print(f"{feed:8s} {pattern:10s} {r['spread_ps']:9.2f} {r['vddio_min_v']:9.4f} "
                       f"{r['vss_max_v']:8.4f}  {r['arrivals_ps']}", flush=True)
@@ -451,7 +528,7 @@ def selftest() -> int:
                                                f"VSS_rx_s{slot}", "aib_io_rx"]
             clk = sources[pattern][0]
             clkb = "d_up" if pattern == "all_fall" else "d_dn"
-            assert cards["Xtx11"] == [clkb, clk, "vsup", "txp11", "txp12", "0", "vsup",
+            assert cards["Xtx11"] == [clk, clkb, "vsup", "txp11", "txp12", "0", "vsup",
                                       "VDDIO_tx_s11", "VSS_tx_s11", "aib_io_tx_clk"]
             assert cards["Xrx11"] == ["dout12", "dout11", "rxp11", "rxp12",
                                       "VDDIO_rx_s11", "VSS_rx_s11", "aib_io_rx_clk"]
@@ -467,6 +544,26 @@ def selftest() -> int:
     ladder = rail_ladder({f"s{k}": pitch * k + pitch / 2 for k in range(SLOTS)}, pitch * SLOTS, width, sheet)
     assert abs(sum(r for *_, r in ladder) - sheet * pitch * SLOTS / width) < 1e-9
     assert abs(ladder[1][2] - sheet * pitch / width) < 1e-9 and abs(ladder[0][2] - sheet * pitch / width / 2) < 1e-9
+    # The strap (#609): the deck's rails are the strip in parallel with it, per net, and a
+    # strap of zero width leaves the strip alone -- the pre-strap stream's ladder.
+    assert abs(rail_ohm_per_um(width, sheet) - sheet / width) < 1e-15
+    assert abs(rail_ohm_per_um(width, sheet, 0.0, 0.018) - sheet / width) < 1e-15
+    strap_sheet, strapped = 0.018, 10.0
+    deck = bench(plan, width, sheet, "end", "all_rise", 1.2, 27, netlists, pins, channel, models, osdi,
+                 {"VDDIO": (strapped, strap_sheet), "VSS": (strapped, strap_sheet)})
+    want_strap = pitch * SLOTS / (width / sheet + strapped / strap_sheet)
+    for net in RAILS:
+        r = sum(float(ln.split()[3]) for ln in deck.splitlines() if ln.startswith(f"R{net}_tx_"))
+        assert abs(r - want_strap) < 1e-5 * want_strap, (net, r, want_strap)
+        assert want_strap < 0.05 * sheet * pitch * SLOTS / width
+    mixed = bench(plan, width, sheet, "end", "all_rise", 1.2, 27, netlists, pins, channel, models, osdi,
+                  {"VDDIO": (strapped, strap_sheet), "VSS": (0.0, strap_sheet)}).splitlines()
+    r_vss = sum(float(ln.split()[3]) for ln in mixed if ln.startswith("RVSS_tx_"))
+    assert abs(r_vss - sheet * pitch * SLOTS / width) < 1e-5 * sheet * pitch * SLOTS / width, r_vss
+    keyed = {"pitch_um": pitch, "rail_width_um": width, "metal3_sheet_ohm_sq": sheet,
+             "strap_width_um": {"VDDIO": strapped, "VSS": 0.0}, "topmetal1_sheet_ohm_sq": strap_sheet}
+    assert abs(plan_ohm_per_slot(keyed, "VDDIO") - pitch / (width / sheet + strapped / strap_sheet)) < 1e-12
+    assert abs(plan_ohm_per_slot(keyed, "VSS") - sheet * pitch / width) < 1e-12 and plan_strap({}, "VSS") == (0.0, 0.0)
     print("column_rail_probe: selftest ok")
     return 0
 

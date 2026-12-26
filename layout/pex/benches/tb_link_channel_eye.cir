@@ -125,9 +125,10 @@ Cdout dout 0 5f
 Xa  da  douta  rxa  vdd_atx vdd_arx lane
 Xb  db  doutb  rxb  vdd_btx vdd_brx lane
 
-* The clock pair: unit A (PAD) carries DIN$1 and drives DOUT$1, unit B (PAD$1)
-* carries DIN and drives DOUT -- the LVS references' pairing. Lane C is clk, CB clkb.
-Xtxc dcn dcp vdd_ctx txpc txpcb 0 vdd_ctx vdd_ctx 0 aib_io_tx_clk
+* The clock pair: TX unit A (PAD) carries DIN and unit B (PAD$1) carries DIN$1;
+* RX unit A (PAD) drives DOUT$1 and unit B (PAD$1) drives DOUT -- the LVS
+* references' pairing. Lane C is clk, CB clkb.
+Xtxc dcp dcn vdd_ctx txpc txpcb 0 vdd_ctx vdd_ctx 0 aib_io_tx_clk
 Xlc  txpc rxc 0 link
 Xlcb txpcb rxcb 0 link
 Xrxc doutcn doutcp rxc rxcb vdd_crx 0 aib_io_rx_clk

@@ -1,0 +1,511 @@
+{
+  "engine": "ngspice",
+  "netlist": "tb_t16_stages.cir",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "tt",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      },
+      {
+        "name": "ss",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ss"
+          }
+        ]
+      },
+      {
+        "name": "ff",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ff"
+          }
+        ]
+      },
+      {
+        "name": "sf",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_sf"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      },
+      {
+        "name": "fs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_fs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd_atx_v0": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_arx_v0": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_btx_v0": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_brx_v0": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_v0": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_crx_v0": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_v1": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_arx_v1": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_btx_v1": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_brx_v1": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_v1": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_crx_v1": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_v2": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_arx_v2": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_btx_v2": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_brx_v2": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_v2": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_crx_v2": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_v3": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_arx_v3": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_btx_v3": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_brx_v3": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_v3": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_crx_v3": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_v4": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_arx_v4": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_btx_v4": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_brx_v4": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_v4": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_crx_v4": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_v5": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_arx_v5": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_btx_v5": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_brx_v5": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_v5": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_crx_v5": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_v6": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_arx_v6": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_btx_v6": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_brx_v6": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_v6": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_crx_v6": [
+        1.08,
+        1.2,
+        1.32
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis_steps": [
+    {
+      "name": "edge",
+      "analysis": {
+        "kind": "tran",
+        "args": "2p 5n 0 5p"
+      },
+      "alter": {},
+      "measurements": [
+        {
+          "name": "dly_v0",
+          "unit": "s",
+          "spice": ".meas tran dly_v0 TRIG v(dsa_v0) VAL=0 RISE=1 TARG v(csig_v0) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_v1",
+          "unit": "s",
+          "spice": ".meas tran dly_v1 TRIG v(dsa_v1) VAL=0 RISE=1 TARG v(csig_v1) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_v2",
+          "unit": "s",
+          "spice": ".meas tran dly_v2 TRIG v(dsa_v2) VAL=0 RISE=1 TARG v(csig_v2) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_v3",
+          "unit": "s",
+          "spice": ".meas tran dly_v3 TRIG v(dsa_v3) VAL=0 RISE=1 TARG v(csig_v3) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_v4",
+          "unit": "s",
+          "spice": ".meas tran dly_v4 TRIG v(dsa_v4) VAL=0 RISE=1 TARG v(csig_v4) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_v5",
+          "unit": "s",
+          "spice": ".meas tran dly_v5 TRIG v(dsa_v5) VAL=0 RISE=1 TARG v(csig_v5) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_v6",
+          "unit": "s",
+          "spice": ".meas tran dly_v6 TRIG v(dsa_v6) VAL=0 RISE=1 TARG v(csig_v6) VAL=0 RISE=1"
+        },
+        {
+          "name": "t_din",
+          "unit": "s",
+          "spice": ".meas tran t_din WHEN v(ndin)=0 RISE=1"
+        },
+        {
+          "name": "t_gp",
+          "unit": "s",
+          "spice": ".meas tran t_gp WHEN v(gp)=0 FALL=1"
+        },
+        {
+          "name": "t_gn",
+          "unit": "s",
+          "spice": ".meas tran t_gn WHEN v(gn)=0 FALL=1"
+        },
+        {
+          "name": "t_dp",
+          "unit": "s",
+          "spice": ".meas tran t_dp WHEN v(dp)=0 RISE=1"
+        },
+        {
+          "name": "t_txp",
+          "unit": "s",
+          "spice": ".meas tran t_txp WHEN v(tp)=0 RISE=1"
+        },
+        {
+          "name": "t_rxp",
+          "unit": "s",
+          "spice": ".meas tran t_rxp WHEN v(dsa_v0)=0 RISE=1"
+        },
+        {
+          "name": "t_dinc",
+          "unit": "s",
+          "spice": ".meas tran t_dinc WHEN v(ndinc)=0 RISE=1"
+        },
+        {
+          "name": "t_gpc",
+          "unit": "s",
+          "spice": ".meas tran t_gpc WHEN v(gpc)=0 FALL=1"
+        },
+        {
+          "name": "t_gnc",
+          "unit": "s",
+          "spice": ".meas tran t_gnc WHEN v(gnc)=0 FALL=1"
+        },
+        {
+          "name": "t_dpc",
+          "unit": "s",
+          "spice": ".meas tran t_dpc WHEN v(dpc)=0 RISE=1"
+        },
+        {
+          "name": "t_txpc",
+          "unit": "s",
+          "spice": ".meas tran t_txpc WHEN v(tpc)=0 RISE=1"
+        },
+        {
+          "name": "t_rxpc",
+          "unit": "s",
+          "spice": ".meas tran t_rxpc WHEN v(dsc)=0 RISE=1"
+        },
+        {
+          "name": "t_dincn",
+          "unit": "s",
+          "spice": ".meas tran t_dincn WHEN v(ndincn)=0 RISE=1"
+        },
+        {
+          "name": "t_gpcn",
+          "unit": "s",
+          "spice": ".meas tran t_gpcn WHEN v(gpcn)=0 RISE=1"
+        },
+        {
+          "name": "t_gncn",
+          "unit": "s",
+          "spice": ".meas tran t_gncn WHEN v(gncn)=0 RISE=1"
+        },
+        {
+          "name": "t_dpcn",
+          "unit": "s",
+          "spice": ".meas tran t_dpcn WHEN v(dpcn)=0 FALL=1"
+        },
+        {
+          "name": "t_txpcn",
+          "unit": "s",
+          "spice": ".meas tran t_txpcn WHEN v(tpcn)=0 FALL=1"
+        },
+        {
+          "name": "t_rxpcn",
+          "unit": "s",
+          "spice": ".meas tran t_rxpcn WHEN v(dscn)=0 FALL=1"
+        },
+        {
+          "name": "t_cs",
+          "unit": "s",
+          "spice": ".meas tran t_cs WHEN v(csig_v0)=0 RISE=1"
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "name": "skew_v0",
+      "expr": "(edge.dly_v0-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_v1",
+      "expr": "(edge.dly_v1-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_v2",
+      "expr": "(edge.dly_v2-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_v3",
+      "expr": "(edge.dly_v3-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_v4",
+      "expr": "(edge.dly_v4-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_v5",
+      "expr": "(edge.dly_v5-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_v6",
+      "expr": "(edge.dly_v6-0.5e-9)*1e12",
+      "unit": "ps"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "fail_on_diagnostic": [
+      "nonconvergence"
+    ],
+    "timeout_s": 60,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ]
+  },
+  "backend": "batch",
+  "batch": {
+    "capacity_wait_s": 1800
+  }
+}

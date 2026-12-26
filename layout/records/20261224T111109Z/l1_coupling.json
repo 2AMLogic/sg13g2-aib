@@ -1,0 +1,622 @@
+{
+ "schema_version": 1,
+ "kind": "l1_lane_coupling",
+ "summary": {
+  "lanes": 24,
+  "adjacent_pairs": 23,
+  "c_coupling_ff_min": 283.580896,
+  "c_coupling_ff_max": 531.63098,
+  "c_coupling_ff_total": 10647.3087,
+  "c_to_neighbours_ff_min": 283.580896,
+  "c_to_neighbours_ff_max": 1062.17672,
+  "r_ohm_typ": 16.5219,
+  "c_route_pf": 0.386446
+ },
+ "stream": {
+  "path": "layout/aib_io_column.gds",
+  "scope": "repo",
+  "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
+ },
+ "extraction": {
+  "file": "layout/records/20261224T111109Z/l1_coupling.extract.report.json",
+  "scope": "repo",
+  "content_hash": "sha256:b86ff0d550d2e62870a83d0db8fe326d3d6d556ce6b0fecc0f134793ed043a9b"
+ },
+ "supplements": {
+  "record": "layout/records/20261224T110207Z/l1_route_extraction.json",
+  "scope": "repo",
+  "content_hash": "sha256:471a51a068eb2cb821bafeb3ce272b081b3060fa6a03f8a804a3160c4521b984",
+  "note": "supplementary to the pinned R/C record, whose klt reports this term unmodelled; the repo pin signoff/KLT_VERSION is not moved, and the ground-C verdict and the +/-20 % band there are unchanged by this record"
+ },
+ "tool": {
+  "klt_version": "0.10.9",
+  "klt_reinstall_spec": "klayout-tools==0.10.9",
+  "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+  "klayout_version": "0.30.14",
+  "klayout_version_mismatch": false,
+  "deck": {
+   "name": "sg13g2",
+   "content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+   "released": true,
+   "options": {
+    "parasitic_corner": "nominal"
+   },
+   "options_explicit": {
+    "parasitic_corner": false
+   },
+   "options_hash": "sha256:a433e944a4ca6fd4ae89a3d0239b2c0eb35742dd4ccc3b013da947e9d8c0913d"
+  },
+  "parasitic_corner": "nominal"
+ },
+ "command": "uvx --from klayout-tools==0.10.9 klt extract layout/aib_io_column.gds --deck sg13g2 --top aib_io_column --parasitics --parasitics-net-pattern 'PAD*' --critical-net-pattern 'PAD*' --parasitics-top-cell-only --strict-net-patterns --no-netlist --format json",
+ "endpoints": "lane k to lane k+1 for column slots 0..22: the coupling capacitor between the two whole lane nets (TX pad k to RX pad k), each lane to each neighbour it faces",
+ "model": "klt extract --parasitics lateral coupling (2AMLogic/klayout-tools#976): the facing-edge length of two nets' conductors on one layer within that layer's own minimum-spacing lookback, charged between the two nets; additive, not deducted from either net's substrate fringe term; first-order, at the curated sg13g2 deck's nominal corner, quasi-static, no fringe shielding, not calibrated against a measured structure. Every pair here is on TopMetal2 (lateral_levels 6), the layer the route is drawn on, and where two lanes' compensation capacitors (#182) face each other the pair is also on TopMetal1 (5); each pair's levels are in its row. --parasitics-top-cell-only splits ground terms only, so a pair's value is for the whole lane nets, route and pad plates alike",
+ "use": "a crosstalk term between signal lanes, not a loading term: it is not added to the CH-3MM-RC line C, which is line-to-ground, and no band grades it",
+ "scope": "TC (test configuration): the L1 route emulates the channel, it is not the channel",
+ "lanes": [
+  {
+   "lane": 0,
+   "wire": "D0",
+   "net": "PAD",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 1,
+     "c_coupling_ff": 464.664807,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 464.664807
+  },
+  {
+   "lane": 1,
+   "wire": "D1",
+   "net": "PAD|PAD$1",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 0,
+     "c_coupling_ff": 464.664807,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 2,
+     "c_coupling_ff": 470.167842,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 934.832649
+  },
+  {
+   "lane": 2,
+   "wire": "D2",
+   "net": "PAD|PAD$2",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 1,
+     "c_coupling_ff": 470.167842,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 3,
+     "c_coupling_ff": 476.560619,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 946.728461
+  },
+  {
+   "lane": 3,
+   "wire": "D3",
+   "net": "PAD|PAD$3",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 2,
+     "c_coupling_ff": 476.560619,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 4,
+     "c_coupling_ff": 479.336233,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 955.896852
+  },
+  {
+   "lane": 4,
+   "wire": "D4",
+   "net": "PAD|PAD$4",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 3,
+     "c_coupling_ff": 479.336233,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 5,
+     "c_coupling_ff": 488.260479,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 967.596712
+  },
+  {
+   "lane": 5,
+   "wire": "D5",
+   "net": "PAD|PAD$5",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 4,
+     "c_coupling_ff": 488.260479,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 6,
+     "c_coupling_ff": 490.606907,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 978.867386
+  },
+  {
+   "lane": 6,
+   "wire": "D6",
+   "net": "PAD|PAD$6",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 5,
+     "c_coupling_ff": 490.606907,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 7,
+     "c_coupling_ff": 497.029009,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 987.635916
+  },
+  {
+   "lane": 7,
+   "wire": "D7",
+   "net": "PAD|PAD$7",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 6,
+     "c_coupling_ff": 497.029009,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 8,
+     "c_coupling_ff": 499.8244,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 996.853409
+  },
+  {
+   "lane": 8,
+   "wire": "D8",
+   "net": "PAD|PAD$8",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 7,
+     "c_coupling_ff": 499.8244,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 9,
+     "c_coupling_ff": 508.756376,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 1008.580776
+  },
+  {
+   "lane": 9,
+   "wire": "D9",
+   "net": "PAD|PAD$9",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 8,
+     "c_coupling_ff": 508.756376,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 10,
+     "c_coupling_ff": 511.108487,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 1019.864863
+  },
+  {
+   "lane": 10,
+   "wire": "D10",
+   "net": "PAD|PAD$10",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 9,
+     "c_coupling_ff": 511.108487,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 11,
+     "c_coupling_ff": 517.539,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 1028.647487
+  },
+  {
+   "lane": 11,
+   "wire": "CLK",
+   "net": "PAD|PAD$1|PAD$11",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 10,
+     "c_coupling_ff": 517.539,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 12,
+     "c_coupling_ff": 520.34121,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 1037.88021
+  },
+  {
+   "lane": 12,
+   "wire": "CLKB",
+   "net": "PAD|PAD$12",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 11,
+     "c_coupling_ff": 520.34121,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 13,
+     "c_coupling_ff": 529.276368,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 1049.617578
+  },
+  {
+   "lane": 13,
+   "wire": "D11",
+   "net": "PAD|PAD$13",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 12,
+     "c_coupling_ff": 529.276368,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 14,
+     "c_coupling_ff": 531.63098,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 1060.907348
+  },
+  {
+   "lane": 14,
+   "wire": "D12",
+   "net": "PAD|PAD$14",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 13,
+     "c_coupling_ff": 531.63098,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 15,
+     "c_coupling_ff": 530.54574,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 1062.17672
+  },
+  {
+   "lane": 15,
+   "wire": "D13",
+   "net": "PAD|PAD$15",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 14,
+     "c_coupling_ff": 530.54574,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 16,
+     "c_coupling_ff": 497.936884,
+     "lateral_levels": [
+      5,
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 1028.482624
+  },
+  {
+   "lane": 16,
+   "wire": "D14",
+   "net": "PAD|PAD$16",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 15,
+     "c_coupling_ff": 497.936884,
+     "lateral_levels": [
+      5,
+      6
+     ]
+    },
+    {
+     "lane": 17,
+     "c_coupling_ff": 465.013065,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 962.949949
+  },
+  {
+   "lane": 17,
+   "wire": "D15",
+   "net": "PAD|PAD$17",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 16,
+     "c_coupling_ff": 465.013065,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 18,
+     "c_coupling_ff": 438.440825,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 903.45389
+  },
+  {
+   "lane": 18,
+   "wire": "D16",
+   "net": "PAD|PAD$18",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 17,
+     "c_coupling_ff": 438.440825,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 19,
+     "c_coupling_ff": 405.517635,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 843.95846
+  },
+  {
+   "lane": 19,
+   "wire": "D17",
+   "net": "PAD|PAD$19",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 18,
+     "c_coupling_ff": 405.517635,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 20,
+     "c_coupling_ff": 378.505752,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 784.023387
+  },
+  {
+   "lane": 20,
+   "wire": "D18",
+   "net": "PAD|PAD$20",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 19,
+     "c_coupling_ff": 378.505752,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 21,
+     "c_coupling_ff": 345.100183,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 723.605935
+  },
+  {
+   "lane": 21,
+   "wire": "D19",
+   "net": "PAD|PAD$21",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 20,
+     "c_coupling_ff": 345.100183,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 22,
+     "c_coupling_ff": 317.565003,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 662.665186
+  },
+  {
+   "lane": 22,
+   "wire": "SP0",
+   "net": "PAD|PAD$22",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 21,
+     "c_coupling_ff": 317.565003,
+     "lateral_levels": [
+      6
+     ]
+    },
+    {
+     "lane": 23,
+     "c_coupling_ff": 283.580896,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 601.145899
+  },
+  {
+   "lane": 23,
+   "wire": "SP1",
+   "net": "PAD|PAD$23",
+   "r_ohm_typ": 16.5219,
+   "c_route_pf": 0.386446,
+   "neighbours": [
+    {
+     "lane": 22,
+     "c_coupling_ff": 283.580896,
+     "lateral_levels": [
+      6
+     ]
+    }
+   ],
+   "c_to_neighbours_ff": 283.580896
+  }
+ ]
+}

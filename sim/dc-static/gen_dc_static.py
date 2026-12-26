@@ -2,17 +2,16 @@
 """Generate the sim/dc-static `klt sim` requests from one description.
 
 Stdlib only. `python3 -I sim/dc-static/gen_dc_static.py [--check]` writes (or
-checks) the three committed requests in sim/dc-static/:
+checks) the two committed requests in sim/dc-static/:
 
   request.json           the T1 item 5 dc-static set on tb_dc_static.cir
-  request_2kv.json       the same set on the DR-0018 variant tb_dc_static_2kv.cir
   request_esd_diode.json the DR-0018 pad-diode extraction on tb_esd_diode.cir
 
-`request_2kv.json` used to be a hand copy of `request.json` with the netlist
-swapped (#203): nothing checked that the 12 steps stayed equal, so a step or a
-limit edited for item 5 could leave the 2kv re-run measuring the old set. Both
-now come from DC_STEPS below. The ESD-diode request is three step shapes over
-the five DUTs of tb_esd_diode.cir, not 35 hand-written blocks.
+The generated JSON is committed and never hand-edited (#203: a hand copy of a
+request with the netlist swapped had nothing checking that its steps stayed
+equal, so an edit for item 5 could leave the copy measuring the old set). The
+ESD-diode request is three step shapes over the five DUTs of tb_esd_diode.cir,
+not 35 hand-written blocks.
 
 Every pad-capacitance step, the graded T-24 one and the report-only diode ones
 alike, is `gen_common.cap_ac`: its single-point AC sweep and the
@@ -37,7 +36,7 @@ import gen_common  # noqa: E402  (write-or-check; the one pad-capacitance AC mea
 
 LIBM = pvt_full.LIB_MOS
 # Host rule (one submit may wait for fleet capacity rather than fail) and
-# sim/dc-static/README.md "Run both with --wait-for-capacity 600".
+# sim/dc-static/README.md "Run it with --wait-for-capacity 600".
 CAPACITY_WAIT_S = 600
 
 OP = {"kind": "op", "args": ""}
@@ -63,7 +62,7 @@ def step(name: str, analysis: dict, alter: dict, measurements: list) -> dict:
     return {"name": name, "analysis": analysis, "alter": alter, "measurements": measurements}
 
 
-# --- the item 5 dc-static set (tb_dc_static.cir and the DR-0018 2kv variant) ---
+# --- the item 5 dc-static set (tb_dc_static.cir) ---
 # Limits come straight from spec/target-spec.md; see README "Rows and
 # measurements" for the row -> step mapping.
 VOH = meas("t06_voh_droop_v", "v(vddio)-v(pad_h)", "V", max=0.1)
@@ -170,7 +169,6 @@ def request(netlist: str, steps: list, top: list = None, osdi: bool = True) -> d
 def requests() -> dict:
     return {
         "request.json": request("tb_dc_static.cir", DC_STEPS, DC_TOP),
-        "request_2kv.json": request("tb_dc_static_2kv.cir", DC_STEPS, DC_TOP),
         # The ESD bench instantiates the library diodes directly; it includes no
         # design/ cell, so it needs no OSDI compact models.
         "request_esd_diode.json": request("tb_esd_diode.cir", esd_steps(), osdi=False),

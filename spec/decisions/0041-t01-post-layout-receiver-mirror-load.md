@@ -9,8 +9,8 @@ and the open pull requests: #590 holds `0040` and #527 edits `0031`, so `0040` i
 **Rows**: T-01 (`SIM`, item 5; its post-layout leg under item 7). **Amends**: nothing. No Target,
 Fallback or Stretch cell moves, no limit is relaxed and no recorded result changes:
 `7.analog` stays `unmet` / `check_failed` on `layout/pex/records/20261213T064802Z/`, and the
-32 bit errors that record shows stand. **Relates to**: DR-0031 (the committed GDS is not the
-DR-0031 cell), DR-0033 (T-01's grade), #398 (the supply-referenced receiver), #577 (the failure),
+32 bit errors that record shows stand. **Relates to**: DR-0031 (the archived campaign predates its
+redraw), DR-0033 (T-01's grade), #398 (the supply-referenced receiver), #577 (the failure),
 #591 (the receiver change this record routes).
 
 ## Context
@@ -23,7 +23,8 @@ corner passes, and the pre-layout row passes at all 45. The record did not say w
 which parasitics do it.
 
 `layout/pex/t01_localization_probe.py` reads the link request, bench, schematic DUT and tool
-versions from the campaign archive. It checks the GDS against the campaign's `layout_sha256`
+versions from the campaign archive. It reads the pre-DR-0040 GDS from the campaign's Git
+revision and checks it against the campaign's `layout_sha256`
 (`d44ff0ab…`) and all four decks in `layout/pex/replay/20261213T064802Z/` against the
 netlist hashes in `record.json` before simulating the failing corner in local ngspice.
 The `--reextract` option repeats the single-top extractions and applies the same checks.
@@ -89,9 +90,8 @@ committed request's own measurements. Every case below ran on 2026-12-14 on that
    capacitances contribute under the recorded substrate model. `7.analog` retains the
    `unmet` / `check_failed` grade on the cited link campaign.
 2. **Track the receiver change in #591.**
-   - The committed GDS is not the DR-0031 cell (`model_mismatch` on every report,
-     DR-0031): a receiver changed in the schematic today has no layout to extract, and the
-     45-corner campaign would run on a stream that is to be redrawn.
+   - The archived GDS predates the DR-0031 redraw (`model_mismatch` on every report).
+     The closure campaign needs a redrawn GDS that includes the receiver change.
    - Doubling the mirror width in the schematic leaves one open phase without the extra
      capacitors and closes the eye with them. The receiver change needs its own tests.
    - A design change brings the item 5 re-runs and a new link campaign; both belong with the

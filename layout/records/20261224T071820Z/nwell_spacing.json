@@ -1,0 +1,18 @@
+{
+  "stream_sha256": "1f475279b60f6f35ffe638fe103821b27bf3a4ebb433396702447282ccf82b48",
+  "top": "aib_io_column",
+  "layer": "31/0",
+  "merged_nwell_regions": 378,
+  "NW.b": {
+    "limit_um": 0.62,
+    "edge_pairs_below_limit": 0,
+    "distance_um_histogram": {}
+  },
+  "NW.b1": {
+    "limit_um": 1.8,
+    "edge_pairs_below_limit": 72,
+    "distance_um_histogram": {
+      "1.0": 72
+    }
+  }
+}

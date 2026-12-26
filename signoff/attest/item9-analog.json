@@ -31,7 +31,7 @@
         "role": "testbench",
         "path": "sim/dc-static/run_dc_static.sh",
         "passed": true,
-        "content_hash": "sha256:23322d504b55eeaf364354e396ae3d9c4cdd898f4881e26d4bd1c8ec50e8cfc0"
+        "content_hash": "sha256:87cdbab2334a8fff2feac3a541d90bef13865c4c2d9d1d9ead9a740998068726"
       },
       {
         "check": "present",

@@ -15,16 +15,12 @@ the signoff record.
 
 ## Where it stands
 
-**T1 signoff record: 14 of 22 rows `met`, 1 `not_applicable`, 7 `unmet`.**
+**16 of 22 T1 rows meet signoff, five are unmet and one is inapplicable.**
 
-Items 1 to 3 (design sources, layout, DRC), `4.digital`, and 9 to 11 (testbenches,
-hygiene, power delivery; `11.analog` excepted) read `met`, as do `5.digital` and
-`7.digital`; `6.digital` is `not_applicable`. `4.analog` and `11.analog` read
-`unmet`: the column LVS against the DR-0031 pad-diode reference is a `mismatch`
-(48 additional reference cards). Issue #523 covers the layout redraw and physical
-extraction of the promoted diode. The other unmet rows are `5.analog`,
-`6.analog`, `7.analog`, `8.analog` and `8.digital` (detail in
-`signoff/README.md`):
+Both partitions meet items 1–4 and 9–11. Digital also meets items 5 and 7,
+and digital item 6 is inapplicable. The PDK runset matched all 96 physical
+pad diodes on the redrawn column. The remaining rows are recorded below.
+[Signoff record](signoff/block-manifest.signoff.json)
 
 - **Item 5 / analog.** Twelve of 18 rows are covered. The six declared gaps
   are T-09, T-17, T-20, T-21, T-24 and T-29. DR-0034 gave the pad a conducting secondary clamp:
@@ -41,24 +37,24 @@ extraction of the promoted diode. The other unmet rows are `5.analog`,
   T-13 and T-14 fail their pooled gates. On both promoted pads, the T-15 and T-16
   controls missed 500 fF at `rxi`. The December 5 10:32Z controls detected
   1.5 pF at `rxp` (DR-0035). T-16 misses its per-corner 7σ gate at two of
-  45 corners (DR-0037). T-15 passes the pair gate. Its gaps include resistor and diode
-  mismatch (#524, also applies to T-16), extracted column skew (#541), and
+  45 corners (DR-0037), with MOS mismatch alone and with poly-resistor mismatch
+  beside the MOS (#524, records of 2026-12-24). T-15 passes the pair gate under
+  both. Its gaps include diode mismatch (#524, also applies to T-16), extracted
+  column skew (#541), and
   off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
-- **Item 7 / analog.** The 45-corner `klt pex` delta campaigns ran under klt 0.10.0:
-  on the TX and RX pin legs (#226, #554) and on the `channel-eye` and `clock-path`
-  link legs with both ends extracted in one run (#226). T-06, T-07, T-11 and T-28
-  pass extracted on the pin legs; T-24 and T-08 miss their bounds, and T-24's
-  extracted value depends on how the bench references the substrate. T-09, T-15,
-  T-16, T-17, T-18 and T-26 pass extracted on the link legs; T-01 misses its bound
-  at `mos_ss/1.080V/-40C` (#591, DR-0041). Every post-layout number is a layout-extracted
-  estimate on the layout as drawn, which is not the DR-0031 cell, and no record
-  models anything between the cells.
+- **Item 7 / analog.** Four extraction reports bind the redrawn stream. The curated
+  extractor omits the ESD primitives. The T-24 pin benches define their substrate
+  reference (#551); the campaign still needs those loads and a fleet run. The preceding stream's 45-corner pin and link
+  campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  13 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 12 are `not-yet-measured`.
+  18 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 7 are `not-yet-measured`. T-02, T-03
+  and T-04 pass from the RTL round trips, the column's slot record (20 TX and 20 RX data wires)
+  and the clock-pair structure record (#660). T-15 moved from `fail` to `not-yet-measured` when
+  its column spread came inside the limit at TT on the strapped stream (#609); its item 6 gap
+  stays declared for the 45-corner column campaign (#541).
 
 Both promoted pads have pre-layout channel simulations over CH-3MM-RC at
-nominal R/C and across the ±20 % spread. Column DRC reads `met`. Analog
-column LVS awaits the #523 redraw and verified diode extraction.
+nominal R/C and across the ±20 % spread. Column DRC reads `met`. The promoted layout meets T-22 and T-23 at their target limits.
 
 ## Now
 
@@ -96,19 +92,21 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
   sampling-margin confirmation (#194), which also needs T-21.
 - **Grade T-03 (wires per direction) in the item 8 report**, after #248. Done
   when `measurements/row-evidence.json` cites an RTL and a layout record for
-  N = 20 and the row no longer reads `not-yet-measured`. No issue yet.
+  N = 20 and the row no longer reads `not-yet-measured`. Done in #660, which
+  also graded T-02 and T-04.
 - **Pin the AIB 1.2 §3.3.1 shift pattern against the RTL** (#27), after #29.
 
 ## Later
 
-- **Post-layout T-01** (#591, DR-0041). The extracted receiver alone reproduces the
-  32-error failure at `mos_ss/1.080V/-40C`. Removing the mirror-output capacitor
+- **Post-layout T-01** (#591, DR-0041). On the pre-DR-0040 stream, the extracted receiver
+  alone reproduces the 32-error failure at `mos_ss/1.080V/-40C`. Removing the mirror-output capacitor
   (`C_8` on `d1`) reopens four phases. Removing `C_7` on `d2` alone leaves the eye closed.
   Adding the pair to ground in the schematic leaves one of six phases open. #591 tracks
-  the receiver change and the 45-corner link campaign on the DR-0031 redraw.
-- **Post-layout T-24 and T-08** (#551, #552): T-24's `PEX` leg needs a
-  bench that pins the substrate reference before its verdict is read, and the
-  driver's extracted output resistance exceeds 80 Ω at the slow corner.
+  the 45-corner link campaign on the redrawn receiver (DR-0042).
+- **Post-layout T-24** (#551): T-24's `PEX` benches now pin the substrate
+  reference; the 45-corner re-run with them is open, and its verdict also rests
+  on the ESD loads the curated extractor omits. (T-08 post-layout closed in
+  #552 / DR-0040.)
 - **Post-layout legs of T-13 and T-14, and the T-30 signoff row**, after
   item 7 / analog. Question: what does the pre-layout campaign (#136) show?
 - **A `consumes:` edge to the SG13G2 DLL canary.** Question: does the

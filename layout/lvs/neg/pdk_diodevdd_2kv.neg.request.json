@@ -1,0 +1,15 @@
+{
+  "engine": "klayout-runset",
+  "layout": {
+    "file": "../pdk_diodevdd_2kv.ctl.gds",
+    "top": "pdk_diodevdd_2kv"
+  },
+  "reference": {
+    "netlist": "pdk_diodevdd_2kv.rewired.ref.spice",
+    "top": "pdk_diodevdd_2kv",
+    "form": "plain-element"
+  },
+  "deck_file": "../../../sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+  "deck_vars": {},
+  "options": {}
+}

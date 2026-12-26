@@ -12,27 +12,27 @@
     },
     "1.analog": {
       "file": "signoff/attest/item1-analog.json",
-      "content_hash": "sha256:9a28c67cbcea579dbc78baa9b47aa3536f1abc286a078e17fa73a2622fcd0ec5"
+      "content_hash": "sha256:493b5fd01e13b3751f42c81aeb26afe134ccb2382c3ee22be19cb69823ccfb80"
     },
     "2.analog": {
       "file": "signoff/attest/item2-analog.json",
-      "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+      "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
     },
     "2.digital": {
       "file": "signoff/attest/item2-digital.json",
       "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975"
     },
     "3.analog": {
-      "file": "layout/records/20261123T092956Z/drc_analog.json",
-      "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+      "file": "layout/records/20261224T110207Z/drc_analog.json",
+      "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
     },
     "3.digital": {
       "file": "layout/records/20261212T011500Z/drc_digital.json",
       "content_hash": "sha256:9ad3e81f6ddb3fc8f8bba598ac3f9f00add6ff9677db6dd104a424d6d7369975"
     },
     "4.analog": {
-      "file": "layout/lvs/aib_io_column.report.json",
-      "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+      "file": "layout/lvs/aib_io_column.runset.report.json",
+      "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
     },
     "4.digital": {
       "file": "layout/lvs/digital.report.json",
@@ -58,7 +58,7 @@
         ]
       },
       {
-        "file": "sim/esd-transient/records/20261205T073253Z/report.json",
+        "file": "sim/esd-transient/records/20261224T114521Z/report.json",
         "content_hash": "sha256:c0c9c0b0e02b5786b7cdae4504fc7f9b263a77aa4fec07819e0333e119065cde",
         "rows": [
           "T-25"
@@ -167,7 +167,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:85686d02f221260cedb29b168a789398404b2ea71fc2d9375da43c9db4a951ee"
+          "content_hash": "sha256:b7f7fa2fd244ede207cf9638dd1c5ccf04b3b7f9e8d308daab9feb2e06e807ae"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
@@ -177,43 +177,20 @@
     },
     "7.analog": [
       {
-        "file": "layout/pex/records/20261210T210852Z/aib_io_tx.pex.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-        "rows": [
-          "T-06",
-          "T-07",
-          "T-08",
-          "T-24",
-          "T-28"
-        ]
+        "file": "layout/pex/records/20261224T110047Z/aib_io_rx.extract.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
       },
       {
-        "file": "layout/pex/records/20261210T210852Z/aib_io_rx.pex.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-        "rows": [
-          "T-07",
-          "T-11",
-          "T-24"
-        ]
+        "file": "layout/pex/records/20261224T110047Z/aib_io_rx_clk.extract.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
       },
       {
-        "file": "layout/pex/records/20261213T064802Z/channel_eye.pex.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-        "rows": [
-          "T-01",
-          "T-09",
-          "T-15",
-          "T-16",
-          "T-18",
-          "T-26"
-        ]
+        "file": "layout/pex/records/20261224T110047Z/aib_io_tx.extract.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
       },
       {
-        "file": "layout/pex/records/20261213T064802Z/clock_path.pex.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe",
-        "rows": [
-          "T-17"
-        ]
+        "file": "layout/pex/records/20261224T110047Z/aib_io_tx_clk.extract.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
       }
     ],
     "7.digital": {
@@ -222,11 +199,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:c325e0e133bd31e0fba0f8ad4b1329e5da420a8419cfca8e9f9312588e5e927e"
+      "content_hash": "sha256:5fafce16f5308aba9d3971456bd2c71e701e5cfb250c93addc232bf8c971264d"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:c325e0e133bd31e0fba0f8ad4b1329e5da420a8419cfca8e9f9312588e5e927e"
+      "content_hash": "sha256:5fafce16f5308aba9d3971456bd2c71e701e5cfb250c93addc232bf8c971264d"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -247,11 +224,11 @@
     "11.analog": [
       {
         "file": "layout/erc/io_cells.erc-report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
       },
       {
-        "file": "layout/lvs/aib_io_column.report.json",
-        "content_hash": "sha256:d44ff0abe1d09c56edef4128a36c10335180f0c0db32bfdb2e90e7bedb530dfe"
+        "file": "layout/lvs/aib_io_column.runset.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
       }
     ],
     "11.digital": [
@@ -344,11 +321,11 @@
       },
       {
         "id": "T-15",
-        "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+35.86 ps gate margin at a one-sided 95 % bound on sigma, DR-0037; the +38.57 ps point estimate is diagnostic; MOS parameters are sampled at |_norm|*a with pmos muew frozen at nominal. The direction and size of any timing effect are unmeasured. The pad clamps use fixed ESD-diode parameters, and their variation is unmeasured. See DR-0038 decision 2), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (20 draws per corner and pair). The four-lane mismatch gate uses the one-sided 95 % upper bound on sigma (DR-0037), with a minimum margin of +6.35 ps for rise/rise at ss/1.080V/-40C. The diagnostic point-estimate minimum is +20.16 ps for the second rise/fall pair at ss/1.080V/125C. The 20-lane exceedance probability bound of 4.86e-10 is a conditional extrapolation for independent, identically distributed lane delays on ideal rails, with Gaussian edge-pair tails out to 7 sigma and each population 7-sigma window within +/-60 ps. The 20 draws per corner and edge pair leave those tails untested. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (#226 is closed and its extracted replay is recorded under 7.analog; #541 stays open for the 45-corner campaign. A two-corner local probe of the composed column bench, layout/pex/column_rail_probe.py, switches all 24 wires with supply-scaled inputs, complementary CLK/CLKB and a separate channel for each wire. With all 20 data lanes rising, their arrival spread is 863.44 ps from one end, 211.35 ps from the centre and 218.35 ps from both ends at tt/1.200V/27C. At ss/1.080V/125C the same feeds give 934.86 ps, 224.10 ps and 236.08 ps. All six exceed the +/-60 ps pair limit on the drawn Metal3 rails at 2.561 ohm per slot with ideal feeds. Under the pinned grader no extraction of the assembled column yields a usable rail: the default model joins every terminal to one ideal hub, --distributed-rc spreads the terminal stubs' series sum along the rail, and lateral coupling is unmodelled on this deck, so the rail is composed in the bench and the number is a diagnostic, not a record; layout/pex/README.md, The T-15 column-skew bench) and process sigma off typical mean (the PDK defines process statistics about the typical mean only, so that sigma is unevidenceable under PDK v0.3.0 and stays unmeasured. DR-0038's break-even tolerances are quoted, not a measurement: a process sigma at a fixed corner would have to reach 5.81 ps or 2.16x the typical-mean value at the same supply and temperature on the point estimate, or 3.78 ps or 1.30x with the mismatch sigma at its one-sided 95 % upper bound, before any pair's 7-sigma margin is consumed. No bound on that ratio follows from the records: the one same-model proxy, the ss/tt per-instance mismatch sigma ratio, is not a measurement of global-process sigma, and the 1.30x tolerance lies inside its own proxy range of 0.92 to 1.52, so some proxy values exceed it (DR-0038 decision 2). DR-0039 states the three statistical caveats #542 owned, off-typical sigma, the MOS process parameters sampled at |_norm|*a rather than the stated a, and the frozen pmos muew (corrected upstream in PDK v.0.4.0, which this repo does not pin), each with what is measured and what is not. By the operator ruling of 2026-12-10 on #542, option a, the three are accepted as declared signoff gaps under PDK v0.3.0 (DR-0039 addendum), so the gap stays declared and still blocks T1 signoff. #558 tracks the PDK v.0.4.0 pin-bump decision and the upstream off-typical-statistics request that would close it). See DR-0035, DR-0037, DR-0038, DR-0039, sim/mc/README.md and sim/mc/per_corner.md. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
+        "gap": "Item 6 statistical coverage open in part. Passing the 7-sigma gate with the simulated margin: MOS mismatch at five fixed process corners (+22.98 ps at 200 draws per corner, +20.38 ps at a one-sided 95 % bound on sigma; one falling lane against one rising lane), process Monte Carlo at typical mean over 9 PVT points (+35.86 ps gate margin at a one-sided 95 % bound on sigma, DR-0037; the +38.57 ps point estimate is diagnostic; MOS parameters are sampled at |_norm|*a with pmos muew frozen at nominal. The direction and size of any timing effect are unmeasured. The pad clamps use fixed ESD-diode parameters, and their variation is unmeasured. See DR-0038 decision 2), and rise/rise, fall/fall and rise/fall pairs on four independent lanes over the 45-corner grid (20 draws per corner and pair). The four-lane mismatch gate uses the one-sided 95 % upper bound on sigma (DR-0037), with a minimum margin of +6.35 ps for rise/rise at ss/1.080V/-40C. The diagnostic point-estimate minimum is +20.16 ps for the second rise/fall pair at ss/1.080V/125C. The 20-lane exceedance probability bound of 4.86e-10 is a conditional extrapolation for independent, identically distributed lane delays on ideal rails, with Gaussian edge-pair tails out to 7 sigma and each population 7-sigma window within +/-60 ps. The 20 draws per corner and edge pair leave those tails untested. MOS plus poly-resistor mismatch passes the same gate at all 45 corners (200 draws per corner; +23.88 ps at ss/1.080V/125C, +21.35 ps at a one-sided 95 % bound on sigma; sim/mc/records/20261224T014451Z-t15-rmm/, #524). Beside the MOS-only campaign the per-corner sigma ratio spans 0.90 to 1.07 and the draws exclude a mean added quadrature sigma above 0.54 ps, so the resistor term is below the resolution of this draw count. Diode mismatch stays out of the spread: the pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps, so they vary at the corner only (filed generically as 2AMLogic/klayout-tools#9479, closed; the PDK limitation remains). Declared not covered, with the reasons in DR-0038: layout-dependent skew across the physical 20-lane column (#226 is closed and its extracted replay is recorded under 7.analog; #541 stays open for the 45-corner campaign, parked on the fleet defect that refuses it. The composed column bench, layout/pex/column_rail_probe.py, switches all 24 wires with supply-scaled inputs, complementary CLK/CLKB and a separate channel for each wire, on rails composed from what the stream draws, because under the pinned grader no extraction of the assembled column yields a usable rail: the default model joins every terminal to one ideal hub, --distributed-rc spreads the terminal stubs' series sum along the rail, and lateral coupling is unmodelled on this deck. On the Metal3 rails alone (2.561 ohm per slot, pre-DR-0040 stream d44ff0ab...) every lane spread exceeded the +/-60 ps pair limit, 863.44 ps from one end at tt/1.200V/27C with all 20 data lanes rising. Since #609 a 20 um TopMetal1 strap over each rail brings a rail to 0.0486 ohm per slot, and the nine-case, one-corner klt pex probe keeps all nine inside the limit at mos_tt/1.200V/27C, extracted: 17.42 / 19.92 / 28.49 ps from one end, 3.56 / 4.24 / 13.53 ps from the centre and 4.09 / 4.94 / 14.17 ps from both ends on c98eb155, the stream before the L1 route (layout/pex/records/20261224T034255Z/), and 17.48 / 19.96 / 28.46 ps, 3.58 / 4.24 / 13.48 ps and 4.11 / 4.95 / 14.12 ps on the shipped stream f9d84ab6 (layout/pex/records/20261224T160755Z/), all-rise / all-fall / alternate. One corner is not a PVT result, the rail feed is still undefined, and the straps add no model of the feed or of lateral coupling, so the gap stays declared for the 45-corner campaign, which the batch fleet has refused on every submission since 2026-12-23 (2AMLogic/2am#10101; #541 is parked on it); layout/pex/README.md, The T-15 column-skew bench) and process sigma off typical mean (the PDK defines process statistics about the typical mean only, so that sigma is unevidenceable under PDK v0.3.0 and stays unmeasured. DR-0038's break-even tolerances are quoted, not a measurement: a process sigma at a fixed corner would have to reach 5.81 ps or 2.16x the typical-mean value at the same supply and temperature on the point estimate, or 3.78 ps or 1.30x with the mismatch sigma at its one-sided 95 % upper bound, before any pair's 7-sigma margin is consumed. No bound on that ratio follows from the records: the one same-model proxy, the ss/tt per-instance mismatch sigma ratio, is not a measurement of global-process sigma, and the 1.30x tolerance lies inside its own proxy range of 0.92 to 1.52, so some proxy values exceed it (DR-0038 decision 2). DR-0039 states the three statistical caveats #542 owned, off-typical sigma, the MOS process parameters sampled at |_norm|*a rather than the stated a, and the frozen pmos muew (corrected upstream in PDK v.0.4.0, which this repo does not pin), each with what is measured and what is not. By the operator ruling of 2026-12-10 on #542, option a, the three are accepted as declared signoff gaps under PDK v0.3.0 (DR-0039 addendum), so the gap stays declared and still blocks T1 signoff. #558 tracks the PDK v.0.4.0 pin-bump decision and the upstream off-typical-statistics request that would close it). See DR-0035, DR-0037, DR-0038, DR-0039, sim/mc/README.md and sim/mc/per_corner.md. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
       },
       {
         "id": "T-16",
-        "gap": "The DR-0037 per-corner 7-sigma gate fails with MOS mismatch alone at 2 of 45 corners (1000 draws per corner). At ss/1.080V/125C and ss/1.080V/27C, the binding one-sided 95 % upper bound on sigma gives margins of -2.22 ps and -1.67 ps, respectively, against +/-30 ps. The diagnostic point-estimate margins are -1.18 ps and -0.68 ps at those same corners. The MOS-plus-resistor pair-skew margin awaits the #524 batch run. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps (2AMLogic/klayout-tools#9479). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
+        "gap": "The DR-0037 per-corner 7-sigma gate fails with MOS mismatch alone at 2 of 45 corners (1000 draws per corner). At ss/1.080V/125C and ss/1.080V/27C, the binding one-sided 95 % upper bound on sigma gives margins of -2.22 ps and -1.67 ps, respectively, against +/-30 ps. The diagnostic point-estimate margins are -1.18 ps and -0.68 ps at those same corners. With poly-resistor mismatch enabled beside the MOS mismatch, the same gate fails at the same two corners (1000 draws per corner; sim/mc/records/20261224T060329Z-t16-rmm/, #524): -2.61 ps and -1.54 ps at the bound, -1.55 ps and -0.55 ps on the point estimates. Beside the MOS-only campaign the per-corner sigma ratio spans 0.96 to 1.05 and the draws exclude a mean added quadrature sigma above 0.33 ps, so the resistor term is below the resolution of this draw count and neither opens nor closes the gate. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps, so they vary at the corner only (filed generically as 2AMLogic/klayout-tools#9479, closed; the PDK limitation remains). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
       },
       {
         "id": "T-19"
@@ -414,21 +391,23 @@
   "claims": {
     "3": {
       "analog": {
-        "report": "layout/records/20261123T092956Z/drc_analog.json",
-        "deck": "sg13g2 (curated) sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+        "report": "layout/records/20261224T110207Z/drc_analog.json",
+        "deck": "sg13g2 (curated) sha256:9ba87a3f12dbc2349064c47b6805ba9166b0cec1d09e807789f754f81222e3d1",
         "status": "clean",
         "violation_count": 0,
         "coverage.layers_in_stream_without_rules": [
+          "8/2",
           "9/0",
-          "10/1",
           "10/2",
+          "10/25",
           "28/0",
-          "30/1",
+          "30/25",
           "40/0",
-          "63/0",
-          "99/31",
+          "41/0",
+          "99/30",
           "111/0",
           "126/1",
+          "126/25",
           "128/0",
           "189/0"
         ],
@@ -440,17 +419,12 @@
           "nwell.enclosing.nactiv.hv.1",
           "nwell.space.nactiv.1",
           "nwell.space.nactiv.dig.1",
-          "nwell.space.nactiv.hv.1",
-          "topmetal1.enclosing.topvia2.1",
-          "topmetal2.enclosing.topvia2.1",
-          "topmetal2.space.1",
-          "topmetal2.width.1",
-          "topvia2.space.1",
-          "topvia2.width.1"
+          "nwell.space.nactiv.hv.1"
         ],
         "coverage.deck_scope": [
           "Act",
           "Cnt",
+          "Cont upper-landing containment (curated)",
           "Gat",
           "M1",
           "M2",
@@ -459,6 +433,7 @@
           "M5",
           "MIM",
           "NW",
+          "Offgrid",
           "TM1",
           "TM2",
           "TV1",
@@ -467,6 +442,10 @@
           "V2",
           "V3",
           "V4",
+          "Via1 upper-landing containment (curated)",
+          "Via2 upper-landing containment (curated)",
+          "Via3 upper-landing containment (curated)",
+          "Via4 upper-landing containment (curated)",
           "pSD"
         ]
       },
@@ -522,7 +501,7 @@
           "pSD"
         ]
       },
-      "disclosure": "Clean means no violation of the rules the curated sg13g2 deck evaluates; it is not full sg13g2 DRC signoff. The deck does not transcribe the latch-up rules (LU.a, LU.c, LU.c1, LU.d, LU.d1) or the pad rules (Pad.a1, Pad.aR, Pad.bR, Pad.d, Pad.d1R, Pad.dR, Pad.gR, Pad.jR, Pad.kR; coverage.unmodeled_rules), and has no ESD rules at all. The net-aware NW.b1 is not checked (coverage.unchecked_rules). The nwell-to-nactiv enclosure and spacing rules are skipped (rules_skipped). ESD/pad layers with no deck rule: the passivation opening 9/0 (analog stream, in layers_in_stream_without_rules) and every pad-rule layer outside the curated set. The aib_pad_esd structure and the pad opening are therefore covered only by the generic Activ, GatPoly, well, metal and via rules on their base layers. The native-deck (klayout engine) run was not made. Violation-free here says nothing about latch-up or pad-rule compliance."
+      "disclosure": "Clean covers the rules the curated sg13g2 deck evaluates. The deck omits the latch-up rules (LU.a, LU.c, LU.c1, LU.d, LU.d1), the pad rules (Pad.a1, Pad.aR, Pad.bR, Pad.d, Pad.d1R, Pad.dR, Pad.gR, Pad.jR, Pad.kR; coverage.unmodeled_rules), and ESD rules. The net-aware NW.b1 is unchecked (coverage.unchecked_rules). The nwell-to-nactiv enclosure and spacing rules are skipped (rules_skipped). The analog passivation opening on layer 9/0 and pad-rule layers outside the curated set have no curated rule (layers_in_stream_without_rules). The curated checks on the ESD structure and pad stack cover the generic Activ, GatPoly, well, metal and via rules. The SG13G2 v0.3.0 maximum deck reports zero Slt.c.TM2, Pad.kR and Pad.gR markers on the shipped column, and 336 Pad.d1R markers. On the same stream the maximum deck reports zero M1.c1, pSD.i, M2.d and LU.a markers, the four mandatory rules it alone checks; they are gated by layout/check_max_drc.py against layout/max_drc_ceilings.json (#614), and 336 markers remain in total. The maximum-deck record verifies all 272 rule categories and counts, including zeroes, against the deck stdout and the repository PDK pin. Both Mp well taps are metal-connected to VDDIO, verified by check_io_column.py. The modular Passiv, TopVia2, TopMetal2 and Pad tables give zero markers on the test-ring copy. DR-0009 records the open active-spacing, exit-width and assembly limits."
     }
   }
 }

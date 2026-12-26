@@ -22,6 +22,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import manifest_pins  # noqa: E402  (the one digest formula, #283)
 from _checker_test_helpers import HERE, REPO, run  # noqa: E402
 
 CORNERS = HERE / "check_corner_bundles.py"
@@ -257,7 +258,7 @@ class T15CoverageBreakEvenTests(unittest.TestCase):
 
     def test_process_probes_name_the_pinned_pdk(self):
         pdk_tag = json.loads((REPO / "sim" / "pdk.json").read_text())["release_tag"]
-        for bench in ("probe_gauss_semantics.cir", "probe_muew_frozen.cir"):
+        for bench in ("probe_gauss_semantics.cir", "probe_muew_frozen.cir", "probe_rppd_mismatch.cir"):
             with self.subTest(bench=bench):
                 source = (REPO / "sim" / "mc" / bench).read_text()
                 self.assertIn(
@@ -754,6 +755,7 @@ class PerCornerNativeWindowTests(unittest.TestCase):
         # historical T-13..T-16 records, none of which the fixture copies, and it is not
         # what these tests grade.
         with mock.patch.object(self.g, "HERE", self.here), mock.patch.object(self.g, "RECORDS", [self.ROW]), \
+                mock.patch.object(self.g, "RMM_RECORDS", []), \
                 mock.patch.object(self.g, "DR19_CITED", {}), mock.patch.object(self.g, "cited_bounds", lambda: {}):
             return self.g.outputs()
 
@@ -769,6 +771,35 @@ class PerCornerNativeWindowTests(unittest.TestCase):
         text = self.grade()[self.here / "per_corner.md"]
         self.assertIn("**2 of 45 corners miss the 7-sigma window**", text)
         self.assertIn("(sigma x 1.0383 at n = 1000), **2 of 45 corners miss**", text)
+
+    def test_t16_probe_table_uses_the_full_precision_historical_bound(self):
+        diag = REPO / "sim/mc/t16-diag"
+        probes = diag / "local-probes/20261226T0151Z"
+        stage_probes = diag / "local-probes/20261224T0950Z/stage_probes.json"
+        previous = json.loads(stage_probes.read_text())["corners"]
+        readme_rows = (diag / "README.md").read_text().splitlines()
+        report = self.report()
+        record = self.record_grade()
+        factor = record["per_corner_bound"]["sigma_upper_factor"]
+        limit = next(m["limits"]["max"] for m in report["measurements"] if m["name"] == self.MEAS)
+        corners = self.rollup(report)["by_corner"]
+
+        for temperature in (125, 27):
+            probe = json.loads((probes / f"base_ss_1.08V_{temperature}C.json").read_text())
+            corner = probe["corner"]
+            with self.subTest(corner=corner):
+                entry, = (item for item in corners
+                          if item["corner_id"].startswith("ss/vdd_arx=1.080_")
+                          and item["corner_id"].endswith(f"/{temperature}C"))
+                headroom = limit - entry["sigma_window"]["k"] * entry["stddev"] * factor
+                conditional = f'{headroom - abs(probe["skew_ps"]):+.2f}'.replace("-", "−")
+                recorded = f'{headroom - abs(entry["mean"]):+.2f}'.replace("-", "−")
+                expected = (
+                    f'| `{corner}` | {previous[corner]["skew_ps"]:+.2f} | **{probe["skew_ps"]:+.2f}** '
+                    f'| {entry["mean"]:+.2f} | {probe["fall_minus_rise_rx_pad_ps"]:+.2f} (unchanged) '
+                    f'| {headroom:.2f} | {conditional} (record: {recorded}) |'
+                )
+                self.assertTrue(expected in readme_rows, f"Missing README row: {expected}")
 
     def test_a_window_status_that_contradicts_its_margin_fails(self):
         report = self.report()
@@ -807,6 +838,138 @@ class PerCornerNativeWindowTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             self.grade()
         self.assertIn("sigma bound factor", str(cm.exception))
+
+
+class ResistorMismatchCompareTests(unittest.TestCase):
+    """sim/mc/gen_per_corner.py tables each MOS-plus-resistor-mismatch record of #524 beside the
+    MOS-only campaign it repeats: the same grade checks as the nominal tables, and the paragraph
+    and two columns that state how far the resistor sections moved the spread (#524)."""
+
+    RMM = ("T-15", "RX data-to-data skew (CH), MOS + poly-resistor mismatch (#524)",
+           "records/x-t15-rmm", "records/x-t15")
+    SOURCE = REPO / "sim/mc/records/20261224T014451Z-t15-rmm"
+    BASE = REPO / "sim/mc/records/20261208T151641Z-t15"
+    MEAS = "t15_skew_ps"
+
+    def setUp(self):
+        import gzip
+        import shutil
+        sys.path.insert(0, str(REPO / "sim/mc"))
+        import gen_per_corner
+        self.g = gen_per_corner
+        self.gzip = gzip
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "signoff").mkdir()
+        shutil.copy(REPO / "signoff/block-manifest.json", root / "signoff/block-manifest.json")
+        self.rec, self.base = root / "sim/mc" / self.RMM[2], root / "sim/mc" / self.RMM[3]
+        for src, dst in ((self.SOURCE, self.rec), (self.BASE, self.base)):
+            dst.mkdir(parents=True)
+            for f in src.iterdir():
+                shutil.copy(f, dst / f.name)
+        self.here = root / "sim/mc"
+
+    def report(self, rec):
+        with self.gzip.open(rec / "report.json.gz", "rt") as f:
+            return json.load(f)
+
+    def write_report(self, rec, report):
+        with open(rec / "report.json.gz", "wb") as f:
+            with self.gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as gz:
+                gz.write(json.dumps(report, indent=2).encode() + b"\n")
+
+    def grade(self):
+        with mock.patch.object(self.g, "HERE", self.here), mock.patch.object(self.g, "RECORDS", []), \
+                mock.patch.object(self.g, "RMM_RECORDS", [self.RMM]), \
+                mock.patch.object(self.g, "DR19_CITED", {}), mock.patch.object(self.g, "cited_bounds", lambda: {}):
+            return self.g.outputs()[self.here / "per_corner.md"]
+
+    def test_the_record_reads_beside_its_mos_only_campaign(self):
+        import math
+        text = self.grade()
+        self.assertIn("**0 of 45 corners miss the 7-sigma window**", text)
+        self.assertIn("the smallest margin is +21.353 ps at `ss/1.080V/125C`", text)
+        self.assertIn("| Sigma, MOS only (ps) | Bounded margin, MOS only (ps) |", text)
+        self.assertIn("| ss/1.080V/125C | 200 | 0 | 8.227 | 3.985 | 24.259 | +23.876 | 0.390 | 4.102 | +20.380 |", text)
+        self.assertIn("The per-corner sigma ratio (this campaign over MOS only) "
+                      "spans 0.903 to 1.069.", text)
+        # the resistor term the draws exclude: the mean variance difference plus its one-sided
+        # 95 % point, computed here from the two reports' own per-corner sigmas
+        diffs, variances = [], []
+        for a, b in zip(self.report(self.rec)["measurements"][1]["monte_carlo"]["by_corner"],
+                        self.report(self.base)["measurements"][1]["monte_carlo"]["by_corner"]):
+            n = a["n"]
+            diffs.append(a["stddev"] ** 2 - b["stddev"] ** 2)
+            variances.append(2 * (a["stddev"] ** 4 + b["stddev"] ** 4) / (n - 1))
+        excluded = math.sqrt(max(0.0, sum(diffs) / len(diffs) + 1.6448536269514722
+                                 * math.sqrt(sum(variances)) / len(variances)))
+        self.assertIn(f"which excludes at one-sided 95 % a mean added quadrature sigma above {excluded:.3f} ps.", text)
+        # no control table: the record ran none
+        section = text[text.index("## " + self.RMM[0] + " " + self.RMM[1]):]
+        self.assertNotIn("Negative control", section)
+        self.assertEqual(section.count("| Corner |"), 1)
+
+    def test_the_bound_grade_block_is_checked_against_the_draws(self):
+        doc = json.loads((self.rec / "record.json").read_text())
+        doc["result"]["per_corner_bound"]["min_margin_ps"] = 25.0
+        (self.rec / "record.json").write_text(json.dumps(doc, indent=2) + "\n")
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("bounded sigma-window", str(cm.exception))
+
+    def test_the_mos_only_campaign_must_cover_the_same_corners(self):
+        base = self.report(self.base)
+        drop = base["measurements"][1]["monte_carlo"]["by_corner"][0]["corner_id"]
+        base["corners"] = [c for c in base["corners"] if not c["corner_id"].startswith(drop + "/")]
+        self.write_report(self.base, base)
+        with self.assertRaises(SystemExit) as cm:
+            self.grade()
+        self.assertIn("does not cover the same corners", str(cm.exception))
+
+
+class ResistorMismatchCompareT16Tests(ResistorMismatchCompareTests):
+    """The T-16 campaign of #524 on the same fixture, a row whose gate fails: the resistor
+    sections leave the MOS-only grade (two corners miss under either reading, at the same
+    corners), so the section and the record must say so rather than read as a pass."""
+
+    RMM = ("T-16", "RX data-to-clock skew (CH), MOS + poly-resistor mismatch (#524)",
+           "records/x-t16-rmm", "records/x-t16")
+    SOURCE = REPO / "sim/mc/records/20261224T060329Z-t16-rmm"
+    BASE = REPO / "sim/mc/records/20261208T151641Z-t16"
+    MEAS = "t16_dev_from_half_ui_ps"
+
+    def test_the_record_reads_beside_its_mos_only_campaign(self):
+        import math
+        text = self.grade()
+        self.assertIn("**2 of 45 corners miss the 7-sigma window**", text)
+        self.assertIn("The smallest sigma-window margin is -1.555 ps at `ss/1.080V/125C`", text)
+        self.assertIn("the smallest margin is -2.614 ps at `ss/1.080V/125C`", text)
+        self.assertIn("| ss/1.080V/125C | 1000 | 0 | 3.910 | 3.949 | 16.369 | -1.555 | 0.321 | 3.898 | -2.222 |", text)
+        self.assertIn("| ss/1.080V/27C | 1000 | 0 | 4.762 | 3.684 | 15.785 | -0.548 | 0.434 | 3.690 | -1.670 |", text)
+        self.assertIn("The per-corner sigma ratio (this campaign over MOS only) "
+                      "spans 0.961 to 1.046.", text)
+        self.assertIn("its minimum is -2.614 ps here at `ss/1.080V/125C`, against "
+                      "-2.222 ps there at `ss/1.080V/125C`", text)
+        # the resistor term the draws exclude, computed as in the T-15 case from the two reports
+        graded = lambda rep: [m for m in rep["measurements"] if m["name"] == self.MEAS][0]["monte_carlo"]["by_corner"]
+        diffs, variances = [], []
+        for a, b in zip(graded(self.report(self.rec)), graded(self.report(self.base))):
+            n = a["n"]
+            diffs.append(a["stddev"] ** 2 - b["stddev"] ** 2)
+            variances.append(2 * (a["stddev"] ** 4 + b["stddev"] ** 4) / (n - 1))
+        excluded = math.sqrt(max(0.0, sum(diffs) / len(diffs) + 1.6448536269514722
+                                 * math.sqrt(sum(variances)) / len(variances)))
+        self.assertIn(f"which excludes at one-sided 95 % a mean added quadrature sigma above {excluded:.3f} ps.", text)
+        # the record keeps the failing grade: the resistor sections neither open nor close the gate
+        result = json.loads((self.rec / "record.json").read_text())["result"]
+        self.assertEqual(result["status"], "fail")
+        self.assertEqual(result["per_corner_bound"]["corners_below_target"], ["ss/1.080V/125C", "ss/1.080V/27C"])
+        self.assertEqual(result["per_corner_bound"]["min_margin_ps"], -2.6140923744118574)
+        # no control table: the record ran none
+        section = text[text.index("## " + self.RMM[0] + " " + self.RMM[1]):]
+        self.assertNotIn("Negative control", section)
+        self.assertEqual(section.count("| Corner |"), 1)
 
 
 class ClkPairStructureTests(unittest.TestCase):
@@ -975,6 +1138,115 @@ class ClkPairStructureTests(unittest.TestCase):
                     (deck, "Xlcb  txpcb rxpcb 0 link",
                      f"Xlcb  txpcb rxpcb 0 {marker} clock leg\n+ link {marker} model"),
                 ]), 0)
+
+    # The structure record the item 8 report cites for T-04 (#660): --record writes it,
+    # --check-record keeps it honest. A scratch tree holds the three required inputs and
+    # neither TC deck, so a deck added to it below is an input the record never saw.
+    REC = "clk_pair_structure.json"
+    COMMITTED = REPO / "sim/clock-path" / REC
+    SHORT = (FILES[0], "Xclkb CLKB_D OE PUN PD CLKB_PAD", "Xclkb CLKB_D OE PUN PD CLK_PAD")
+
+    def tree(self, edits=()):
+        """A scratch root holding the checker's committed inputs, edited as given."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for f in set(self.FILES) | {r for r, _, _ in edits}:
+            (root / f).parent.mkdir(parents=True, exist_ok=True)
+            text = (REPO / f).read_text()
+            for r, o, n in edits:
+                if f == r:
+                    self.assertIn(o, text)
+                    text = text.replace(o, n)
+            (root / f).write_text(text)
+        return root
+
+    def write_record(self, root):
+        """Run --record in root: (process result, the record written, its path)."""
+        path = root / self.REC
+        result = run(self.SCRIPT, "--root", root, "--record", path)
+        self.assertTrue(path.is_file(), result.stderr)
+        return result, json.loads(path.read_text()), path
+
+    def test_the_committed_record_is_fresh(self):
+        result = run(self.SCRIPT, "--check-record", self.COMMITTED)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_record_pins_every_input_and_agrees_with_the_tree(self):
+        root = self.tree()
+        result, record, path = self.write_record(root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((record["status"], record["errors"]), ("pass", []))
+        self.assertEqual([i["path"] for i in record["inputs"]], list(self.FILES))
+        for pin in record["inputs"]:
+            self.assertEqual(pin["scope"], "repo")
+            self.assertEqual(pin["sha256"], manifest_pins.sha((root / pin["path"]).read_bytes()))
+        checked = run(self.SCRIPT, "--root", root, "--check-record", path)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+
+    def test_a_clkb_shorted_to_clk_gives_a_failing_record(self):
+        # The record is evidence of a failure too: the TX-cell short that
+        # test_clkb_pad_shorted_to_clk_in_the_tx_cell_fails grades, written down with its pins.
+        root = self.tree([self.SHORT])
+        result, record, path = self.write_record(root)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(record["status"], "fail")
+        self.assertTrue(any("share their PAD net" in e for e in record["errors"]), record["errors"])
+        # It is a faithful record, so the freshness check passes it; the report's row fails on it.
+        self.assertEqual(run(self.SCRIPT, "--root", root, "--check-record", path).returncode, 0)
+
+    def test_a_record_left_behind_by_an_edited_netlist_is_stale(self):
+        root = self.tree()
+        self.write_record(root)
+        cell = root / self.FILES[1]
+        cell.write_text(cell.read_text() + "* one more comment line\n")
+        result = run(self.SCRIPT, "--root", root, "--check-record", self.REC)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{self.FILES[1]}: hashes to sha256:", result.stderr)
+        self.assertIn("stale, re-run with --record", result.stderr)
+        self.write_record(root)
+        self.assertEqual(run(self.SCRIPT, "--root", root, "--check-record", self.REC).returncode, 0)
+
+    def test_a_record_whose_input_has_been_removed_is_refused(self):
+        root = self.tree()
+        self.write_record(root)
+        (root / self.FILES[2]).unlink()
+        result = run(self.SCRIPT, "--root", root, "--check-record", self.REC)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{self.FILES[2]}: is missing, the record pins sha256:", result.stderr)
+
+    def test_a_record_whose_verdict_contradicts_its_findings_or_the_tree_fails(self):
+        root = self.tree()
+        _, record, path = self.write_record(root)
+        for tamper, complaint in (({"status": "fail"}, "status is 'fail' beside 0 error(s)"),
+                                  ({"errors": ["invented"]}, "status is 'pass' beside 1 error(s)"),
+                                  ({"errors": ["invented"], "status": "fail"}, "does not reproduce")):
+            with self.subTest(tamper=tamper):
+                path.write_text(json.dumps(dict(record, **tamper)))
+                result = run(self.SCRIPT, "--root", root, "--check-record", path)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(complaint, result.stderr)
+
+    def test_a_record_that_is_not_a_structure_record_is_refused(self):
+        other = dict(json.loads(self.COMMITTED.read_text()), kind="other")
+        for text, complaint in (("[]", "not a JSON object"), (json.dumps(other), "kind is 'other'"),
+                                ("{", "not readable as JSON")):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as t:
+                path = Path(t) / self.REC
+                path.write_text(text)
+                result = run(self.SCRIPT, "--check-record", path)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(complaint, result.stderr)
+
+    def test_a_record_does_not_cover_a_deck_it_was_not_written_against(self):
+        root = self.tree()
+        self.write_record(root)
+        deck = "sim/clock-path/tb_clock_path_l2.cir"
+        (root / deck).write_text((REPO / deck).read_text())
+        result = run(self.SCRIPT, "--root", root, "--check-record", self.REC)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"but the checker reads ['design/aib_rx_clk.spice', 'design/aib_tx_clk.spice', "
+                      f"'sim/clock-path/tb_clock_path.cir', '{deck}']", result.stderr)
 
 
 class TxSkewPadWiringTests(unittest.TestCase):

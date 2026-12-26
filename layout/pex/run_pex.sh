@@ -10,8 +10,8 @@
 #                                        (records/20261210T210852Z is the pin-leg campaign)
 #
 # `probe` and `delta` name their legs with a second argument:
-#   pins    the two dc-static pin legs, one extracted --top each (the default)
-#   links   the two link families (channel-eye, clock-path): every drawn cell in one
+#   pins    the dc-static pin legs, one extracted --top each (the default)
+#   links   the link families (channel-eye, clock-path): every drawn cell in one
 #           multi-top run, `--top` being repeatable since klt 0.10.0
 #   column  the T-15 column-skew leg (#541): the 24 drawn slots of the I/O column on
 #           their composed rails, every drawn cell in one multi-top run, the feed and the
@@ -29,9 +29,12 @@
 # requests by layout/pex/gen_pex_benches.py, and the extraction arguments (layout,
 # deck, label layers, per-top pin lists) by the same script into
 # benches/extraction.json -- so this script and the committed record cannot disagree
-# about what was run. The generator is checked for staleness before anything runs.
-# A single top's arguments reach `klt pex` through layout/pex/extraction_args.py, the
-# one translation of that manifest, which the two local probes import as well.
+# about what was run. Which pin and link legs there are is read from that manifest
+# too, so a leg the generator adds is in its leg set and in `all` with no list to
+# edit here. The generator is checked for staleness before anything runs.
+# The extraction arguments reach `klt pex` through layout/pex/extraction_args.py, the
+# one translation of that manifest -- a single top's and a multi-top link leg's
+# alike -- which the two local probes import as well.
 #
 # Needs PDK_ROOT (see sim/README.md) and uvx. The grader is the pin in
 # signoff/KLT_VERSION, never the host klt.
@@ -70,53 +73,67 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"; [[ -f "${REC}/record.json" ]] || rm -rf "${REC}"' EXIT
 
 LAYOUT="$(python3 -I "${HERE}/extraction_args.py" layout)"
-DECK="$(json 'print(d["deck"])')"
-PDKNAME="$(json 'print(d["pdk"])')"
-mapfile -t LABEL_ARGS < <(json 'print("\n".join(f"--label-layer={r}={l}/{dt}" for r,(l,dt) in d["label_layers"].items()))')
-mapfile -t TOPS < <(json 'print("\n".join(d["tops"]))')
+# manifest_names ARRAY EXPR: the names EXPR -- Python, over the manifest `d` -- yields,
+# in its order, into ARRAY. A standalone command lets errexit catch a failed reader
+# before mapfile reads any partial output: nothing is launched on a list that was not
+# read whole.
+manifest_names() {
+  json "for name in ${2}: print(name)" > "${WORK}/names"
+  mapfile -t "$1" < "${WORK}/names"
+}
+manifest_names TOPS 'd["tops"]'
 
 echo "run_pex.sh: mode=${MODE} klt=${KLT_VERSION} record=${REC#"${ROOT}/"}"
 mkdir -p "${WORK}/out"
 
 # --- extraction arguments shared by every mode -------------------------------
-# After the stream, one argument per line, from extraction_args.py: --deck, --pdk,
-# --top, one --label-layer per role, --pins in the manifest's order, then
-# --tie-declared-pins and --rename-declared-pins.
-load_single_top_args() {
-  # A standalone command lets errexit catch a failure before mapfile reads any partial output.
-  python3 -I "${HERE}/extraction_args.py" options "$1" > "${WORK}/options"
-  mapfile -t args < "${WORK}/options"
-}
-
-# --- the legs -----------------------------------------------------------------
-PIN_LEGS=(aib_io_tx aib_io_rx)
-FAMILY_LEGS=(channel_eye clock_path)
-COLUMN_LEGS=(column_skew)
-# Every leg extracted in one multi-top run: the families and the column leg alike.
-LINK_LEGS=("${FAMILY_LEGS[@]}" "${COLUMN_LEGS[@]}")
-LEGS=()
-case "${LEGSET}" in
-  pins)   LEGS=("${PIN_LEGS[@]}") ;;
-  links)  LEGS=("${FAMILY_LEGS[@]}") ;;
-  column) LEGS=("${COLUMN_LEGS[@]}") ;;
-  all)    LEGS=("${PIN_LEGS[@]}" "${FAMILY_LEGS[@]}" "${COLUMN_LEGS[@]}") ;;
-esac
-is_link() { local leg; for leg in "${LINK_LEGS[@]}"; do [[ "${leg}" == "$1" ]] && return 0; done; return 1; }
-leg_request() { if is_link "$1"; then echo "${HERE}/benches/request_link_$1.json"; else echo "${HERE}/benches/request_dc_static_$1.json"; fi; }
-leg_bench() { if is_link "$1"; then echo "tb_link_$1.cir link.dut.spice"; else echo "tb_dc_static_$1.cir $1.dut.spice"; fi; }
-leg_stage() { local f; for f in $(leg_bench "$1"); do echo "${HERE}/benches/${f}"; done; }
+# From extraction_args.py, one argument per line after the stream:
+#   options <top>   --deck, --pdk, --top, one --label-layer per role, --pins in
+#                   the manifest's order, --tie-declared-pins, --rename-declared-pins
+#   link <leg>      --deck, --pdk, one --label-layer per role, the leg's one --pins
+#                   set, --rename-declared-pins, then one --top per drawn cell
 # A link leg extracts every drawn cell in one run behind the one --pins set
 # gen_pex_benches.py orders for all of them. --tie-declared-pins is single-top by
 # construction and refused with two or more --top; it tied nothing on the pin legs
 # (no report there carries `pin_ties`) and the two unit cells' extractions are
 # byte-identical without it, which test_pex_benches.py checks against the pin-leg
 # record.
-extract_args_link() {
-  local top
-  printf '%s\n' --deck "${DECK}" --pdk "${PDKNAME}" "${LABEL_ARGS[@]}" \
-    --pins "$(json "print(','.join(d['links']['${1}']['pins']))")" --rename-declared-pins
-  while read -r top; do printf '%s\n' --top "${top}"; done < <(json "print('\n'.join(d['links']['${1}']['tops']))")
+# A standalone command lets errexit catch a failure before mapfile reads any partial output.
+load_args() {
+  python3 -I "${HERE}/extraction_args.py" "$1" "$2" > "${WORK}/options"
+  mapfile -t args < "${WORK}/options"
 }
+
+# --- the legs -----------------------------------------------------------------
+# Membership and order are the manifest's (gen_pex_benches.py writes one `tops` row
+# per drawn cell and one `links` row per multi-top leg):
+#   a pin leg     every drawn cell with spec rows. aib_io_rx_clk has none: it is
+#                 extracted by `extract` and inside the multi-top legs, never alone
+#   a link leg    every `links` entry, extracted in one multi-top run: the families
+#                 and the column leg alike
+# Only the column leg is named here, because it keeps a leg set of its own; the
+# families are every other link leg.
+manifest_names PIN_LEGS '(top for top, spec in d["tops"].items() if spec["rows"])'
+manifest_names LINK_LEGS 'd["links"]'
+COLUMN_LEG=column_skew
+is_link() { local leg; for leg in "${LINK_LEGS[@]}"; do [[ "${leg}" == "$1" ]] && return 0; done; return 1; }
+# A column leg the manifest does not list was renamed or dropped by the generator:
+# under its new name it would run as a family, and `column` would run a pin leg
+# that does not exist.
+is_link "${COLUMN_LEG}" || {
+  echo "run_pex.sh: benches/extraction.json lists no '${COLUMN_LEG}' link leg" >&2; exit 4; }
+FAMILY_LEGS=()
+for leg in "${LINK_LEGS[@]}"; do [[ "${leg}" == "${COLUMN_LEG}" ]] || FAMILY_LEGS+=("${leg}"); done
+LEGS=()
+case "${LEGSET}" in
+  pins)   LEGS=("${PIN_LEGS[@]}") ;;
+  links)  LEGS=("${FAMILY_LEGS[@]}") ;;
+  column) LEGS=("${COLUMN_LEG}") ;;
+  all)    LEGS=("${PIN_LEGS[@]}" "${FAMILY_LEGS[@]}" "${COLUMN_LEG}") ;;
+esac
+leg_request() { if is_link "$1"; then echo "${HERE}/benches/request_link_$1.json"; else echo "${HERE}/benches/request_dc_static_$1.json"; fi; }
+leg_bench() { if is_link "$1"; then echo "tb_link_$1.cir link.dut.spice"; else echo "tb_dc_static_$1.cir $1.dut.spice"; fi; }
+leg_stage() { local f; for f in $(leg_bench "$1"); do echo "${HERE}/benches/${f}"; done; }
 leg_variants() { if [[ "${MODE}" == "probe" ]] && ! is_link "$1"; then echo "named envbackend"; else echo "named"; fi; }
 leg_tag() { local tag="$1"; [[ "${MODE}" == "probe" ]] && tag="$1.$2"; echo "${tag}"; }
 
@@ -128,7 +145,7 @@ extract)
   # by contract because it graded nothing. That is a result, not a failure.
   for top in "${TOPS[@]}"; do
     echo "  extract-only ${top}"
-    load_single_top_args "${top}"
+    load_args options "${top}"
     "${K[@]}" pex "${LAYOUT}" "${args[@]}" --extract-only --format json \
       -o "${WORK}/out/${top}.extracted.spice" \
       > "${WORK}/out/${top}.extract.report.json" 2> "${WORK}/out/${top}.extract.stderr" || status=$?
@@ -202,11 +219,7 @@ PY
         cp $(leg_stage "${leg}") "${WORK}/"
       fi
       echo "  delta ${tag} (${MODE})"
-      if is_link "${leg}"; then
-        mapfile -t args < <(extract_args_link "${leg}")
-      else
-        load_single_top_args "${leg}"
-      fi
+      if is_link "${leg}"; then load_args link "${leg}"; else load_args options "${leg}"; fi
       backend=()
       [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
       "${K[@]}" pex "${LAYOUT}" "${run_req}" "${args[@]}" "${backend[@]}" \
@@ -304,7 +317,7 @@ if mode != "extract":
         # What the multi-top legs' extraction took on the command line, from the
         # generated benches/extraction.json: one --top per drawn cell, one --pins
         # set for all of them, and no --tie-declared-pins (single-top by
-        # construction; see run_pex.sh, extract_args_link).
+        # construction; see extraction_args.py, link_options).
         record["link_extraction"] = {
             name: {"tops": link[name]["tops"], "pins": link[name]["pins"],
                    "rows": link[name]["rows"],

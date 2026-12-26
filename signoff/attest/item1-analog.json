@@ -45,7 +45,7 @@
         "role": "source",
         "path": "design/aib_rx_data.sch",
         "passed": true,
-        "content_hash": "sha256:bfb573506f61d9a70eb725e52f059cecec9c1aec1798bb1d435999d1f75f3193"
+        "content_hash": "sha256:4ef1f6d24b70d99628056ee4a20621716905966dc1838f891929463ec768ab5e"
       },
       {
         "check": "present",
@@ -122,7 +122,7 @@
         "role": "derived",
         "path": "design/aib_rx_data.spice",
         "passed": true,
-        "content_hash": "sha256:7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774"
+        "content_hash": "sha256:b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9"
       },
       {
         "check": "present",
@@ -265,11 +265,14 @@
         "passed": true,
         "local_only": true
       }
-    ]
+    ],
+    "description": "Analog design sources for the I/O-cell partition: xschem schematics and symbols, and SPICE netlists derived by klt netlist. Sources exist and netlists are fresh; no spec row is claimed."
   },
   "provenance": {
-    "klt_version": "0.9.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -321,14 +324,14 @@
             "path": "design/aib_rx_data.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:bfb573506f61d9a70eb725e52f059cecec9c1aec1798bb1d435999d1f75f3193"
+          "content_hash": "sha256:4ef1f6d24b70d99628056ee4a20621716905966dc1838f891929463ec768ab5e"
         },
         {
           "path": {
             "path": "design/aib_rx_data.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774"
+          "content_hash": "sha256:b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9"
         },
         {
           "path": {
@@ -415,7 +418,7 @@
           "content_hash": "sha256:cdef0f074e5ad5fbdf558a676d2a30bb187f74fbc5aeb4b381be4b2281cd43e3"
         }
       ],
-      "content_hash": "sha256:9a28c67cbcea579dbc78baa9b47aa3536f1abc286a078e17fa73a2622fcd0ec5"
+      "content_hash": "sha256:493b5fd01e13b3751f42c81aeb26afe134ccb2382c3ee22be19cb69823ccfb80"
     }
   }
 }

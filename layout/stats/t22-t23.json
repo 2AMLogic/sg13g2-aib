@@ -41,7 +41,8 @@
     "length_um": 1320.0,
     "slots": 24
   },
-  "klt_version": "0.9.0",
+  "klt_version": "0.10.0",
   "record": "t22-t23-layout-measured",
-  "stream": "layout/aib_io_column.gds"
+  "stream": "layout/aib_io_column.gds",
+  "stream_sha256": "f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
 }

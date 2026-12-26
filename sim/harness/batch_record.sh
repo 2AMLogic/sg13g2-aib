@@ -3,9 +3,8 @@
 # under <family dir>/records/.
 #
 # This is the shared procedure behind the sim/<family>/run_<family>.sh entry points
-# (channel-eye, channel-model, clock-path, dc-static, esd-transient, io-cell-study,
-# redundancy-mux); those stay the entry points and pass only what really differs. Never
-# called directly.
+# (channel-eye, channel-model, clock-path, dc-static, esd-transient, redundancy-mux);
+# those stay the entry points and pass only what really differs. Never called directly.
 #
 # Two backends are supported:
 #   --backend batch (default): submit to the batch fleet with `--wait-for-capacity 600`.

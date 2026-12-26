@@ -1,0 +1,48 @@
+{
+  "record": "t01-rx-margin-probe",
+  "diagnostic": true,
+  "klt_version": "0.10.0",
+  "backend": "local",
+  "request": "sim/channel-eye/request_ch_1g.json",
+  "request_sha256": "28184e18a4cd5fb1c1a032d834eaf87e8ef5a37e66f788b8781fecfbc53f5a7e",
+  "receiver_sha256": "b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9",
+  "receiver_source": "sim/build/t01-cand/aib_rx_data_mpp.spice",
+  "caps_f": {},
+  "corners": {
+    "ff/1.32V/-40C": {
+      "t01_bit_errors": 0,
+      "t01_open_phases": 5,
+      "t01_dout_edges_a": 57,
+      "t01_dout_edges_b": 57,
+      "t01_bit_err_ph": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        64,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "diag_vrn_v": 0.659999,
+      "diag_s1_v": 0.0420506,
+      "diag_rx_supply_a": 0.000105189,
+      "diag_d1_max_v": 1.36699,
+      "diag_d1_min_v": -0.0195662,
+      "diag_d2_max_v": 0.775408,
+      "diag_d2_min_v": 0.709981
+    }
+  }
+}

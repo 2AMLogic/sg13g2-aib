@@ -57,7 +57,7 @@ BENCHES = HERE / "benches"
 
 sys.path.insert(0, str(ROOT / "sim"))
 sys.path.insert(0, str(ROOT / "sim" / "dc-static"))
-import gen_common  # noqa: E402  (the one write-or-check implementation)
+import gen_common  # noqa: E402  (the one write-or-check implementation; the fleet job budget; the balanced extreme)
 import gen_dc_static as dc  # noqa: E402  (path set above; stdlib-only module)
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
 sys.path.insert(0, str(ROOT / "sim" / "channel-eye"))
@@ -96,20 +96,18 @@ TOPS = {
     },
     # The clk | clkb pair cells: two units sharing OE/PUN/PD and the rails
     # (layout/lvs/gen_reference.py, "Assembly choice"). The clock legs keep the
-    # committed inverter receiver (#398). klt names the repeated labels DIN,
-    # DIN$1 / PAD, PAD$1 in its own extraction order; which DIN shares a unit
-    # with which PAD is the LVS reference's, so PAD carries DIN$1 and drives
-    # DOUT$1, and PAD$1 carries DIN and drives DOUT.
+    # committed inverter receiver (#398). The pair exports distinct port labels:
+    # TX PAD carries DIN and PAD$1 carries DIN$1; RX PAD drives DOUT$1.
     "aib_io_tx_clk": {
         "sources": ["aib_pad_esd", "aib_tx_data"],
         "parts": [
             ("Xaesd", "aib_pad_esd", {"PAD": "PAD", "PADI": "PADI_A",
                                       "VDDIO": "VDDIO", "VSS": "VSS"}),
-            ("Xatx", "aib_tx_data", {"DIN": "DIN$1", "OE": "OE", "PUN": "PUN", "PD": "PD",
+            ("Xatx", "aib_tx_data", {"DIN": "DIN", "OE": "OE", "PUN": "PUN", "PD": "PD",
                                      "PAD": "PAD", "VDDIO": "VDDIO", "VSS": "VSS"}),
             ("Xbesd", "aib_pad_esd", {"PAD": "PAD$1", "PADI": "PADI_B",
                                       "VDDIO": "VDDIO", "VSS": "VSS"}),
-            ("Xbtx", "aib_tx_data", {"DIN": "DIN", "OE": "OE", "PUN": "PUN", "PD": "PD",
+            ("Xbtx", "aib_tx_data", {"DIN": "DIN$1", "OE": "OE", "PUN": "PUN", "PD": "PD",
                                      "PAD": "PAD$1", "VDDIO": "VDDIO", "VSS": "VSS"}),
         ],
     },
@@ -128,9 +126,9 @@ TOPS = {
     },
 }
 
-# `klt extract --label-layer`, read from layout/lvs/<top>.request.json so the
-# PEX and LVS extractions read net names from the same layers.
-LABEL_LAYERS_FROM = "aib_io_tx.request.json"
+# Metal text purposes shared by the SG13G2 runset and the stream.
+LABEL_LAYERS = {"metal0": [8, 25], "metal1": [10, 25], "metal2": [30, 25],
+                "metal5": [126, 25], "metal6": [126, 25]}
 
 # Every drawn cell the extraction leg covers. The two clk tops carry no pin
 # leg: the benches that exercise them are link benches (sim/channel-eye,
@@ -232,6 +230,19 @@ def dut_text(top: str) -> str:
 #                         T-24 (pad capacitance at the RX pin -- spec/target-spec.md
 #                         binds T-24 "at the receiver pin", so this is its leg)
 # The TX capacitance is supplementary. The RX pad is the T-24 measurement point.
+#
+# Substrate reference. The extraction returns every ground capacitor through one
+# synthesized, SPICE-global net `vsubs`, which its own 1e12 ohm tie holds at DC
+# only: at the 500 MHz AC point that tie is open, so a bench that states nothing
+# leaves `vsubs` floating and the pin's capacitance returns through every other
+# instance's pad -- the reading follows the bench, not the pin (#551). A leg
+# that reads a capacitance therefore holds `vsubs` at bench VSS with one
+# SUBSTRATE_TIE card, written into the sub-bench that reads it. The extraction
+# itself is unchanged (--substrate-tie-ohms is not used): the reference is the
+# bench's statement, and the extracted netlists stay the pinned extraction
+# record's. layout/pex/README.md, "Substrate reference", says why VSS is the
+# physical return. The column-skew bench states the same card (column_body).
+SUBSTRATE_TIE = "Vvsubs vsubs 0 DC 0"
 LEGS = {
     "aib_io_tx": {
         "sources": {"Ih", "Il", "Voef", "Vdinf", "Vpunf", "Vpdf", "Vpf", "Vacp.ac"},
@@ -253,6 +264,10 @@ Il vddio pad_l dc 0
 
 * -- tristated pin: controls as fractions of VDDIO, so one request tracks every
 * supply corner. Default state: output disabled, DIN low, PUN high, PD low.
+* Substrate reference for the T-24 reading, supplementary to the RX pin's: as
+* in the RX bench, Vvsubs holds the extraction's vsubs at bench VSS at AC, so
+* the reading is the pin's and not the bench's (#551).
+Vvsubs vsubs 0 DC 0
 Voef oef 0 dc 0
 Vdinf dinf 0 dc 0
 Vpunf punf 0 dc 1
@@ -280,6 +295,11 @@ Vddio vddio 0 dc 1.2
 
 * -- tristated pin: the pad is forced through the zero-volt series source Vacp,
 * whose current is the pin current and which carries the AC stimulus.
+* Substrate reference: the extraction returns its ground capacitors through the
+* global net vsubs, which its own 1e12 ohm tie holds at DC only. Vvsubs holds
+* it at bench VSS at AC as well, so the pin capacitance is the pad's own and
+* does not depend on what else in the bench shares vsubs (#551).
+Vvsubs vsubs 0 DC 0
 Vpf pf 0 dc 0
 Bpin pb 0 V=v(pf)*v(vddio)
 Vacp pad_p pb dc 0 ac 0
@@ -292,6 +312,29 @@ Vfr fr 0 dc 0
 Bpin_r pad_r 0 V=v(fr)*v(vddio)
 Xrx_r dout_r pad_r vddio 0 aib_io_rx
 Bdn dnorm 0 V=v(dout_r)/v(vddio)
+""",
+    },
+    "aib_io_tx_clk": {
+        "sources": {"Ih", "Il", "Ihb", "Ilb"},
+        "rows": ["T-06", "T-08"],
+        "body": """\
+* T-06 / T-08 on the drawn forwarded-clock TX pair `aib_io_tx_clk`: two abutted
+* `aib_io_tx` units sharing OE/PUN/PD and the VDDIO/VSS rails (unit A / PAD is
+* CLK driven by DIN; unit B / PAD$1 is CLKB driven by DIN$1). Two instances
+* exercise both pins on both rails in complementary differential drive:
+* Xclk_a drives CLK (PAD) high and CLKB (PAD$1) low; Xclk_b drives CLKB high
+* and CLK low.
+Vddio vddio 0 dc 1.2
+
+* -- polarity A: CLK (PAD) pull-up (pad_h), CLKB (PAD$1) pull-down (pad_l) --
+Xclk_a vddio 0 vddio pad_h pad_l 0 vddio vddio 0 aib_io_tx_clk
+Ih pad_h 0 dc 0
+Il vddio pad_l dc 0
+
+* -- polarity B: CLKB (PAD$1) pull-up (pad_hb), CLK (PAD) pull-down (pad_lb) --
+Xclk_b 0 vddio vddio pad_lb pad_hb 0 vddio vddio 0 aib_io_tx_clk
+Ihb pad_hb 0 dc 0
+Ilb vddio pad_lb dc 0
 """,
     },
 }
@@ -361,6 +404,18 @@ def leg_steps(top: str) -> tuple:
         steps.append({**s,
                       "alter": {k: v for k, v in s["alter"].items() if k in have},
                       "measurements": kept})
+    if {"Ihb", "Ilb"} <= have:
+        for base_name in ("drv_nl", "drv_ld"):
+            src = next(s for s in steps if s["name"] == base_name)
+            steps.append({
+                **src,
+                "name": f"{base_name}_b",
+                "alter": {f"{k}b": v for k, v in src["alter"].items()},
+                "measurements": [
+                    {**m, "expr": m["expr"].replace("pad_h", "pad_hb").replace("pad_l", "pad_lb")}
+                    for m in src["measurements"]
+                ],
+            })
     names = {(s["name"], m["name"]) for s in steps for m in s["measurements"]}
     tops = [m for m in dc.DC_TOP
             if _requires(m["name"]) <= have
@@ -381,6 +436,12 @@ def _step_refs(expr: str) -> list:
     return out
 
 
+def substrate_ties(text: str) -> list:
+    """The cards of a bench body that hold `vsubs` (`V<name> vsubs ...`), comments aside."""
+    return [ln.strip() for ln in text.splitlines()
+            if len(ln.split()) > 1 and ln.split()[0][0] in "Vv" and ln.split()[1] == "vsubs"]
+
+
 def bench_text(top: str, dut: str = None) -> str:
     """One bench body: the single DUT `.include`, then this leg's stimulus.
 
@@ -389,6 +450,10 @@ def bench_text(top: str, dut: str = None) -> str:
     the rule `klt pex` hard-errors on (two or more, and it cannot tell which is
     the DUT) and the whole reason the item 5 benches cannot be handed to it.
     It is the line `klt pex` re-points at the extracted netlist.
+
+    The substrate reference is checked the same way: a leg that reads T-24
+    states exactly the one SUBSTRATE_TIE card, and no bench states another
+    card on `vsubs`.
     """
     body = LEGS[top]["body"] if top in LEGS else link_body(top) if top in LINKS else column_body()
     head, _, rest = body.partition("\n\n")
@@ -396,6 +461,12 @@ def bench_text(top: str, dut: str = None) -> str:
     # `.include` inside a comment, which is no directive.
     if any(ln.strip().lower().startswith((".include", ".inc ")) for ln in body.splitlines()):
         raise SystemExit(f"{top}: the bench body must not carry its own .include")
+    ties = substrate_ties(body)
+    wants = top in LEGS and "T-24" in LEGS[top]["rows"]
+    allowed = ([SUBSTRATE_TIE],) if wants else ([], [SUBSTRATE_TIE])
+    if ties not in allowed:
+        raise SystemExit(f"{top}: substrate tie cards {ties}, but a leg that reads T-24 "
+                         f"states exactly one {SUBSTRATE_TIE!r} and no bench states any other")
     return f'{head}\n.include "{dut or top + ".dut.spice"}"\n\n{rest}'
 
 
@@ -424,12 +495,12 @@ def bench_text(top: str, dut: str = None) -> str:
 LINK_DUT = "link.dut.spice"
 CHANNEL_MODEL = ("spec/channel/channel_rc.cir", "sim/harness/channel_link.inc")
 # run_pex.sh delta submits with --max-units-per-job 3, and the fleet refuses a job
-# whose unit cap exceeds floor((3600 - 120) / options.timeout_s) -- the rule
-# sim/channel-eye/gen_channel_eye.py pins (FLEET_JOB_*). The CH request's 2400 s
-# packs 1, so its link request takes the largest timeout that still packs 3. The
-# clock-path request already carries 1100 s, under the same bound.
+# whose unit cap exceeds floor((3600 - 120) / options.timeout_s) -- the rule over the
+# FLEET_JOB_* pair sim/gen_common.py owns. The CH request's 2400 s packs 1, so its link
+# request takes the largest timeout that still packs 3. The clock-path request already
+# carries 1100 s, under the same bound.
 LINK_UNITS_PER_JOB = 3
-LINK_TIMEOUT_S = ((ce.FLEET_JOB_CEILING_S - ce.FLEET_JOB_OVERHEAD_S)
+LINK_TIMEOUT_S = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                   // LINK_UNITS_PER_JOB)
 LINKS = {
     "channel_eye": {
@@ -480,9 +551,10 @@ Cdout dout 0 5f
 Xa  da  douta  rxa  vdd_atx vdd_arx lane
 Xb  db  doutb  rxb  vdd_btx vdd_brx lane
 
-* The clock pair: unit A (PAD) carries DIN$1 and drives DOUT$1, unit B (PAD$1)
-* carries DIN and drives DOUT -- the LVS references' pairing. Lane C is clk, CB clkb.
-Xtxc dcn dcp vdd_ctx txpc txpcb 0 vdd_ctx vdd_ctx 0 aib_io_tx_clk
+* The clock pair: TX unit A (PAD) carries DIN and unit B (PAD$1) carries DIN$1;
+* RX unit A (PAD) drives DOUT$1 and unit B (PAD$1) drives DOUT -- the LVS
+* references' pairing. Lane C is clk, CB clkb.
+Xtxc dcp dcn vdd_ctx txpc txpcb 0 vdd_ctx vdd_ctx 0 aib_io_tx_clk
 Xlc  txpc rxc 0 link
 Xlcb txpcb rxcb 0 link
 Xrxc doutcn doutcp rxc rxcb vdd_crx 0 aib_io_rx_clk
@@ -525,7 +597,7 @@ Bdd  dd_ 0 V = v(pd_)*v(vdd_tx)
 Boe  oe  0 V = v(vdd_tx)
 
 * clock pair: TX pads txpc/txpcb drive the channel, RX pads rxc/rxcb, RX outputs cko/ckbo
-Xtxc ckn ckp oe txpc txpcb 0 oe vdd_tx 0 aib_io_tx_clk
+Xtxc ckp ckn oe txpc txpcb 0 oe vdd_tx 0 aib_io_tx_clk
 Xlc  txpc rxc 0 link
 Xlcb txpcb rxcb 0 link
 Xrxc ckbo cko rxc rxcb vdd_rx 0 aib_io_rx_clk
@@ -563,10 +635,11 @@ def _inlined(rel: str) -> str:
 # skew the shared VDDIO/VSS rails add across the physical column is the part DR-0038
 # declares not covered (#541). Under the pin no extraction of the assembled column yields
 # a usable rail (layout/pex/README.md, "The T-15 column-skew bench"), so the rail is
-# composed here from the drawn strip and the cells are the four drawn ones a link leg
-# extracts, one instance per slot -- the multi-top rules of a link leg (LINK_DUT,
-# link_pins). The plan (slot order, pitch, strip width, sheet resistance) is measured on
-# the stream by column_rail_probe.py --write-plan: this generator runs without klayout.
+# composed here from the drawn strip and the TopMetal1 strap over it (#609), and the cells
+# are the four drawn ones a link leg extracts, one instance per slot -- the multi-top rules
+# of a link leg (LINK_DUT, link_pins). The plan (slot order, pitch, both widths, both sheet
+# resistances) is measured on the stream by column_rail_probe.py --write-plan: this
+# generator runs without klayout.
 COLUMN = "column_skew"
 COLUMN_PLAN = "column_plan.json"
 COLUMN_ROWS = ["T-15"]
@@ -639,25 +712,34 @@ def _stim_cards() -> list:
     return [found[n] for n in COLUMN_STIM_CARDS]
 
 
-def column_ladder(plan: dict) -> list:
-    """[(node_a, node_b, ohms)] of one rail, column end to end, a node per cell pin (column_rail_probe.rail_ladder)."""
+def column_ladder(plan: dict, net: str) -> list:
+    """[(node_a, node_b, ohms)] of `net`'s rail, column end to end, a node per cell pin
+    (column_rail_probe.rail_ladder: the strip in parallel with the plan's strap)."""
     attach = {f"s{s['slot']}": s["attach_x_um"] for s in plan["slots"]}
     return column.rail_ladder(attach, plan["pitch_um"] * column.SLOTS,
-                              plan["rail_width_um"], plan["metal3_sheet_ohm_sq"])
+                              plan["rail_width_um"], plan["metal3_sheet_ohm_sq"], column.plan_strap(plan, net))
 
 
-def column_head(per_slot: float) -> str:
+def column_per_slot(plan: dict, net: str) -> float:
+    """`net`'s rail between two slots, strip and strap in parallel (column_rail_probe.plan_ohm_per_slot)."""
+    return column.plan_ohm_per_slot(plan, net)
+
+
+def column_head(per_slot: dict) -> str:
     """What the bench is and every assumption it makes, as the head paragraph before the DUT `.include`."""
+    rails = " and ".join(f"{net} {per_slot[net]:.4f}" for net in column.RAILS)
     return f"""\
 * T-15 column skew with both ends drawn cells: the {column.SLOTS} slots of the I/O column on
 * their rails, for `klt pex` (T1 item 6; the layout-dependent skew DR-0038 declares not
 * covered). Each TX is the drawn aib_io_tx and each RX the drawn aib_io_rx, the clk | clkb
 * pair the drawn aib_io_tx_clk / aib_io_rx_clk, in the slot order layout/gen_io_column.py
 * draws (D0..D10, CLK|CLKB, D11..D19, SP0, SP1; benches/{COLUMN_PLAN}, measured on the
-* stream). Between adjacent slots' rail pins sits the drawn Metal3 strip at the deck's own
-* sheet resistance, {per_slot:.4f} ohm per slot: composed here, because no extraction of the
-* assembled column yields a usable rail under the pin (layout/pex/README.md, "The T-15
-* column-skew bench"). Every wire crosses the declared channel (ch_device_load = 1, as
+* stream). Between adjacent slots' rail pins sits the drawn rail, {rails} ohm per slot:
+* the Metal3 strip in parallel with the TopMetal1 power strap over it
+* (layout/gen_io_column.py, power_strap; #609), each at the deck's own sheet resistance,
+* composed here because no extraction of the assembled column yields a usable rail under
+* the pin (layout/pex/README.md, "The T-15 column-skew bench"). Every wire crosses the
+* declared channel (ch_device_load = 1, as
 * sim/mc's single-edge benches) to its receiver pad, with 5 fF on each receiver output, and
 * switches at 2 ns with a 100 ps ramp between ground and the supply. The request's steps
 * set where the rails are fed (one end, the centre, both ends; {FEED_ON_OHM:g} ohm, the
@@ -671,7 +753,7 @@ def column_head(per_slot: float) -> str:
 def column_body() -> str:
     """The column bench body without its DUT `.include`: head, the declared channel, then the column."""
     plan = column_plan()
-    per_slot = plan["metal3_sheet_ohm_sq"] * plan["pitch_um"] / plan["rail_width_um"]
+    per_slot = {net: column_per_slot(plan, net) for net in column.RAILS}
     wires = column_wires(plan)
 
     def din_of(wire: str) -> str:
@@ -689,11 +771,12 @@ def column_body() -> str:
         L += [f"Vpol_{w.lower()} pol_{w.lower()} 0 DC {column.polarities('all_rise')[w]}",
               f"Bdin_{w.lower()} din_{w.lower()} 0 V = v(pol_{w.lower()})*v(d_up) + (1-v(pol_{w.lower()}))*v(d_dn)"]
     L.append("")
-    for net in ("VDDIO", "VSS"):
-        L.append(f"* the {net} rail of each column: the drawn Metal3 strip, {per_slot:.6g} ohm per slot, a node per cell pin")
+    for net in column.RAILS:
+        L.append(f"* the {net} rail of each column: the drawn Metal3 strip in parallel with its TopMetal1 "
+                 f"strap, {per_slot[net]:.6g} ohm per slot, a node per cell pin")
         for side in ("tx", "rx"):
             L += [f"R{net}_{side}_{a}_{b} {net}_{side}_{a} {net}_{side}_{b} {ohm:.10g}"
-                  for a, b, ohm in column_ladder(plan)]
+                  for a, b, ohm in column_ladder(plan, net)]
     L += ["", f"* the feeds: one resistor per tap, {FEED_ON_OHM:g} ohm where a step feeds the rail "
               f"and {FEED_OFF_OHM:g} ohm where it does not (netlist defaults: the one-end feed)"]
     L += [f"Rf_{net}_{side}_{tap} {FEED_SOURCE[net]} {net}_{side}_{tap} {_ohms(ohm)}"
@@ -774,22 +857,10 @@ def column_measurements() -> list:
         for pattern in column.PATTERNS:
             s = column_step(feed, pattern)
             t = [f"{s}.t_d{lane}" for lane in range(column.DATA_LANES)]
+            hi, lo = gen_common.balanced_extreme("max", t), gen_common.balanced_extreme("min", t)
             out.append({"name": f"t15_column_{s}", "unit": "s", "spec_row": "T-15",
-                        "expr": f"{_extreme('max', t)} - {_extreme('min', t)}", "limits": t15_limits()})
+                        "expr": f"{hi} - {lo}", "limits": t15_limits()})
     return out
-
-
-def _extreme(fn: str, names: list) -> str:
-    """`max`/`min` over every name as a balanced tree of two-argument calls.
-
-    ngspice's `max` and `min` take two arguments and no more (a 20-argument call
-    evaluates to nothing), and a left-nested chain of them costs 2^depth
-    (sim/channel-eye/gen_channel_eye.py, `_min_tree`).
-    """
-    while len(names) > 1:
-        names = [f"{fn}({names[k]}, {names[k + 1]})" if k + 1 < len(names) else names[k]
-                 for k in range(0, len(names), 2)]
-    return names[0]
 
 
 def column_request() -> dict:
@@ -890,36 +961,26 @@ def link_request(name: str) -> dict:
 def request(top: str) -> dict:
     """The `klt sim` request `klt pex` re-runs against both netlists.
 
+    Only the bench name and this leg's subset of the item 5 steps and top-level
+    measurements are stated here. The envelope -- model staging, the
+    nonconvergence diagnostic policy, timeout, artifact retention, OSDI preload
+    and batch routing -- is `dc.request`'s own, so a corner is graded under the
+    same policy here as under 5.analog, and a change to that policy is made
+    once. `tops or None` keeps the `measurements` key out of a leg that carries
+    no top-level measurement (both TX legs).
+
     `osdi_preload` keeps the portable `$PDK_ROOT/...` spelling every committed
     request under sim/ uses. Per layout/pex/README.md, defect 1
     (2AMLogic/klayout-tools#5492), `klt pex` drops `options.osdi_preload` from
     the decks it drives when no backend is named: it resolves one from
     `$KLT_SIM_BACKEND` and then still runs the local ngspice. This request
-    always states its `backend`, so the campaign never takes that path; no
-    absolute-path copy is committed here and none is rewritten at run time.
+    always states its `backend` (`dc.request` sets it, and
+    test_pex_benches.py checks it on every leg), so the campaign never takes
+    that path; no absolute-path copy is committed here and none is rewritten
+    at run time.
     """
     steps, tops = leg_steps(top)
-    r = {"engine": "ngspice",
-         "netlist": f"tb_dc_static_{top}.cir",
-         "models": {"pdk": "ihp-sg13g2", "lib": dc.LIBM},
-         "corners": dc.corners(),
-         "analysis_steps": steps}
-    if tops:
-        r["measurements"] = tops
-    r["options"] = {"stage_model_inputs": True,
-                    "fail_on_diagnostic": ["nonconvergence"],
-                    "timeout_s": 60,
-                    "keep_artifacts": False,
-                    "osdi_preload": pvt_full.osdi_preload()}
-    r["backend"] = "batch"
-    r["batch"] = {"capacity_wait_s": dc.CAPACITY_WAIT_S}
-    return r
-
-
-def label_layers() -> dict:
-    """`--label-layer` roles from the per-cell LVS request."""
-    req = json.loads((ROOT / "layout" / "lvs" / LABEL_LAYERS_FROM).read_text())
-    return req["layout"]["label_layers"]
+    return dc.request(f"tb_dc_static_{top}.cir", steps, top=tops or None)
 
 
 def files() -> dict:
@@ -947,7 +1008,7 @@ def files() -> dict:
         {"layout": EXTRACTION_LAYOUT,
          "deck": "sg13g2",
          "pdk": "ihp-sg13g2",
-         "label_layers": label_layers(),
+         "label_layers": LABEL_LAYERS,
          "tops": {t: {"pins": ref_pins(t),
                       "rows": LEGS[t]["rows"] if t in LEGS else []}
                   for t in EXTRACT_TOPS},

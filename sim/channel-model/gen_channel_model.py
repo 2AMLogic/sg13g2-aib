@@ -71,9 +71,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
-import gen_common  # noqa: E402  (write_or_check)
-
-from math import pi as PI  # noqa: E402
+import gen_common  # noqa: E402  (write_or_check and the fleet job budget)
 
 SPEC_MD = HERE.parent.parent / "spec" / "channel-model.md"
 TB_NAME = "tb_channel_model.cir"
@@ -84,14 +82,13 @@ PROBE_HZ_LO = 1e6          # the C probe
 PROBE_HZ_HI = 1e7          # the L probe; both << the ~1.7 GHz section resonance
 F_LO_ARG, F_HI_ARG = "1meg", "10meg"   # as ngspice .ac args
 SECTIONS = 10              # channel-model.md: "ten uniform RLC pi-sections"
-# Fleet job shape: the per-job cap is floor((ceiling - overhead) / timeout_s) with
-# this fleet's own 3600 s ceiling and 120 s overhead (gen_channel_eye.py pins both,
-# from 2AMLogic/klayout-tools#4675). A passive ladder runs in well under a second,
-# so 60 s per unit packs 58 units per job and the 675-unit grid is 12 jobs.
+# Fleet job shape: the per-job cap is floor((ceiling - overhead) / timeout_s) over the
+# FLEET_JOB_* pair sim/gen_common.py owns (pinned there from 2AMLogic/klayout-tools#4675). A
+# passive ladder runs in well under a second, so 60 s per unit packs 58 units per job and the
+# 675-unit grid is 12 jobs.
 TIMEOUT_S = 60
-FLEET_JOB_CEILING_S = 3600
-FLEET_JOB_OVERHEAD_S = 120
-UNITS_PER_JOB = (FLEET_JOB_CEILING_S - FLEET_JOB_OVERHEAD_S) // TIMEOUT_S
+UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
+                 // TIMEOUT_S)
 
 # --- parsing the declared table (spec/channel-model.md) ------------------------
 

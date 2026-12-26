@@ -7,8 +7,11 @@ Stdlib only; PDK-free. Run alone: python3 -I scripts/ci/test_ci_guards.py
 python3 -I drops this directory from sys.path, hence the insert below (the check_record_not_ignored.py idiom).
 """
 import fnmatch
+import importlib.util
+import json
 import posixpath
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -178,8 +181,10 @@ class GeneratorFreshnessTests(unittest.TestCase):
 # layout/attest_item2.py is deliberately OUTSIDE the discovery set: it matches
 # none of the four globs, and widening them to reach it would also pull in
 # every other non-checker script in the tree. It needs the pinned klt
-# environment (it imports klayout_tools.signoff), so it is the same class as
-# the layout/check_io_column.py exemption below and would be exempt anyway.
+# environment (it imports klayout_tools.signoff), so it would be exempt anyway.
+# layout/check_io_column.py needs that environment for its stream checks, but
+# since #660 its --check-record lane is PDK-free and listed, so it is a
+# listed candidate like any other.
 # ---------------------------------------------------------------------------
 
 CHECK_LIST = "scripts/ci/check_local.sh"
@@ -219,8 +224,18 @@ EXEMPT = {
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
     "verification/test_wire_group.py":
         "cocotb bench module, imported by the klt functional-verification requests; not a standalone suite",
-    "layout/check_io_column.py":
-        "needs the pinned klt environment (imports klayout.db); CI-only, like the klt signoff steps",
+    "layout/check_nwell_spacing.py":
+        "needs the KLayout application (run as `klayout -b -r`, imports klayout.db) and has no "
+        "pass/fail verdict: it prints a net-blind NWell spacing census for NW.b1, which no deck "
+        "here checks. No CI job re-derives its committed output, "
+        "layout/records/20261224T110207Z/nwell_spacing.json; it is run by hand after a redraw",
+    "layout/lvs/gen_pdk_control.py":
+        "needs the pinned klt environment and the PDK (imports klayout.db, reads the PDK's "
+        "sg13g2_pr.gds); its --check rebuilds the stream from the PDK's own diodevdd_2kv cell "
+        "and compares bytes, which is the only proof the committed control stream IS the PDK's "
+        "device, and no CI job runs it. It is run by hand at a klt re-pin (layout/lvs/README.md "
+        "reproduce block). The PDK-free layout/lvs/check_pdk_control.py (listed, #523) is a "
+        "different property: it binds each report to the committed files, not the stream to the PDK",
     "layout/erc/gen_specs.py":
         "generator with no check mode: its two ERC specs are committed signoff inputs "
         "regenerated only at a klt re-pin (signoff/README.md:429), so proving them fresh "
@@ -388,14 +403,14 @@ class CheckListCompletenessTests(unittest.TestCase):
 
     def test_the_freshness_set_covers_the_generators_the_table_no_longer_lists(self):
         # #395: the four COVERED entries that pointed back at this file are
-        # gone; their coverage is the freshness run itself, which the real-tree
+        # gone (the io-cell-study one left the tree with its study, #647);
+        # their coverage is the freshness run itself, which the real-tree
         # completeness test above exercises. This pins the membership: if one
         # of these generators leaves the derived set (EXEMPT, NO_CHECK_FLAG, or
         # no longer tracked) it must regain a run line or a table entry, or the
         # test above fails.
         for gen in ("sim/channel-eye/gen_channel_eye.py",
                     "sim/clock-path/gen_clock_path.py",
-                    "sim/io-cell-study/gen_io_cell.py",
                     "sim/redundancy-mux/gen_redundancy_mux.py"):
             self.assertIn(gen, FRESHNESS_SUBJECTS)
             self.assertNotIn(gen, COVERED)
@@ -1036,6 +1051,124 @@ class NoPrivateCopyOfAPinHelperTests(unittest.TestCase):
                                            ok={"sim/gone/gen_gone.py:sha": "r"})
         self.assertTrue(any("no longer tracked" in e for e in errors), errors)
         self.assertFalse(any("outside this guard's scope" in e for e in errors), errors)
+
+
+class PdkControlBindsInputsTests(unittest.TestCase):
+    """check_pdk_control.py must tie each report to the control's own stream and card, not to
+    whatever files the report names (a wrong card or a stale stream must fail PDK-free)."""
+
+    def load(self):
+        spec = importlib.util.spec_from_file_location(
+            "check_pdk_control", REPO / "layout" / "lvs" / "check_pdk_control.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def errors(self, mod, which, edit_request=None, edit_report=None):
+        import json
+        path, request, gds, card, want = mod.CONTROLS[which]
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            req = json.loads(request.read_text())
+            rep = json.loads(path.read_text())
+            if edit_request:
+                edit_request(req)
+            if edit_report:
+                edit_report(rep)
+            # mirror the control's layout so the request's relative names resolve in the copy
+            lvs = td / "lvs"
+            (lvs / "neg").mkdir(parents=True)
+            for f in (mod.GDS, mod.POS_CARD, mod.NEG_CARD):
+                (lvs / f.relative_to(mod.HERE)).write_bytes(f.read_bytes())
+            rel_req = lvs / request.relative_to(mod.HERE)
+            rel_rep = lvs / path.relative_to(mod.HERE)
+            rel_req.write_text(json.dumps(req))
+            rel_rep.write_text(json.dumps(rep))
+            g, c = (lvs / x.relative_to(mod.HERE) for x in (gds, card))
+            return mod.check(rel_rep, rel_req, g, c, want)
+
+    def test_committed_controls_pass(self):
+        mod = self.load()
+        for which in (0, 1):
+            self.assertEqual(self.errors(mod, which), [])
+
+    def test_positive_request_redirected_to_negative_card_fails(self):
+        mod = self.load()
+        neg = "neg/pdk_diodevdd_2kv.rewired.ref.spice"
+
+        def edit(req):
+            req["reference"]["netlist"] = neg
+        errs = self.errors(mod, 0, edit_request=edit)
+        self.assertTrue(any("request reference" in e for e in errs), errs)
+
+    def test_negative_request_redirected_to_positive_card_fails(self):
+        mod = self.load()
+        pos = "../pdk_diodevdd_2kv.ref.spice"
+
+        def edit(req):
+            req["reference"]["netlist"] = pos
+        errs = self.errors(mod, 1, edit_request=edit)
+        self.assertTrue(any("request reference" in e for e in errs), errs)
+
+    def test_report_naming_another_layout_fails(self):
+        mod = self.load()
+
+        def edit(rep):
+            rep["layout"] = "saved_copy.gds"
+        errs = self.errors(mod, 0, edit_report=edit)
+        self.assertTrue(any("report layout" in e for e in errs), errs)
+
+    def test_stale_digest_fails(self):
+        mod = self.load()
+
+        def edit(rep):
+            rep["environment"]["layout_sha256"] = "0" * 64
+        errs = self.errors(mod, 1, edit_report=edit)
+        self.assertTrue(any("layout_sha256" in e for e in errs), errs)
+
+
+class RunsetReportsDeckPathTests(unittest.TestCase):
+    CHECKER = REPO / "layout" / "lvs" / "check_runset_reports.py"
+
+    def export(self, td):
+        spec = importlib.util.spec_from_file_location("check_runset_reports", self.CHECKER)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        root = Path(td) / "repo"
+        (root / "scripts" / "ci").mkdir(parents=True)
+        shutil.copy2(REPO / MANIFEST_PINS, root / MANIFEST_PINS)
+        shutil.copytree(mod.HERE, root / mod.HERE.relative_to(REPO),
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(mod.GDS, root / mod.GDS.relative_to(REPO))
+        return root, root / self.CHECKER.relative_to(REPO)
+
+    def link_pdk(self, root, target):
+        target.mkdir()
+        (root / "sim" / "build").mkdir(parents=True)
+        (root / "sim" / "build" / "pdk").symlink_to(target, target_is_directory=True)
+
+    def test_a_symlinked_pdk_directory_keeps_the_check_green(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, checker = self.export(td)
+            r = run(checker, cwd=root)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.link_pdk(root, Path(td) / "elsewhere")
+            r = run(checker, cwd=root)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_a_request_naming_another_deck_still_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, checker = self.export(td)
+            for name in ("aib_io_tx.request.json", "aib_io_tx.runset.report.json"):
+                path = checker.parent / name
+                body = json.loads(path.read_text())
+                body["deck_file"] = "other.lvs"
+                path.write_text(json.dumps(body))
+            r = run(checker, cwd=root)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.link_pdk(root, Path(td) / "elsewhere")
+            r = run(checker, cwd=root)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
 
 
 if __name__ == "__main__":

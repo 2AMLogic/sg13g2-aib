@@ -97,12 +97,51 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I scripts/ci/check_no_host_paths.py
   run "Check the committed netlist is fresh against the RTL and the attestation chain" \
     python3 -I scripts/ci/check_design_sources.py
+  run "Check the bond-pad DRC record against the shipped column and pad rules" \
+    python3 -I layout/check_pad_drc.py --check-record layout/records/20261224T110207Z/pad_stack_pdk_drc.json
+  # The four mandatory maximum-deck rules the curated deck never evaluates (M1.c1, pSD.i,
+  # M2.d, LU.a; #614). The maximal deck needs the pinned PDK, so CI checks the committed
+  # record against the shipped stream and the per-rule ceilings in
+  # layout/max_drc_ceilings.json; the self-test below drives every refusal with fixtures.
+  run "Check the four mandatory maximum-deck rules against the shipped column and their ceilings" \
+    python3 -I layout/check_max_drc.py --check-record layout/records/20261224T110207Z/maximal_drc.json
+  # The L1 loopback route (#182): the pinned-tool R/C extraction of the 24 lanes must bind
+  # the shipped stream and follow from its raw report. It records the measured outcome,
+  # in band or out; the signoff grading reads that, this check reads the record's integrity.
+  run "Check the L1 loopback route extraction record against the shipped stream" \
+    python3 -I layout/l1_route_pex.py --check-record layout/records/20261224T110207Z
+  # The lane-to-lane coupling of that route (#635), recorded with klt 0.10.9 because the
+  # pin reports the term unmodelled: the supplementary record must bind the shipped stream,
+  # its raw report and the pinned record it is read beside, list every adjacent lane pair
+  # and follow from the report. The two self-tests drive each refusal on the committed
+  # records and in-memory copies of them; the first covers the compensation capacitor.
+  run "Check the L1 lane coupling record against the shipped stream and the pinned record it supplements" \
+    python3 -I layout/l1_coupling_pex.py --check-record layout/records/20261224T111109Z
+  run "Self-test the L1 route extraction record checker (non-zero capacitor, verdict follows)" \
+    python3 -I layout/test_l1_route_pex.py layout/records/20261224T110207Z
+  run "Self-test the L1 lane coupling record checker (scratch copies, seeded defects)" \
+    python3 -I layout/test_l1_coupling_pex.py
+  run "Self-test the L1 route plan's lane-spacing guard (synthetic lanes across the 20 um grid lines)" \
+    python3 -I layout/test_gen_io_column.py
+  # The T-03 slot record the item 8 report cites (layout/stats/io_column_slots.json, #660):
+  # the manifest does not cite it, so the citation walk of check_evidence_pins.py below never
+  # reaches it. The record must bind the shipped stream by sha256 and every count must follow
+  # from the slot labels it lists, or a regenerated stream (#248) leaves a passing record
+  # describing a column that no longer exists. Committed JSON only: re-reading the labels
+  # needs klayout, which this job does not have.
+  run "Check the committed T-03 slot record binds the shipped column stream and follows from its labels" \
+    python3 -I layout/check_io_column.py --check-record layout/stats/io_column_slots.json
   run "Check every attested path matches its envelope's content_hash" \
     python3 -I scripts/ci/check_attested_paths.py
   run "Check the item 6 digital not_applicable documents are fresh against the spec" \
     python3 -I scripts/ci/gen_item6_digital.py
   run "Check T-04's clk/clkb arrangement is wired through the clock-path netlists (DR-0027)" \
     python3 -I sim/clock-path/check_clk_pair.py
+  # The T-04 record the item 8 report cites (sim/clock-path/clk_pair_structure.json, #660):
+  # same gap as the slot record above, for the netlists. Every input must still hash to its
+  # pin, the input list must be exactly what the checker reads, and the verdict must reproduce.
+  run "Check the committed T-04 structure record is fresh against its input netlists and reproduces" \
+    python3 -I sim/clock-path/check_clk_pair.py --check-record sim/clock-path/clk_pair_structure.json
 
   # The two sim bench self-tests. Each asserts its generated files are fresh
   # against the generator, so neither needs its own `gen_*.py --check` line:
@@ -112,6 +151,11 @@ if [ "$want_evidence" = 1 ]; then
   # comparison those --check modes make.
   run "Self-test the channel-eye generator and bench" \
     python3 -I sim/channel-eye/test_channel_eye.py
+  # The T-01 receiver margin probe's capacitor fixture, request narrowing and
+  # sampling-coverage refusal (#591), on the committed request text: no klt,
+  # PDK or ngspice, so it belongs here like every checker above.
+  run "Self-test the T-01 receiver margin probe (fixture, request narrowing, coverage check)" \
+    python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest
   run "Self-test the T-19 capture-window bench and its aperture post-processor" \
     python3 -I sim/mc/capture_window/test_t19.py
   run "Check every committed sim/ and layout/ request against the one PVT-FULL corner table" \
@@ -120,6 +164,12 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I sim/channel-model/test_channel_model.py
   run "Self-test the item 7 pex benches (pin lists, one .include, row split)" \
     python3 -I layout/pex/test_pex_benches.py
+
+  # The maximum-deck regression's verdicts, on synthetic reports and the committed record:
+  # the pass case, one increased count, a missing rule category, mismatched provenance and
+  # an incomplete deck run each fail for their own reason. No PDK and no klayout.
+  run "Self-test the maximum-deck rule regression (synthetic reports, seeded defects)" \
+    python3 -I layout/test_check_max_drc.py
 
   # The pex record runner's abort contract, against a stubbed `klt pex`: no PDK
   # and no network, so it belongs in the PDK-free list like every checker above
@@ -139,11 +189,11 @@ if [ "$want_evidence" = 1 ]; then
   run "Self-test the T-01 localization probe's DUT builder and ablations" \
     python3 -I layout/pex/t01_localization_probe.py --selftest
 
-  run "Check the layout/pex README result tables reproduce from the delta record" \
-    python3 -I layout/pex/delta_tables.py layout/pex/records/20261210T210852Z --check
+  run "Check the layout/pex README result tables reproduce from the current pin delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check
 
-  run "Check the layout/pex README result tables reproduce from the link delta record" \
-    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T064802Z --check
+  run "Check the layout/pex README result tables reproduce from the current link delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z --check
 
   # The assembled I/O-cell LVS reference netlists AND the seeded negative
   # controls under layout/lvs/neg/. #202 made those controls derived rather
@@ -153,6 +203,15 @@ if [ "$want_evidence" = 1 ]; then
   # PDK-free and belongs in this list rather than beside the klt signoff steps.
   run "Check the LVS reference netlists and the derived neg/ controls are fresh" \
     python3 -I layout/lvs/gen_reference.py --check
+  # The DR-0031 positive control for the PDK diodevdd_2kv primitive (#523): the
+  # committed reports must bind the committed stream and card, and the positive
+  # one must pair PAD/VDDIO/VSS each with its own name while the seeded PAD/VSS
+  # swap shows in the negative one. Reads committed JSON only (the live check is
+  # `klt lvs --check`, which needs the PDK), so it is PDK-free like the line above.
+  run "Check the diodevdd_2kv positive/negative control reports bind their files and pair the pins by name" \
+    python3 -I layout/lvs/check_pdk_control.py
+  run "Verify the promoted pad LVS reports and column negative control" \
+    python3 -I layout/lvs/check_runset_reports.py
   run "Check the derived item 7 SDFs are pinned and reproduce from the routed SDF" \
     python3 -I scripts/ci/check_item7_sdf.py
   run "Check the committed routed SPEF and DEF match their manifest pins" \

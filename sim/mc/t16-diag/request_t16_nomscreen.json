@@ -1,0 +1,410 @@
+{
+  "engine": "ngspice",
+  "netlist": "tb_t16_nomscreen.cir",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "ss",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ss"
+          }
+        ]
+      },
+      {
+        "name": "ff",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ff"
+          }
+        ]
+      },
+      {
+        "name": "sf",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_sf"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd_atx_r0": [
+        1.08
+      ],
+      "vdd_arx_r0": [
+        1.08
+      ],
+      "vdd_btx_r0": [
+        1.08
+      ],
+      "vdd_brx_r0": [
+        1.08
+      ],
+      "vdd_ctx_r0": [
+        1.08
+      ],
+      "vdd_crx_r0": [
+        1.08
+      ],
+      "vdd_atx_r1": [
+        1.08
+      ],
+      "vdd_arx_r1": [
+        1.08
+      ],
+      "vdd_btx_r1": [
+        1.08
+      ],
+      "vdd_brx_r1": [
+        1.08
+      ],
+      "vdd_ctx_r1": [
+        1.08
+      ],
+      "vdd_crx_r1": [
+        1.08
+      ],
+      "vdd_atx_r2": [
+        1.08
+      ],
+      "vdd_arx_r2": [
+        1.08
+      ],
+      "vdd_btx_r2": [
+        1.08
+      ],
+      "vdd_brx_r2": [
+        1.08
+      ],
+      "vdd_ctx_r2": [
+        1.08
+      ],
+      "vdd_crx_r2": [
+        1.08
+      ],
+      "vdd_atx_r3": [
+        1.08
+      ],
+      "vdd_arx_r3": [
+        1.08
+      ],
+      "vdd_btx_r3": [
+        1.08
+      ],
+      "vdd_brx_r3": [
+        1.08
+      ],
+      "vdd_ctx_r3": [
+        1.08
+      ],
+      "vdd_crx_r3": [
+        1.08
+      ],
+      "vdd_atx_r4": [
+        1.08
+      ],
+      "vdd_arx_r4": [
+        1.08
+      ],
+      "vdd_btx_r4": [
+        1.08
+      ],
+      "vdd_brx_r4": [
+        1.08
+      ],
+      "vdd_ctx_r4": [
+        1.08
+      ],
+      "vdd_crx_r4": [
+        1.08
+      ],
+      "vdd_atx_r5": [
+        1.08
+      ],
+      "vdd_arx_r5": [
+        1.08
+      ],
+      "vdd_btx_r5": [
+        1.08
+      ],
+      "vdd_brx_r5": [
+        1.08
+      ],
+      "vdd_ctx_r5": [
+        1.08
+      ],
+      "vdd_crx_r5": [
+        1.08
+      ],
+      "vdd_atx_r6": [
+        1.08
+      ],
+      "vdd_arx_r6": [
+        1.08
+      ],
+      "vdd_btx_r6": [
+        1.08
+      ],
+      "vdd_brx_r6": [
+        1.08
+      ],
+      "vdd_ctx_r6": [
+        1.08
+      ],
+      "vdd_crx_r6": [
+        1.08
+      ],
+      "vdd_atx_r7": [
+        1.08
+      ],
+      "vdd_arx_r7": [
+        1.08
+      ],
+      "vdd_btx_r7": [
+        1.08
+      ],
+      "vdd_brx_r7": [
+        1.08
+      ],
+      "vdd_ctx_r7": [
+        1.08
+      ],
+      "vdd_crx_r7": [
+        1.08
+      ],
+      "vdd_atx_r8": [
+        1.08
+      ],
+      "vdd_arx_r8": [
+        1.08
+      ],
+      "vdd_btx_r8": [
+        1.08
+      ],
+      "vdd_brx_r8": [
+        1.08
+      ],
+      "vdd_ctx_r8": [
+        1.08
+      ],
+      "vdd_crx_r8": [
+        1.08
+      ],
+      "vdd_atx_r9": [
+        1.08
+      ],
+      "vdd_arx_r9": [
+        1.08
+      ],
+      "vdd_btx_r9": [
+        1.08
+      ],
+      "vdd_brx_r9": [
+        1.08
+      ],
+      "vdd_ctx_r9": [
+        1.08
+      ],
+      "vdd_crx_r9": [
+        1.08
+      ],
+      "vdd_atx_r10": [
+        1.08
+      ],
+      "vdd_arx_r10": [
+        1.08
+      ],
+      "vdd_btx_r10": [
+        1.08
+      ],
+      "vdd_brx_r10": [
+        1.08
+      ],
+      "vdd_ctx_r10": [
+        1.08
+      ],
+      "vdd_crx_r10": [
+        1.08
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis_steps": [
+    {
+      "name": "edge",
+      "analysis": {
+        "kind": "tran",
+        "args": "2p 5n 0 5p"
+      },
+      "alter": {},
+      "measurements": [
+        {
+          "name": "dly_r0",
+          "unit": "s",
+          "spice": ".meas tran dly_r0 TRIG v(dsa_r0) VAL=0 RISE=1 TARG v(csig_r0) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r1",
+          "unit": "s",
+          "spice": ".meas tran dly_r1 TRIG v(dsa_r1) VAL=0 RISE=1 TARG v(csig_r1) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r2",
+          "unit": "s",
+          "spice": ".meas tran dly_r2 TRIG v(dsa_r2) VAL=0 RISE=1 TARG v(csig_r2) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r3",
+          "unit": "s",
+          "spice": ".meas tran dly_r3 TRIG v(dsa_r3) VAL=0 RISE=1 TARG v(csig_r3) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r4",
+          "unit": "s",
+          "spice": ".meas tran dly_r4 TRIG v(dsa_r4) VAL=0 RISE=1 TARG v(csig_r4) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r5",
+          "unit": "s",
+          "spice": ".meas tran dly_r5 TRIG v(dsa_r5) VAL=0 RISE=1 TARG v(csig_r5) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r6",
+          "unit": "s",
+          "spice": ".meas tran dly_r6 TRIG v(dsa_r6) VAL=0 RISE=1 TARG v(csig_r6) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r7",
+          "unit": "s",
+          "spice": ".meas tran dly_r7 TRIG v(dsa_r7) VAL=0 RISE=1 TARG v(csig_r7) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r8",
+          "unit": "s",
+          "spice": ".meas tran dly_r8 TRIG v(dsa_r8) VAL=0 RISE=1 TARG v(csig_r8) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r9",
+          "unit": "s",
+          "spice": ".meas tran dly_r9 TRIG v(dsa_r9) VAL=0 RISE=1 TARG v(csig_r9) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_r10",
+          "unit": "s",
+          "spice": ".meas tran dly_r10 TRIG v(dsa_r10) VAL=0 RISE=1 TARG v(csig_r10) VAL=0 RISE=1"
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "name": "skew_r0",
+      "expr": "(edge.dly_r0-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r1",
+      "expr": "(edge.dly_r1-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r2",
+      "expr": "(edge.dly_r2-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r3",
+      "expr": "(edge.dly_r3-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r4",
+      "expr": "(edge.dly_r4-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r5",
+      "expr": "(edge.dly_r5-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r6",
+      "expr": "(edge.dly_r6-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r7",
+      "expr": "(edge.dly_r7-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r8",
+      "expr": "(edge.dly_r8-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r9",
+      "expr": "(edge.dly_r9-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_r10",
+      "expr": "(edge.dly_r10-0.5e-9)*1e12",
+      "unit": "ps"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "fail_on_diagnostic": [
+      "nonconvergence"
+    ],
+    "timeout_s": 60,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ]
+  },
+  "backend": "batch",
+  "batch": {
+    "capacity_wait_s": 1800
+  }
+}

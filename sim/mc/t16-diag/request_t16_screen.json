@@ -1,0 +1,333 @@
+{
+  "engine": "ngspice",
+  "netlist": "tb_t16_screen.cir",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "ss",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ss_mismatch"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ss"
+          }
+        ]
+      },
+      {
+        "name": "ff",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ff_mismatch"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ff"
+          }
+        ]
+      },
+      {
+        "name": "sf",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_sf_mismatch"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd_atx_m0": [
+        1.08
+      ],
+      "vdd_arx_m0": [
+        1.08
+      ],
+      "vdd_btx_m0": [
+        1.08
+      ],
+      "vdd_brx_m0": [
+        1.08
+      ],
+      "vdd_ctx_m0": [
+        1.08
+      ],
+      "vdd_crx_m0": [
+        1.08
+      ],
+      "vdd_atx_m1": [
+        1.08
+      ],
+      "vdd_arx_m1": [
+        1.08
+      ],
+      "vdd_btx_m1": [
+        1.08
+      ],
+      "vdd_brx_m1": [
+        1.08
+      ],
+      "vdd_ctx_m1": [
+        1.08
+      ],
+      "vdd_crx_m1": [
+        1.08
+      ],
+      "vdd_atx_m2": [
+        1.08
+      ],
+      "vdd_arx_m2": [
+        1.08
+      ],
+      "vdd_btx_m2": [
+        1.08
+      ],
+      "vdd_brx_m2": [
+        1.08
+      ],
+      "vdd_ctx_m2": [
+        1.08
+      ],
+      "vdd_crx_m2": [
+        1.08
+      ],
+      "vdd_atx_m3": [
+        1.08
+      ],
+      "vdd_arx_m3": [
+        1.08
+      ],
+      "vdd_btx_m3": [
+        1.08
+      ],
+      "vdd_brx_m3": [
+        1.08
+      ],
+      "vdd_ctx_m3": [
+        1.08
+      ],
+      "vdd_crx_m3": [
+        1.08
+      ],
+      "vdd_atx_m4": [
+        1.08
+      ],
+      "vdd_arx_m4": [
+        1.08
+      ],
+      "vdd_btx_m4": [
+        1.08
+      ],
+      "vdd_brx_m4": [
+        1.08
+      ],
+      "vdd_ctx_m4": [
+        1.08
+      ],
+      "vdd_crx_m4": [
+        1.08
+      ],
+      "vdd_atx_m5": [
+        1.08
+      ],
+      "vdd_arx_m5": [
+        1.08
+      ],
+      "vdd_btx_m5": [
+        1.08
+      ],
+      "vdd_brx_m5": [
+        1.08
+      ],
+      "vdd_ctx_m5": [
+        1.08
+      ],
+      "vdd_crx_m5": [
+        1.08
+      ],
+      "vdd_atx_c1": [
+        1.08
+      ],
+      "vdd_arx_c1": [
+        1.08
+      ],
+      "vdd_btx_c1": [
+        1.08
+      ],
+      "vdd_brx_c1": [
+        1.08
+      ],
+      "vdd_ctx_c1": [
+        1.08
+      ],
+      "vdd_crx_c1": [
+        1.08
+      ],
+      "vdd_atx_c2": [
+        1.08
+      ],
+      "vdd_arx_c2": [
+        1.08
+      ],
+      "vdd_btx_c2": [
+        1.08
+      ],
+      "vdd_brx_c2": [
+        1.08
+      ],
+      "vdd_ctx_c2": [
+        1.08
+      ],
+      "vdd_crx_c2": [
+        1.08
+      ]
+    },
+    "temperature_c": [
+      27,
+      125
+    ]
+  },
+  "monte_carlo": {
+    "n": 200,
+    "seed": 4490,
+    "vary": "mismatch"
+  },
+  "analysis_steps": [
+    {
+      "name": "edge",
+      "analysis": {
+        "kind": "tran",
+        "args": "2p 5n 0 5p"
+      },
+      "alter": {},
+      "measurements": [
+        {
+          "name": "dly_m0",
+          "unit": "s",
+          "spice": ".meas tran dly_m0 TRIG v(dsa_m0) VAL=0 RISE=1 TARG v(csig_m0) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_m1",
+          "unit": "s",
+          "spice": ".meas tran dly_m1 TRIG v(dsa_m1) VAL=0 RISE=1 TARG v(csig_m1) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_m2",
+          "unit": "s",
+          "spice": ".meas tran dly_m2 TRIG v(dsa_m2) VAL=0 RISE=1 TARG v(csig_m2) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_m3",
+          "unit": "s",
+          "spice": ".meas tran dly_m3 TRIG v(dsa_m3) VAL=0 RISE=1 TARG v(csig_m3) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_m4",
+          "unit": "s",
+          "spice": ".meas tran dly_m4 TRIG v(dsa_m4) VAL=0 RISE=1 TARG v(csig_m4) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_m5",
+          "unit": "s",
+          "spice": ".meas tran dly_m5 TRIG v(dsa_m5) VAL=0 RISE=1 TARG v(csig_m5) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_c1",
+          "unit": "s",
+          "spice": ".meas tran dly_c1 TRIG v(dsa_c1) VAL=0 RISE=1 TARG v(csig_c1) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_c2",
+          "unit": "s",
+          "spice": ".meas tran dly_c2 TRIG v(dsa_c2) VAL=0 RISE=1 TARG v(csig_c2) VAL=0 RISE=1"
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "name": "skew_m0",
+      "expr": "(edge.dly_m0-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_m1",
+      "expr": "(edge.dly_m1-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_m2",
+      "expr": "(edge.dly_m2-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_m3",
+      "expr": "(edge.dly_m3-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_m4",
+      "expr": "(edge.dly_m4-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_m5",
+      "expr": "(edge.dly_m5-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_c1",
+      "expr": "(edge.dly_c1-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_c2",
+      "expr": "(edge.dly_c2-0.5e-9)*1e12",
+      "unit": "ps"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "fail_on_diagnostic": [
+      "nonconvergence"
+    ],
+    "timeout_s": 60,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ]
+  },
+  "backend": "batch",
+  "batch": {
+    "capacity_wait_s": 1800,
+    "job_timeout_s": 3300,
+    "max_units_per_job": 100,
+    "max_concurrent_jobs": 6
+  }
+}

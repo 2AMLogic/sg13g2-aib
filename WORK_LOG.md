@@ -4,9 +4,94 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
+### 2026-12-25
+
+- **Issue #659** (closed): Remove the six archived pre-DR-0031 LVS reports from layout/lvs (3.4 MB; git history keeps them)
+
+### 2026-12-24
+
+- **PR #657**: sim(dc-static): retire the superseded DR-0018 2kv bench leg (diodevdd_2kv is now the design)
+- **PR #656**: chore(sim): remove the finished T-16 XDp2 and pad-landing study inputs from channel-eye
+- **PR #654**: record(pex): column-skew probe on the shipped stream and the campaign's fleet block (Part of #541)
+- **PR #650**: chore(layout): stop committing the unread per-cell klt stats dumps
+- **Issue #645** (closed): Retire the superseded DR-0018 2kv bench leg in sim/dc-static (diodevdd_2kv is now the design)
+- **Issue #652** (closed): Remove the finished T-16 XDp2 and pad-landing study inputs from sim/channel-eye (records stay)
+- **Issue #655** (closed): Remove the 12 superseded diagnostic-reference LVS files from layout/lvs (git history keeps them)
+- **Issue #649** (closed): Stop committing the four unread per-cell klt stats dumps in layout/stats (2,072 lines)
+- **PR #651**: chore(sim): remove the closed io-cell-study scaffolding and its CI coupling
+- **PR #646**: feat(design): adopt the DR-0042 balanced PMOS pair in the data receiver and redraw it (Part of #591)
+- **Issue #647** (closed): Remove the closed #196 io-cell-study scaffolding (4 files, 1,217 lines), keeping its README and record
+- **PR #644**: diag(mc): name the edge and stage behind the two T-16 SS misses (Part of #609)
+- **PR #643**: feat(layout): draw one L1 compensation capacitor per lane and bring the line C into band
+- **PR #642**: fix(layout): compare every close L1 lane pair in the --check spacing guard
+- **PR #641**: feat(layout): record the L1 lane coupling on klt 0.10.9 and let --check-record carry a compensation capacitor
+- **PR #639**: record(mc): add the T-16 MOS-plus-resistor mismatch record and its per-corner reading
+- **PR #640**: docs: name the shipped stream b47a2b92 where the evidence narrative binds it
+- **Issue #182** (closed): layout: the L1 TopMetal2 loopback route does not exist, so its R/C emulation band is declared, not extracted
+- **Issue #634** (closed): layout: check_l1_plan's lane-spacing assert buckets without expanding by the spacing, so a violating pair across a bucket boundary is never compared
+- **Issue #635** (closed): layout: L1 route extraction leaves inter-lane coupling unmeasured, and --check-record cannot express a non-zero compensation capacitor
+- **Issue #524** (closed): T-15/T-16 item 6 coverage: resistor and diode mismatch is not in the graded spread
+- **Issue #636** (closed): docs: three evidence-narrative statements name the superseded stream c98eb155 beside a record that binds b47a2b92
+- **PR #637**: docs: propose the balanced PMOS pair for the data receiver (DR-0042)
+- **PR #633**: feat(layout): draw the L1 TopMetal2 loopback route and record its R/C
+- **PR #628**: fix: hold the extracted substrate at bench VSS in the T-24 benches
+- **PR #632**: fix: resolve the LVS deck path so a symlinked PDK directory passes
+- **Issue #630** (closed): check_runset_reports.py fails when sim/build/pdk is a symlink
+- **PR #629**: test(channel-eye): add a T-01 receiver margin probe
+- **PR #627**: feat: strap the I/O column rails on TopMetal1 to cut the lane skew
+- **PR #626**: record(sim): add the T-15 poly-resistor mismatch record and reword the item 6 gaps
+- **PR #616**: fix: clear the four mandatory maximum-deck rules on the I/O column
+- **PR #608**: feat: integrate promoted pad diodes and verify column LVS
+- **Issue #614** (closed): Investigate four mandatory maximum-DRC rules omitted by the curated I/O column deck (11,450 markers on main)
+- **Issue #523** (closed): Align the LVS reference with the extractor's physical diodevdd_2kv device, then redraw the promoted pad and rerun the four cells and the column (T-22/T-23)
+
+### 2026-12-22
+
+- **PR #620**: refactor(pex): read run_pex.sh leg lists from the extraction manifest
+- **Issue #619** (closed): Derive PEX campaign leg lists from the generated extraction manifest
+
+### 2026-12-21
+
+- **PR #617**: refactor(sim): own the fleet job ceiling and overhead in gen_common
+- **PR #613**: refactor(pex): build pin-leg requests with the dc-static builder
+- **Issue #615** (closed): Share the fleet job ceiling and overhead across simulation generators
+- **Issue #610** (closed): Reuse the DC-static request envelope for PEX pin legs
+- **PR #527**: feat(lvs): prove the diodevdd_2kv positive control on the PDK runset
+- **Issue #564** (closed): sim/channel-eye: run PVT-FULL CH campaign with sampled-bit T-01 grade and cite under item 5
+- **Issue #567** (closed): Measure T-17 forwarded-clock duty-cycle distortion under TC loopback loading
+
+### 2026-12-19
+
+- **PR #605**: refactor(pex): share link argument formatting and check its producer
+- **PR #604**: test(verification): fault both vacated wires in the T-05 shift bench
+- **Issue #603** (closed): Share PEX argument formatting with the multi-top link runner
+- **Issue #27** (closed): Pin down AIB 1.2 §3.3.1 shift pattern against rtl/shift_redundancy.v (T-05)
+- **Issue #29** (closed): spec: decide the T-05 shift-redundancy layout (AIB 1.2 shifts two signals, shared spares)
+
+### 2026-12-17
+
+- **PR #601**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #599**: refactor: use shared tt models in the T-24 reference probe
+- **PR #590**: fix(layout): widen TX output metalization to close post-layout T-08
+- **Issue #598** (closed): Dedupe PDK model/OSDI set in t24_reference_probe via sim/pvt_full
+- **Issue #552** (closed): T-08 fails post-layout at the slow corner: extracted driver output resistance is 83.5 Ω at ss/1.08 V against 40–80 Ω
+
+### 2026-12-15
+
+- **PR #596**: feat(pex): add the T-15 column-skew leg to klt pex benches and runner
+
 ### 2026-12-14
 
+- **PR #595**: refactor(pex): share single-top extraction arguments in one module
 - **PR #582**: test(sim): consolidate exit-4 batch recorder tests in Python
+- **Issue #594** (closed): Share manifest-driven single-top PEX arguments across the runner and probes
 - **Issue #580** (closed): Consolidate exit-4 simulation recorder tests in one fixture
 
 ### 2026-12-13
@@ -542,39 +627,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **Issue #35** (closed): T1 item 1 (design sources, analog): schematics and derived netlists for the TX driver, RX receiver and forwarded-clock I/O cells
 - **PR #49**: feat(signoff): attest T1 item 9 for both partitions, bump klt to 0.8.0
 - **Issue #45** (closed): T1 item 9 (testbenches shipped): item 9 inventories and attestations for both partitions
-
-### 2026-10-24
-
-- **PR #30**: docs: record that the shift-redundancy RTL differs from AIB 1.2 section 3.3.1
-
-### 2026-10-23
-
-- **PR #26**: feat: add DDR/SDR serializer, deserializer and L1 loopback RTL with latency bench
-- **PR #25**: feat: add shift-redundancy remap RTL with exhaustive single-fault cocotb bench
-- **Issue #24** (closed): RTL: DDR/SDR serializer, deserializer and L1 loopback with cycle-accounted latency (T-02, T-27, T-29)
-- **Issue #23** (closed): RTL: shift-redundancy remap for one 20+2 channel with an exhaustive single-fault cocotb bench (T-05)
-
-### 2026-10-22
-
-- **PR #21**: fix: wire package.json test/check scripts to the real CI checks
-- **Issue #20** (closed): Wire package.json check:ci/test/lint placeholders to the real CI checks (stub theater)
-
-### 2026-10-21
-
-- **PR #17**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **PR #7**: ci: add signoff record and evidence-format/append-only checks
-- **Issue #5** (closed): T1 item 10: add a block manifest, a committed signoff record and a PDK-free CI that keeps evidence formats valid
-- **PR #12**: docs(spec): record sibling spec-review comment in DR-0014
-- **PR #11**: docs(spec): propose DR-0014 on finer forwarded-clock alignment
-
-### 2026-10-17
-
-- **PR #8**: docs(spec): ratify target spec, channel model, test configuration, DLL interface
-- **PR #6**: feat(sim): pin SG13G2 PDK and OSDI toolchain, add four-device MOS smoke
-- **PR #1**: chore(loom): Install Loom 0.19.1180
-- **Issue #2** (closed): Draft and ratify the target spec
-- **Issue #4** (closed): T1 item 9: pin IHP-Open-PDK, adopt the sibling OSDI model build by pinned reference, and commit a smoke simulation
 

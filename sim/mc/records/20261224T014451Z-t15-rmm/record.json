@@ -1,0 +1,142 @@
+{
+  "record": "mc-t15-rmm",
+  "utc_stamp": "20261224T014451Z",
+  "kind": "simulated, pre-layout",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "row": "T-15",
+  "design_commit": "main at 44d9bc7: the DR-0031 / DR-0034 pad (XDp1 and XDp2 = diodevdd_2kv, design/aib_pad_esd.spice sha256 415582ef), the implemented aib_tx_data driving PAD directly (667c5313), the data lanes on the adopted supply-referenced aib_rx_data (7863828c); both lanes of this bench are data lanes. Same cells as records/20261208T151641Z-t15: the netlist closure hashes are identical",
+  "klt_version": "0.10.0 client and runner (uvx throwaway environment on the signoff/KLT_VERSION pin; the fleet sim image pins klt 0.10.0)",
+  "claim_scope": "CH only (declared channel model spec/channel/channel_rc.cir, CH-3MM-RC nominal, physical receiver load); the L2 wire-bond loopback does not observe RX-input skew and no TC value is recorded here",
+  "bench": "tb_t15.cir: lane A rises and complement lane B falls together; skew is B's falling minus A's rising mid-rail crossing of the RX pad node",
+  "skew_definition": "signed difference, limits +-bound, target_sigma 7 each side (sim/mc/README.md, Assumptions for ratification)",
+  "requests": {
+    "nominal": "request_t15_rmm.json"
+  },
+  "reports": {
+    "nominal": "report.json.gz"
+  },
+  "yield_report": "yield.json",
+  "monte_carlo": {
+    "vary": "mismatch",
+    "corners": 45,
+    "samples_per_corner": 200,
+    "seed": 4415,
+    "samples": 9000,
+    "errored": 0,
+    "k_sigma": 7.0,
+    "window_scope": "per_corner",
+    "mismatch_sections": "mos_<c>_mismatch and res_<x>_mismatch (per-instance MOS and poly-resistor mismatch); dio_<c> (no diode mismatch section in PDK v0.3.0)",
+    "resistor_mismatch": true,
+    "diode_mismatch": "not available in the model set; pad diodes vary at the corner only (2AMLogic/klayout-tools#9479, closed)",
+    "negative_control": "none in this campaign; the bench control is records/20261208T151641Z-t15 (900 of 900 degraded draws outside the limit, DR-0035)"
+  },
+  "sample_size": {
+    "n": 9000,
+    "observed_ci_halfwidth": 0.00020489575370885582,
+    "target_ci_halfwidth": 0.01,
+    "required_n": 183,
+    "required_n_for_target": null,
+    "verdict": "sufficient",
+    "method": "clopper-pearson-zero-failures",
+    "variance_reduced": null
+  },
+  "result": {
+    "status": "pass",
+    "unit": "ps",
+    "mean": 2.1851005807548907,
+    "sigma": 5.590058949316338,
+    "min": -16.3224,
+    "max": 24.25917,
+    "tail": "worst draw +24.3 ps against the +60 limit; 0 draws outside +-60 ps",
+    "empirical_yield": 1.0,
+    "empirical_yield_ci": {
+      "low": 0.9995902084925823,
+      "high": 1.0
+    },
+    "sigma_to_spec": 10.342448969400554,
+    "sigma_to_spec_ci": {
+      "low": 10.189944866323524,
+      "high": 10.494953072477584
+    },
+    "target_sigma": 7.0,
+    "pooled_status": "pass",
+    "pooled_sigma_target_gate": "lower_bound 10.19 >= 7: met",
+    "normality": "rejected",
+    "negative_control": "not run with the resistor sections",
+    "negative_control_basis": "the bench control is the MOS-only record's: control yield 0.0 of 900 (seed 4416), every degraded draw outside +-60 ps",
+    "scope": "PVT-FULL. Means, sigma and sigma-to-spec statistics are pooled. The per-corner gate determines the status.",
+    "per_corner": {
+      "binding_corner": "ss/1.080V/125C",
+      "min_margin_ps": 23.87629324141534,
+      "corners_below_target": [],
+      "draws_per_corner": 200,
+      "klt_failing_corners": 0,
+      "report_status": "pass_partial",
+      "measurement_status": "pass",
+      "anderson_darling_rejects_5pct": 4
+    },
+    "per_corner_bound": {
+      "confidence": 0.95,
+      "sigma_upper_factor": 1.0904340721633474,
+      "binding_corner": "ss/1.080V/125C",
+      "min_margin_ps": 21.35348355091617,
+      "corners_below_target": []
+    }
+  },
+  "mos_only_baseline": {
+    "record": "records/20261208T151641Z-t15",
+    "min_margin_ps": 22.976403879414594,
+    "binding_corner": "ss/1.080V/125C",
+    "min_margin_bound_ps": 20.379629901597195,
+    "bound_binding_corner": "ss/1.080V/125C",
+    "pooled_mean": 2.232217238626242,
+    "pooled_sigma": 5.595974012255308,
+    "sigma_ratio_range": [
+      0.9029903491258902,
+      1.068511274394378
+    ],
+    "sigma_ratio_median": 1.0030266619299881,
+    "mean_shift_range_ps": [
+      -0.4167451363600003,
+      0.19707517794999996
+    ],
+    "bounded_margin_change_range_ps": [
+      -1.6404705880649892,
+      2.7128319881830585
+    ],
+    "mean_variance_difference_ps2": -0.017668637277851118,
+    "standard_error_ps2": 0.18707207924094207,
+    "excluded_added_sigma_ps_95": 0.5385513445930348
+  },
+  "resistor_mismatch_probe": {
+    "file": "sim/mc/probe_rppd_mismatch.cir",
+    "xresd_geometry": {
+      "mean_ohm": 165.8487,
+      "sample_sigma_ohm": 1.730086,
+      "sample_sigma_pct": 1.043172,
+      "range_pct": 5.280386
+    },
+    "series_geometry": {
+      "mean_ohm": 20.14746,
+      "sample_sigma_ohm": 0.1271456,
+      "sample_sigma_pct": 0.631075,
+      "range_pct": 3.055869
+    }
+  },
+  "batch_job_ids": {
+    "nominal": [
+      "klt-sim-d22dbe63832d"
+    ]
+  },
+  "runner_klt_version": [
+    "0.10.0"
+  ],
+  "client_klt_version": "0.10.0",
+  "unit_runtime_s": {
+    "max": 0.911,
+    "mean": 0.7098814444444445
+  },
+  "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load: the T-15 bench of records/20261208T151641Z-t15 re-run at the same 200 draws per corner, seed 4415 and per-corner 7-sigma window (monte_carlo.window_scope per_corner, k_sigma 7; #518, DR-0037), with the poly-resistor mismatch sections selected beside the MOS ones (#524). The netlist closure (tb_t15.cir, channel_rc.cir, aib_tx_data, aib_rx_data, aib_pad_esd, channel_link.inc, edge_lane.inc) is byte-identical to the MOS-only record's. Mismatch coverage: MOS mismatch and poly-resistor mismatch are both enabled per instance, on the PDK's mos_<c>_mismatch and res_<x>_mismatch sections: the TX series resistors XRsp / XRsn, the pad resistors XResd at both ends of the channel and the TX pull resistors XRpu / XRpd each draw their own mismatch. klt 0.10.0 reports environment.monte_carlo.family_mismatch.active = null for every family on this request, so the resistor activity is shown by measurement in sim/mc/probe_rppd_mismatch.cir (one local ngspice run, seeded): 100 identical `rppd` instances read a sample sigma of 1.73 ohm on 165.85 ohm (1.04 %, range 5.28 %) at the XResd geometry (w=2u l=1u) and 0.127 ohm on 20.15 ohm (0.63 %, range 3.06 %) at the XRsp / XRsn geometry (w=10u l=0.5u), and none with the mismatch term off (mm_ok=0). Diode mismatch is not enabled: PDK v0.3.0 ships no per-instance diode mismatch model (cornerDIO.lib holds dio_tt / dio_ss / dio_ff and a process-statistics section for the Schottky device; the diodevdd_2kv pad clamps in sg13g2_esd.lib are plain D models), so the pad diodes vary at the corner only. That model-set gap was filed generically as 2AMLogic/klayout-tools#9479 (closed) and stays a declared limitation here. Result: all 45 corners meet the 7-sigma window on the point estimates; the smallest margin is +23.88 ps at ss/1.080V/125C. At a one-sided 95 % chi-square upper bound on each corner's sigma (x1.0904 at n = 200) the smallest margin is +21.35 ps at ss/1.080V/125C: 0 of 45 corners miss under either reading, and klt sim's own per-corner windows pass at 45 of 45. Beside the MOS-only campaign, the poly-resistor mismatch is not resolved at this draw count: the per-corner sigma ratio (this record over the MOS-only one) spans 0.90 to 1.07 around a median of 1.00 (0.97 at the binding corner), the corner means move by -0.42 to +0.20 ps, and the bounded margin moves by -1.64 to +2.71 ps (the MOS-only minimum is +20.38 ps at ss/1.080V/125C). Averaged over the corners, the difference of sample variances (this record minus MOS only) is -0.018 ps^2 with a standard error of 0.187 ps^2, which excludes at one-sided 95 % a mean poly-resistor contribution above 0.54 ps in quadrature, averaged over the corners (the corner sigmas span 1.97 to 3.99 ps). Pooled diagnostics: mean +2.19 ps, sigma 5.59 ps, sigma-to-spec 10.34 (lower bound 10.19). Zero of 9000 nominal draws lie outside +-60 ps; the worst draws are +24.3 ps and -16.3 ps. Anderson-Darling rejects normality at 4 of 45 corners. Negative control: none was run with the resistor sections. The bench's control is the one the MOS-only record ran: the seeded 1.5 pF at the degraded lane's receiver pad node put all 900 of 900 control draws outside +-60 ps there (DR-0035), and klt yield warns that this record carries no control of its own. Run on the batch fleet with klt 0.10.0 as client (uvx on the signoff/KLT_VERSION pin) and runner (runner_compatibility match; fleet image ami-001472b34c8e75632, one job klt-sim-d22dbe63832d, m6i.4xlarge x8c, 826 s), `--backend batch --wait-for-capacity 600`. One earlier submission (klt-sim-67b84dffbfa8) was never launched inside its 600 s capacity wait (batch_no_capacity; the fleet's admission ledger held stale reservations, 2AMLogic/2am#10101) and was submitted again. The runner reports a dc_homotopy_recovery info diagnostic on 922 of 9000 draws (908 of 9000 on the MOS-only record; not in fail_on_diagnostic). ngspice-47, PDK v0.3.0. The MOS-only record 20261208T151641Z-t15 stays as the baseline; nothing was superseded, and the limits, seeds, counts and sigma convention are unchanged."
+}

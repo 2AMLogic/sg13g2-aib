@@ -10,14 +10,32 @@ not for a real die-to-die channel. Since the #398 receive split, both clock legs
 committed inverter receiver aib_rx_inv; the supply-referenced aib_rx_data belongs to the data
 lanes only and is rejected in a clock leg.
 
-  python3 -I sim/clock-path/check_clk_pair.py [--root DIR]     exit 0 pass, 1 fail
+  python3 -I sim/clock-path/check_clk_pair.py [--root DIR]              exit 0 pass, 1 fail
+  python3 -I sim/clock-path/check_clk_pair.py --record PATH [--root DIR]
+  python3 -I sim/clock-path/check_clk_pair.py --check-record PATH [--root DIR]
+
+The record the item 8 report cites for T-04 (sim/clock-path/clk_pair_structure.json,
+measurements/row-evidence.json) is written with `--record`: the verdict and the sha256 of
+every input. `--check-record` is what keeps that committed record honest, and is what CI runs:
+each input must still hash to its pin (an edited netlist leaves a stale record, the shape
+#332 gave check_netlist_closure.py, for a record the manifest does not cite), the input list
+must be exactly what this checker reads, and the verdict must reproduce from the tree. A
+record is written on failure too, with its findings; both modes are stdlib-only.
 """
 import argparse
+import hashlib
+import json
 import os.path
 import re
 import sys
 from pathlib import Path
 
+CELLS = ("design/aib_tx_clk.spice", "design/aib_rx_clk.spice")
+CH_DECK = "sim/clock-path/tb_clock_path.cir"
+# The TC loopback decks are read when present; a tree without them is still checked.
+TC_DECKS = ("sim/clock-path/tb_clock_path_l1.cir", "sim/clock-path/tb_clock_path_l2.cir")
+KIND = "clk_pair_structure"
+REQUIRED = ("schema_version", "kind", "status", "errors", "basis", "scope", "inputs")
 SUPPLY = {"0", "vss", "vdd_tx", "vdd_rx", "vddio", "gnd"}
 INLINE_COMMENT = re.compile(r";|//|(?<!\S)\$")
 CONDITIONAL = re.compile(r"^\.(?:if|elseif|else|endif)\b", re.IGNORECASE)
@@ -199,11 +217,25 @@ def check_tb(name, tb):
     return errs
 
 
+def decks(root):
+    """The clock decks check() reads, in order: the CH deck, then each TC deck that is present."""
+    return [CH_DECK] + [rel for rel in TC_DECKS if (Path(root) / rel).is_file()]
+
+
+def inputs(root):
+    """The repo-relative files check() reads, in reading order: the record pins exactly these."""
+    return [*CELLS, *decks(root)]
+
+
+def file_sha256(path):
+    return "sha256:" + hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def check(root):
     root = Path(root)
     errs = []
-    tx = read_netlist(root / "design/aib_tx_clk.spice")
-    rx = read_netlist(root / "design/aib_rx_clk.spice")
+    tx = read_netlist(root / CELLS[0])
+    rx = read_netlist(root / CELLS[1])
 
     drv = [i for i in subckt_body(tx, "aib_tx_clk") if i[2] == "aib_tx_data"]
     if len(drv) != 2:
@@ -225,21 +257,109 @@ def check(root):
     if any(i[2] == "aib_rx_data" for i in subckt_body(rx, "aib_rx_clk")):
         errs.append("aib_rx_clk: a data receiver (aib_rx_data) is instantiated in a clock leg")
 
-    errs += check_tb("tb_clock_path.cir", read_netlist(root / "sim/clock-path/tb_clock_path.cir"))
-    for opt in ("tb_clock_path_l1.cir", "tb_clock_path_l2.cir"):
-        p = root / "sim/clock-path" / opt
-        if p.is_file():
-            errs += check_tb(opt, read_netlist(p))
+    for rel in decks(root):
+        errs += check_tb(os.path.basename(rel), read_netlist(root / rel))
+    return errs
+
+
+def make_record(root, errs):
+    """What --record commits: the verdict, its findings and the sha256 of every input."""
+    root = Path(root)
+    return {
+        "schema_version": 1,
+        "kind": KIND,
+        "checker": "sim/clock-path/check_clk_pair.py",
+        "status": "fail" if errs else "pass",
+        "errors": list(errs),
+        "basis": "netlist connectivity: both clock legs are driven at the TX by their own driver, "
+                 "each is carried through the channel to its own RX pin, and the RX converts each "
+                 "to single-ended (aib_rx_inv). Checked in design/aib_tx_clk.spice, "
+                 "design/aib_rx_clk.spice and each clock-path testbench (DR-0027)",
+        "scope": "CH: the modeled channel's testbench wiring. Measures nothing: no level, no bound "
+                 "and no corner. It says nothing about a real die-to-die channel or about the "
+                 "clk/clkb crossing level, which stays reported evidence (DR-0022, DR-0026)",
+        "inputs": [{"path": rel, "scope": "repo", "sha256": file_sha256(root / rel)} for rel in inputs(root)],
+    }
+
+
+def check_record(root, record):
+    """Ways a committed record disagrees with the tree it was written from; empty when it agrees."""
+    root = Path(root)
+    if not isinstance(record, dict):
+        return ["record is not a JSON object"]
+    errs = [f"record has no {key}" for key in REQUIRED if key not in record]
+    if errs:
+        return errs
+    if record["kind"] != KIND:
+        return [f"kind is {record['kind']!r}, not {KIND!r}"]
+    errors = record["errors"]
+    if not isinstance(errors, list) or not all(isinstance(e, str) for e in errors):
+        return ["errors must be a list of the checker's findings"]
+    if record["status"] != ("fail" if errors else "pass"):
+        errs.append(f"status is {record['status']!r} beside {len(errors)} error(s)")
+    pins = record["inputs"]
+    if not isinstance(pins, list) or not all(isinstance(i, dict) and isinstance(i.get("path"), str) for i in pins):
+        return [*errs, "inputs must be a list of {path, scope, sha256}"]
+    pinned = {i.get("path"): i.get("sha256") for i in pins}
+    if len(pinned) != len(pins) or any(i.get("scope") != "repo" for i in pins):
+        errs.append("every input must name one repo-scoped path once")
+    want = inputs(root)
+    if sorted(pinned, key=str) != sorted(want):
+        errs.append(f"its inputs are {sorted(pinned, key=str)} but the checker reads {sorted(want)}")
+    missing = [rel for rel in want if not (root / rel).is_file()]
+    for rel in missing:
+        errs.append(f"{rel}: is missing, the record pins {pinned.get(rel)}")
+    if missing:
+        return errs
+    for rel in want:
+        if rel in pinned:
+            actual = file_sha256(root / rel)
+            if actual != pinned[rel]:
+                errs.append(f"{rel}: hashes to {actual}, the record pins {pinned[rel]}; "
+                            f"the record is stale, re-run with --record")
+    try:
+        today = check(root)
+    except UnsupportedConditional as exc:
+        today = [str(exc)]
+    if today != errors:
+        errs.append(f"the verdict does not reproduce: the checker now reports {today}, the record "
+                    f"{errors}; re-run with --record")
     return errs
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--record", type=Path, help="also write the structure record here")
+    mode.add_argument("--check-record", type=Path,
+                      help="verify a committed record against the tree instead: every input pin "
+                           "matches and the verdict reproduces")
+    a = ap.parse_args()
+    root = Path(a.root)
+    if a.check_record:
+        path = a.check_record if a.check_record.is_absolute() else root / a.check_record
+        try:
+            record = json.loads(path.read_text())
+        except (OSError, ValueError) as exc:
+            print(f"FAIL: {a.check_record}: not readable as JSON ({exc})", file=sys.stderr)
+            return 1
+        errs = check_record(root, record)
+        for e in errs:
+            print("FAIL:", e, file=sys.stderr)
+        if not errs:
+            print(f"T-04 structure record {a.check_record}: {len(record['inputs'])} input pins match, "
+                  f"verdict {record['status']} reproduces")
+        return 1 if errs else 0
     try:
-        errs = check(ap.parse_args().root)
+        errs = check(root)
     except UnsupportedConditional as exc:
         errs = [str(exc)]
+    if a.record:
+        out = a.record if a.record.is_absolute() else root / a.record
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(make_record(root, errs), indent=2) + "\n")
+        print(f"wrote {a.record}: status {'fail' if errs else 'pass'}, {len(inputs(root))} input pins")
     for e in errs:
         print("FAIL:", e, file=sys.stderr)
     if not errs:

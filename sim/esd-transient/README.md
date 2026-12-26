@@ -32,6 +32,16 @@ are the same across all five records; DR-0034 §3 restates them unchanged.
 | `20261203T172624Z` | Data RX pad, original absolute-voltage screen | 2 µm `dpantenna` | 6.346 / 5.146 V | fail |
 | `20261203T175539Z` | Same RX pad, signed pulse extrema and recovery samples | 2 µm `dpantenna` | 6.346 / 5.146 V | fail |
 | `20261205T073253Z` | Same RX pad, DR-0034 cell | `diodevdd_2kv` | **2.338 / 1.138 V** | **pass** |
+| `20261224T114521Z` | Same RX pad, DR-0034 cell with the DR-0042 receiver pair (#591) | `diodevdd_2kv` | **2.338 / 1.138 V** | **pass** |
+
+**DR-0042 re-run (`records/20261224T114521Z/`, issue #591).** The same bench on the cell with
+the balanced PMOS pair in `aib_rx_data` (`XMpp`, `XMpn`; `design/aib_rx_data.spice` at
+`b73d51e4…` in the report's netlist closure), run locally, klt 0.10.0, klt exit 0: 16 / 16 graded
+measurements pass and every reading is within 0.5 % of `20261205T073253Z`. Peak PADI is 2.338 V
+powered and 1.138 V unpowered on the positive pulse, as before; the negative pulse takes PAD and
+PADI to 1.769 V powered (1.769 V before) and the recovery ratios read 0.1785 / 0.3060 / 0.1820 /
+0.1390 against 0.40. The pair adds a gate to PADI and changes no clamp path. The manifest cites
+this record.
 
 The RX gate loads PADI on the stressed copy. A separate copy holds PADI at 0 V
 to measure the protected-branch current for the original conservative screen.
