@@ -57,7 +57,7 @@ BENCHES = HERE / "benches"
 
 sys.path.insert(0, str(ROOT / "sim"))
 sys.path.insert(0, str(ROOT / "sim" / "dc-static"))
-import gen_common  # noqa: E402  (the one write-or-check implementation; the fleet job budget)
+import gen_common  # noqa: E402  (the one write-or-check implementation; the fleet job budget; the balanced extreme)
 import gen_dc_static as dc  # noqa: E402  (path set above; stdlib-only module)
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
 sys.path.insert(0, str(ROOT / "sim" / "channel-eye"))
@@ -857,22 +857,10 @@ def column_measurements() -> list:
         for pattern in column.PATTERNS:
             s = column_step(feed, pattern)
             t = [f"{s}.t_d{lane}" for lane in range(column.DATA_LANES)]
+            hi, lo = gen_common.balanced_extreme("max", t), gen_common.balanced_extreme("min", t)
             out.append({"name": f"t15_column_{s}", "unit": "s", "spec_row": "T-15",
-                        "expr": f"{_extreme('max', t)} - {_extreme('min', t)}", "limits": t15_limits()})
+                        "expr": f"{hi} - {lo}", "limits": t15_limits()})
     return out
-
-
-def _extreme(fn: str, names: list) -> str:
-    """`max`/`min` over every name as a balanced tree of two-argument calls.
-
-    ngspice's `max` and `min` take two arguments and no more (a 20-argument call
-    evaluates to nothing), and a left-nested chain of them costs 2^depth
-    (sim/channel-eye/gen_channel_eye.py, `_min_tree`).
-    """
-    while len(names) > 1:
-        names = [f"{fn}({names[k]}, {names[k + 1]})" if k + 1 < len(names) else names[k]
-                 for k in range(0, len(names), 2)]
-    return names[0]
 
 
 def column_request() -> dict:
