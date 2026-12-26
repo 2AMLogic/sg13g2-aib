@@ -74,8 +74,8 @@ leaves the skew closure rule provisional. The T-13 and T-14 failures keep
 `6.analog` at `unmet` / `check_failed`. Item 8 retains the November 23
 D-pin record's fail verdict (`sim/mc/records/20261123T094302Z-t19/`).
 All 151 above-limit values came from draws with no preceding failing hold
-offset. #591 tracks the D-pin re-run after DR-0042 and #190 the pin-referred
-aperture.
+offset. #591 tracks the D-pin re-run after DR-0042, #190 the sizing study
+and #670 the RX-pin aperture including falling-edge capture and TC.
 
 ## Item 1 / digital attestation
 

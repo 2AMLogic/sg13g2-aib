@@ -197,7 +197,7 @@ min(a+phi, c-phi) on the rising-data eye and min(b+phi, d-phi) on the falling-da
 
   *Since this disposition,* [DR-0042](../spec/decisions/0042-t01-receiver-change.md) has
   repaired `d1`, so the figures above describe the #398 cell. #591 carries the T-19 re-run on
-  the changed cell and #190 the pin-referred result and any further sizing
+  the changed cell, #190 the sizing study and #670 the full RX-pin campaign
   ([DR-0021](../spec/decisions/0021-t19-reference-node.md), decision 5).
 
 #190's rise/fall symmetry question now applies to this data path: the disposition above is

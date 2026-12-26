@@ -160,7 +160,7 @@
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:462d8826ec4310f7775db30f6f29832b56ebf83b1ca9471db04628ead7f9fb35"
+          "content_hash": "sha256:7f2cd2662feea728952bbed413f45495089b6f68ac3b60032c554c30f713fcc6"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
@@ -192,11 +192,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:0521662370a9eb6155d4c978b583f4abfe5b8cae4dc55a7c175b304e095f087d"
+      "content_hash": "sha256:241671a1c07ad7130f71ae6927373580c03b881a67be31a595bfda4c869d8f0d"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:0521662370a9eb6155d4c978b583f4abfe5b8cae4dc55a7c175b304e095f087d"
+      "content_hash": "sha256:241671a1c07ad7130f71ae6927373580c03b881a67be31a595bfda4c869d8f0d"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -322,7 +322,7 @@
       },
       {
         "id": "T-19",
-        "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 #398 D-pin record retains its archived fail verdict. All 151/900 values above 150 ps (maximum 541.2365 ps) have unbracketed hold boundaries. #591 tracks the D-pin re-run and #190 the pin-referred SIM-MC."
+        "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 #398 D-pin record retains its archived fail verdict. All 151/900 values above 150 ps (maximum 541.2365 ps) have unbracketed hold boundaries. #591 tracks the D-pin re-run, #190 the sizing study and #670 the pin-referred SIM-MC including falling-edge capture and TC."
       }
     ],
     "7.analog": [

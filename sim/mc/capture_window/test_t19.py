@@ -9,12 +9,13 @@ import re
 import sys
 import unittest
 from pathlib import Path
-from statistics import mean
+from statistics import mean, stdev
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import gen_mc  # noqa: E402
+import gen_per_corner  # noqa: E402
 import gen_t19 as g  # noqa: E402
 
 
@@ -48,6 +49,44 @@ class AperturePostProcessing(unittest.TestCase):
 
 
 class TimingEvidence(unittest.TestCase):
+    def test_november_12_matched_cell_estimate_and_conditional_margins(self):
+        record = HERE.parent / "records/20261112T082047Z-t19"
+        # The historical source drives the cell input directly. The channel
+        # bench instead inserts protection between the external pin and rxi.
+        bench = (record / "tb_t19.cir").read_text()
+        self.assertIn("Bpad pad 0", bench)
+        self.assertIn("Xrx pad d", bench)
+        self.assertNotIn("aib_pad_esd", bench)
+        channel = HERE.parents[1] / "channel-eye/records/20261111T235838Z-ch/tb_body.inc"
+        self.assertIn("Xesdr rxp rxi", channel.read_text())
+
+        with gzip.open(record / "report.json.gz", "rt") as stream:
+            report = json.load(stream)
+        corners = {}
+        for draw in report["corners"]:
+            values = {m["name"]: m["value"] for m in draw["measurements"]}
+            difference_ps = (values["cw.dr"] - values["cw.df"]) * 1e12
+            aperture = values["t19_aperture_ps"] + 2 * abs(difference_ps)
+            corner = draw["corner_id"].rsplit("/", 1)[0]
+            corners.setdefault(corner, []).append(aperture)
+
+        self.assertEqual(len(corners), 45)
+        self.assertTrue(all(len(draws) == 20 for draws in corners.values()))
+        pooled = [value for draws in corners.values() for value in draws]
+        self.assertAlmostEqual(max(pooled), 99.52, places=2)
+        self.assertAlmostEqual((150 - mean(pooled)) / stdev(pooled), 5.78, places=2)
+        factor = gen_per_corner.sigma_upper_factor(20)
+        margins = {corner: 150 - mean(draws) - 7 * stdev(draws) * factor
+                   for corner, draws in corners.items()}
+        rejected = {corner for corner, draws in corners.items()
+                    if gen_per_corner.anderson_darling(draws) > gen_per_corner.AD_CRIT_5PCT}
+        self.assertEqual(len(rejected), 35)
+        self.assertTrue(all(margins[corner] > 0 for corner in rejected))
+        self.assertEqual({corner for corner, margin in margins.items() if margin < 0},
+                         {"sf/1.080V/-40C", "sf/1.080V/27C", "ss/1.080V/-40C"})
+        self.assertIn("ss/1.080V/125C", rejected)
+        self.assertAlmostEqual(margins["ss/1.080V/125C"], 6.96, places=2)
+
     def test_november_23_hold_clipping_disclosed_in_item_8(self):
         record = HERE.parent / "records/20261123T094302Z-t19"
         # Read the first hold offset from the archived bench, even if a re-run
@@ -111,9 +150,16 @@ class TimingEvidence(unittest.TestCase):
                 midpoint = (left + right) / 2
                 for displacement in (-62.5, 62.5):
                     phase = midpoint + displacement
-                    early = phase - 25 - left
-                    late = right - (phase + 25)
-                    self.assertEqual(2 * max(0, min(early, late)), width)
+                    adjusted_left, adjusted_right = left + 25, right - 25
+                    early = phase - adjusted_left
+                    late = adjusted_right - phase
+                    symmetric = 2 * max(0, min(early, late))
+                    self.assertEqual(symmetric, width)
+                    if delay_a == delay_b == 0:
+                        # A raw shmoo span would pass at either placement limit.
+                        self.assertEqual(adjusted_right - adjusted_left, 140)
+                        self.assertEqual(symmetric, 15)
+                        self.assertLess(symmetric, 100)
         self.assertTrue({(0, 0), (10, 10), (0, 10), (0, 20)} <= cases)
 
 

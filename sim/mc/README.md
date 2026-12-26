@@ -19,7 +19,7 @@ closure rule provisional.
 Item `6.analog` cites the 2026-12-10 T-13 and T-14 records (both unmet on the pooled gate), declares gaps for T-15 (statistical coverage open) and for T-16
 (the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The recorded T-15 and T-16 fixed-corner pair campaigns of 2026-12-08 enable MOS mismatch only; the #524 records repeat them with poly-resistor mismatch beside the MOS ("T-15 and T-16 resistor mismatch" below). T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Diode mismatch has no per-instance model in PDK v0.3.0 and stays unquantified. Layout-dependent 20-lane column skew and process sigma off typical mean are declared not covered, with their reasons, in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) (#541 tracks the column bench; the second is a declared signoff gap by the DR-0039 addendum; "What #535 left declared" below). The pre-DR-0042 D-pin record reports fail.
 Its above-limit values all have an unbracketed hold boundary. Item 6 declares
-a gap for the current RX-pin aperture (#190).
+a gap for the current RX-pin aperture (#670).
 
 ## T-15 and T-16 resistor mismatch (#524)
 
@@ -471,10 +471,11 @@ window and counted as failed). The distribution is not normal, so the empirical 
 tail used. `klt yield` pools the 45 corners as for T-10. The recorded 9.8
 describes this D-pin test.
 
-This is a cell property from ideal 100 ps edges at the flop and the input stage: it holds for the modeled
-channel (CH) and for the wire-bond loopback (TC) only as far as the edge slew arriving at the RX pad matches;
-the slew sensitivity is not measured and no separate TC value is recorded. The aperture is not widened by a
-pure delay change (supply, D load): setup and hold move together, so the control degrades the clock edge instead.
+The ideal 100 ps edges drive the receiver cell directly and the flop clock.
+The node named `pad` is downstream of the omitted pad protection. The
+historical matched-cell estimate in DR-0021 therefore starts at the
+receiver-cell inputs. A pure delay change shifts setup and hold in opposite
+directions, so the control degrades the clock edge instead.
 
 **November 23 split receiver (#398, `records/20261123T094302Z-t19/`), archived
 pre-layout D-pin verdict: fail.** At the first hold offset
@@ -486,8 +487,8 @@ pooled score nor the unclipped subset establishes the physical aperture over
 PVT. For the re-run, verify both setup and hold brackets on each draw and
 extend the sweep wherever either bracket is missing. DR-0042 has since
 changed the receiver.
-Both D-pin records remain available. #591 tracks the changed-cell re-run and #190 the
-RX-pin result under [DR-0021](../../spec/decisions/0021-t19-reference-node.md).
+Both D-pin records remain available. #591 tracks the changed-cell re-run,
+#190 the sizing study and #670 the full RX-pin result under [DR-0021](../../spec/decisions/0021-t19-reference-node.md).
 
 ## Statistical conventions and open assumptions
 

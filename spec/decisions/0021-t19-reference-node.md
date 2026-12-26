@@ -4,7 +4,8 @@
 [DR-0001](0001-spec-structure-and-ratification.md).
 **Rows**: T-19 and T-20. This decision amends [DR-0006](0006-timing-budget.md)
 by referring T-19 to the RX pins and defining T-20 as the symmetric window
-about one placed sampling phase. Even with aligned receiver centres, the
+about one placed sampling phase. It also clarifies the L1 shmoo in
+[DR-0009](0009-test-configuration-and-loopbacks.md). Even with aligned receiver centres, the
 allocated eye, aperture, two-boundary pin skew, jitter and signed placement
 error leave **0.015 UI** against the 0.10 UI target. The actual common
 window requires the signed interval endpoints from every lane.
@@ -32,9 +33,13 @@ for the changed cell is recorded.
 
 All timing results here are **simulated, pre-layout**. The channel-eye and
 clock-path records use the modeled CH-3MM-RC channel (scope CH). The T-19
-Monte Carlo benches drive the RX pad and the flop clock with ideal 100 ps
-edges from 0 to the corner's VDDIO, centred on VDDIO/2. Applying these
-cell-level results to CH or TC requires comparable waveforms at the pins.
+Monte Carlo benches drive the receiver-cell input and the flop clock with
+ideal 100 ps edges from 0 to the corner's VDDIO, centred on VDDIO/2. In both
+`tb_t19.cir` decks, `Bpad` drives `Xrx` directly. The node called `pad` there
+corresponds to `rxi` in the [November 11 channel bench](../../sim/channel-eye/records/20261111T235838Z-ch/tb_body.inc).
+That bench connects external `rxa` to `rxi` through `Xesdr`. The pad model
+at `8107ae0` has a series `XResd` from PAD to PADI and secondary clamps
+at PADI. The T-19 decks omit this network and the clock receiver.
 
 | Receiver | Source in this repository | Evidence |
 |---|---|---|
@@ -43,7 +48,7 @@ cell-level results to CH or TC requires comparable waveforms at the pins.
 | Adopted | `sim/clock-path/records/20261123T091724Z/` | Edge separations at the RX outputs |
 | DR-0034 pad, before DR-0042 | `sim/channel-eye/records/20261205T112338Z-ch/`, `sim/channel-eye/records/20261205T111232Z-ch-spread/` | T-16/T-18 at the pins, single instance |
 | DR-0034 pad | `sim/mc/records/20261208T151641Z-t16/` | T-16's Monte Carlo leg at the pins (recorded failure) |
-| Earlier inverter (`8107ae0`) | `sim/mc/records/20261112T082047Z-t19/` | D-pin aperture and per-draw pad-to-D delays for the matched-cell calculation |
+| Earlier inverter (`8107ae0`) | `sim/mc/records/20261112T082047Z-t19/` | D-pin aperture and per-draw cell-input-to-D delays for the matched-cell calculation |
 | Earlier inverter | `sim/clock-path/records/20261113T095936Z/`, `sim/channel-eye/records/20261111T235838Z-ch/` | The original 0.103 UI observation and its pin-side comparison |
 
 ## Decision
@@ -52,7 +57,11 @@ cell-level results to CH or TC requires comparable waveforms at the pins.
 
 Grade the setup and hold window at the data and forwarded-clock pins
 (`rxa`, `rxc`/`rxcb`). This includes the delays from those pins to the
-flop's D and sampling-clock inputs. T-18 checks the 0.40 UI eye at the data
+flop's D and sampling-clock inputs. Drive and probe the external pins
+before protection. Include the full `aib_pad_esd` network on the data path
+and on each forwarded-clock leg, with the actual receiver and capture loads.
+Reference data to its mid-rail crossing and clock to the differential
+crossing of `rxc` and `rxcb`. T-18 checks the 0.40 UI eye at the data
 pin. T-16 checks eight data-to-clock intervals at the pins, including
 opposite-direction edges. The current pin-side records are on the DR-0034 pad.
 T-18 passes 1845/1845 checks on the nominal channel. T-16's row is graded
@@ -102,8 +111,9 @@ adds δ to its setup and subtracts δ from its hold. Its aperture and its pin
 skew stay the same, while both sampling endpoints move by δ relative to the
 other lanes. Decision 6 uses those endpoints to find the common phase.
 
-**Earlier matched-cell case.** The historical calculation assumes
-`c_r = d_r`, `c_f = d_f` and the same flop setup and hold in every row. With
+**Earlier matched-cell case.** For this calculation only, start the delays
+at the receiver-cell inputs, after pad protection. Assume `c_r = d_r`,
+`c_f = d_f` and the same flop setup and hold in every row. With
 `Δ_rx = d_r − d_f`, the largest setup and hold each gain `|Δ_rx|`.
 For positive Δ_rx the falling-clock 1 sets setup and the rising-clock 1
 sets hold. For negative Δ_rx the rising-clock 0 sets setup and the
@@ -118,7 +128,8 @@ perfectly correlated. For example, with fixed flop timing and equal variances
 `s²` for D and C, the variance of `2D` is `4s²` and that of independent
 `D + C` is `2s²`. The sign of the error in the pooled score therefore depends
 on the missing clock distribution and the correlations. A pin-referred grade
-requires both instances and their actual loads in the same mismatch trial.
+requires the actual paths and loads in the same mismatch trial. Matching
+cells leaves the PAD-to-PADI rise and fall delays on each path unknown.
 
 ### 3. T-19 evidence for the adopted receiver and the earlier inverter
 
@@ -132,9 +143,10 @@ measures rising-data setup and falling-data hold on one posedge
 | Largest reported D-pin value | 68.60 ps | **541.2365 ps**, hold clipped |
 | Reported D-pin values over 150 ps | 0 of 900 | **151 of 900**, all hold-clipped |
 | Recorded pooled D-pin σ-to-spec (historical target 7) | 9.78 | 0.47 |
-| RX-pin aperture (not a recorded result) | Derived estimate: 99.52 ps worst, 0 of 900 over 150 ps, under the matched-cell assumptions | Open pending split-path evidence |
-| Pooled RX-pin σ-to-spec (derived diagnostic) | 5.78 under the matched-cell assumptions | Open |
-| RX-pin per-corner 7σ margin at the 95 % upper bound on σ (≥ 0 required) | Matched-cell estimate misses at 3 of 45 corners, worst −22.51 ps | Open |
+| Derived receiver-cell-input aperture, matched cells | 99.52 ps worst, 0 of 900 over 150 ps | Open |
+| Pooled cell-input σ-to-spec, matched cells | 5.78 | Open |
+| Cell-input 7σ margin at the 95 % upper bound on σ, conditional on normality | 3 of 45 below zero, worst −22.51 ps | Open |
+| External RX-pin aperture | Open | Open |
 
 On the **adopted receiver**, the sweep infers each boundary midway between
 two offsets 10 ps apart. For hold, `cw.ys` is the first capturing offset.
@@ -154,14 +166,14 @@ would leave the inverter clock legs and the other capture pairings untested.
 
 The November 12 record itself reports only the D-pin aperture (68.60 ps worst).
 Its bench has no clock receiver, and it reports no pin-referred value. For the
-**earlier inverter only**, this decision derives one from the record's per-draw
-results. Applying decision 2 draw by draw gives
+**earlier inverter only**, the matched-cell calculation estimates the
+aperture at the receiver-cell inputs. Applying decision 2 draw by draw gives
 `t19_aperture_ps + 2·abs(cw.dr − cw.df)` with all delays in ps. Δ_rx ran from
-−1.44 to +19.52 ps. The pin-referred mean was 42.5 ps, σ was 18.6 ps and the
+−1.44 to +19.52 ps. The cell-input mean was 42.5 ps, σ was 18.6 ps and the
 worst was **99.52 ps** at `sf`/1.08 V/125 °C (60.48 + 2 × 19.52). The pooled
 score (150 − 42.5) / 18.6 = **5.78** mixes mismatch with shifts between PVT
 corners. The record rejects normality for the pooled D-pin draws. The derived
-pin estimates also reject it (adjusted Anderson–Darling statistic 6.16, 5 %
+cell-input estimates also reject it (adjusted Anderson–Darling statistic 6.16, 5 %
 critical value 0.752, using `sim/mc/gen_per_corner.py`). Neither pooled score
 establishes a 7σ tail. The estimate uses the first pairing's measured setup
 and hold for the other three and ties the clock delays to the data delays in
@@ -174,10 +186,20 @@ each PVT-FULL corner separately. At 1 Gb/s require
 `150 ps − mean − 7·s·f(n) ≥ 0`, using the corner's sample standard deviation
 and `f(n) = sqrt((n−1)/χ²₀.₀₅(n−1))`, the one-sided 95 % upper bound factor
 on σ under the normal mismatch model. This bound covers σ alone. Report the
-point margin alongside it and check the distribution within each corner.
+point margin alongside it.
+
+Apply the adjusted Anderson–Darling test in `sim/mc/gen_per_corner.py` to
+the aperture draws **within each corner**. Report A*² and the 5 % cutoff
+of 0.752. If A*² exceeds 0.752, or the test cannot be evaluated, retain any
+computable margins as diagnostics and keep an item 6 gap for that corner. A positive
+margin cannot clear the gap. Require a supported tail model and a justified
+bound for the same one-sided requirement before grading it. For a supported
+normal model, a negative bounded margin fails the corner. Passing T-19
+requires every required corner and variation leg to pass.
 
 For the historical matched-cell estimate, `n = 20` and `f(n) = 1.37041`.
-All 45 point margins clear zero. The three misses at the bound occur at 1.08 V.
+All 45 point margins clear zero. The three negative bounded margins occur
+at 1.08 V. Both margins below are conditional on the normal model.
 
 | Corner (1.08 V) | Point margin (ps) | Bounded margin (ps) |
 |---|---:|---:|
@@ -185,15 +207,21 @@ All 45 point margins clear zero. The three misses at the bound occur at 1.08 V.
 | sf, 27 °C | +7.17 | −16.20 |
 | ss, −40 °C | +15.44 | −11.07 |
 
+The per-corner test rejects normality in **35 of 45** corners. All 35 have
+positive conditional bounded margins. For example, at `ss`/1.08 V/125 °C,
+A*² is 0.9915 despite a +6.96 ps margin. The three negative margins are
+among the ten corners where the test did not reject. These diagnostics
+describe the historical cell-input estimate only.
+
 For the current-cell campaign, use pilot corner spreads and the smallest
 positive design margin to preselect draws **per corner**. Require the
 uncertainty allowance `7·s·(f(n)−1)` to fit inside that margin. A negative
-point margin already misses. Record the draw count, both margins and any
-clipped boundaries for every corner. A clipped draw requires a bracketed
+point margin already misses under the normal model. Record the draw count,
+both margins and any clipped boundaries for every corner. A clipped draw requires a bracketed
 re-run before grading the corner.
 
 This draw count sizes the **local mismatch** leg. For the separate process
-Monte Carlo leg, #190 must sample shared process variation about the PDK's
+Monte Carlo leg, #670 must sample shared process variation about the PDK's
 supported mean across the voltage and temperature grid. Keep the four
 pairings on each trial's common process draw and document how local mismatch
 is included. Report the model sections, varied and fixed parameters, sample
@@ -218,7 +246,8 @@ matched-cell model, substituting an 82 ps receiver asymmetry would give about
 The November 23 clock-path record gives end-to-end separations for the
 adopted split. For example, `t02_df_cf` reaches −139.5 ps at the RX outputs
 at `mos_ss`/1.08 V/−40 °C. These separations inform phase placement.
-The data input compares the pad voltage with the resistive VDDIO/2 reference.
+The data input compares the protected cell-input voltage with the resistive
+VDDIO/2 reference.
 At a given slew, changing pad swing or common mode changes the input
 overdrive and can change both delays. For each claimed CH or TC condition,
 record the waveforms at `rxa`, `rxc` and `rxcb`. Give the rise/fall slew
@@ -230,7 +259,7 @@ ranges. Measure all four pairings either by sweeping relative phase at the
 pins or by measuring the separate paths and flop boundaries in decision 2
 under the same stimulus, corner and mismatch draw.
 
-### 5. #591 re-runs the D-pin bench and #190 covers the RX pins
+### 5. D-pin re-run, sizing study and RX-pin closure
 
 The November 23 record identified slow switching at `d1` through the restore
 inverter as a possible cause of large reported hold values. The clipped sweep
@@ -240,13 +269,17 @@ Its effect on T-19 has not been measured.
 
 - **#591** owns that repair and the re-runs it implies, including the T-19
   Monte Carlo on the changed cell.
-- **#190** (rise/fall symmetry and T-19 closure) owns what remains: the
-  pin-referred result under decision 2, and any further sizing change if T-19
-  still fails on the repaired cell.
+- **#190** owns the rise/fall symmetry and sizing study. Its scope excludes
+  the falling-edge capture flop, slew sensitivity and TC. #198 investigates
+  historical slew sensitivity.
+- **#670** owns the full RX-pin campaign, including the falling-edge path in
+  `rtl/aib_rx_slice.v`, both data polarities, CH and TC. It can reuse #190
+  evidence for matching revisions and conditions. Report the loopback used
+  for TC and retain any uncovered conditions as gaps.
 
-Declare the pad slews, amplitudes and common modes for both re-runs as in
-decision 4. For every draw, record adjacent failing and capturing offsets
-for setup and hold. If either transition lacks a bracket, extend the sweep
+Declare the input slews, amplitudes and common modes for each bench at its
+stimulus nodes. For the pin campaign use decision 4. For every draw, record
+adjacent failing and capturing offsets for setup and hold. If either transition lacks a bracket, extend the sweep
 and repeat the draw. The 24 affected November 23 corners need that evidence
 to support a physical aperture claim. This work is independent of #198's
 historical slew question. Check any further revision's impact on T-10
@@ -279,6 +312,15 @@ placement error included. When only a placement bound is available, take
 the minimum over the allowed displacements. #194 must show at least 0.10 UI at one
 phase across all lanes and both edges at each required corner and confirm
 it end to end. Use CH for the claim and report TC separately.
+
+This rule supersedes the single 0.0625 UI placement subtraction in #194
+for both the analysis and the end-to-end shmoo. From a centred interval,
+a ±0.0625 UI placement bound costs **0.125 UI** of full symmetric width.
+For a measured phase use its two clearances directly. For each leg,
+retain the signed endpoints and account only for uncertainty absent from
+that leg. The shmoo already includes the deterministic eye, skew and
+receiver timing. Follow the [L1 procedure](../test-configuration.md#l1-on-die-loopback)
+for the separate TC observation.
 
 For planning, suppose the lanes have aligned receiver interval centres, a
 0.400 UI pin eye, and a 0.150 UI aperture. If pin offsets span the full
@@ -327,9 +369,9 @@ separations and crossing levels are report-only (DR-0026, DR-0027).
   Either choice can miss the pairing that sets the opposite bound. Even in
   the matched-cell case the full DDR stream pays the asymmetry on both sides.
 - **Use the earlier inverter's estimate or the full 0.103 UI for the adopted
-  data receiver.** The former misses the STAT gate and assumes matching clock
-  and data delays at 100 ps slew. The latter includes pre-pin effects. The
-  current receiver needs pin timing through its distinct data and clock paths.
+  data receiver.** The former assumes matching cell delays
+  at 100 ps slew and omits the pad networks. The latter includes pre-pin
+  effects. The current receiver needs pin timing through its distinct paths.
 - **Add a numerical analog bound to T-02 or T-04.** Their graded criteria
   are format and connectivity. T-16, T-19 and T-20 carry the DDR timing limits.
 
@@ -338,10 +380,9 @@ separations and crossing levels are report-only (DR-0026, DR-0027).
 The T-19 `SIM-MC` result used in the budget must cover both sampling edges
 and report the aperture at the RX pins. The pre-DR-0042 D-pin record retains its archived
 **fail** verdict with unbracketed hold in every above-limit draw. The current
-RX-pin result is open. #591 tracks the D-pin re-run and #190 the
-pin-referred closure. The estimate derived from the November 12 record remains
-historical context for the inverter receiver. It misses the proposed per-corner
-bound at three corners.
+RX-pin result is open. #591 tracks the D-pin re-run, #190 the sizing study
+and #670 the full pin-referred campaign. The November 12 estimate describes
+the earlier receiver-cell inputs under matched-delay assumptions.
 
 With aligned receiver centres and the other terms at allocation, opposite
 T-16 offsets leave **15 ps** of symmetric width against the required 100 ps

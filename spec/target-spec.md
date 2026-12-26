@@ -67,7 +67,7 @@ configuration (TC) and not silicon.
 | T-16 | Data-to-clock skew, RX input | ≤ 0.03 UI (30 ps at 1 Gb/s) | ≤ 0.06 UI | ≤ 0.03 UI | `SIM` over the channel model; `SIM-MC` | PVT-FULL | AIB 1.2 §2.1.3.3 Table 7 and AIB 2.0 Table 9, Gen1 (tDCS 0.03 UI far-side input). Standards benchmark only. No named-part measurement is cited. | CH. **STAT** ([DR-0019](decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)) |
 | T-17 | Forwarded-clock duty-cycle distortion at TX output | ±3 % (DDR) | ±5 % | ±3 % | `SIM` | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.6.5 Table 8 (tFDCD: DDR ±3 %, SDR ±10 %) | BOTH |
 | T-18 | Eye at the far-end RX input (width) | ≥ 0.40 UI valid window, ≥ ±90 mV eye height around VDDIO/2 | ≥ 0.30 UI | ≥ 0.40 UI | `SIM` (eye over PRBS-7 at the rate, channel model) | PVT-FULL | §4.1 Table 17 (tEW far end 0.40 UI; VEH ±90 mV). The AIB 1.2 near-end width (0.56 UI) and trace consumption (0.1 UI) are reported alongside | CH |
-| T-19 | Receiver capture window (setup + hold aperture) **referred to the RX pin**, including mismatch | ≤ 0.15 UI (150 ps at 1 Gb/s) | ≤ 0.25 UI | ≤ 0.15 UI (75 ps at 2 Gb/s) | `SIM-MC` of the capture flop/latch with the data and clock input paths, **driven and reported at the RX pins** for both data polarities on both clock edges (DR-0021) | PVT-FULL | AIB 1.2 defines the eye at the pin. DR-0006 allocates the capture aperture in §Timing budget. No public AIB-part aperture is cited. **Reference node**: the RX pin (`rxa`, `rxc`/`rxcb`), the node T-16 and T-18 are graded at, so the input stage is inside the aperture and no node between the last pin-referred row and the capture flop is uncharged — DR-0021 | BOTH. **STAT** |
+| T-19 | Receiver capture window (setup + hold aperture) **referred to the RX pin**, including mismatch | ≤ 0.15 UI (150 ps at 1 Gb/s) | ≤ 0.25 UI | ≤ 0.15 UI (75 ps at 2 Gb/s) | `SIM-MC` of the capture flop/latch with the data and clock input paths including pad protection, **driven and reported at the external RX pins** for both data polarities on both clock edges (DR-0021) | PVT-FULL | AIB 1.2 defines the eye at the pin. DR-0006 allocates the capture aperture in §Timing budget. No public AIB-part aperture is cited. **Reference node**: the RX pin (`rxa`, `rxc`/`rxcb`), the node T-16 and T-18 are graded at, so the input stage is inside the aperture and no node between the last pin-referred row and the capture flop is uncharged — DR-0021 | BOTH. **STAT** |
 | T-20 | Sampling-margin budget (full symmetric DDR window about one placed phase) | ≥ 0.10 UI (100 ps at 1 Gb/s) at every PVT-FULL corner | ≥ 0.05 UI | ≥ 0.10 UI | `ANALYSIS` fed by T-16, T-19, T-21, and the DLL interface (dll-interface.md); `SIM` end-to-end confirms | PVT-FULL | not defined by AIB 1.2 (derived; §Timing budget) | CH for the claim; TC value reported separately |
 | T-21 | Forwarded-clock alignment (RX sampling-clock placement) | step ≤ 1/8 UI (125 ps at 1 Gb/s, i.e. 16 steps per clock period); worst-case placement error (half a step plus phase-spacing error) ≤ 0.0625 UI; range ≥ one forwarded-clock period (2 ns at 1 Gb/s); lock ≤ 10 µs; DLL-added jitter ≤ 0.03 UI peak-to-peak | step ≤ 1/4 UI (8 steps per period); placement error ≤ 0.125 UI; jitter ≤ 0.05 UI p-p | step ≤ 1/16 UI | `SIM` of the interface contract (dll-interface.md); compared against the sibling | PVT-FULL | §2.1.6.7 (optional DLL phase selection), §3.2.3 (calibration, which an absent DLL shall still perform as if present); step, range, lock and jitter values are *not defined by AIB 1.2* (DR-0011) | BOTH |
 | T-22 | I/O cell pitch | 55 µm | 80 µm | 40 µm | `LAYOUT` (`klt` bounding box of the unit cell and its abutment) | n/a (geometric) | §1.3.4.1 Table 4 and §4.1 note: ≤ 55 µm bump pitch is the low-density class AIB 1.2 sizes its timing against. Floor from PDK-lay Pad.aR + Pad.bR = 38.4 µm; the PDK's own I/O cells are 80 µm wide (PDK-io LEF) | BOTH (the same cell is in both) |
@@ -144,26 +144,28 @@ requires a bracketed sweep. The bench drove the flop clock directly.
 [DR-0042](decisions/0042-t01-receiver-change.md) subsequently added a PMOS
 pair to the data receiver. Item 8 retains the archived numbers as supporting
 evidence and grades current T-19 **not-yet-measured**. #591 carries the
-D-pin re-run on the changed cell. #190 carries the pin-referred
-result, with data and clock slew, swing and common mode declared and a sweep
-wide enough to capture every boundary, and any further sizing change.
+D-pin re-run on the changed cell. #190 studies sizing. #670 carries the
+full pin-referred campaign, including falling-edge capture and TC, with
+declared data and clock slew, swing and common mode and a bracketed sweep
+through the pad networks.
 [Adopted T-19 record](../sim/mc/records/20261123T094302Z-t19/record.json)
 
-For the earlier inverter receiver, the cited record reports a worst aperture of
-**68.60 ps**, referred to the D pin, from one posedge flop with an ideal clock
-and no clock receiver in the bench. It reports no pin-referred value. DR-0021
-derives **99.52 ps** from that record's per-draw results by adding `2·|Δ_rx|`,
-the data path's rise/fall delay difference, to each draw's aperture. This
-assumes clock-path delays equal to the data-path delays and the same flop setup
-and hold for every pairing, neither of which the record measured. The 99.52 ps
-is a derived estimate at `sf`/1.08 V/125 °C and the bench's 100 ps slew. The pooled σ-to-spec of
-**5.78** (mean 42.5 ps, σ 18.6 ps) is descriptive. The November 12 record
-rejects normality for the pooled D-pin draws, and the estimate omits independent
-clock-instance mismatch. DR-0021 proposes grading **STAT** at each corner on
-the mean plus seven times the one-sided 95 % upper bound on σ. Under the
-matched-cell assumptions, all 45 point estimates fit, but three corners miss
-at the bound (worst margin −22.51 ps at `sf`/1.08 V/−40 °C). T-20 also
-remains **not-yet-measured**.
+The earlier inverter record reports **68.60 ps** worst at the flop D pin.
+The bench drives the data cell directly and clocks one posedge flop. DR-0021
+adds `2·|Δ_rx|`, twice the absolute rise/fall delay difference, to each draw.
+This assumes equal data and clock delays and identical setup and hold across
+pairings. The resulting **99.52 ps** worst at `sf`/1.08 V/125 °C is a
+**receiver-cell-input estimate** at 100 ps slew. It omits PAD-to-PADI delays
+and independent clock mismatch. The pooled cell-input σ-to-spec of **5.78**
+(mean 42.5 ps, σ 18.6 ps) is descriptive.
+
+DR-0021 proposes a per-corner **STAT** gate on the mean plus seven times
+the one-sided 95 % upper bound on σ. The historical cell-input margins are
+conditional on normality. All 45 point margins are positive and three
+bounded margins are negative (worst −22.51 ps at `sf`/1.08 V/−40 °C).
+The adjusted Anderson–Darling test rejects 35 of 45 corners, all with
+positive bounded margins. A rejected corner remains an item 6 gap pending
+a supported tail model. T-20 also remains **not-yet-measured**.
 [Historical T-19 record](../sim/mc/records/20261112T082047Z-t19/record.json) ·
 [Characterization report](../measurements/characterization-report.md)
 

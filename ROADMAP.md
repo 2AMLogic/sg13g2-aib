@@ -89,8 +89,8 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
   what it selects (#181), draw and extract the L1 TopMetal2 loopback route
   (#182), fix the binding-corner label in `channel_eye_post` (#185).
 - **Receiver timing**, after #177 (PR #201): measure the receiver's slew
-  sensitivity for T-19 (#198); size `aib_rx_data` for rise/fall symmetry or
-  show T-19 closes without it (#190); then the T-20 end-to-end
+  sensitivity for T-19 (#198); study `aib_rx_data` sizing (#190) and
+  verify T-19 at the RX pins for both edges and CH/TC (#670); then the T-20 end-to-end
   sampling-margin confirmation (#194), which also needs T-21.
 - **Grade T-03 (wires per direction) in the item 8 report**, after #248. Done
   when `measurements/row-evidence.json` cites an RTL and a layout record for
