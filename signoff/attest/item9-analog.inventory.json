@@ -13,7 +13,7 @@
           "sim/dc-static/cold_start.sh"
         ],
         "local_only": true,
-        "timeout_s": 600
+        "timeout_s": 1200
       }
     },
     "sim/dc-static/tb_drive.cir",

@@ -40,8 +40,8 @@
     },
     "5.analog": [
       {
-        "file": "sim/dc-static/records/20261205T073331Z/report.json",
-        "content_hash": "sha256:562f94c06f733d7879c45e1bf8bd3530e69f4d5cf1857a86cdbe34ed61e05548",
+        "file": "sim/dc-static/records/20261225T202230Z/report.json",
+        "content_hash": "sha256:e1f35edbdc8ea5cb178c8d88230f6e6a825dda079b4760339b56e525c6daf028",
         "rows": [
           "T-06",
           "T-07",
@@ -199,11 +199,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:5fafce16f5308aba9d3971456bd2c71e701e5cfb250c93addc232bf8c971264d"
+      "content_hash": "sha256:b3b824bb2239082fcaf05d3d4f838e8363988f2ffc5ac021b7c0b5de7f78044c"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:5fafce16f5308aba9d3971456bd2c71e701e5cfb250c93addc232bf8c971264d"
+      "content_hash": "sha256:b3b824bb2239082fcaf05d3d4f838e8363988f2ffc5ac021b7c0b5de7f78044c"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -293,7 +293,7 @@
       },
       {
         "id": "T-24",
-        "gap": "Only the data RX schematic was swept (86.57 fF worst case with the DR-0034 secondary clamp, sim/dc-static/records/20261205T073331Z). The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is about 109 fF."
+        "gap": "Schematic sweep of all three receiver pins passes over 45 corners (sim/dc-static/records/20261225T202230Z): worst 87.54 fF on the data RX pin and 83.96 fF on each clock RX pin, with the DR-0034 secondary clamp. Total pin capacitance still needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is over 100 fF on the data pin."
       },
       {
         "id": "T-25"

@@ -51,13 +51,6 @@
       "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
     },
     {
-      "record": "sim/dc-static/records/20261205T073331Z/report.json",
-      "member": "design/aib_rx_data.spice",
-      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
-      "added": "2026-12-24",
-      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
-    },
-    {
       "record": "sim/mc/records/20261123T092848Z-t10/yield.json",
       "member": "design/aib_rx_data.spice",
       "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",

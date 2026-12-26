@@ -77,7 +77,7 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   `DEV_A=35`; was the 4.5u x 4.5u `dpantenna`), adopted by DR-0031 (issue #196, operator
   ruling q210). `XDp2`, the secondary clamp at PADI, is the same PDK pad diode (was the
   2u x 2u `dpantenna`), adopted by DR-0034 (issue #196, operator ruling q314). The T-24 total
-  pin-load target is 100 fF. The pre-layout data RX (ESD and receiver) measures
+  pin-load target is 100 fF. Before DR-0042, the pre-layout data RX (ESD and receiver) measured
   62.23 / 69.95 / 86.57 fF worst case at 0 / half / full VDDIO, binding at full bias, FF,
   1.08 V, 125 °C (`sim/dc-static/records/20261205T073331Z/`): inside the 100 fF target across
   PVT-FULL as the schematic estimate, 20.3 / 23.5 / 30.8 fF of it the secondary clamp. On the
@@ -102,11 +102,18 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   resistor size by comparing the generator table against this netlist on every push
   (`python3 -I layout/gen_io_column.py --check`).
 
-T-24's data RX schematic estimate is 86.57 fF. Adding the estimated landing
-brings it to 108.9 fF. At that load the [T-16 landing screen](../sim/channel-eye/records/20261208T052926Z-t16-landing/rows.json)
-retains 22.98 ps of margin at the binding corner. The clock-pin sweep is open,
-and #551 tracks the extracted data-pin measurement. DR-0017 states the original
-T-24/T-25 trade. The forwarded-clock alignment (DLL) is out of scope.
+The December 8 T-16 timing screen used a historical total load of 108.9 fF,
+based on the 86.57 fF data RX estimate and 22.3 fF for the earlier landing.
+At that load the binding corner retained 22.98 ps of margin.
+[T-16 landing screen](../sim/channel-eye/records/20261208T052926Z-t16-landing/README.md)
+
+The December 25 T-24 schematic sweep peaks at 87.54 fF on the data RX pin and
+83.96 fF on each clock RX pin. Adding 14.1 fF for the redrawn landing gives a
+first-order data-pin estimate of about 101.6 fF before fringe, routing and package.
+T-24 remains open pending extraction (#551). [DC sweep](../sim/dc-static/records/20261225T202230Z/rows.json)
+and [DR-0031 landing estimate](../spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md).
+
+DR-0017 states the original T-24/T-25 trade. The forwarded-clock alignment (DLL) is out of scope.
 
 ## Receive split (#398): the data lanes take the supply-referenced receiver
 

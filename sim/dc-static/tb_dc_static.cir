@@ -5,10 +5,12 @@
 * source Vddio, which the request's corners.supply_v alters per corner.
 *
 * tb_pin.cir models separate TX and RX pads, as in layout/lvs/gen_reference.py.
-* Only the data RX assembly (ESD and receiver) loads the T-24 AC source.
+* Each T-24 AC source is loaded by one receiver pin's assembly (ESD and receiver):
+* the data RX pad and the two forwarded-clock RX pads.
 Vddio vddio 0 dc 1.2
 .include ../../design/aib_tx_data.spice
 .include ../../design/aib_rx_data.spice
+.include ../../design/aib_rx_clk.spice
 .include ../../design/aib_pad_esd.spice
 .include tb_drive.cir
 .include tb_pin.cir

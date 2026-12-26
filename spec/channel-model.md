@@ -32,11 +32,13 @@ A measured or vendor value supersedes it only through a new decision record.
 ## The far-end load against the estimated pin load
 
 The declared 0.1 pF is T-24's **target**. The receiver pin is **estimated** above it:
-DR-0031's first-order sum is about 108.9 fF, the data RX pad's 86.57 fF schematic maximum
+DR-0031's first-order sum is about 108.9 fF, the data RX pad's then 86.57 fF schematic maximum
 ([`sim/dc-static/records/20261205T073331Z/`](../sim/dc-static/records/20261205T073331Z/))
 plus about 22.3 fF for the pad landing's bottom plate alone, before fringe, routing and
-package ([DR-0034](decisions/0034-secondary-diode-xdp2.md)). The landing is not extracted and
-the clock pin is not swept, so that is an estimate, not T-24's total.
+package ([DR-0034](decisions/0034-secondary-diode-xdp2.md)). The current schematic sweep
+([`sim/dc-static/records/20261225T202230Z/`](../sim/dc-static/records/20261225T202230Z/)) reads
+87.54 fF on the data pin and 83.96 fF on each clock pin. The landing is not extracted, so the
+sum is an estimate, not T-24's total.
 
 What the estimate costs a channel claim is measured at the T-16 binding corner, `mos_ss` /
 1.32 V / 27 °C at `kr` 0.8, `kc` 1.2, on the physical receiver deck with the landing as its

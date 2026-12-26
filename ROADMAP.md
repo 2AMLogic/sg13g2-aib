@@ -15,9 +15,10 @@ the signoff record.
 
 ## Where it stands
 
-**16 of 22 T1 rows meet signoff, five are unmet and one is inapplicable.**
+**15 of 22 T1 rows meet signoff, six are unmet and one is inapplicable.**
 
-Both partitions meet items 1–4 and 9–11. Digital also meets items 5 and 7,
+Analog item 9 awaits a fresh batch replay of the DC bench.
+Both partitions meet items 1–4, 10 and 11. Digital also meets items 5, 7 and 9,
 and digital item 6 is inapplicable. The PDK runset matched all 96 physical
 pad diodes on the redrawn column. The remaining rows are recorded below.
 [Signoff record](signoff/block-manifest.signoff.json)
@@ -28,7 +29,7 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   physical-receiver and declared 100 fF spread fixtures both pass. Item 5 cites
   the declared-load spread for T-16 and the nominal and spread sampled-bit
   records for T-01 (#564). T-09 and T-17 retain test-configuration gaps.
-  T-24 has passing data RX schematic readings (86.57 fF worst case) and awaits the clock-pin sweep. T-20, T-21
+  T-24 has passing schematic readings on the data RX pin (87.54 fF worst case) and both clock RX pins (83.96 fF) and awaits extraction of the landing and routing. T-20, T-21
   and T-29 remain open in #194, #195 and #446. T-12 verifies the channel
   netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and

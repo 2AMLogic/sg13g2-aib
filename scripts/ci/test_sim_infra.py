@@ -479,6 +479,25 @@ class WriteOrCheckHelperTests(unittest.TestCase):
             self.assertEqual(self.gc.level_pwl([(500, 1)], tr, 2000)[2], (500 + tr, 1))
 
 
+class ClockPinCapacitanceTests(unittest.TestCase):
+    """Each T-24 clock reading must excite and meter its own pad at all three biases."""
+
+    def test_clock_pin_probes(self):
+        bench = REPO / "sim/dc-static"
+        for filename in ("request.json", "request_t24_neg.json"):
+            request = json.loads((bench / filename).read_text())
+            steps = {step["name"]: step for step in request["analysis_steps"]}
+            for pin in ("clk", "clkb"):
+                for tag, bias in (("0", 0), ("5", 0.5), ("10", 1)):
+                    with self.subTest(request=filename, pin=pin, bias=bias):
+                        step = steps[f"cap_{pin}_{tag}"]
+                        self.assertEqual(step["alter"], {"Vpf": bias, f"Vac{pin}.ac": 1})
+                        measurement, = step["measurements"]
+                        self.assertEqual(measurement["name"], f"t24_{pin}_cpin_ff")
+                        self.assertIn(f"i(vac{pin})", measurement["expr"].lower())
+                        self.assertEqual(measurement["limits"], {"max": 100})
+
+
 class LaneControlBenchTests(unittest.TestCase):
     """sim/mc/gen_mc.py derives the T-15 / T-16 negative controls from their nominal benches (#506).
 

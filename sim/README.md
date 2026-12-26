@@ -231,7 +231,7 @@ gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
-| dc-static | `dc-static/records/20261205T073331Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
+| dc-static | `dc-static/records/20261225T202230Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
 | esd-transient (data RX) | `esd-transient/records/20261224T114521Z/report.json` | T-25 |
 | channel-eye (CH, nominal) | `channel-eye/records/20261205T112338Z-ch/report.json` | T-15, T-18, T-26 |
@@ -252,7 +252,7 @@ The grader still takes the manifest's word, but the grouping itself is no longer
 `sim/harness/test_batch_record.sh` case 8 runs the record harness over a historical dc-static
 `report.json` and checks that `run_dc_static.sh`'s prefix map reproduces the six bench rows,
 their 45-corner pass counts and T-24's binding corner (#228). The data RX schematic
-contributes a T-24 reading. Signoff also requires clock-pin and extracted-load evidence.
+and both clock RX pins contribute T-24 readings. Signoff also requires extracted-load evidence.
 
 The **TC** channel-eye record (`channel-eye/records/20261110T083756Z-tc/`) is deliberately
 **not** cited: it carries the same row ids from the test configuration, and item 5 would then
@@ -275,7 +275,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 | T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20261205T101615Z/rows.json), [225 modeled L1](clock-path/records/20261212T232548Z-l1/rows.json) and [45 modeled L2](clock-path/records/20261212T232407Z-l2/rows.json) corners. L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
-| T-24 | data RX schematic only (86.57 fF worst case with the DR-0034 secondary clamp), clock-pin sweep and total extracted pin load pending | #196 |
+| T-24 | schematic receiver pins only (87.54 fF data, 83.96 fF clock, worst case), total extracted pin load pending | #196 |
 | T-29 | TC records leave per-group enable and received-bit checks open on the current cells | #446 |
 
 `SIM-MC` rows (T-10, T-13, T-14, T-19) belong to item 6, not here.
@@ -774,8 +774,8 @@ were written whole. See
 [`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
 
 **The far-end load against the estimated pin load (issue #522):** T-12 declares a 0.1 pF
-far-end load and DR-0031's first-order sum estimates the receiver pin at about 108.9 fF
-once the pad landing is counted, and neither T-16 fixture above carries that load (the
+far-end load. The December 5 receiver with the preceding 22.3 fF landing gave a
+first-order estimate of 108.9 fF (DR-0031). Neither T-16 fixture above carries that load (the
 declared one is a linear 100 fF, the grid the cells alone at `cfar=0`). Another request out
 of the same `request("ch")` builder, `request_t16_landing.json` (`gen_channel_eye.py`,
 `landing_request()`), ran the grid's binding unit -- `mos_ss` / 1.32 V / 27 °C, `kr` 0.8,
@@ -1276,11 +1276,15 @@ pad 0 / VDDIO/2 / VDDIO). Record `20261203T200536Z` measured
 `XDp2 = diodevdd_2kv`: 45/45 corners, 810/810 measurements pass, no verdict moved. T-24's
 data RX schematic capacitance is 62.23 / 69.95 / 86.57 fF at pad 0 / VDDIO/2 / VDDIO, an
 increment of 20.3 / 23.5 / 30.8 fF over `20261203T200536Z` and 13.43 fF inside the 100 fF
-target at the binding corner. The current manifest cites this record. It is the schematic
-estimate, not the row's total: DR-0031's first-order sum with the pad landing is about
-109 fF, and the extracted load is still open.
+target at the binding corner.
 
-The four records above were built by hand. The next run goes through
+The current manifest cites `dc-static/records/20261225T202230Z/` (batch job
+`klt-sim-3b42d1dcb007`). With the DR-0042 data receiver and both clock pins included,
+all 45 corners pass. The data pin peaks at 87.54 fF and each clock pin at 83.96 fF.
+Adding DR-0031's 14.1 fF estimate for the redrawn landing puts the data pin near
+101.6 fF. T-24 awaits extraction of the landing and routing.
+
+The first four records were built by hand. Current runs go through
 `sim/dc-static/run_dc_static.sh nominal|esd-diode` on the shared procedure ("Record
 harness" above, #228); nothing here is back-filled.
 

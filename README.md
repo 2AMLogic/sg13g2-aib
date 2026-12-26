@@ -15,16 +15,17 @@ reference. The data-path RTL and its cocotb benches exist, as do the analog I/O
 cells (`design/`) and a structurally checked I/O column stream (`layout/`).
 Per the committed T1 signoff record
 ([`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)),
-16 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
+15 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
 including its 96 pad diodes, on the PDK runset. Analog LVS (`4.analog`) and
-power delivery (`11.analog`) both meet their criteria. Five rows read `unmet`.
+power delivery (`11.analog`) both meet their criteria. Six rows read `unmet`.
+`9.analog` has stale evidence pending the 45-corner batch replay of the updated DC bench.
 `5.analog` reads `partial_coverage`: no cited row fails, and ten simulation
 records cover twelve of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
 receiver-isolation screen with the conducting secondary clamp. T-16 passes both
 CH spread fixtures, with 23.42 ps of margin on the physical receiver and 23.00 ps
 on the declared 100 fF load. Item 5 cites the declared-load spread for T-16.
-The data RX schematic passes its 100 fF screen at 86.57 fF. Its post-layout
-leg is recorded under item 7, and T-24 awaits the clock-pin sweep.
+The data RX schematic passes its 100 fF screen at 87.54 fF. Its post-layout
+leg is recorded under item 7, and T-24 passes its schematic sweep on the data and clock receiver pins and awaits the extracted landing and routing.
 For `6.analog`, T-10 passes and T-19 fails. On December 5, the T-15 and T-16
 controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`. The 10:32Z replacement
 controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
