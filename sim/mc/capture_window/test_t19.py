@@ -198,6 +198,49 @@ class TimingEvidence(unittest.TestCase):
                 self.assertEqual(width, 2 * max(0, min(clearances)))
                 self.assertEqual(width >= 100, falling == 1000)
 
+    def test_dr0021_finite_slew_data_reference(self):
+        decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"
+        table = decision.read_text().split("| Data reference |", 1)[1].split("\n\n", 1)[0]
+        rows = {}
+        for row in table.splitlines()[2:]:
+            reference, *values = row.replace("−", "-").strip("|").split("|")
+            rows[reference.strip()] = list(map(float, values))
+
+        opening, closing = -10, 410
+        setup = hold = 70
+        # Sample the same clock phase at both placement limits and jitter extremes.
+        samples = [200 + placement + jitter for placement in (-62.5, 62.5)
+                   for jitter in (-25, 25)]
+        for bit in (0, 1):
+            # Interpolate the mask crossing from each linear edge. A one
+            # opens on a rise at +90 mV, and a zero opens on a fall at −90 mV.
+            direction = 2 * bit - 1
+            opening_slope = direction * 1.2 / 100
+            closing_slope = -opening_slope
+            mask_offset = direction * 0.09
+            mask_opening = opening + mask_offset / opening_slope
+            mask_closing = closing + mask_offset / closing_slope
+            mask_setup = setup + opening - mask_opening
+            mask_hold = hold + mask_closing - closing
+            self.assertLessEqual(mask_opening, 0)
+            self.assertGreaterEqual(mask_closing, 400)
+            self.assertAlmostEqual(mask_opening + mask_setup, opening + setup)
+            self.assertAlmostEqual(mask_closing - mask_hold, closing - hold)
+
+            cases = {
+                "Mid-rail": (opening, closing, setup, hold),
+                "Mask with mid-rail timing": (mask_opening, mask_closing, setup, hold),
+                "Mask with translated timing": (mask_opening, mask_closing, mask_setup, mask_hold),
+            }
+            self.assertEqual(rows.keys(), cases.keys())
+            for reference, (start, end, s, h) in cases.items():
+                with self.subTest(bit=bit, reference=reference):
+                    clearance = min(min(sample - start - s, end - h - sample) for sample in samples)
+                    width = 2 * max(0, clearance)
+                    for actual, expected in zip((start, end, s, h, width), rows[reference]):
+                        self.assertAlmostEqual(actual, expected)
+                    self.assertEqual(width >= 100, reference != "Mask with mid-rail timing")
+
     def test_dr0021_common_phase_examples(self):
         decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"
         table = decision.read_text().split("| δ on lane A |", 1)[1].split("\n\n", 1)[0]

@@ -68,7 +68,7 @@ configuration (TC) and not silicon.
 | T-17 | Forwarded-clock duty-cycle distortion at TX output | ±3 % (DDR) | ±5 % | ±3 % | `SIM` | PVT-FULL incl. `mos_sf`, `mos_fs` | §2.1.6.5 Table 8 (tFDCD: DDR ±3 %, SDR ±10 %) | BOTH |
 | T-18 | Eye at the far-end RX input (width) | ≥ 0.40 UI valid window, ≥ ±90 mV eye height around VDDIO/2 | ≥ 0.30 UI | ≥ 0.40 UI | `SIM` (eye over PRBS-7 at the rate, channel model) | PVT-FULL | §4.1 Table 17 (tEW far end 0.40 UI; VEH ±90 mV). The AIB 1.2 near-end width (0.56 UI) and trace consumption (0.1 UI) are reported alongside | CH |
 | T-19 | Receiver capture window (setup + hold aperture) **referred to the RX pin**, including mismatch | ≤ 0.15 UI (150 ps at 1 Gb/s) | ≤ 0.25 UI | ≤ 0.15 UI (75 ps at 2 Gb/s) | `SIM-MC` of the capture flop/latch with the data and clock input paths including pad protection, **driven and reported at the external RX pins** for both data polarities on both clock edges (DR-0021) | PVT-FULL | AIB 1.2 defines the eye at the pin. DR-0006 allocates the capture aperture in §Timing budget. No public AIB-part aperture is cited. **Reference node**: the RX pin (`rxa`, `rxc`/`rxcb`), the node T-16 and T-18 are graded at, so the input stage is inside the aperture and no node between the last pin-referred row and the capture flop is uncharged — DR-0021 | BOTH. **STAT** |
-| T-20 | Sampling-margin budget (full symmetric DDR window about one placed phase) | ≥ 0.10 UI (100 ps at 1 Gb/s) at every PVT-FULL corner | ≥ 0.05 UI | ≥ 0.10 UI | `ANALYSIS` fed by T-16, T-19, T-21, and the DLL interface (dll-interface.md); `SIM` end-to-end confirms | PVT-FULL | not defined by AIB 1.2 (derived; §Timing budget) | CH for the claim; TC value reported separately |
+| T-20 | Sampling-margin budget (full symmetric DDR window about one placed phase) | ≥ 0.10 UI (100 ps at 1 Gb/s) at every PVT-FULL corner | ≥ 0.05 UI | ≥ 0.10 UI | `ANALYSIS` of RX-pin data and clock crossings with T-19 and T-21 timing (see §Timing budget). `SIM` end-to-end confirms | PVT-FULL | not defined by AIB 1.2 (derived; §Timing budget) | CH for the claim; TC value reported separately |
 | T-21 | Forwarded-clock alignment (RX sampling-clock placement) | step ≤ 1/8 UI (125 ps at 1 Gb/s, i.e. 16 steps per clock period); worst-case placement error (half a step plus phase-spacing error) ≤ 0.0625 UI; range ≥ one forwarded-clock period (2 ns at 1 Gb/s); lock ≤ 10 µs; DLL-added jitter ≤ 0.03 UI peak-to-peak | step ≤ 1/4 UI (8 steps per period); placement error ≤ 0.125 UI; jitter ≤ 0.05 UI p-p | step ≤ 1/16 UI | `SIM` of the interface contract (dll-interface.md); compared against the sibling | PVT-FULL | §2.1.6.7 (optional DLL phase selection), §3.2.3 (calibration, which an absent DLL shall still perform as if present); step, range, lock and jitter values are *not defined by AIB 1.2* (DR-0011) | BOTH |
 | T-22 | I/O cell pitch | 55 µm | 80 µm | 40 µm | `LAYOUT` (`klt` bounding box of the unit cell and its abutment) | n/a (geometric) | §1.3.4.1 Table 4 and §4.1 note: ≤ 55 µm bump pitch is the low-density class AIB 1.2 sizes its timing against. Floor from PDK-lay Pad.aR + Pad.bR = 38.4 µm; the PDK's own I/O cells are 80 µm wide (PDK-io LEF) | BOTH (the same cell is in both) |
 | T-23 | Area per wire (**simulated / pre-layout estimate**; replaced by the extracted-layout figure when layout exists) | ≤ 5500 µm² per data wire, I/O cell only (55 µm × 100 µm) | ≤ 14400 µm² (80 µm × 180 µm, the PDK I/O cell footprint) | ≤ 3200 µm² (40 µm × 80 µm) | `ANALYSIS` now; `LAYOUT` (`klt stats`) when the cell exists | n/a (geometric) | not defined by AIB 1.2. Depth chosen so a 20-wire column is 20 × 55 µm = 1.1 mm long | BOTH |
@@ -82,16 +82,17 @@ configuration (TC) and not silicon.
 
 ## Timing budget (the basis of T-20)
 
-Everything in UI of the 1 Gb/s target (1 UI = 1000 ps). The far-end valid eye is
-0.40 UI (AIB 1.2 §4.1 Table 17, tEW far end). The sampling clock has to land inside
-it. Under proposed DR-0021, T-20 grades twice the smaller clearance from the
+Everything in UI of the 1 Gb/s target (1 UI = 1000 ps). T-18 requires a 0.40 UI
+far-end voltage-mask window (AIB 1.2 §4.1 Table 17, tEW far end). Under
+proposed DR-0021, T-20 grades twice the smaller clearance from the
 placed sampling phase to either edge of the common jitter-adjusted interval
-(zero if the phase falls outside). The following planning case assumes the
-receiver interval centres coincide before pin skew.
+(zero if the phase falls outside). The following planning case uses T-18's
+width as an allocation and assumes the receiver interval centres coincide
+before pin skew.
 
 | Contribution to symmetric window at 1 Gb/s | UI | ps | Source |
 |---|---:|---:|---|
-| Far-end valid eye | 0.400 | 400 | T-18 |
+| Far-end pin-eye allocation | 0.400 | 400 | T-18 |
 | − RX-pin capture aperture | 0.150 | 150 | T-19 |
 | − additional pin skew (opposite ±0.030 UI offsets) | 0.060 | 60 | T-16 |
 | − forwarded-clock and DLL jitter, peak-to-peak | 0.050 | 50 | T-21 and clock path |
@@ -107,15 +108,22 @@ recovering 0.085 UI is necessary with the full 0.060 UI skew charge.
 DR-0006's original 0.1075 UI figure charged 0.030 UI skew and one
 0.0625 UI placement term.
 
-For T-20, one DLL delay applies to both received clock edges. For each lane,
-data polarity and clock edge, take the absolute pin-eye opening `O_i` and
-closing `Q_i` and the associated observed, unshifted RX differential clock
-crossing `t_i` on the same time axis. With signed setup and hold upper bounds
-`s_i` and `h_i` from the resolved T-19 brackets, intersect the allowed delays
-`[O_i + s_i − t_i, Q_i − h_i − t_i]` at the same corner. If both eye endpoints
-are already relative to that crossing, apply setup and hold directly.
-This counts T-16 skew and clock duty distortion once. A
-receiver delay common to both data polarities of **one lane** shifts both
+For T-20, one DLL delay applies to both received clock edges. For each
+lane and received bit, use the opening and closing data crossings at half
+the local RX VDDIO as `O_i` and `Q_i`. Take the associated observed,
+unshifted RX differential clock crossing `t_i` from the same waveform and
+bit context. With signed setup and hold upper bounds `s_i` and `h_i`
+from the resolved T-19 brackets referred to those mid-rail crossings,
+intersect the allowed delays `[O_i + s_i − t_i, Q_i − h_i − t_i]` at the
+same corner. If the data endpoints are already relative to that clock
+crossing, apply setup and hold directly. This counts T-16 skew and clock
+duty distortion once.
+
+Grade the T-18 voltage mask separately. Its folded window minima lack
+per-bit crossing times. If using mask crossings from the waveform for
+T-20, first refer setup and hold to those crossings using DR-0021.
+
+A receiver delay common to both data polarities of **one lane** shifts both
 its endpoints while preserving its T-19 aperture and T-16 pin skew. Only a
 shift common to **all lanes and edges** can be absorbed by moving one phase.
 The scalar row limits alone do not establish a positive common window.

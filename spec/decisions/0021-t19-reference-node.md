@@ -60,11 +60,12 @@ Grade the setup and hold window at the data and forwarded-clock pins
 flop's D and sampling-clock inputs. Drive and probe the external pins
 before protection. Include the full `aib_pad_esd` network on the data path
 and on each forwarded-clock leg, with the actual receiver and capture loads.
-Reference data to its mid-rail crossing and clock to the differential
-crossing of `rxc` and `rxcb`. T-18 checks the 0.40 UI eye at the data
-pin. T-16 checks eight data-to-clock intervals at the pins, including
-opposite-direction edges. The current pin-side records are on the DR-0034 pad.
-T-18 passes 1845/1845 checks on the nominal channel. T-16's row is graded
+Reference data to its crossing of half the local RX VDDIO and clock to the
+differential crossing of `rxc` and `rxcb`. T-18 grades the 0.40 UI eye
+against its ±90 mV mask at the data pin. Both graded quantities pass at
+all 45 corners in the nominal-channel record. T-16 checks eight
+data-to-clock intervals at the pins, including opposite-direction edges.
+The pin-side records use the DR-0034 pad. T-16's row is graded
 **fail**: its single-instance channel leg passes 1440/1440 checks over the
 channel spread, but its MOS mismatch leg has a minimum 7-σ window margin of
 −2.22 ps at the DR-0037 bound (−1.18 ps on the point estimate, ≥ 0 required,
@@ -336,37 +337,48 @@ to the layout, LVS references and signoff evidence under T-30.
 
 T-19 retains its target/fallback/stretch limits of 0.150/0.250/0.150 UI.
 For T-20, the DLL adds one delay `p` to both received clock edges. Index
-`i` spans lanes, data polarities and both clock edges at the same operating
-condition. Record the absolute pin-eye opening `O_i`, closing `Q_i` and
-associated unshifted RX differential clock crossing `t_i` on one time axis.
-The sampling instant at the pins is `t_i + p`. The allowed delay is
+`i` spans lanes and received bits, covering both data polarities and both
+clock edges at the same operating condition. In each bit's waveform context,
+record the absolute data-pin crossings into and out of its data level at
+half the local RX VDDIO. These mid-rail crossings are the opening `O_i`
+and closing `Q_i`. Record that bit's associated unshifted RX differential
+clock crossing `t_i` from the same waveform on the same time axis.
+The sampling instant at the pins is `t_i + p`. With signed setup and hold
+requirements `s_i` and `h_i` referred to those mid-rail crossings, the
+allowed delay is
 
 ```
 [O_i + s_i − t_i, Q_i − h_i − t_i]
 ```
 
+T-18 grades the ±90 mV voltage mask separately. Its folded window minima
+discard the per-bit timestamps, so extract the crossings from the underlying
+waveforms with the bit and cycle identified. If using that bit's corresponding
+mask crossings `O_mask_i` and `Q_mask_i`, translate each signed setup bound
+by `O_i − O_mask_i` and each signed hold bound by `Q_mask_i − Q_i`. This
+preserves the absolute sampling limits `O_i + s_i` and `Q_i − h_i`.
+
 Set `o_i = O_i − t_i` and `q_i = Q_i − t_i`. Use endpoints already relative
-to that observed crossing directly. For an eye folded modulo one UI, restore
-the bit's cycle before subtracting its observed crossing. Nominal DDR spacing
-alone loses the displacement of one clock edge relative to the other.
-For the guaranteed interval use the signed upper
-requirements `s_i` and `h_i` from each pairing's resolved brackets in
-decision 5. The common sampling interval has endpoints
+to that observed crossing directly. The observed `t_i` includes the
+displacement of each clock edge from nominal DDR spacing. For the guaranteed
+interval use the signed upper requirements from each pairing's resolved
+brackets in decision 5. The common sampling interval has endpoints
 
 ```
 L = max_i(o_i + s_i)
 R = min_i(q_i − h_i)
 ```
 
-The setup bound moves the opening later and the hold bound moves the closing
-earlier, even when a requirement is negative. Retain both ends of each
-bracket. If the guaranteed width misses the target but the lower requirements
-would allow it at the same phase and placement bound, refine the sweeps
-before grading the analysis. These endpoints include receiver-to-receiver
-displacement. Include pin skew and duty distortion already present in the
-crossing-relative endpoints only once. Move the opening later by the
-early clock excursion and the closing earlier by the late excursion. Their sum is the peak-to-peak jitter
-`J`. Call the resulting endpoints `L′` and `R′`. At the selected phase
+Adding signed setup and subtracting signed hold can move either endpoint
+in either direction. For example, a −15 ps hold extends the closing by
+15 ps. Retain both ends of each bracket. If the guaranteed width misses
+the target but the lower requirements would allow it at the same phase
+and placement bound, refine the sweeps before grading the analysis.
+These endpoints include receiver-to-receiver displacement. Count the pin
+skew and duty distortion already in the crossing-relative endpoints once.
+Move the opening later by the early clock excursion and the closing earlier
+by the late excursion. Their sum is the peak-to-peak jitter `J`. Call the
+resulting endpoints `L′` and `R′`. At the selected phase
 `p`, grade the **full symmetric window**
 `2·max(0, min(p − L′, R′ − p))`. Use the selected DLL phase with its
 placement error included. When only a placement bound is available, take
@@ -397,9 +409,27 @@ The 20 ps late crossing moves the falling edge's allowed delay interval
 20 ps earlier. Even after recentring, the nearer clearance at either
 placement limit drops from 52.5 to 42.5 ps, changing a pass to a fail.
 
+**Data-voltage reference at 1 Gb/s.** Use 100 ps linear edges between
+0 and 1.2 V, mid-rail crossings at −10 and 410 ps, and a received clock
+crossing at 200 ps. Setup and hold are each 70 ps from mid-rail. For either
+bit value, the ±90 mV mask crossings lie 7.5 ps inside the mid-rail
+crossings. Both pairs of endpoints enclose the [0, 400] ps mask window.
+At the same selected delay of 0 ps, with ±25 ps jitter and ±62.5 ps placement,
+the guaranteed widths are as follows.
+
+| Data reference | Opening (ps) | Closing (ps) | Setup (ps) | Hold (ps) | Guaranteed width (ps) |
+|---|---:|---:|---:|---:|---:|
+| Mid-rail | −10 | 410 | 70 | 70 | 105 |
+| Mask with mid-rail timing | −2.5 | 402.5 | 70 | 70 | 90 |
+| Mask with translated timing | −2.5 | 402.5 | 62.5 | 62.5 | 105 |
+
+Mixing the references loses 15 ps of calculated width and reverses the
+grade at the 100 ps target. Using either consistent reference gives the
+same physical window.
+
 For planning, suppose the lanes have aligned receiver interval centres, a
-0.400 UI pin eye, and a 0.150 UI aperture. If pin offsets span the full
-±0.030 UI T-16 limits, their additional width cost is 0.060 UI. After
+0.400 UI pin-eye allocation and a 0.150 UI aperture. If pin offsets span
+the full ±0.030 UI T-16 limits, their additional width cost is 0.060 UI. After
 0.050 UI peak-to-peak jitter the common interval is 0.140 UI wide. Its
 midpoint has 0.070 UI clearance on either side. A signed T-21 placement
 error of up to ±0.0625 UI about that midpoint leaves **0.0075 UI** on the
