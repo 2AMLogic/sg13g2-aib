@@ -37,7 +37,6 @@ import heapq
 import math
 import os
 import re
-import sys
 
 DBU = 0.001
 
@@ -351,7 +350,7 @@ class Ctx:
         self.anchors.setdefault(net, []).append((layer, col, row))
 
 
-def nodes_in_bar(x0, x1, yc, d=None, need_extend=True):
+def nodes_in_bar(x0, x1, yc):
     """Grid nodes whose via fits inside a horizontal M1 bar [x0,x1] at height yc (on a grid row).
 
     Returns (nodes, extra_rect). If no column fits, the bar is extended to the nearest column."""
@@ -737,7 +736,7 @@ def rails_and_pad(ctx, router, tx):
                     ctx.anchor("PAD", 1, c, r)
 
 
-def add_pin(ctx, router, net, col, y_label):
+def add_pin(ctx, router, net, col):
     """Bottom-edge Metal2 pin stub at grid column `col` up to the first routable row."""
     d = ctx.d
     x = gx(col)
@@ -815,7 +814,7 @@ def via_grid(d, layer, c0, c1, r0, r1):
 def build_tx(ctx, router):
     dev = {n: (t, w, l, ng, nets) for n, t, w, l, ng, nets in TX_DEVICES}
     res = {n: (w, l, a, b) for n, w, l, a, b in TX_RES}
-    add_pin(ctx, router, "DIN", col_of(4.0), 0)
+    add_pin(ctx, router, "DIN", col_of(4.0))
 
     def put(nm, x, row, grow=None, drain_extra=0.0):
         t, w, l, ng, nets = dev[nm]
@@ -888,7 +887,7 @@ def build_rx_inv(ctx, router):
     # the Via2 inside the plate and removes the short M3 exit (Pad.fR).
     wide_bus(ctx, router, "PAD", 0, col_of(3.6), col_of(6.8), ROW_HI, ROW_HI)
     dev = {n: (t, w, l, ng, nets) for n, t, w, l, ng, nets in RX_INV_DEVICES}
-    add_pin(ctx, router, "DOUT", col_of(4.0), 0)
+    add_pin(ctx, router, "DOUT", col_of(4.0))
     x = 3.5
     for nm in ("Mi1p", "Mi2p"):
         t, w, l, ng, nets = dev[nm]
@@ -904,7 +903,7 @@ def build_rx_data(ctx, router):
     full cell width below the ESD band; the pair/mirror/restore stack sits above it."""
     dev = {n: (t, w, l, ng, nets) for n, t, w, l, ng, nets in RX_DATA_DEVICES}
     res = {n: (w, l, a, b) for n, w, l, a, b in RX_DATA_RES}
-    add_pin(ctx, router, "DOUT", col_of(4.0), 0)
+    add_pin(ctx, router, "DOUT", col_of(4.0))
 
     def put(nm, x, row):
         t, w, l, ng, nets = dev[nm]
