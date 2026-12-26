@@ -523,9 +523,7 @@ def main() -> int:
 
     text = (HERE / "README.md").read_text()
     want = {}
-    for rec in (record, link, HERE / "records" / PREV_DELTA_RECORD,
-                HERE / "records" / PREV_LINK_RECORD):
-        rec_legs = legs if rec == record else link_legs if rec == link else dt.load(rec)
+    for rec, rec_legs in ((record, legs), (link, link_legs)):
         rel = f"layout/pex/records/{rec.name}"
         want[rec.name] = dt.tables(rec, rec_legs)
         span = dt.block_span(text, rel)
@@ -552,6 +550,16 @@ def main() -> int:
                              "aib_io_tx": legs["aib_io_tx"],
                              "aib_io_tx_clk": legs["aib_io_tx_clk"]})
           != want[record.name])
+    for prev in (PREV_DELTA_RECORD, PREV_LINK_RECORD):
+        prev_rel = f"layout/pex/records/{prev}"
+        check(f"README carries no result-table block for the superseded {prev}",
+              dt.block_span(text, prev_rel) is None)
+        check(f"README points at --print for the superseded {prev}",
+              f"python3 -I layout/pex/delta_tables.py {prev_rel} --print" in text)
+        rendered = dt.tables(HERE / "records" / prev)
+        check(f"{prev}: the superseded tables still render from the record alone",
+              bool(rendered) and all(isinstance(ln, str) for ln in rendered)
+              and rendered[0].startswith(f"Source: `{prev_rel}/`"))
 
     # Change the shared bundle so a private copy of today's tt values fails this check.
     with (
