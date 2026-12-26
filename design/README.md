@@ -144,7 +144,7 @@ controls with 500 fF behind `XResd` missed the seed.
 | T-15 / T-16 RX-input skew (mismatch) | pass, unchanged by the split (T-16 pooled mean -0.3 ps, sigma 3.4 ps, worst -15.1 ps vs -30) | `sim/mc/records/20261123T093311Z-t15/`, `...-t16/` |
 | T-16 at the nominal channel | pass 45/45 (binding +9.5 ps-class margins, `mos_sf/mixed/-40C`), with T-01/T-09/T-18/T-26 | `sim/channel-eye/records/20261123T093440Z-ch/` |
 | t02 clock-path separations | the split's cost: `t02_cr_df` 586.8-1089.8 ps, `t02_df_cf` -139.5..392.1 ps at the RX outputs | `sim/clock-path/records/20261123T091724Z/` |
-| T-19 capture aperture | **FAILS on the adopted cell**: 151/900 draws over 150 ps, 8 corner means 156-442 ps (hold-dominated), window saturation at `ss/1.080V/-40C`; #190 carries the fix | `sim/mc/records/20261123T094302Z-t19/` |
+| T-19 capture aperture | **D-pin test failed on the #398 cell.** 151/900 draws over 150 ps, 8 corner means 156–442 ps (hold-dominated), window saturation at `ss/1.080V/-40C`. The current RX-pin aperture is open. | `sim/mc/records/20261123T094302Z-t19/` |
 
 **Costs the ratification sees** (all simulated, labelled as such):
 

@@ -70,13 +70,6 @@
       "sha256": "6de19551dce633d1a921765cd4502eebadf9d3fe09b1e6da122a79dd3d430df3",
       "added": "2026-12-24",
       "reason": "sim/mc/tb_t10_ctl.cir changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
-    },
-    {
-      "record": "sim/mc/records/20261123T094302Z-t19/yield.json",
-      "member": "design/aib_rx_data.spice",
-      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
-      "added": "2026-12-24",
-      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
     }
   ]
 }

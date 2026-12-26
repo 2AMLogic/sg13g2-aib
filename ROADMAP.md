@@ -33,7 +33,8 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
   delay measurements remain inputs to T-20 and T-13.
-- **Item 6 / analog.** T-10 passes and T-19 fails on the #398 data receiver.
+- **Item 6 / analog.** T-10 passes. T-19 has an RX-pin coverage gap. The
+  D-pin test failed on the superseded #398 receiver.
   T-13 and T-14 fail their pooled gates. On both promoted pads, the T-15 and T-16
   controls missed 500 fF at `rxi`. The December 5 10:32Z controls detected
   1.5 pF at `rxp` (DR-0035). T-16 misses its per-corner 7σ gate at two of
@@ -47,7 +48,7 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   reference (#551); the campaign still needs those loads and a fleet run. The preceding stream's 45-corner pin and link
   campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  18 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 7 are `not-yet-measured`. T-02, T-03
+  18 pass, 4 fail (T-09 in L2, T-13, T-14 and T-16) and 8 are `not-yet-measured`. T-02, T-03
   and T-04 pass from the RTL round trips, the column's slot record (20 TX and 20 RX data wires)
   and the clock-pair structure record (#660). T-15 moved from `fail` to `not-yet-measured` when
   its column spread came inside the limit at TT on the strapped stream (#609); its item 6 gap
@@ -134,8 +135,8 @@ Waiting on a maintainer decision:
   tracker's open `loom:operator` queue, not this list.
 
 Item 5 / analog stays `unmet` on its six declared gaps. The spec questions
-above hold T-21. The failing T-13, T-14, T-16 and T-19 statistical
-measurements and the remaining coverage gaps keep items 6 and 8 open.
+above hold T-21. The failing T-13, T-14 and T-16 statistical measurements
+and the remaining coverage gaps, including T-19, keep items 6 and 8 open.
 
 ## Not planned
 

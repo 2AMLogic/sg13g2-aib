@@ -7,7 +7,8 @@
     "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
     "sim/clock-path/records/20261123T091724Z/rows.json",
     "sim/mc/records/20261123T093311Z-t15/yield.json",
-    "sim/mc/records/20261123T093311Z-t16/yield.json"
+    "sim/mc/records/20261123T093311Z-t16/yield.json",
+    "sim/mc/records/20261123T094302Z-t19/record.json"
   ],
   "rows": {
     "T-01": [
@@ -1115,22 +1116,19 @@
       {
         "record": "sim/mc/records/20261123T094302Z-t19/record.json",
         "field": "result.max",
-        "op": "<=",
-        "value": 150,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "D-pin leg only of the pin-referred row, superseded pre-DR-0042 cell: simulated pre-layout Monte Carlo, worst draw of 900 (20 per corner, mismatch), aperture = setup + hold at the D-pin 50 % crossing, ps",
-        "note": "Simulated, not measured. A cell property from ideal 100 ps edges; holds for CH and TC only as far as the declared edge slew does (record claim_scope). Pooled grid. SUPERSEDED NETLIST: DR-0042 (#591) has since changed aib_rx_data, so this record is not evidence about the current receiver (DR-0042 Decision 3); the verdict is for the #398 cell, and no T-19 result exists for the current cell or referred to the RX pin. T-19 FAILS on the #398 cell: 151 of 900 draws over the 150 ps one-sided limit, 8 of 45 corner means 156-442 ps (hold-dominated; worst readable ss/1.080V/27C 442.1 ps), and the capture boundary leaves the bench sweep window at ss/1.080V/-40C. The record attributes this to the slow d1 transition through the restore inverter (mirror-limited pull-up; DR-0042 repairs d1, effect on T-19 unmeasured). The sigma-to-spec includes the draws clipped by the sweep window. #591 tracks the re-run on the current cell; #190 tracks the pin-referred result, over a wider window, and any further sizing. The pre-adoption passing record (20261112T082047Z-t19, inverter cell, 900/900 under 150 ps) stays committed as append-only evidence. Recorded, not tuned."
+        "basis": "#398 receiver, pre-layout simulation, worst setup + hold at the D-pin 50 % crossing (ps), 20 mismatch draws per corner",
+        "note": "The pre-DR-0042 cell failed the D-pin test on ideal 100 ps edges. 151 of 900 draws and eight corner means exceeded 150 ps. The worst readable mean was 442.1 ps at ss/1.080V/27C, dominated by hold. At ss/1.080V/-40C the sweep clipped capture boundaries, so the pooled score is descriptive. The record attributes the hold failure to the slow d1 transition through the restore inverter. DR-0042 repaired d1 with a balanced PMOS pair. The bench drove the flop clock directly. Item 6 declares the RX-pin aperture on the current cell open. #591 tracks the D-pin re-run and #190 the pin-referred result across both data polarities and both clock edges (DR-0021).",
+        "supporting_only": true
       },
       {
         "record": "sim/mc/records/20261123T094302Z-t19/record.json",
         "field": "result.sigma_to_spec",
-        "op": ">=",
-        "value": 7,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "D-pin leg only, superseded pre-DR-0042 cell: simulated pre-layout, klt yield sigma-to-spec (one-sided, target 7 = the 14 sigma peak-to-peak reading)",
-        "note": "Simulated, not measured. A cell property from ideal 100 ps edges; holds for CH and TC only as far as the declared edge slew does (record claim_scope). Pooled grid. SUPERSEDED NETLIST: DR-0042 (#591) has since changed aib_rx_data, so this record is not evidence about the current receiver (DR-0042 Decision 3); the verdict is for the #398 cell, and no T-19 result exists for the current cell or referred to the RX pin. T-19 FAILS on the #398 cell: 151 of 900 draws over the 150 ps one-sided limit, 8 of 45 corner means 156-442 ps (hold-dominated; worst readable ss/1.080V/27C 442.1 ps), and the capture boundary leaves the bench sweep window at ss/1.080V/-40C. The record attributes this to the slow d1 transition through the restore inverter (mirror-limited pull-up; DR-0042 repairs d1, effect on T-19 unmeasured). The sigma-to-spec includes the draws clipped by the sweep window. #591 tracks the re-run on the current cell; #190 tracks the pin-referred result, over a wider window, and any further sizing. The pre-adoption passing record (20261112T082047Z-t19, inverter cell, 900/900 under 150 ps) stays committed as append-only evidence. Recorded, not tuned."
+        "basis": "#398 receiver, pooled D-pin σ-to-spec (one-sided historical target 7)",
+        "supporting_only": true
       }
     ],
     "T-22": [

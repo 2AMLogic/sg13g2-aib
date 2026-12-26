@@ -7,9 +7,11 @@ value read `not-yet-measured`; that is a gap, not a pass. Read the header of the
 report before reading item 8 `met` as anything more than "the aggregate exists
 and no recorded row fails".
 
-Item 8 grades `unmet` / `check_failed` in both partitions. The recorded
-failures are the T-19 receiver capture window and T-09 peak overshoot in the
-L2 wire-bond setup. The T-09 status cell breaks out CH, TC L1 and TC L2. Each
+Item 8 grades `unmet` / `check_failed` in both partitions. T-09 fails on peak
+overshoot in the L2 wire-bond setup, and T-13, T-14 and T-16 fail their skew
+checks. T-19 retains the #398 receiver's failed D-pin measurements as historical
+observations. Only current RX-pin evidence can grade that row (DR-0021).
+The T-09 status cell breaks out CH, TC L1 and TC L2. Each
 setup needs current evidence for both peak and single-excursion duration.
 Use `scope: "CH"` for the channel and `scope: "TC"` with `setup` set to `L1`
 or `L2` for the loopbacks. Tag a check of either limit with `criterion` set

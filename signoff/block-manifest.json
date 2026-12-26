@@ -154,20 +154,13 @@
         "rows": [
           "T-10"
         ]
-      },
-      {
-        "file": "sim/mc/records/20261123T094302Z-t19/yield.json",
-        "content_hash": "sha256:4a678b113f73b82298f94c173ecbf9f721fe7b7b6efb84b14962e5412573956f",
-        "rows": [
-          "T-19"
-        ]
       }
     ],
     "6.digital": {
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:dc8bbea955d538a49d448ecc501e2d5fbf8d1f8af7a48c2cb4ff8f8b278c3479"
+          "content_hash": "sha256:35ffb1805db38ea8ac925c547441744c90328ae36d390a9c857d6dd48b8e4f85"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
@@ -199,11 +192,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:db8f709ef01e68307aef56b2fd8c1a11b1c97d97f10b9991dab986eeae74c877"
+      "content_hash": "sha256:25f53394a87ab77b95db43604b92c2df52564c2078639a95d2da7cd80429ce4c"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:db8f709ef01e68307aef56b2fd8c1a11b1c97d97f10b9991dab986eeae74c877"
+      "content_hash": "sha256:25f53394a87ab77b95db43604b92c2df52564c2078639a95d2da7cd80429ce4c"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -328,7 +321,8 @@
         "gap": "The DR-0037 per-corner 7-sigma gate fails with MOS mismatch alone at 2 of 45 corners (1000 draws per corner). At ss/1.080V/125C and ss/1.080V/27C, the binding one-sided 95 % upper bound on sigma gives margins of -2.22 ps and -1.67 ps, respectively, against +/-30 ps. The diagnostic point-estimate margins are -1.18 ps and -0.68 ps at those same corners. With poly-resistor mismatch enabled beside the MOS mismatch, the same gate fails at the same two corners (1000 draws per corner; sim/mc/records/20261224T060329Z-t16-rmm/, #524): -2.61 ps and -1.54 ps at the bound, -1.55 ps and -0.55 ps on the point estimates. Beside the MOS-only campaign the per-corner sigma ratio spans 0.96 to 1.05 and the draws exclude a mean added quadrature sigma above 0.33 ps, so the resistor term is below the resolution of this draw count and neither opens nor closes the gate. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps, so they vary at the corner only (filed generically as 2AMLogic/klayout-tools#9479, closed; the PDK limitation remains). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
       },
       {
-        "id": "T-19"
+        "id": "T-19",
+        "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 D-pin test on the superseded #398 cell failed (541.2365 ps worst, 151/900 over 150 ps). #591 tracks the D-pin re-run and #190 the pin-referred SIM-MC."
       }
     ],
     "7.analog": [
