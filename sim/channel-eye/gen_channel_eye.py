@@ -27,7 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
-import gen_common  # noqa: E402  (write_or_check, the PWL stimulus builders and the fleet job budget)
+import gen_common  # noqa: E402  (write_or_check, the PWL stimulus builders, the fleet job budget, balanced_extreme)
 UI_PS = 1000
 TR_PS = 100
 WARM = 14                 # warm-up bits (cyclic prefix), excluded from every window
@@ -293,25 +293,13 @@ def t01_reference():
     return {"signals": signals}
 
 
-def _min_tree(names):
-    """`min(a, b)` over every name, as a balanced tree: the smallest of them as one expression.
-
-    Balanced because ngspice's nested `min` costs 2^depth: a left-nested chain of these 20
-    names ran past 60 s and then died (`tvprintf failed`), depth 12 took 1 s, this depth-5
-    tree 0.01 s (ngspice 47.1). The T-18 search chains its max through separate measurements
-    instead; one scalar here keeps the per-unit report smaller.
-    """
-    while len(names) > 1:
-        names = [f"min({names[k]}, {names[k + 1]})" if k + 1 < len(names) else names[k]
-                 for k in range(0, len(names), 2)]
-    return names[0]
-
-
 def t01_bit_compare():
     """T-01's grade (#499): each lane's sampled DOUT against its own launched stream, per sampling phase.
 
     `t01_bit_err_ph<k>`: bits of the period that phase k misreads, lanes A and B summed, over
-    the samples `t01_phases()` places. `t01_bit_errors`: the smallest of them, graded at zero.
+    the samples `t01_phases()` places. `t01_bit_errors`: the smallest of them, graded at zero,
+    as the one scalar `gen_common.balanced_extreme` builds rather than the T-18 search's chain
+    through separate measurements -- one scalar keeps the per-unit report smaller.
     `t01_open_phases`: how many phases misread nothing, the DOUT sampling eye's width in
     EYE_STEP_PS steps (report-only, like the T-18 windows). `t01_samples_compared`: the
     samples the phases selected, graded at exactly one per UI and phase.
@@ -328,7 +316,7 @@ def t01_bit_compare():
         names.append(f"t01_bit_err_ph{k:02d}")
         sels.append(sel)
         m.append(meas(names[-1], spec_row="T-01", unit="count", expr=f"mean(({wrong})*{sel}*{win})*({n}-1)"))
-    best = _min_tree(names)
+    best = gen_common.balanced_extreme("min", names)
     want = PERIOD * len(names)
     m.append(meas("t01_bit_errors", spec_row="T-01", unit="count", expr=best, limits={"max": 0}))
     m.append(meas("t01_open_phases", spec_row="T-01", unit="count",

@@ -27,6 +27,13 @@ own `500e6` in that conversion; editing the sweep alone would have scaled every 
 capacitance, the graded T-24 included, by the ratio of the two frequencies. Both spellings
 now come from the one `CAP_AC_MHZ` here.
 
+`balanced_extreme` is here because the largest or smallest of many ngspice measurements is
+one expression shape that two generators had copied (#675): the channel-eye generator's T-01
+minimum over its 20 phases and the PEX generator's T-15 spread over 20 arrivals paired the
+names the same way and differed only in the fixed `min`. Two rules ride on that pairing --
+the calls take two arguments because ngspice's `max` and `min` take no more, and the tree is
+balanced because a left-nested chain costs 2^depth -- and a change to either needed two edits.
+
 `FLEET_JOB_CEILING_S` and `FLEET_JOB_OVERHEAD_S` are here because the batch fleet's job
 budget is one policy that every generator packs its requests against (#615): the channel-eye,
 clock-path and channel-model generators each pinned the same 3600 s / 120 s pair, and the PEX
@@ -148,6 +155,22 @@ def cap_ac(probe: str) -> tuple:
     """
     return ({"kind": "ac", "args": f"lin 1 {CAP_AC_MHZ}meg {CAP_AC_MHZ}meg"},
             f"vecmax(imag(-i({probe})))/(2*pi*{CAP_AC_MHZ}e6)*1e15")
+
+
+def balanced_extreme(fn: str, names: list) -> str:
+    """`fn` (`max` or `min`) over every name, as one balanced tree of two-argument calls.
+
+    ngspice's `max` and `min` take two arguments and no more -- a twenty-argument call evaluates
+    to nothing, as the T-15 column bench's first spread did (layout/pex/README.md). A
+    left-nested chain of the two-argument calls costs 2^depth: T-01's 20 phase counts chained
+    that way ran past 60 s and then died (`tvprintf failed`), depth 12 took 1 s and this depth-5
+    tree 0.01 s (ngspice 47.1). So adjacent names are paired, an unmatched last name is carried
+    forward, and the pairing repeats until one expression remains.
+    """
+    while len(names) > 1:
+        names = [f"{fn}({names[k]}, {names[k + 1]})" if k + 1 < len(names) else names[k]
+                 for k in range(0, len(names), 2)]
+    return names[0]
 
 
 # The batch fleet refuses a submit whose per-job unit cap exceeds what its whole-job ceiling

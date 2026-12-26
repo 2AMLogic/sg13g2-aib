@@ -1071,10 +1071,11 @@ def main() -> int:
           and g.column_feed_alter("centre") != g.column_feed_alter("both"))
     # ngspice's max and min take two arguments: the spread is a balanced binary tree over
     # the 20 arrivals (19 calls each), never a wider call.
-    tree = g._extreme("max", [f"x{i}" for i in range(20)])
+    tree = g.gen_common.balanced_extreme("max", [f"x{i}" for i in range(20)])
     check("the spread's extreme is a balanced tree of two-argument calls",
-          tree.count("max(") == 19 and tree.count(",") == 19 and g._extreme("min", ["a", "b"]) == "min(a, b)"
-          and g._extreme("max", ["a"]) == "a")
+          tree.count("max(") == 19 and tree.count(",") == 19
+          and g.gen_common.balanced_extreme("min", ["a", "b"]) == "min(a, b)"
+          and g.gen_common.balanced_extreme("max", ["a"]) == "a")
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0
