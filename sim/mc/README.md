@@ -142,7 +142,7 @@ two reports are joined by `klt yield-samples` and graded by `klt yield`:
 ```bash
 python3 -I sim/mc/gen_mc.py --check
 cd sim/mc && uvx --from "klayout-tools[yield]==$(cat ../../signoff/KLT_VERSION)" klt sim request_t10.json \
-  --backend batch --wait-for-capacity 600 --max-units-per-job 348 -o <work> --report-out report.json.gz
+  --backend batch --max-units-per-job 348 -o <work> --report-out report.json.gz
 # same for request_t10_ctl.json; then strip host home paths from the two reports (#437) BEFORE
 # joining them, so the hashes `klt yield-samples` records are of the bytes that get committed
 # (the scrub rewrites a $HOME-rooted client ngspice path, which changes the stream):
@@ -153,6 +153,12 @@ klt yield samples.json --format json > yield.json
 # before the record directory is committed: scrub again to cover samples.json and yield.json
 python3 -I sim/harness/write_record.py sim/mc/records/<stamp>-<row> --scrub-only
 ```
+
+No `--wait-for-capacity` on that command line: the request's own `batch.capacity_wait_s` (1800 s
+for every request here) governs, which is the form the host rules name beside the flag. The T-10
+requests also state `batch.max_concurrent_jobs: 6` (`gen_mc.py`): under a cap below the shard
+count each shard's capacity wait starts with its own launch, where every shard at once draws on one
+run-wide deadline, and a campaign holds at most six launch reservations at a time.
 
 `klt yield` needs the `yield` extra (`klayout-tools[yield]`), which resolves for 0.9.0 in a
 throwaway `uvx` environment.
@@ -210,6 +216,17 @@ receiver; 2.15 mW across the 20+2 data and spare lanes); across the 45-corner gr
 draws span 34.6-185.4 uA (per-corner means 36.6-152.5 uA, grand mean 84.7 uA). Mismatch coverage: MOS only — the divider's
 `rppd` pair carries no independent resistor-pair mismatch in this model set (documented in
 the record and the design note).
+
+**The T-10 re-run on the DR-0042 cell is open** (Decision 4 of
+[DR-0042](../../spec/decisions/0042-t01-receiver-change.md): the balanced PMOS pair adds its own
+threshold-offset term, and this record predates the pair; #591). On 2026-12-27 `request_t10.json`
+was submitted twice against the batch fleet and no record was written: with `--wait-for-capacity
+600` 10 of the 16 shards launched and 6 were lost to `batch_no_capacity` at the deadline; on the
+request's own 1800 s wait 7 of the first 9 resolved shards launched and 2 were lost. Both ran with
+the fleet's 640 vCPU budget oversubscribed (up to 50 waiting launches). Both runs were stopped,
+nothing ran locally, and the request now states `batch.max_concurrent_jobs: 6` ("Method"). The
+record above stays the cited T-10 evidence and describes the cell before the pair; the two
+`netlist_closure_allowlist.json` entries that say so stand until the re-run lands.
 
 The superseded 2026-11-08 record (the #35 inverter cell) read mean +34.9 mV, sigma 22.6 mV,
 13 of 45 corners with out-of-limit draws, binding `sf/1.320V/125C` — a systematic N/P

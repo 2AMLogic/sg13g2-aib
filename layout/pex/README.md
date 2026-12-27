@@ -117,7 +117,17 @@ way: 27 of its 30 shards were submitted but never launched (13 of 15 on the sche
 durable holds, and klt graded 4116 of 4410 delta rows `lost_shard`. That is a fleet failure, not
 a reading of the design: the run was stopped before the `clock-path` leg, no record was
 committed, and nothing ran locally. The refusals are tracked in 2AMLogic/2am#10327, #10309 and
-#10251. Until a `delta links` record on this stream is cited here, the T-01 reading is
+#10251. On 2026-12-27 (`origin/main` `99ff099`) it was submitted three times between 16:27Z and
+17:10Z against a fleet whose shared budget of 640 vCPU was oversubscribed at most readings (up to
+50 waiting launches holding 1.7 k vCPU of it, and the oldest reservation over an hour old), and
+each `channel_eye` schematic side lost
+shards to `batch_no_capacity` before the leg could complete: 5 of 15 launched with every shard
+submitted at once (one run-wide 600 s deadline), then 2 of 6 and 5 of 6 in the first paced wave.
+The link requests now carry `batch.max_concurrent_jobs: 6` (`gen_pex_benches.py`,
+`LINK_MAX_CONCURRENT_JOBS`): under a cap below the shard count each shard's capacity wait starts
+with its own launch, where every shard at once draws on one run-wide deadline, and a leg holds at
+most six launch reservations at a time. All three runs were stopped before a record was written and
+nothing ran locally. Until a `delta links` record on this stream is cited here, the T-01 reading is
 the older streams' 32 errors at `mos_ss/1.080V/-40C` (`records/20261213T064802Z`,
 `records/20261213T161444Z`), which the pair has not yet retired with an extracted result. The
 pre-layout qualification with the diagnosed fixture is
