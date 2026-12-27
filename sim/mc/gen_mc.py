@@ -100,6 +100,10 @@ ROWS["t10"] = {
                        {"name": "vddio_v", "expr": "v(vddio)[0]", "unit": "V"}]}],
     "top": [{"name": "t10_offset_mv", "expr": "(rx_up.vth_frac-0.5)*rx_up.vddio_v*1000", "unit": "mV",
              "limits": {"min": -60, "max": 60, "target_sigma": 3}}],
+    # At most this many shard jobs in flight at once (klt's batch.max_concurrent_jobs), the
+    # pacing T-16 states: under a cap each shard's capacity wait starts with its own launch,
+    # where every shard at once draws on one run-wide deadline.
+    "batch": {"max_concurrent_jobs": 6},
 }
 
 

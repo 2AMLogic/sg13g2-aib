@@ -166,6 +166,7 @@
   },
   "backend": "batch",
   "batch": {
-    "capacity_wait_s": 1800
+    "capacity_wait_s": 1800,
+    "max_concurrent_jobs": 6
   }
 }
