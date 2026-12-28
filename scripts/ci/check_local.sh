@@ -158,6 +158,12 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest
   run "Self-test the T-19 capture-window bench and its aperture post-processor" \
     python3 -I sim/mc/capture_window/test_t19.py
+  # The T-19 Monte Carlo runner's record contract, against a stubbed `uvx` answering klt
+  # sim / yield-samples / yield: no PDK and no fleet, so it belongs in the PDK-free list
+  # like the pex runner's below (the lost-shard refusal, the resume, the scrub, no partial
+  # record under records/).
+  run "Self-test the T-19 Monte Carlo runner's record contract (stubbed klt)" \
+    sim/mc/capture_window/test_run_t19.sh
   run "Check every committed sim/ and layout/ request against the one PVT-FULL corner table" \
     python3 -I scripts/ci/check_corner_bundles.py
   run "Self-test the T-12 channel-model bench (netlist-text solver, seeded netlist edits)" \

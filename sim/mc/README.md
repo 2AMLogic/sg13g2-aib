@@ -154,6 +154,12 @@ klt yield samples.json --format json > yield.json
 python3 -I sim/harness/write_record.py sim/mc/records/<stamp>-<row> --scrub-only
 ```
 
+T-19 is the one row with this procedure as a script: `capture_window/run_t19.sh` runs both
+legs, the two scrubs, the join and the grade, and writes the record (its `record.json` carries
+the measured fields; the row's prose is added by hand, as for every mc record). A leg with a
+lost shard is refused with no record and the work tree kept for the `T19_RESUME=1` retry it
+prints; `capture_window/test_run_t19.sh` pins that contract against a stubbed `uvx`.
+
 No `--wait-for-capacity` on that command line: the request's own `batch.capacity_wait_s` (1800 s
 for every request here) governs, which is the form the host rules name beside the flag. The T-10
 requests also state `batch.max_concurrent_jobs: 6` (`gen_mc.py`): under a cap below the shard
