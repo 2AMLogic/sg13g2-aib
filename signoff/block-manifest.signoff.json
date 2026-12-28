@@ -659,7 +659,7 @@
       "id": "T-20",
       "item": 5,
       "state": "gap",
-      "gap": "no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-19 and T-21, both open. Tracked in #194",
+      "gap": "no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell, sim/mc/records/20261228T041846Z-t19). Tracked in #194",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -1037,7 +1037,7 @@
       "id": "T-20",
       "item": 7,
       "state": "gap",
-      "gap": "carried forward from 5.analog, not re-measured post-layout: no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-19 and T-21, both open. Tracked in #194",
+      "gap": "carried forward from 5.analog, not re-measured post-layout: no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell). Tracked in #194",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -1839,7 +1839,7 @@
           },
           {
             "id": "T-20",
-            "gap": "no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-19 and T-21, both open. Tracked in #194"
+            "gap": "no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell, sim/mc/records/20261228T041846Z-t19). Tracked in #194"
           },
           {
             "id": "T-21",

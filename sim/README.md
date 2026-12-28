@@ -106,7 +106,8 @@ one-unit jobs launch at a crawl on such a queue. The spread campaign (23 jobs) l
 same way on 2026-12-28 (`records/20261228T043326Z-ch-spread`: a first pass that lost its
 23rd shard to `batch_no_capacity`, then the resumed pass that harvested the other 172
 units), and so did the T-19 Monte Carlo (`sim/mc/records/20261228T041846Z-t19/`, one pass
-per leg). No sim re-run of #591 is open; its pex legs are.
+per leg). No sim re-run of #591 is open; of its pex legs the pin campaign has run
+(`layout/pex/records/20261228T045443Z`) and the column campaign is the one still open.
 
 `rows` is grouped by spec row. channel-eye and clock-path declare `spec_row` on each
 measurement in the request, so the post-processor reads the grouping straight off it.
