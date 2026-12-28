@@ -1041,6 +1041,8 @@ def main() -> int:
     check(f"{g.COLUMN}: PVT-FULL, 45 corners", n == 45 and c == g.pvt_full.corners(("vsup",)), f"{n} corners")
     check(f"{g.COLUMN}: backend batch", req.get("backend") == "batch")
     check(f"{g.COLUMN}: capacity_wait_s 600", (req.get("batch") or {}).get("capacity_wait_s") == 600)
+    check(f"{g.COLUMN}: shards paced like the family link legs",
+          (req.get("batch") or {}).get("max_concurrent_jobs") == g.LINK_MAX_CONCURRENT_JOBS)
     check(f"{g.COLUMN}: osdi_preload declared", bool(req["options"].get("osdi_preload")))
     t = req["options"]["timeout_s"]
     check(f"{g.COLUMN}: timeout {t} s packs {g.LINK_UNITS_PER_JOB} units per job",

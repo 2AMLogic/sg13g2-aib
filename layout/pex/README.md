@@ -122,11 +122,14 @@ budget oversubscribed at most readings (up to 50 waiting launches holding 1.7 k 
 **The pin legs on `f9d84ab6…` are `records/20261228T045443Z/`** ("The pin campaign on the shipped
 stream" below): T-06, T-07, T-08, T-11 and T-28 pass on the extracted side in all three legs, and T-24 fails
 as recorded, 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX pad against <= 100 fF
-(#551). The column leg's 45-corner campaign is the one still open.
-None wrote a record and nothing ran locally. The link requests carry
-`batch.max_concurrent_jobs: 6` (`gen_pex_benches.py`, `LINK_MAX_CONCURRENT_JOBS`, #680), so each
+(#551). The column leg's 45-corner campaign is the one still open: it has run twice on this
+stream with its shards paced and both runs were refused by the fleet ("The 45-corner campaign"
+below).
+None of the refused submissions wrote a record and nothing ran locally. The link and column
+requests carry `batch.max_concurrent_jobs: 6` (`gen_pex_benches.py`, `LINK_MAX_CONCURRENT_JOBS`,
+#680; the column request since #591's 2026-12-28 pass), so each
 shard's capacity wait starts with its own launch and a leg holds at most six launch
-reservations at a time; the 23:20Z run went through on that. The refusals were tracked in
+reservations at a time; the 23:20Z link run went through on that. The refusals were tracked in
 2AMLogic/2am#10327, #10309 and #10251. The older streams' 32 errors at `mos_ss/1.080V/-40C`
 (`records/20261213T064802Z`, `records/20261213T161444Z`) are superseded for the shipped
 stream and kept as history. The
@@ -3272,27 +3275,57 @@ legs', carries none. This worker's local ngspice-47 dies on every OSDI deck with
 check ran on the fleet rather than as `run_pex.sh probe column`.
 
 **The 45-corner campaign.** `run_pex.sh delta column` (the committed request in place,
-PVT-FULL, batch fleet) has been submitted four times and has not completed. On 2026-12-15
+PVT-FULL, batch fleet) has been submitted eight times, the eighth in flight, and has not
+completed. On 2026-12-15
 two of its shards were spot-interrupted. On 2026-12-23 all 30 shards were lost before any
 corner ran: 17 to the `batch-runner-submit` credential blink (2AMLogic/2am#10176) and 13
 to `batch_no_capacity`. On 2026-12-24 at 02:11Z 28 of 30 were refused `batch_no_capacity`
 and the two that ran were schematic shards whose extracted twins were lost. On
 2026-12-24 at 16:00Z, on the shipped stream `f9d84ab6…`, the four cells extracted and the
 first schematic shard's launch was refused `batch_no_capacity` until the run was stopped.
-The capacity cause has been one since December 23: durable `request-*` admission holds
-that belong to no live launch, five then and six on December 24, take 160 to 192 of the
-fleet's 224 vCPU (2AMLogic/2am#10101), so one launch is admitted at a time and the
+On 2026-12-28 at 05:38Z, unpaced, the extracted side launched 12 of 15 and lost the 13th's
+single 600 s wait. The capacity cause has been one since December 23: durable `request-*`
+admission holds that belong to no live launch, five then and six on December 24, take 160 to
+192 of the fleet's 224 vCPU (2AMLogic/2am#10101), so one launch is admitted at a time and the
 request's 15 simultaneous waiters refuse each other (2AMLogic/2am#10172). A record is
 committed only complete: `unfinished: []`, every corner measured; no partial one is kept,
 and nothing ran locally in place of the fleet. The
 campaign cannot be made narrow instead. One extracted corner is about 11.5 min
 single-threaded on this stream (the probe above), so the 45 are about 8.6 h on one admitted
-launch, against about 40 min in the request's 15 parallel shards. #541 is parked on that
-defect; the T-15 gap text in `signoff/block-manifest.json` quotes the probes until then.
-When the fleet admits again, the next increment is the same command, then
-`delta_tables.py layout/pex/records/<UTC>`, the README block, the T-15 gap re-cite and the
-signoff re-render. One thing to watch in that run: on this worker's timing a three-corner
-extracted shard is about 35 min of the fleet's 3600 s whole-job ceiling.
+launch, against about 40 min in the request's 15 parallel shards. #541 tracks that bench;
+the T-15 gap text in `signoff/block-manifest.json` quotes the probes until then.
+
+**Paced, on 2026-12-28 (#591).** The column request now carries `batch.max_concurrent_jobs: 6`
+(`LINK_MAX_CONCURRENT_JOBS`, the pacing the family link legs got in #680): before it, the 15
+shards of a side all drew on one 600 s deadline from the start of the run. Two submissions
+from one dispatch worker (`batch-runner-submit` profile, pinned klt 0.10.0,
+`--wait-for-capacity 600 --max-units-per-job 3`, `PEX_WORK` kept) each got further than any
+before them and were each refused by a different fleet cause, so neither wrote a record:
+
+| Submit | Wall | Schematic side | Extracted side | Lost |
+|---|---:|---|---|---|
+| 11:04Z | 59 min 51 s | 15 of 15 | 14 of 15 | shard 6 (`mos_ff/1.080V/*`): `batch_no_capacity`, 5 launch attempts in its 600 s and none fit |
+| 12:04Z | 60 min 46 s | 15 of 15 | 15 launched, 13 collected | shards 8 (`mos_ff/1.320V/*`) and 11 (`mos_sf/1.320V/*`): Spot-reclaimed at 12:48Z, `interrupted` past `batch.interrupted_grace_s = 300 s`, no re-launch |
+
+The 11:04Z refusal's diagnostic, from `klt pex`: 544 vCPU already running + 480 vCPU in
+flight (launches admitted but not yet in the inventory, 2AMLogic/2am#9936) + 64 vCPU under 2
+durable `request-*` holds of finished jobs (2AMLogic/2am#10251) + 64 vCPU under 2 launches
+with unconfirmed admission (2AMLogic/2am#10327) against `BATCH_MAX_VCPU = 1024`, so -64 vCPU
+was left and no instance type fit. The two held blocks are the stranded-reservation defect
+2AMLogic/2am#10366 tracks; without either one the 32 vCPU shard would have fit. The 12:04Z
+run waited out all 10 of its `batch_no_capacity` refusals and lost nothing to capacity; its
+two shards died on Spot. The 11:04Z run waited out 17 of 18. Every job that ran in either
+was `runner_compatibility: match`. Both leg trees are kept under their `PEX_WORK`
+(`/tmp/loom-nt/pex-work-591-110410/` and `/tmp/loom-nt/pex-work-591-attempt2/` on
+`loom-crew-8`), with 621 and 1242 error rows over the three and six corners that never ran.
+klt refuses `--resume` with two or more `--top` (`pex_multi_top_unsupported`,
+2AMLogic/klayout-tools#11583), so a multi-top leg that loses one shard starts over where a
+pin leg resumes. A third paced submission left at 13:07Z from the same worker.
+
+When a run lands, the increment is `delta_tables.py layout/pex/records/<UTC>`, the README
+block, the T-15 gap re-cite and the signoff re-render. One thing to watch in that run: on
+the fleet's nodes a three-corner extracted shard is about 13 min (35 min on this worker's
+timing), well inside the 3600 s whole-job ceiling.
 
 ### `body_bias`: `biased`, checked, on every report
 
