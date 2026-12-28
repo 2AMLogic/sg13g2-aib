@@ -3080,7 +3080,7 @@ measured"), and whether the layout consumes that margin is answered under "Resul
 | `t24_reference_probe.py` | the local one-corner diagnostic behind "Substrate reference of the T-24 benches" and "What the campaign measured", point 3: the extracted netlist of each pin leg in five benches, the committed bodies as committed and with the bench's `vsubs` card deleted, plus the pin behind `CPAD`. Needs the PDK; not a record |
 | `column_rail_probe.py` | local diagnostic for the 24 drawn slots on the Metal3 rails and their TopMetal1 straps, in parallel, with three feed positions; reads its geometry and extracts its cells from the stream `benches/extraction.json` names. `--write-plan` measures the same into `benches/column_plan.json` for the generator, and a run refuses a plan that is not what the stream measures. Needs the PDK and the pinned deck. `--selftest` checks the generated deck without either dependency |
 | `test_pex_benches.py` | offline self-test of the invariants `klt pex` needs (one `.include`, DUT pins == LVS pins, each DUT cell flattened is its LVS reference's circuit, node counts, row split, 45 corners, capacity wait), of the substrate reference (the T-24 benches' one `Vvsubs` card, the generator's refusals, the probe's distinct floating and tied cases and no deck with two sources on `vsubs`), of the column-skew leg (the plan is the shipped stream's, the bench is the probe's column, every step sets the feed and the switching in full, T-15's limits are the family's), of the delta records the README cites and of their tables, and of the one translation of the manifest into single-top and link arguments: the runner's command line and both local probes carry it, the manifest's stream included |
-| `test_run_pex.sh` | offline self-test of the runner's abort contract, of `extract`'s and every delta leg's command line (`delta` in place, `probe` staged), of the record's request pins, of the single-top arguments every `extract` call and pin leg carries and of the link arguments every link leg carries, whole and in order, that a failed argument helper stops the run before `klt pex` or a record, that a link family added to the generator runs under `links` and `all` with no runner edit, that an unreadable leg list stops the run the same way, and that a delta leg the fleet refused stops the run with no record, keeps its tree under `PEX_WORK` and resumes by the printed command (pin legs, with `--resume`; link legs, which klt refuses it for), against a stubbed `klt pex` |
+| `test_run_pex.sh` | offline self-test of the runner's abort contract, of `extract`'s and every delta leg's command line (`delta` in place, `probe` staged), of the record's request pins, of the single-top arguments every `extract` call and pin leg carries and of the link arguments every link leg carries, whole and in order, that a failed argument helper stops the run before `klt pex` or a record, that a link family added to the generator runs under `links` and `all` with no runner edit, that an unreadable leg list stops the run the same way, and that reused directories, concurrent runs and fleet refusals preserve complete records and resumable pin legs, against a stubbed `klt pex` |
 
 `layout/lvs/<top>.ref.spice` is the LVS **comparison** form — plain `M …/X …/D …` element cards
 against device-class names (`nfet`, `rppd`, `dpantenna`). It is not simulatable, which is why
@@ -3196,16 +3196,20 @@ runs anything. CI runs the four offline commands above (`scripts/ci/check_local.
 Set up the PDK to replay the extractions and simulations. A new delta record needs its own marker
 pair in this README before the last command will write into it.
 
-A `delta` leg the fleet refused is not a result, and the runner now enforces it: a report with a
-non-empty `unfinished[]` (a shard submitted but never launched, or lost to a job that failed,
-timed out or was interrupted) stops the run at that leg with exit 7 and writes no record, after
-klt's own per-shard capacity wait. klt exits 4 for it, a recordable exit, so until now that was
-done by hand — the three `channel_eye` submissions of 2026-12-27 were each stopped before the
-runner went on — and one left alone would have committed the refused leg's `lost_shard` rows
-as a record. Set `PEX_WORK` to a directory to keep the work tree (created if missing; unset, it
-is a scratch directory removed on exit, as before). The pin legs, one `--top` each, run with
-`--resume`: on a kept tree the printed command re-attaches to the shards that finished and
-re-dispatches only the lost ones. klt refuses `--resume` with two or more `--top`
-([2AMLogic/klayout-tools#11583](https://github.com/2AMLogic/klayout-tools/issues/11583)), so
-the link and column legs carry none and a refused one starts over; its kept tree holds the
-leg's `batch-shards.json` for `klt sim --attach`. `test_run_pex.sh` case 11 pins all of it.
+A `delta` leg stops the campaign with exit 7 when klt reports unfinished shards or a fleet
+error in `backend_failure.code` or `delta[].error.code`. For example, an extracted-side
+`batch_no_capacity` or a single corner's `batch_job_timeout` can leave `unfinished[]` empty.
+On 2026-12-27 the three refused `channel_eye` submissions were stopped by hand after klt
+returned 4. The runner now publishes a record only after all legs finish. A measurement outside
+its limit keeps its failing grade in the record.
+
+Set `PEX_WORK` to retain the work directory. Each invocation prints its own directory under
+`PEX_WORK/run.*` for reports and logs. A second invocation using the same `PEX_WORK` exits 4
+while the first holds the lock. With `PEX_WORK` unset, the runner removes its scratch directory
+on exit.
+
+The single-top pin legs use `--resume` with stable directories under `PEX_WORK/out/<leg>`.
+After a refusal the printed command re-attaches to completed shards and dispatches the missing
+ones. The multi-top link and column legs start in fresh directories. On a refusal the runner
+prints the directory holding the shard map for `klt sim --attach`. klt tracks multi-top resume
+support in [klayout-tools#11583](https://github.com/2AMLogic/klayout-tools/issues/11583).
