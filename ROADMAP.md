@@ -33,7 +33,8 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
   delay measurements remain inputs to T-20 and T-13.
-- **Item 6 / analog.** T-10 passes and T-19 fails on the #398 data receiver.
+- **Item 6 / analog.** T-10 and T-19 pass on the DR-0042 data receiver (T-19
+  since the 2026-12-28 re-run, #591; it failed on the cell before the pair).
   T-13 and T-14 fail their pooled gates. On both promoted pads, the T-15 and T-16
   controls missed 500 fF at `rxi`. The December 5 10:32Z controls detected
   1.5 pF at `rxp` (DR-0035). T-16 misses its per-corner 7σ gate at two of
@@ -43,11 +44,12 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   column skew (#541), and
   off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
 - **Item 7 / analog.** Four extraction reports bind the redrawn stream. The curated
-  extractor omits the ESD primitives. The T-24 pin benches define their substrate
-  reference (#551); the campaign still needs those loads and a fleet run. The preceding stream's 45-corner pin and link
+  extractor omits the ESD primitives. The shipped stream's 45-corner pin campaign has run with
+  the T-24 benches' substrate reference defined (`layout/pex/records/20261228T045443Z/`):
+  T-24 fails extracted, uncited, and the omitted ESD loads are still missing (#551). The preceding stream's 45-corner pin and link
   campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
-  18 pass, 5 fail (T-09 in L2, T-13, T-14, T-16 and T-19) and 7 are `not-yet-measured`. T-02, T-03
+  19 pass, 4 fail (T-09 in L2, T-13, T-14 and T-16) and 7 are `not-yet-measured`. T-02, T-03
   and T-04 pass from the RTL round trips, the column's slot record (20 TX and 20 RX data wires)
   and the clock-pair structure record (#660). T-15 moved from `fail` to `not-yet-measured` when
   its column spread came inside the limit at TT on the strapped stream (#609); its item 6 gap
@@ -87,8 +89,8 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
   what it selects (#181), draw and extract the L1 TopMetal2 loopback route
   (#182), fix the binding-corner label in `channel_eye_post` (#185).
 - **Receiver timing**, after #177 (PR #201): measure the receiver's slew
-  sensitivity for T-19 (#198); size `aib_rx_data` for rise/fall symmetry or
-  show T-19 closes without it (#190); then the T-20 end-to-end
+  sensitivity for T-19 (#198); the DR-0042 balanced PMOS pair (#591) closed
+  T-19 on 2026-12-28 without a rise/fall symmetry resize (#190); then the T-20 end-to-end
   sampling-margin confirmation (#194), which also needs T-21.
 - **Grade T-03 (wires per direction) in the item 8 report**, after #248. Done
   when `measurements/row-evidence.json` cites an RTL and a layout record for
@@ -102,9 +104,10 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
   receiver closes the DOUT sampling eye at `mos_ss/1.080V/-40C`. Question: which
   cell's parasitics do it, the receiver's input behind the ESD resistor, its
   output, or the forwarded clock's timing?
-- **Post-layout T-24** (#551): T-24's `PEX` benches now pin the substrate
-  reference; the 45-corner re-run with them is open, and its verdict also rests
-  on the ESD loads the curated extractor omits. (T-08 post-layout closed in
+- **Post-layout T-24** (#551): the 45-corner re-run with the substrate reference
+  pinned fails on the extracted side at 270 of 270 data-pad rows
+  (`layout/pex/records/20261228T045443Z/`). Total pin capacitance also rests on
+  the ESD loads the curated extractor omits, and the clock pin is unmeasured. (T-08 post-layout closed in
   #552 / DR-0040.)
 - **Post-layout legs of T-13 and T-14, and the T-30 signoff row**, after
   item 7 / analog. Question: what does the pre-layout campaign (#136) show?
@@ -134,7 +137,7 @@ Waiting on a maintainer decision:
   tracker's open `loom:operator` queue, not this list.
 
 Item 5 / analog stays `unmet` on its six declared gaps. The spec questions
-above hold T-21. The failing T-13, T-14, T-16 and T-19 statistical
+above hold T-21. The failing T-13, T-14 and T-16 statistical
 measurements and the remaining coverage gaps keep items 6 and 8 open.
 
 ## Not planned

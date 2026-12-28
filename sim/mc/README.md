@@ -154,6 +154,12 @@ klt yield samples.json --format json > yield.json
 python3 -I sim/harness/write_record.py sim/mc/records/<stamp>-<row> --scrub-only
 ```
 
+T-19 is the one row with this procedure as a script: `capture_window/run_t19.sh` runs both
+legs, the two scrubs, the join and the grade, and writes the record (its `record.json` carries
+the measured fields; the row's prose is added by hand, as for every mc record). A leg with a
+lost shard is refused with no record and the work tree kept for the `T19_RESUME=1` retry it
+prints; `capture_window/test_run_t19.sh` pins that contract against a stubbed `uvx`.
+
 No `--wait-for-capacity` on that command line: the request's own `batch.capacity_wait_s` (1800 s
 for every request here) governs, which is the form the host rules name beside the flag. The T-10
 requests also state `batch.max_concurrent_jobs: 6` (`gen_mc.py`): under a cap below the shard
@@ -530,6 +536,26 @@ every corner where this record's window contains the boundary the measured risin
 falling-hold fit inside them (worst phase-window width 599 ps at `ss/1.080V/27C`); the row's
 own 150 ps budget is what the adopted cell misses. The pre-adoption record stays committed as
 append-only evidence; nothing was tuned.
+
+**2026-12-28 re-run on the DR-0042 cell (#591, `records/20261228T041846Z-t19/`): T-19 PASSES.** Same bench,
+counts and seeds (`capture_window/run_t19.sh`, both legs on the batch fleet in one pass each, 16 + 16 jobs).
+`klt yield` pass at the one-sided 150 ps limit / 7 sigma: sigma-to-spec 10.63 (lower bound 10.14),
+0 of 900 draws over 150 ps, no corner mean over it (widest 51.0 ps at `sf/1.080V/-40C`), worst draw 66.1 ps,
+sample size sufficient (required 183), negative control detected (the 1500 ps clock edge: 26 of 900 control
+draws over 150 ps, control mean 97.2 ps). Pooled mean 24.4 ps, sigma 11.8 ps; every capture boundary lies
+inside the sweep window (11 draws at `fs` corners read -0.2 to -2.1 ps, the 10 ps step's quantisation, as
+the pre-adoption record's 4 negative draws did). Against the 2026-11-23 record every figure is inside the
+budget, and the aperture is as tight as the inverter cell's (20261112T082047Z-t19: mean 27.6 ps, sigma 12.5
+ps). The distribution is again not normal (Anderson-Darling rejected), so the empirical yield and the worst
+draw are the tail used, and `klt yield`'s caveats stand: the yield is bounded from below (at least 99.59 % at
+95 % confidence), not stated as 100 %, and the pooled estimate is a worst-case envelope over 45 populations.
+The mechanism reading above is what the pair confirms: DR-0042's balanced PMOS pair, adopted for the
+*extracted* T-01 failure, removes the slow `d1` fall through the half-width restore inverter (clock-path
+`t02_cr_df` max 1200.6 -> 621.3 ps, `sim/clock-path/records/20261228T023238Z/`), and the hold side that
+dominated the failure closes with it. T-19 was not a DR-0042 target and its decision record does not claim
+it; this record is the measurement. The failing record stays committed as append-only evidence; the row, its
+limit, the bench, the seeds and the counts are unchanged, and nothing was tuned. The slew sensitivity
+(#198) remains unmeasured.
 
 ## Statistical conventions and open assumptions
 

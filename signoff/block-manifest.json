@@ -74,7 +74,7 @@
         ]
       },
       {
-        "file": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
+        "file": "sim/channel-eye/records/20261228T043326Z-ch-spread/report.json.gz",
         "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
         "rows": [
           "T-16"
@@ -100,7 +100,7 @@
         ]
       },
       {
-        "file": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
+        "file": "sim/channel-eye/records/20261228T043326Z-ch-spread/report.json.gz",
         "content_hash": "sha256:3f2482f1b963197928da64f569dc22d1aa895e4b86f224fe990da97337f77fc2",
         "rows": [
           "T-01"
@@ -156,8 +156,8 @@
         ]
       },
       {
-        "file": "sim/mc/records/20261123T094302Z-t19/yield.json",
-        "content_hash": "sha256:4a678b113f73b82298f94c173ecbf9f721fe7b7b6efb84b14962e5412573956f",
+        "file": "sim/mc/records/20261228T041846Z-t19/yield.json",
+        "content_hash": "sha256:cc8375f8b3bad97c503e0b7d5769892ff8dabbdaa3eff8648a24154dffd2a930",
         "rows": [
           "T-19"
         ]
@@ -202,11 +202,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:a594c8a9d6795c893dae10484494aabca126f45b9c28327de1c90f09c83d57ca"
+      "content_hash": "sha256:56f8c2777dc365f05619d2b83ee1823e9b558b528cc5a826bd844c56d051480b"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:a594c8a9d6795c893dae10484494aabca126f45b9c28327de1c90f09c83d57ca"
+      "content_hash": "sha256:56f8c2777dc365f05619d2b83ee1823e9b558b528cc5a826bd844c56d051480b"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -265,7 +265,7 @@
       },
       {
         "id": "T-09",
-        "gap": "CH passes on the DR-0042 cell at all 45 nominal corners (20261228T022948Z-ch, the #591 re-run, with t09_longest_* = 0 s and worst peak 0.015 x VOS vs 0.25; 20261206T084233Z-ch and 20261205T112338Z-ch before the DR-0042 pair read the same) and all 180 declared-load spread corners (20261205T111232Z-ch-spread, on the receiver before the pair; worst peak 0.021 x VOS, 0 s dwell; its #591 re-run is open). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
+        "gap": "CH passes on the DR-0042 cell at all 45 nominal corners (20261228T022948Z-ch, the #591 re-run, with t09_longest_* = 0 s and worst peak 0.015 x VOS vs 0.25; 20261206T084233Z-ch and 20261205T112338Z-ch before the DR-0042 pair read the same) and all 180 declared-load spread corners (20261228T043326Z-ch-spread, the #591 re-run on the DR-0042 cell; worst peak 0.021 x VOS, 0 s dwell, bit-identical to the receiver before the pair, 20261205T111232Z-ch-spread). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
       },
       {
         "id": "T-11"
@@ -288,7 +288,7 @@
       },
       {
         "id": "T-20",
-        "gap": "no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-19 and T-21, both open. Tracked in #194"
+        "gap": "no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell, sim/mc/records/20261228T041846Z-t19). Tracked in #194"
       },
       {
         "id": "T-21",
@@ -341,7 +341,7 @@
       },
       {
         "id": "T-20",
-        "gap": "carried forward from 5.analog, not re-measured post-layout: no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-19 and T-21, both open. Tracked in #194"
+        "gap": "carried forward from 5.analog, not re-measured post-layout: no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell). Tracked in #194"
       },
       {
         "id": "T-21",
