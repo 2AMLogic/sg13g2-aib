@@ -105,7 +105,8 @@ request's shape (`CH_TIMEOUT_S`, 45 corners in 6 jobs of 8, from 45 one-unit job
 one-unit jobs launch at a crawl on such a queue. The spread campaign (23 jobs) landed the
 same way on 2026-12-28 (`records/20261228T043326Z-ch-spread`: a first pass that lost its
 23rd shard to `batch_no_capacity`, then the resumed pass that harvested the other 172
-units); the T-19 Monte Carlo is the one sim re-run still open.
+units), and so did the T-19 Monte Carlo (`sim/mc/records/20261228T041846Z-t19/`, one pass
+per leg). No sim re-run of #591 is open; its pex legs are.
 
 `rows` is grouped by spec row. channel-eye and clock-path declare `spec_row` on each
 measurement in the request, so the post-processor reads the grouping straight off it.
@@ -290,7 +291,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 |---|---|---|
 | T-09 | CH passes. L1 needs a current-cell rerun and extracted routing. L2 exceeds the peak excursion limit at four pins. | #446, #182 |
 | T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20261228T023238Z/rows.json), [225 modeled L1](clock-path/records/20261228T031448Z-l1/rows.json) and [45 modeled L2](clock-path/records/20261228T015247Z-l2/rows.json) corners. L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
-| T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
+| T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell) | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
 | T-24 | data RX schematic only (86.57 fF worst case with the DR-0034 secondary clamp), clock-pin sweep and total extracted pin load pending | #196 |
 | T-29 | TC records leave per-group enable and received-bit checks open on the current cells | #446 |

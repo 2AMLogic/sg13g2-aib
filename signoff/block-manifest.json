@@ -156,8 +156,8 @@
         ]
       },
       {
-        "file": "sim/mc/records/20261123T094302Z-t19/yield.json",
-        "content_hash": "sha256:4a678b113f73b82298f94c173ecbf9f721fe7b7b6efb84b14962e5412573956f",
+        "file": "sim/mc/records/20261228T041846Z-t19/yield.json",
+        "content_hash": "sha256:cc8375f8b3bad97c503e0b7d5769892ff8dabbdaa3eff8648a24154dffd2a930",
         "rows": [
           "T-19"
         ]
@@ -202,11 +202,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:4831dd40f5db4f0bbdb2215f7f1b9cfb2f2535f9a5b129035b4b221ff921d999"
+      "content_hash": "sha256:56f8c2777dc365f05619d2b83ee1823e9b558b528cc5a826bd844c56d051480b"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:4831dd40f5db4f0bbdb2215f7f1b9cfb2f2535f9a5b129035b4b221ff921d999"
+      "content_hash": "sha256:56f8c2777dc365f05619d2b83ee1823e9b558b528cc5a826bd844c56d051480b"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",

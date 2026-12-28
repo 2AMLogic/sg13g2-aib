@@ -25,7 +25,8 @@ CH spread fixtures, with 23.42 ps of margin on the physical receiver and 23.00 p
 on the declared 100 fF load. Item 5 cites the declared-load spread for T-16.
 The data RX schematic passes its 100 fF screen at 86.57 fF. Its post-layout
 leg is recorded under item 7, and T-24 awaits the clock-pin sweep.
-For `6.analog`, T-10 passes and T-19 fails. On December 5, the T-15 and T-16
+For `6.analog`, T-10 and T-19 pass (T-19 since the DR-0042 re-run,
+`sim/mc/records/20261228T041846Z-t19/`) and T-13 and T-14 fail. On December 5, the T-15 and T-16
 controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`. The 10:32Z replacement
 controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
 draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate, also with
@@ -45,8 +46,8 @@ T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pai
 bit errors at all 45 corners on the DR-0042 receiver, and T-09, T-15 to T-18 and T-26 passing with
 it. The pin legs' delta campaign and the promoted stream's total pad capacitance remain
 open. T-22 and T-23 meet their geometric limits. The item 8 characterization
-report counts 18 passing rows, five failing rows (T-09 in L2, T-13, T-14,
-T-16 and T-19), and seven unmeasured rows; T-02, T-03 and T-04 pass from RTL,
+report counts 19 passing rows, four failing rows (T-09 in L2, T-13, T-14
+and T-16), and seven unmeasured rows; T-02, T-03 and T-04 pass from RTL,
 layout and netlist structure records (#660), and T-15 left the failing rows
 for the unmeasured ones when its column spread came inside the limit and its
 item 6 gap stayed declared. DRC clean carries the deck's own disclosure:

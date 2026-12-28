@@ -2058,14 +2058,22 @@
           }
         },
         {
-          "citation": "sim/mc/records/20261123T094302Z-t19/yield.json",
+          "citation": "sim/mc/records/20261228T041846Z-t19/yield.json",
           "rows": [
             "T-19"
           ],
-          "status": "unmet",
-          "reason": "check_failed",
-          "content_hash": "sha256:3e358c70ddba9b6dc03f5d262233caf742918734680e3e39d6a4f05becb37fd7",
-          "input_verified": true
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:cc8375f8b3bad97c503e0b7d5769892ff8dabbdaa3eff8648a24154dffd2a930",
+          "input_verified": true,
+          "yield_campaign": {
+            "sample_size": "sufficient",
+            "undersized_measurements": [],
+            "negative_control": "detected",
+            "measurements_without_negative_control": [],
+            "undetected_negative_controls": [],
+            "not_applicable_negative_controls": []
+          }
         }
       ],
       "detail": {
@@ -2098,13 +2106,11 @@
         "hint": "the pinned content_hash is the sha256 of the evidence envelope file sim/mc/records/20261210T000625Z-t13/yield.json itself; content_hash must be the sha256 of the samples document sim/mc/records/20261210T000625Z-t13/samples.json (samples document), not the hash of the evidence envelope file",
         "failed_citations": [
           "sim/mc/records/20261210T000625Z-t13/yield.json",
-          "sim/mc/records/20261210T000625Z-t14/yield.json",
-          "sim/mc/records/20261123T094302Z-t19/yield.json"
+          "sim/mc/records/20261210T000625Z-t14/yield.json"
         ],
         "failed_rows": [
           "T-13",
-          "T-14",
-          "T-19"
+          "T-14"
         ],
         "uncovered_rows": [],
         "declared_gaps": [
@@ -2119,7 +2125,8 @@
         ],
         "unratified_rows": [],
         "row_sources": {
-          "T-10": "asserted"
+          "T-10": "asserted",
+          "T-19": "asserted"
         }
       }
     },
@@ -2382,7 +2389,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:4831dd40f5db4f0bbdb2215f7f1b9cfb2f2535f9a5b129035b4b221ff921d999",
+          "content_hash": "sha256:56f8c2777dc365f05619d2b83ee1823e9b558b528cc5a826bd844c56d051480b",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2407,7 +2414,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:4831dd40f5db4f0bbdb2215f7f1b9cfb2f2535f9a5b129035b4b221ff921d999",
+          "content_hash": "sha256:56f8c2777dc365f05619d2b83ee1823e9b558b528cc5a826bd844c56d051480b",
           "input_verified": true,
           "exit_status": 0
         },
