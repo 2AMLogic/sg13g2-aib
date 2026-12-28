@@ -886,7 +886,11 @@ def column_request() -> dict:
             # gmin stepping failed" and recovers, and grading that nonconvergence would
             # mark a corner inconclusive whose crossings are all present.
             "options": {"osdi_preload": pvt_full.osdi_preload(), "timeout_s": LINK_TIMEOUT_S},
-            "batch": {"capacity_wait_s": dc.CAPACITY_WAIT_S}}
+            # Paced like the family link legs (LINK_MAX_CONCURRENT_JOBS): unpaced, the
+            # 2026-12-28 05:38Z submit launched 12 of 15 extracted shards and lost the
+            # 13th's single 600 s wait to batch_no_capacity (#591).
+            "batch": {"capacity_wait_s": dc.CAPACITY_WAIT_S,
+                      "max_concurrent_jobs": LINK_MAX_CONCURRENT_JOBS}}
 
 
 def _channel_param(bench: str) -> str:
