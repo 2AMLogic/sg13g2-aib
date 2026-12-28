@@ -178,7 +178,7 @@ as evidence of that stream only.
 | `records/20261227T232055Z` | channel eye, clock path: both ends extracted, T-01 passes at 45 of 45 corners | `f9d84ab6…` | current: the shipped stream's link campaign on the DR-0042 receiver (#591), 5085 delta rows, 0 fail, 0 error |
 | `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | superseded by `20261224T160755Z`; measured before the L1 route (#182), which draws no rail and no strap |
 | `records/20261224T160755Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `f9d84ab6…` | current, graded under T-15: the shipped stream, its four cells extracted as `20261224T110047Z` has them |
-| `records/20261228T045443Z` | data RX, data TX and clock TX pins: T-06 / T-07 / T-08 / T-11 / T-28 pass extracted in every leg, T-24 fails as recorded | `f9d84ab6…` | current: the shipped stream's pin campaign on the DR-0042 receiver (#591), 1620 delta rows, 135 fail (T-24 only), 0 error |
+| `records/20261228T045443Z` | data RX, data TX and clock TX pins: T-06 / T-07 / T-08 / T-11 / T-28 pass extracted in every leg, T-24 fails as recorded | `f9d84ab6…` | current: the shipped stream's pin campaign on the DR-0042 receiver (#591), 1620 delta rows, 270 fail (T-24 only), 0 error |
 
 The column-skew records are cited in `measurements/row-evidence.json`: the
 `bb8237d6…` one made the characterization report grade T-15 `fail`, and the
@@ -345,7 +345,7 @@ the fourth by the netlist's own cards. None is worked around here.
    third, depending on what holds `vsubs`. The archived campaigns were recorded with the tie
    missing, so their T-24 legs are failures of the bench, not measurements of the pin. The
    committed benches state the tie since #551 ("Substrate reference of the T-24 benches");
-   the pin-leg campaign re-run with it is open (#551). The DC rows
+   the shipped stream's re-run with it is `records/20261228T045443Z/`, where T-24 still fails. The DC rows
    (T-06, T-07, T-08, T-11, T-28) read no capacitor and are not affected.
 3. **What a tied substrate counts, and what the pad is.** With `vsubs` at 0 V AC the pad's own
    capacitor counts in full. On the pre-DR-0040 stream, `CPAD` is 92.68 fF in the RX netlist

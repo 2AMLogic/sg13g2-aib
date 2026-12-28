@@ -380,9 +380,11 @@ included, where the preceding streams read 32. T-17 reads -0.229 % to +0.750 % a
 [`../layout/pex/README.md`](../layout/pex/README.md), "The link campaign on the shipped stream";
 the first is that the curated deck omits the two pad diodes per unit (`model_mismatch` carries
 `diodevdd_2kv` on the schematic side only), so no T-24 reading is in this campaign and total pad
-capacitance remains open on #551. The pin legs (T-06, T-07, T-08, T-11, T-24, T-28) are not yet
-re-run on this stream; until `run_pex.sh delta pins` lands they have no item 7 reading, as the
-extraction-only reports cited before this record gave them none (`nothing_checked`). The
+capacitance remains open on #551. The pin legs ran on this stream in
+[`20261228T045443Z`](../layout/pex/records/20261228T045443Z/record.json): T-06, T-07, T-08,
+T-11 and T-28 pass extracted, and T-24 fails, 217.5-224.1 fF on the data TX pad and
+127.3-129.5 fF on the data RX pad against 100 fF; the clock TX leg carries no T-24 row. Those
+reports are not cited under item 7, so T-24 stays `not-yet-measured` in item 8. The
 extraction record itself stays cited in `layout/pex/README.md`
 ([`20261224T110047Z`](../layout/pex/records/20261224T110047Z/record.json)).
 
@@ -422,7 +424,7 @@ redrawn GDS. T-24's extracted value is not yet a property of the pin: the deck's
 is a DC reference only, and the same netlist reads 71.04 fF or 133.30 fF at `tt/1.200V/27C` in
 a bench that does not, or does, hold it at AC ground. The committed pin benches now hold it
 (#551; [`../layout/pex/README.md`](../layout/pex/README.md), "Substrate reference of the T-24
-benches"); the campaign re-run with them is open on #551. And
+benches"); the shipped stream's re-run with them is `20261228T045443Z`, above. And
 the pin and link campaigns both handed `klt pex` the committed request in place, so all
 three pin citations and both link citations record `input_verified: true`: all four
 schematic-side inputs (`request`, `netlist`, `schematic_netlist`, `reference_netlist`)
