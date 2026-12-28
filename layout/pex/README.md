@@ -110,8 +110,8 @@ the manifest.
 [Current extraction record](records/20261224T110047Z/record.json)
 
 **The link legs on `f9d84ab6…` are `records/20261227T232055Z/`** ("The link campaign on the
-shipped stream" below): T-01 passes at all 45 corners with both ends extracted, `t01_bit_errors`
-0 everywhere, and every other row the two families measure passes with it. Until it landed, five
+shipped stream" below): the extracted T-01 bit-error test passes at all 45 corners with both ends
+extracted, `t01_bit_errors` 0 everywhere, and every other row the two families measure passes with it. Until it landed, five
 submissions of the same campaign had been refused by the fleet: on 2026-12-24 every shard was
 refused (`batch_no_capacity`, then `lost_shard` on the provisioning budget); on 2026-12-25 at
 20:58Z 27 of 30 `channel_eye` shards were submitted but never launched after 6 attempts each
@@ -179,7 +179,7 @@ as evidence of that stream only.
 | `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | superseded by `20261224T083828Z` |
 | `records/20261224T083828Z` | extraction only, zero delta rows | `1695064d…` | superseded by `20261224T110047Z` |
 | `records/20261224T110047Z` | extraction only, zero delta rows | `f9d84ab6…` | current (the DR-0042 receiver pair, #591, over the L1 route with its capacitors and the #609 straps; data RX 52 devices) |
-| `records/20261227T232055Z` | channel eye, clock path: both ends extracted, T-01 passes at 45 of 45 corners | `f9d84ab6…` | current: the shipped stream's link campaign on the DR-0042 receiver (#591), 5085 delta rows, 0 fail, 0 error |
+| `records/20261227T232055Z` | channel eye, clock path: both ends extracted, T-01 bit-error test passes at 45 of 45 corners | `f9d84ab6…` | current: the shipped stream's link campaign on the DR-0042 receiver (#591), 5085 delta rows, 0 fail, 0 error |
 | `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | superseded by `20261224T160755Z`; measured before the L1 route (#182), which draws no rail and no strap |
 | `records/20261224T160755Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `f9d84ab6…` | current, graded under T-15: the shipped stream, its four cells extracted as `20261224T110047Z` has them |
 | `records/20261228T045443Z` | data RX, data TX and clock TX pins: T-06 / T-07 / T-08 / T-11 / T-28 pass extracted in every leg, T-24 fails as recorded | `f9d84ab6…` | current: the shipped stream's pin campaign on the DR-0042 receiver (#591), 1620 delta rows, 270 fail (T-24 only), 0 error |
@@ -292,8 +292,9 @@ campaign on the pre-DR-0040 stream and stays committed as history too.
 **Nothing in `spec/` is relaxed.** The T-08 change is a layout change (DR-0040: wide output-path
 metal and multi-via resistor straps), not a sizing one; no cell's netlist moved. These campaigns
 record T-24 and T-01 failing. T-24 is still open (#551). The T-01 failure was diagnosed in DR-0041
-(see "The T-01 failure" below) and answered by the DR-0042 receiver change: T-01 passes at all 45
-extracted corners on the shipped stream. Every value here is a layout-extracted estimate, not
+(see "The T-01 failure" below) and answered by the DR-0042 receiver change: the extracted T-01 bit-error
+test passes at all 45 corners on the shipped stream (T-01 also carries T-14's skew limit, whose
+pooled statistical gate still fails). Every value here is a layout-extracted estimate, not
 silicon, and it is taken on the layout as drawn, which is not the DR-0031 cell: read "What the
 campaign measured" before quoting one.
 
@@ -1980,7 +1981,8 @@ Source: `layout/pex/records/20261227T232055Z/` (`channel_eye.pex.report.json`, `
 Each cell of a link leg's tables is `schematic → extracted (Δ)`, Δ the absolute difference in the column's unit, and **bold** marks a side that misses its own limit. A column with no limit (`—` in the summary) is a report-only measurement: both sides read `pass` whatever their value, so its number is an observation, never a verdict. The corner id names the family's supplies (`vdd_*`), which the grid sweeps together.
 <!-- /delta-tables -->
 
-What it measured. **T-01 passes at all 45 corners with both ends extracted**: `t01_bit_errors`
+What it measured. **The extracted T-01 bit-error test passes at all 45 corners with both ends
+extracted**: `t01_bit_errors`
 is 0 at every corner on the extracted side and on the schematic side, `mos_ss/1.080V/-40C`
 included, where the two older streams read 32 (`records/20261213T064802Z`,
 `records/20261213T161444Z`). `t01_open_phases` reads 6 to 14 extracted against 5 to 11
@@ -4144,8 +4146,10 @@ The largest value is at `mos_ff/1.320V/125C`.
 ### The T-01 failure: which cell's parasitics close the eye
 
 This section is history. It diagnoses the failure on the pre-DR-0040 stream `d44ff0ab…` and the
-receiver without the DR-0042 PMOS pair. DR-0042 answered it, and T-01 passes at all 45 extracted
-corners on the shipped stream (`records/20261227T232055Z/`).
+receiver without the DR-0042 PMOS pair. DR-0042 answered it, and the extracted bit-error test passes
+at all 45 corners on the shipped stream (`records/20261227T232055Z/`). That test takes the fewest
+errors over 20 absolute sampling phases. T-01 also requires T-14's data-to-forwarded-clock skew
+limit, whose pooled statistical gate still fails.
 
 `layout/pex/t01_localization_probe.py` runs the link campaign's failing corner
 (`mos_ss/1.080V/-40C`) in local ngspice. It reads the request, bench, schematic DUT

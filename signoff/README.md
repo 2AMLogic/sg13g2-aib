@@ -374,8 +374,8 @@ The item meets on the shipped stream's link campaign, `layout/pex/records/202612
 (stream `f9d84ab6…`, #591): `channel_eye.pex.report.json` is cited for T-01, T-09, T-15, T-16,
 T-18 and T-26, and `clock_path.pex.report.json` for T-17. Both ends of each link are extracted in
 one multi-top run, both citations grade `pass` with `input_verified: true` and
-`body_bias: biased`, and `unfinished: []` on both: every one of the 60 shards ran. **T-01 passes
-at all 45 corners, `t01_bit_errors` = 0 on the extracted side at every one**, `mos_ss/1.080V/-40C`
+`body_bias: biased`, and `unfinished: []` on both: every one of the 60 shards ran. **The extracted T-01
+bit-error test passes at all 45 corners, `t01_bit_errors` = 0 at every one**, `mos_ss/1.080V/-40C`
 included, where the preceding streams read 32. T-17 reads -0.229 % to +0.750 % against +/-3 %.
 5085 `delta[]` rows, 0 fail, 0 error. The numbers and their three qualifications are in
 [`../layout/pex/README.md`](../layout/pex/README.md), "The link campaign on the shipped stream";

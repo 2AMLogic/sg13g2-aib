@@ -13,8 +13,8 @@ DR-0042 (the receiver change), #398 (the supply-referenced receiver), #577 (the 
 
 ## Outcome
 
-- DR-0042 adds a balanced PMOS pair to `aib_rx_data`, qualified against the capacitances
-  diagnosed here.
+- DR-0042 adds a balanced PMOS pair to `aib_rx_data`, qualified with a lumped fixture at
+  or slightly above the capacitances diagnosed here (item 3).
 - The `delta links` record on the redrawn stream `f9d84ab6…`,
   `layout/pex/records/20261227T232055Z/`, reads `t01_bit_errors` = 0 at all 45 PVT-FULL corners
   with both ends extracted, `mos_ss/1.080V/-40C` included. `7.analog` cites that campaign.
@@ -109,10 +109,14 @@ committed request's own measurements. Every case below ran on 2026-12-14 on that
      redraw's own re-run, once.
 3. **Close the extracted bit-error failure.** First show that the revised receiver holds
    `t01_bit_errors = 0` at all 45 PVT-FULL corners with two added capacitors in the
-   pre-layout receiver for #591. Connect **2.76 fF from `d1` to SPICE ground (`0`)** and
-   **2.34 fF from `d2` to the same ground**. This 5.10 fF fixture scales the extracted
-   pair (2.706568 and 2.288725 fF, respectively; 4.995 fF together) by 1.021 and rounds to
-   0.01 fF.
+   pre-layout receiver for #591. The **adopted fixture** is DR-0042's: **2.76 fF from `d1` to
+   SPICE ground (`0`)** and **2.35 fF from `d2` to the same ground**, measured at 0 bit errors
+   at 45 of 45 corners in
+   [the candidate record](../../sim/channel-eye/records/20261224T054744Z-t01-rx-candidate/README.md)
+   (`fixture/`). It replaces the fixture this record **first proposed**, 2.76 fF on `d1` and
+   2.34 fF on `d2`: the extracted pair (2.706568 and 2.288725 fF, respectively; 4.995 fF
+   together) scaled by 1.021 and rounded to 0.01 fF. The proposed pair has no 45-corner result,
+   and the adopted pair's result is not claimed to bound it.
    The extracted-link run uses the deck's own capacitor values and substrate return.
    Then repeat `layout/pex/run_pex.sh delta links`
    on the redrawn GDS with both ends extracted. #591 requires zero bit errors at all 45 corners,
