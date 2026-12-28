@@ -53,6 +53,12 @@
 #  10. a leg list that cannot be read from the manifest stops extract, probe and
 #      delta before klt runs or a record is written, and so does a manifest without
 #      the column leg, the one leg the runner still names.
+#  11. a `delta` leg whose report lists lost shards is a fleet refusal, not a result:
+#      the run stops at it with exit 7 and no record, every call carrying `--resume`;
+#      under PEX_WORK the leg directory is kept and the printed resume command runs
+#      the refused family into that same directory and the next one fresh; without
+#      PEX_WORK the scratch tree is removed; a complete campaign on a kept tree
+#      writes its record as before.
 set -euo pipefail
 shopt -s nullglob
 
@@ -265,14 +271,16 @@ for call, (leg, variant) in zip(calls, runs):
         want = link_options(leg)
         assert os.path.realpath(layout) == stream, layout
         assert rest[:len(want) - 1] == want[1:], rest[:len(want) - 1]
-    # The backend: `delta` on the batch fleet with the mandatory capacity wait,
+    # The backend: `delta` on the batch fleet with the mandatory capacity wait, and
+    # `--resume` on the pin legs alone (klt refuses it with two or more --top);
     # `probe` local, with no batch flag on the command line.
     batch = {"--backend": "batch", "--wait-for-capacity": "600", "--max-units-per-job": "3"}
     if mode == "delta":
         for flag, wanted in batch.items():
             assert rest.count(flag) == 1 and value(rest, flag) == wanted, (flag, rest)
+        assert rest.count("--resume") == int(s["tie"]), (leg, rest)
     else:
-        assert not set(rest) & set(batch), rest
+        assert not set(rest) & (set(batch) | {"--resume"}), rest
     committed = f"{BENCHES}/{s['request']}"
     handed = call["request"]
     assert handed, request
@@ -322,6 +330,11 @@ assert set(r.get("link_extraction", {})) == {leg for leg in legs if leg in multi
 assert set(r["request_modifications"]) == (
     {"_comment", "named", "envbackend"} if mode == "probe" else {"_comment", "named"}), \
     r["request_modifications"]
+if mode == "delta":
+    # The record names the flags the campaign ran with, the pin legs' `--resume` included.
+    assert r["request_modifications"]["named"]["flags"] == (
+        "--wait-for-capacity 600 --max-units-per-job 3, and --resume on the "
+        "pin legs alone (klt refuses it with two or more --top)"), r["request_modifications"]
 # ... and nothing of a leg outside this leg set is in it.
 archived = {f for f in os.listdir(rec) if f.startswith("request_") or f.endswith((".cir", ".spice"))}
 assert archived == ({f for leg in legs for f in spec(leg)["inputs"]}
@@ -476,6 +489,143 @@ for legset in links column all; do
     want "${ctx}: klt pex ran for the pin legs alone, none for a link leg" pin_legs_alone "${mode}" "${legset}"
   done
 done
+
+# --- 11. a refused delta leg: no record, the tree kept under PEX_WORK, resumed -------------
+echo "case 11: a delta leg the fleet refused"
+# The committed argument helper back (case 8 broke it), and a stub that answers with
+# klt's report of a leg that lost shards (`unfinished[]`, exit 4 -- a recordable exit)
+# when STUB_LOST names its leg (`all` for every leg), `{}` otherwise, marks the
+# --outdir it was handed as a leg directory would be (the shard map lives there), and
+# records the call as the case 4 stub does.
+cp "${REPO}/layout/pex/extraction_args.py" "${TREE}/layout/pex/extraction_args.py"
+cat > "${TMP}/bin/uvx" <<'UVX'
+#!/usr/bin/env bash
+leg="$(python3 -I -c 'import os,sys;a=sys.argv[1:];print(os.path.basename(a[a.index("--outdir")+1]))' "$@")"
+python3 -I - "$@" <<'PY' >> "${STUB_CALLS}"
+import hashlib, json, os, sys
+a = sys.argv[1:]
+i = a.index("pex")
+req = a[i + 2] if i + 2 < len(a) and a[i + 2].endswith(".json") else None
+outdir = a[a.index("--outdir") + 1]
+os.makedirs(outdir, exist_ok=True)
+retained = os.path.join(outdir, "batch-shards.json")
+call = {"argv": a, "request": None, "outdir": outdir, "retained": os.path.isfile(retained)}
+open(retained, "w").write("{}\n")
+if req:
+    raw = open(req, "rb").read()
+    call["request"] = {"path": req, "sha256": hashlib.sha256(raw).hexdigest(),
+                       "content": json.loads(raw),
+                       "beside": sorted(os.listdir(os.path.dirname(req)))}
+print(json.dumps(call))
+PY
+if [[ "${STUB_LOST}" == "all" || "${STUB_LOST}" == "${leg}" ]]; then
+  printf '{"status": "error", "unfinished": [{"testbench": "t", "side": "schematic"}]}\n'
+else
+  printf '{}\n'
+fi
+echo "klt pex: rerun with --resume and the same --outdir; stderr names the --resume rerun" >&2
+exit 4
+UVX
+chmod +x "${TMP}/bin/uvx"
+KEEP="${TMP}/kept"
+SCRATCH="${TMP}/scratch"
+mkdir -p "${SCRATCH}"
+rm -rf "${TREE}/layout/pex/records" "${KEEP}"
+# The pin legs in the manifest's order: the runner's order for `pins`.
+mapfile -t PINS < <(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));print("\n".join(t for t,s in d["tops"].items() if s["rows"]))' "${TREE}/layout/pex/benches/extraction.json")
+FIRST_PIN="${PINS[0]}"
+
+# run_delta LOST LEGSET ENV...: `delta LEGSET` with the stub answering a lost leg
+# (every leg for LOST=all, the named leg alone otherwise) when LOST is non-empty and a
+# complete one otherwise, under the ENV assignments given.
+run_delta() {
+  rm -rf "${TREE}/layout/pex/records"
+  rm -f "${TMP}/calls.jsonl"
+  rc=0
+  STUB_CALLS="${TMP}/calls.jsonl" STUB_LOST="${1:-}" env "${@:3}" \
+    "${TREE}/layout/pex/run_pex.sh" delta "${2}" > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
+  records=("${TREE}/layout/pex/records"/*/)
+}
+# shellcheck disable=SC2317  # invoked indirectly, through check/want below
+calls_brief() { python3 -I - "${TMP}/calls.jsonl" <<'PY'
+import json, sys
+for ln in open(sys.argv[1]):
+    if ln.strip():
+        c = json.loads(ln)
+        print(c["outdir"].rsplit("/", 1)[-1],
+              "resume" if "--resume" in c["argv"] else "no-resume",
+              "kept-dir" if c["retained"] else "new-dir")
+PY
+}
+
+# A pin leg, one --top: refused on a kept tree, then resumed by the printed command.
+run_delta "${FIRST_PIN}" pins "PEX_WORK=${KEEP}"
+check "a kept tree, pin leg: exit code is 7" "${rc}" "7"
+check "a kept tree, pin leg: no record directory was written" "${#records[@]}" "0"
+want "a kept tree, pin leg: the refusal names the lost leg" grep -q "${FIRST_PIN} lost shards" "${TMP}/stderr"
+want "a kept tree, pin leg: the refusal names the resume command" \
+  grep -q "resume with: PEX_WORK=${KEEP} layout/pex/run_pex.sh delta pins" "${TMP}/stderr"
+want "a kept tree, pin leg: the leg directory is kept" test -f "${KEEP}/out/${FIRST_PIN}/batch-shards.json"
+want "a kept tree, pin leg: klt's stderr is passed on" grep -q "stderr names the --resume rerun" "${TMP}/stderr"
+check "a kept tree, pin leg: the first leg ran alone, with --resume, into a fresh kept tree" \
+  "$(calls_brief)" "${FIRST_PIN} resume new-dir"
+
+# The same command on the kept tree: every pin leg runs, the refused one into the leg
+# directory it kept, and the record is written.
+run_delta "" pins "PEX_WORK=${KEEP}"
+check "resumed: exit code is 0" "${rc}" "0"
+check "resumed: exactly one record directory was written" "${#records[@]}" "1"
+if (( ${#records[@]} == 1 )); then
+  REC="${records[0]}"
+  want "resumed: each klt pex call and the record match the in-place contract" \
+    leg_contract delta pins
+fi
+# shellcheck disable=SC2317  # invoked indirectly, through want() below
+resumed_into_kept_tree() { python3 -I - "${TMP}/calls.jsonl" "${KEEP}" "${PINS[@]}" <<'PY'
+import json, sys
+calls = [json.loads(ln) for ln in open(sys.argv[1]) if ln.strip()]
+keep, pins = sys.argv[2], sys.argv[3:]
+assert [c["outdir"] for c in calls] == [f"{keep}/out/{p}" for p in pins], calls
+assert [c["retained"] for c in calls] == [True] + [False] * (len(pins) - 1), calls
+assert all(c["argv"].count("--resume") == 1 for c in calls), calls
+PY
+}
+want "resumed: the refused leg resumed in its kept leg directory, the rest ran fresh, all with --resume" \
+  resumed_into_kept_tree
+
+# A link leg, four --top: klt refuses --resume there, so the call carries none and the
+# refusal says the leg starts over rather than printing a resume command.
+run_delta channel_eye links "PEX_WORK=${KEEP}"
+check "a kept tree, link leg: exit code is 7" "${rc}" "7"
+check "a kept tree, link leg: no record directory was written" "${#records[@]}" "0"
+want "a kept tree, link leg: the refusal names the lost leg" grep -q "channel_eye lost shards" "${TMP}/stderr"
+want "a kept tree, link leg: the refusal says klt refuses --resume with two or more --top" \
+  grep -q "klt refuses --resume with two or more --top" "${TMP}/stderr"
+want "a kept tree, link leg: no resume command is printed" \
+  test "$(grep -c "resume with:" "${TMP}/stderr")" -eq 0
+want "a kept tree, link leg: the leg directory is kept" test -f "${KEEP}/out/channel_eye/batch-shards.json"
+check "a kept tree, link leg: the first family ran alone, without --resume" \
+  "$(calls_brief)" "channel_eye no-resume new-dir"
+
+# Without PEX_WORK the scratch tree goes with the refusal, as before.
+run_delta "${FIRST_PIN}" pins "TMPDIR=${SCRATCH}" "PEX_WORK="
+check "a scratch tree: exit code is 7" "${rc}" "7"
+check "a scratch tree: no record directory was written" "${#records[@]}" "0"
+want "a scratch tree: the refusal says to set PEX_WORK" grep -q "set PEX_WORK to keep it" "${TMP}/stderr"
+check "a scratch tree: the scratch tree is removed" "$(ls -A "${SCRATCH}" | wc -l)" "0"
+
+# A complete campaign on a fresh kept tree writes its record as before, `--resume`
+# having dispatched the pin legs like a plain run.
+rm -rf "${KEEP}"
+run_delta "" pins "PEX_WORK=${KEEP}"
+check "a complete campaign on a kept tree: exit code is 0" "${rc}" "0"
+check "a complete campaign on a kept tree: exactly one record directory was written" "${#records[@]}" "1"
+if (( ${#records[@]} == 1 )); then
+  REC="${records[0]}"
+  want "a complete campaign on a kept tree: the record matches the in-place contract" \
+    leg_contract delta pins
+fi
+want "a complete campaign on a kept tree: the tree is kept" test -d "${KEEP}/out/${PINS[-1]}"
 
 # --- 9. a leg the generator adds joins its leg set and `all` ---------------------------
 echo "case 9: a link family added to the generator"

@@ -666,6 +666,10 @@ class T01BitCompareTests(unittest.TestCase):
 
         def t01_measurements(record):
             path = root / record
+            if path.name.endswith(".pex.report.json"):
+                # A `klt pex` report has no rows.json digest: its `delta[]` is the
+                # per-corner, per-measurement grade, the extracted side's included.
+                return {row["measurement"] for row in json.loads(path.read_text())["delta"]}
             return json.loads((path if path.name == rows else path.parent / rows).read_text())["rows"]["T-01"]["measurements"]
         for entry in evidence["rows"]["T-01"]:
             if entry["record"] not in historical:

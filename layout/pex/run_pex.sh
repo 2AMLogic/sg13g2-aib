@@ -25,6 +25,19 @@
 # the committed request in place, so a report's inputs are repo-scoped and the grader
 # can re-hash them; only `probe`, which rewrites the request, stages a copy.
 #
+# A `delta` leg the fleet refused -- a shard submitted but never launched
+# (`batch_no_capacity`), or lost to a job that failed, timed out or was interrupted --
+# is not a reading of the design, so no record is written for it (README: "a record is
+# committed only complete"). The run stops at that leg with exit 7, after klt's own
+# per-shard capacity wait, and keeps what did run when PEX_WORK names the work tree
+# (created if missing, left in place on every exit; unset, a scratch directory removed
+# on exit as before). The pin legs, one --top each, run with `--resume`: on a fresh
+# directory it is a no-op, and on a kept one it re-attaches to the shards that finished
+# and re-dispatches only the lost ones, so a refused campaign resumes with the same
+# command instead of restarting. klt refuses `--resume` with two or more --top
+# (`pex_multi_top_unsupported`), so the link and column legs run without it and start
+# over; a kept tree there holds their shard maps for `klt sim --attach` (#591).
+#
 # Everything the run needs beyond this file is generated: the benches, DUTs and
 # requests by layout/pex/gen_pex_benches.py, and the extraction arguments (layout,
 # deck, label layers, per-top pin lists) by the same script into
@@ -66,11 +79,18 @@ json() { python3 -I -c 'import json,sys;d=json.load(sys.stdin);exec(sys.argv[1])
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 REC="${HERE}/records/${STAMP}"
 [[ -e "${REC}" ]] && { echo "run_pex.sh: record ${REC} already exists" >&2; exit 4; }
-WORK="$(mktemp -d)"
+# The work tree: kept when PEX_WORK names it, so a refused `delta` keeps its shard
+# maps for `--resume`; a scratch directory removed on exit otherwise.
+if [[ -n "${PEX_WORK:-}" ]]; then
+  WORK="${PEX_WORK}"
+  mkdir -p "${WORK}"
+else
+  WORK="$(mktemp -d)"
+fi
 # An abort after the record directory is created below must leave no partial record:
 # a records/<stamp>/ without record.json is frozen append-only once committed (#315),
 # so the EXIT trap also clears ${REC} unless the record completed.
-trap 'rm -rf "${WORK}"; [[ -f "${REC}/record.json" ]] || rm -rf "${REC}"' EXIT
+trap '[[ -n "${PEX_WORK:-}" ]] || rm -rf "${WORK}"; [[ -f "${REC}/record.json" ]] || rm -rf "${REC}"' EXIT
 
 LAYOUT="$(python3 -I "${HERE}/extraction_args.py" layout)"
 # manifest_names ARRAY EXPR: the names EXPR -- Python, over the manifest `d` -- yields,
@@ -221,7 +241,14 @@ PY
       echo "  delta ${tag} (${MODE})"
       if is_link "${leg}"; then load_args link "${leg}"; else load_args options "${leg}"; fi
       backend=()
+      # `--resume` re-attaches to the shards a kept leg directory records and
+      # re-dispatches only the lost ones. klt refuses it with two or more --top
+      # (`pex_multi_top_unsupported`: a sharded leg's resume fingerprint hashes the
+      # testbench body, not the extracted netlist, so it cannot tell one --top list's
+      # shards from another's), so the link and column legs run without it; on a
+      # fresh pin-leg directory it is a no-op.
       [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
+      [[ "${MODE}" == "delta" ]] && ! is_link "${leg}" && backend+=(--resume)
       "${K[@]}" pex "${LAYOUT}" "${run_req}" "${args[@]}" "${backend[@]}" \
         --format json --outdir "${WORK}/out/${tag}" -o "${WORK}/out/${tag}/extracted.spice" \
         > "${WORK}/out/${tag}.pex.report.json" 2> "${WORK}/out/${tag}.pex.stderr" || status=$?
@@ -232,6 +259,31 @@ PY
                                  cat "${WORK}/out/${tag}.pex.stderr" >&2; exit 6; }
     echo "${status}" > "${WORK}/out/${tag}.pex.exit"
     status=0
+    if [[ "${MODE}" == "delta" ]]; then
+      # A leg that lost shards is a fleet refusal, not a reading of the design: the
+      # run stops here with no record, and the leg directory keeps its shard map.
+      # `unfinished[]` is klt's own list of the sides that lost shards, empty when
+      # every one came back.
+      lost=0
+      python3 -I - "${WORK}/out/${tag}.pex.report.json" <<'PY' || lost=$?
+import json, sys
+r = json.load(open(sys.argv[1]))
+sys.exit(1 if r.get("unfinished") else 0)
+PY
+      [[ ${lost} -eq 0 ]] || {
+        echo "run_pex.sh: ${tag} lost shards (fleet refusal): no record written" >&2
+        if [[ -z "${PEX_WORK:-}" ]]; then
+          echo "  the scratch work tree is removed; set PEX_WORK to keep it" >&2
+        elif is_link "${leg}"; then
+          # klt refuses --resume on a multi-top leg, so the kept tree is for
+          # `klt sim --attach` on a leg's own shard map, not a re-run.
+          echo "  work tree kept at ${WORK}; klt refuses --resume with two or more --top, so this leg starts over" >&2
+        else
+          echo "  resume with: PEX_WORK=${WORK} ${0#"${ROOT}/"} ${MODE} ${LEGSET}" >&2
+        fi
+        cat "${WORK}/out/${tag}.pex.stderr" >&2
+        exit 7; }
+    fi
    done
   done
   ;;
@@ -310,7 +362,8 @@ if mode != "extract":
                            "options.keep_artifacts": True}}
            if mode == "probe" else
            {"named": {"backend": "batch, as committed",
-                      "flags": "--wait-for-capacity 600 --max-units-per-job 3"}}),
+                      "flags": "--wait-for-capacity 600 --max-units-per-job 3, and --resume on the "
+                               "pin legs alone (klt refuses it with two or more --top)"}}),
     }
     ran_links = [name for name in link_legs.split(",") if name]
     if ran_links:
