@@ -826,7 +826,7 @@
         "op": "==",
         "value": "pass",
         "corner": "mos_tt/1.200V/27C, single corner",
-        "scope": "BOTH",
+        "scope": "CH",
         "basis": "simulated post-layout, klt pex status of the extracted 20-lane column-spread probe on stream f9d84ab6, the shipped stream: the #609 TopMetal1 power straps over the rails, the DR-0042 receiver pair (#591) and the L1 route (#182)",
         "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream f9d84ab6, the shipped stream, on which each rail is the #609 20 um TopMetal1 strap beside its Metal3 strip (0.0486 ohm per slot; the strip alone was 2.561 ohm per slot). All nine column-spread checks are within the 60 ps limit on the schematic and the extracted side: end feed 17.48 / 19.96 / 28.46 ps, centre feed 3.58 / 4.24 / 13.48 ps, both ends 4.11 / 4.95 / 14.12 ps (all-rise / all-fall / alternate, extracted); the worst is 28.46 ps. Each of the nine extracted spreads is within 0.053 ps of the same case on c98eb155, the stream before the L1 route (layout/pex/records/20261224T034255Z/). Before the straps, on bb8237d6, the same nine read 206 to 929 ps (layout/pex/records/20261221T035111Z/). The feed position is still undefined (DR-0038). The 45-corner campaign on this stream is layout/pex/records/20261228T134223Z/ (#591), 2.58 to 45.84 ps extracted, 45.84 ps at the worst."
       },
@@ -836,7 +836,7 @@
         "op": "==",
         "value": 0,
         "corner": "mos_tt/1.200V/27C, single corner",
-        "scope": "BOTH",
+        "scope": "CH",
         "basis": "simulated post-layout, failing column-spread checks of the extracted 20-lane column-spread probe on stream f9d84ab6, the shipped stream: the #609 TopMetal1 power straps over the rails, the DR-0042 receiver pair (#591) and the L1 route (#182)",
         "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream f9d84ab6, the shipped stream, on which each rail is the #609 20 um TopMetal1 strap beside its Metal3 strip (0.0486 ohm per slot; the strip alone was 2.561 ohm per slot). All nine column-spread checks are within the 60 ps limit on the schematic and the extracted side: end feed 17.48 / 19.96 / 28.46 ps, centre feed 3.58 / 4.24 / 13.48 ps, both ends 4.11 / 4.95 / 14.12 ps (all-rise / all-fall / alternate, extracted); the worst is 28.46 ps. Each of the nine extracted spreads is within 0.053 ps of the same case on c98eb155, the stream before the L1 route (layout/pex/records/20261224T034255Z/). Before the straps, on bb8237d6, the same nine read 206 to 929 ps (layout/pex/records/20261221T035111Z/). The feed position is still undefined (DR-0038). The 45-corner campaign on this stream is layout/pex/records/20261228T134223Z/ (#591), 2.58 to 45.84 ps extracted, 45.84 ps at the worst."
       },
@@ -846,7 +846,7 @@
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners",
-        "scope": "BOTH",
+        "scope": "CH",
         "basis": "simulated post-layout, klt pex status of the extracted 20-lane column-skew leg on stream f9d84ab6, the shipped stream, for T-15",
         "note": "Simulated post-layout, PVT-FULL at 45 corners. The composed 24-slot I/O column (layout/pex/benches/tb_link_column_skew.cir: every drawn cell extracted from stream f9d84ab6, the shipped stream, with the DR-0042 balanced PMOS pair in the data receiver, #591, the L1 route with its capacitors, #182, and the #609 20 um TopMetal1 straps over the rails beside their Metal3 strips, 0.0486 ohm per slot), nine steps: the feed at one end, the centre or both ends, each with all 20 data lanes rising, all falling, or alternating. `run_pex.sh delta column` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`, the request's `max_concurrent_jobs: 6`), every one of the 30 shards launched (`unfinished: []`), 58 min wall clock. 9315 `delta[]` rows, 0 fail, 0 error, on the extracted side and on the schematic side. The nine column spreads read 2.58 to 45.84 ps extracted against +/-60 ps (1.97 to 28.09 ps schematic, the rail before any parasitic); the worst is 45.84 ps (end_alternate, mos_ss/1.080V/-40C). At mos_tt/1.200V/27C the nine extracted spreads are the single-corner probe's exactly, as are all 207 of that corner's readings (layout/pex/records/20261224T160755Z/). The feed is a bench input: layout/ defines none, so the rail feed stays undefined (DR-0038). The rails are the composed strip-and-strap ladder, because no extraction of the assembled column yields a usable rail; lateral coupling is unmodelled on this deck; and the curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only). layout/pex/README.md, The column campaign on the shipped stream."
       },
@@ -856,7 +856,7 @@
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
-        "scope": "BOTH",
+        "scope": "CH",
         "basis": "simulated post-layout, klt pex failing delta rows of the extracted 20-lane column-skew leg on stream f9d84ab6, the shipped stream, for T-15",
         "note": "Simulated post-layout, PVT-FULL at 45 corners. The composed 24-slot I/O column (layout/pex/benches/tb_link_column_skew.cir: every drawn cell extracted from stream f9d84ab6, the shipped stream, with the DR-0042 balanced PMOS pair in the data receiver, #591, the L1 route with its capacitors, #182, and the #609 20 um TopMetal1 straps over the rails beside their Metal3 strips, 0.0486 ohm per slot), nine steps: the feed at one end, the centre or both ends, each with all 20 data lanes rising, all falling, or alternating. `run_pex.sh delta column` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`, the request's `max_concurrent_jobs: 6`), every one of the 30 shards launched (`unfinished: []`), 58 min wall clock. 9315 `delta[]` rows, 0 fail, 0 error, on the extracted side and on the schematic side. The nine column spreads read 2.58 to 45.84 ps extracted against +/-60 ps (1.97 to 28.09 ps schematic, the rail before any parasitic); the worst is 45.84 ps (end_alternate, mos_ss/1.080V/-40C). At mos_tt/1.200V/27C the nine extracted spreads are the single-corner probe's exactly, as are all 207 of that corner's readings (layout/pex/records/20261224T160755Z/). The feed is a bench input: layout/ defines none, so the rail feed stays undefined (DR-0038). The rails are the composed strip-and-strap ladder, because no extraction of the assembled column yields a usable rail; lateral coupling is unmodelled on this deck; and the curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only). layout/pex/README.md, The column campaign on the shipped stream."
       },

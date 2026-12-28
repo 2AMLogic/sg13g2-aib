@@ -3176,7 +3176,9 @@ Each cell is `schematic → extracted` and **bold** marks a side that misses its
 read 2.58 to 45.84 ps extracted against 1.97 to 28.09 ps schematic, so the parasitics move a spread by −5.26 to
 +17.75 ps, under a third of the limit. The worst is 45.84 ps (`end_alternate`,
 `mos_ss/1.080V/-40C`, 14.16 ps inside the limit) against 28.09 ps schematic there: the one-end feed with the lanes
-alternating at the slow corner is where the drawn cells' own capacitance costs the most. The same corner is the
+alternating at that slow corner also has the largest extracted-minus-schematic difference, +17.75 ps. The campaign
+does not isolate its cause: the extracted side adds the drawn parasitics, and the pad loading differs too (the
+curated deck omits the two ESD diodes per unit; `model_mismatch` lists `diodevdd_2kv` in the reference only). The same corner is the
 binding one for seven of the nine; the two `*_alternate` steps from the centre and from both ends bind at
 `mos_ss/1.080V/27C` (25.64 and 26.34 ps). Per process the worst reading is 45.84 ps at `mos_ss`, 35.94 ps at
 `mos_fs`, 31.32 ps at `mos_tt`, 26.64 ps at `mos_sf` and 23.65 ps at `mos_ff` (`end_all_fall`,
@@ -3184,11 +3186,12 @@ binding one for seven of the nine; the two `*_alternate` steps from the centre a
 
 What holds at every corner: all 20 lanes falling spreads wider than all 20 rising, at each of the three feeds;
 the one-end feed gives the largest of the three spreads, for every pattern; and the centre feed the smallest for
-all-rise and all-fall. With the lanes alternating the pattern is the largest of the three at every corner but the
-nine `mos_ff` ones (where all-fall is), and the centre and both-ends feeds read within 0.76 ps of each other
+all-rise and all-fall. The alternating pattern spreads widest of the three at every corner outside `mos_ff`, at
+each feed. At the nine `mos_ff` corners all-fall is the widest at all nine from one end, while alternating is the
+widest at five of them from the centre and three from both ends. The centre and both-ends feeds read within 0.76 ps of each other
 (both ends is the lower at seven `mos_ff` corners, by less than 0.08 ps). The lanes arrive as the probe's did:
-D0 first and D19 last from one end, D10 first and D0 last from the centre, D0 first and D10 last from both
-ends, at every corner; with the lanes alternating the first lane is D1 instead of D0 at 5 corners from one end
+D0 first and D19 last from one end, D10 and D11 (tied) first and D0 last from the centre, D0 first and D10 and D11
+(tied) last from both ends, at every corner; with the lanes alternating the first lane is D1 instead of D0 at 5 corners from one end
 and 8 from both ends, D11 instead of D10 at 9 from the centre, and the last lane is D1 at 38 corners from the
 centre and D11 at 38 from both ends, D0 and D10 at the other 7. At `mos_tt/1.200V/27C` all 207 extracted
 readings are the single-corner probe's exactly ([`records/20261224T160755Z`](records/20261224T160755Z/record.json)),
@@ -4417,13 +4420,13 @@ probe column` on this stream, local on a dispatch worker, klt 0.10.0, 207 `delta
 0 error rows, `status: pass`: the four drawn cells extract to the current extraction
 record's netlists (`records/20261224T110047Z/`, 136 / 52 / 272 / 80 devices), and every
 `t15_column_*` is within ±60 ps on both sides. Spread as above, extracted side; the pair
-named is the earliest and the latest lane.
+named is the earliest and the latest lane (D10/D11: the two share that arrival).
 
 | Feed | All 20 lanes rise | All 20 lanes fall | 10 rise, 10 fall | Min TX VDDIO at D19, all rise (V) | Max TX VSS at D19, all fall (V) |
 |---|---:|---:|---:|---:|---:|
 | `mos_tt/1.200V/27C` one end | 17.48 ps (D0, D19) | 19.96 ps (D0, D19) | 28.46 ps (D0, D19) | 1.1198 | 0.0717 |
-| `mos_tt/1.200V/27C` centre | 3.58 ps (D10, D0) | 4.24 ps (D10, D0) | 13.48 ps (D10, D1) | 1.1775 | 0.0203 |
-| `mos_tt/1.200V/27C` both ends | 4.11 ps (D0, D11) | 4.95 ps (D0, D11) | 14.12 ps (D0, D11) | 1.1914 | 0.0077 |
+| `mos_tt/1.200V/27C` centre | 3.58 ps (D10/D11, D0) | 4.24 ps (D10/D11, D0) | 13.48 ps (D10, D1) | 1.1775 | 0.0203 |
+| `mos_tt/1.200V/27C` both ends | 4.11 ps (D0, D10/D11) | 4.95 ps (D0, D10/D11) | 14.12 ps (D0, D11) | 1.1914 | 0.0077 |
 
 The schematic side reads 14.35 / 18.68 / 19.25 ps from one end, 2.90 / 4.08 / 6.08 ps from
 the centre and 3.37 / 4.68 / 6.68 ps from both ends. Against `c98eb155…` no spread moved
