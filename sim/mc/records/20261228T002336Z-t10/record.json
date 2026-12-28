@@ -1,0 +1,131 @@
+{
+  "record": "mc-t10",
+  "utc_stamp": "20261228T002336Z",
+  "kind": "simulated, pre-layout",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "row": "T-10",
+  "claim_scope": "BOTH (receiver input stage; no channel model)",
+  "design_commit": "feature/issue-591 at 6eb3552 (the DR-0042 receiver, PR #646: design/aib_rx_data.spice is the #398 supply-referenced stage with the balanced PMOS pair from VDDIO that DR-0042 adopted for T-01; sha256 b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9)",
+  "requests": {
+    "nominal": "request_t10.json",
+    "negative_control": "request_t10_ctl.json"
+  },
+  "reports": {
+    "nominal": "report.json.gz",
+    "negative_control": "report_ctl.json.gz"
+  },
+  "yield_report": "yield.json",
+  "sample_set": "samples.json",
+  "monte_carlo": {
+    "vary": "mismatch",
+    "corners": 45,
+    "samples_per_corner": 120,
+    "seed": 4410,
+    "samples": 5400,
+    "negative_control_seed": 4411,
+    "negative_control_samples": 900,
+    "negative_control_defect": "input-pair NMOS (Mnp) made 4x narrower: w=0.25u ng=1 instead of w=1u ng=2 (gen_mc.py substitutes it into the inlined design cell); the same defect the #386 study's control seeded",
+    "control_sweep_deviation": "the control's DC sweep is widened to Vfr 0.15-0.95 (the degraded cell crosses at fr 0.66-0.75 over the grid, outside the committed 0.3-0.7 window; the nominal bench keeps the committed window) -- the one stated deviation, carried by the study control and by gen_mc.py"
+  },
+  "coverage_note": "the grid varies MOS mismatch only (mos_*_mismatch sections); the divider is a pair of corner-section rppd resistors with no independent resistor-pair mismatch in this model set, same coverage as the 2026-11-23 record. The DR-0042 pair's own threshold-offset term (DR-0042 Decision 4) is inside these draws: the pair's PMOS is in the inlined cell under the mismatch sections",
+  "result": {
+    "status": "pass",
+    "mean_mv": 3.8935743859259215,
+    "sigma_mv": 7.519291662681492,
+    "worst_draw_mv": 32.38224,
+    "worst_draw_low_mv": -24.6054,
+    "draws_outside_limits": 0,
+    "corners_with_out_of_limit_draws": 0,
+    "sample_size_verdict": "sufficient",
+    "required_n": 183,
+    "sigma_to_spec": 7.461663695336123,
+    "sigma_to_spec_lower_bound": 7.3184204334375345,
+    "cpk": 2.4872212317787077,
+    "normality": "consistent",
+    "negative_control": "detected",
+    "negative_control_degradation_detected": true,
+    "negative_control_draws_in_limit": 0
+  },
+  "per_corner": {
+    "mean_mv_range": [
+      -1.6465231666666666,
+      11.48259765
+    ],
+    "sigma_mv_range": [
+      5.932616284437565,
+      8.232501342162221
+    ],
+    "worst_mean_plus_3sigma": "ff/1.200V/125C = +31.3 mV",
+    "worst_mean_minus_3sigma": "fs/1.080V/-40C = -26.3 mV"
+  },
+  "supply_current": {
+    "measurement": "rx_up.ivdd_a, |i(vddio)| at the crossing point (input at the switching threshold, i.e. at VDDIO/2 by construction of the bench) of the same committed nominal request",
+    "grid_range_ua": [
+      34.0,
+      179.1
+    ],
+    "grid_mean_ua": 82.9,
+    "tt_1v2_27c_span_ua": [
+      64.1,
+      94.3
+    ],
+    "tt_1v2_27c_mean_ua": 80.4,
+    "tt_1v2_27c_midpoint_power_uw": 96.5
+  },
+  "fleet": {
+    "klt_version": "0.10.0",
+    "runner_compatibility": "match",
+    "nominal_jobs": [
+      "klt-sim-43f6b12f991d",
+      "klt-sim-b9fabe18298d",
+      "klt-sim-1c5bceb7ea73",
+      "klt-sim-ff914e8ad3db",
+      "klt-sim-16a8cd4bdf17",
+      "klt-sim-ed0c774d4cfb",
+      "klt-sim-9ba5d7c32558",
+      "klt-sim-8a9ab54db181",
+      "klt-sim-2d641be9cc3a",
+      "klt-sim-82cf0e73d18e",
+      "klt-sim-b640650c46c8",
+      "klt-sim-bc22d8bc0ce6",
+      "klt-sim-cb5cbd77b019",
+      "klt-sim-f1813805a7e6",
+      "klt-sim-ed39cd7e6271",
+      "klt-sim-940c9c2c01ac"
+    ],
+    "nominal_states": [
+      "done"
+    ],
+    "nominal_elapsed_s": [
+      26,
+      22,
+      19,
+      19,
+      19,
+      18,
+      19,
+      46,
+      19,
+      24,
+      19,
+      19,
+      18,
+      19,
+      18,
+      22
+    ],
+    "control_jobs": [
+      "klt-sim-afa27fd52c05",
+      "klt-sim-5621b6b82c74",
+      "klt-sim-6db35889add5"
+    ],
+    "control_states": [
+      "failed"
+    ],
+    "submitted": "2026-12-28T00:23:36Z (nominal), 00:41:30Z (control); --backend batch --max-units-per-job 348, the requests' own capacity_wait_s 1800 and max_concurrent_jobs 6; every shard launched, none lost",
+    "wall_clock": "nominal 18 min (fleet queue included; the last 10 of it the 0.10.0 client rewriting its --resume checkpoint per unit, klt#9507), control 2 min 17 s"
+  },
+  "note": "T-10 PASSES on the DR-0042 cell: klt yield pass at +-60 mV / 3 sigma, sigma-to-spec 7.46 (lower confidence bound 7.32 against 3), 0 of 5400 draws and 0 of 45 corners outside the limits, sample-size verdict sufficient (required 183), negative control detected (0 of 900 degraded draws in limit). Pooled mean +3.9 mV, sigma 7.5 mV, worst draw +32.4 mV; distribution consistent with normal (Anderson-Darling). Per-corner means -1.6..+11.5 mV, per-corner sigma 5.9-8.2 mV; worst mean+3sigma ff/1.200V/125C = +31.3 mV, worst mean-3sigma fs/1.080V/-40C = -26.3 mV. This is the re-run DR-0042 Decision 4 made an acceptance condition (#591): the balanced PMOS pair adds its own threshold-offset term. Against the 2026-11-23 record on the cell before the pair (mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96, worst mean+3sigma +41.3 mV at ff/1.200V/125C) the pooled sigma is smaller and every margin is larger; the pooled mean moved +1.2 mV toward the upper limit. Supersedes records/20261123T092848Z-t10 for the current cell, which stays committed as append-only evidence. Per-corner reading in sim/mc/per_corner.md. The control's sweep window deviation is stated above; the limit, sigma convention and target are the committed row's."
+}

@@ -138,7 +138,7 @@ controls with 500 fF behind `XResd` missed the seed.
 
 | Quantity | Result | Record |
 |---|---|---|
-| T-10 threshold, 45 corners x 120 draws, seed 4410 | `klt yield` **pass**, +-60 mV / 3 sigma; pooled mean +2.7 mV, sigma 9.6 mV, worst draw +42.3 mV; **0 of 5400 draws and 0 of 45 corners outside the limits**; sigma-to-spec 5.96 (lower bound 5.85); control (input-pair NMOS 4x narrower) detected, 0/900 | `sim/mc/records/20261123T092848Z-t10/` |
+| T-10 threshold, 45 corners x 120 draws, seed 4410 | `klt yield` **pass**, +-60 mV / 3 sigma; pooled mean +3.9 mV, sigma 7.5 mV, worst draw +32.4 mV; **0 of 5400 draws and 0 of 45 corners outside the limits**; sigma-to-spec 7.46 (lower bound 7.32); control (input-pair NMOS 4x narrower) detected, 0/900. On the DR-0042 cell with the balanced PMOS pair (#591); the 2026-11-23 record on the cell before the pair read mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96 | `sim/mc/records/20261228T002336Z-t10/` (superseded: `20261123T092848Z-t10/`) |
 | T-11 hysteresis | <= 1.7 uV (binding `sf/mixed/125C`), pass 45/45 | `sim/dc-static/records/20261123T091724Z/` |
 | T-24 pin capacitance | 76.3-92.4 fF over the three biases (binding 92.4 fF at VDDIO, `ss/mixed/125C`), pass 45/45 | same |
 | T-15 / T-16 RX-input skew (mismatch) | pass, unchanged by the split (T-16 pooled mean -0.3 ps, sigma 3.4 ps, worst -15.1 ps vs -30) | `sim/mc/records/20261123T093311Z-t15/`, `...-t16/` |
@@ -151,10 +151,11 @@ controls with 500 fF behind `XResd` missed the seed.
 - **Standing divider + tail current.** Measured on the committed T-10 request itself
   (`rx_up.ivdd_a`, |i(VDDIO)| at the switching point, i.e. with the input at the threshold
   — at VDDIO/2 by construction of the bench): at tt / 1.2 V / 27 C the 120 draws span
-  **64.0-94.2 uA, mean 81.3 uA** — midpoint DC power **1.2 V x 81.3 uA = 97.6 uW per
-  receiver**. Over the 45-corner grid the 5400 draws span 34.6-185.4 uA (per-corner means
-  36.6-152.5 uA, grand mean 84.7 uA; mismatch live). This is the architecture's standing
-  midpoint cost, **2.15 mW** across the 20+2 data and spare lanes at tt / 1.2 V / 27 C
+  **64.1-94.3 uA, mean 80.4 uA** — midpoint DC power **1.2 V x 80.4 uA = 96.5 uW per
+  receiver**. Over the 45-corner grid the 5400 draws span 34.0-179.1 uA (grand mean
+  82.9 uA; mismatch live; the DR-0042 record, `sim/mc/records/20261228T002336Z-t10/`;
+  the 2026-11-23 record on the cell before the pair read 81.3 uA and 97.6 uW). This is the architecture's standing
+  midpoint cost, **2.12 mW** across the 20+2 data and spare lanes at tt / 1.2 V / 27 C
   (~2.1-2.2 mW); rail-idle power would need a rail-input measurement, which this record is
   not.
 - **Energy per bit (T-26, SIMULATED).** The split raises the lane energy per bit

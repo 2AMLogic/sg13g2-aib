@@ -2040,13 +2040,13 @@
           "input_verified": true
         },
         {
-          "citation": "sim/mc/records/20261123T092848Z-t10/yield.json",
+          "citation": "sim/mc/records/20261228T002336Z-t10/yield.json",
           "rows": [
             "T-10"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:72d4f4361996be2dc3a99ed1788e176e4fc553ab60e791177b602a694a90a5d0",
+          "content_hash": "sha256:0a7ac4fdf67a5fc36eea90a52a90abef3270e069131b92014c036a0136de3f89",
           "input_verified": true,
           "yield_campaign": {
             "sample_size": "sufficient",
@@ -2382,7 +2382,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:e720cc6a7a82990ba6824cebdb04955382f0ff29cad959991613a3fb53471f95",
+          "content_hash": "sha256:19c9dbc55a782e3095793ff75e9776df04fea5f1ec180affbb249c8e54f739f0",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2407,7 +2407,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:e720cc6a7a82990ba6824cebdb04955382f0ff29cad959991613a3fb53471f95",
+          "content_hash": "sha256:19c9dbc55a782e3095793ff75e9776df04fea5f1ec180affbb249c8e54f739f0",
           "input_verified": true,
           "exit_status": 0
         },

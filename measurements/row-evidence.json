@@ -604,34 +604,34 @@
     ],
     "T-10": [
       {
-        "record": "sim/mc/records/20261123T092848Z-t10/yield.json",
+        "record": "sim/mc/records/20261228T002336Z-t10/yield.json",
         "field": "status",
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "BOTH",
         "basis": "simulated pre-layout Monte Carlo, klt yield verdict for t10_offset_mv over all limits",
-        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the #398 adopted cell (the supply-referenced stage from the #386 study): klt yield pass at +-60 mV / 3 sigma, pooled mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96 (lower bound 5.85), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +42.3 mV; negative control detected (0/900). The distribution reads consistent with normal (Anderson-Darling). Supersedes the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out), which stays committed as append-only evidence. Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Recorded, not tuned."
+        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the DR-0042 cell (#591, PR #646: the #398 supply-referenced stage with the balanced PMOS pair from VDDIO, design/aib_rx_data.spice sha256 b73d51e4): the re-run DR-0042 Decision 4 made an acceptance condition, since the pair adds its own threshold-offset term. klt yield pass at +-60 mV / 3 sigma, pooled mean +3.9 mV, sigma 7.5 mV, sigma-to-spec 7.46 (lower bound 7.32), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +32.4 mV; per-corner means -1.6..+11.5 mV, sigma 5.9-8.2 mV, worst mean+3sigma +31.3 mV at ff/1.200V/125C; negative control detected (0/900 degraded draws in limit). The distribution reads consistent with normal (Anderson-Darling). Against the 2026-11-23 record on the cell before the pair (mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96, worst mean+3sigma +41.3 mV) every margin is larger and the pooled mean moved +1.2 mV toward the upper limit; that record stays committed as append-only evidence, as does the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out). Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Run on the batch fleet at 2026-12-28 00:23Z (16 + 3 jobs, every shard launched). Recorded, not tuned."
       },
       {
-        "record": "sim/mc/records/20261123T092848Z-t10/yield.json",
+        "record": "sim/mc/records/20261228T002336Z-t10/yield.json",
         "field": "measurements[name=t10_offset_mv].capability.sigma_to_spec",
         "op": ">=",
         "value_field": "measurements[name=t10_offset_mv].limits.target_sigma",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "BOTH",
         "basis": "simulated pre-layout, klt yield sigma-to-spec for the receiver trip point offset from VDDIO/2, mV",
-        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the #398 adopted cell (the supply-referenced stage from the #386 study): klt yield pass at +-60 mV / 3 sigma, pooled mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96 (lower bound 5.85), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +42.3 mV; negative control detected (0/900). The distribution reads consistent with normal (Anderson-Darling). Supersedes the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out), which stays committed as append-only evidence. Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Recorded, not tuned."
+        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the DR-0042 cell (#591, PR #646: the #398 supply-referenced stage with the balanced PMOS pair from VDDIO, design/aib_rx_data.spice sha256 b73d51e4): the re-run DR-0042 Decision 4 made an acceptance condition, since the pair adds its own threshold-offset term. klt yield pass at +-60 mV / 3 sigma, pooled mean +3.9 mV, sigma 7.5 mV, sigma-to-spec 7.46 (lower bound 7.32), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +32.4 mV; per-corner means -1.6..+11.5 mV, sigma 5.9-8.2 mV, worst mean+3sigma +31.3 mV at ff/1.200V/125C; negative control detected (0/900 degraded draws in limit). The distribution reads consistent with normal (Anderson-Darling). Against the 2026-11-23 record on the cell before the pair (mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96, worst mean+3sigma +41.3 mV) every margin is larger and the pooled mean moved +1.2 mV toward the upper limit; that record stays committed as append-only evidence, as does the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out). Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Run on the batch fleet at 2026-12-28 00:23Z (16 + 3 jobs, every shard launched). Recorded, not tuned."
       },
       {
-        "record": "sim/mc/records/20261123T092848Z-t10/yield.json",
+        "record": "sim/mc/records/20261228T002336Z-t10/yield.json",
         "field": "measurements[name=t10_offset_mv].distribution.max",
         "op": "<=",
         "value_field": "measurements[name=t10_offset_mv].limits.max",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "BOTH",
         "basis": "simulated pre-layout, worst draw of the receiver trip point offset from VDDIO/2, mV",
-        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the #398 adopted cell (the supply-referenced stage from the #386 study): klt yield pass at +-60 mV / 3 sigma, pooled mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96 (lower bound 5.85), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +42.3 mV; negative control detected (0/900). The distribution reads consistent with normal (Anderson-Darling). Supersedes the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out), which stays committed as append-only evidence. Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Recorded, not tuned."
+        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the DR-0042 cell (#591, PR #646: the #398 supply-referenced stage with the balanced PMOS pair from VDDIO, design/aib_rx_data.spice sha256 b73d51e4): the re-run DR-0042 Decision 4 made an acceptance condition, since the pair adds its own threshold-offset term. klt yield pass at +-60 mV / 3 sigma, pooled mean +3.9 mV, sigma 7.5 mV, sigma-to-spec 7.46 (lower bound 7.32), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +32.4 mV; per-corner means -1.6..+11.5 mV, sigma 5.9-8.2 mV, worst mean+3sigma +31.3 mV at ff/1.200V/125C; negative control detected (0/900 degraded draws in limit). The distribution reads consistent with normal (Anderson-Darling). Against the 2026-11-23 record on the cell before the pair (mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96, worst mean+3sigma +41.3 mV) every margin is larger and the pooled mean moved +1.2 mV toward the upper limit; that record stays committed as append-only evidence, as does the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out). Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Run on the batch fleet at 2026-12-28 00:23Z (16 + 3 jobs, every shard launched). Recorded, not tuned."
       }
     ],
     "T-11": [
