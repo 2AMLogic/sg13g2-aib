@@ -169,14 +169,16 @@ reports, the isolated PDK control and their checks are in the LVS directory.
 `spec_rows."5.analog"` declares the **full** analog `SIM` row set — 18 rows, twelve covered and
 six declared gaps. The item reads **`unmet` / `partial_coverage`** with
 `failed_rows: []` and `uncovered_rows: []`: every cited row passes and the gaps keep it
-unmet. The simulated data RX pad passes the 100 fF screen at all 45 corners (86.57 fF worst
-case with the DR-0034 secondary clamp). T-24 awaits clock-pin sweeps
+unmet. The simulated data RX pad passes the 100 fF screen at all 45 corners (87.54 fF worst
+case on the DR-0042 receiver with the DR-0034 secondary clamp; 86.57 fF before the pair). T-24 awaits clock-pin sweeps
 and extraction of the landing and routing. T-25's 0.5 A pulse now passes the 3.5 V PADI screen
 in both supply states with the conducting secondary clamp ([DR-0034](../spec/decisions/0034-secondary-diode-xdp2.md),
 proposed; the q314 ruling): peak PADI is 2.338 V powered and 1.138 V unpowered, against
 6.346 V and 5.146 V on the antenna diode (`sim/esd-transient/records/20261203T175539Z/`).
 
-The December 5 CH records pass T-09 and T-17 on the promoted pad. T-09
+The CH records pass T-09 and T-17 on the DR-0034 pad, re-run on the DR-0042 receiver for the
+nominal channel (#591: `20261228T022948Z-ch`, `20261228T023238Z`) with T-09 and T-17 unchanged
+to the digit. T-09
 retains TC gaps (#446, #182). T-17 also passes the modeled L1 and L2 sweeps.
 Its gap covers L1 route extraction (#182), indirect observation in silicon
 and the use of assumed L2 package parasitics. For T-16 SIM, the manifest
@@ -201,14 +203,14 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 
 | envelope | rows | result |
 |---|---|---|
-| `sim/dc-static/records/20261205T073331Z/report.json` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners. The record also supplies partial T-24 evidence. Data RX schematic maxima are 62.23 / 69.95 / 86.57 fF at 0 / half / full VDDIO with the DR-0034 secondary clamp (41.91 / 46.43 / 55.80 fF before it). Full bias at FF, 1.08 V, 125 °C binds. |
+| `sim/dc-static/records/20261228T013832Z/report.json.gz` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners on the DR-0042 receiver (#591); T-06, T-07, T-08 and T-28 are bit-identical to the superseded `20261205T073331Z`. The record also supplies partial T-24 evidence. Data RX schematic maxima are 64.57 / 72.60 / 87.54 fF at 0 / half / full VDDIO with the DR-0034 secondary clamp and the pair (62.23 / 69.95 / 86.57 fF before the pair; 41.91 / 46.43 / 55.80 fF before the clamp). Full bias at FF, 1.08 V, 125 °C binds. |
 | `sim/channel-model/records/20261121T000100Z/report.json` | T-12 | 675/675 corners pass (CH, simulated; netlist vs declared table) |
 | `sim/esd-transient/records/20261224T114521Z/report.json` | T-25 | Passes the 3.5 V isolation bound on the DR-0042 cell. On the positive pulse, data RX peak PADI is 2.338 V powered and 1.138 V unpowered; the secondary clamp carries 23.40 mA. All 16 graded measurements pass. |
-| `sim/channel-eye/records/20261205T112338Z-ch/report.json` | T-15, T-18, T-26 | All three pass at 45 nominal CH corners. |
+| `sim/channel-eye/records/20261228T022948Z-ch/report.json.gz` | T-15, T-18, T-26 | All three pass at 45 nominal CH corners on the DR-0042 receiver (#591). T-15 and T-18 are bit-identical to the superseded `20261205T112338Z-ch`; T-26 reads 0.699 pJ/bit simulated at its binding corner (0.707 before the pair). |
 | `sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz` | T-16 | All 1,440 single-instance timing measurements pass on the declared 100 fF spread. |
-| `sim/clock-path/records/20261205T101615Z/report.json` | No assigned row | T-17 passes on CH and retains its TC gap. |
-| `sim/clock-path/records/20261212T232548Z-l1/report.json.gz`, `sim/clock-path/records/20261212T232407Z-l2/report.json.gz` | No assigned row | T-17 passes at all 225 modeled L1 corners and all 45 modeled L2 corners. |
-| `sim/channel-eye/records/20261212T210051Z-ch/report.json.gz`, `sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz` | T-01 | Sampled-bit comparison passes at all 45 nominal and 180 spread corners. |
+| `sim/clock-path/records/20261228T023238Z/report.json.gz` | No assigned row | T-17 passes on CH and retains its TC gap; digit for digit the `20261205T101615Z` reading, the clock path not containing the data receiver the DR-0042 re-run changed. |
+| `sim/clock-path/records/20261228T031448Z-l1/report.json.gz`, `sim/clock-path/records/20261228T015247Z-l2/report.json.gz` | No assigned row | T-17 passes at all 225 modeled L1 corners and all 45 modeled L2 corners. Both are the DR-0042 re-runs (#591), digit for digit the `20261212T232548Z-l1` and `20261212T232407Z-l2` T-17 readings: the clock path does not contain the data receiver. |
+| `sim/channel-eye/records/20261228T022948Z-ch/report.json.gz`, `sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz` | T-01 | Sampled-bit comparison passes at all 45 nominal and 180 spread corners. The nominal record is the DR-0042 re-run (#591): 0 bit errors over 2540 samples at every corner, as on the receiver before the pair; the spread record still predates the pair (#591). |
 
 The declared row set is every row in `spec/target-spec.md` whose verification column has a
 plain `SIM` leg and that is not owned by item 5 / digital or item 6 (`SIM-MC`: T-10, T-13,
@@ -254,8 +256,9 @@ The grader does **not** infer the row set. Verified against 0.9.0 on 2026-11-13:
   entry means "the grader did not check this row — verify it by hand", not "checked and
   covered".** Under `5.analog` the five `asserted` rows are exactly the dc-static ones, and they
   are covered on this manifest's word rather than the grader's check. Each was read against
-  `sim/dc-static/records/20261123T091724Z/report.json` by hand (repeated on the #408 re-run, the #398 re-run and the DR-0034 re-run,
-  `20261205T073331Z`: worst 0.0751 V, 0.842 µA, 42.86-75.10 ohm, 0.0017 mV and 11.57-15.30 kohm; the
+  `sim/dc-static/records/20261123T091724Z/report.json` by hand (repeated on the #408 re-run, the #398 re-run, the DR-0034 re-run
+  `20261205T073331Z` and the DR-0042 re-run `20261228T013832Z`: worst 0.0751 V, 0.842 µA, 42.86-75.10 ohm,
+  0.0033 mV and 11.57-15.30 kohm; the
   first read was against `20261112T001207Z`); all have bounded, passing
   measurements over the envelope's 45/45 corners:
 

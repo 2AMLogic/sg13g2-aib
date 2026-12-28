@@ -1,0 +1,18 @@
+klt sim: notice: splitting 2 units into 2 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-c6ba39ba5d00 submitting to s3://<bucket>/jobs/klt-sim-c6ba39ba5d00
+klt: batch job klt-sim-98e3542b5f6c submitting to s3://<bucket>/jobs/klt-sim-98e3542b5f6c
+klt sim: batch job klt-sim-c6ba39ba5d00: submitted
+klt sim: shards 0/2 launched, 1 launching, 1 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-98e3542b5f6c: submitted
+klt sim: waiting for capacity: 2 of 2 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 2 of 2 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-98e3542b5f6c launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-98e3542b5f6c`
+klt sim: batch job klt-sim-98e3542b5f6c state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-98e3542b5f6c: done
+klt sim: shards 2/2 launched, 0 launching, 0 pending, 1 collected; launch rate 0.6/min, ETA 0m
+klt sim: batch job klt-sim-c6ba39ba5d00 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-c6ba39ba5d00`
+klt sim: batch job klt-sim-c6ba39ba5d00 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-c6ba39ba5d00: running
+klt sim: batch job klt-sim-c6ba39ba5d00 state=running elapsed=32s
+klt sim: batch job klt-sim-c6ba39ba5d00: done
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read <home>/GitHub/sg13g2-aib/.loom/worktrees/issue-591/sim/build/pdk (PDK_ROOT environment variable), skipped <home>/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.

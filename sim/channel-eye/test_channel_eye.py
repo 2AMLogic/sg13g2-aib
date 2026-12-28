@@ -124,16 +124,16 @@ class GeneratorTests(unittest.TestCase):
         submit outright (batch_max_units_per_job_invalid). The two numbers are chosen
         together, so pin them together."""
         sp = json.loads((HERE / "request_ch_spread_1g.json").read_text())
-        self.assertEqual(sp["options"]["timeout_s"], gen.SPREAD_TIMEOUT_S)
+        self.assertEqual(sp["options"]["timeout_s"], gen.CH_TIMEOUT_S)
         # the fleet's own rule, quoted in its refusal message:
         # max_units_per_job = floor((max_job_seconds - 120) / options.timeout_s)
         self.assertLessEqual(
-            gen.SPREAD_UNITS_PER_JOB,
+            gen.CH_UNITS_PER_JOB,
             (gen.gen_common.FLEET_JOB_CEILING_S - gen.gen_common.FLEET_JOB_OVERHEAD_S)
-            // gen.SPREAD_TIMEOUT_S)
-        self.assertGreater(gen.SPREAD_UNITS_PER_JOB, 1, "the point is to pack more than one")
+            // gen.CH_TIMEOUT_S)
+        self.assertGreater(gen.CH_UNITS_PER_JOB, 1, "the point is to pack more than one")
         # and the timeout must still leave real margin over the measured per-corner cost
-        self.assertGreater(gen.SPREAD_TIMEOUT_S, 10 * 22)
+        self.assertGreater(gen.CH_TIMEOUT_S, 10 * 22)
 
     def test_the_l1_job_stays_under_the_fleet_ceiling(self):
         """The l1 pair, pinned the same way (#457): its request declares L1_TIMEOUT_S and

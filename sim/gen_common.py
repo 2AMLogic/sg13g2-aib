@@ -183,3 +183,13 @@ def balanced_extreme(fn: str, names: list) -> str:
 # why a correct job shape has to be bought with a shorter timeout: #5544, also open.
 FLEET_JOB_CEILING_S = 3600
 FLEET_JOB_OVERHEAD_S = 120
+
+# Shard jobs a sharded request keeps in flight at once (klt's batch.max_concurrent_jobs).
+# Unset, every shard of a split holds a launch reservation against the fleet's shared vCPU
+# budget from the start and all of them draw on ONE capacity-wait deadline, so on a
+# contended fleet the later shards are lost to batch_no_capacity before any launch is
+# admitted (2026-12-24 to 12-27, layout/pex/README.md and sim/mc/README.md). Under a cap
+# below the shard count each shard's wait starts with its own launch, so a shard waits out
+# the whole capacity wait whatever came before it, and a campaign holds at most this many
+# reservations at a time (#680).
+FLEET_MAX_CONCURRENT_JOBS = 6
