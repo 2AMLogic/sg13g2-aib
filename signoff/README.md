@@ -47,8 +47,9 @@ poly-resistor mismatch beside the MOS passes at all 45 corners and does not
 resolve a resistor term (`sim/mc/records/20261224T014451Z-t15-rmm/`, #524).
 The T-16 campaign with the same sections misses at the same two corners as its
 MOS-only one (`sim/mc/records/20261224T060329Z-t16-rmm/`).
-Diode mismatch (#524: the pinned PDK has no per-instance model), layout-dependent column skew
-(#541) and process sigma off typical mean (#558) remain open. The three statistical questions behind the last gap,
+Diode mismatch (#524: the pinned PDK has no per-instance model), the rail feed and lateral
+coupling of the extracted column (#541; its 45-corner campaign passes on the shipped stream,
+`layout/pex/records/20261228T134223Z/`) and process sigma off typical mean (#558) remain open. The three statistical questions behind the last gap,
 off-typical sigma, the |`_norm`|·`a` MOS sampling scale and the frozen pmos `muew`, are
 stated in [DR-0039](../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md)
 and accepted as declared signoff gaps under PDK v0.3.0 by the December 10 ruling
@@ -384,7 +385,14 @@ capacitance remains open on #551. The pin legs ran on this stream in
 [`20261228T045443Z`](../layout/pex/records/20261228T045443Z/record.json): T-06, T-07, T-08,
 T-11 and T-28 pass extracted, and T-24 fails, 217.5-224.1 fF on the data TX pad and
 127.3-129.5 fF on the data RX pad against 100 fF; the clock TX leg carries no T-24 row. Those
-reports are not cited under item 7, so T-24 stays `not-yet-measured` in item 8. The
+reports are not cited under item 7, so T-24 stays `not-yet-measured` in item 8. The column-skew
+campaign on the same stream ([`20261228T134223Z`](../layout/pex/records/20261228T134223Z/record.json),
+#591) is cited for T-15 beside the link campaign: `column_skew.pex.report.json` grades `met` with
+`input_verified: true` and `body_bias: biased`, `unfinished: []` (every one of its 30 shards ran),
+and all nine T-15 column spreads within +/-60 ps at 45 of 45 corners on both sides, 45.84 ps at
+the worst (`end_alternate`, `mos_ss/1.080V/-40C`). Its three qualifications (the feed is the bench's
+input and `layout/` draws none; the rails are the composed strip-and-strap ladder; lateral coupling is
+unmodelled) are why item 6's T-15 gap stays declared. The
 extraction record itself stays cited in `layout/pex/README.md`
 ([`20261224T110047Z`](../layout/pex/records/20261224T110047Z/record.json)).
 
@@ -551,7 +559,7 @@ the stream and netlists they were written from (#660). T-19 passes on the DR-004
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
 duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
 and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
-T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap, which is why the report reads it `not-yet-measured`: every current reading passes, the extracted column probe included (`layout/pex/records/20261224T160755Z/`, single corner, on the shipped stream `f9d84ab6…` with the #609 TopMetal1 straps over the rails: all nine column-spread checks inside 60 ps, 28.46 ps at the worst, each of the nine within 0.053 ps of its value on `c98eb155…` before the L1 route, and against 929.39 ps on `bb8237d6…`). T-10 passes on the adopted receiver and T-25 passes
+T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap, which is why the report reads it `not-yet-measured`: every current reading passes, the extracted column campaign included (`layout/pex/records/20261228T134223Z/`, PVT-FULL at 45 corners on the shipped stream `f9d84ab6…` with the #609 TopMetal1 straps over the rails: all nine column-spread checks inside 60 ps at every corner, 45.84 ps at the worst, and its 207 readings at `mos_tt/1.200V/27C` the single-corner probe's exactly, `layout/pex/records/20261224T160755Z/`; against 929.39 ps on `bb8237d6…` before the straps). The gap it retains is the rail feed `layout/` does not define and the lateral coupling this deck does not model. T-10 passes on the adopted receiver and T-25 passes
 on the DR-0034 cell.
 
 ## Item 9 attestation
