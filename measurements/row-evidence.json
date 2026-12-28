@@ -50,44 +50,44 @@
         "note": "Screen only (3 units at one PVT corner, physical receiver connection ch_device_load=1 plus landing capacitance, local backend), not PVT-FULL and not declared-load CH. All 3 units read 0 bit errors over 2540 compared samples (7 open phases). The earlier 45-corner nominal (20261205T112338Z-ch) and 180-corner spread (20261205T111232Z-ch-spread) records predate #499 and carry only the non-probative DOUT edge count; full PVT-FULL sampled-bit CH coverage is graded from 20261212T210051Z-ch and 20261212T211433Z-ch-spread."
       },
       {
-        "record": "sim/channel-eye/records/20261212T210051Z-ch/rows.json",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/rows.json",
         "field": "rows.T-01.verdict",
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-01 (sampled-bit transfer at 1 Gb/s over nominal CH-3MM-RC on the DR-0034 cell)",
-        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C); diagnostic DOUT edge count is 57.0 on both lanes at every corner. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the DR-0042 cell (#591: design/aib_rx_data.spice sha256 b73d51e4, the #398 supply-referenced receiver with the balanced PMOS pair from VDDIO that DR-0042 adopted for the extracted T-01 failure, PR #646; design/aib_pad_esd.spice 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C), as on the receiver before the pair (20261212T210051Z-ch, which stays committed as append-only evidence); diagnostic DOUT edge count is 57.0 on both lanes at every corner. This is the pre-layout leg the adoption implied; the extracted leg on the shipped stream f9d84ab6 is layout/pex/records/20261227T232055Z. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
       },
       {
-        "record": "sim/channel-eye/records/20261212T210051Z-ch/rows.json",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/rows.json",
         "field": "rows.T-01.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-01 corner-measurements of 1125 on nominal CH-3MM-RC",
-        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C); diagnostic DOUT edge count is 57.0 on both lanes at every corner. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the DR-0042 cell (#591: design/aib_rx_data.spice sha256 b73d51e4, the #398 supply-referenced receiver with the balanced PMOS pair from VDDIO that DR-0042 adopted for the extracted T-01 failure, PR #646; design/aib_pad_esd.spice 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C), as on the receiver before the pair (20261212T210051Z-ch, which stays committed as append-only evidence); diagnostic DOUT edge count is 57.0 on both lanes at every corner. This is the pre-layout leg the adoption implied; the extracted leg on the shipped stream f9d84ab6 is layout/pex/records/20261227T232055Z. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
       },
       {
-        "record": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
         "field": "measurements[name=t01_bit_errors].max.value",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, maximum sampled bit errors across 45 nominal CH corners (both data lanes, best sampling phase)",
-        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C); diagnostic DOUT edge count is 57.0 on both lanes at every corner. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the DR-0042 cell (#591: design/aib_rx_data.spice sha256 b73d51e4, the #398 supply-referenced receiver with the balanced PMOS pair from VDDIO that DR-0042 adopted for the extracted T-01 failure, PR #646; design/aib_pad_esd.spice 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C), as on the receiver before the pair (20261212T210051Z-ch, which stays committed as append-only evidence); diagnostic DOUT edge count is 57.0 on both lanes at every corner. This is the pre-layout leg the adoption implied; the extracted leg on the shipped stream f9d84ab6 is layout/pex/records/20261227T232055Z. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
       },
       {
-        "record": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
         "field": "measurements[name=t01_samples_compared].min.value",
         "op": "==",
         "value": 2540,
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, minimum bit samples compared per corner across 45 nominal CH corners (127 UI x 20 phases)",
-        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C); diagnostic DOUT edge count is 57.0 on both lanes at every corner. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
+        "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC, nominal kr = kc = 1, 100 fF far-end load) on the DR-0042 cell (#591: design/aib_rx_data.spice sha256 b73d51e4, the #398 supply-referenced receiver with the balanced PMOS pair from VDDIO that DR-0042 adopted for the extracted T-01 failure, PR #646; design/aib_pad_esd.spice 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 (127 PRBS-7 UIs x 20 sampling phases, both data lanes) at all 45/45 corners; t01_open_phases spans 5 (mos_ff/1.320V/-40C) to 11 (mos_ss/1.080V/125C), as on the receiver before the pair (20261212T210051Z-ch, which stays committed as append-only evidence); diagnostic DOUT edge count is 57.0 on both lanes at every corner. This is the pre-layout leg the adoption implied; the extracted leg on the shipped stream f9d84ab6 is layout/pex/records/20261227T232055Z. Covers the CH simulation leg at 1 Gb/s; the TC silicon measurement (MEAS) remains a separate spec requirement."
       },
       {
         "record": "sim/channel-eye/records/20261212T211433Z-ch-spread/rows.json",
@@ -250,128 +250,128 @@
     ],
     "T-06": [
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=drv_nl.t06_voh_droop_v].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, VDDIO - V(pad) driving high, driver unloaded, margin to the 0.1 V limit, V",
-        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=drv_nl.t06_vol_v].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, V(pad) driving low, driver unloaded, margin to the 0.1 V limit, V",
-        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=drv_ld.t06_voh_droop_v].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, VDDIO - V(pad) driving high, driver at the 1 mA load, margin to the 0.1 V limit, V",
-        "note": "Loaded leg: the 1 mA DC load is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=drv_ld.t06_vol_v].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, V(pad) driving low, driver at the 1 mA load, margin to the 0.1 V limit, V",
-        "note": "Loaded leg: the 1 mA DC load is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       }
     ],
     "T-07": [
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=lk_0.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, TX pin current with the driver tristated and the weak pulls off, pad at 0 V, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=lk_5.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, TX pin current with the driver tristated and the weak pulls off, pad at VDDIO/2, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=lk_10.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, TX pin current with the driver tristated and the weak pulls off, pad at VDDIO, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=lk_0.t07_rx_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, RX pin current through the ESD network and receiver input, pad at 0 V, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=lk_5.t07_rx_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, RX pin current through the ESD network and receiver input, pad at VDDIO/2, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=lk_10.t07_rx_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, RX pin current through the ESD network and receiver input, pad at VDDIO, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       }
     ],
     "T-08": [
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=drv_ld.t08_rout_up_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, driver chord resistance at 1 mA pulling up, margin to the 40-80 ohm band, ohm",
-        "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=drv_ld.t08_rout_dn_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, driver chord resistance at 1 mA pulling down, margin to the 40-80 ohm band, ohm",
-        "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       }
     ],
     "T-09": [
@@ -636,14 +636,14 @@
     ],
     "T-11": [
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=t11_hyst_mv].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, |up trip - down trip| of the receiver, margin to the 60 mV limit, mV",
-        "note": "A structural check that no hysteresis was added, not a measurement of a hysteretic circuit: a DC sweep of a memoryless inverter pair cannot show hysteresis (sim/dc-static/README.md). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "A structural check that no hysteresis was added, not a measurement of a hysteretic circuit: a DC sweep of a memoryless inverter pair cannot show hysteresis (sim/dc-static/README.md). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): t11_hyst_mv 0.0033 mV at ff/1.32 V/-40 C (0.0017 mV before the pair), inside the 60 mV limit at 45/45 corners."
       }
     ],
     "T-12": [
@@ -734,24 +734,24 @@
         "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad nominal CH record 20261205T112338Z-ch. CH only (declared channel model CH-3MM-RC). This is the PVT leg; the Monte Carlo leg of the same row is the #398 re-run on the split cells (sim/mc/records/20261123T093311Z-t15/). A row fails if any record the manifest cites for it fails. Binding corner mos_sf/mixed/-40C, t15_ar_bf_short = -18.5 ps."
       },
       {
-        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/rows.json",
         "field": "rows.T-15.verdict",
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-15 (lane-to-lane skew at the RX input over the modeled channel) on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. Binding corner mos_ss/1.32 V/125 C, t15_af_br_long = -9.70 ps against +-60 ps (50.30 ps margin). The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 720 T-15 checks (-12.34 ps worst at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2). CH only; item 6 statistical coverage is tracked separately."
+        "note": "Simulated, not measured; pre-layout. DR-0042 cell (#591: aib_rx_data b73d51e4 with the balanced PMOS pair; DR-0034 pad 415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. Binding corner mos_ss/1.32 V/125 C, t15_af_br_long = -9.70 ps against +-60 ps (50.30 ps margin), as on the receiver before the pair (20261205T112338Z-ch). The 180-corner +-20 % R/C spread run on the receiver before the pair (sim/channel-eye/records/20261205T111232Z-ch-spread/) passes all 720 T-15 checks (-12.34 ps worst at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2); its re-run on the DR-0042 cell is still open under #591. CH only; item 6 statistical coverage is tracked separately."
       },
       {
-        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/rows.json",
         "field": "rows.T-15.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-15 corner-measurements of 180 on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. Binding corner mos_ss/1.32 V/125 C, t15_af_br_long = -9.70 ps against +-60 ps (50.30 ps margin). The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 720 T-15 checks (-12.34 ps worst at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2). CH only; item 6 statistical coverage is tracked separately."
+        "note": "Simulated, not measured; pre-layout. DR-0042 cell (#591: aib_rx_data b73d51e4 with the balanced PMOS pair; DR-0034 pad 415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. Binding corner mos_ss/1.32 V/125 C, t15_af_br_long = -9.70 ps against +-60 ps (50.30 ps margin), as on the receiver before the pair (20261205T112338Z-ch). The 180-corner +-20 % R/C spread run on the receiver before the pair (sim/channel-eye/records/20261205T111232Z-ch-spread/) passes all 720 T-15 checks (-12.34 ps worst at mos_ss/1.32 V/27 C, kr 0.8 / kc 1.2); its re-run on the DR-0042 cell is still open under #591. CH only; item 6 statistical coverage is tracked separately."
       },
       {
         "record": "sim/mc/records/20261123T093311Z-t15/yield.json",
@@ -1049,104 +1049,104 @@
         "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad clock-path record 20261205T101615Z. The record declares CH (modeled channel CH-3MM-RC, nominal) with an ideal 50 % complementary 500 MHz stimulus; the spec row's scope is BOTH, so the TC half is not covered here. Binding corner mos_sf/mixed/-40C, t17_dcd_c = -1.14 %."
       },
       {
-        "record": "sim/clock-path/records/20261205T101615Z/rows.json",
+        "record": "sim/clock-path/records/20261228T023238Z/rows.json",
         "field": "rows.T-17.verdict",
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-17 (forwarded-clock duty-cycle distortion on clk and clkb) on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. CH record (20261205T101615Z): DR-0034 pad (415582ef), CH-3MM-RC nominal, 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %); binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (+2.586 pp margin)."
+        "note": "Simulated, not measured; pre-layout. CH record (20261228T023238Z): DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), CH-3MM-RC nominal, 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %); binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (+2.586 pp margin), digit for digit the 20261205T101615Z reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 618.2..1200.6 ps -> 542.9..621.3 ps and t02_df_cf -213.7..370.0 ps -> 367.1..446.9 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. CH only; the TC gap stands."
       },
       {
-        "record": "sim/clock-path/records/20261205T101615Z/rows.json",
+        "record": "sim/clock-path/records/20261228T023238Z/rows.json",
         "field": "rows.T-17.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-17 corner-measurements of 270 on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. CH record (20261205T101615Z): DR-0034 pad (415582ef), CH-3MM-RC nominal, 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %); binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (+2.586 pp margin)."
+        "note": "Simulated, not measured; pre-layout. CH record (20261228T023238Z): DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), CH-3MM-RC nominal, 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %); binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (+2.586 pp margin), digit for digit the 20261205T101615Z reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 618.2..1200.6 ps -> 542.9..621.3 ps and t02_df_cf -213.7..370.0 ps -> 367.1..446.9 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. CH only; the TC gap stands."
       },
       {
-        "record": "sim/clock-path/records/20261212T232548Z-l1/rows.json",
+        "record": "sim/clock-path/records/20261228T031448Z-l1/rows.json",
         "field": "rows.T-17.verdict",
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners x 5 (kr_l1, kc_l1) L1 RC points (225 units)",
         "scope": "TC",
         "basis": "simulated, per-row verdict for T-17 on TC L1 on-die RC loopback (CLK and CLKB at TX pad, DR-0034 pad)",
-        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261228T031448Z-l1): DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp), digit for digit the 20261212T232548Z-l1 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 607.7..1210.8 ps -> 539.4..623.7 ps and t02_df_cf -227.9..377.8 ps -> 364.3..446.6 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
       },
       {
-        "record": "sim/clock-path/records/20261212T232548Z-l1/rows.json",
+        "record": "sim/clock-path/records/20261228T031448Z-l1/rows.json",
         "field": "rows.T-17.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners x 5 (kr_l1, kc_l1) L1 RC points (225 units)",
         "scope": "TC",
         "basis": "simulated, failing T-17 corner-measurements of 1350 on TC L1 on-die RC loopback",
-        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261228T031448Z-l1): DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp), digit for digit the 20261212T232548Z-l1 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 607.7..1210.8 ps -> 539.4..623.7 ps and t02_df_cf -227.9..377.8 ps -> 364.3..446.6 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
       },
       {
-        "record": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+        "record": "sim/clock-path/records/20261228T031448Z-l1/report.json.gz",
         "field": "measurements[name=t17_dcd_c].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "mos_sf/1.080V/-40C, kc_l1=0.8 / kr_l1=1.2 (L1 on-die RC loopback)",
         "scope": "TC",
         "basis": "simulated TC L1 binding margin on CLK (t17_dcd_c) to +-3 % DDR limit, ratio",
-        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261228T031448Z-l1): DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp), digit for digit the 20261212T232548Z-l1 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 607.7..1210.8 ps -> 539.4..623.7 ps and t02_df_cf -227.9..377.8 ps -> 364.3..446.6 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
       },
       {
-        "record": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+        "record": "sim/clock-path/records/20261228T031448Z-l1/report.json.gz",
         "field": "measurements[name=t17_dcd_cb].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "mos_sf/1.080V/-40C, kc_l1=0.8 / kr_l1=1.2 (L1 on-die RC loopback)",
         "scope": "TC",
         "basis": "simulated TC L1 binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit, ratio",
-        "note": "Simulated, not measured; pre-layout. TC L1 record (20261212T232548Z-l1): DR-0034 pad (415582ef), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20261228T031448Z-l1): DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp), digit for digit the 20261212T232548Z-l1 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 607.7..1210.8 ps -> 539.4..623.7 ps and t02_df_cf -227.9..377.8 ps -> 364.3..446.6 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
       },
       {
-        "record": "sim/clock-path/records/20261212T232407Z-l2/rows.json",
+        "record": "sim/clock-path/records/20261228T015247Z-l2/rows.json",
         "field": "rows.T-17.verdict",
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners (L2 wire-bond loopback)",
         "scope": "TC",
         "basis": "simulated, per-row verdict for T-17 on TC L2 wire-bond loopback (reported separately; CLK and CLKB at TX pad, DR-0034 pad)",
-        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261228T015247Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp), digit for digit the 20261212T232407Z-l2 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 618.4..1184.8 ps -> 534.3..643.0 ps and t02_df_cf -175.1..369.7 ps -> 344.6..453.9 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. L2 uses assumed package parasitics; the TC gap stands."
       },
       {
-        "record": "sim/clock-path/records/20261212T232407Z-l2/rows.json",
+        "record": "sim/clock-path/records/20261228T015247Z-l2/rows.json",
         "field": "rows.T-17.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners (L2 wire-bond loopback)",
         "scope": "TC",
         "basis": "simulated, failing T-17 corner-measurements of 270 on TC L2 wire-bond loopback (reported separately)",
-        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261228T015247Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp), digit for digit the 20261212T232407Z-l2 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 618.4..1184.8 ps -> 534.3..643.0 ps and t02_df_cf -175.1..369.7 ps -> 344.6..453.9 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. L2 uses assumed package parasitics; the TC gap stands."
       },
       {
-        "record": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+        "record": "sim/clock-path/records/20261228T015247Z-l2/report.json.gz",
         "field": "measurements[name=t17_dcd_c].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "mos_sf/1.200V/125C (L2 wire-bond loopback)",
         "scope": "TC",
         "basis": "simulated TC L2 binding margin on CLK (t17_dcd_c) to +-3 % DDR limit (reported separately), ratio",
-        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261228T015247Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp), digit for digit the 20261212T232407Z-l2 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 618.4..1184.8 ps -> 534.3..643.0 ps and t02_df_cf -175.1..369.7 ps -> 344.6..453.9 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. L2 uses assumed package parasitics; the TC gap stands."
       },
       {
-        "record": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+        "record": "sim/clock-path/records/20261228T015247Z-l2/report.json.gz",
         "field": "measurements[name=t17_dcd_cb].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "mos_sf/1.200V/125C (L2 wire-bond loopback)",
         "scope": "TC",
         "basis": "simulated TC L2 binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit (reported separately), ratio",
-        "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20261228T015247Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp), digit for digit the 20261212T232407Z-l2 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 618.4..1184.8 ps -> 534.3..643.0 ps and t02_df_cf -175.1..369.7 ps -> 344.6..453.9 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. L2 uses assumed package parasitics; the TC gap stands."
       },
       {
         "record": "layout/pex/records/20261227T232055Z/clock_path.pex.report.json",
@@ -1191,24 +1191,24 @@
         "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad nominal CH record 20261205T112338Z-ch. CH only (declared channel model CH-3MM-RC). Binding corner mos_ss/mixed/125C, t18_eye_height_ok_v = 0.480 V."
       },
       {
-        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/rows.json",
         "field": "rows.T-18.verdict",
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-18 (far-end RX eye width and height over PRBS-7) on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 1845/1845 checks passing. CH only. Binding corner mos_ss/1.08 V/125 C, t18_eye_height_ok_v = 0.539 V against >= 0.09 V (448.95 mV margin). The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 7380 T-18 checks (0.538 V worst at mos_ss/1.08 V/125 C, kr 1.2 / kc 1.2)."
+        "note": "Simulated, not measured; pre-layout. DR-0042 cell (#591: aib_rx_data b73d51e4 with the balanced PMOS pair; DR-0034 pad 415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 1845/1845 checks passing. CH only. Binding corner mos_ss/1.08 V/125 C, t18_eye_height_ok_v = 0.539 V against >= 0.09 V (448.95 mV margin), as on the receiver before the pair (20261205T112338Z-ch); at least 11 candidate 0.40 UI windows open at every corner. The 180-corner +-20 % R/C spread run on the receiver before the pair (sim/channel-eye/records/20261205T111232Z-ch-spread/) passes all 7380 T-18 checks (0.538 V worst at mos_ss/1.08 V/125 C, kr 1.2 / kc 1.2); its re-run on the DR-0042 cell is still open under #591."
       },
       {
-        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/rows.json",
         "field": "rows.T-18.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-18 corner-measurements of 1845 on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 1845/1845 checks passing. CH only. Binding corner mos_ss/1.08 V/125 C, t18_eye_height_ok_v = 0.539 V against >= 0.09 V (448.95 mV margin). The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 7380 T-18 checks (0.538 V worst at mos_ss/1.08 V/125 C, kr 1.2 / kc 1.2)."
+        "note": "Simulated, not measured; pre-layout. DR-0042 cell (#591: aib_rx_data b73d51e4 with the balanced PMOS pair; DR-0034 pad 415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 1845/1845 checks passing. CH only. Binding corner mos_ss/1.08 V/125 C, t18_eye_height_ok_v = 0.539 V against >= 0.09 V (448.95 mV margin), as on the receiver before the pair (20261205T112338Z-ch); at least 11 candidate 0.40 UI windows open at every corner. The 180-corner +-20 % R/C spread run on the receiver before the pair (sim/channel-eye/records/20261205T111232Z-ch-spread/) passes all 7380 T-18 checks (0.538 V worst at mos_ss/1.08 V/125 C, kr 1.2 / kc 1.2); its re-run on the DR-0042 cell is still open under #591."
       },
       {
         "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
@@ -1301,7 +1301,7 @@
     ],
     "T-24": [
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=cap_0.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1311,7 +1311,7 @@
         "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=cap_5.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1321,7 +1321,7 @@
         "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=cap_10.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1353,24 +1353,24 @@
         "note": "Historical simulation of the 4.5 um dpantenna primary pad diode (netlist 4de31ffa). Superseded by the DR-0034 pad nominal CH record 20261205T112338Z-ch. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only (declared channel model CH-3MM-RC). Binding corner mos_ff/mixed/125C, t26_energy_per_bit_simulated_j = 0.634 pJ/bit."
       },
       {
-        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/rows.json",
         "field": "rows.T-26.verdict",
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, per-row verdict for T-26 (integrated supply energy per delivered bit over PRBS-7) on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only. Headline at mos_tt/1.20 V/27 C is 0.525 pJ/bit; worst-case binding corner is mos_ff/1.32 V/125 C, t26_energy_per_bit_simulated_j = 0.707 pJ/bit against <= 1 pJ/bit. The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 720 T-26 checks (0.769 pJ/bit simulated worst at mos_ff/1.32 V/125 C, kr 1.2 / kc 1.2)."
+        "note": "Simulated, not measured; pre-layout. DR-0042 cell (#591: aib_rx_data b73d51e4 with the balanced PMOS pair; DR-0034 pad 415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only. Headline at mos_tt/1.20 V/27 C is 0.523 pJ/bit (0.525 on the receiver before the pair); worst-case binding corner is mos_ff/1.32 V/125 C, t26_energy_per_bit_simulated_j = 0.699 pJ/bit against <= 1 pJ/bit (0.707 before the pair, 20261205T112338Z-ch). The 180-corner +-20 % R/C spread run on the receiver before the pair (sim/channel-eye/records/20261205T111232Z-ch-spread/) passes all 720 T-26 checks (0.769 pJ/bit simulated worst at mos_ff/1.32 V/125 C, kr 1.2 / kc 1.2); its re-run on the DR-0042 cell is still open under #591."
       },
       {
-        "record": "sim/channel-eye/records/20261205T112338Z-ch/rows.json",
+        "record": "sim/channel-eye/records/20261228T022948Z-ch/rows.json",
         "field": "rows.T-26.fail",
         "op": "==",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "CH",
         "basis": "simulated, failing T-26 corner-measurements of 180 on the DR-0034 pad",
-        "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only. Headline at mos_tt/1.20 V/27 C is 0.525 pJ/bit; worst-case binding corner is mos_ff/1.32 V/125 C, t26_energy_per_bit_simulated_j = 0.707 pJ/bit against <= 1 pJ/bit. The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 720 T-26 checks (0.769 pJ/bit simulated worst at mos_ff/1.32 V/125 C, kr 1.2 / kc 1.2)."
+        "note": "Simulated, not measured; pre-layout. DR-0042 cell (#591: aib_rx_data b73d51e4 with the balanced PMOS pair; DR-0034 pad 415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only. Headline at mos_tt/1.20 V/27 C is 0.523 pJ/bit (0.525 on the receiver before the pair); worst-case binding corner is mos_ff/1.32 V/125 C, t26_energy_per_bit_simulated_j = 0.699 pJ/bit against <= 1 pJ/bit (0.707 before the pair, 20261205T112338Z-ch). The 180-corner +-20 % R/C spread run on the receiver before the pair (sim/channel-eye/records/20261205T111232Z-ch-spread/) passes all 720 T-26 checks (0.769 pJ/bit simulated worst at mos_ff/1.32 V/125 C, kr 1.2 / kc 1.2); its re-run on the DR-0042 cell is still open under #591."
       },
       {
         "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
@@ -1407,54 +1407,54 @@
     ],
     "T-28": [
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=pu_on.t28_rpu_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, weak pull-up equivalent resistance at VDDIO/2, margin to the 10-20 kohm band, ohm",
-        "note": "Pull-strength leg. T-28's tristate and pull *control* is the RTL leg, not this record. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=pd_on.t28_rpd_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, weak pull-down equivalent resistance at VDDIO/2, margin to the 10-20 kohm band, ohm",
-        "note": "Pull-strength leg. T-28's tristate and pull *control* is the RTL leg, not this record. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=lk_0.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, tristate leakage at the pin with the weak pulls off, pad at 0 V, margin to the 1 uA limit, A",
-        "note": "Tristate-leakage leg, shared with T-07 (the record measures one quantity for both rows). The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=lk_5.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, tristate leakage at the pin with the weak pulls off, pad at VDDIO/2, margin to the 1 uA limit, A",
-        "note": "Tristate-leakage leg, shared with T-07 (the record measures one quantity for both rows). The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261205T073331Z/report.json",
+        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
         "field": "measurements[name=lk_10.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, tristate leakage at the pin with the weak pulls off, pad at VDDIO, margin to the 1 uA limit, A",
-        "note": "Tristate-leakage leg, shared with T-07 (the record measures one quantity for both rows). The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX."
+        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
       }
     ],
     "T-29": [

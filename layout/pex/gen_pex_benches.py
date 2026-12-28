@@ -965,6 +965,12 @@ def link_request(name: str) -> dict:
     r["netlist"] = f"tb_link_{name}.cir"
     if spec["timeout_s"] is not None:
         r["options"] = dict(r["options"], timeout_s=spec["timeout_s"])
+    # Key position follows the committed request, which records/20261227T232055Z pins by
+    # sha256: the clock-path builder has always carried a `batch` block (updated in place),
+    # while the channel-eye builder gained one in #591, after that record pinned this
+    # request with the block last, so there it is re-appended rather than moved.
+    if name == "channel_eye":
+        r.pop("batch", None)
     r["batch"] = {"capacity_wait_s": dc.CAPACITY_WAIT_S,
                   "max_concurrent_jobs": LINK_MAX_CONCURRENT_JOBS}
     return r

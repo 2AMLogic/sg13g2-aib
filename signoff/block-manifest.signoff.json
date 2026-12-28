@@ -27,103 +27,103 @@
       "yield": null,
       "sources": [
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_dout_edges_a"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_dout_edges_b"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph00"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph01"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph02"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph03"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph04"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph05"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph06"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph07"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph08"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph09"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph10"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph11"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph12"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph13"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph14"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph15"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph16"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph17"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph18"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_err_ph19"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_errors"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_open_phases"
         },
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_samples_compared"
         },
         {
@@ -229,7 +229,7 @@
       ],
       "limit_disagreement": [
         {
-          "file": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t01_bit_errors",
           "limits": {
             "max": 0
@@ -288,7 +288,7 @@
       "id": "T-09",
       "item": 5,
       "state": "gap",
-      "gap": "CH passes on the DR-0034 pad at all 45 nominal corners (20261206T084233Z-ch with t09_longest_* = 0 s and 20261205T112338Z-ch with 0 s dwell; worst peak 0.019 x VOS vs 0.25) and all 180 declared-load spread corners (20261205T111232Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench.",
+      "gap": "CH passes on the DR-0042 cell at all 45 nominal corners (20261228T022948Z-ch, the #591 re-run, with t09_longest_* = 0 s and worst peak 0.015 x VOS vs 0.25; 20261206T084233Z-ch and 20261205T112338Z-ch before the DR-0042 pair read the same) and all 180 declared-load spread corners (20261205T111232Z-ch-spread, on the receiver before the pair; worst peak 0.021 x VOS, 0 s dwell; its #591 re-run is open). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -376,19 +376,19 @@
       "yield": null,
       "sources": [
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t15_ar_bf_long"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t15_ar_bf_short"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t15_af_br_long"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t15_af_br_short"
         }
       ],
@@ -452,7 +452,7 @@
       "id": "T-17",
       "item": 5,
       "state": "gap",
-      "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z; worst -0.414% on CLK at mos_sf/1.08V/-40C, +2.586 pp margin). TC simulation on the DR-0034 pad also passes \u00b13% at all 225 L1 on-die RC corners (20261212T232548Z-l1; nominal and independent \u00b120% kr_l1/kc_l1, l_mm=0, cfar=0; worst -0.526% on CLK at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2, +2.474 pp margin) and all 45 L2 wire-bond corners reported separately under declared 4 nH / 0.5 pF-per-pin package assumptions (20261212T232407Z-l2; worst +2.157% on CLK at mos_sf/1.200V/125C, +0.843 pp margin, 0 exceedances). Kept open as a gap because L1 physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), planned L1 indirect silicon observation through DDR shmoo asymmetry is unverified (RX/datapath asymmetry adds to TX-pad DCD), and L2 uses declared placeholder package assumptions rather than shuttle package data.",
+      "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0042 cell at all 45 corners (20261228T023238Z, the #591 re-run; worst -0.414% on CLK at mos_sf/1.08V/-40C, +2.586 pp margin, digit for digit 20261205T101615Z on the receiver before the pair: the clock path does not contain the data receiver). TC simulation also passes \u00b13% at all 225 L1 on-die RC corners (20261228T031448Z-l1, the #591 re-run; nominal and independent \u00b120% kr_l1/kc_l1, l_mm=0, cfar=0; worst -0.526% on CLK at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2, +2.474 pp margin) and all 45 L2 wire-bond corners reported separately under declared 4 nH / 0.5 pF-per-pin package assumptions (20261228T015247Z-l2, the #591 re-run; worst +2.157% on CLK at mos_sf/1.200V/125C, +0.843 pp margin, 0 exceedances). Kept open as a gap because L1 physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), planned L1 indirect silicon observation through DDR shmoo asymmetry is unverified (RX/datapath asymmetry adds to TX-pad DCD), and L2 uses declared placeholder package assumptions rather than shuttle package data.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -472,181 +472,181 @@
       "unit": "V",
       "worst": {
         "corner_id": "mos_ss/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080_vdd_crx=1.080_vdd_ctx=1.080V/125C",
-        "value": 0.5389535,
-        "margin": 0.4489535,
-        "relative_margin": 4.988372222222223
+        "value": 0.5389558,
+        "margin": 0.4489558,
+        "relative_margin": 4.988397777777778
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_00"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_01"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_02"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_03"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_04"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_05"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_06"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_07"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_08"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_09"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_10"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_11"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_12"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_13"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_14"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_15"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_16"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_17"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_18"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_win_19"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_01"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_02"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_03"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_04"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_05"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_06"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_07"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_08"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_09"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_10"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_11"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_12"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_13"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_14"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_15"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_16"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_17"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_mx_18"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "eye_h_best_v"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t18_eye_windows_open"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t18_eye_height_ok_v"
         }
       ],
       "limit_disagreement": [
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t18_eye_windows_open",
           "limits": {
             "min": 1
@@ -685,7 +685,7 @@
       "id": "T-24",
       "item": 5,
       "state": "gap",
-      "gap": "Only the data RX schematic was swept (86.57 fF worst case with the DR-0034 secondary clamp, sim/dc-static/records/20261205T073331Z). The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is about 109 fF.",
+      "gap": "Only the data RX schematic was swept (87.54 fF worst case at full bias on the DR-0042 receiver with the DR-0034 secondary clamp, sim/dc-static/records/20261228T013832Z, the #591 re-run; 86.57 fF before the pair in 20261205T073331Z). The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is about 109 fF.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -890,27 +890,27 @@
       "unit": "J",
       "worst": {
         "corner_id": "mos_ff/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/125C",
-        "value": 7.071e-13,
-        "margin": 2.929e-13,
-        "relative_margin": 0.2929
+        "value": 6.99087e-13,
+        "margin": 3.00913e-13,
+        "relative_margin": 0.300913
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "t26_energy_per_bit_simulated_j"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "e_lane_a_tx_j"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "e_lane_a_rx_j"
         },
         {
-          "file": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "measurement": "e_clock_lane_j"
         }
       ],
@@ -1728,7 +1728,7 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "sim/dc-static/records/20261205T073331Z/report.json",
+          "citation": "sim/dc-static/records/20261228T013832Z/report.json.gz",
           "rows": [
             "T-06",
             "T-07",
@@ -1739,7 +1739,7 @@
           "status": "met",
           "reason": null,
           "content_hash": "sha256:562f94c06f733d7879c45e1bf8bd3530e69f4d5cf1857a86cdbe34ed61e05548",
-          "input_verified": false
+          "input_verified": true
         },
         {
           "citation": "sim/channel-model/records/20261121T000100Z/report.json",
@@ -1762,7 +1762,7 @@
           "input_verified": true
         },
         {
-          "citation": "sim/channel-eye/records/20261205T112338Z-ch/report.json",
+          "citation": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "rows": [
             "T-15",
             "T-18",
@@ -1771,7 +1771,7 @@
           "status": "met",
           "reason": null,
           "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
-          "input_verified": false
+          "input_verified": true
         },
         {
           "citation": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
@@ -1784,35 +1784,35 @@
           "input_verified": false
         },
         {
-          "citation": "sim/clock-path/records/20261205T101615Z/report.json",
+          "citation": "sim/clock-path/records/20261228T023238Z/report.json.gz",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1",
-          "input_verified": false
+          "input_verified": true
         },
         {
-          "citation": "sim/clock-path/records/20261212T232548Z-l1/report.json.gz",
+          "citation": "sim/clock-path/records/20261228T031448Z-l1/report.json.gz",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:1f10b645c2803f86958a789523a20bd624bb65e55dd6808d29df21ef5048d886",
-          "input_verified": false
+          "input_verified": true
         },
         {
-          "citation": "sim/clock-path/records/20261212T232407Z-l2/report.json.gz",
+          "citation": "sim/clock-path/records/20261228T015247Z-l2/report.json.gz",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:465a1162d4f8c20bd3af3fcc2577c6a6e48a6ad1731e94ff789a7d3ff1a45c7b",
-          "input_verified": false
+          "input_verified": true
         },
         {
-          "citation": "sim/channel-eye/records/20261212T210051Z-ch/report.json.gz",
+          "citation": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
           "rows": [
             "T-01"
           ],
           "status": "met",
           "reason": null,
           "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
-          "input_verified": false
+          "input_verified": true
         },
         {
           "citation": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
@@ -1831,11 +1831,11 @@
         "declared_gaps": [
           {
             "id": "T-09",
-            "gap": "CH passes on the DR-0034 pad at all 45 nominal corners (20261206T084233Z-ch with t09_longest_* = 0 s and 20261205T112338Z-ch with 0 s dwell; worst peak 0.019 x VOS vs 0.25) and all 180 declared-load spread corners (20261205T111232Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
+            "gap": "CH passes on the DR-0042 cell at all 45 nominal corners (20261228T022948Z-ch, the #591 re-run, with t09_longest_* = 0 s and worst peak 0.015 x VOS vs 0.25; 20261206T084233Z-ch and 20261205T112338Z-ch before the DR-0042 pair read the same) and all 180 declared-load spread corners (20261205T111232Z-ch-spread, on the receiver before the pair; worst peak 0.021 x VOS, 0 s dwell; its #591 re-run is open). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
           },
           {
             "id": "T-17",
-            "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0034 pad at all 45 corners (20261205T101615Z; worst -0.414% on CLK at mos_sf/1.08V/-40C, +2.586 pp margin). TC simulation on the DR-0034 pad also passes \u00b13% at all 225 L1 on-die RC corners (20261212T232548Z-l1; nominal and independent \u00b120% kr_l1/kc_l1, l_mm=0, cfar=0; worst -0.526% on CLK at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2, +2.474 pp margin) and all 45 L2 wire-bond corners reported separately under declared 4 nH / 0.5 pF-per-pin package assumptions (20261212T232407Z-l2; worst +2.157% on CLK at mos_sf/1.200V/125C, +0.843 pp margin, 0 exceedances). Kept open as a gap because L1 physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), planned L1 indirect silicon observation through DDR shmoo asymmetry is unverified (RX/datapath asymmetry adds to TX-pad DCD), and L2 uses declared placeholder package assumptions rather than shuttle package data."
+            "gap": "CH passes the \u00b13% DDR duty-cycle distortion limit on the DR-0042 cell at all 45 corners (20261228T023238Z, the #591 re-run; worst -0.414% on CLK at mos_sf/1.08V/-40C, +2.586 pp margin, digit for digit 20261205T101615Z on the receiver before the pair: the clock path does not contain the data receiver). TC simulation also passes \u00b13% at all 225 L1 on-die RC corners (20261228T031448Z-l1, the #591 re-run; nominal and independent \u00b120% kr_l1/kc_l1, l_mm=0, cfar=0; worst -0.526% on CLK at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2, +2.474 pp margin) and all 45 L2 wire-bond corners reported separately under declared 4 nH / 0.5 pF-per-pin package assumptions (20261228T015247Z-l2, the #591 re-run; worst +2.157% on CLK at mos_sf/1.200V/125C, +0.843 pp margin, 0 exceedances). Kept open as a gap because L1 physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), planned L1 indirect silicon observation through DDR shmoo asymmetry is unverified (RX/datapath asymmetry adds to TX-pad DCD), and L2 uses declared placeholder package assumptions rather than shuttle package data."
           },
           {
             "id": "T-20",
@@ -1847,7 +1847,7 @@
           },
           {
             "id": "T-24",
-            "gap": "Only the data RX schematic was swept (86.57 fF worst case with the DR-0034 secondary clamp, sim/dc-static/records/20261205T073331Z). The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is about 109 fF."
+            "gap": "Only the data RX schematic was swept (87.54 fF worst case at full bias on the DR-0042 receiver with the DR-0034 secondary clamp, sim/dc-static/records/20261228T013832Z, the #591 re-run; 86.57 fF before the pair in 20261205T073331Z). The clock RX pins need their own bias and PVT sweep against 100 fF. Total pin capacitance also needs the extracted landing and routing; DR-0031's first-order sum with the landing alone is about 109 fF."
           },
           {
             "id": "T-29",
@@ -2382,7 +2382,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:19c9dbc55a782e3095793ff75e9776df04fea5f1ec180affbb249c8e54f739f0",
+          "content_hash": "sha256:a594c8a9d6795c893dae10484494aabca126f45b9c28327de1c90f09c83d57ca",
           "input_verified": true,
           "exit_status": 0
         },
@@ -2407,7 +2407,7 @@
           "command": null,
           "kind": "generic",
           "check_status": "fail",
-          "content_hash": "sha256:19c9dbc55a782e3095793ff75e9776df04fea5f1ec180affbb249c8e54f739f0",
+          "content_hash": "sha256:a594c8a9d6795c893dae10484494aabca126f45b9c28327de1c90f09c83d57ca",
           "input_verified": true,
           "exit_status": 0
         },

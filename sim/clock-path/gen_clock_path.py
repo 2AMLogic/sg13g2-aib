@@ -93,7 +93,8 @@ def request():
         "corners": pvt_full.corners(SUPPLIES),
         "analysis": {"kind": "tran", "args": f"2p {NUI}n 0 5p"},
         "measurements": measurements(),
-        "batch": {"capacity_wait_s": 600},
+        "batch": {"capacity_wait_s": 600,
+                  "max_concurrent_jobs": gen_common.FLEET_MAX_CONCURRENT_JOBS},
         # ~6 s of ngspice per corner locally (measured, mos_tt/1.20 V/27 C); the per-unit cost in a
         # fleet job is much higher, so the budget is generous. 3 units x 1100 s fits the 3600 s job ceiling.
         "options": {"osdi_preload": pvt_full.osdi_preload(),

@@ -268,6 +268,9 @@
       "name": "e_clock_lane_j"
     }
   ],
+  "batch": {
+    "max_concurrent_jobs": 6
+  },
   "options": {
     "osdi_preload": [
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",

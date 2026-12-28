@@ -824,6 +824,9 @@
       "name": "t16_df_cf_short"
     }
   ],
+  "batch": {
+    "max_concurrent_jobs": 6
+  },
   "options": {
     "osdi_preload": [
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
@@ -831,7 +834,7 @@
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
     ],
-    "timeout_s": 2400
+    "timeout_s": 400
   },
   "stimulus": {
     "signals": [

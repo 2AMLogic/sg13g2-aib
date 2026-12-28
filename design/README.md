@@ -78,9 +78,11 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
   ruling q210). `XDp2`, the secondary clamp at PADI, is the same PDK pad diode (was the
   2u x 2u `dpantenna`), adopted by DR-0034 (issue #196, operator ruling q314). The T-24 total
   pin-load target is 100 fF. The pre-layout data RX (ESD and receiver) measures
-  62.23 / 69.95 / 86.57 fF worst case at 0 / half / full VDDIO, binding at full bias, FF,
-  1.08 V, 125 °C (`sim/dc-static/records/20261205T073331Z/`): inside the 100 fF target across
-  PVT-FULL as the schematic estimate, 20.3 / 23.5 / 30.8 fF of it the secondary clamp. On the
+  64.57 / 72.60 / 87.54 fF worst case at 0 / half / full VDDIO, binding at full bias, FF,
+  1.08 V, 125 °C (`sim/dc-static/records/20261228T013832Z/`, the DR-0042 receiver; 62.23 /
+  69.95 / 86.57 fF before the pair, `20261205T073331Z/`): inside the 100 fF target across
+  PVT-FULL as the schematic estimate, 20.3 / 23.5 / 30.8 fF of it the secondary clamp and
+  2.34 / 2.65 / 0.97 fF the pair. On the
   same pad, the positive 0.5 A T-25 pulse takes PADI to 2.338 V powered and 1.138 V unpowered
   against 3.5 V, with 23.4 mA in `XDp2` (`sim/esd-transient/records/20261205T073253Z/`);
   it took 6.346 V and 5.146 V on the antenna diode. Across the four channel R/C pairs,
