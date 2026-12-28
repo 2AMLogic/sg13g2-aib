@@ -1,17 +1,28 @@
 # DR-0041: T-01 post-layout failure at mos_ss/1.080V/-40C and the receiver mirror load
 
 **Status**: proposed, for ratification by the merge of the pull request that carries it
-(DR-0001; the disposition of issue #577). The builder does not ratify it.
-**Numbering**: DR-0041. Checked against `origin/main` @ `8719d61` (latest record `0039`, merged)
-and the open pull requests: #590 holds `0040` and #527 edits `0031`, so `0040` is taken and
-`0041` is free. Evidence written under this number keeps it if the record is renumbered
-(DR-0031's rule).
+(DR-0001; the disposition of issue #577). The builder does not ratify it. It is a **historical
+diagnosis, answered by [DR-0042](0042-t01-receiver-change.md)**: DR-0042 was adopted first, and
+the failure recorded here does not carry to the redrawn stream ("Outcome" below).
+**Numbering**: DR-0041. DR-0040 and DR-0042 are merged; DR-0042 cites this record by number.
 **Rows**: T-01 (`SIM`, item 5; its post-layout leg under item 7). **Amends**: nothing. No Target,
-Fallback or Stretch cell moves, no limit is relaxed and no recorded result changes:
-`7.analog` stays `unmet` / `check_failed` on `layout/pex/records/20261213T064802Z/`, and the
-32 bit errors that record shows stand. **Relates to**: DR-0031 (the archived campaign predates its
-redraw), DR-0033 (T-01's grade), #398 (the supply-referenced receiver), #577 (the failure),
-#591 (the receiver change this record routes).
+Fallback or Stretch cell moves, no limit is relaxed and no recorded result changes: the 32 bit
+errors in `layout/pex/records/20261213T064802Z/` stand as the result for that stream.
+**Relates to**: DR-0031 (the diagnosed campaign predates its redraw), DR-0033 (T-01's grade),
+DR-0042 (the receiver change), #398 (the supply-referenced receiver), #577 (the failure), #591.
+
+## Outcome
+
+- DR-0042 adds a balanced PMOS pair to `aib_rx_data`, qualified against the capacitances
+  diagnosed here.
+- The `delta links` record on the redrawn stream `f9d84ab6…`,
+  `layout/pex/records/20261227T232055Z/`, reads `t01_bit_errors` = 0 at all 45 PVT-FULL corners
+  with both ends extracted, `mos_ss/1.080V/-40C` included. `7.analog` cites that campaign.
+- T-10 passes on the DR-0042 receiver.
+- T-14's pooled gate under `SIM-MC` still fails (`signoff/README.md`, item 6). The extracted
+  bit-error failure is closed; this record does not claim the T-14 evidence named in item 3.
+
+The context, diagnosis and decision below are as of 2026-12-14, before DR-0042.
 
 ## Context
 
@@ -86,9 +97,9 @@ committed request's own measurements. Every case below ran on 2026-12-14 on that
 
 ## Decision
 
-1. **Keep T-01 open.** The receiver extraction reproduces the failure, and its mirror-node
-   capacitances contribute under the recorded substrate model. `7.analog` retains the
-   `unmet` / `check_failed` grade on the cited link campaign.
+1. **Keep T-01 open** on the diagnosed stream. The receiver extraction reproduces the failure, and its mirror-node
+   capacitances contribute under the recorded substrate model. At the time, `7.analog` held the
+   `unmet` / `check_failed` grade on that link campaign.
 2. **Track the receiver change in #591.**
    - The archived GDS predates the DR-0031 redraw (`model_mismatch` on every report).
      The closure campaign needs a redrawn GDS that includes the receiver change.
@@ -100,7 +111,8 @@ committed request's own measurements. Every case below ran on 2026-12-14 on that
    `t01_bit_errors = 0` at all 45 PVT-FULL corners with two added capacitors in the
    pre-layout receiver for #591. Connect **2.76 fF from `d1` to SPICE ground (`0`)** and
    **2.34 fF from `d2` to the same ground**. This 5.10 fF fixture scales the extracted
-   pair (2.706568 and 2.288725 fF, respectively) in proportion and rounds to 0.01 fF.
+   pair (2.706568 and 2.288725 fF, respectively; 4.995 fF together) by 1.021 and rounds to
+   0.01 fF.
    The extracted-link run uses the deck's own capacitor values and substrate return.
    Then repeat `layout/pex/run_pex.sh delta links`
    on the redrawn GDS with both ends extracted. #591 requires zero bit errors at all 45 corners,

@@ -1,0 +1,24 @@
+klt sim: notice: splitting 9 units into 3 batch jobs of at most 3 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-f5c47bd491e6 submitting to s3://<bucket>/jobs/klt-sim-f5c47bd491e6
+klt: batch job klt-sim-2956b8100913 submitting to s3://<bucket>/jobs/klt-sim-2956b8100913
+klt sim: batch job klt-sim-f5c47bd491e6: submitted
+klt sim: shards 0/3 launched, 1 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-2956b8100913: submitted
+klt sim: waiting for capacity: 3 of 3 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 3 of 3 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 3 of 3 shards pending, 3 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-f5c47bd491e6 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-f5c47bd491e6`
+klt sim: batch job klt-sim-f5c47bd491e6 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-f5c47bd491e6: running
+klt sim: batch job klt-sim-f5c47bd491e6 state=running elapsed=32s
+klt sim: batch job klt-sim-2956b8100913 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-2956b8100913`
+klt sim: batch job klt-sim-2956b8100913 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-f5c47bd491e6: done
+klt sim: waiting for capacity: 2 of 3 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-2956b8100913: done
+klt sim: shards 2/3 launched, 1 launching, 0 pending, 2 collected; launch rate 0.3/min, ETA 4m
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 2 collected; launch rate 0.2/min, ETA 0m
+klt sim: batch job klt-sim-f598e74aa871 had been submitted but never launched; launched it
+klt sim: batch job klt-sim-f598e74aa871 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-f598e74aa871: done
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read <home>/GitHub/sg13g2-aib/.loom/worktrees/issue-591/sim/build/pdk (PDK_ROOT environment variable), skipped <home>/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.

@@ -502,6 +502,15 @@ CHANNEL_MODEL = ("spec/channel/channel_rc.cir", "sim/harness/channel_link.inc")
 LINK_UNITS_PER_JOB = 3
 LINK_TIMEOUT_S = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                   // LINK_UNITS_PER_JOB)
+# Shards in flight at once per side of a link leg (klt's batch.max_concurrent_jobs).
+# Unset, the 15 shards of a side all hold a launch reservation against the fleet's
+# shared vCPU budget at one time and draw on ONE capacity_wait_s deadline from the
+# start of the run, so on a contended fleet the later shards are lost_shard before
+# any launch is admitted (2026-12-24, 12-25 and 12-27, layout/pex/README.md). Under a
+# cap below the shard count each shard's wait starts with its own launch, so a shard
+# waits out the whole capacity_wait_s whatever came before it, and the leg holds at
+# most this many reservations. sim/mc/gen_mc.py states the same field for T-16.
+LINK_MAX_CONCURRENT_JOBS = 6
 LINKS = {
     "channel_eye": {
         "family": "channel-eye",
@@ -877,7 +886,11 @@ def column_request() -> dict:
             # gmin stepping failed" and recovers, and grading that nonconvergence would
             # mark a corner inconclusive whose crossings are all present.
             "options": {"osdi_preload": pvt_full.osdi_preload(), "timeout_s": LINK_TIMEOUT_S},
-            "batch": {"capacity_wait_s": dc.CAPACITY_WAIT_S}}
+            # Paced like the family link legs (LINK_MAX_CONCURRENT_JOBS): unpaced, the
+            # 2026-12-28 05:38Z submit launched 12 of 15 extracted shards and lost the
+            # 13th's single 600 s wait to batch_no_capacity (#591).
+            "batch": {"capacity_wait_s": dc.CAPACITY_WAIT_S,
+                      "max_concurrent_jobs": LINK_MAX_CONCURRENT_JOBS}}
 
 
 def _channel_param(bench: str) -> str:
@@ -947,14 +960,23 @@ def link_request(name: str) -> dict:
     Everything but `netlist` comes from the family builder: corner grid,
     analysis, measurement names, limits and T-01's reference stimulus, so a
     change under sim/ is a --check failure here. Only the CH request's
-    `timeout_s` is replaced, for the fleet packing rule LINK_TIMEOUT_S quotes.
+    `timeout_s` is replaced, for the fleet packing rule LINK_TIMEOUT_S quotes,
+    and the `batch` block states the capacity wait and the shard pacing
+    (LINK_MAX_CONCURRENT_JOBS).
     """
     spec = LINKS[name]
     r = spec["builder"]()
     r["netlist"] = f"tb_link_{name}.cir"
     if spec["timeout_s"] is not None:
         r["options"] = dict(r["options"], timeout_s=spec["timeout_s"])
-    r["batch"] = {"capacity_wait_s": dc.CAPACITY_WAIT_S}
+    # Key position follows the committed request, which records/20261227T232055Z pins by
+    # sha256: the clock-path builder has always carried a `batch` block (updated in place),
+    # while the channel-eye builder gained one in #591, after that record pinned this
+    # request with the block last, so there it is re-appended rather than moved.
+    if name == "channel_eye":
+        r.pop("batch", None)
+    r["batch"] = {"capacity_wait_s": dc.CAPACITY_WAIT_S,
+                  "max_concurrent_jobs": LINK_MAX_CONCURRENT_JOBS}
     return r
 
 

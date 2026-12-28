@@ -1,0 +1,195 @@
+{
+  "record": "mc-t19",
+  "utc_stamp": "20261228T041846Z",
+  "kind": "simulated, pre-layout",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "row": "T-19",
+  "claim_scope": "BOTH (receiver + capture flop; no channel model)",
+  "design_commit": "feature/issue-591 at ed60bde (the DR-0042 receiver, PR #646: design/aib_rx_data.spice is the #398 supply-referenced stage with the balanced PMOS pair from VDDIO that DR-0042 adopted for the extracted T-01 failure; sha256 b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9)",
+  "bench": "tb_t19.cir: design/aib_rx_data.spice as drawn driving D of sg13g2_dfrbpq_1 (PDK stdcell, vendored verbatim, same cell design/synth maps the RX capture register to). One transient sweeps the data edge across the clock edge in 10 ps steps, first rising data (setup), then falling data (hold); the sweep window is -400..+100 ps, as the committed bench, which contains the capture boundary at every corner on this cell",
+  "aperture_definition": "aperture = setup + hold at the D-pin 50 % crossing, per draw, one posedge flop instance; one-sided 150 ps limit, target_sigma 7",
+  "resolution": "setup and hold are quantised to the 10 ps sweep step (about 4.1 ps rms on the aperture)",
+  "requests": {
+    "nominal": "request_t19.json",
+    "negative_control": "request_t19_ctl.json"
+  },
+  "reports": {
+    "nominal": "report.json.gz",
+    "negative_control": "report_ctl.json.gz"
+  },
+  "yield_report": "yield.json",
+  "sample_set": "samples.json",
+  "monte_carlo": {
+    "vary": "mismatch",
+    "corners": 45,
+    "samples_per_corner": 20,
+    "seed": 4430,
+    "samples": 900,
+    "negative_control_seed": 4431,
+    "negative_control_samples": 900,
+    "negative_control_defect": "the flop clock edge ramps over 1500 ps instead of 100 ps (capture_window tb_t19_ctl.cir), degrading the aperture itself"
+  },
+  "sample_size": {
+    "required_n": 183,
+    "verdict": "sufficient",
+    "confidence": 0.95,
+    "target_ci_halfwidth": 0.01,
+    "observed_ci_halfwidth": 0.0020451832587852214,
+    "method": "clopper-pearson-zero-failures",
+    "basis": "re-run at the 2026-11-23 record's counts and seeds (20 per corner, 900 total) on the DR-0042 cell; a passing zero-failure run at these counts reads sufficient"
+  },
+  "netlist_sha256": "ef89bb4e5b31432dc6917c8476ee78d30c6db38ce25aaa7784ca43750121ab35",
+  "limits": {
+    "t19_aperture_ps": {
+      "max": 150.0,
+      "target_sigma": 7.0
+    }
+  },
+  "result": {
+    "status": "pass",
+    "unit": "ps",
+    "n": 900,
+    "errored": 0,
+    "failed_unmeasurable": 0,
+    "censored": 0,
+    "mean": 24.439512155555548,
+    "sigma": 11.806394804838108,
+    "min": -2.1006,
+    "max": 66.1089,
+    "draws_over_limit": 0,
+    "draws_total": 900,
+    "sigma_to_spec": 10.634955879418108,
+    "sigma_to_spec_lower_bound": 10.139059393775472,
+    "cpk": 3.5449852931393693,
+    "normality": {
+      "test": "anderson-darling",
+      "statistic": 5.20981357952129,
+      "critical_value": 0.787,
+      "significance": 0.05,
+      "verdict": "rejected"
+    },
+    "sample_size_verdict": "sufficient",
+    "required_n": 183
+  },
+  "negative_control": {
+    "status": "detected",
+    "degradation_detected": true,
+    "yield_estimate": 0.9711111111111111,
+    "nominal_empirical_estimate": 1.0,
+    "n": 900,
+    "draws_in_limit": 874
+  },
+  "klt_exit_code": {
+    "nominal": 0,
+    "negative_control": 3
+  },
+  "fleet": {
+    "klt_version": "0.10.0",
+    "flags": "--backend batch --max-units-per-job 58; the requests' own capacity_wait_s and max_concurrent_jobs",
+    "nominal": {
+      "jobs": [
+        "klt-sim-0662c7374726",
+        "klt-sim-bad5e37c3ac8",
+        "klt-sim-a4e973ebe884",
+        "klt-sim-73c18e88fedd",
+        "klt-sim-e6ee13ec7667",
+        "klt-sim-7946ec7d9565",
+        "klt-sim-aae4934ed11a",
+        "klt-sim-7770a69a471e",
+        "klt-sim-44fbc7e1cfc4",
+        "klt-sim-352afda8d86b",
+        "klt-sim-6ccfde10c231",
+        "klt-sim-0528fbca3ca7",
+        "klt-sim-3ed7af974175",
+        "klt-sim-af5c2b86337f",
+        "klt-sim-c67ad23365bd",
+        "klt-sim-d5c2a461c828"
+      ],
+      "states": [
+        "done"
+      ],
+      "elapsed_s": [
+        63,
+        63,
+        63,
+        64,
+        64,
+        92,
+        56,
+        55,
+        57,
+        116,
+        75,
+        56,
+        57,
+        92,
+        56,
+        55
+      ],
+      "runner_compatibility": "match"
+    },
+    "negative_control": {
+      "jobs": [
+        "klt-sim-ebb5c76faf33",
+        "klt-sim-45a3ed146026",
+        "klt-sim-ecedb9a7ace9",
+        "klt-sim-80e441ebc4c0",
+        "klt-sim-6a55333edfef",
+        "klt-sim-59e12a8bc776",
+        "klt-sim-a4237494dff3",
+        "klt-sim-b098150a4cbd",
+        "klt-sim-f9866cb24b8b",
+        "klt-sim-11a9ceaa8079",
+        "klt-sim-f413884cfe86",
+        "klt-sim-a84782b1b565",
+        "klt-sim-116eca132ccf",
+        "klt-sim-e966ede6f6f9",
+        "klt-sim-9bed18f2d133",
+        "klt-sim-bf7f8bce3f7d"
+      ],
+      "states": [
+        "done",
+        "failed"
+      ],
+      "elapsed_s": [
+        68,
+        63,
+        62,
+        69,
+        60,
+        57,
+        58,
+        63,
+        57,
+        59,
+        97,
+        57,
+        58,
+        58,
+        57,
+        91
+      ],
+      "runner_compatibility": "match"
+    },
+    "submitted": "2026-12-28T04:18:46Z (nominal), 05:03Z (control); --backend batch --max-units-per-job 58, the requests' own capacity_wait_s 1800 and max_concurrent_jobs 6; every shard launched in one pass each, none lost",
+    "wall_clock": "nominal 04:21Z-05:03Z, control 05:05Z-05:13Z (fleet queue included: the nominal's last two shards waited about 20 min for a launch)"
+  },
+  "per_corner": {
+    "mean_ps_range": [
+      5.753451,
+      50.976659999999995
+    ],
+    "sigma_ps_range": [
+      2.1905661701157366,
+      9.637650845756475
+    ],
+    "widest_means": "sf/1.080V/-40C 51.0 ps, sf/1.080V/125C 49.6 ps, sf/1.080V/27C 47.3 ps, sf/1.200V/125C 40.5 ps, sf/1.200V/-40C 35.5 ps (the low-supply sf corners, as on the pre-adoption inverter cell); tightest fs/1.320V/-40C 5.8 ps",
+    "worst_draw": "66.1 ps at sf/1.080V/-40C; worst mean+3sigma 76.3 ps at the same corner; no draw above 100 ps at any corner",
+    "window_saturation": "none: every capture boundary lies inside the bench window (the 2026-11-23 record left it at ss/1.080V/-40C, setup readback ~-1598 ps)",
+    "negative_readings": "11 of 900 draws read -0.2 to -2.1 ps, all at fs corners (setup ~48-89 ps, hold ~-48 to -90 ps): a near-closed window at the sweep's resolution, the same quantisation the pre-adoption passing record carried (20261112T082047Z-t19: 4 draws, min -3.8 ps); the one-sided 150 ps limit is met either way"
+  },
+  "spot_check": "The 2026-11-23 failure was attributed to the adopted stage's asymmetric output edge -- the slow d1 transition through the half-width restore inverter keeping the D pin moving long after its 50 % crossing, the mechanism the clock-path t02 separations quantify -- and DR-0042's balanced PMOS pair is the change that removes that slow transition (in the 2026-12-28 clock-path re-run, sim/clock-path/records/20261228T023238Z, the slow data fall after a clock rise, t02_cr_df, fell 1200.6 -> 621.3 ps at its max and the t02_df_cf ordering inversion, -213.7 ps, is gone, its minimum now 367.1 ps). T-19 was not a target of DR-0042 and its decision record does not claim it; this record is the measurement that the same change also closed the row, on the same bench, counts and seeds as the failing record. A cell property from ideal 100 ps edges; it holds for CH and TC only as far as the declared edge slew arriving at the RX pad matches (unchanged from the 2026-11-12 record).",
+  "note": "T-19 PASSES on the DR-0042 cell: klt yield pass at the one-sided 150 ps limit / 7 sigma, sigma-to-spec 10.63 (lower confidence bound 10.14 against 7), 0 of 900 draws outside the limit, no corner with a mean over it (widest 51.0 ps at sf/1.080V/-40C), sample-size verdict sufficient (required 183), negative control detected (the 1500 ps clock edge: 26 of 900 control draws over 150 ps, control mean 97.2 ps against the nominal's 24.4 ps, empirical yield 97.1 % against 100 %). Pooled mean 24.4 ps, sigma 11.8 ps, median 23.1 ps, worst draw 66.1 ps; against the 2026-11-23 record on the cell before the pair (mean 39.5 ps, sigma 233.7 ps, sigma-to-spec 0.47, 151 of 900 over, 8 corner means 156-442 ps, window saturation at ss/1.080V/-40C) every figure is inside the budget, and against the pre-adoption inverter-cell record 20261112T082047Z-t19 (mean 27.6 ps, sigma 12.5 ps, worst 68.6 ps) the aperture is just as tight. The distribution is not normal (Anderson-Darling rejected; skewness 0.54, excess kurtosis 0.50), so the empirical yield and the worst draw are the tail used, and klt yield's own caveats stand: the yield is bounded from below (at least 99.59 % at 95 % confidence, N = 900), not stated as 100 %, and the pooled estimate is a worst-case envelope over 45 corner populations. klt exit 0 on the nominal and 3 on the control (the control's own limit failure, expected). 201 corners carry the informational dc_homotopy_recovery diagnostic; none errored, none censored. Supersedes records/20261123T094302Z-t19 for the current cell, which stays committed as append-only evidence; so does the pre-adoption record. The spec row, its limit, the bench, the seeds and the draw counts are unchanged; nothing was tuned. Run by capture_window/run_t19.sh on the batch fleet at 2026-12-28 04:18Z-05:13Z."
+}
