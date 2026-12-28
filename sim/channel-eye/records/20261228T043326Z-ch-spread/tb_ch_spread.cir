@@ -1,0 +1,10 @@
+* CH-3MM-RC, with ch_kr and ch_kc swept by request_ch_spread_1g.json.
+* ch_device_load selects the same RX termination as the nominal channel deck.
+.include ../../spec/channel/channel_rc.cir
+.include ../../design/aib_tx_data.spice
+.include ../../design/aib_rx_data.spice
+.include ../../design/aib_rx_inv.spice
+.include ../../design/aib_pad_esd.spice
+.param ch_kr=1 ch_kc=1 ch_device_load=0
+.include ../harness/channel_link.inc
+.include tb_body.inc

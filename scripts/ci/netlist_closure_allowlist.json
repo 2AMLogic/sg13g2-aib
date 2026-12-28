@@ -2,20 +2,6 @@
   "description": "Known-stale netlist-closure members of cited sim records, each pending the re-run its reason names. Shrink-only: scripts/ci/check_netlist_closure.py fails on an entry that no longer mismatches, so an entry is dropped when its re-run lands, never edited to cover a new mismatch (#405).",
   "entries": [
     {
-      "record": "sim/channel-eye/records/20261205T111232Z-ch-spread/report.json.gz",
-      "member": "design/aib_rx_data.spice",
-      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
-      "added": "2026-12-24",
-      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
-    },
-    {
-      "record": "sim/channel-eye/records/20261212T211433Z-ch-spread/report.json.gz",
-      "member": "design/aib_rx_data.spice",
-      "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",
-      "added": "2026-12-24",
-      "reason": "design/aib_rx_data.spice changed by the DR-0042 receiver adoption (#591) after this record; re-run tracked in #591"
-    },
-    {
       "record": "sim/mc/records/20261123T094302Z-t19/yield.json",
       "member": "design/aib_rx_data.spice",
       "sha256": "7863828c03ab4412c465be9931b6f8172fc90fe572ec64c72c4bb36cc34d6774",

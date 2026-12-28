@@ -1,0 +1,30 @@
+klt sim: batch job klt-sim-eab6a5c4c217: done
+klt sim: batch job klt-sim-eadd475a03ba: done
+klt sim: batch job klt-sim-98ab09950916: done
+klt sim: batch job klt-sim-4f05d49486b1: done
+klt sim: batch job klt-sim-513b1a621987: done
+klt sim: batch job klt-sim-c0722a21ed77: done
+klt sim: batch job klt-sim-f34acddea61f: done
+klt sim: batch job klt-sim-a7ef2f5fec4c: done
+klt sim: batch job klt-sim-5532736d90a3: done
+klt sim: batch job klt-sim-87358ebd9395: done
+klt sim: batch job klt-sim-df99f9d61d11: done
+klt sim: batch job klt-sim-1289936b921e: done
+klt sim: batch job klt-sim-af245881a750: done
+klt sim: batch job klt-sim-f1bdcd5ff2ea: done
+klt sim: batch job klt-sim-476a81c4491b: done
+klt sim: batch job klt-sim-e14e03555519: done
+klt sim: batch job klt-sim-a162c51f228c: done
+klt sim: batch job klt-sim-f28d03c513ae: done
+klt sim: batch job klt-sim-24382ac3d42b: done
+klt sim: batch job klt-sim-95e9d989d1a3: done
+klt sim: batch job klt-sim-9976c14ef46c: done
+klt sim: batch job klt-sim-8476ba8705f7: done
+klt sim: --resume harvested 172 already-completed unit(s) from 22 shard(s) of /home/ubuntu/GitHub/sg13g2-aib/.loom/worktrees/issue-591/sim/.work/ch-spread-591/out/batch-shards.json
+klt: batch job klt-sim-fb75577c90bc submitting to s3://<bucket>/jobs/klt-sim-fb75577c90bc
+klt sim: batch job klt-sim-fb75577c90bc: submitted
+klt sim: batch job klt-sim-fb75577c90bc launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-fb75577c90bc`
+klt sim: batch job klt-sim-fb75577c90bc state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-fb75577c90bc: running
+klt sim: batch job klt-sim-fb75577c90bc state=running elapsed=31s
+klt sim: batch job klt-sim-fb75577c90bc: done
