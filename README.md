@@ -15,9 +15,9 @@ reference. The data-path RTL and its cocotb benches exist, as do the analog I/O
 cells (`design/`) and a structurally checked I/O column stream (`layout/`).
 Per the committed T1 signoff record
 ([`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)),
-16 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
+17 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
 including its 96 pad diodes, on the PDK runset. Analog LVS (`4.analog`) and
-power delivery (`11.analog`) both meet their criteria. Five rows read `unmet`.
+power delivery (`11.analog`) both meet their criteria. Four rows read `unmet`.
 `5.analog` reads `partial_coverage`: no cited row fails, and ten simulation
 records cover twelve of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
 receiver-isolation screen with the conducting secondary clamp. T-16 passes both
@@ -40,8 +40,10 @@ corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C, and by
 2.61 ps and 1.54 ps at the same corners with poly-resistor mismatch beside the
 MOS (#524; `sim/mc/records/20261224T060329Z-t16-rmm/`).
 T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
-`7.analog` reads `nothing_checked`. Four PEX extraction reports bind the
-promoted stream. Its total pad capacitance and 45-corner delta campaign remain
+`7.analog` reads `met` on the shipped stream's 45-corner link campaign
+(`layout/pex/records/20261227T232055Z/`, #591): both ends of each link extracted, T-01 with zero
+bit errors at all 45 corners on the DR-0042 receiver, and T-09, T-15 to T-18 and T-26 passing with
+it. The pin legs' delta campaign and the promoted stream's total pad capacitance remain
 open. T-22 and T-23 meet their geometric limits. The item 8 characterization
 report counts 18 passing rows, five failing rows (T-09 in L2, T-13, T-14,
 T-16 and T-19), and seven unmeasured rows; T-02, T-03 and T-04 pass from RTL,
@@ -123,6 +125,10 @@ R/C pairs of CH-3MM-RC's ±20 % spread, with the declared 100 fF far-end load �
 passing. This historical check counted edges. The December 12 sampled-bit runs
 found a sampling phase with zero bit errors at every [nominal corner](sim/channel-eye/records/20261212T210051Z-ch/rows.json)
 and every [spread corner](sim/channel-eye/records/20261212T211433Z-ch-spread/rows.json).
+Post-layout, with both link ends extracted from the shipped stream on the DR-0042 receiver,
+the [45-corner link campaign](layout/pex/records/20261227T232055Z/record.json) reads zero bit
+errors at every corner (`t01_open_phases` 6 to 14), where the preceding streams read 32 at
+`mos_ss/1.080V/-40C`.
 
 Maturity ladder: spec ratified → I/O cell simulated across PVT → channel
 simulated end to end over the channel model → I/O column DRC-clean →

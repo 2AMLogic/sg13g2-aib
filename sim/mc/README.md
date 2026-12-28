@@ -5,7 +5,7 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 
 | Row | Status | Where |
 |---|---|---|
-| T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
+| T-10 receiver threshold | **recorded, passes** | `records/20261228T002336Z-t10/` (the DR-0042 cell with the balanced PMOS pair, #591; supersedes `20261123T092848Z-t10/`, the #398 adoption on the cell before the pair, which stays as append-only evidence as does the failing `20261108T035315Z-t10/`) |
 | T-13 data-to-data skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window holds at 45 of 45** (#447) | `records/20261210T000625Z-t13/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t13/` stays as append-only evidence) |
 | T-14 data-to-clock skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window misses at 3 of 45** (#447) | `records/20261210T000625Z-t14/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t14/` stays as append-only evidence) |
 | T-15 RX data-to-data skew (CH) | **pair gate passes: MOS mismatch, MOS + poly-resistor mismatch, process MC, four edge combinations** (diode mismatch has no model, #524; DR-0038) | `records/20261208T151641Z-t15/` (200 draws per corner with the per-corner window declared), `records/20261224T014451Z-t15-rmm/` (the same campaign with poly-resistor mismatch beside the MOS), `records/20261208T144647Z-t15-proc/`, `records/20261208T144647Z-t15-arr/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersede `records/20261123T093311Z-t15/` and `records/20261205T103200Z-t15/`, which stay as append-only evidence) |
@@ -201,7 +201,28 @@ control's DC sweep widens to `Vfr 0.15 0.95`, because the degraded cell crosses 
 fr 0.66-0.75 over the grid, outside the committed 0.3-0.7 window; the nominal bench keeps
 the committed window.
 
-**Result (2026-11-23, `records/20261123T092848Z-t10/`, the #398 adoption): T-10 PASSES.**
+**Result (2026-12-28, `records/20261228T002336Z-t10/`, the DR-0042 cell): T-10 PASSES.** The re-run
+DR-0042 Decision 4 made an acceptance condition (#591): the balanced PMOS pair adds its own
+threshold-offset term, so the cell the pair changed is re-measured here. `design/aib_rx_data.spice`
+is `b73d51e4…` (PR #646), the #398 supply-referenced stage with the pair. Pooled over the grid the
+offset has mean +3.9 mV and sigma 7.5 mV (sigma-to-spec 7.46, lower confidence bound 7.32 against
+3; sample-size verdict sufficient, required 183); **0 of 5400 draws and 0 of 45 corners outside
++-60 mV**, worst draw +32.4 mV, and the distribution reads consistent with normal
+(Anderson-Darling). Per-corner means -1.6..+11.5 mV, per-corner sigma 5.9-8.2 mV; worst
+mean+3sigma corner `ff/1.200V/125C` at +31.3 mV, 28.7 mV of headroom. Negative control detected
+(0 of 900 degraded draws in limit). Against the 2026-11-23 record on the cell before the pair,
+below, every margin is larger (sigma-to-spec 5.96, worst mean+3sigma +41.3 mV then) and the pooled
+mean moved +1.2 mV toward the upper limit. The same record's `rx_up.ivdd_a` gives the standing
+supply current: at tt / 1.2 V / 27 C the 120 draws span 64.1-94.3 uA (mean 80.4 uA, midpoint
+power 96.5 uW per receiver); across the 45-corner grid the 5400 draws span 34.0-179.1 uA
+(grand mean 82.9 uA). Mismatch coverage: MOS
+only, as before -- the divider's `rppd` pair carries no independent resistor-pair mismatch in this
+model set. Run on the batch fleet at 00:23Z (16 + 3 jobs, every shard launched, none lost; the
+nominal took 18 min wall clock, 10 of them the 0.10.0 client rewriting its `--resume` checkpoint
+per unit, 2AMLogic/klayout-tools#9507). The per-corner table is in [per_corner.md](per_corner.md).
+
+**The 2026-11-23 result on the cell before the pair (`records/20261123T092848Z-t10/`, the #398
+adoption)** is superseded for the current cell and stays committed as append-only evidence.
 On the adopted supply-referenced cell, pooled over the grid the offset has mean +2.7 mV and
 sigma 9.6 mV (sigma-to-spec 5.96, lower confidence bound 5.85 against 3; sample-size verdict
 sufficient, required 183); **0 of 5400 draws and 0 of 45 corners outside +-60 mV**, worst
@@ -217,16 +238,16 @@ draws span 34.6-185.4 uA (per-corner means 36.6-152.5 uA, grand mean 84.7 uA). M
 `rppd` pair carries no independent resistor-pair mismatch in this model set (documented in
 the record and the design note).
 
-**The T-10 re-run on the DR-0042 cell is open** (Decision 4 of
+**The T-10 re-run on the DR-0042 cell landed on 2026-12-28** (Decision 4 of
 [DR-0042](../../spec/decisions/0042-t01-receiver-change.md): the balanced PMOS pair adds its own
-threshold-offset term, and this record predates the pair; #591). On 2026-12-27 `request_t10.json`
-was submitted twice against the batch fleet and no record was written: with `--wait-for-capacity
-600` 10 of the 16 shards launched and 6 were lost to `batch_no_capacity` at the deadline; on the
-request's own 1800 s wait 7 of the first 9 resolved shards launched and 2 were lost. Both ran with
-the fleet's 640 vCPU budget oversubscribed (up to 50 waiting launches). Both runs were stopped,
-nothing ran locally, and the request now states `batch.max_concurrent_jobs: 6` ("Method"). The
-record above stays the cited T-10 evidence and describes the cell before the pair; the two
-`netlist_closure_allowlist.json` entries that say so stand until the re-run lands.
+threshold-offset term, so the 2026-11-23 record predates the pair; #591): `records/20261228T002336Z-t10/`
+above, cited for T-10 under item 6. Before it, on 2026-12-27 `request_t10.json` was submitted twice
+against the batch fleet and no record was written: with `--wait-for-capacity 600` 10 of the 16 shards
+launched and 6 were lost to `batch_no_capacity` at the deadline; on the request's own 1800 s wait 7
+of the first 9 resolved shards launched and 2 were lost. Both ran with the fleet's 640 vCPU budget
+oversubscribed (up to 50 waiting launches). Both runs were stopped, nothing ran locally, and the
+request now states `batch.max_concurrent_jobs: 6` ("Method"); the 00:23Z run went through on that.
+The two `netlist_closure_allowlist.json` entries that named the 2026-11-23 record are dropped.
 
 The superseded 2026-11-08 record (the #35 inverter cell) read mean +34.9 mV, sigma 22.6 mV,
 13 of 45 corners with out-of-limit draws, binding `sf/1.320V/125C` — a systematic N/P

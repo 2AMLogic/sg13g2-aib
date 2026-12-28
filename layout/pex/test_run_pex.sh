@@ -53,6 +53,9 @@
 #  10. a leg list that cannot be read from the manifest stops extract, probe and
 #      delta before klt runs or a record is written, and so does a manifest without
 #      the column leg, the one leg the runner still names.
+#  11. fleet refusals stop delta with exit 7. Pin legs can resume in PEX_WORK.
+#      Only this run's results are published when a tree is reused or another
+#      process is running, including when two runs choose the same timestamp.
 set -euo pipefail
 shopt -s nullglob
 
@@ -149,28 +152,54 @@ echo "case 4: delta pins, links, column and all"
 rm -rf "${TREE}/layout/pex/records"
 cat > "${TMP}/bin/uvx" <<'UVX'
 #!/usr/bin/env bash
-python3 -I - "$@" <<'PY' >> "${STUB_CALLS}"
-import hashlib, json, os, sys
+exec python3 -I - "$@" <<'PYTHON'
+import hashlib, json, os, sys, time
+from pathlib import Path
+
 a = sys.argv[1:]
 i = a.index("pex")
-req = a[i + 2] if i + 2 < len(a) and a[i + 2].endswith(".json") else None
 call = {"argv": a, "request": None}
-if req:
-    raw = open(req, "rb").read()
-    call["request"] = {"path": req, "sha256": hashlib.sha256(raw).hexdigest(),
-                       "content": json.loads(raw),
-                       "beside": sorted(os.listdir(os.path.dirname(req)))}
-print(json.dumps(call))
-PY
-[[ -z "${STUB_REPORT:-}" ]] || printf '%s\n' "${STUB_REPORT}"
-exit "${STUB_RC:-0}"
+if i + 2 < len(a) and a[i + 2].endswith(".json"):
+    req = Path(a[i + 2])
+    raw = req.read_bytes()
+    call["request"] = {"path": str(req), "sha256": hashlib.sha256(raw).hexdigest(),
+                       "content": json.loads(raw), "beside": sorted(os.listdir(req.parent))}
+leg = None
+if "--outdir" in a:
+    out = Path(a[a.index("--outdir") + 1])
+    out.mkdir(exist_ok=True, parents=True)
+    leg = out.name
+    shard_map = out / "batch-shards.json"
+    call.update(outdir=str(out), retained=shard_map.is_file())
+    shard_map.write_text("{}\n")
+with open(os.environ["STUB_CALLS"], "a") as f:
+    print(json.dumps(call), file=f)
+
+if leg == "clock_path" and "STUB_PAUSE" in os.environ:
+    pause = Path(os.environ["STUB_PAUSE"])
+    (pause / "ready").touch()
+    deadline = time.monotonic() + 30
+    while not (pause / "release").exists():
+        if time.monotonic() >= deadline:
+            sys.exit("timed out waiting to release clock_path")
+        time.sleep(0.05)
+if leg and os.environ.get("STUB_LOST") in {leg, "all"}:
+    print(os.environ["STUB_REFUSAL"])
+    print("klt pex: stderr names the --resume rerun", file=sys.stderr)
+    sys.exit(4)
+print(os.environ["STUB_REPORT"])
+sys.exit(int(os.environ["STUB_RC"]))
+PYTHON
 UVX
+
+PASS_REPORT='{"status":"pass","unfinished":[],"backend_failure":null,"delta":[{"status":"pass","schematic_value":1.2,"extracted_value":1.19}]}'
+LIMIT_FAIL='{"status":"fail","unfinished":[],"backend_failure":null,"delta":[{"status":"fail","schematic_value":1.2,"extracted_value":0.8}]}'
 
 run_pex() {
   rm -rf "${TREE}/layout/pex/records"
   rm -f "${TMP}/calls.jsonl"
   rc=0
-  STUB_REPORT='{}' STUB_RC=3 STUB_CALLS="${TMP}/calls.jsonl" \
+  STUB_REPORT="${LIMIT_FAIL}" STUB_RC=3 STUB_CALLS="${TMP}/calls.jsonl" \
     "${TREE}/layout/pex/run_pex.sh" "$@" > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
   records=("${TREE}/layout/pex/records"/*/)
 }
@@ -265,14 +294,16 @@ for call, (leg, variant) in zip(calls, runs):
         want = link_options(leg)
         assert os.path.realpath(layout) == stream, layout
         assert rest[:len(want) - 1] == want[1:], rest[:len(want) - 1]
-    # The backend: `delta` on the batch fleet with the mandatory capacity wait,
+    # The backend: `delta` on the batch fleet with the mandatory capacity wait, and
+    # `--resume` on the pin legs alone (klt refuses it with two or more --top);
     # `probe` local, with no batch flag on the command line.
     batch = {"--backend": "batch", "--wait-for-capacity": "600", "--max-units-per-job": "3"}
     if mode == "delta":
         for flag, wanted in batch.items():
             assert rest.count(flag) == 1 and value(rest, flag) == wanted, (flag, rest)
+        assert rest.count("--resume") == int(s["tie"]), (leg, rest)
     else:
-        assert not set(rest) & set(batch), rest
+        assert not set(rest) & (set(batch) | {"--resume"}), rest
     committed = f"{BENCHES}/{s['request']}"
     handed = call["request"]
     assert handed, request
@@ -322,6 +353,11 @@ assert set(r.get("link_extraction", {})) == {leg for leg in legs if leg in multi
 assert set(r["request_modifications"]) == (
     {"_comment", "named", "envbackend"} if mode == "probe" else {"_comment", "named"}), \
     r["request_modifications"]
+if mode == "delta":
+    # The record names the flags the campaign ran with, the pin legs' `--resume` included.
+    assert r["request_modifications"]["named"]["flags"] == (
+        "--wait-for-capacity 600 --max-units-per-job 3, and --resume on the "
+        "pin legs alone (klt refuses it with two or more --top)"), r["request_modifications"]
 # ... and nothing of a leg outside this leg set is in it.
 archived = {f for f in os.listdir(rec) if f.startswith("request_") or f.endswith((".cir", ".spice"))}
 assert archived == ({f for leg in legs for f in spec(leg)["inputs"]}
@@ -476,6 +512,198 @@ for legset in links column all; do
     want "${ctx}: klt pex ran for the pin legs alone, none for a link leg" pin_legs_alone "${mode}" "${legset}"
   done
 done
+
+# --- 11. a refused delta leg: no record, the tree kept under PEX_WORK, resumed -------------
+echo "case 11: a delta leg the fleet refused"
+cp "${REPO}/layout/pex/extraction_args.py" "${TREE}/layout/pex/extraction_args.py"
+UNFINISHED='{"status":"error","unfinished":[{"testbench":"t","side":"schematic"}],"delta":[{"status":"error"}]}'
+KEEP="${TMP}/kept"
+SCRATCH="${TMP}/scratch"
+mkdir -p "${SCRATCH}"
+rm -rf "${TREE}/layout/pex/records" "${KEEP}"
+# The pin legs in the manifest's order: the runner's order for `pins`.
+mapfile -t PINS < <(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));print("\n".join(t for t,s in d["tops"].items() if s["rows"]))' "${TREE}/layout/pex/benches/extraction.json")
+FIRST_PIN="${PINS[0]}"
+
+# run_delta LOST LEGSET ENV...: `delta LEGSET` with the stub answering a lost leg
+# (every leg for LOST=all, the named leg alone otherwise) when LOST is non-empty and a
+# complete one otherwise, under the ENV assignments given.
+run_delta() {
+  rm -rf "${TREE}/layout/pex/records"
+  rm -f "${TMP}/calls.jsonl"
+  rc=0
+  env STUB_CALLS="${TMP}/calls.jsonl" STUB_LOST="$1" STUB_REFUSAL="${UNFINISHED}" \
+    STUB_REPORT="${PASS_REPORT}" STUB_RC=0 "${@:3}" \
+    "${TREE}/layout/pex/run_pex.sh" delta "$2" > "${TMP}/stdout" 2> "${TMP}/stderr" || rc=$?
+  records=("${TREE}/layout/pex/records"/*/)
+}
+# shellcheck disable=SC2317  # invoked indirectly, through check/want below
+calls_brief() { python3 -I - "${TMP}/calls.jsonl" <<'PY'
+import json, sys
+for ln in open(sys.argv[1]):
+    if ln.strip():
+        c = json.loads(ln)
+        print(c["outdir"].rsplit("/", 1)[-1],
+              "resume" if "--resume" in c["argv"] else "no-resume",
+              "kept-dir" if c["retained"] else "new-dir")
+PY
+}
+
+# A pin leg, one --top: refused on a kept tree, then resumed by the printed command.
+run_delta "${FIRST_PIN}" pins "PEX_WORK=${KEEP}"
+check "a kept tree, pin leg: exit code is 7" "${rc}" "7"
+check "a kept tree, pin leg: no record directory was written" "${#records[@]}" "0"
+want "a kept tree, pin leg: the refusal names the lost leg" grep -q "${FIRST_PIN} lost shards" "${TMP}/stderr"
+want "a kept tree, pin leg: the refusal names the resume command" \
+  grep -q "resume with: PEX_WORK=${KEEP} layout/pex/run_pex.sh delta pins" "${TMP}/stderr"
+want "a kept tree, pin leg: the leg directory is kept" test -f "${KEEP}/out/${FIRST_PIN}/batch-shards.json"
+want "a kept tree, pin leg: klt's stderr is passed on" grep -q "stderr names the --resume rerun" "${TMP}/stderr"
+check "a kept tree, pin leg: the first leg ran alone, with --resume, into a fresh kept tree" \
+  "$(calls_brief)" "${FIRST_PIN} resume new-dir"
+
+# The same command on the kept tree: every pin leg runs, the refused one into the leg
+# directory it kept, and the record is written.
+run_delta "" pins "PEX_WORK=${KEEP}"
+check "resumed: exit code is 0" "${rc}" "0"
+check "resumed: exactly one record directory was written" "${#records[@]}" "1"
+if (( ${#records[@]} == 1 )); then
+  REC="${records[0]}"
+  want "resumed: each klt pex call and the record match the in-place contract" \
+    leg_contract delta pins
+fi
+# shellcheck disable=SC2317  # invoked indirectly, through want() below
+resumed_into_kept_tree() { python3 -I - "${TMP}/calls.jsonl" "${KEEP}" "${PINS[@]}" <<'PY'
+import json, sys
+calls = [json.loads(ln) for ln in open(sys.argv[1]) if ln.strip()]
+keep, pins = sys.argv[2], sys.argv[3:]
+assert [c["outdir"] for c in calls] == [f"{keep}/out/{p}" for p in pins], calls
+assert [c["retained"] for c in calls] == [True] + [False] * (len(pins) - 1), calls
+assert all(c["argv"].count("--resume") == 1 for c in calls), calls
+PY
+}
+want "resumed: the refused leg resumed in its kept leg directory, the rest ran fresh, all with --resume" \
+  resumed_into_kept_tree
+
+# A link leg, four --top: klt refuses --resume there, so the call carries none and the
+# refusal says the leg starts over rather than printing a resume command.
+run_delta channel_eye links "PEX_WORK=${KEEP}"
+check "a kept tree, link leg: exit code is 7" "${rc}" "7"
+check "a kept tree, link leg: no record directory was written" "${#records[@]}" "0"
+want "a kept tree, link leg: the refusal names the lost leg" grep -q "channel_eye lost shards" "${TMP}/stderr"
+want "a kept tree, link leg: the refusal says klt refuses --resume with two or more --top" \
+  grep -q "klt refuses --resume with two or more --top" "${TMP}/stderr"
+want "a kept tree, link leg: no resume command is printed" \
+  test "$(grep -c "resume with:" "${TMP}/stderr")" -eq 0
+link_dir="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["outdir"])' "${TMP}/calls.jsonl")"
+want "a kept tree, link leg: the leg directory is kept" test -f "${link_dir}/batch-shards.json"
+want "a kept tree, link leg: the refusal names the kept leg directory" grep -Fq "${link_dir}" "${TMP}/stderr"
+check "a kept tree, link leg: the first family ran alone, without --resume" \
+  "$(calls_brief)" "channel_eye no-resume new-dir"
+
+# Without PEX_WORK the scratch tree goes with the refusal, as before.
+run_delta "${FIRST_PIN}" pins "TMPDIR=${SCRATCH}" "PEX_WORK="
+check "a scratch tree: exit code is 7" "${rc}" "7"
+check "a scratch tree: no record directory was written" "${#records[@]}" "0"
+want "a scratch tree: the refusal says to set PEX_WORK" grep -q "set PEX_WORK to keep it" "${TMP}/stderr"
+check "a scratch tree: the scratch tree is removed" "$(find "${SCRATCH}" -mindepth 1 -print -quit)" ""
+
+# Reuse the refused links tree for a successful pins campaign. A stable pin
+# outdir may also contain simulator logs left over from its previous owner.
+mkdir -p "${KEEP}/out/${FIRST_PIN}/schematic"
+echo 'old log' > "${KEEP}/out/${FIRST_PIN}/schematic/ngspice.log"
+run_delta "" pins "PEX_WORK=${KEEP}"
+check "pins after refused links: exit code is 0" "${rc}" "0"
+check "pins after refused links: exactly one record" "${#records[@]}" "1"
+if (( ${#records[@]} == 1 )); then
+  REC="${records[0]}"
+  want "pins after refused links: only this run's reports, inputs and request hashes" leg_contract delta pins
+  foreign=("${REC}"/*channel_eye* "${REC}"/*.ngspice.log)
+  check "pins after refused links: no old stderr, exit or simulator log" "${#foreign[@]}" "0"
+fi
+
+# A top-level capacity refusal may leave only generic row errors. A timeout
+# may instead appear on just one row after a measured row in the same report.
+capacity='{"status":"error","unfinished":[],"backend_failure":{"side":"extracted","code":"batch_no_capacity"},"delta":[{"status":"error"},{"status":"error"}]}'
+timeout='{"status":"error","unfinished":[],"backend_failure":null,"delta":[{"status":"pass"},{"status":"error","error":{"side":"schematic","code":"batch_job_timeout"}}]}'
+for code in batch_no_capacity batch_job_timeout; do
+  report="${capacity}"
+  [[ "${code}" != batch_job_timeout ]] || report="${timeout}"
+  run_delta channel_eye links "PEX_WORK=${KEEP}" "STUB_REFUSAL=${report}"
+  check "${code}: exit code is 7" "${rc}" "7"
+  check "${code}: no record" "${#records[@]}" "0"
+  check "${code}: stopped at first leg" "$(wc -l < "${TMP}/calls.jsonl")" "1"
+  want "${code}: diagnostic names the leg and cause" grep -Fq "channel_eye ${code}" "${TMP}/stderr"
+done
+
+# A completed run with an out-of-limit reading or a measurement error still
+# belongs in the record with its original grade and klt exit.
+measurement_error='{"status":"error","unfinished":[],"backend_failure":null,"delta":[{"status":"error","error":{"side":"extracted","code":"missing_include"}},{"status":"error","error":{"side":"schematic","message":"measurement unavailable"}}]}'
+for grade in fail error; do
+  report="${LIMIT_FAIL}" result_exit=3
+  if [[ "${grade}" == error ]]; then report="${measurement_error}" result_exit=4; fi
+  run_delta "" column "STUB_REPORT=${report}" "STUB_RC=${result_exit}"
+  check "measured ${grade}: recorded" "${rc} ${#records[@]}" "0 1"
+  if (( ${#records[@]} == 1 )); then
+    check "measured ${grade}: klt exit preserved" "$(cat "${records[0]}/column_skew.pex.exit")" "${result_exit}"
+    check "measured ${grade}: summary grade preserved" \
+      "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["summary"]["column_skew.pex.report.json"]["status"])' "${records[0]}/record.json")" "${grade}"
+  fi
+done
+
+# Hold one successful links run on clock_path while a second tries to start
+# in the same kept tree. Force a common timestamp to exercise publication
+# from independent work trees in the second overlap.
+cat > "${TMP}/bin/date" <<'DATE'
+#!/usr/bin/env bash
+echo 20260101T000000Z
+DATE
+chmod +x "${TMP}/bin/date"
+pause_links() {
+  rm -rf "${TREE}/layout/pex/records" "${TMP}/pause"
+  mkdir "${TMP}/pause"
+  STUB_CALLS="${TMP}/first.jsonl" STUB_REPORT="${PASS_REPORT}" STUB_RC=0 \
+    STUB_PAUSE="${TMP}/pause" PEX_WORK="${KEEP}" "${TREE}/layout/pex/run_pex.sh" delta links \
+    > "${TMP}/first.stdout" 2> "${TMP}/first.stderr" &
+  first_pid=$!
+  for ((i=0; i<200; i++)); do
+    [[ -f "${TMP}/pause/ready" ]] && return
+    kill -0 "${first_pid}" 2>/dev/null || break
+    sleep 0.05
+  done
+  fail "timed out waiting for the first run to reach clock_path"
+}
+finish_links() {
+  touch "${TMP}/pause/release"
+  first_rc=0
+  wait "${first_pid}" || first_rc=$?
+}
+
+pause_links
+second_rc=0
+STUB_LOST=channel_eye STUB_REFUSAL="${UNFINISHED}" STUB_CALLS="${TMP}/second.jsonl" \
+  PEX_WORK="${KEEP}" "${TREE}/layout/pex/run_pex.sh" delta links > "${TMP}/second.stdout" 2> "${TMP}/second.stderr" || second_rc=$?
+finish_links
+check "overlap: second writer refused, first writer completed" "${second_rc} ${first_rc}" "4 0"
+want "overlap: second writer never launched klt" test ! -e "${TMP}/second.jsonl"
+want "overlap: second writer reported the work directory lock" grep -Fq "lock PEX_WORK" "${TMP}/second.stderr"
+REC="${TREE}/layout/pex/records/20260101T000000Z"
+for leg in channel_eye clock_path; do
+  want "overlap: first run's completed ${leg} report" \
+    python3 -I -c 'import json,sys; assert json.load(open(sys.argv[1])) == json.loads(sys.argv[2])' "${REC}/${leg}.pex.report.json" "${PASS_REPORT}"
+done
+
+pause_links
+second_rc=0
+STUB_CALLS="${TMP}/second.jsonl" STUB_REPORT="${LIMIT_FAIL}" STUB_RC=3 \
+  PEX_WORK="${TMP}/other" "${TREE}/layout/pex/run_pex.sh" delta column > "${TMP}/second.stdout" 2> "${TMP}/second.stderr" || second_rc=$?
+finish_links
+check "same timestamp, different trees: first publisher owns record" "${second_rc} ${first_rc}" "0 4"
+want "timestamp collision: first publisher's report is intact" \
+  python3 -I -c 'import json,sys; assert json.load(open(sys.argv[1])) == json.loads(sys.argv[2])' "${REC}/column_skew.pex.report.json" "${LIMIT_FAIL}"
+want "timestamp collision: losing run names the existing record" grep -Fq "already exists" "${TMP}/first.stderr"
+foreign=("${REC}"/*/ "${REC}"/*channel_eye* "${REC}"/*clock_path*)
+check "timestamp collision: no nested or mixed records" "${#foreign[@]}" "0"
+rm "${TMP}/bin/date"
 
 # --- 9. a leg the generator adds joins its leg set and `all` ---------------------------
 echo "case 9: a link family added to the generator"

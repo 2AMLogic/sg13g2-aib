@@ -128,6 +128,26 @@
         "scope": "CH",
         "basis": "simulated, minimum bit samples compared per unit across 180 CH spread units (127 UI x 20 phases)",
         "note": "Simulated pre-layout, CH only (declared channel model CH-3MM-RC at +-20 % R/C spread, kr/kc in {0.8, 1.2}, 100 fF far-end load, T-12 sensitivity grid) on the current DR-0034 cell (design/aib_pad_esd.spice sha256 415582ef, direct-drive TX). Sampled-bit T-01 grade (#499): t01_bit_errors = 0 and t01_samples_compared = 2540 at all 180/180 units; t01_open_phases spans 5 (mos_ff/1.320V/-40C, kc = 0.8) to 11 (mos_ss/1.080V/125C, kc = 1.2); diagnostic DOUT edge count is 57.0 on both lanes at every unit."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex status of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-01",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-01's `t01_bit_errors` is 0 at 45 of 45 corners on both sides, `mos_ss/1.080V/-40C` included, where the preceding streams read 32 (layout/pex/records/20261213T064802Z, 20261213T161444Z); `t01_open_phases` reads 6 to 14 extracted against 5 to 11 schematic, and `t01_samples_compared` 2540 at every corner. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "failed",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-01",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-01's `t01_bit_errors` is 0 at 45 of 45 corners on both sides, `mos_ss/1.080V/-40C` included, where the preceding streams read 32 (layout/pex/records/20261213T064802Z, 20261213T161444Z); `t01_open_phases` reads 6 to 14 extracted against 5 to 11 schematic, and `t01_samples_compared` 2540 at every corner. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
       }
     ],
     "T-02": [
@@ -560,38 +580,58 @@
         "setup": "L2",
         "criterion": "single-excursion duration",
         "note": "All 360 individual-excursion readings pass the 400 ps limit. The longest are 28 ps on A/B and 30 ps on C/CB. Current-cell L1 fixture evidence remains open in #446."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex status of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-09",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-09's `t09_over_*` reads 0.0102 to 0.0174 ratio extracted against 0.25 (binding mos_sf/1.080V/-40C), `t09_under_*` 0.0103 to 0.0196, and no over- or undershoot lasts longer than 0 s. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "failed",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-09",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-09's `t09_over_*` reads 0.0102 to 0.0174 ratio extracted against 0.25 (binding mos_sf/1.080V/-40C), `t09_under_*` 0.0103 to 0.0196, and no over- or undershoot lasts longer than 0 s. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
       }
     ],
     "T-10": [
       {
-        "record": "sim/mc/records/20261123T092848Z-t10/yield.json",
+        "record": "sim/mc/records/20261228T002336Z-t10/yield.json",
         "field": "status",
         "op": "==",
         "value": "pass",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "BOTH",
         "basis": "simulated pre-layout Monte Carlo, klt yield verdict for t10_offset_mv over all limits",
-        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the #398 adopted cell (the supply-referenced stage from the #386 study): klt yield pass at +-60 mV / 3 sigma, pooled mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96 (lower bound 5.85), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +42.3 mV; negative control detected (0/900). The distribution reads consistent with normal (Anderson-Darling). Supersedes the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out), which stays committed as append-only evidence. Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Recorded, not tuned."
+        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the DR-0042 cell (#591, PR #646: the #398 supply-referenced stage with the balanced PMOS pair from VDDIO, design/aib_rx_data.spice sha256 b73d51e4): the re-run DR-0042 Decision 4 made an acceptance condition, since the pair adds its own threshold-offset term. klt yield pass at +-60 mV / 3 sigma, pooled mean +3.9 mV, sigma 7.5 mV, sigma-to-spec 7.46 (lower bound 7.32), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +32.4 mV; per-corner means -1.6..+11.5 mV, sigma 5.9-8.2 mV, worst mean+3sigma +31.3 mV at ff/1.200V/125C; negative control detected (0/900 degraded draws in limit). The distribution reads consistent with normal (Anderson-Darling). Against the 2026-11-23 record on the cell before the pair (mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96, worst mean+3sigma +41.3 mV) every margin is larger and the pooled mean moved +1.2 mV toward the upper limit; that record stays committed as append-only evidence, as does the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out). Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Run on the batch fleet at 2026-12-28 00:23Z (16 + 3 jobs, every shard launched). Recorded, not tuned."
       },
       {
-        "record": "sim/mc/records/20261123T092848Z-t10/yield.json",
+        "record": "sim/mc/records/20261228T002336Z-t10/yield.json",
         "field": "measurements[name=t10_offset_mv].capability.sigma_to_spec",
         "op": ">=",
         "value_field": "measurements[name=t10_offset_mv].limits.target_sigma",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "BOTH",
         "basis": "simulated pre-layout, klt yield sigma-to-spec for the receiver trip point offset from VDDIO/2, mV",
-        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the #398 adopted cell (the supply-referenced stage from the #386 study): klt yield pass at +-60 mV / 3 sigma, pooled mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96 (lower bound 5.85), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +42.3 mV; negative control detected (0/900). The distribution reads consistent with normal (Anderson-Darling). Supersedes the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out), which stays committed as append-only evidence. Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Recorded, not tuned."
+        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the DR-0042 cell (#591, PR #646: the #398 supply-referenced stage with the balanced PMOS pair from VDDIO, design/aib_rx_data.spice sha256 b73d51e4): the re-run DR-0042 Decision 4 made an acceptance condition, since the pair adds its own threshold-offset term. klt yield pass at +-60 mV / 3 sigma, pooled mean +3.9 mV, sigma 7.5 mV, sigma-to-spec 7.46 (lower bound 7.32), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +32.4 mV; per-corner means -1.6..+11.5 mV, sigma 5.9-8.2 mV, worst mean+3sigma +31.3 mV at ff/1.200V/125C; negative control detected (0/900 degraded draws in limit). The distribution reads consistent with normal (Anderson-Darling). Against the 2026-11-23 record on the cell before the pair (mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96, worst mean+3sigma +41.3 mV) every margin is larger and the pooled mean moved +1.2 mV toward the upper limit; that record stays committed as append-only evidence, as does the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out). Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Run on the batch fleet at 2026-12-28 00:23Z (16 + 3 jobs, every shard launched). Recorded, not tuned."
       },
       {
-        "record": "sim/mc/records/20261123T092848Z-t10/yield.json",
+        "record": "sim/mc/records/20261228T002336Z-t10/yield.json",
         "field": "measurements[name=t10_offset_mv].distribution.max",
         "op": "<=",
         "value_field": "measurements[name=t10_offset_mv].limits.max",
         "corner": "PVT-FULL, 45 corners, mismatch Monte Carlo (pooled grid)",
         "scope": "BOTH",
         "basis": "simulated pre-layout, worst draw of the receiver trip point offset from VDDIO/2, mV",
-        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the #398 adopted cell (the supply-referenced stage from the #386 study): klt yield pass at +-60 mV / 3 sigma, pooled mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96 (lower bound 5.85), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +42.3 mV; negative control detected (0/900). The distribution reads consistent with normal (Anderson-Darling). Supersedes the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out), which stays committed as append-only evidence. Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Recorded, not tuned."
+        "note": "Simulated, not measured; pre-layout. Record claim scope BOTH (receiver input stage, no channel model). T-10 PASSES on the DR-0042 cell (#591, PR #646: the #398 supply-referenced stage with the balanced PMOS pair from VDDIO, design/aib_rx_data.spice sha256 b73d51e4): the re-run DR-0042 Decision 4 made an acceptance condition, since the pair adds its own threshold-offset term. klt yield pass at +-60 mV / 3 sigma, pooled mean +3.9 mV, sigma 7.5 mV, sigma-to-spec 7.46 (lower bound 7.32), 0 of 5400 draws and 0 of 45 corners outside the limits, worst draw +32.4 mV; per-corner means -1.6..+11.5 mV, sigma 5.9-8.2 mV, worst mean+3sigma +31.3 mV at ff/1.200V/125C; negative control detected (0/900 degraded draws in limit). The distribution reads consistent with normal (Anderson-Darling). Against the 2026-11-23 record on the cell before the pair (mean +2.7 mV, sigma 9.6 mV, sigma-to-spec 5.96, worst mean+3sigma +41.3 mV) every margin is larger and the pooled mean moved +1.2 mV toward the upper limit; that record stays committed as append-only evidence, as does the failing 2026-11-08 record on the inverter cell (mean +34.9 mV, 13 of 45 corners out). Mismatch varies MOS only; the divider rppd pair carries no independent resistor mismatch in this model set. Run on the batch fleet at 2026-12-28 00:23Z (16 + 3 jobs, every shard launched). Recorded, not tuned."
       }
     ],
     "T-11": [
@@ -799,6 +839,26 @@
         "scope": "BOTH",
         "basis": "simulated post-layout, failing column-spread checks of the extracted 20-lane column-spread probe on stream f9d84ab6, the shipped stream: the #609 TopMetal1 power straps over the rails, the DR-0042 receiver pair (#591) and the L1 route (#182)",
         "note": "Simulated post-layout, single corner, not a PVT result. klt pex probe of the composed 20-lane column on stream f9d84ab6, the shipped stream, on which each rail is the #609 20 um TopMetal1 strap beside its Metal3 strip (0.0486 ohm per slot; the strip alone was 2.561 ohm per slot). All nine column-spread checks are within the 60 ps limit on the schematic and the extracted side: end feed 17.48 / 19.96 / 28.46 ps, centre feed 3.58 / 4.24 / 13.48 ps, both ends 4.11 / 4.95 / 14.12 ps (all-rise / all-fall / alternate, extracted); the worst is 28.46 ps. Each of the nine extracted spreads is within 0.053 ps of the same case on c98eb155, the stream before the L1 route (layout/pex/records/20261224T034255Z/). Before the straps, on bb8237d6, the same nine read 206 to 929 ps (layout/pex/records/20261221T035111Z/). The feed position is still undefined (DR-0038) and the 45-corner run is refused by the batch fleet (2AMLogic/2am#10101; #541)."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex status of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-15",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-15's four lane-to-lane skews read -15.73 to +15.63 ps extracted against +/-60 ps. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "failed",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-15",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-15's four lane-to-lane skews read -15.73 to +15.63 ps extracted against +/-60 ps. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
       }
     ],
     "T-16": [
@@ -945,6 +1005,26 @@
         "scope": "CH",
         "basis": "simulated pre-layout, worst draw of data-to-clock deviation from half a UI at the RX input, ps",
         "note": "Simulated pre-layout, CH only, on the DR-0034 pad with the implemented TX on PAD and the physical receiver load, re-run at 1000 draws per corner with the per-corner 7-sigma window declared to klt sim (#518, DR-0037). Only MOS mismatch is enabled. The 7-sigma gate is unmet on the point estimates and at a one-sided 95 % bound on sigma (DR-0035, DR-0037): 2 of 45 corners miss, ss/1.080V/125C by 1.18 ps and ss/1.080V/27C by 0.68 ps (2.22 ps and 1.67 ps under the bound). Resistor and diode mismatch are unquantified (#524). The pooled sigma-to-spec is 7.94 (lower bound 7.88), a diagnostic summary. Zero of 45000 nominal draws lie outside +-30 ps; the binding draw is +20.3 ps. An extra 1.5 pF at the degraded lane's receiver pad puts all 900 control draws outside the limit. The single-instance SIM leg is graded separately."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex status of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-16",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-16's eight data-to-clock skews read 491.0 to 506.8 ps extracted against 470 to 530 ps. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "failed",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-16",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-16's eight data-to-clock skews read 491.0 to 506.8 ps extracted against 470 to 530 ps. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
       }
     ],
     "T-17": [
@@ -1067,6 +1147,26 @@
         "scope": "TC",
         "basis": "simulated TC L2 binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit (reported separately), ratio",
         "note": "Simulated, not measured; pre-layout. TC L2 record (20261212T232407Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp)."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/clock_path.pex.report.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex status of the extracted clock-path link leg on stream f9d84ab6, the shipped stream, for T-17",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The clock-path leg's 675 delta rows all pass on the extracted side and on the schematic side. T-17's `t17_dcd_c` and `t17_dcd_cb` read -0.229 % to +0.750 % extracted (-0.414 % to +0.309 % schematic) against +/-3 %. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/clock_path.pex.report.json",
+        "field": "failed",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex failing delta rows of the extracted clock-path link leg on stream f9d84ab6, the shipped stream, for T-17",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The clock-path leg's 675 delta rows all pass on the extracted side and on the schematic side. T-17's `t17_dcd_c` and `t17_dcd_cb` read -0.229 % to +0.750 % extracted (-0.414 % to +0.309 % schematic) against +/-3 %. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
       }
     ],
     "T-18": [
@@ -1109,6 +1209,26 @@
         "scope": "CH",
         "basis": "simulated, failing T-18 corner-measurements of 1845 on the DR-0034 pad",
         "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 1845/1845 checks passing. CH only. Binding corner mos_ss/1.08 V/125 C, t18_eye_height_ok_v = 0.539 V against >= 0.09 V (448.95 mV margin). The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 7380 T-18 checks (0.538 V worst at mos_ss/1.08 V/125 C, kr 1.2 / kc 1.2)."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex status of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-18",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. Across the 45 corners, T-18's `t18_eye_height_ok_v` ranges from 0.5381923 to 0.6594469 V extracted and from 0.5389558 to 0.6599853 V schematic. Both sides have 11 to 12 open windows (`t18_eye_windows_open`). The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "failed",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-18",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. Across the 45 corners, T-18's `t18_eye_height_ok_v` ranges from 0.5381923 to 0.6594469 V extracted and from 0.5389558 to 0.6599853 V schematic. Both sides have 11 to 12 open windows (`t18_eye_windows_open`). The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
       }
     ],
     "T-19": [
@@ -1251,6 +1371,26 @@
         "scope": "CH",
         "basis": "simulated, failing T-26 corner-measurements of 180 on the DR-0034 pad",
         "note": "Simulated, not measured; pre-layout. DR-0034 pad (415582ef), declared 100 fF far-end load (CH-3MM-RC, nominal kr = kc = 1), 45 PVT-FULL corners, 180/180 checks passing. SIMULATED energy per bit; no measurement exists (the record says so in `energy_label`). CH only. Headline at mos_tt/1.20 V/27 C is 0.525 pJ/bit; worst-case binding corner is mos_ff/1.32 V/125 C, t26_energy_per_bit_simulated_j = 0.707 pJ/bit against <= 1 pJ/bit. The 180-corner +-20 % R/C spread run (sim/channel-eye/records/20261205T111232Z-ch-spread/) also passes all 720 T-26 checks (0.769 pJ/bit simulated worst at mos_ff/1.32 V/125 C, kr 1.2 / kc 1.2)."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "status",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex status of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-26",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-26's `t26_energy_per_bit_simulated_j` reads 0.447 to 0.775 pJ extracted (0.390 to 0.699 pJ schematic): simulated and labelled so. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
+      },
+      {
+        "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "field": "failed",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the shipped stream, for T-26",
+        "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the shipped stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-26's `t26_energy_per_bit_simulated_j` reads 0.447 to 0.775 pJ extracted (0.390 to 0.699 pJ schematic): simulated and labelled so. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the shipped stream."
       }
     ],
     "T-27": [

@@ -149,8 +149,8 @@
         ]
       },
       {
-        "file": "sim/mc/records/20261123T092848Z-t10/yield.json",
-        "content_hash": "sha256:72d4f4361996be2dc3a99ed1788e176e4fc553ab60e791177b602a694a90a5d0",
+        "file": "sim/mc/records/20261228T002336Z-t10/yield.json",
+        "content_hash": "sha256:0a7ac4fdf67a5fc36eea90a52a90abef3270e069131b92014c036a0136de3f89",
         "rows": [
           "T-10"
         ]
@@ -177,20 +177,23 @@
     },
     "7.analog": [
       {
-        "file": "layout/pex/records/20261224T110047Z/aib_io_rx.extract.report.json",
-        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
+        "file": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+        "rows": [
+          "T-01",
+          "T-09",
+          "T-15",
+          "T-16",
+          "T-18",
+          "T-26"
+        ]
       },
       {
-        "file": "layout/pex/records/20261224T110047Z/aib_io_rx_clk.extract.report.json",
-        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
-      },
-      {
-        "file": "layout/pex/records/20261224T110047Z/aib_io_tx.extract.report.json",
-        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
-      },
-      {
-        "file": "layout/pex/records/20261224T110047Z/aib_io_tx_clk.extract.report.json",
-        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
+        "file": "layout/pex/records/20261227T232055Z/clock_path.pex.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+        "rows": [
+          "T-17"
+        ]
       }
     ],
     "7.digital": {
@@ -199,11 +202,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:5fafce16f5308aba9d3971456bd2c71e701e5cfb250c93addc232bf8c971264d"
+      "content_hash": "sha256:19c9dbc55a782e3095793ff75e9776df04fea5f1ec180affbb249c8e54f739f0"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:5fafce16f5308aba9d3971456bd2c71e701e5cfb250c93addc232bf8c971264d"
+      "content_hash": "sha256:19c9dbc55a782e3095793ff75e9776df04fea5f1ec180affbb249c8e54f739f0"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",

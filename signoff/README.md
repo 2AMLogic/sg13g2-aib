@@ -2,10 +2,11 @@
 
 `block-manifest.json` declares the block (`sg13g2-aib`, `mixed-signal`) and the
 evidence it cites. `block-manifest.signoff.json` is the committed verdict of
-record. The pinned grader credits 16 of 22 T1 rows. Both partitions meet items
-1–4 and 9–11. Digital meets items 5 and 7, and digital item 6 is inapplicable.
-Analog item 5 has partial coverage, item 6 fails its statistical checks, and
-item 7 cites the four extraction-only reports (`nothing_checked`). Both item 8
+record. The pinned grader credits 17 of 22 T1 rows. Both partitions meet items
+1–4, 7 and 9–11. Digital meets item 5, and digital item 6 is inapplicable.
+Analog item 5 has partial coverage and item 6 fails its statistical checks; analog
+item 7 meets on the shipped stream's link campaign (`layout/pex/records/20261227T232055Z/`).
+Both item 8
 aggregates fail on T-09 in L2 and on T-13, T-14, T-16 and T-19. Grade from
 the repository root so evidence paths resolve.
 
@@ -361,9 +362,22 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-The four extraction-only reports on stream `1695064d…` give `nothing_checked`
-because they have no delta rows. The curated deck omits the two pad diodes per
-unit. Total pad capacitance remains open on #551. [Current extraction record](../layout/pex/records/20261224T083828Z/record.json)
+The item meets on the shipped stream's link campaign, `layout/pex/records/20261227T232055Z/`
+(stream `f9d84ab6…`, #591): `channel_eye.pex.report.json` is cited for T-01, T-09, T-15, T-16,
+T-18 and T-26, and `clock_path.pex.report.json` for T-17. Both ends of each link are extracted in
+one multi-top run, both citations grade `pass` with `input_verified: true` and
+`body_bias: biased`, and `unfinished: []` on both: every one of the 60 shards ran. **T-01 passes
+at all 45 corners, `t01_bit_errors` = 0 on the extracted side at every one**, `mos_ss/1.080V/-40C`
+included, where the preceding streams read 32. T-17 reads -0.229 % to +0.750 % against +/-3 %.
+5085 `delta[]` rows, 0 fail, 0 error. The numbers and their three qualifications are in
+[`../layout/pex/README.md`](../layout/pex/README.md), "The link campaign on the shipped stream";
+the first is that the curated deck omits the two pad diodes per unit (`model_mismatch` carries
+`diodevdd_2kv` on the schematic side only), so no T-24 reading is in this campaign and total pad
+capacitance remains open on #551. The pin legs (T-06, T-07, T-08, T-11, T-24, T-28) are not yet
+re-run on this stream; until `run_pex.sh delta pins` lands they have no item 7 reading, as the
+extraction-only reports cited before this record gave them none (`nothing_checked`). The
+extraction record itself stays cited in `layout/pex/README.md`
+([`20261224T110047Z`](../layout/pex/records/20261224T110047Z/record.json)).
 
 ### Archived 45-corner campaigns on DR-0040
 

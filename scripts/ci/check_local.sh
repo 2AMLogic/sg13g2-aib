@@ -186,8 +186,11 @@ if [ "$want_evidence" = 1 ]; then
   run "Check the layout/pex README result tables reproduce from the current pin delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check
 
-  run "Check the layout/pex README result tables reproduce from the current link delta record" \
+  run "Check the layout/pex README result tables reproduce from the archived DR-0040 link delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z --check
+
+  run "Check the layout/pex README result tables reproduce from the shipped-stream link delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261227T232055Z --check
 
   # The assembled I/O-cell LVS reference netlists AND the seeded negative
   # controls under layout/lvs/neg/. #202 made those controls derived rather
