@@ -40,8 +40,8 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   1.5 pF at `rxp` (DR-0035). T-16 misses its per-corner 7σ gate at two of
   45 corners (DR-0037), with MOS mismatch alone and with poly-resistor mismatch
   beside the MOS (#524, records of 2026-12-24). T-15 passes the pair gate under
-  both. Its gaps include diode mismatch (#524, also applies to T-16), extracted
-  column skew (#541), and
+  both. Its gaps include diode mismatch (#524, also applies to T-16), the rail feed and
+  lateral coupling of the extracted column (#541; its 45-corner campaign passes on the shipped stream, 45.84 ps at the worst), and
   off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
 - **Item 7 / analog.** Four extraction reports bind the redrawn stream. The curated
   extractor omits the ESD primitives. The shipped stream's 45-corner pin campaign has run with
@@ -52,8 +52,9 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   19 pass, 4 fail (T-09 in L2, T-13, T-14 and T-16) and 7 are `not-yet-measured`. T-02, T-03
   and T-04 pass from the RTL round trips, the column's slot record (20 TX and 20 RX data wires)
   and the clock-pair structure record (#660). T-15 moved from `fail` to `not-yet-measured` when
-  its column spread came inside the limit at TT on the strapped stream (#609); its item 6 gap
-  stays declared for the 45-corner column campaign (#541).
+  its column spread came inside the limit at TT on the strapped stream (#609) and at all 45
+  corners on the shipped stream (`layout/pex/records/20261228T134223Z/`); its item 6 gap
+  stays declared for the rail feed and the lateral-coupling model that campaign cannot supply (#541).
 
 Both promoted pads have pre-layout channel simulations over CH-3MM-RC at
 nominal R/C and across the ±20 % spread. Column DRC reads `met`. The promoted layout meets T-22 and T-23 at their target limits.

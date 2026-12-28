@@ -31,10 +31,10 @@ controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`.
 controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
 draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate, also with
 poly-resistor mismatch beside the MOS mismatch (#524; `sim/mc/records/20261224T014451Z-t15-rmm/`), with gaps for
-diode mismatch (no per-instance model in the pinned PDK, #524), extracted column skew (#541; at
-TT the strapped column is inside the limit on the shipped stream, 28.46 ps at the worst of nine feed
-and switching cases against 929 ps before #609, `layout/pex/records/20261224T160755Z/`; its 45-corner campaign
-is parked on the batch fleet's capacity defect, 2AMLogic/2am#10101) and
+diode mismatch (no per-instance model in the pinned PDK, #524), extracted column skew (#541; on the
+shipped stream the strapped column is inside the limit at all 45 corners, 45.84 ps at the worst of nine feed
+and switching cases against 929 ps before #609, `layout/pex/records/20261228T134223Z/`; the rail feed and
+lateral coupling stay unmodelled) and
 off-typical process statistics (DR-0038 and DR-0039, #558). With 1,000 draws
 per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
 corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C, and by
@@ -44,7 +44,8 @@ T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pai
 `7.analog` reads `met` on the shipped stream's 45-corner link campaign
 (`layout/pex/records/20261227T232055Z/`, #591): both ends of each link extracted, T-01 with zero
 bit errors at all 45 corners on the DR-0042 receiver, and T-09, T-15 to T-18 and T-26 passing with
-it. The pin legs' delta campaign has run on the same stream
+it; T-15 is cited there as well on the shipped stream's 45-corner column campaign
+(`layout/pex/records/20261228T134223Z/`). The pin legs' delta campaign has run on the same stream
 (`layout/pex/records/20261228T045443Z/`): T-06, T-07, T-08, T-11 and T-28 pass extracted, and
 T-24 fails, 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX pad against
 100 fF (#551). Those reports are not cited as item 7 evidence, so item 8 counts T-24 as
