@@ -1,0 +1,21 @@
+{
+"job_id": "klt-sim-6969c77b7a14",
+"state": "done",
+"detail": "",
+"instance_id": "i-0bd9b3ef9b05b33fb",
+"instance_type": "c6i.4xlarge",
+"availability_zone": "us-east-1b",
+"region": "us-east-1",
+"ami_id": "ami-00f5f0a43cd344b55",
+"lifecycle": "spot",
+"spot": true,
+"concurrency": "1",
+"physical_cores": "8",
+"vcpus": "16",
+"tool": "ngspice",
+"exit_code": "0",
+"cpu_busy_fraction": "0.4850",
+"started_at": "2026-12-29T15:27:56Z",
+"updated_at": "2026-12-29T15:31:57Z",
+"elapsed_seconds": 241
+}
