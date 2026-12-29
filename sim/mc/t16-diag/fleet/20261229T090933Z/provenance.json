@@ -1,0 +1,218 @@
+{
+ "kind": "fleet submission of request_t16_screen.json from loom-crew-11 (the README's replay command, blocking client under setsid so it survives the session). Diagnostic screen, not a graded record: three shards of twelve were admitted and collected by 11:00 UTC; the other nine were refused for fleet capacity in the window recorded here.",
+ "submitted_utc": "2026-12-29T09:08:53Z",
+ "recorded_utc": "2026-12-29T11:06:18Z",
+ "host": "loom-crew-11",
+ "host_capability": "cloud-profile:batch-runner-submit (AWS CLI 2.44.8 at ~/.local/bin/aws; profile batch-runner-submit resolved, all 12 uploads succeeded)",
+ "design_commit_base": "origin/main c91845f (worktree feature/issue-609)",
+ "client_klt_version": "0.10.15.dev961+ged0128f4ade4 (the worker's tool; the repo pin is 0.10.0)",
+ "runner_klt_version": "0.10.0 (fleet sim image; shard-03_klt-sim-8d80449e7b4d/runner_identity.json)",
+ "pdk_release_tag": "v0.3.0 (runner stamp store:0.3.0, shard-03_klt-sim-8d80449e7b4d/worker_environment.json)",
+ "preflight": [
+  "python3 -I sim/mc/t16-diag/gen_t16_diag.py --check (clean)",
+  "klt sim request_t16_screen.json --backend batch --dry-run --hosts 12 (valid: 1200 units in 12 jobs of at most 100, bound 3300 s of the 3600 s ceiling)"
+ ],
+ "command": "source sim/harness/env.sh && cd sim/mc/t16-diag && klt sim request_t16_screen.json --backend batch --wait-for-capacity 600 -o sim/.work/t16-screen-20261229T090733Z --format json",
+ "submit_only_note": "--submit-only is refused before any S3 write with submit_only_concurrency_cap: the request splits into 12 shards under batch.max_concurrent_jobs = 6, and a submit-only client cannot start the queued 6. The blocking form keeps the committed cap of 6 and collects.",
+ "monte_carlo": {
+  "n": 200,
+  "seed": 4490,
+  "vary": "mismatch",
+  "corners": [
+   "ss/1.08V/27C",
+   "ss/1.08V/125C",
+   "ff/1.08V/27C",
+   "ff/1.08V/125C",
+   "sf/1.08V/27C",
+   "sf/1.08V/125C"
+  ],
+  "variants": [
+   "m0",
+   "m1",
+   "m2",
+   "m3",
+   "m4",
+   "m5",
+   "c1",
+   "c2"
+  ],
+  "shards_per_corner": 2,
+  "draws_per_shard": 100
+ },
+ "netlist_closure_sha256": {
+  "design/aib_tx_data.spice": "667c53139825da4804873cab2f2038c4576063c466dfb9ce16c1a9a527bbf545",
+  "design/aib_rx_data.spice": "b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9",
+  "design/aib_rx_inv.spice": "8cd42264f8014ff28951be5fb52e9ed94fadb94b89fc99aba5291e6d6b8b90fe",
+  "design/aib_pad_esd.spice": "415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f",
+  "spec/channel/channel_rc.cir": "260eaf4695050d0f3d3ddba448614de5e2bb2855d58dffff1d66a7c322ca33cd",
+  "sim/harness/channel_link.inc": "d1a5d0a04c6a95ec453266eb5a774cc6e79b0caef1a91bf3a3d88f34243690d1",
+  "sim/mc/tb_t16.cir": "9a46b2578a34fe831437a53a834ca89bdb7b5de2ddcaa423b632a64f13b22808",
+  "sim/mc/edge_lane.inc": "119eba1b57db8621a589d1fa26fe4364307e26fa9e47c9aa70f1eb7c17da6c87",
+  "sim/mc/t16-diag/tb_t16_screen.cir": "0705fe398271ca65c6ca93fd121ab235545307cf858a02f1e33bf19da18daaf1",
+  "sim/mc/t16-diag/request_t16_screen.json": "175977c5bee4d4af03efd910b426e0a1f1fc6a1ed38123c8a7d3ebf89bd97477",
+  "sim/mc/t16-diag/gen_t16_diag.py": "08c7b8f0602effdbf5d2391e7d3008f62756644945aa85b1a99ef8297c9e031d"
+ },
+ "shard_map_fingerprint": "5db63b28f392ef5caaf37b65dd04f16087323b1e8561f9cbda7c1f9042bd06d2",
+ "dispatch_request_sha256": "fe68e49c62bc5d6092078f87252ea56c1fc1f38b38f86474cce11dd69afcd5c8",
+ "shards": {
+  "0": {
+   "job_id": "klt-sim-0255efd002e3",
+   "state": "submitted",
+   "corner": "ss/1.080V/27C",
+   "draws": "mc0-mc99",
+   "submitted_at": "2026-12-29T09:09:06.946185+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "1": {
+   "job_id": "klt-sim-8cf8b9e32ea2",
+   "state": "submitted",
+   "corner": "ss/1.080V/27C",
+   "draws": "mc100-mc199",
+   "submitted_at": "2026-12-29T09:09:05.197853+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "2": {
+   "job_id": "klt-sim-46f22074d187",
+   "state": "submitted",
+   "corner": "ss/1.080V/125C",
+   "draws": "mc0-mc99",
+   "submitted_at": "2026-12-29T09:09:03.739607+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "3": {
+   "job_id": "klt-sim-8d80449e7b4d",
+   "state": "collected",
+   "corner": "ss/1.080V/125C",
+   "draws": "mc100-mc199",
+   "submitted_at": "2026-12-29T09:09:05.512941+00:00",
+   "launched_at": "2026-12-29T10:14:49.302588+00:00",
+   "collected_at": "2026-12-29T10:16:48.231818+00:00"
+  },
+  "4": {
+   "job_id": "klt-sim-bfd5a5fda8d4",
+   "state": "submitted",
+   "corner": "ff/1.080V/27C",
+   "draws": "mc0-mc99",
+   "submitted_at": "2026-12-29T09:09:05.035472+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "5": {
+   "job_id": "klt-sim-57579896e3fe",
+   "state": "submitted",
+   "corner": "ff/1.080V/27C",
+   "draws": "mc100-mc199",
+   "submitted_at": "2026-12-29T09:09:04.249927+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "6": {
+   "job_id": "klt-sim-0a80a476de8b",
+   "state": "submitted",
+   "corner": "ff/1.080V/125C",
+   "draws": "mc0-mc99",
+   "submitted_at": "2026-12-29T09:19:11.653564+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "7": {
+   "job_id": "klt-sim-4c1ecf3ec2b3",
+   "state": "submitted",
+   "corner": "ff/1.080V/125C",
+   "draws": "mc100-mc199",
+   "submitted_at": "2026-12-29T09:21:07.326943+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "8": {
+   "job_id": "klt-sim-83a7e39da498",
+   "state": "submitted",
+   "corner": "sf/1.080V/27C",
+   "draws": "mc0-mc99",
+   "submitted_at": "2026-12-29T09:22:41.410377+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "9": {
+   "job_id": "klt-sim-ca1b51096416",
+   "state": "submitted",
+   "corner": "sf/1.080V/27C",
+   "draws": "mc100-mc199",
+   "submitted_at": "2026-12-29T09:26:37.138495+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "10": {
+   "job_id": "klt-sim-e5e0421b2fee",
+   "state": "launching",
+   "corner": "sf/1.080V/125C",
+   "draws": "mc0-mc99",
+   "submitted_at": "2026-12-29T09:28:58.669695+00:00",
+   "launched_at": null,
+   "collected_at": null
+  },
+  "11": {
+   "job_id": "klt-sim-9668a855bde1",
+   "state": "submitted",
+   "corner": "sf/1.080V/125C",
+   "draws": "mc100-mc199",
+   "submitted_at": "2026-12-29T09:31:27.985532+00:00",
+   "launched_at": null,
+   "collected_at": null
+  }
+ },
+ "shard_map_location": "sim/.work/t16-screen-20261229T090733Z/batch-shards.json in the issue-609 worktree on loom-crew-11 (not committed; 1 MB); every unlaunched shard stays 'submitted' there for --resume",
+ "collected": {
+  "3": {
+   "job_id": "klt-sim-8d80449e7b4d",
+   "corner": "ss/1.080V/125C",
+   "draws": "mc100-mc199",
+   "valid": 100,
+   "errored": 0,
+   "instance": "c6i.4xlarge spot us-east-1b, 16 vCPU, 120 s, exit 0, cpu_busy_fraction 0.46",
+   "unit_runtime_s": {
+    "mean": 8.53,
+    "max": 9.65
+   },
+   "worker_report_sha256": "22be05bba65f99e9ef5cccee9397b403cc7b0a737b83a85e0373bef5f9eca2b3",
+   "files": "shard-03_klt-sim-8d80449e7b4d/{report.json.gz,status.json,runner_identity.json,worker_environment.json,summary.json} (the harness log stays in the work directory: *.log is ignored outside records)",
+   "diagnostics": "dc_homotopy_recovery on 21 units (info severity; all 100 passed)",
+   "collected_how": "aws s3 cp from jobs/klt-sim-8d80449e7b4d/outputs/ after --job-status read state=done; klt sim --attach by job id refuses a shard of a split (it expects all 1200 units)"
+  },
+  "9": {
+   "job_id": "klt-sim-ca1b51096416",
+   "corner": "sf/1.080V/27C",
+   "draws": "mc100-mc199",
+   "valid": 100,
+   "errored": 0,
+   "instance": "c7i.4xlarge spot us-east-1b, 16 vCPU, 94 s, exit 0",
+   "unit_runtime_s": {
+    "mean": 6.27,
+    "max": 6.55
+   },
+   "worker_report_sha256": "4cb49759bfb73651da0a51977e1ff6c147963e3d8ce27ae0a9b82af5f0d844cc",
+   "files": "shard-09_klt-sim-ca1b51096416/{report.json.gz,status.json,runner_identity.json,worker_environment.json,summary.json}",
+   "diagnostics": "dc_homotopy_recovery on 24 units (info severity; all 100 passed)"
+  },
+  "11": {
+   "job_id": "klt-sim-9668a855bde1",
+   "corner": "sf/1.080V/125C",
+   "draws": "mc100-mc199",
+   "valid": 100,
+   "errored": 0,
+   "instance": "c6i.4xlarge spot us-east-1b, 16 vCPU, 155 s, exit 0",
+   "unit_runtime_s": {
+    "mean": 8.48,
+    "max": 8.937
+   },
+   "worker_report_sha256": "b7e37b45f0fbf1590fdc76faf63eb927bb6d3d6e5d3c57014bad23648e79a8b9",
+   "files": "shard-11_klt-sim-9668a855bde1/{report.json.gz,status.json,runner_identity.json,worker_environment.json,summary.json}",
+   "diagnostics": "{\"by_code\": {\"dc_homotopy_recovery\": 9}, \"by_severity\": {\"info\": 9}, \"corners_with_diagnostics\": 9}"
+  }
+ },
+ "collect": "after the detached client exits (its pid is in submit.pid in the same directory): klt sim request_t16_screen.json --backend batch --resume -o sim/.work/t16-screen-20261229T090733Z (re-launches the shards the map holds submitted, then collects); one shard: klt sim --job-status <id>, then read jobs/<id>/outputs/report.json from the job bucket",
+ "summarize": "python3 -I sim/mc/t16-diag/screen_summary.py <report.json[.gz]> --json summary.json"
+}
