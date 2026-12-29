@@ -95,7 +95,7 @@ either:
   stacked electrode is open; a field-solver reference (`klt mom`) has not been run.
 
 The limits pull in opposite directions and neither is quantified here, so T-24 stays open on
-#551 in both directions.
+#687 in both directions.
 
 ## Bond pads with perimeter TopVia2
 
@@ -105,8 +105,8 @@ over the #609 TopMetal1 power strap over each rail.
 They contain 52 data RX (50 before the pair), 136 data TX, 80 clock RX and 272 clock TX devices.
 The curated deck omits both three-terminal ESD diodes per unit. These
 reports have zero delta rows, so on their own `7.analog` graded `unmet / nothing_checked`;
-since the link record below it grades `met`, and these reports are cited here rather than in
-the manifest.
+the manifest cites the delta campaigns below instead (the item reads `unmet` / `check_failed`
+on T-24), and these reports are cited here.
 [Current extraction record](records/20261224T110047Z/record.json)
 
 **The link legs on `f9d84ab6…` are `records/20261227T232055Z/`** ("The link campaign on the
@@ -715,7 +715,7 @@ Each cell is `schematic → extracted (delta %)` and **bold** marks a side that 
 
 What it measured. The three pin legs on the shipped stream, PVT-FULL at 45 corners each, `run_pex.sh delta pins` on the batch fleet under the pinned klt 0.10.0 (`--backend batch --wait-for-capacity 600 --max-units-per-job 3`, `--resume` on the kept `PEX_WORK` tree): 1620 delta rows, 135 fail, 0 error, every fail a T-24 `t24_cpin_ff` row. **T-06, T-07, T-08, T-11 and T-28 pass on the extracted side in every leg.** The data TX driver's loaded output resistance reads 45.6-77.8 ohm pull-up and 47.9-76.3 ohm pull-down against 40-80 ohm (binding `ss/1.080V/125C`, 2.2 ohm of margin), 3.6-8.0 % above its schematic reading, with the loaded droop and VOL within 0.078 V against 0.1 V; pin leakage at most 0.84 uA against 1 uA (`ff/1.320V/125C`, pad at 0 V), digit for digit the schematic's; the weak pulls within 0.14 % of schematic; the data RX thresholds within 0.003 of VDDIO/2 on both sides with hysteresis at most 0.0036 mV against 60 mV; the clock TX pair reads the data TX's figures digit for digit. The schematic side is the dc-static re-run's (`sim/dc-static/records/20261228T013832Z`) to the digit.
 
-**T-24 fails on the extracted side as recorded, 270 of 270 rows**, and the record keeps the failing grade. The extracted pin capacitance is 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX pad against <= 100 fF, where the schematic bench reads 102.3-135.4 fF and 59.4-87.5 fF: +46 to +114 % over schematic, the deck's known shape on this stream (the curated deck omits both ESD diodes per unit, so what the extracted side adds over the schematic bench is the pad stack and the L1 route with its capacitors, #609's straps included). On the DR-0040 stream (`records/20261213T160125Z/`) the same rows read 198.0-210.2 fF (TX) and 101.4-116.2 fF (RX); this stream's L1 route and straps are the difference on the TX pad. The row's disposition is unchanged and outside this campaign's scope (#551; the supplementary substrate-referenced readings under "Promoted pad before the TopMetal2 stack" stand; a total T-24 reading needs the diode and its parasitics). Nothing was tuned, and the three reports are not cited under item 7 for that reason, as the DR-0040 pin record's are not.
+**T-24 fails on the extracted side as recorded, 270 of 270 rows**, and the record keeps the failing grade. The extracted pin capacitance is 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX pad against <= 100 fF, where the schematic bench reads 102.3-135.4 fF and 59.4-87.5 fF: +46 to +114 % over schematic, the deck's known shape on this stream (the curated deck omits both ESD diodes per unit, so what the extracted side adds over the schematic bench is the pad stack and the L1 route with its capacitors, #609's straps included). On the DR-0040 stream (`records/20261213T160125Z/`) the same rows read 198.0-210.2 fF (TX) and 101.4-116.2 fF (RX); this stream's L1 route and straps are the difference on the TX pad. The row's disposition is unchanged and outside this campaign's scope (#551; the supplementary substrate-referenced readings under "Promoted pad before the TopMetal2 stack" stand; a total T-24 reading needs the diode and its parasitics). Nothing was tuned. All three reports are cited under item 7 (#551): the data RX and data TX citations grade `check_failed` and the clock TX citation grades `met`, so `7.analog` reads `unmet` / `check_failed`. No citation is credited for T-24, and the number carries both limits of "Substrate reference of the T-24 benches" (ESD diodes not extracted; the pad stack's unshielded per-layer sum has no field-solver reference).
 
 The campaign. Submitted 04:29:59Z against a fleet queue that refused launches through the whole window (`batch_no_capacity` on most first attempts, each waited out). The TX leg's first pass lost one schematic shard when its 600 s capacity wait ran out (42 of 630 rows errored, `lost_shard`): the runner stopped with exit 7 and no record, and the resumed pass (04:54:43Z, the same `PEX_WORK`) reused the 45 extracted units, launched the one missing schematic shard and went on to the RX and clock TX legs, each in one pass. Every report has `unfinished: []` and `delta_errors: 0`. Nothing ran locally.
 

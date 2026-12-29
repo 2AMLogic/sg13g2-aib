@@ -46,7 +46,7 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
 - **Item 7 / analog.** Four extraction reports bind the redrawn stream. The curated
   extractor omits the ESD primitives. The shipped stream's 45-corner pin campaign has run with
   the T-24 benches' substrate reference defined (`layout/pex/records/20261228T045443Z/`):
-  T-24 fails extracted, uncited, and the omitted ESD loads are still missing (#551). The preceding stream's 45-corner pin and link
+  T-24 fails extracted on both data pads, so `7.analog` reads `unmet` / `check_failed`; the omitted ESD loads are still missing (#687). The preceding stream's 45-corner pin and link
   campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
   19 pass, 4 fail (T-09 in L2, T-13, T-14 and T-16) and 7 are `not-yet-measured`. T-02, T-03
@@ -105,7 +105,7 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
   receiver closes the DOUT sampling eye at `mos_ss/1.080V/-40C`. Question: which
   cell's parasitics do it, the receiver's input behind the ESD resistor, its
   output, or the forwarded clock's timing?
-- **Post-layout T-24** (#551): the 45-corner re-run with the substrate reference
+- **Post-layout T-24** (#687): the 45-corner re-run with the substrate reference
   pinned fails on the extracted side at 270 of 270 data-pad rows
   (`layout/pex/records/20261228T045443Z/`). Total pin capacitance also rests on
   the ESD loads the curated extractor omits, and the clock pin is unmeasured. (T-08 post-layout closed in

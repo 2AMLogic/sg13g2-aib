@@ -201,6 +201,33 @@
         "rows": [
           "T-15"
         ]
+      },
+      {
+        "file": "layout/pex/records/20261228T045443Z/aib_io_rx.pex.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+        "rows": [
+          "T-07",
+          "T-11",
+          "T-24"
+        ]
+      },
+      {
+        "file": "layout/pex/records/20261228T045443Z/aib_io_tx.pex.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+        "rows": [
+          "T-06",
+          "T-07",
+          "T-08",
+          "T-28"
+        ]
+      },
+      {
+        "file": "layout/pex/records/20261228T045443Z/aib_io_tx_clk.pex.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+        "rows": [
+          "T-06",
+          "T-08"
+        ]
       }
     ],
     "7.digital": {
