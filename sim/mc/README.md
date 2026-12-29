@@ -5,7 +5,7 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 
 | Row | Status | Where |
 |---|---|---|
-| T-10 receiver threshold | **recorded, passes** | `records/20261123T092848Z-t10/` (the #398 adoption: the supply-referenced cell; supersedes the failing `20261108T035315Z-t10/`, which stays as append-only evidence) |
+| T-10 receiver threshold | **recorded, passes** | `records/20261228T002336Z-t10/` (the DR-0042 cell with the balanced PMOS pair, #591; supersedes `20261123T092848Z-t10/`, the #398 adoption on the cell before the pair, which stays as append-only evidence as does the failing `20261108T035315Z-t10/`) |
 | T-13 data-to-data skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window holds at 45 of 45** (#447) | `records/20261210T000625Z-t13/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t13/` stays as append-only evidence) |
 | T-14 data-to-clock skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window misses at 3 of 45** (#447) | `records/20261210T000625Z-t14/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t14/` stays as append-only evidence) |
 | T-15 RX data-to-data skew (CH) | **pair gate passes: MOS mismatch, MOS + poly-resistor mismatch, process MC, four edge combinations** (diode mismatch has no model, #524; DR-0038) | `records/20261208T151641Z-t15/` (200 draws per corner with the per-corner window declared), `records/20261224T014451Z-t15-rmm/` (the same campaign with poly-resistor mismatch beside the MOS), `records/20261208T144647Z-t15-proc/`, `records/20261208T144647Z-t15-arr/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersede `records/20261123T093311Z-t15/` and `records/20261205T103200Z-t15/`, which stay as append-only evidence) |
@@ -142,7 +142,7 @@ two reports are joined by `klt yield-samples` and graded by `klt yield`:
 ```bash
 python3 -I sim/mc/gen_mc.py --check
 cd sim/mc && uvx --from "klayout-tools[yield]==$(cat ../../signoff/KLT_VERSION)" klt sim request_t10.json \
-  --backend batch --wait-for-capacity 600 --max-units-per-job 348 -o <work> --report-out report.json.gz
+  --backend batch --max-units-per-job 348 -o <work> --report-out report.json.gz
 # same for request_t10_ctl.json; then strip host home paths from the two reports (#437) BEFORE
 # joining them, so the hashes `klt yield-samples` records are of the bytes that get committed
 # (the scrub rewrites a $HOME-rooted client ngspice path, which changes the stream):
@@ -153,6 +153,18 @@ klt yield samples.json --format json > yield.json
 # before the record directory is committed: scrub again to cover samples.json and yield.json
 python3 -I sim/harness/write_record.py sim/mc/records/<stamp>-<row> --scrub-only
 ```
+
+T-19 is the one row with this procedure as a script: `capture_window/run_t19.sh` runs both
+legs, the two scrubs, the join and the grade, and writes the record (its `record.json` carries
+the measured fields; the row's prose is added by hand, as for every mc record). A leg with a
+lost shard is refused with no record and the work tree kept for the `T19_RESUME=1` retry it
+prints; `capture_window/test_run_t19.sh` pins that contract against a stubbed `uvx`.
+
+No `--wait-for-capacity` on that command line: the request's own `batch.capacity_wait_s` (1800 s
+for every request here) governs, which is the form the host rules name beside the flag. The T-10
+requests also state `batch.max_concurrent_jobs: 6` (`gen_mc.py`): under a cap below the shard
+count each shard's capacity wait starts with its own launch, where every shard at once draws on one
+run-wide deadline, and a campaign holds at most six launch reservations at a time.
 
 `klt yield` needs the `yield` extra (`klayout-tools[yield]`), which resolves for 0.9.0 in a
 throwaway `uvx` environment.
@@ -195,7 +207,28 @@ control's DC sweep widens to `Vfr 0.15 0.95`, because the degraded cell crosses 
 fr 0.66-0.75 over the grid, outside the committed 0.3-0.7 window; the nominal bench keeps
 the committed window.
 
-**Result (2026-11-23, `records/20261123T092848Z-t10/`, the #398 adoption): T-10 PASSES.**
+**Result (2026-12-28, `records/20261228T002336Z-t10/`, the DR-0042 cell): T-10 PASSES.** The re-run
+DR-0042 Decision 4 made an acceptance condition (#591): the balanced PMOS pair adds its own
+threshold-offset term, so the cell the pair changed is re-measured here. `design/aib_rx_data.spice`
+is `b73d51e4…` (PR #646), the #398 supply-referenced stage with the pair. Pooled over the grid the
+offset has mean +3.9 mV and sigma 7.5 mV (sigma-to-spec 7.46, lower confidence bound 7.32 against
+3; sample-size verdict sufficient, required 183); **0 of 5400 draws and 0 of 45 corners outside
++-60 mV**, worst draw +32.4 mV, and the distribution reads consistent with normal
+(Anderson-Darling). Per-corner means -1.6..+11.5 mV, per-corner sigma 5.9-8.2 mV; worst
+mean+3sigma corner `ff/1.200V/125C` at +31.3 mV, 28.7 mV of headroom. Negative control detected
+(0 of 900 degraded draws in limit). Against the 2026-11-23 record on the cell before the pair,
+below, every margin is larger (sigma-to-spec 5.96, worst mean+3sigma +41.3 mV then) and the pooled
+mean moved +1.2 mV toward the upper limit. The same record's `rx_up.ivdd_a` gives the standing
+supply current: at tt / 1.2 V / 27 C the 120 draws span 64.1-94.3 uA (mean 80.4 uA, midpoint
+power 96.5 uW per receiver); across the 45-corner grid the 5400 draws span 34.0-179.1 uA
+(grand mean 82.9 uA). Mismatch coverage: MOS
+only, as before -- the divider's `rppd` pair carries no independent resistor-pair mismatch in this
+model set. Run on the batch fleet at 00:23Z (16 + 3 jobs, every shard launched, none lost; the
+nominal took 18 min wall clock, 10 of them the 0.10.0 client rewriting its `--resume` checkpoint
+per unit, 2AMLogic/klayout-tools#9507). The per-corner table is in [per_corner.md](per_corner.md).
+
+**The 2026-11-23 result on the cell before the pair (`records/20261123T092848Z-t10/`, the #398
+adoption)** is superseded for the current cell and stays committed as append-only evidence.
 On the adopted supply-referenced cell, pooled over the grid the offset has mean +2.7 mV and
 sigma 9.6 mV (sigma-to-spec 5.96, lower confidence bound 5.85 against 3; sample-size verdict
 sufficient, required 183); **0 of 5400 draws and 0 of 45 corners outside +-60 mV**, worst
@@ -210,6 +243,17 @@ receiver; 2.15 mW across the 20+2 data and spare lanes); across the 45-corner gr
 draws span 34.6-185.4 uA (per-corner means 36.6-152.5 uA, grand mean 84.7 uA). Mismatch coverage: MOS only — the divider's
 `rppd` pair carries no independent resistor-pair mismatch in this model set (documented in
 the record and the design note).
+
+**The T-10 re-run on the DR-0042 cell landed on 2026-12-28** (Decision 4 of
+[DR-0042](../../spec/decisions/0042-t01-receiver-change.md): the balanced PMOS pair adds its own
+threshold-offset term, so the 2026-11-23 record predates the pair; #591): `records/20261228T002336Z-t10/`
+above, cited for T-10 under item 6. Before it, on 2026-12-27 `request_t10.json` was submitted twice
+against the batch fleet and no record was written: with `--wait-for-capacity 600` 10 of the 16 shards
+launched and 6 were lost to `batch_no_capacity` at the deadline; on the request's own 1800 s wait 7
+of the first 9 resolved shards launched and 2 were lost. Both ran with the fleet's 640 vCPU budget
+oversubscribed (up to 50 waiting launches). Both runs were stopped, nothing ran locally, and the
+request now states `batch.max_concurrent_jobs: 6` ("Method"); the 00:23Z run went through on that.
+The two `netlist_closure_allowlist.json` entries that named the 2026-11-23 record are dropped.
 
 The superseded 2026-11-08 record (the #35 inverter cell) read mean +34.9 mV, sigma 22.6 mV,
 13 of 45 corners with out-of-limit draws, binding `sf/1.320V/125C` — a systematic N/P
@@ -359,7 +403,7 @@ All observed skews are within ±60 ps (`rr` ranges from -12.6 to +12.9 ps), and 
 
 Issue #535 asked for a record covering the two parts the array bound assumes away, or a stated reason why neither can be covered. Neither has a record; [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) is the stated reason for both, and the T-15 gap in `signoff/block-manifest.json` keeps declaring them: #541 (the extracted column-skew bench) tracks the first, and the second, process sigma off typical mean, is a declared signoff gap by the operator ruling of 2026-12-10 (the [DR-0039 addendum](../../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md), which ended #542).
 
-**Layout-dependent skew across the physical column remains unmeasured.** The klt 0.9.0 reproduction stopped at netlist load (`layout/pex/README.md`, defect 2). #525 moved the pin to 0.10.0, which contains the diode fix (klayout-tools PR 5506) and lifts the one-top limit (PR 5523). #226 tracks verifying the fix and replaying the extracted legs. #541 tracks the T-15 link bench with both ends extracted, lanes on the shared extracted rail and pad nets declared `--critical-net`. The committed layout is mirror-symmetric about the column centre and every non-clock slot holds the same cell (`layout/README.md`), so no drawn gradient runs along the on-cell data path; the rail impedance from the feed to lane *i* (which depends on a feed topology `layout/` does not yet define), neighbour coupling at the column edges and the route from the data path to each `DIN` stub are what only that bench can show.
+**Layout-dependent skew across the physical column: measured on the composed rails at 45 corners; the feed and lateral coupling stay unmodelled.** The klt 0.9.0 reproduction stopped at netlist load (`layout/pex/README.md`, defect 2). #525 moved the pin to 0.10.0, which contains the diode fix (klayout-tools PR 5506) and lifts the one-top limit (PR 5523). #226 tracks verifying the fix and replaying the extracted legs. #541 tracks the T-15 link bench with both ends extracted, lanes on the shared extracted rail and pad nets declared `--critical-net`. The committed layout is mirror-symmetric about the column centre and every non-clock slot holds the same cell (`layout/README.md`), so no drawn gradient runs along the on-cell data path. The composed column bench (`layout/pex/README.md`, "The T-15 column-skew bench") ran at PVT-FULL on the shipped stream on 2026-12-28 (`layout/pex/records/20261228T134223Z/`, #591): every column spread inside ±60 ps at every corner, 45.84 ps at the worst (`end_alternate`, `mos_ss/1.080V/-40C`), with the feed at one end, the centre or both ends as the bench's input. The rail impedance from the feed to lane *i* (which depends on a feed topology `layout/` does not yet define), neighbour coupling at the column edges and the route from the data path to each `DIN` stub are what that record cannot show.
 
 **Process sigma off typical mean: the PDK does not define it.** In PDK v0.3.0 the process-statistical sections (`mos_tt_stat`, `res_typ_stat`, `dio_tt_stat`) are centred at typical mean. For MOS parameters with well-formed `gauss` calls, ngspice samples at |`_norm`|·`a`. The poly resistors sample at their stated spread. Schottky scaling is a library observation because the lane contains no Schottky instance. The malformed pmos `muew` call freezes that parameter in the `-proc` draws. The two probes reproduce the sampling behaviour. The direction and size of any timing bias remain unmeasured (DR-0038 decision 2, #542). [DR-0039](../../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md) states the three questions #542 owns, off-typical sigma, the |`_norm`|·`a` sampling scale and the frozen `muew`, and routes them to the operator. The operator ruled on 2026-12-10 to accept the three as declared signoff gaps under PDK v0.3.0 (option `a`; the [DR-0039 addendum](../../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md)), so the off-typical sigma stays unmeasured and the gap stays declared.
 
@@ -492,6 +536,26 @@ every corner where this record's window contains the boundary the measured risin
 falling-hold fit inside them (worst phase-window width 599 ps at `ss/1.080V/27C`); the row's
 own 150 ps budget is what the adopted cell misses. The pre-adoption record stays committed as
 append-only evidence; nothing was tuned.
+
+**2026-12-28 re-run on the DR-0042 cell (#591, `records/20261228T041846Z-t19/`): T-19 PASSES.** Same bench,
+counts and seeds (`capture_window/run_t19.sh`, both legs on the batch fleet in one pass each, 16 + 16 jobs).
+`klt yield` pass at the one-sided 150 ps limit / 7 sigma: sigma-to-spec 10.63 (lower bound 10.14),
+0 of 900 draws over 150 ps, no corner mean over it (widest 51.0 ps at `sf/1.080V/-40C`), worst draw 66.1 ps,
+sample size sufficient (required 183), negative control detected (the 1500 ps clock edge: 26 of 900 control
+draws over 150 ps, control mean 97.2 ps). Pooled mean 24.4 ps, sigma 11.8 ps; every capture boundary lies
+inside the sweep window (11 draws at `fs` corners read -0.2 to -2.1 ps, the 10 ps step's quantisation, as
+the pre-adoption record's 4 negative draws did). Against the 2026-11-23 record every figure is inside the
+budget, and the aperture is as tight as the inverter cell's (20261112T082047Z-t19: mean 27.6 ps, sigma 12.5
+ps). The distribution is again not normal (Anderson-Darling rejected), so the empirical yield and the worst
+draw are the tail used, and `klt yield`'s caveats stand: the yield is bounded from below (at least 99.59 % at
+95 % confidence), not stated as 100 %, and the pooled estimate is a worst-case envelope over 45 populations.
+The mechanism reading above is what the pair confirms: DR-0042's balanced PMOS pair, adopted for the
+*extracted* T-01 failure, removes the slow `d1` fall through the half-width restore inverter (clock-path
+`t02_cr_df` max 1200.6 -> 621.3 ps, `sim/clock-path/records/20261228T023238Z/`), and the hold side that
+dominated the failure closes with it. T-19 was not a DR-0042 target and its decision record does not claim
+it; this record is the measurement. The failing record stays committed as append-only evidence; the row, its
+limit, the bench, the seeds and the counts are unchanged, and nothing was tuned. The slew sensitivity
+(#198) remains unmeasured.
 
 ## Statistical conventions and open assumptions
 

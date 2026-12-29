@@ -373,7 +373,12 @@ class EntryPointTests(unittest.TestCase):
         cfg = self.dry_run(SIM / "channel-eye/run_channel_eye.sh", "ch")
         self.assertEqual(cfg["record"], "channel-eye")
         self.assertEqual(cfg["record_suffix"], "-ch")
-        self.assertEqual(cfg["max_units_per_job"], "1")  # timeout_s 2400 => 1 unit per job
+        # ch and ch-spread share the bench and the packing: CH_TIMEOUT_S 400 puts the
+        # fleet's per-job ceiling at CH_UNITS_PER_JOB corners, 45 corners in 6 jobs (#591)
+        sys.path.insert(0, str(SIM / "channel-eye"))
+        import gen_channel_eye
+        self.assertEqual(cfg["max_units_per_job"], str(gen_channel_eye.CH_UNITS_PER_JOB))
+        self.assertEqual(cfg["max_units_per_job"], "8")
         self.assertEqual(cfg["env_prefix"], "CHANNEL_EYE")
         self.assertFalse(cfg["report_only_ranges"])
         self.assert_matches_committed(cfg, *self.committed("channel-eye", family="ch"))

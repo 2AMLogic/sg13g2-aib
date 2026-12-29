@@ -1,0 +1,7 @@
+klt: batch job klt-sim-a04b367063e3 submitting to s3://<bucket>/jobs/klt-sim-a04b367063e3
+klt sim: batch job klt-sim-a04b367063e3: submitted
+klt sim: batch job klt-sim-a04b367063e3 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-a04b367063e3`
+klt sim: batch job klt-sim-a04b367063e3 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-a04b367063e3: failed
+klt sim: --resume reused all 45 unit(s) of a completed run from /home/ubuntu/GitHub/sg13g2-aib/.loom/worktrees/issue-591/sim/.work/pex-591/out/aib_io_tx/00-request_dc_static_aib_io_tx/extracted/batch-complete.json; nothing submitted
+klt: warning: resolved klayout engine version '0.30.14' differs from klayout==0.30.13, the version this klayout-tools build/commit was tested against -- report content may differ from a report generated with klayout==0.30.13: DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) with the verdict itself unaffected; an extracted netlist's device parameters and parasitic R/C (issue #7824). To reproduce the exact engine: `uv tool install "klayout-tools==0.10.0" --with klayout==0.30.13` -- see docs/json-contract.md's "Shared `provenance` block".

@@ -338,7 +338,9 @@ parallel with the strip the rail is 0.0486 Ω per slot, 1.17 Ω end to end, 52.7
 A 10 µm band (0.095 Ω per slot) was drawn and measured first: 45.59 ps worst of the nine
 TT cases, but 57.54 ps at `ss/1.080V/125C` for the worst case, 4 % under the limit, so the
 bands were widened to 20 µm before the campaign in #541 grades them: 28.49 ps worst of the
-nine TT cases, 37.65 ps at that corner in the same standalone probe.
+nine TT cases, 37.65 ps at that corner in the same standalone probe. The campaign itself
+(`layout/pex/records/20261228T134223Z/`) passes at all 45 corners, 45.84 ps at the worst
+(`end_alternate`, `ss/1.080V/-40C`), 37.61 ps at `ss/1.080V/125C`.
 
 Nothing else moved: no device, net, well or schematic changed, and the cell is still
 55 × 100 µm (`stats/t22-t23.json`: 55.0 µm pitch, 5500 µm² per wire, both met). The rail

@@ -73,8 +73,6 @@ sys.path.insert(0, str(HERE.parent))
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
 import gen_common  # noqa: E402  (write_or_check and the fleet job budget)
 
-from math import pi as PI  # noqa: E402
-
 SPEC_MD = HERE.parent.parent / "spec" / "channel-model.md"
 TB_NAME = "tb_channel_model.cir"
 REQUEST_NAME = "request_channel_model.json"

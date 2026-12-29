@@ -23,7 +23,7 @@ measurements pass the 100 fF limit. Worst case at 0 / half / full VDDIO:
 
 The VDDIO/2 maximum of the clock pins is at FS, 1.32 V, 125 °C. T-07, T-11 and T-28 pass, as do
 T-06 and T-08. Peak leakage is 0.842 µA on TX and 0.172 µA on RX (the data pad; no leakage is
-measured on the clock pads), and hysteresis reads 0.0033 mV. The previous record,
+measured on the clock pads), and hysteresis reads 0.0033 mV. The pre-pair record,
 `20261205T073331Z` (before DR-0042), read 62.23 / 69.95 / 86.57 fF on the data pin.
 
 **Negative control.** `records/20261225T180559Z-t24-neg/` (one local corner, FF 1.08 V 125 °C)
@@ -39,15 +39,34 @@ DR-0031 estimates 14.1 fF for the redrawn pad landing (13.0 fF from Metal3 and
 All 270 T-07 leakage readings pass the 1 µA screen. T-28 grades TX leakage and the
 weak pulls. T-11's worst hysteresis rose from 0.001716 mV on December 5 to
 0.0033 mV on December 25, within the 60 mV limit. Five DC-static rows earn item 5 credit.
-The earlier `20261203T172806Z` record graded only TX leakage for T-07.
-The 20261123T211634Z record measured 110.89 fF on a composite ESD + TX + RX pin.
-Earlier records below describe the assemblies and grades at the time of their runs.
+The cited run used the batch fleet (job `klt-sim-3b42d1dcb007`), PDK v0.3.0 and klt 0.10.0
+through `run_dc_static.sh nominal`. The December 28 data-only re-run
+(`records/20261228T013832Z/`, #591) confirms the data capacitance and hysteresis on the same receiver.
+The pair adds 2.34 / 2.65 / 0.97 fF at the three biases. The shipped stream's
+[pin campaign](../../layout/pex/records/20261228T045443Z/record.json) reads 127.3–129.5 fF
+on data RX with ESD diodes omitted. Clock RX extraction remains open.
 
-The cited run used the batch fleet (job `klt-sim-3b42d1dcb007`), PDK v0.3.0 and the pinned klt,
-through `run_dc_static.sh nominal`. The December 5 run used job `klt-sim-c71b9f3e51e9` and klt 0.9.0. The previous record,
+**Superseded for the current cell: `records/20261205T073331Z/`**, on the receiver before the
+DR-0042 pair (`aib_rx_data.spice` at `7863828c`). The data RX pad measured
+62.23 / 69.95 / **86.57 fF** worst case at 0 / half / full VDDIO. All 135 T-24
+measurements pass the 100 fF target; the full-bias margin is 13.43 fF, and the maximum
+is at FF, 1.08 V, 125 °C. Against the record before it (`20261203T200536Z`, the antenna
+diode at PADI: 41.91 / 46.43 / 55.80 fF) the secondary clamp adds 20.3 / 23.5 / 30.8 fF,
+which is the DR-0018 extraction of the device less the removed antenna diode. That is the
+schematic estimate, not T-24's total: DR-0031's first-order arithmetic adds about 22.3 fF
+for the pad landing alone, which puts the total near 109 fF before fringe, routing and
+package, so the row stays open on the extracted load. T-07 grades both pads at each bias.
+Peak leakage across the grid is 0.842 µA on TX and 0.171 µA on RX, within the 1 µA screen
+in all 270 readings. T-28 grades the TX leakage and weak pulls. T-06, T-08, T-11 and
+T-28 are unchanged to the digit. Five DC-static rows earn item 5 credit. It used the batch
+fleet (job `klt-sim-c71b9f3e51e9`), PDK v0.3.0 and klt 0.9.0, through `run_dc_static.sh
+nominal`. The record before that,
 `20261203T200536Z`, used ngspice 47 and klt 0.9.0 with
 `klt sim request.json --backend local-parallel --max-workers 3` because the fleet
 submission profile was unavailable on that host.
+The earlier `20261203T172806Z` record graded only TX leakage for
+T-07. The 20261123T211634Z record measured 110.89 fF on a composite ESD + TX + RX pin.
+Earlier records below describe the assemblies and grades at the time of their runs.
 
 - `records/20261108T002904Z/` (batch `klt-sim-abe0ec2c5d05`): the first-cut cells. T-07, T-11,
   T-28 pass; T-06 (1 mA load), T-08, T-24 fail (issue #130). Untouched.
@@ -235,7 +254,17 @@ the six rows, their 45-corner counts and T-24's binding corner.
   only the T-24 extracted capacitance: worst 84.2 / 96.4 / 90.3 fF -> 83.9 / 96.4 / 90.0 fF at
   pad 0 / VDDIO/2 / VDDIO (margin at the binding `cap_5` corner 3.581 -> 3.582 fF); every other
   graded measurement is bit-identical to the #142 record, because `XResd` sits between `PAD`
-  and `PADI` and carries no DC current. This is the record the manifest cites.
+  and `PADI` and carries no DC current. This is the record the manifest cited until the
+  DR-0042 re-run.
+- `klt-sim-07f1727f0a9a` (2026-12-28, record `records/20261228T013832Z/`, the DR-0042 re-run,
+  #591): one unsharded job of 45 units on runner klt 0.10.0, `klt` exit 0, written by
+  `run_dc_static.sh nominal` against the DR-0042 receiver (`environment.netlist_closure` names
+  `design/aib_rx_data.spice` at `b73d51e4...`). **All six rows pass at 45/45 corners.** T-06,
+  T-08, T-28 and the TX part of T-07 agree with `20261205T073331Z` at the reported precision; T-24's data RX maximum moves
+  86.57 -> 87.54 fF at full bias (64.57 / 72.60 / 87.54 fF at pad 0 / VDDIO/2 / VDDIO, was
+  62.23 / 69.95 / 86.57 fF) and `t11_hyst_mv` 0.0017 -> 0.0033 mV: the pair the receiver
+  gained. The first submit (01:25Z) was refused for fleet capacity and wrote nothing; the
+  resumed submit is the record.
 
 An earlier local probe (tt, 1.20 V, 27 C) showed a floating pad because `w` of `sg13_lv_*` is
 the total width; fixed by #56/#58 and not repeated here.

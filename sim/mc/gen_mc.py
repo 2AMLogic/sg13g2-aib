@@ -100,6 +100,10 @@ ROWS["t10"] = {
                        {"name": "vddio_v", "expr": "v(vddio)[0]", "unit": "V"}]}],
     "top": [{"name": "t10_offset_mv", "expr": "(rx_up.vth_frac-0.5)*rx_up.vddio_v*1000", "unit": "mV",
              "limits": {"min": -60, "max": 60, "target_sigma": 3}}],
+    # At most this many shard jobs in flight at once (klt's batch.max_concurrent_jobs), the
+    # pacing T-16 states: under a cap each shard's capacity wait starts with its own launch,
+    # where every shard at once draws on one run-wide deadline.
+    "batch": {"max_concurrent_jobs": 6},
 }
 
 
@@ -417,6 +421,8 @@ ROWS["t19"] = {
     "dir": "capture_window",
     "netlist": "tb_t19.cir", "ctl_netlist": "tb_t19_ctl.cir", "n": 20, "n_ctl": 20, "seed": 4430, "seed_ctl": 4431,
     "supplies": ("vdd_rx",), "timeout_s": 60,
+    # 900 draws at 58 per job is 16 shards: paced like T-10 (gen_common.FLEET_MAX_CONCURRENT_JOBS).
+    "batch": {"max_concurrent_jobs": gen_common.FLEET_MAX_CONCURRENT_JOBS},
     "steps": [{"name": "cw", "analysis": {"kind": "tran", "args": f"5p {gen_t19.ns(gen_t19.T_END_PS)} 0 20p"},
                "alter": {},
                "measurements": [{"name": k, "spice": v, "unit": "s" if k in ("dr", "df") else "V"}
