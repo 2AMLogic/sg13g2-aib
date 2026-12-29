@@ -10,8 +10,9 @@
 # The submit-and-record procedure is shared with sim/clock-path/run_clock_path.sh and lives in
 # sim/harness/batch_record.sh; this script only names what is specific to this family. Every run
 # is a `klt sim` request on the batch fleet; there is no local loop and no fallback: a failed
-# submit is reported and the script exits non-zero. The 45 corners are split into jobs of 1 unit
-# each: with timeout_s 2400 the fleet rejects more per job (batch_max_units_per_job_invalid).
+# submit is reported and the script exits non-zero. ch and ch-spread pack CH_UNITS_PER_JOB
+# corners per job at CH_TIMEOUT_S; tc's timeout_s 2400 allows one unit per job
+# (batch_max_units_per_job_invalid above that); l1 packs L1_UNITS_PER_JOB at 480 s.
 # Per-corner ngspice cost was ~1100 s before the Mn1 change and about 22 s after it
 # (sim/README.md, channel-eye section, items 3 and the "Measured" paragraph). Writes a new,
 # never-overwritten record under sim/channel-eye/records/<UTC>-<kind>/. After a fleet error no
@@ -22,15 +23,17 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 kind="${1:?usage: run_channel_eye.sh ch|ch-spread|tc|l1}"
 shift
-units=1   # one unit per job: with timeout_s 2400 the fleet rejects more (sim/README.md)
+units=1   # one unit per job: with tc's timeout_s 2400 the fleet rejects more (sim/README.md)
 packed() { python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import gen_channel_eye as g; print(getattr(g, sys.argv[2]))' "${HERE}" "$1"; }
 case "${kind}" in
-  ch) req=request_ch_1g.json ; claim="CH (modeled channel CH-3MM-RC)" ;;
+  # ch and ch-spread share the bench and its packing: both lower timeout_s so units x
+  # timeout_s stays under the fleet's per-job ceiling (CH_TIMEOUT_S, gen_channel_eye.py),
+  # which keeps the 45-corner nominal grid to 6 jobs and the 180-unit spread to 23.
+  ch) req=request_ch_1g.json ; claim="CH (modeled channel CH-3MM-RC)"
+    units="$(packed CH_UNITS_PER_JOB)" ;;
   ch-spread) req=request_ch_spread_1g.json
     claim="CH (modeled channel CH-3MM-RC) at the declared +-20 % R/C spread, kr/kc in {0.8, 1.2}"
-    # 4x the units of a nominal run, so they are packed: the spread request lowers timeout_s
-    # to keep units x timeout_s under the fleet's per-job ceiling (gen_channel_eye.py).
-    units="$(packed SPREAD_UNITS_PER_JOB)" ;;
+    units="$(packed CH_UNITS_PER_JOB)" ;;
   tc) req=request_tc_1g.json ; claim="TC (L2 wire-bond loopback, declared values)" ;;
   l1) req=request_l1_1g.json
     claim="TC (L1 on-die loopback: RC model at three paired R/C settings, without route inductance per DR-0009; T-09 peaks and longest single excursions reported only)"

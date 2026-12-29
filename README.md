@@ -23,30 +23,40 @@ records cover twelve of the 18 declared rows (DR-0034). T-25's 0.5 A transient p
 receiver-isolation screen with the conducting secondary clamp. T-16 passes both
 CH spread fixtures, with 23.42 ps of margin on the physical receiver and 23.00 ps
 on the declared 100 fF load. Item 5 cites the declared-load spread for T-16.
-The data RX schematic passes its 100 fF screen at 86.57 fF. Its post-layout
-leg is recorded under item 7, and T-24 awaits the clock-pin sweep.
-For `6.analog`, T-10 passes. T-19 has a coverage gap at the RX pins. The
-#398 D-pin record retains its archived fail verdict. Every above-limit draw
-captured at the first hold offset. On December 5, the T-15 and T-16
+The data RX schematic passes its 100 fF screen at 86.57 fF. Extracted, T-24
+fails on both data pads (below), and the clock pin's capacitance is unmeasured.
+For `6.analog`, T-10 passes and T-13 and T-14 fail. T-19 has an RX-pin
+coverage gap. The #398 D-pin record retains its archived fail verdict; all
+above-limit draws clipped the hold sweep. The December 28 DR-0042 D-pin
+re-run passed its archived bench (`sim/mc/records/20261228T041846Z-t19/`). On December 5, the T-15 and T-16
 controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`. The 10:32Z replacement
 controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
 draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate, also with
 poly-resistor mismatch beside the MOS mismatch (#524; `sim/mc/records/20261224T014451Z-t15-rmm/`), with gaps for
-diode mismatch (no per-instance model in the pinned PDK, #524), extracted column skew (#541; at
-TT the strapped column is inside the limit on the shipped stream, 28.46 ps at the worst of nine feed
-and switching cases against 929 ps before #609, `layout/pex/records/20261224T160755Z/`; its 45-corner campaign
-is parked on the batch fleet's capacity defect, 2AMLogic/2am#10101) and
+diode mismatch (no per-instance model in the pinned PDK, #524), extracted column skew (#541; on the
+shipped stream the strapped column is inside the limit at all 45 corners, 45.84 ps at the worst of nine feed
+and switching cases against 929 ps before #609, `layout/pex/records/20261228T134223Z/`; the rail feed and
+lateral coupling stay unmodelled) and
 off-typical process statistics (DR-0038 and DR-0039, #558). With 1,000 draws
 per corner, T-16 misses the DR-0037 one-sided 95% bound on σ at two of 45
 corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C, and by
 2.61 ps and 1.54 ps at the same corners with poly-resistor mismatch beside the
 MOS (#524; `sim/mc/records/20261224T060329Z-t16-rmm/`).
 T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
-`7.analog` reads `nothing_checked`. Four PEX extraction reports bind the
-promoted stream. Its total pad capacitance and 45-corner delta campaign remain
-open. T-22 and T-23 meet their geometric limits. The item 8 characterization
+`7.analog` reads `unmet` / `check_failed` because T-24 fails on the extracted data pads. The
+shipped stream's 45-corner link campaign passes
+(`layout/pex/records/20261227T232055Z/`, #591): both ends of each link extracted, T-01 with zero
+bit errors at all 45 corners on the DR-0042 receiver, and T-09, T-15 to T-18 and T-26 passing with
+it; T-15 is cited there as well on the shipped stream's 45-corner column campaign
+(`layout/pex/records/20261228T134223Z/`). The pin legs' delta campaign has run on the same stream
+(`layout/pex/records/20261228T045443Z/`): T-06, T-07, T-08, T-11 and T-28 pass extracted, and
+T-24 fails, 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX pad against
+100 fF (#687). Item 7 cites those reports; the data RX and data TX citations grade
+`check_failed` and the clock TX citation (no T-24 reading) grades `met`. Item 8 cites only the
+schematic reading for T-24 and still counts it as unmeasured. The extraction omits the two pad diodes per unit, so the
+promoted stream's total pad capacitance remains open. T-22 and T-23 meet their geometric limits. The item 8 characterization
 report counts 18 passing rows, four failing rows (T-09 in L2, T-13, T-14
-and T-16), and eight unmeasured rows. T-02, T-03 and T-04 pass from RTL,
+and T-16), and eight unmeasured rows; T-02, T-03 and T-04 pass from RTL,
 layout and netlist structure records (#660), and T-15 left the failing rows
 for the unmeasured ones when its column spread came inside the limit and its
 item 6 gap stayed declared. DRC clean carries the deck's own disclosure:
@@ -125,6 +135,10 @@ R/C pairs of CH-3MM-RC's ±20 % spread, with the declared 100 fF far-end load �
 passing. This historical check counted edges. The December 12 sampled-bit runs
 found a sampling phase with zero bit errors at every [nominal corner](sim/channel-eye/records/20261212T210051Z-ch/rows.json)
 and every [spread corner](sim/channel-eye/records/20261212T211433Z-ch-spread/rows.json).
+Post-layout, with both link ends extracted from the shipped stream on the DR-0042 receiver,
+the [45-corner link campaign](layout/pex/records/20261227T232055Z/record.json) reads zero bit
+errors at every corner (`t01_open_phases` 6 to 14), where the preceding streams read 32 at
+`mos_ss/1.080V/-40C`.
 
 Maturity ladder: spec ratified → I/O cell simulated across PVT → channel
 simulated end to end over the channel model → I/O column DRC-clean →

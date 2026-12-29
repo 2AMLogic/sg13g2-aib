@@ -838,6 +838,9 @@
       "name": "t16_df_cf_short"
     }
   ],
+  "batch": {
+    "max_concurrent_jobs": 6
+  },
   "options": {
     "osdi_preload": [
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",

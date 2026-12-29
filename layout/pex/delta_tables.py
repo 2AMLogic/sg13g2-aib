@@ -258,7 +258,7 @@ def _link_tables(top: str, leg: dict) -> list:
     for d in leg["report"]["delta"]:
         if d["corner_id"] not in corners:
             corners.append(d["corner_id"])
-    by_row, order = {}, {k: i for i, k in enumerate(leg["limits"])}
+    by_row = {}
     for key in leg["limits"]:
         if not key[0]:
             by_row.setdefault(_row(key, leg["limits"][key]), []).append(key[1])

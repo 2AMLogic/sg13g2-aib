@@ -27,7 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import pvt_full  # noqa: E402  (the one PVT-FULL corner-bundle definition)
-import gen_common  # noqa: E402  (write_or_check, the PWL stimulus builders and the fleet job budget)
+import gen_common  # noqa: E402  (write_or_check, the PWL stimulus builders, the fleet job budget, balanced_extreme)
 UI_PS = 1000
 TR_PS = 100
 WARM = 14                 # warm-up bits (cyclic prefix), excluded from every window
@@ -61,14 +61,23 @@ CH_SPREAD = [(0.8, 0.8), (0.8, 1.2), (1.2, 0.8), (1.2, 1.2)]
 # options.timeout_s), refuses a larger cap outright (`batch_max_units_per_job_invalid`). Its
 # ceiling and overhead are gen_common's FLEET_JOB_* pair, with the rule's rationale; each
 # (timeout_s, units per job) pair here is chosen against them so no request is refused.
-SPREAD_TIMEOUT_S = 400                                  # ~18x the measured ~22 s per corner
-SPREAD_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
-                        // SPREAD_TIMEOUT_S)
+# ch and ch-spread run the same bench -- a four-lane corner is about 22 s locally and 24-36 s
+# per unit on the fleet, a job's units concurrent -- so they share one pair. The nominal
+# request's former 2400 s predates the Mn1 cell change and allowed one unit per job, and on
+# a busy fleet one-unit jobs launch at a crawl: measured 4 of 180 in 17 min (ETA 9 h) for
+# the spread, and 7 of 45 in 20 min on 2026-12-28 for the nominal (#591). 400 s keeps
+# ~16x margin on the measured cost while one job carries CH_UNITS_PER_JOB corners: the
+# 45-unit nominal grid is 6 jobs and the 180-unit spread 23, which launched at 3.1/min.
+CH_TIMEOUT_S = 400
+CH_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
+                    // CH_TIMEOUT_S)
 # The l1 pair (timeout_s, units per job) is chosen together the same way and pinned by the
 # same test: `run_channel_eye.sh l1` reads L1_UNITS_PER_JOB from here (#457).
 L1_TIMEOUT_S = 480
 L1_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                     // L1_TIMEOUT_S)
+# tc keeps the 2400 s its committed records were run with (one unit per job).
+TC_TIMEOUT_S = 2400
 # T-01 (#494). The DOUT crossing of an edge launched at bit i lands at i UI + lag, and the
 # lag (channel, then receiver) depends on corner and polarity: 0.26 ns for the fastest rise,
 # 1.17 ns for the slowest fall over 24 probed corners (mos_ss and mos_ff, 1.08 and 1.32 V,
@@ -293,25 +302,13 @@ def t01_reference():
     return {"signals": signals}
 
 
-def _min_tree(names):
-    """`min(a, b)` over every name, as a balanced tree: the smallest of them as one expression.
-
-    Balanced because ngspice's nested `min` costs 2^depth: a left-nested chain of these 20
-    names ran past 60 s and then died (`tvprintf failed`), depth 12 took 1 s, this depth-5
-    tree 0.01 s (ngspice 47.1). The T-18 search chains its max through separate measurements
-    instead; one scalar here keeps the per-unit report smaller.
-    """
-    while len(names) > 1:
-        names = [f"min({names[k]}, {names[k + 1]})" if k + 1 < len(names) else names[k]
-                 for k in range(0, len(names), 2)]
-    return names[0]
-
-
 def t01_bit_compare():
     """T-01's grade (#499): each lane's sampled DOUT against its own launched stream, per sampling phase.
 
     `t01_bit_err_ph<k>`: bits of the period that phase k misreads, lanes A and B summed, over
-    the samples `t01_phases()` places. `t01_bit_errors`: the smallest of them, graded at zero.
+    the samples `t01_phases()` places. `t01_bit_errors`: the smallest of them, graded at zero,
+    as the one scalar `gen_common.balanced_extreme` builds rather than the T-18 search's chain
+    through separate measurements -- one scalar keeps the per-unit report smaller.
     `t01_open_phases`: how many phases misread nothing, the DOUT sampling eye's width in
     EYE_STEP_PS steps (report-only, like the T-18 windows). `t01_samples_compared`: the
     samples the phases selected, graded at exactly one per UI and phase.
@@ -328,7 +325,7 @@ def t01_bit_compare():
         names.append(f"t01_bit_err_ph{k:02d}")
         sels.append(sel)
         m.append(meas(names[-1], spec_row="T-01", unit="count", expr=f"mean(({wrong})*{sel}*{win})*({n}-1)"))
-    best = _min_tree(names)
+    best = gen_common.balanced_extreme("min", names)
     want = PERIOD * len(names)
     m.append(meas("t01_bit_errors", spec_row="T-01", unit="count", expr=best, limits={"max": 0}))
     m.append(meas("t01_open_phases", spec_row="T-01", unit="count",
@@ -419,15 +416,16 @@ def request(kind):
         "corners": corners(kind),
         "analysis": {"kind": "tran", "args": f"{TRAN_STEP_PS}p {T1_NS}n 0 5p", "linearize": True},
         "measurements": measurements(kind),
+        # The harness passes --wait-for-capacity; the pacing is the request's, so each
+        # shard's wait starts with its own launch (gen_common.FLEET_MAX_CONCURRENT_JOBS).
+        "batch": {"max_concurrent_jobs": gen_common.FLEET_MAX_CONCURRENT_JOBS},
         # measured ~8 s of ngspice per ns of stimulus at mos_tt/1.2 V/27 C: ~1100 s per corner
-        # L1 declares L1_TIMEOUT_S (480 s) -- still 16x the measured cost (~22-30 s per full
-        # 141 ns corner, sim/README.md) -- because the fleet's units-per-job ceiling is
-        # floor((3600 - 120) / timeout_s): at 2400 s that is 1, which would make L1's 135-corner
-        # grid 135 one-unit jobs, and submitting one job takes about 45 s. At 480 s it is 7,
-        # the L1_UNITS_PER_JOB derived from that timeout. ch/tc keep 2400 s, the value their
-        # committed records were produced with.
+        # before the Mn1 cell change; a full 141 ns corner is about 22-30 s since
+        # (sim/README.md). The fleet's units-per-job ceiling is floor((3600 - 120) / timeout_s),
+        # so each kind's timeout is chosen with its packing (CH_TIMEOUT_S, L1_TIMEOUT_S and
+        # TC_TIMEOUT_S above).
         "options": {"osdi_preload": pvt_full.osdi_preload(),
-                    "timeout_s": L1_TIMEOUT_S if kind == "l1" else 2400},
+                    "timeout_s": {"ch": CH_TIMEOUT_S, "tc": TC_TIMEOUT_S, "l1": L1_TIMEOUT_S}[kind]},
     }
     if kind == "ch":  # T-01's reference (#499): klt appends it to every corner deck
         r["stimulus"] = t01_reference()
@@ -450,16 +448,8 @@ def spread_request():
     r["corners"] = dict(r["corners"],
                         params={"ch_kr": [kr for kr, _ in CH_SPREAD],
                                 "ch_kc": [kc for _, kc in CH_SPREAD]})
-    # Why this request is re-timed: the per-job cap above means the nominal request's
-    # 2400 s allows one unit per job, so this grid would be 180 separate capacity grants.
-    # On a busy fleet those launch at a crawl -- measured 4 of 180 in 17 min, ETA 9 h. The
-    # 2400 s figure predates the Mn1 cell change and is superseded anyway: a full four-lane
-    # corner is about 22 s (sim/README.md, channel-eye "Measured"). SPREAD_TIMEOUT_S keeps
-    # ~18x margin on that while letting one job carry SPREAD_UNITS_PER_JOB corners, which
-    # turns the same 180 units into 23 jobs; that run launched at 3.1/min. Only this request
-    # is re-timed -- the nominal one keeps 2400 s, the value its committed records were run
-    # with.
-    r["options"] = dict(r["options"], timeout_s=SPREAD_TIMEOUT_S)
+    # The nominal request's timeout and packing carry over (CH_TIMEOUT_S above): 180 units
+    # are 23 jobs of CH_UNITS_PER_JOB corners, not 180 one-unit capacity grants.
     return r
 
 

@@ -90,6 +90,25 @@ result, which ran an engine and is still recorded). A successful `--resume` prin
 record of 2026-11-13 is exactly that case: the first submit left one of 15 shards unlaunched
 and wrote nothing, and the retry launched it and kept the record.
 
+**Pacing.** Every family request here states `batch.max_concurrent_jobs: 6`
+(`gen_common.FLEET_MAX_CONCURRENT_JOBS`, #591): the channel-eye, clock-path and T-19 requests
+join the T-10, T-16 and item 7 link requests that already carried it. Unpaced, every shard of
+a split holds a launch reservation against the fleet's shared vCPU budget from the start and
+all of them draw on the one `--wait-for-capacity 600` deadline, so on a contended fleet the
+later shards are `lost_shard` before any launch is admitted; under the cap each shard's wait
+starts with its own launch and a campaign holds six reservations at a time. The 2026-12-28
+re-runs (#591) were submitted that way against a queue of 20 to 37 waiting launches: the
+dc-static job, the three clock-path legs and the channel-eye nominal request landed through
+the `*_RESUME=1` retry the harness prints (two to six passes each, every completed unit
+kept in the checkpoint), and the channel-eye nominal request was re-packed to the spread
+request's shape (`CH_TIMEOUT_S`, 45 corners in 6 jobs of 8, from 45 one-unit jobs) because
+one-unit jobs launch at a crawl on such a queue. The spread campaign (23 jobs) landed the
+same way on 2026-12-28 (`records/20261228T043326Z-ch-spread`: a first pass that lost its
+23rd shard to `batch_no_capacity`, then the resumed pass that harvested the other 172
+units), and so did the T-19 Monte Carlo (`sim/mc/records/20261228T041846Z-t19/`, one pass
+per leg). No sim re-run of #591 is open; of its pex legs the pin campaign has run
+(`layout/pex/records/20261228T045443Z`) and the column campaign is the one still open.
+
 `rows` is grouped by spec row. channel-eye and clock-path declare `spec_row` on each
 measurement in the request, so the post-processor reads the grouping straight off it.
 dc-static declares none and all its graded measurements are step-level, so the report names
@@ -231,14 +250,14 @@ gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
-| dc-static | `dc-static/records/20261205T073331Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
+| dc-static | `dc-static/records/20261228T013832Z/report.json.gz` | T-06, T-07, T-08, T-11, T-28 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
 | esd-transient (data RX) | `esd-transient/records/20261224T114521Z/report.json` | T-25 |
-| channel-eye (CH, nominal) | `channel-eye/records/20261205T112338Z-ch/report.json` | T-15, T-18, T-26 |
-| channel-eye (CH, spread, declared 100 fF load) | `channel-eye/records/20261205T111232Z-ch-spread/report.json.gz` | T-16 |
-| clock-path (CH) | `clock-path/records/20261205T101615Z/report.json` | T-17 CH passes. The manifest retains its TC gap. |
-| clock-path (TC) | `clock-path/records/20261212T232548Z-l1/report.json.gz`, `clock-path/records/20261212T232407Z-l2/report.json.gz` | T-17 passes the modeled L1 and L2 sweeps. |
-| channel-eye (CH, sampled bits) | `channel-eye/records/20261212T210051Z-ch/report.json.gz`, `channel-eye/records/20261212T211433Z-ch-spread/report.json.gz` | T-01 sampled-bit comparison at nominal R/C and across the spread |
+| channel-eye (CH, nominal) | `channel-eye/records/20261228T022948Z-ch/report.json.gz` | T-15, T-18, T-26 (the DR-0042 re-run, #591) |
+| channel-eye (CH, spread, declared 100 fF load) | `channel-eye/records/20261228T043326Z-ch-spread/report.json.gz` | T-16 (the DR-0042 re-run, #591: 23.00 ps worst margin, as before the pair) |
+| clock-path (CH) | `clock-path/records/20261228T023238Z/report.json.gz` | T-17 CH passes, digit for digit the pre-pair reading. The manifest retains its TC gap. (#591 re-run.) |
+| clock-path (TC) | `clock-path/records/20261228T031448Z-l1/report.json.gz`, `clock-path/records/20261228T015247Z-l2/report.json.gz` | T-17 passes the modeled L1 and L2 sweeps; both are the #591 re-runs. |
+| channel-eye (CH, sampled bits) | `channel-eye/records/20261228T022948Z-ch/report.json.gz`, `channel-eye/records/20261228T043326Z-ch-spread/report.json.gz` | T-01 sampled-bit comparison at nominal R/C and across the spread (both the #591 re-runs: 0 bit errors at 45/45 and at 180/180) |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
 derives their coverage from the envelope and catches a wrong `rows` entry. **The dc-static
@@ -272,10 +291,11 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 | row | why no envelope covers it | issue |
 |---|---|---|
 | T-09 | CH passes. L1 needs a current-cell rerun and extracted routing. L2 exceeds the peak excursion limit at four pins. | #446, #182 |
-| T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20261205T101615Z/rows.json), [225 modeled L1](clock-path/records/20261212T232548Z-l1/rows.json) and [45 modeled L2](clock-path/records/20261212T232407Z-l2/rows.json) corners. L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
-| T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-19 and T-21, both open | #194 |
+| T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20261228T023238Z/rows.json), [225 modeled L1](clock-path/records/20261228T031448Z-l1/rows.json) and [45 modeled L2](clock-path/records/20261228T015247Z-l2/rows.json) corners. L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
+| T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; needs RX-pin T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
-| T-24 | data RX schematic only (86.57 fF worst case with the DR-0034 secondary clamp), clock-pin sweep and total extracted pin load pending | #196 |
+| T-24 | data RX passes schematic (86.57 fF worst case with the DR-0034 secondary clamp) and fails extracted, 127.3-129.5 fF over three biases x 45 corners ([pin campaign](../layout/pex/records/20261228T045443Z/record.json), uncited); total load with the ESD diodes the curated deck omits is open | #196, #551 |
+| T-24 (clock pin) | capacitance unmeasured: the `aib_io_tx_clk` leg carries no `t24_cpin_ff` rows | #196 |
 | T-29 | TC records leave per-group enable and received-bit checks open on the current cells | #446 |
 
 `SIM-MC` rows (T-10, T-13, T-14, T-19) belong to item 6, not here.
@@ -1276,9 +1296,18 @@ pad 0 / VDDIO/2 / VDDIO). Record `20261203T200536Z` measured
 `XDp2 = diodevdd_2kv`: 45/45 corners, 810/810 measurements pass, no verdict moved. T-24's
 data RX schematic capacitance is 62.23 / 69.95 / 86.57 fF at pad 0 / VDDIO/2 / VDDIO, an
 increment of 20.3 / 23.5 / 30.8 fF over `20261203T200536Z` and 13.43 fF inside the 100 fF
-target at the binding corner. The current manifest cites this record. It is the schematic
-estimate, not the row's total: DR-0031's first-order sum with the pad landing is about
+target at the binding corner. The manifest cited it until the DR-0042 re-check below. It is the
+schematic estimate, not the row's total: DR-0031's first-order sum with the pad landing is about
 109 fF, and the extracted load is still open.
+
+**DR-0042 re-check (#591):** record `dc-static/records/20261228T013832Z/` (batch job
+`klt-sim-07f1727f0a9a`, `run_dc_static.sh nominal`), the same request on the cell with the
+DR-0042 data receiver (`aib_rx_data.spice` at `b73d51e4`): 45/45 corners, 810/810
+measurements pass, no verdict moved. T-06, T-07, T-08 and T-28 are bit-identical to
+`20261205T073331Z`; T-24's data RX schematic capacitance is 64.57 / 72.60 / 87.54 fF at
+pad 0 / VDDIO/2 / VDDIO (the pair adds 2.34 / 2.65 / 0.97 fF), 12.46 fF inside the target
+at the binding corner, and `t11_hyst_mv` reads 0.0033 mV (0.0017 before). The current
+manifest cites this record.
 
 The four records above were built by hand. The next run goes through
 `sim/dc-static/run_dc_static.sh nominal|esd-diode` on the shared procedure ("Record

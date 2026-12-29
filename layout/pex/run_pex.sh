@@ -25,6 +25,19 @@
 # the committed request in place, so a report's inputs are repo-scoped and the grader
 # can re-hash them; only `probe`, which rewrites the request, stages a copy.
 #
+# A `delta` leg the fleet refused -- a shard submitted but never launched
+# (`batch_no_capacity`), or lost to a job that failed, timed out or was interrupted --
+# is not a reading of the design, so no record is written for it (README: "a record is
+# committed only complete"). The run stops at that leg with exit 7, after klt's own
+# per-shard capacity wait, and keeps what did run when PEX_WORK names the work tree
+# (created if missing, left in place on every exit; unset, a scratch directory removed
+# on exit as before). The pin legs, one --top each, run with `--resume`: on a fresh
+# directory it is a no-op, and on a kept one it re-attaches to the shards that finished
+# and re-dispatches only the lost ones, so a refused campaign resumes with the same
+# command instead of restarting. klt refuses `--resume` with two or more --top
+# (`pex_multi_top_unsupported`), so the link and column legs run without it and start
+# over; a kept tree there holds their shard maps for `klt sim --attach` (#591).
+#
 # Everything the run needs beyond this file is generated: the benches, DUTs and
 # requests by layout/pex/gen_pex_benches.py, and the extraction arguments (layout,
 # deck, label layers, per-top pin lists) by the same script into
@@ -64,13 +77,26 @@ jqf() { python3 -I -c "import json,sys;print(${2})" <<<"$(cat "${1}")"; }
 json() { python3 -I -c 'import json,sys;d=json.load(sys.stdin);exec(sys.argv[1])' "${1}" <"${EX}"; }
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-REC="${HERE}/records/${STAMP}"
-[[ -e "${REC}" ]] && { echo "run_pex.sh: record ${REC} already exists" >&2; exit 4; }
-WORK="$(mktemp -d)"
-# An abort after the record directory is created below must leave no partial record:
-# a records/<stamp>/ without record.json is frozen append-only once committed (#315),
-# so the EXIT trap also clears ${REC} unless the record completed.
-trap 'rm -rf "${WORK}"; [[ -f "${REC}/record.json" ]] || rm -rf "${REC}"' EXIT
+DEST="${HERE}/records/${STAMP}"
+[[ -e "${DEST}" ]] && { echo "run_pex.sh: record ${DEST} already exists" >&2; exit 4; }
+
+# Each run has fresh reports, requests and logs. Only the pin legs' klt outdirs
+# are reused for --resume. Hold the directory lock until record publication.
+if [[ -n "${PEX_WORK:-}" ]]; then
+  mkdir -p "${PEX_WORK}"
+  exec 9<"${PEX_WORK}"
+  flock -n 9 || { echo "run_pex.sh: cannot lock PEX_WORK=${PEX_WORK} for this run" >&2; exit 4; }
+  WORK="$(mktemp -d "${PEX_WORK}/run.XXXXXXXX")"
+  echo "run_pex.sh: keeping this run in ${WORK}"
+else
+  WORK="$(mktemp -d)"
+fi
+STAGE=
+cleanup() {
+  if [[ -n "${STAGE}" ]]; then rm -rf -- "${STAGE}"; fi
+  if [[ -z "${PEX_WORK:-}" ]]; then rm -rf -- "${WORK}"; fi
+}
+trap cleanup EXIT
 
 LAYOUT="$(python3 -I "${HERE}/extraction_args.py" layout)"
 # manifest_names ARRAY EXPR: the names EXPR -- Python, over the manifest `d` -- yields,
@@ -83,7 +109,7 @@ manifest_names() {
 }
 manifest_names TOPS 'd["tops"]'
 
-echo "run_pex.sh: mode=${MODE} klt=${KLT_VERSION} record=${REC#"${ROOT}/"}"
+echo "run_pex.sh: mode=${MODE} klt=${KLT_VERSION} record=${DEST#"${ROOT}/"}"
 mkdir -p "${WORK}/out"
 
 # --- extraction arguments shared by every mode -------------------------------
@@ -136,6 +162,30 @@ leg_bench() { if is_link "$1"; then echo "tb_link_$1.cir link.dut.spice"; else e
 leg_stage() { local f; for f in $(leg_bench "$1"); do echo "${HERE}/benches/${f}"; done; }
 leg_variants() { if [[ "${MODE}" == "probe" ]] && ! is_link "$1"; then echo "named envbackend"; else echo "named"; fi; }
 leg_tag() { local tag="$1"; [[ "${MODE}" == "probe" ]] && tag="$1.$2"; echo "${tag}"; }
+
+# Print the reason a delta leg could not run. klt can report it on the
+# extracted backend or on an individual row even when its shard map is empty.
+fleet_refusal() {
+  python3 -I - "$1" <<'PYTHON'
+import json, sys
+
+def diagnostics(report):
+    yield report.get("backend_failure")
+    for row in report["delta"]:
+        yield row.get("error")
+
+with open(sys.argv[1]) as f:
+    report = json.load(f)
+if report.get("unfinished"):
+    print("lost shards")
+else:
+    for diagnostic in diagnostics(report):
+        code = (diagnostic or {}).get("code") or ""
+        if code.startswith("batch_") or code in {"lost_shard", "orphaned"}:
+            print(code)
+            break
+PYTHON
+}
 
 status=0
 case "${MODE}" in
@@ -221,53 +271,81 @@ PY
       echo "  delta ${tag} (${MODE})"
       if is_link "${leg}"; then load_args link "${leg}"; else load_args options "${leg}"; fi
       backend=()
+      # `--resume` re-attaches to the shards a kept leg directory records and
+      # re-dispatches only the lost ones. klt refuses it with two or more --top
+      # (`pex_multi_top_unsupported`: a sharded leg's resume fingerprint hashes the
+      # testbench body, not the extracted netlist, so it cannot tell one --top list's
+      # shards from another's), so the link and column legs run without it; on a
+      # fresh pin-leg directory it is a no-op.
       [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
+      outdir="${WORK}/out/${tag}"
+      if [[ "${MODE}" == "delta" ]] && ! is_link "${leg}"; then
+        backend+=(--resume)
+        outdir="${PEX_WORK:-${WORK}}/out/${tag}"
+        mkdir -p "${outdir}"
+      fi
       "${K[@]}" pex "${LAYOUT}" "${run_req}" "${args[@]}" "${backend[@]}" \
-        --format json --outdir "${WORK}/out/${tag}" -o "${WORK}/out/${tag}/extracted.spice" \
+        --format json --outdir "${outdir}" -o "${outdir}/extracted.spice" \
         > "${WORK}/out/${tag}.pex.report.json" 2> "${WORK}/out/${tag}.pex.stderr" || status=$?
-      # klt pex's own 0 (every delta row within tolerance), 3 (a row failed) and 4
-      # (a row could not be measured) are all results and are recorded. Anything
-      # else is a tool or fleet error: no record is written.
+      # klt pex's result exits cover both measured failures and backend errors.
       [[ ${status} -eq 0 || ${status} -eq 3 || ${status} -eq 4 ]] || { echo "run_pex.sh: ${tag} pex failed (exit ${status})" >&2
                                  cat "${WORK}/out/${tag}.pex.stderr" >&2; exit 6; }
-    echo "${status}" > "${WORK}/out/${tag}.pex.exit"
-    status=0
-   done
+      echo "${status}" > "${WORK}/out/${tag}.pex.exit"
+      status=0
+      if [[ "${MODE}" == "delta" ]]; then
+        refusal="$(fleet_refusal "${WORK}/out/${tag}.pex.report.json")" || {
+          echo "run_pex.sh: unreadable ${tag} delta report; no record written" >&2; exit 6; }
+        if [[ -n "${refusal}" ]]; then
+          echo "run_pex.sh: ${tag} ${refusal} (fleet refusal): no record written" >&2
+          if [[ -z "${PEX_WORK:-}" ]]; then
+            echo "  the scratch work tree is removed; set PEX_WORK to keep it" >&2
+          elif is_link "${leg}"; then
+            echo "  leg directory kept at ${outdir}; klt refuses --resume with two or more --top, so this leg starts over" >&2
+          else
+            printf '  resume with: PEX_WORK=%q %q %q %q\n' "${PEX_WORK}" "${0#"${ROOT}/"}" "${MODE}" "${LEGSET}" >&2
+          fi
+          cat "${WORK}/out/${tag}.pex.stderr" >&2
+          exit 7
+        fi
+      fi
+    done
   done
   ;;
 esac
 
 # --- write the record --------------------------------------------------------
-mkdir -p "${REC}"
-for f in "${WORK}"/out/*.report.json "${WORK}"/out/*.exit; do
-  [[ -e "${f}" ]] && cp "${f}" "${REC}/"
-done
-# An empty report is a tool failure, not a result: the record writer below would
-# json.load it and die, leaving the partial directory behind (#315). Refuse here
-# the way batch_record.sh refuses an empty report.json.gz.
-for f in "${REC}"/*.report.json; do
-  [[ -e "${f}" ]] || continue
-  [[ -s "${f}" ]] || { echo "run_pex.sh: empty report ${f##*/}; no record written" >&2; exit 6; }
-done
-# klt's stderr only when it said something: a clean run leaves an empty file,
-# and an empty file in an append-only record is noise, not evidence.
-for f in "${WORK}"/out/*.stderr; do
-  [[ -s "${f}" ]] && cp "${f}" "${REC}/"
-done
-for f in "${WORK}"/request_*.sha256; do [[ -e "${f}" ]] && cp "${f}" "${REC}/"; done
+# Assemble only the expected artifacts in a private directory on the record
+# filesystem. A failed or concurrent run never cleans up another run's record.
+mkdir -p "${HERE}/records"
+STAGE="$(mktemp -d "${HERE}/records/.pex.XXXXXXXX")"
+REC="${STAGE}/record"
+mkdir "${REC}"
+collect_report() {
+  local prefix="${WORK}/out/$1"
+  [[ -s "${prefix}.report.json" ]] || { echo "run_pex.sh: empty report $1.report.json; no record written" >&2; exit 6; }
+  cp "${prefix}.report.json" "${REC}/"
+  if [[ -s "${prefix}.stderr" ]]; then cp "${prefix}.stderr" "${REC}/"; fi
+}
+
 cp "${EX}" "${REC}/extraction.json"
-# The decisive ngspice output of each leg, which is what names the defect. The
-# whole work tree is not kept: it is tens of MB of staged model inputs.
-if [[ "${MODE}" != "extract" ]]; then
+if [[ "${MODE}" == "extract" ]]; then
+  for top in "${TOPS[@]}"; do collect_report "${top}.extract"; done
+else
   for leg in "${LEGS[@]}"; do
     # shellcheck disable=SC2046
     cp $(leg_stage "${leg}") "$(leg_request "${leg}")" "${REC}/"
     for variant in $(leg_variants "${leg}"); do
       tag="$(leg_tag "${leg}" "${variant}")"
-      for side in schematic extracted; do
-        log="$(find "${WORK}/out/${tag}" -path "*/${side}/*" -name ngspice.log -print -quit 2>/dev/null || true)"
-        [[ -n "${log}" ]] && cp "${log}" "${REC}/${tag}.${side}.ngspice.log"
-      done
+      collect_report "${tag}.pex"
+      cp "${WORK}/out/${tag}.pex.exit" "${WORK}/request_${tag}.json.sha256" "${REC}/"
+      # The single-corner probe requests keep ngspice logs. A resumed fleet
+      # outdir can contain older logs, so it is never a source of record files.
+      if [[ "${MODE}" == "probe" ]]; then
+        for side in schematic extracted; do
+          log="$(find "${WORK}/out/${tag}" -path "*/${side}/*" -name ngspice.log -print -quit 2>/dev/null || true)"
+          [[ -n "${log}" ]] && cp "${log}" "${REC}/${tag}.${side}.ngspice.log"
+        done
+      fi
     done
   done
 fi
@@ -310,7 +388,8 @@ if mode != "extract":
                            "options.keep_artifacts": True}}
            if mode == "probe" else
            {"named": {"backend": "batch, as committed",
-                      "flags": "--wait-for-capacity 600 --max-units-per-job 3"}}),
+                      "flags": "--wait-for-capacity 600 --max-units-per-job 3, and --resume on the "
+                               "pin legs alone (klt refuses it with two or more --top)"}}),
     }
     ran_links = [name for name in link_legs.split(",") if name]
     if ran_links:
@@ -345,7 +424,7 @@ for name in record["reports"]:
                                       for k in ("device_count", "net_count", "netlist_sha256")}
                            for t in r["tops"]}
     errs = {(row["error"]["side"], row["error"]["code"]) for row in delta
-            if row.get("error")}
+            if (row.get("error") or {}).get("code")}
     if errs:
         summary["delta_error_sides"] = sorted(f"{s}:{c}" for s, c in errs)
     record.setdefault("summary", {})[name] = summary
@@ -353,4 +432,11 @@ open(os.path.join(rec, "record.json"), "w").write(json.dumps(record, indent=2) +
 print(json.dumps(record["summary"], indent=2))
 PY
 
-echo "run_pex.sh: wrote ${REC#"${ROOT}/"}"
+# Both paths are on the same filesystem. -T prevents nesting in an existing
+# record and -n leaves the staged directory in place on a timestamp collision.
+if ! mv -nT -- "${REC}" "${DEST}" || [[ -d "${REC}" ]]; then
+  [[ -e "${DEST}" ]] || { echo "run_pex.sh: could not publish ${DEST}" >&2; exit 6; }
+  echo "run_pex.sh: record ${DEST} already exists" >&2
+  exit 4
+fi
+echo "run_pex.sh: wrote ${DEST#"${ROOT}/"}"

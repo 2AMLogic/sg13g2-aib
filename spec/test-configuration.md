@@ -73,7 +73,10 @@ specifies.
 
 For each condition, retain the signed endpoints of the contiguous passing
 interval common to all tested lanes and both DDR edges, in the same phase
-coordinate as the selected sampling phase `p`. Use the outermost passing
+coordinate as the selected sampling phase `p`. Record the reference tap,
+its calibrated delay and the cycle used to unwrap phase. If endpoints are
+relative to that tap's delay `p0`, compare them with `p − p0`, or translate
+both endpoints by `p0` to the unshifted coordinate. Use the outermost passing
 samples inside the interval, bracket each end with a failing sample and
 record any sweep limit. Keep disjoint intervals separate. Use the interval
 containing `p`, or report zero width if the selected phase fails. If the
@@ -95,8 +98,11 @@ Report this TC result separately from the T-20 CH analysis and end-to-end
 simulation. T-19 requires independent `SIM-MC` at the external RX pins,
 through the data and both clock pad networks to the capture flops, with
 both data polarities and both clock edges. Use waveforms representative of
-the claimed setup and retain the signed setup and hold brackets for each
-pairing. For T-20 analysis use their upper requirements as in DR-0021.
+the claimed setup and observe capture validity at the next rising output
+register transfer deadline under DR-0021 decision 5. Retain the signed setup
+and hold brackets and reference tap for each pairing, grade both local
+mismatch and the shared-process leg under decision 3, and for T-20 analysis
+use their upper requirements in the common phase coordinate as in decision 6.
 The end-to-end shmoo already includes the receiver timing.
 
 ### L2: wire-bond loopback

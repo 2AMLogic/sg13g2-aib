@@ -9,7 +9,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
-from statistics import mean, stdev
+from statistics import NormalDist, mean, stdev
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -49,6 +49,105 @@ class AperturePostProcessing(unittest.TestCase):
 
 
 class TimingEvidence(unittest.TestCase):
+    def test_archived_control_outcomes_are_distinguished_by_date(self):
+        for stamp, nominal, control, verdict in (
+            ("20261112T082047Z", 1.0, 816 / 828, "detected"),
+            ("20261123T094302Z", 749 / 900, 831 / 900, "not_detected"),
+            ("20261228T041846Z", 1.0, 874 / 900, "detected"),
+        ):
+            with self.subTest(stamp=stamp):
+                record = HERE.parent / "records" / f"{stamp}-t19"
+                result = json.loads((record / "yield.json").read_text())["measurements"][0]
+                degraded = result["negative_control"]
+                self.assertAlmostEqual(result["yield"]["empirical"]["estimate"], nominal)
+                self.assertAlmostEqual(degraded["yield"]["empirical"]["estimate"], control)
+                self.assertEqual(degraded["verdict"], verdict)
+                self.assertEqual(degraded["degradation_detected"], verdict == "detected")
+
+    def test_december_28_d_pin_rerun_remains_supporting_evidence(self):
+        record = HERE.parent / "records/20261228T041846Z-t19"
+        bench = (record / "tb_t19.cir").read_text()
+        self.assertIn("Bpad pad 0", bench)
+        self.assertIn("Xrx pad d", bench)
+        self.assertNotIn("aib_pad_esd", bench)
+        with gzip.open(record / "report.json.gz", "rt") as stream:
+            report = json.load(stream)
+        values = [{m["name"]: m["value"] for m in draw["measurements"]}
+                  for draw in report["corners"]]
+        self.assertEqual(len(values), 900)
+        self.assertAlmostEqual(max(d["t19_aperture_ps"] for d in values), 66.1089)
+        for field, source in (("cw.xs", "Vxr"), ("cw.ys", "Vyr")):
+            offsets = [voltage for _, voltage in pwl_points(bench, source)]
+            self.assertTrue(all(min(offsets) < d[field] < max(offsets) for d in values))
+
+    def test_dr0021_capture_transfer_deadline_examples(self):
+        decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"
+        table = decision.read_text().split("| Capture edge | Bit |", 1)[1].split("\n\n", 1)[0]
+        # E1 is slightly late, and both capture registers transfer at E2.
+        capture_edges = {"rise": 10, "fall": 1025}
+        transfer = 2010
+        deadline, hold_end = transfer - 100, transfer + 40
+        seen = set()
+        for row in table.splitlines()[2:]:
+            edge, bit, crossing, settled, valid_through, transferred, expected = (
+                cell.strip() for cell in row.strip("|").split("|"))
+            bit, crossing, settled, valid_through, transferred = map(
+                int, (bit, crossing, settled, valid_through, transferred))
+            with self.subTest(edge=edge, bit=bit, settled=settled):
+                self.assertLess(capture_edges[edge], crossing)
+                # Every waveform would meet a first-crossing test. Only
+                # the stable valid-level interval protects the actual transfer.
+                self.assertLess(crossing, deadline)
+                self.assertLessEqual(crossing, settled)
+                captures = (settled <= deadline and valid_through >= hold_end
+                            and transferred == bit)
+                self.assertEqual(expected, "capture" if captures else "fail")
+                seen.add((edge, bit, expected))
+        self.assertIn(("rise", 1, "capture"), seen)
+        self.assertIn(("fall", 1, "fail"), seen)  # correct level reached too late
+        self.assertIn(("fall", 0, "capture"), seen)
+        self.assertIn(("rise", 0, "fail"), seen)  # hold interval violated
+        self.assertIn(("fall", 0, "fail"), seen)  # wrong transferred bit
+
+    def test_dr0021_process_population_examples(self):
+        decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"
+        table = decision.read_text().split("| VDDIO (V) | Temperature (°C) | s | r |", 1)[1].split("\n\n", 1)[0]
+        grid = {(v, t) for v in gen_mc.pvt_full.SUPPLY_V
+                for t in gen_mc.pvt_full.TEMPERATURE_C}
+        self.assertEqual(len(grid), 9)
+        n = 20
+        # Synthetic normal quantile draws, rescaled to the example's sample
+        # mean and sigma. This exercises the actual AD and confidence-factor
+        # functions on each population without a process simulation.
+        z = [NormalDist().inv_cdf((i + 0.5) / n) for i in range(n)]
+        normal = [(x - mean(z)) / stdev(z) for x in z]
+        k = 7 * gen_per_corner.sigma_upper_factor(n)
+        populations = {point: [100 + x for x in normal] for point in grid}
+        grades = {}
+        for row in table.splitlines()[2:]:
+            v, t, sigma, radius, point, bounded, lower, upper, grade = (
+                cell.strip().replace("−", "-") for cell in row.strip("|").split("|"))
+            key = (float(v), int(t))
+            self.assertIn(key, grid)
+            draws = [100 + float(sigma) * x for x in normal]
+            populations[key] = draws
+            self.assertLessEqual(gen_per_corner.anderson_darling(draws), gen_per_corner.AD_CRIT_5PCT)
+            mu, s, r = mean(draws), stdev(draws), float(radius)
+            b = r * (n / (n - 1)) ** 0.5
+            lo = 150 - mu - r - k * (s + b)
+            hi = 150 - mu + r - k * max(0, s - b)
+            self.assertAlmostEqual(150 - mu - 7 * s, float(point), places=2)
+            self.assertAlmostEqual(150 - mu - k * s, float(bounded), places=2)
+            self.assertAlmostEqual(lo, float(lower), places=2)
+            self.assertAlmostEqual(hi, float(upper), places=2)
+            grades[key] = "pass" if lo >= 0 else "fail" if hi < 0 else "open"
+            self.assertEqual(grades[key], grade)
+        self.assertEqual(grades, {(1.08, -40): "pass", (1.08, 27): "fail", (1.08, 125): "open"})
+        pooled = [value for draws in populations.values() for value in draws]
+        self.assertEqual(len(pooled), 180)
+        self.assertGreater(150 - mean(pooled) - 7 * gen_per_corner.sigma_upper_factor(len(pooled))
+                           * stdev(pooled), 0)
+
     def test_november_12_matched_cell_estimate_and_conditional_margins(self):
         record = HERE.parent / "records/20261112T082047Z-t19"
         # The historical source drives the cell input directly. The channel
@@ -240,6 +339,43 @@ class TimingEvidence(unittest.TestCase):
                     for actual, expected in zip((start, end, s, h, width), rows[reference]):
                         self.assertAlmostEqual(actual, expected)
                     self.assertEqual(width >= 100, reference != "Mask with mid-rail timing")
+
+    def test_dr0021_dll_reference_translation(self):
+        decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"
+        table = decision.read_text().split("| Reference delay p0 |", 1)[1].split("\n\n", 1)[0]
+        refs = set()
+        for row in table.splitlines()[2:]:
+            p0, setup, hold, left, right, selected, width = map(
+                int, row.replace("−", "-").strip("|").split("|"))
+            refs.add(p0)
+            with self.subTest(reference=p0):
+                self.assertEqual((setup + p0, hold - p0), (60, 60))
+                self.assertEqual(setup + hold, 120)
+                self.assertEqual(left, -200 + setup + 25)
+                self.assertEqual(right, 200 - hold - 25)
+                self.assertEqual(selected, 10 - p0)
+                for delay, expected in ((10, 110), (20, 90)):
+                    clearances = []
+                    for placement in (-50, 50):
+                        for jitter in (-25, 25):
+                            relative_sample = delay - p0 + placement + jitter
+                            # Directly evaluate both DDR samples in absolute
+                            # time using the measured tap-referred bounds.
+                            for crossing in (0, 1000):
+                                sample = crossing + relative_sample
+                                clearances.extend((sample - (crossing - 200) - setup,
+                                                   crossing + 200 - hold - sample))
+                    relative_width = 2 * max(0, min(clearances))
+                    self.assertEqual(relative_width, expected)
+                    self.assertEqual(relative_width >= 100, delay == 10)
+                    translated_width = 2 * min(delay - (left + p0) - 50,
+                                               right + p0 - delay - 50)
+                    self.assertEqual(relative_width, translated_width)
+                    if delay == 10:
+                        self.assertEqual(relative_width, width)
+                if p0 == 80:
+                    self.assertEqual(2 * max(0, min(10 - left - 50, right - 10 - 50)), 0)
+        self.assertEqual(refs, {0, 80, -40})
 
     def test_dr0021_common_phase_examples(self):
         decision = HERE.parents[2] / "spec/decisions/0021-t19-reference-node.md"

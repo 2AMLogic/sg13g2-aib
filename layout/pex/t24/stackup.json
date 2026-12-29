@@ -1,0 +1,21 @@
+{
+  "pdk": "IHP-Open-PDK v0.3.0, ihp-sg13g2",
+  "height_source": "libs.tech/klayout/tech/xsect/sg13g2_for_EM.xs",
+  "permittivity_source": "libs.tech/parasitics/itf/sg13g2_typ.itf",
+  "deck_source": "klayout-tools 0.10.0, klayout_tools.decks.sg13g2.PARASITICS",
+  "top": "aib_io_rx",
+  "opening_layer": [9, 0],
+  "plates": [
+    {"name": "Metal3", "gds": [30, 0], "z_um": [3.03, 3.52], "area_ff_um2": 0.011994, "perim_ff_um": 0.031352},
+    {"name": "Metal4", "gds": [50, 0], "z_um": [4.06, 4.55], "area_ff_um2": 0.008948, "perim_ff_um": 0.029083},
+    {"name": "Metal5", "gds": [67, 0], "z_um": [5.09, 5.58], "area_ff_um2": 0.007136, "perim_ff_um": 0.027527},
+    {"name": "TopMetal1", "gds": [126, 0], "z_um": [6.43, 8.43], "area_ff_um2": 0.005649, "perim_ff_um": 0.037383},
+    {"name": "TopMetal2", "gds": [134, 0], "z_um": [11.23, 14.23], "area_ff_um2": 0.003233, "perim_ff_um": 0.031175}
+  ],
+  "via_layers_bottom_to_top": [[49, 0], [66, 0], [125, 0], [133, 0]],
+  "dielectrics": {
+    "oxide": {"z_um": [0.0, 15.73], "er": 4.1},
+    "nitride": {"z_um": [15.73, 16.13], "er": 6.6},
+    "air": {"er": 1.0}
+  }
+}

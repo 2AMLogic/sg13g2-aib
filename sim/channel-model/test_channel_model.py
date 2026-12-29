@@ -30,6 +30,7 @@ whose low-frequency signature vanishes by design (channel_rc.cir: the ladder is
 """
 import ast
 import json
+import math
 import operator
 import re
 import subprocess
@@ -232,8 +233,8 @@ def zin_ladder(open_end, r_mm, c_mm, l_mm, cfar, sections, len_mm, kr, kc, omega
     return z
 
 
-W_LO, W_HI = 2 * gen.PI * gen.PROBE_HZ_LO, 2 * gen.PI * gen.PROBE_HZ_HI
-W_DC = 2 * gen.PI * 1e-6
+W_LO, W_HI = 2 * math.pi * gen.PROBE_HZ_LO, 2 * math.pi * gen.PROBE_HZ_HI
+W_DC = 2 * math.pi * 1e-6
 REF = (gen.TABLE["r_mm"], gen.TABLE["c_mm"], gen.TABLE["l_mm"], gen.TABLE["cfar"],
        gen.SECTIONS)
 
@@ -299,11 +300,11 @@ def dut_totals(ladder):
     NO closed form at the probe frequencies (the corrections are of the ladder
     itself), which is why the bench grades it differentially.
     """
-    w_lo = 2 * gen.PI * gen.PROBE_HZ_LO
+    w_lo = 2 * math.pi * gen.PROBE_HZ_LO
     out = {}
     for len_mm, kr, kc in gen.PARAM_ROWS:
         r, c, l, cfar, sections = ladder
-        z_dc = zin_ladder(False, *ladder, len_mm, kr, kc, 2 * gen.PI * 1e-6)
+        z_dc = zin_ladder(False, *ladder, len_mm, kr, kc, 2 * math.pi * 1e-6)
         z_lo = zin_ladder(True, *ladder, len_mm, kr, kc, w_lo)
         out[(len_mm, kr, kc)] = (
             z_dc.real / (kr * r * len_mm),

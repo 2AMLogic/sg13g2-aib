@@ -541,24 +541,24 @@ class CharacterizationReportTests(unittest.TestCase):
 
     def test_t19_d_pin_observations_cannot_grade_rx_pin_aperture(self):
         evidence = json.loads((REPO / "measurements/row-evidence.json").read_text())
-        record = "sim/mc/records/20261123T094302Z-t19/record.json"
-        legs = [entry for entry in evidence["rows"]["T-19"] if entry["record"] == record]
-        self.assertCountEqual([e["field"] for e in legs], ["result.max", "result.sigma_to_spec"])
-
-        # Exercise the D-pin legs alone, including a passing re-run on a current cell.
-        # Neither the historical exclusion nor an open manifest gap should be needed.
-        with tempfile.TemporaryDirectory() as t:
-            root = Path(t)
-            path = root / record
-            path.parent.mkdir(parents=True)
-            for peak, score in [(541.2365, 0.47), (120, 8)]:
-                with self.subTest(peak=peak, score=score):
-                    path.write_text(json.dumps({"result": {"max": peak, "sigma_to_spec": score}}))
-                    table, counts = row_table(root, [("T-19", "RX-pin aperture")],
-                                              {"T-19": legs}, set(), set())
-                    self.assertEqual(counts["not-yet-measured"], 1)
-                    self.assertIn(f"{peak} (supporting only)", table[-1])
-                    self.assertIn(f"{score} (supporting only)", table[-1])
+        for stamp in ("20261123T094302Z", "20261228T041846Z"):
+            record = f"sim/mc/records/{stamp}-t19/record.json"
+            legs = [entry for entry in evidence["rows"]["T-19"] if entry["record"] == record]
+            self.assertCountEqual([e["field"] for e in legs], ["result.max", "result.sigma_to_spec"])
+            result = json.loads((REPO / record).read_text())["result"]
+            # Exercise each actual D-pin record alone, including the passing
+            # current-cell re-run. Neither a historical exclusion nor a
+            # manifest gap should be needed to keep the RX-pin grade open.
+            with tempfile.TemporaryDirectory() as t, self.subTest(stamp=stamp):
+                root = Path(t)
+                path = root / record
+                path.parent.mkdir(parents=True)
+                path.write_text(json.dumps({"result": result}))
+                table, counts = row_table(root, [("T-19", "RX-pin aperture")],
+                                          {"T-19": legs}, set(), set())
+                self.assertEqual(counts["not-yet-measured"], 1)
+                self.assertIn(f"{result['max']} (supporting only)", table[-1])
+                self.assertIn(f"{result['sigma_to_spec']} (supporting only)", table[-1])
 
     def test_t19_current_mismatch_failure_takes_precedence_over_process_gap(self):
         with tempfile.TemporaryDirectory() as t:

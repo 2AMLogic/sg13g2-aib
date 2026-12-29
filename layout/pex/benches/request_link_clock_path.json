@@ -202,7 +202,8 @@
     }
   ],
   "batch": {
-    "capacity_wait_s": 600
+    "capacity_wait_s": 600,
+    "max_concurrent_jobs": 6
   },
   "options": {
     "osdi_preload": [

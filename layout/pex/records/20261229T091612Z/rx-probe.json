@@ -1,0 +1,481 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/build/t24/pin-complete/tb.cir",
+    "scope": "repo"
+  },
+  "status": "fail",
+  "corner_count": 1,
+  "passed": 0,
+  "failed": 1,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 0,
+    "sim__corner__failed_count": 1,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "none",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "absent"
+    },
+    "models_lib_sha256": null,
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "2d70ba38e9af4204cf1712f709e594335ec5c40291f075455b2014473d613162",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/build/t24/pin-complete/tb.cir",
+        "scope": "repo",
+        "sha256": "2d70ba38e9af4204cf1712f709e594335ec5c40291f075455b2014473d613162"
+      },
+      {
+        "path": "sim/build/t24/pin-complete/raw.spice",
+        "scope": "repo",
+        "sha256": "e2f1e6bf08cd1997d3c43fb4e20408357699ca7315e9e0b88c8398d774b187fe"
+      },
+      {
+        "path": "sim/build/t24/pin-complete/diodes.spice",
+        "scope": "repo",
+        "sha256": "3a8cc5c50db1b2738ab529099e8ffb6c57c298a2a984d37bebeeee79e508a8cb"
+      },
+      {
+        "path": "sim/build/t24/pin-complete/corrected.spice",
+        "scope": "repo",
+        "sha256": "9493cb63db77bd7b4b21980b00ed08879bffa5aeddc70897271d93dcf58865b3"
+      }
+    ],
+    "max_workers": 1,
+    "netlist_identity": "sha256:b9deb3c8ba12c36911dbd08ec637810487e0f3f0fbf73823a009db953e5fee9d",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": "sim/build/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+        "scope": "repo",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": "sim/build/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "scope": "repo",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": "sim/build/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "scope": "repo",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": "sim/build/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi",
+        "scope": "repo",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerMOSlv.lib",
+        "path": "sim/build/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "scope": "repo",
+        "sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67"
+      },
+      {
+        "name": "cornerRES.lib",
+        "path": "sim/build/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib",
+        "scope": "repo",
+        "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+      },
+      {
+        "name": "cornerDIO.lib",
+        "path": "sim/build/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib",
+        "scope": "repo",
+        "sha256": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b"
+      }
+    ],
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "request",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 9,
+    "measurements_with_limits": 9,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"tt/1.200V/27C\",\"cap_0.corrected_ff\",\"max\"]",
+      "limit:[0,\"tt/1.200V/27C\",\"cap_0.diodes_ff\",\"max\"]",
+      "limit:[0,\"tt/1.200V/27C\",\"cap_0.raw_ff\",\"max\"]",
+      "limit:[0,\"tt/1.200V/27C\",\"cap_10.corrected_ff\",\"max\"]",
+      "limit:[0,\"tt/1.200V/27C\",\"cap_10.diodes_ff\",\"max\"]",
+      "limit:[0,\"tt/1.200V/27C\",\"cap_10.raw_ff\",\"max\"]",
+      "limit:[0,\"tt/1.200V/27C\",\"cap_5.corrected_ff\",\"max\"]",
+      "limit:[0,\"tt/1.200V/27C\",\"cap_5.diodes_ff\",\"max\"]",
+      "limit:[0,\"tt/1.200V/27C\",\"cap_5.raw_ff\",\"max\"]"
+    ],
+    "skipped": [],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": null,
+      "install": null,
+      "store_layout": "flat"
+    },
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:2d70ba38e9af4204cf1712f709e594335ec5c40291f075455b2014473d613162",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "cap_0.raw_ff",
+      "unit": "fF",
+      "limits": {
+        "max": 100
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 127.4617,
+        "margin": -27.461699999999993
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 127.4617
+      },
+      "max": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 127.4617
+      },
+      "step": "cap_0"
+    },
+    {
+      "name": "cap_0.diodes_ff",
+      "unit": "fF",
+      "limits": {
+        "max": 100
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 170.8276,
+        "margin": -70.82759999999999
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 170.8276
+      },
+      "max": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 170.8276
+      },
+      "step": "cap_0"
+    },
+    {
+      "name": "cap_0.corrected_ff",
+      "unit": "fF",
+      "limits": {
+        "max": 100
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 131.0249,
+        "margin": -31.024900000000002
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 131.0249
+      },
+      "max": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 131.0249
+      },
+      "step": "cap_0"
+    },
+    {
+      "name": "cap_5.raw_ff",
+      "unit": "fF",
+      "limits": {
+        "max": 100
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 128.0119,
+        "margin": -28.011899999999997
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 128.0119
+      },
+      "max": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 128.0119
+      },
+      "step": "cap_5"
+    },
+    {
+      "name": "cap_5.diodes_ff",
+      "unit": "fF",
+      "limits": {
+        "max": 100
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 177.1977,
+        "margin": -77.1977
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 177.1977
+      },
+      "max": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 177.1977
+      },
+      "step": "cap_5"
+    },
+    {
+      "name": "cap_5.corrected_ff",
+      "unit": "fF",
+      "limits": {
+        "max": 100
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 137.395,
+        "margin": -37.39500000000001
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 137.395
+      },
+      "max": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 137.395
+      },
+      "step": "cap_5"
+    },
+    {
+      "name": "cap_10.raw_ff",
+      "unit": "fF",
+      "limits": {
+        "max": 100
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 127.8261,
+        "margin": -27.826099999999997
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 127.8261
+      },
+      "max": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 127.8261
+      },
+      "step": "cap_10"
+    },
+    {
+      "name": "cap_10.diodes_ff",
+      "unit": "fF",
+      "limits": {
+        "max": 100
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 188.7628,
+        "margin": -88.7628
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 188.7628
+      },
+      "max": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 188.7628
+      },
+      "step": "cap_10"
+    },
+    {
+      "name": "cap_10.corrected_ff",
+      "unit": "fF",
+      "limits": {
+        "max": 100
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 148.9601,
+        "margin": -48.96010000000001
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 148.9601
+      },
+      "max": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 148.9601
+      },
+      "step": "cap_10"
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "tt/1.200V/27C",
+      "process": "tt",
+      "supply_v": {
+        "vddio": 1.2
+      },
+      "temperature_c": 27,
+      "status": "fail",
+      "runtime_s": 0.42,
+      "peak_rss_bytes": 124309504,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cap_0.raw_ff",
+          "value": 127.4617,
+          "unit": "fF",
+          "status": "fail",
+          "margin": -27.461699999999993,
+          "step": "cap_0"
+        },
+        {
+          "name": "cap_0.diodes_ff",
+          "value": 170.8276,
+          "unit": "fF",
+          "status": "fail",
+          "margin": -70.82759999999999,
+          "step": "cap_0"
+        },
+        {
+          "name": "cap_0.corrected_ff",
+          "value": 131.0249,
+          "unit": "fF",
+          "status": "fail",
+          "margin": -31.024900000000002,
+          "step": "cap_0"
+        },
+        {
+          "name": "cap_5.raw_ff",
+          "value": 128.0119,
+          "unit": "fF",
+          "status": "fail",
+          "margin": -28.011899999999997,
+          "step": "cap_5"
+        },
+        {
+          "name": "cap_5.diodes_ff",
+          "value": 177.1977,
+          "unit": "fF",
+          "status": "fail",
+          "margin": -77.1977,
+          "step": "cap_5"
+        },
+        {
+          "name": "cap_5.corrected_ff",
+          "value": 137.395,
+          "unit": "fF",
+          "status": "fail",
+          "margin": -37.39500000000001,
+          "step": "cap_5"
+        },
+        {
+          "name": "cap_10.raw_ff",
+          "value": 127.8261,
+          "unit": "fF",
+          "status": "fail",
+          "margin": -27.826099999999997,
+          "step": "cap_10"
+        },
+        {
+          "name": "cap_10.diodes_ff",
+          "value": 188.7628,
+          "unit": "fF",
+          "status": "fail",
+          "margin": -88.7628,
+          "step": "cap_10"
+        },
+        {
+          "name": "cap_10.corrected_ff",
+          "value": 148.9601,
+          "unit": "fF",
+          "status": "fail",
+          "margin": -48.96010000000001,
+          "step": "cap_10"
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null,
+      "steps": [
+        {
+          "name": "cap_0",
+          "kind": "ac",
+          "status": "ok"
+        },
+        {
+          "name": "cap_5",
+          "kind": "ac",
+          "status": "ok"
+        },
+        {
+          "name": "cap_10",
+          "kind": "ac",
+          "status": "ok"
+        }
+      ]
+    }
+  ]
+}

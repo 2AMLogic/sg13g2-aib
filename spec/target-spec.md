@@ -112,12 +112,15 @@ For T-20, one DLL delay applies to both received clock edges. For each
 lane and received bit, use the opening and closing data crossings at half
 the local RX VDDIO as `O_i` and `Q_i`. Take the associated observed,
 unshifted RX differential clock crossing `t_i` from the same waveform and
-bit context. With signed setup and hold upper bounds `s_i` and `h_i`
-from the resolved T-19 brackets referred to those mid-rail crossings,
-intersect the allowed delays `[O_i + s_i − t_i, Q_i − h_i − t_i]` at the
+bit context. From the resolved T-19 brackets referred to those mid-rail
+crossings, take the signed setup and hold upper bounds at the characterized
+tap. Add the tap's common delay `p0` to setup and subtract it from hold
+to obtain `s_i` and `h_i` in the unshifted clock coordinate. Intersect the allowed
+delays `[O_i + s_i − t_i, Q_i − h_i − t_i]` at the
 same corner. If the data endpoints are already relative to that clock
 crossing, apply setup and hold directly. This counts T-16 skew and clock
-duty distortion once.
+duty distortion once. Equivalently, retain the tap-referred requirements
+and compare the selected delay relative to that tap (`p − p0`).
 
 Grade the T-18 voltage mask separately. Its folded window minima lack
 per-bit crossing times. If using mask crossings from the waveform for
@@ -144,6 +147,10 @@ data and clock paths. One T-21 phase must satisfy both data polarities on both
 clock edges, so the pin aperture is the largest setup requirement plus the
 largest hold requirement across the four pairings. DR-0021 gives the bounds
 using separate rising and falling delays for each path.
+Grade capture by the deadline of the next rising output-register transfer
+(nominally two UI after the rising sample and one UI after the falling
+sample). Use the observed transfer clock and its setup/hold requirements,
+the valid logic levels and the stable interval in DR-0021 decision 5.
 [DR-0021, decision 2](decisions/0021-t19-reference-node.md#2-one-sampling-phase-must-satisfy-both-data-polarities-and-both-clock-edges)
 
 **The November 23 D-pin record retains its archived fail verdict.** On the
@@ -154,10 +161,12 @@ above-limit corner means lacked a preceding failing hold offset. The
 remaining 495 draws had a maximum of 32.8338 ps. A physical violation
 requires a bracketed sweep. The bench drove the flop clock directly.
 [DR-0042](decisions/0042-t01-receiver-change.md) subsequently added a PMOS
-pair to the data receiver. Item 8 retains the archived numbers as supporting
-evidence and grades current T-19 **not-yet-measured**. #591 carries the
-D-pin re-run on the changed cell. #190 studies sizing. #670 carries the
-full pin-referred campaign, including falling-edge capture and TC, with
+pair to the data receiver. The December 28 re-run (#591) on that cell
+recorded a D-pin pass, 66.11 ps worst, 0/900 over 150 ps, pooled σ-to-spec
+10.63. Item 8 retains both records as supporting evidence and grades
+current T-19 **not-yet-measured**. The re-run uses the same ideal clock and
+stimulus nodes downstream of pad protection. #190 studies sizing. #670 carries
+the full pin-referred campaign, including falling-edge capture and TC, with
 declared data and clock slew, swing and common mode and a bracketed sweep
 through the pad networks.
 [Adopted T-19 record](../sim/mc/records/20261123T094302Z-t19/record.json)
@@ -173,9 +182,13 @@ and independent clock mismatch. The pooled cell-input σ-to-spec of **5.78**
 
 DR-0021 proposes a per-corner **STAT** gate on the mean plus seven times
 the one-sided 95 % upper bound on σ. Bound both the mean and spread over
-the sweep brackets. Refine the same draws if the margin can change the
-verdict. A supported current RX-pin failure fails T-19 even with an open
-process gap. With incomplete coverage and no such failure, the row is
+the sweep brackets. Apply that gate to local mismatch at each of the 45
+PVT-FULL corners and to independent shared-process draws at each of the nine
+voltage/temperature points, separately for each claimed stimulus condition.
+Refine the same draws if the margin can change the verdict, and keep
+unresolved tail or variation coverage open. A supported current RX-pin failure
+fails T-19 even with an open process gap. With incomplete coverage and no
+such failure, the row is
 **not-yet-measured**.
 [DR-0021, decision 3](decisions/0021-t19-reference-node.md#3-t-19-evidence-for-the-adopted-receiver-and-the-earlier-inverter)
 

@@ -158,6 +158,12 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest
   run "Self-test the T-19 capture-window bench and its aperture post-processor" \
     python3 -I sim/mc/capture_window/test_t19.py
+  # The T-19 Monte Carlo runner's record contract, against a stubbed `uvx` answering klt
+  # sim / yield-samples / yield: no PDK and no fleet, so it belongs in the PDK-free list
+  # like the pex runner's below (the lost-shard refusal, the resume, the scrub, no partial
+  # record under records/).
+  run "Self-test the T-19 Monte Carlo runner's record contract (stubbed klt)" \
+    sim/mc/capture_window/test_run_t19.sh
   run "Check every committed sim/ and layout/ request against the one PVT-FULL corner table" \
     python3 -I scripts/ci/check_corner_bundles.py
   run "Self-test the T-12 channel-model bench (netlist-text solver, seeded netlist edits)" \
@@ -186,8 +192,17 @@ if [ "$want_evidence" = 1 ]; then
   run "Check the layout/pex README result tables reproduce from the current pin delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check
 
-  run "Check the layout/pex README result tables reproduce from the current link delta record" \
+  run "Check the layout/pex README result tables reproduce from the archived DR-0040 link delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z --check
+
+  run "Check the layout/pex README result tables reproduce from the shipped-stream link delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261227T232055Z --check
+
+  run "Check the layout/pex README result tables reproduce from the shipped-stream pin delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261228T045443Z --check
+
+  run "Check the layout/pex README result tables reproduce from the shipped-stream column-skew delta record" \
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20261228T134223Z --check
 
   # The assembled I/O-cell LVS reference netlists AND the seeded negative
   # controls under layout/lvs/neg/. #202 made those controls derived rather

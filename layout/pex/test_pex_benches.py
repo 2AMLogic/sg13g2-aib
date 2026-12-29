@@ -382,6 +382,14 @@ def main() -> int:
         check(f"{name}: PVT-FULL, 45 corners", n == 45, f"{n} corners")
         check(f"{name}: backend batch", req.get("backend") == "batch")
         check(f"{name}: capacity_wait_s 600", (req.get("batch") or {}).get("capacity_wait_s") == 600)
+        # A cap below the shard count is what gives each shard its own capacity
+        # wait (LINK_MAX_CONCURRENT_JOBS); at or above it every shard draws on one
+        # run-wide deadline, which is the loss the cap exists to prevent.
+        shards = -(-n // g.LINK_UNITS_PER_JOB)
+        check(f"{name}: shard pacing below the {shards} shards of a side",
+              (req.get("batch") or {}).get("max_concurrent_jobs") == g.LINK_MAX_CONCURRENT_JOBS
+              and 1 <= g.LINK_MAX_CONCURRENT_JOBS < shards,
+              f"max_concurrent_jobs={(req.get('batch') or {}).get('max_concurrent_jobs')}")
 
     driver = "Bdrive out 0 V = v(in)"
     continued = driver + "\n+ * 0.5"
@@ -513,9 +521,15 @@ def main() -> int:
               all(tops[t]["netlist_sha256"] == legs[t]["report"]["extraction"]["netlist_sha256"]
                   for t in legs),
               "aib_io_tx / aib_io_rx extracted differently from the pin-leg record")
-        check(f"{top}: the committed request ran in place",
-              (link / f"request_link_{top}.json").read_bytes()
-              == (HERE / f"benches/request_link_{top}.json").read_bytes())
+        # `delta` hands `klt pex` the committed request in place. The archived copy is
+        # the committed bench, except for the `batch` block: that is the fleet
+        # envelope, which never changes what a shard computes (klt's own
+        # --submit-only request_sha256 leaves it out), and the link benches gained the
+        # shard pacing (LINK_MAX_CONCURRENT_JOBS) after this record ran.
+        archived = json.loads((link / f"request_link_{top}.json").read_text())
+        current = json.loads((HERE / f"benches/request_link_{top}.json").read_text())
+        current["batch"].pop("max_concurrent_jobs", None)
+        check(f"{top}: the committed request ran in place", archived == current)
 
     text = (HERE / "README.md").read_text()
     want = {}
@@ -1027,6 +1041,8 @@ def main() -> int:
     check(f"{g.COLUMN}: PVT-FULL, 45 corners", n == 45 and c == g.pvt_full.corners(("vsup",)), f"{n} corners")
     check(f"{g.COLUMN}: backend batch", req.get("backend") == "batch")
     check(f"{g.COLUMN}: capacity_wait_s 600", (req.get("batch") or {}).get("capacity_wait_s") == 600)
+    check(f"{g.COLUMN}: shards paced like the family link legs",
+          (req.get("batch") or {}).get("max_concurrent_jobs") == g.LINK_MAX_CONCURRENT_JOBS)
     check(f"{g.COLUMN}: osdi_preload declared", bool(req["options"].get("osdi_preload")))
     t = req["options"]["timeout_s"]
     check(f"{g.COLUMN}: timeout {t} s packs {g.LINK_UNITS_PER_JOB} units per job",
@@ -1071,10 +1087,32 @@ def main() -> int:
           and g.column_feed_alter("centre") != g.column_feed_alter("both"))
     # ngspice's max and min take two arguments: the spread is a balanced binary tree over
     # the 20 arrivals (19 calls each), never a wider call.
-    tree = g._extreme("max", [f"x{i}" for i in range(20)])
+    tree = g.gen_common.balanced_extreme("max", [f"x{i}" for i in range(20)])
     check("the spread's extreme is a balanced tree of two-argument calls",
-          tree.count("max(") == 19 and tree.count(",") == 19 and g._extreme("min", ["a", "b"]) == "min(a, b)"
-          and g._extreme("max", ["a"]) == "a")
+          tree.count("max(") == 19 and tree.count(",") == 19
+          and g.gen_common.balanced_extreme("min", ["a", "b"]) == "min(a, b)"
+          and g.gen_common.balanced_extreme("max", ["a"]) == "a")
+
+    # #687: replay the PVT estimate from its two fleet inputs. In the direct
+    # nominal control the only change from the diode-loaded port is the
+    # replacement of the stack's share of CPAD, exactly once at each bias.
+    study = HERE / "records/20261229T091612Z"
+    field = json.loads((study / "field.json").read_text())
+    replay = subprocess.check_output(
+        [sys.executable, "-I", HERE / "t24/estimate_pvt.py", study / "field.json"])
+    check("T-24: all archived corner/bias estimates reproduce",
+          replay == (study / "pvt-estimate.csv").read_bytes() and len(replay.splitlines()) == 136)
+    corner, = json.loads((study / "rx-probe.json").read_text())["corners"]
+    vals = {m["name"]: m["value"] for m in corner["measurements"]}
+    pin_report = HERE / "records/20261228T045443Z/aib_io_rx.pex.report.json"
+    raw = {r["measurement"]: r["extracted_value"] for r in json.loads(pin_report.read_text())["delta"]
+           if r["corner_id"] == corner["corner_id"]}
+    for step, _ in dt.BIAS:
+        check(f"T-24 {step}: nominal raw control matches fleet pin",
+              vals[f"{step}.raw_ff"] == raw[f"{step}.t24_cpin_ff"])
+        correction = vals[f"{step}.corrected_ff"] - vals[f"{step}.diodes_ff"]
+        check(f"T-24 {step}: one field-for-deck substitution in the diode-loaded circuit",
+              abs(correction - (field["field_ff"] - field["deck_ff"])) < 0.0002)
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0
