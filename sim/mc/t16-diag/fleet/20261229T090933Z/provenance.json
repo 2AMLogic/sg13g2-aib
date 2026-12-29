@@ -1,7 +1,7 @@
 {
- "kind": "fleet submission of request_t16_screen.json from loom-crew-11 (the README's replay command, blocking client under setsid so it survives the session). Diagnostic screen, not a graded record: two shards of twelve were admitted and collected by 10:50 UTC; the other ten were refused for fleet capacity in the window recorded here.",
+ "kind": "fleet submission of request_t16_screen.json from loom-crew-11 (the README's replay command, blocking client under setsid so it survives the session). Diagnostic screen, not a graded record: three shards of twelve were admitted and collected by 11:00 UTC; the other nine were refused for fleet capacity in the window recorded here.",
  "submitted_utc": "2026-12-29T09:08:53Z",
- "recorded_utc": "2026-12-29T10:50:55Z",
+ "recorded_utc": "2026-12-29T11:06:18Z",
  "host": "loom-crew-11",
  "host_capability": "cloud-profile:batch-runner-submit (AWS CLI 2.44.8 at ~/.local/bin/aws; profile batch-runner-submit resolved, all 12 uploads succeeded)",
  "design_commit_base": "origin/main c91845f (worktree feature/issue-609)",
@@ -196,6 +196,21 @@
    "worker_report_sha256": "4cb49759bfb73651da0a51977e1ff6c147963e3d8ce27ae0a9b82af5f0d844cc",
    "files": "shard-09_klt-sim-ca1b51096416/{report.json.gz,status.json,runner_identity.json,worker_environment.json,summary.json}",
    "diagnostics": "dc_homotopy_recovery on 24 units (info severity; all 100 passed)"
+  },
+  "11": {
+   "job_id": "klt-sim-9668a855bde1",
+   "corner": "sf/1.080V/125C",
+   "draws": "mc100-mc199",
+   "valid": 100,
+   "errored": 0,
+   "instance": "c6i.4xlarge spot us-east-1b, 16 vCPU, 155 s, exit 0",
+   "unit_runtime_s": {
+    "mean": 8.48,
+    "max": 8.937
+   },
+   "worker_report_sha256": "b7e37b45f0fbf1590fdc76faf63eb927bb6d3d6e5d3c57014bad23648e79a8b9",
+   "files": "shard-11_klt-sim-9668a855bde1/{report.json.gz,status.json,runner_identity.json,worker_environment.json,summary.json}",
+   "diagnostics": "{\"by_code\": {\"dc_homotopy_recovery\": 9}, \"by_severity\": {\"info\": 9}, \"corners_with_diagnostics\": 9}"
   }
  },
  "collect": "after the detached client exits (its pid is in submit.pid in the same directory): klt sim request_t16_screen.json --backend batch --resume -o sim/.work/t16-screen-20261229T090733Z (re-launches the shards the map holds submitted, then collects); one shard: klt sim --job-status <id>, then read jobs/<id>/outputs/report.json from the job bucket",
