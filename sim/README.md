@@ -294,7 +294,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 | T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20261228T023238Z/rows.json), [225 modeled L1](clock-path/records/20261228T031448Z-l1/rows.json) and [45 modeled L2](clock-path/records/20261228T015247Z-l2/rows.json) corners. L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell) | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
-| T-24 | Data RX passes schematic (87.54 fF worst) and fails extracted, 127.3-129.5 fF over three biases x 45 corners ([pin campaign](../layout/pex/records/20261228T045443Z/record.json), uncited). The deck omits ESD diodes. Both clock RX pins pass schematic (83.96 fF worst) and still need extraction. | #196, #551 |
+| T-24 | Schematic item 8 evidence: data RX passes (87.54 fF worst). Extracted item 7 evidence: data RX fails, 127.3-129.5 fF over three biases x 45 corners ([pin campaign](../layout/pex/records/20261228T045443Z/record.json), cited under `7.analog`). The extraction deck omits ESD diodes. Both clock RX pins pass schematic (83.96 fF worst) and still need extraction. | #196, #551 |
 | T-29 | TC records leave per-group enable and received-bit checks open on the current cells | #446 |
 
 `SIM-MC` rows (T-10, T-13, T-14, T-19) belong to item 6, not here.
