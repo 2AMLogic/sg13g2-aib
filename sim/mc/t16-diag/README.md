@@ -222,32 +222,134 @@ undecided holds separately and preserves the admission rules.
 `request_t16_mmattrib.json`, `request_t16_stages.json` and `request_t16_nomscreen.json`
 were not submitted.
 
+**Fleet, 2026-12-29, 09:09 UTC, `loom-crew-11`.** The same screen (`--check` and
+`--dry-run --hosts 12` clean at `c91845f`; request sha256 `175977c5`, deck `0705fe39`,
+`design/aib_rx_data.spice` `b73d51e4`, the DR-0042 receiver) reached the fleet's admission
+for the first time: on the `batch-runner-submit` profile all 12 shards uploaded. Under
+`--wait-for-capacity 600` the first pass launched nothing; in the capacity-retry passes
+**two shards of 12 were admitted and collected** by 10:50 UTC, each 100 of 100 draws valid
+and 0 errored, runner klt 0.10.0 on the pinned PDK 0.3.0, Spot `c6i.4xlarge` / `c7i.4xlarge`,
+94 to 120 s:
+
+| shard | job id | corner | draws |
+|---|---|---|---|
+| 3 | `klt-sim-8d80449e7b4d` | `ss/1.080V/125C` | 100 to 199 |
+| 9 | `klt-sim-ca1b51096416` | `sf/1.080V/27C` | 100 to 199 |
+
+Every other launch attempt was refused, `batch_no_capacity` (`limit shared_vcpu_budget`) or
+`batch_concurrency_cap` (`limit instance_cap`), and each refused shard exhausted its 600 s
+budget and stayed `submitted` in the shard map. No grid ran locally.
+[Fleet provenance, the 12 job ids and the collect command](fleet/20261229T090933Z/provenance.json);
+each shard's report, status and summary under `fleet/20261229T090933Z/shard-*/`.
+
+**What the two shards measure** (`screen_summary.py` on each shard's report; 100 draws
+each, so the bound factor is 1.134 against 1.038 at 1,000 and every sigma below is a coarse
+reading; full-precision figures are in each shard's `summary.json`):
+
+| `ss/1.080V/125C` | n | mean | sigma | min | max | point margin | bound margin |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `m0` as designed | 100 | +3.08 | 3.80 | -8.69 | +13.32 | +0.30 | **-3.25** |
+| `m1` TX predriver mismatch off | 100 | +3.59 | 3.63 | -5.69 | +13.43 | +0.99 | -2.40 |
+| `m2` TX output pair mismatch off | 100 | +4.30 | 2.16 | -1.49 | +9.28 | +10.58 | +8.56 |
+| `m3` receivers' mismatch off | 100 | +3.31 | 4.46 | -7.13 | +12.70 | -4.50 | -8.67 |
+| `m4` ESD cells' mismatch off | 100 | +3.52 | 3.52 | -8.59 | +12.74 | +1.88 | -1.41 |
+| `m5` all TX mismatch off | 100 | +3.89 | 0.00 | +3.88 | +3.90 | +26.08 | +26.07 |
+| `c1` `nand_p1.5x` | 100 | +0.11 | 4.00 | -11.14 | +9.07 | +1.91 | -1.82 |
+| `c2` `nand_p2x` | 100 | -2.48 | 4.29 | -10.70 | +10.54 | -2.52 | -6.53 |
+
+| `sf/1.080V/27C` | n | mean | sigma | min | max | point margin | bound margin |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `m0` as designed | 100 | -0.04 | 2.82 | -5.63 | +7.80 | +10.22 | +7.58 |
+| `m1` TX predriver mismatch off | 100 | +0.02 | 3.11 | -6.86 | +6.84 | +8.21 | +5.30 |
+| `m2` TX output pair mismatch off | 100 | -0.37 | 1.85 | -4.16 | +7.40 | +16.67 | +14.94 |
+| `m3` receivers' mismatch off | 100 | -0.15 | 3.47 | -6.80 | +9.72 | +5.56 | +2.31 |
+| `m4` ESD cells' mismatch off | 100 | -0.32 | 3.67 | -7.41 | +8.69 | +3.96 | +0.53 |
+| `m5` all TX mismatch off | 100 | -0.35 | 0.00 | -0.36 | -0.34 | +29.62 | +29.61 |
+| `c1` `nand_p1.5x` | 100 | -3.10 | 3.86 | -12.31 | +8.34 | -0.11 | **-3.72** |
+| `c2` `nand_p2x` | 100 | -5.48 | 3.83 | -15.58 | +3.55 | -2.31 | -5.89 |
+
+1. **The TX carries the whole sigma, and the output pair most of it, on both sides of
+   the window.** With every TX mismatch off (`m5`) the 100 draws span 0.02 ps at both
+   corners: receivers, ESD cells and pad contribute nothing measurable to the spread.
+   Switching the output pair off (`m2`) removes 68 % of s²(m0) at `ss/125C` (sigma 3.80 to
+   2.16) and 57 % at `sf/27C` (2.82 to 1.85); switching the predriver off (`m1`) removes 9 %
+   and reads -22 % (noise). The predriver fight sets the nominal skew (above) but not the
+   mismatch: **the sigma is the output pair's** (`XMp`, `XMn`, `XRsp`, `XRsn`), which is
+   option 2 below, not option 1. `m1` and `m2` do not add to 100 % because the two groups
+   interact (the predriver drives the output pair's gates), and the `m3`/`m4` readings above
+   `m0` are the noise of 100 paired draws.
+2. **The predriver-resize candidates raise the sigma, and on the SF side they break a
+   passing corner.** At `ss/125C` `c1` re-centres the mean by -3.0 ps with 5 % more sigma;
+   its bound margin improves from -3.25 to -1.82 ps and still misses. At `sf/27C`, where
+   `m0` passes by 7.58 ps, `c1` reads sigma 3.86 (37 % higher), mean -3.10, and **misses the
+   bound by -3.72 ps**; `c2` misses by -5.89. The README's candidate table expected `c1` to
+   push `sf/1.08V/-40C` 0.3 ps outside on nominal skew alone; the measurement at 27 C says
+   the sigma rises with the resize, so the FF/SF window closes rather than narrowing by
+   the mean shift alone. On this reading `nand_p1.5x` and `nand_p2x` are not viable
+   candidates: they buy mean at SS and spend more than that in sigma everywhere.
+3. **`m0` still misses the bound at `ss/1.080V/125C`**, by -3.25 ps at 100 draws (point
+   estimate +0.30 passes). At 1,000 draws the same mean and sigma would read about -0.7 ps,
+   in line with the record's -2.22 at its +3.89 mean. `sf/1.080V/27C` passes as the record
+   says. T-16 stays unmet; nothing in these shards changes the row.
+
+The other ten shards (the other halves of these two corners, `ss/1.08V/27C`, both `ff`
+corners and `sf/1.08V/125C`) were not admitted by 10:50 UTC and are unread: the attribution
+at `ss/27C` and on the FF corners, and the candidates' FF sigma, remain to be measured. The
+detached client kept retrying its remaining capacity-retry passes after this was written;
+the shard map keeps every unlaunched shard `submitted` for `--resume`.
+
+`--list-jobs` read 21 to 31 instances running (cap 64) and 336 to 496 vCPU in use of
+`BATCH_MAX_VCPU = 1024`, with 36 to 87 launch reservations holding 1152 to 2784 vCPU
+between 09:05 and 09:30 UTC, the oldest 8 h; 23 to 74 of them were waiting launches.
+Other `klt-sim` jobs were admitted in the same window (a report-only `reconcile
+--current` at 09:38 UTC listed `sim`-profile instances 14 to 75 s old). That pass did not
+reach its stranded-hold section within 300 s, so the share of holds that outlived their
+job is not read here; the open work on them is
+[2AMLogic/2am#10366](https://github.com/2AMLogic/2am/issues/10366).
+
+The replay is the blocking form above, detached, not `--submit-only`: a submit-only client
+is refused before any S3 write with `submit_only_concurrency_cap`, because the request
+splits into 12 shards under `batch.max_concurrent_jobs = 6` and could never start the
+queued six. `screen_summary.py` recomputes the screen's tables from a collected report
+(per corner and variant: valid draws, mean, sigma, worst draw, both DR-0037 margins;
+each m1 to m5 share of s²(m0); c1 and c2 mean shift and sigma ratio against m0), so a
+collected shard or run is one command:
+
+    python3 -I sim/mc/t16-diag/screen_summary.py <work>/report.json --json <work>/summary.json
+
 ## Options this leaves for the ruling
 
 The acceptance criterion is "T-16 met at all 45 corners, or the miss recorded with a
 ruling", and the ruling is the operator's. The diagnosis narrows it to:
 
-1. **Reduce sigma.** The predriver fight on the falling edge is the largest candidate for
-   the sigma (its 40 to 54 ps overlap is set by small devices with 2 to 5 mV Vt mismatch
-   driving large gates); the attribution request says how large. A predriver that shortens
-   the fight *and* keeps the output pair balanced (`nand_p1.5x` is 0.9 ps inside at
-   `ss/1.08V/27C` using the nominal skew and historical sigma) closes the row only if
-   the FF/SF sigma falls with it. The screen measures that directly. This is a `design/`
-   change and binds the layout,
-   LVS, extraction and signoff records of the cell, so it is its own issue with its own
-   45 x 1,000 record.
-2. **Compress the mean's corner spread** in the output pair (`XMp`, `XMn`, `XRsp`, `XRsn`),
-   the lever #130 used for T-08: the drain difference is 11 ps at FF and 25 ps at SS, and
-   the series-resistor leg is what averages it. A study, not a sizing guess; T-08 and the
-   edge-rate rows move with it.
+1. **Reduce sigma.** The predriver fight on the falling edge was the largest candidate for
+   the sigma when this was written (its 40 to 54 ps overlap is set by small devices with
+   2 to 5 mV Vt mismatch driving large gates). **The one measured shard contradicts that at
+   `ss/1.080V/125C` and at `sf/1.080V/27C`:** switching the predriver's mismatch off
+   removes 9 % and -22 % of s²(m0) (noise), switching the output pair's off removes 68 %
+   and 57 %, and the `nand_p` resizes read 5 to 37 % *more* sigma, not less; at `sf/27C`
+   `nand_p1.5x` turns a corner that passes by 7.6 ps into one that misses by 3.7 ps
+   (Fleet, 2026-12-29). A predriver that shortens the fight re-centres the mean without
+   widening the window, and on this reading `nand_p1.5x` and `nand_p2x` are not viable.
+   Two half-corners at 100 draws; the other shards carry the test. Any such change is a
+   `design/` change and binds the layout, LVS, extraction and signoff records of the cell,
+   so it is its own issue with its own 45 x 1,000 record.
+2. **Compress the mean's corner spread, and the sigma, in the output pair** (`XMp`, `XMn`,
+   `XRsp`, `XRsn`), the lever #130 used for T-08: the drain difference is 11 ps at FF and
+   25 ps at SS, the series-resistor leg is what averages it, and the pair carries two
+   thirds of the mismatch variance at `ss/1.080V/125C` and 57 % at `sf/1.080V/27C`
+   (Fleet, 2026-12-29). On that reading this is the lever for both the mean and the sigma. A study, not a sizing guess; T-08 and
+   the edge-rate rows move with it.
 3. **Record the miss** as it stands, with this diagnosis as its cause: two SS corners at
    1.08 V miss the DR-0037 bound by 2.2 and 1.7 ps (2.6 and 1.5 with resistor mismatch), no
    draw outside +-30 ps in 45,000, and the margins named above.
 
 ## Not shown
 
-- Any sigma in this directory: every reading here is nominal, one corner per run. The
-  attribution and the candidates' Monte Carlo readings are the fleet requests above.
+- Any sigma beyond 100 draws at `ss/1.080V/125C` and `sf/1.080V/27C` (Fleet, 2026-12-29):
+  every other reading in this directory is nominal, one corner per run. The attribution
+  at `ss/27C` and both `ff` corners, and the candidates' `ff` sigma, are the fleet requests
+  above.
 - 37 of the 45 corners of the nominal stage table (the `stages` request carries the grid).
 - Process Monte Carlo, array coverage, diode mismatch and the 7 sigma tail, as DR-0037 and
   DR-0038 list them; post-layout anythings: pre-layout, on the nominal channel, as the
