@@ -8,6 +8,19 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-28
+
+- **PR #685**: layout/pex: the shipped stream's column campaign lands; T-15 column skew passes extracted at 45 corners (Part of #591)
+- **PR #684**: layout/pex: pace the column-skew leg's fleet shards like the link legs; record the two paced refusals (Part of #591)
+- **PR #683**: sim/pex: ch-spread, T-19 and the pin legs land on the DR-0042 cell; the allowlist is empty (#591)
+- **PR #682**: sim: five DR-0042 re-runs land (dc-static, clock-path CH/L1/L2, channel-eye CH); six allowlist entries drop (#591)
+- **PR #681**: layout/pex, sim/mc: T-01 extracted and T-10 Monte Carlo pass on the DR-0042 receiver; the runner refuses a fleet refusal (#591)
+- **Issue #591** (closed): Change the data receiver so T-01 holds with both link ends extracted (DR-0041)
+
+### 2026-12-27
+
+- **PR #680**: layout/pex, sim/mc: pace the fleet shards of the link legs and T-10 (#591)
+
 ### 2026-12-26
 
 - **PR #678**: refactor(sim): reuse the Monte Carlo batch request builder for T-16 diagnostics
