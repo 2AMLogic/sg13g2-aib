@@ -6,7 +6,19 @@ accepts only one evidence kind for it — a `klt pex` JSON report — and reject
 citation of any other kind, because a clean DRC or a pre-layout schematic sim says nothing
 about post-layout behaviour.
 
+## T-24 data receiver on the shipped stream
+
+On `f9d84ab6…` the complete data RX circuit model measures **131.0 / 137.4 / 149.0 fF**
+at TT, 1.20 V, 27 °C and pad biases 0 / VDDIO/2 / VDDIO. It includes both PDK ESD diodes
+and replaces 64.08 fF of deck plate capacitance with a 24.27 fF 3-D field result.
+The 45-corner **estimate** is 128.4–156.4 fF. T-24 remains unmet, with a worst estimated
+margin of −56.4 fF. The data TX fleet readings of 217.5–224.1 fF are supplementary.
+[Correction and replay](records/20261229T091612Z/README.md) ·
+[DR-0043, operator disposition pending](../../spec/decisions/0043-data-rx-pin-load.md)
+
 ## Substrate reference of the T-24 benches
+
+The December 24 probe below isolates the substrate-reference effect on the earlier streams.
 
 The data TX and data RX pin benches hold the extracted substrate at bench VSS with one card,
 `Vvsubs vsubs 0 DC 0`. `gen_pex_benches.py` writes it into the sub-bench that reads the
@@ -71,8 +83,8 @@ The schematic side has no `vsubs`, so there the card is a source on an otherwise
 all 36 schematic values of the one-corner check (`records/20261224T022845Z/`) are the
 archived campaign's at `tt / 1.200 V / 27 C`, digit for digit.
 
-**The number still carries two limits that are not the bench's.** The only recorded readings
-with the tie are one corner's, on `b5fe8a73…`: 124.72 / 125.73 / 126.53 fF on the data RX pin
+**The December 24 probe carried two extraction limits.** The readings
+with the tie in that record are one corner's, on `b5fe8a73…`: 124.72 / 125.73 / 126.53 fF on the data RX pin
 (`records/20261224T022845Z/`, the diagnostic table above), over the 100 fF bound at all three
 biases. They are recorded as failures, and they are not a measurement of the complete pin
 either:
