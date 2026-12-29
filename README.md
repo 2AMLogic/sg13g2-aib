@@ -15,9 +15,9 @@ reference. The data-path RTL and its cocotb benches exist, as do the analog I/O
 cells (`design/`) and a structurally checked I/O column stream (`layout/`).
 Per the committed T1 signoff record
 ([`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)),
-16 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
+15 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
 including its 96 pad diodes, on the PDK runset. Analog LVS (`4.analog`) and
-power delivery (`11.analog`) both meet their criteria. Five rows read `unmet`.
+power delivery (`11.analog`) both meet their criteria. Six rows read `unmet`.
 `9.analog` has stale evidence pending the 45-corner batch replay of the updated DC bench.
 `5.analog` reads `partial_coverage`: no cited row fails, and ten simulation
 records cover twelve of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
@@ -43,16 +43,22 @@ corners, by 2.22 ps at SS/1.08 V/125 °C and 1.67 ps at SS/1.08 V/27 °C, and by
 2.61 ps and 1.54 ps at the same corners with poly-resistor mismatch beside the
 MOS (#524; `sim/mc/records/20261224T060329Z-t16-rmm/`).
 T-13 and T-14 are measured on the current pad (2026-12-10, #447, unloaded TX pair, TX on PAD) and fail the pooled 7σ gate (lower bounds 5.97 and 5.30 against 7). Per corner T-13's 7σ window holds at all 45 corners and T-14's misses at 3 (11 at a one-sided 95 % bound on σ); both controls detect.
-`7.analog` reads `met` on the shipped stream's 45-corner link campaign
+`7.analog` reads `unmet` / `check_failed` because T-24 fails on the extracted data pads. The
+shipped stream's 45-corner link campaign passes
 (`layout/pex/records/20261227T232055Z/`, #591): both ends of each link extracted, T-01 with zero
 bit errors at all 45 corners on the DR-0042 receiver, and T-09, T-15 to T-18 and T-26 passing with
 it; T-15 is cited there as well on the shipped stream's 45-corner column campaign
 (`layout/pex/records/20261228T134223Z/`). The pin legs' delta campaign has run on the same stream
 (`layout/pex/records/20261228T045443Z/`): T-06, T-07, T-08, T-11 and T-28 pass extracted, and
 T-24 fails, 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX pad against
-100 fF (#551). Those reports are not cited as item 7 evidence, so item 8 counts T-24 as
-unmeasured rather than failing. The extraction omits the two pad diodes per unit, so the
-promoted stream's total pad capacitance remains open. T-22 and T-23 meet their geometric limits. The item 8 characterization
+100 fF (#687). Item 7 cites those reports; the data RX and data TX citations grade
+`check_failed` and the clock TX citation (no T-24 reading) grades `met`. Item 8 cites only the
+schematic reading for T-24 and still counts it as unmeasured. This extraction omits the two pad
+diodes per unit. A separate data RX estimate includes the diodes and a field-solved landing
+and gives 128.4–156.4 fF across PVT (DR-0043, #687).
+[Data RX evidence](layout/pex/records/20261229T091612Z/README.md)
+
+T-22 and T-23 meet their geometric limits. The item 8 characterization
 report counts 19 passing rows, four failing rows (T-09 in L2, T-13, T-14
 and T-16), and seven unmeasured rows; T-02, T-03 and T-04 pass from RTL,
 layout and netlist structure records (#660), and T-15 left the failing rows
@@ -144,9 +150,9 @@ assembled and LVS-clean → post-layout re-verification → shuttle seat →
 measured silicon. **Current position: spec ratified; digital data-path
 verification, PDK/synthesis smoke, analog I/O cells and a structurally checked
 I/O column stream — graded in the signoff record above. Column DRC passes within the deck's coverage.
-Analog and digital LVS and power delivery pass. Five T1 rows remain unmet.
-They cover analog simulation, statistical verification, the analog testbench
-attestation and the two characterization aggregates. The four redrawn PEX extractions omit
+Analog and digital LVS and power delivery pass. Six T1 rows remain unmet.
+They cover analog simulation, statistical verification, post-layout verification, the analog
+testbench attestation and the two characterization aggregates. The four redrawn PEX extractions omit
 the ESD diodes. The 45-corner DR-0040 results apply to the preceding stream.**
 
 ## Reproducing results

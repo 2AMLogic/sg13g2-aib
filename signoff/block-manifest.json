@@ -201,6 +201,33 @@
         "rows": [
           "T-15"
         ]
+      },
+      {
+        "file": "layout/pex/records/20261228T045443Z/aib_io_rx.pex.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+        "rows": [
+          "T-07",
+          "T-11",
+          "T-24"
+        ]
+      },
+      {
+        "file": "layout/pex/records/20261228T045443Z/aib_io_tx.pex.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+        "rows": [
+          "T-06",
+          "T-07",
+          "T-08",
+          "T-28"
+        ]
+      },
+      {
+        "file": "layout/pex/records/20261228T045443Z/aib_io_tx_clk.pex.report.json",
+        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+        "rows": [
+          "T-06",
+          "T-08"
+        ]
       }
     ],
     "7.digital": {
@@ -303,7 +330,7 @@
       },
       {
         "id": "T-24",
-        "gap": "The DR-0042 schematic sweep with the DR-0034 secondary clamp passes at 45 corners (sim/dc-static/records/20261225T202230Z): 87.54 fF worst on data RX and 83.96 fF on each clock RX pin. The uncited pin campaign (layout/pex/records/20261228T045443Z) exceeds 100 fF on data RX even with ESD diodes omitted. Total pin load needs extraction with those diodes included and a clock RX leg."
+        "gap": "The DR-0042 schematic sweep with the DR-0034 secondary clamp passes at 45 corners (sim/dc-static/records/20261225T202230Z): 87.54 fF worst on data RX and 83.96 fF on each clock RX pin. The pin campaign cited under 7.analog (layout/pex/records/20261228T045443Z) exceeds 100 fF on data RX even with ESD diodes omitted. The separate DR-0043 estimate including the diodes and a field-solved landing gives 128.4–156.4 fF across PVT (layout/pex/records/20261229T091612Z, #687). The clock RX pins still need extraction."
       },
       {
         "id": "T-25"

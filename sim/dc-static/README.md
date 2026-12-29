@@ -34,7 +34,9 @@ is unchanged and passes.
 DR-0031 estimates 14.1 fF for the redrawn pad landing (13.0 fF from Metal3 and
 1.1 fF from the Metal5 overhang). Adding that to the data pin's 87.54 fF gives about
 101.6 fF before fringe, routing and package. The preceding landing accounted for
-22.3 fF. T-24 stays open pending extraction of the landing and routing.
+22.3 fF. The shipped-stream data RX estimate including both diodes and a field-solved
+landing is 128.4–156.4 fF across PVT (DR-0043, #687). The clock RX pins still need
+extraction.
 
 All 270 T-07 leakage readings pass the 1 µA screen. T-28 grades TX leakage and the
 weak pulls. T-11's worst hysteresis rose from 0.001716 mV on December 5 to

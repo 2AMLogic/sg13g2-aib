@@ -2,11 +2,11 @@
 
 `block-manifest.json` declares the block (`sg13g2-aib`, `mixed-signal`) and the
 evidence it cites. `block-manifest.signoff.json` is the committed verdict of
-record. The pinned grader credits 16 of 22 T1 rows. Both partitions meet items
-1–4, 7, 10 and 11. Digital meets items 5 and 9, and digital item 6 is inapplicable.
+record. The pinned grader credits 15 of 22 T1 rows. Both partitions meet items
+1–4, 10 and 11. Digital meets items 5, 7 and 9, and digital item 6 is inapplicable.
 Analog item 9 has stale evidence pending the DC batch replay.
 Analog item 5 has partial coverage and item 6 fails its statistical checks; analog
-item 7 meets on the shipped stream's link campaign (`layout/pex/records/20261227T232055Z/`).
+item 7 fails on extracted T-24 (`layout/pex/records/20261228T045443Z/`).
 Both item 8
 aggregates fail on T-09 in L2 and on T-13, T-14 and T-16. Grade from
 the repository root so evidence paths resolve.
@@ -372,7 +372,8 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-The item meets on the shipped stream's link campaign, `layout/pex/records/20261227T232055Z/`
+The item reads `unmet` / `check_failed`: T-24 fails extracted in the pin campaign (below). The
+shipped stream's link campaign passes, `layout/pex/records/20261227T232055Z/`
 (stream `f9d84ab6…`, #591): `channel_eye.pex.report.json` is cited for T-01, T-09, T-15, T-16,
 T-18 and T-26, and `clock_path.pex.report.json` for T-17. Both ends of each link are extracted in
 one multi-top run, both citations grade `pass` with `input_verified: true` and
@@ -383,11 +384,18 @@ included, where the preceding streams read 32. T-17 reads -0.229 % to +0.750 % a
 [`../layout/pex/README.md`](../layout/pex/README.md), "The link campaign on the shipped stream";
 the first is that the curated deck omits the two pad diodes per unit (`model_mismatch` carries
 `diodevdd_2kv` on the schematic side only), so no T-24 reading is in this campaign and total pad
-capacitance remains open on #551. The pin legs ran on this stream in
+capacitance remains open on #687. The pin legs ran on this stream in
 [`20261228T045443Z`](../layout/pex/records/20261228T045443Z/record.json): T-06, T-07, T-08,
 T-11 and T-28 pass extracted, and T-24 fails, 217.5-224.1 fF on the data TX pad and
-127.3-129.5 fF on the data RX pad against 100 fF; the clock TX leg carries no T-24 row. Those
-reports are not cited under item 7, so T-24 stays `not-yet-measured` in item 8. The column-skew
+127.3-129.5 fF on the data RX pad against 100 fF; the clock TX leg carries no T-24 row. All
+three reports are cited under item 7 (#551; the failure is tracked in #687): `aib_io_rx.pex.report.json` and
+`aib_io_tx.pex.report.json` grade `check_failed`, on T-24 rows only, and
+`aib_io_tx_clk.pex.report.json` grades `met` for T-06 and T-08. The grader grades a whole report,
+so T-07, T-11 and T-28 pass in their `delta[]` rows but sit inside failing citations. No citation
+is credited for T-24. Its two limits travel with the number: the curated deck extracts neither pad
+diode, and it sums the pad stack's plates unshielded, with no field-solver reference
+([`../layout/pex/README.md`](../layout/pex/README.md), "Substrate reference of the T-24
+benches"). Item 8 cites only the schematic reading for T-24 and reads it `not-yet-measured`. The column-skew
 campaign on the same stream ([`20261228T134223Z`](../layout/pex/records/20261228T134223Z/record.json),
 #591) is cited for T-15 beside the link campaign: `column_skew.pex.report.json` grades `met` with
 `input_verified: true` and `body_bias: biased`, `unfinished: []` (every one of its 30 shards ran),
@@ -449,7 +457,7 @@ byte for byte.
 
 `spec_rows."7.analog"` declares the five rows no bench measures — T-12, T-20 (#194), T-21
 (#195), T-25 (#196) and T-29 (#446) — with the reason, carried forward as before. The thirteen
-measured rows are not declared as gaps; each citation's `rows` names them. Today's grader does not consume `spec_rows` for item 7
+measured rows (T-24 among them, failing) are not declared as gaps; each citation's `rows` names them. Today's grader does not consume `spec_rows` for item 7
 (only items 5 and 6), so that block is a declaration in the manifest rather than something the
 record rolls up; it is kept so the gap list is machine-readable in one place. The extraction
 of the two clk tops, which have no bench, stays in `layout/pex/records/20261123T093102Z/`

@@ -15,10 +15,10 @@ the signoff record.
 
 ## Where it stands
 
-**16 of 22 T1 rows meet signoff, five are unmet and one is inapplicable.**
+**15 of 22 T1 rows meet signoff, six are unmet and one is inapplicable.**
 
 Analog item 9 awaits a fresh batch replay of the DC bench.
-Both partitions meet items 1–4, 7, 10 and 11. Digital also meets items 5 and 9,
+Both partitions meet items 1–4, 10 and 11. Digital also meets items 5, 7 and 9,
 and digital item 6 is inapplicable. The PDK runset matched all 96 physical
 pad diodes on the redrawn column. The remaining rows are recorded below.
 [Signoff record](signoff/block-manifest.signoff.json)
@@ -29,8 +29,9 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   physical-receiver and declared 100 fF spread fixtures both pass. Item 5 cites
   the declared-load spread for T-16 and the nominal and spread sampled-bit
   records for T-01 (#564). T-09 and T-17 retain test-configuration gaps.
-  T-24 has passing schematic readings on the data RX pin (87.54 fF worst case) and both clock RX pins (83.96 fF) and awaits extraction of the landing and routing. T-20, T-21
-  and T-29 remain open in #194, #195 and #446. T-12 verifies the channel
+  T-24 has passing schematic readings on the data RX pin (87.54 fF worst case) and both clock
+  RX pins (83.96 fF). The clock RX pins still need extraction. T-20, T-21 and T-29 remain
+  open in #194, #195 and #446. T-12 verifies the channel
   netlist against its declared table (DR-0029, #384). DR-0026 and DR-0028
   removed the ungraded SIM legs of T-02, T-04 and T-05. The T-05 load and
   delay measurements remain inputs to T-20 and T-13.
@@ -44,10 +45,10 @@ pad diodes on the redrawn column. The remaining rows are recorded below.
   both. Its gaps include diode mismatch (#524, also applies to T-16), the rail feed and
   lateral coupling of the extracted column (#541; its 45-corner campaign passes on the shipped stream, 45.84 ps at the worst), and
   off-typical process statistics (DR-0038 and DR-0039, accepted as a gap under #542, tracked in #558).
-- **Item 7 / analog.** The shipped stream's link and column campaigns meet item 7. The curated
+- **Item 7 / analog.** The shipped stream's link and column checks pass. The curated
   extractor omits the ESD primitives. The shipped stream's 45-corner pin campaign has run with
   the T-24 benches' substrate reference defined (`layout/pex/records/20261228T045443Z/`):
-  T-24 fails extracted, uncited, and the omitted ESD loads are still missing (#551). The preceding stream's 45-corner pin and link
+  T-24 fails extracted on both data pads, so `7.analog` reads `unmet` / `check_failed`; the omitted ESD loads are still missing (#687). The preceding stream's 45-corner pin and link
   campaigns are archived in `layout/pex/records/`.
 - **Item 8, both partitions.** The report follows the records: of 30 rows,
   19 pass, 4 fail (T-09 in L2, T-13, T-14 and T-16) and 7 are `not-yet-measured`. T-02, T-03
@@ -106,7 +107,7 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
   receiver closes the DOUT sampling eye at `mos_ss/1.080V/-40C`. Question: which
   cell's parasitics do it, the receiver's input behind the ESD resistor, its
   output, or the forwarded clock's timing?
-- **Post-layout T-24** (#551): the 45-corner re-run with the substrate reference
+- **Post-layout T-24** (#687): the 45-corner re-run with the substrate reference
   pinned fails on the extracted side at 270 of 270 data-pad rows
   (`layout/pex/records/20261228T045443Z/`). Total pin capacitance also rests on
   the ESD loads the curated extractor omits, and the clock RX pins still need extraction. (T-08 post-layout closed in

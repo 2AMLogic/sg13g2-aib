@@ -685,7 +685,7 @@
       "id": "T-24",
       "item": 5,
       "state": "gap",
-      "gap": "The DR-0042 schematic sweep with the DR-0034 secondary clamp passes at 45 corners (sim/dc-static/records/20261225T202230Z): 87.54 fF worst on data RX and 83.96 fF on each clock RX pin. The uncited pin campaign (layout/pex/records/20261228T045443Z) exceeds 100 fF on data RX even with ESD diodes omitted. Total pin load needs extraction with those diodes included and a clock RX leg.",
+      "gap": "The DR-0042 schematic sweep with the DR-0034 secondary clamp passes at 45 corners (sim/dc-static/records/20261225T202230Z): 87.54 fF worst on data RX and 83.96 fF on each clock RX pin. The pin campaign cited under 7.analog (layout/pex/records/20261228T045443Z) exceeds 100 fF on data RX even with ESD diodes omitted. The separate DR-0043 estimate including the diodes and a field-solved landing gives 128.4\u2013156.4 fF across PVT (layout/pex/records/20261229T091612Z, #687). The clock RX pins still need extraction.",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -1089,10 +1089,10 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 16,
+  "t1_met_count": 15,
   "t1_not_applicable_count": 1,
   "unmet_reason_counts": {
-    "check_failed": 3,
+    "check_failed": 4,
     "partial_coverage": 1,
     "stale_evidence": 1
   },
@@ -1848,7 +1848,7 @@
           },
           {
             "id": "T-24",
-            "gap": "The DR-0042 schematic sweep with the DR-0034 secondary clamp passes at 45 corners (sim/dc-static/records/20261225T202230Z): 87.54 fF worst on data RX and 83.96 fF on each clock RX pin. The uncited pin campaign (layout/pex/records/20261228T045443Z) exceeds 100 fF on data RX even with ESD diodes omitted. Total pin load needs extraction with those diodes included and a clock RX leg."
+            "gap": "The DR-0042 schematic sweep with the DR-0034 secondary clamp passes at 45 corners (sim/dc-static/records/20261225T202230Z): 87.54 fF worst on data RX and 83.96 fF on each clock RX pin. The pin campaign cited under 7.analog (layout/pex/records/20261228T045443Z) exceeds 100 fF on data RX even with ESD diodes omitted. The separate DR-0043 estimate including the diodes and a field-solved landing gives 128.4\u2013156.4 fF across PVT (layout/pex/records/20261229T091612Z, #687). The clock RX pins still need extraction."
           },
           {
             "id": "T-29",
@@ -2196,49 +2196,10 @@
       "notes": [
         "A `klt pex` citation is only as good as the **device-body bias** of the netlist it ran on (#1983). A device body left on an anonymous, deck-synthesized net has no DC bias path at all, which makes a resimulation of that extracted netlist *physically wrong, not merely imprecise* (`docs/cli/extract.md` \u2192 \"Coverage\") \u2014 the run converges and reports numbers, and those numbers are not comparable to the schematic leg they are being diffed against. A `klt pex` report states the condition in its own `body_bias` block (`docs/cli/pex.md`), and `klt signoff` surfaces it verbatim on this item's citation (`citation.body_bias`). **It does not grade on it**: an item-7 citation whose `body_bias.status` is `\"unbiased\"` still renders `met`, because the condition is a deck-coverage property some PDKs produce on every layout they extract, not a defect this command can adjudicate. So a claim citing item 7 must read that field and state whether its post-layout numbers were measured on a properly-biased netlist \u2014 claimant-enforced, exactly like item 3's DRC-coverage disclosure. The same discipline applies upstream at item 4: `klt lvs`'s `body_verification` block says whether the compare verified the body ties at all, and `\"unchecked\"` (a pre-extracted netlist) is not `\"verified\"`."
       ],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "check_failed",
       "graded_by_build": true,
-      "citation": {
-        "file": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
-        "command": null,
-        "kind": "pex",
-        "check_status": "pass",
-        "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
-        "input_verified": true,
-        "exit_status": 0,
-        "pex_inputs": [
-          {
-            "role": "testbenches[0].request",
-            "path": "layout/pex/benches/request_link_channel_eye.json",
-            "sha256": "sha256:62ca320b5be2e0c3ea66401c4fe3894f522337284f019ce3bb262a4b21b8e0f4",
-            "status": "verified"
-          },
-          {
-            "role": "testbenches[0].netlist",
-            "path": "layout/pex/benches/tb_link_channel_eye.cir",
-            "sha256": "sha256:68806b5d3076b1243225988400b94318f34b4754a0e0e187e586032f21025f85",
-            "status": "verified"
-          },
-          {
-            "role": "testbenches[0].schematic_netlist",
-            "path": "layout/pex/benches/link.dut.spice",
-            "sha256": "sha256:cbce096d52ab5b95fc2ab8e7468c6d1140cc110b22e995a111543c5f99d1fa3f",
-            "status": "verified"
-          },
-          {
-            "role": "reference_netlist",
-            "path": "layout/pex/benches/link.dut.spice",
-            "sha256": "sha256:cbce096d52ab5b95fc2ab8e7468c6d1140cc110b22e995a111543c5f99d1fa3f",
-            "status": "verified"
-          }
-        ],
-        "body_bias": {
-          "status": "biased",
-          "unbiased_device_count": 0,
-          "unbiased_nets": []
-        }
-      },
+      "citation": null,
       "citations_graded": [
         {
           "citation": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
@@ -2274,40 +2235,76 @@
           "reason": null,
           "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
           "input_verified": true
+        },
+        {
+          "citation": "layout/pex/records/20261228T045443Z/aib_io_rx.pex.report.json",
+          "rows": [
+            "T-07",
+            "T-11",
+            "T-24"
+          ],
+          "status": "unmet",
+          "reason": "check_failed",
+          "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+          "input_verified": true
+        },
+        {
+          "citation": "layout/pex/records/20261228T045443Z/aib_io_tx.pex.report.json",
+          "rows": [
+            "T-06",
+            "T-07",
+            "T-08",
+            "T-28"
+          ],
+          "status": "unmet",
+          "reason": "check_failed",
+          "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+          "input_verified": true
+        },
+        {
+          "citation": "layout/pex/records/20261228T045443Z/aib_io_tx_clk.pex.report.json",
+          "rows": [
+            "T-06",
+            "T-08"
+          ],
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+          "input_verified": true
         }
       ],
-      "citations": [
-        {
-          "file": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
+      "detail": {
+        "cited_evidence": {
+          "file": "layout/pex/records/20261228T045443Z/aib_io_rx.pex.report.json",
           "command": null,
           "kind": "pex",
-          "check_status": "pass",
+          "check_status": "fail",
           "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
           "input_verified": true,
           "exit_status": 0,
           "pex_inputs": [
             {
               "role": "testbenches[0].request",
-              "path": "layout/pex/benches/request_link_channel_eye.json",
-              "sha256": "sha256:62ca320b5be2e0c3ea66401c4fe3894f522337284f019ce3bb262a4b21b8e0f4",
+              "path": "layout/pex/benches/request_dc_static_aib_io_rx.json",
+              "sha256": "sha256:5d41467f9dd4501afbe3b679883c6d4b239aadaea5f8edcf81015ea90a5e4733",
               "status": "verified"
             },
             {
               "role": "testbenches[0].netlist",
-              "path": "layout/pex/benches/tb_link_channel_eye.cir",
-              "sha256": "sha256:68806b5d3076b1243225988400b94318f34b4754a0e0e187e586032f21025f85",
+              "path": "layout/pex/benches/tb_dc_static_aib_io_rx.cir",
+              "sha256": "sha256:a78b19d2ae7f791b74e48bdc60e53e9651723f470b6e6edf801711ae330cd534",
               "status": "verified"
             },
             {
               "role": "testbenches[0].schematic_netlist",
-              "path": "layout/pex/benches/link.dut.spice",
-              "sha256": "sha256:cbce096d52ab5b95fc2ab8e7468c6d1140cc110b22e995a111543c5f99d1fa3f",
+              "path": "layout/pex/benches/aib_io_rx.dut.spice",
+              "sha256": "sha256:4f090c4cad05a54052b56ba03253f3de9185633aa822664b14049c13769f7fc7",
               "status": "verified"
             },
             {
               "role": "reference_netlist",
-              "path": "layout/pex/benches/link.dut.spice",
-              "sha256": "sha256:cbce096d52ab5b95fc2ab8e7468c6d1140cc110b22e995a111543c5f99d1fa3f",
+              "path": "layout/pex/benches/aib_io_rx.dut.spice",
+              "sha256": "sha256:4f090c4cad05a54052b56ba03253f3de9185633aa822664b14049c13769f7fc7",
               "status": "verified"
             }
           ],
@@ -2317,87 +2314,12 @@
             "unbiased_nets": []
           }
         },
-        {
-          "file": "layout/pex/records/20261227T232055Z/clock_path.pex.report.json",
-          "command": null,
-          "kind": "pex",
-          "check_status": "pass",
-          "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
-          "input_verified": true,
-          "exit_status": 0,
-          "pex_inputs": [
-            {
-              "role": "testbenches[0].request",
-              "path": "layout/pex/benches/request_link_clock_path.json",
-              "sha256": "sha256:248b834439fb8cd6704362c3d7f436c592e614d1d2a40e40f6357bae75a3d134",
-              "status": "verified"
-            },
-            {
-              "role": "testbenches[0].netlist",
-              "path": "layout/pex/benches/tb_link_clock_path.cir",
-              "sha256": "sha256:35a7fe582881eea43e0c633401943bc1498be47217e6e16e37ec1d8dcc96c5b2",
-              "status": "verified"
-            },
-            {
-              "role": "testbenches[0].schematic_netlist",
-              "path": "layout/pex/benches/link.dut.spice",
-              "sha256": "sha256:cbce096d52ab5b95fc2ab8e7468c6d1140cc110b22e995a111543c5f99d1fa3f",
-              "status": "verified"
-            },
-            {
-              "role": "reference_netlist",
-              "path": "layout/pex/benches/link.dut.spice",
-              "sha256": "sha256:cbce096d52ab5b95fc2ab8e7468c6d1140cc110b22e995a111543c5f99d1fa3f",
-              "status": "verified"
-            }
-          ],
-          "body_bias": {
-            "status": "biased",
-            "unbiased_device_count": 0,
-            "unbiased_nets": []
-          }
-        },
-        {
-          "file": "layout/pex/records/20261228T134223Z/column_skew.pex.report.json",
-          "command": null,
-          "kind": "pex",
-          "check_status": "pass",
-          "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
-          "input_verified": true,
-          "exit_status": 0,
-          "pex_inputs": [
-            {
-              "role": "testbenches[0].request",
-              "path": "layout/pex/benches/request_link_column_skew.json",
-              "sha256": "sha256:d151b8d8f230156e853f600eb7b8498ee4fea3655fdd1a71ef7c985ae6265757",
-              "status": "verified"
-            },
-            {
-              "role": "testbenches[0].netlist",
-              "path": "layout/pex/benches/tb_link_column_skew.cir",
-              "sha256": "sha256:9b938e44f58dab068fb29def65f841091c704b00a39a27e6c844abb7e0eb5c60",
-              "status": "verified"
-            },
-            {
-              "role": "testbenches[0].schematic_netlist",
-              "path": "layout/pex/benches/link.dut.spice",
-              "sha256": "sha256:cbce096d52ab5b95fc2ab8e7468c6d1140cc110b22e995a111543c5f99d1fa3f",
-              "status": "verified"
-            },
-            {
-              "role": "reference_netlist",
-              "path": "layout/pex/benches/link.dut.spice",
-              "sha256": "sha256:cbce096d52ab5b95fc2ab8e7468c6d1140cc110b22e995a111543c5f99d1fa3f",
-              "status": "verified"
-            }
-          ],
-          "body_bias": {
-            "status": "biased",
-            "unbiased_device_count": 0,
-            "unbiased_nets": []
-          }
-        }
-      ]
+        "content_hash_pin": "verified",
+        "failed_citations": [
+          "layout/pex/records/20261228T045443Z/aib_io_rx.pex.report.json",
+          "layout/pex/records/20261228T045443Z/aib_io_tx.pex.report.json"
+        ]
+      }
     },
     {
       "tier": "T1",
