@@ -1,6 +1,8 @@
 # DR-0043 data RX redraw
 
-This record uses an isolated landing. See the [supply-coupled correction](../20261230T075017Z/README.md) for the current electrical disposition.
+This record uses an isolated landing. See the [supply-coupled correction](../20261230T075017Z/README.md) for the supply-coupled channel replay, and the [all-VDDIO-metal correction](../20261230T122800Z/README.md) for the current pin load and disposition.
+
+**Superseded for pin load.** The pin figures here, including the 1.13606 fF margin, use the isolated landing and the earlier landing partition. The correction record changes the partition to remove substrate area only under other nets. The numbers and replay below describe commit `0b33b9b95bbe9278be5962c61ab6fdb5267ebf93`; run the replay and its `sha256sum -c` there.
 
 The 500 MHz pin measurement passes all 135 PVT/bias readings. The worst is **98.86394 fF**, leaving **1.13606 fF** at FF, 1.08 V, 125 °C and PAD = VDDIO. The local rail-port test passes all 16 DR-0031/0034 pulse bounds. Feeding the same circuit through the existing column rails exceeds the PAD bounds. The candidate is available for integration and review. The shipped column still has an open T-24. [Disposition](../../../../spec/decisions/0043-data-rx-pin-load.md)
 
