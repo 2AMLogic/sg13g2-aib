@@ -532,24 +532,24 @@ def main() -> int:
         check(f"{top}: the committed request ran in place", archived == current)
 
     text = (HERE / "README.md").read_text()
-    want = {}
-    for rec, rec_legs in ((record, legs), (link, link_legs)):
-        rel = f"layout/pex/records/{rec.name}"
-        want[rec.name] = dt.tables(rec, rec_legs)
-        span = dt.block_span(text, rel)
-        check(f"README carries exactly one result-table block for {rec.name}", span is not None,
-              f"no `{dt.BEGIN.format(rel)}` ... `{dt.END}` block")
-        got = text.split("\n")[span[0] + 1:span[1]] if span else []
-        check(f"README result tables reproduce from {rec.name}", got == want[rec.name],
-              f"stale -- run python3 -I layout/pex/delta_tables.py {rel}")
+    for archive in (PREV_DELTA_RECORD, PREV_LINK_RECORD, DELTA_RECORD, LINK_RECORD):
+        rel = f"layout/pex/records/{archive}"
+        check(f"README carries no result-table block for {archive}", dt.BEGIN.format(rel) not in text)
+        check(f"README points at --print for {archive}",
+              f"python3 -I layout/pex/delta_tables.py {rel} --print" in text)
+        printed = subprocess.check_output(
+            [sys.executable, "-I", "layout/pex/delta_tables.py", rel, "--print"], cwd=ROOT, text=True)
+        check(f"{archive}: --print renders the cited record's per-corner tables",
+              printed.startswith(f"Source: `{rel}/`") and "\n| Corner |" in printed)
+
+    rel = record.relative_to(ROOT).as_posix()
+    pin_tables = dt.tables(record, legs)
     check("a README with no block for the record is rejected",
           dt.block_span("no tables here\n", rel) is None)
-    seeded = list(got)
-    for i, line in enumerate(seeded):
-        if " → " in line:
-            seeded[i] = line.replace(" → ", " -> ", 1)
-            break
-    check("a hand-edited table line differs from the record", seeded != want[rel.split("/")[-1]])
+    block = "\n".join([dt.BEGIN.format(rel), *pin_tables, dt.END])
+    with mock.patch.object(dt, "README") as readme, mock.patch.object(sys, "stderr"):
+        readme.read_text.return_value = block.replace(" → ", " -> ", 1)
+        check("--check rejects a hand-edited table line", dt.main([str(record), "--check"]) == 1)
     rx = legs["aib_io_rx"]
     i = next(i for i, d in enumerate(rx["report"]["delta"]) if d["status"] == "pass")
     changed = json.loads(json.dumps(rx["report"]))
@@ -559,17 +559,7 @@ def main() -> int:
           dt.tables(record, {"aib_io_rx": {"report": changed, "limits": rx["limits"]},
                              "aib_io_tx": legs["aib_io_tx"],
                              "aib_io_tx_clk": legs["aib_io_tx_clk"]})
-          != want[record.name])
-    for prev in (PREV_DELTA_RECORD, PREV_LINK_RECORD):
-        prev_rel = f"layout/pex/records/{prev}"
-        check(f"README carries no result-table block for the superseded {prev}",
-              dt.block_span(text, prev_rel) is None)
-        check(f"README points at --print for the superseded {prev}",
-              f"python3 -I layout/pex/delta_tables.py {prev_rel} --print" in text)
-        rendered = dt.tables(HERE / "records" / prev)
-        check(f"{prev}: the superseded tables still render from the record alone",
-              bool(rendered) and all(isinstance(ln, str) for ln in rendered)
-              and rendered[0].startswith(f"Source: `{prev_rel}/`"))
+          != pin_tables)
 
     # Change the shared bundle so a private copy of today's tt values fails this check.
     with (

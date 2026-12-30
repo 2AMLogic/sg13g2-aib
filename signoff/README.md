@@ -703,9 +703,10 @@ makes the CI `--check` exit 3 (`drifted`).
   older record under another simulator is legitimate history; a drifted newest
   record is fixed by re-running the smoke under the pinned ngspice, or by
   bumping the pin and re-attesting, never by editing a committed record;
-- `layout/pex/delta_tables.py --check`: the result tables in `layout/pex/README.md` are
-  what the cited delta record prints, so no per-corner value quoted there is a hand
-  retelling;
+- `layout/pex/delta_tables.py --check` compares each shipped-stream table block in
+  `layout/pex/README.md` with its delta record. For the archived DR-0040 and pre-DR-0040
+  pin and link campaigns, the PEX bench self-test exercises the documented `--print`
+  commands against all four records.
 - each checker passes a self-test, including a seeded-bad input it must
   reject, before it is trusted (`scripts/ci/test_checkers.py`).
 

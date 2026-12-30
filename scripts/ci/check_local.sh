@@ -191,12 +191,6 @@ if [ "$want_evidence" = 1 ]; then
   run "Self-test the T-15 column-skew probe's bench builder (synthetic plan)" \
     python3 -I layout/pex/column_rail_probe.py --selftest
 
-  run "Check the layout/pex README result tables reproduce from the current pin delta record" \
-    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T160125Z --check
-
-  run "Check the layout/pex README result tables reproduce from the archived DR-0040 link delta record" \
-    python3 -I layout/pex/delta_tables.py layout/pex/records/20261213T161444Z --check
-
   run "Check the layout/pex README result tables reproduce from the shipped-stream link delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261227T232055Z --check
 
