@@ -15,7 +15,7 @@ workflow reads it too. Do not use a dev-build `klt` to generate the record.
 
 ### Data RX redesign under DR-0043
 
-T-24 remains open. The versioned candidate's supply-coupled model reaches
+T-24 remains open. The electrical numbers here are supplementary local runs that await a fleet replay. The versioned candidate's supply-coupled model reaches
 **105.431 fF** at FF, 1.08 V, 125 °C and PAD at VDDIO. It exceeds the 100 fF limit
 in 30 of 135 readings. All 16 local T-25 bounds pass. Through the drawn rail faces
 the negative PAD crest reaches 3.020 V with both bank ends fed and 3.359 V with

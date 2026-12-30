@@ -2,6 +2,21 @@
 
 The complete 500 MHz pin reaches **105.43100 fF**, exceeding the 100 fF T-24 limit by **5.43100 fF** at FF, 1.08 V, 125 °C and PAD at VDDIO. Thirty of 135 readings exceed the limit, all at full-supply PAD bias. The [isolated-landing campaign](../20261230T023046Z/README.md) and its [channel retry](../20261230T042035Z/README.md) record the earlier model. The [DR-0043 disposition](../../../../spec/decisions/0043-data-rx-pin-load.md) keeps T-24 open.
 
+## Evidence status: local runs, supplementary only
+
+Every electrical report in this directory ran on the `local-parallel` backend of a shared dispatch host. They are supplementary evidence. They are **not** the record of a PVT claim, and T-24 and the channel rows await a fleet replay.
+
+A fleet submission of these six requests on 2026-12-30 (klt 0.10.0, `--backend batch --wait-for-capacity 600`, started 08:33 UTC) returned no results. The pin, DC-static, pulse and rail-edges submits failed with `batch backend failed: batch-fleet-provision.sh launch timed out after 900.0s`. The column-feed submit reported that all 6 units never ran. The channel submit still showed 0 of 11 shards launched when its client was stopped. `klt sim --cancel` did not return within 60 s for any job, so cancellation is unconfirmed. Tool gap: [2AMLogic/klayout-tools#12243](https://github.com/2AMLogic/klayout-tools/issues/12243).
+
+| Request | Job ids (`klt-sim-` prefix) |
+| --- | --- |
+| Pin | `f23ed6affb22` |
+| DC-static | `6c5f94bead17` |
+| Pulse | `64b85f1c8a5f` |
+| Rail edges | `8b20b0074a82` |
+| Column feed | `d0871903a20f`, `ef73b5530318` |
+| Channel | `05256d7c02bf`, `1251395d535e`, `597be7ee118d`, `61f1e92e19b8`, `62e70e75eb64`, `79ba152e774f`, `7a1911c7f732`, `7a81cfd0b7c9`, `afaf35dfc87c`, `d3568a5aa11d`, `d993fed4e4a4` |
+
 ## Landing and capacitance partition
 
 The field model follows the connected TopMetal1 VDDIO from its GDS label to the M3 supply through the drawn vias. The electrode includes the south strap, west return and north connection to the primary diode. The pad is an independent electrode. The refined solution uses a 160 µm domain half-width, a 0.65 µm surface mesh, filled landing via gaps and a grounded substrate. Driving PAD at 1 V with VDDIO grounded gives the total PAD capacitance. A second excitation drives VDDIO at 1 V. The negative cross term of the two potentials' electrostatic energy gives the mutual capacitance. The total minus the mutual gives the PAD-to-substrate term. The model treats that TopMetal1 return as equipotential at the local VDDIO node. Other conductors and access resistances enter through the existing extraction and circuit models. [Field geometry and solver results](field.json) · [Unit GDS](../20261230T023046Z/rx.gds)
@@ -68,24 +83,28 @@ python3 -I "$study/compose_rx.py" "$old" "$old/access.json" --field "$work/field
 python3 -I "$study/compose_rx.py" "$old" "$old/rail-edges/access.json" --field "$work/field.json" --pulse \
     --check "$r/rail-edges/rx_pulse.spice" > "$work/edge-pulse.spice"
 
-for pair in pin:45 dc/dc:45 pulse:1 column-feed/pulse:6 rail-edges/pulse:3; do
-    name=${pair%:*}
-    count=${pair#*:}
+for spec in pin:45:45 dc/dc:45:45 pulse:1:1 column-feed/pulse:6:3 rail-edges/pulse:3:3; do
+    IFS=: read -r name count units <<< "$spec"
     out="$work/${name//\//-}-report.json.gz"
     rc=0
-    "${K[@]}" sim "$r/$name.json" --backend local-parallel --max-workers 11 \
+    "${K[@]}" sim "$r/$name.json" --backend batch --wait-for-capacity 600 \
+        --max-units-per-job "$units" -o "$work/${name//\//-}" \
         --portable-paths --report-out "$out" --format json > "$work/stdout.json" || rc=$?
     test "$rc" -eq 0 || test "$rc" -eq 3
     python3 -I sim/harness/check_report_complete.py "$out" --request "$r/$name.json" --corners "$count"
 done
 ```
 
-Run the channel subset separately, with a budget suited to the available workers.
-The completeness check must pass before claiming results across all 11 selected
-cases. The archived run records the incomplete cases as errors.
+Run the channel subset with one unit per job. `--timeout-s 2400` overrides the
+1,080 s budget in the archived request, which was too short, and stays under the
+fleet's 3,600 s job cap. The completeness check must pass before claiming results
+across all 11 selected cases.
 
 ```bash
-"${K[@]}" sim "$r/link.json" --backend local-parallel --max-workers 3 --timeout-s 2400 \
-    --resume --outdir "$work/link" --portable-paths --report-out "$work/link-report.json.gz" --format json
+rc=0
+"${K[@]}" sim "$r/link.json" --backend batch --wait-for-capacity 600 \
+    --max-units-per-job 1 --timeout-s 2400 -o "$work/link" \
+    --portable-paths --report-out "$work/link-report.json.gz" --format json > "$work/stdout.json" || rc=$?
+test "$rc" -eq 0 || test "$rc" -eq 3
 python3 -I sim/harness/check_report_complete.py "$work/link-report.json.gz" --request "$r/link.json" --corners 11
 ```

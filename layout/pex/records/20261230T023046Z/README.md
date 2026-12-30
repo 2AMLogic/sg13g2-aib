@@ -81,7 +81,7 @@ The 1,160 s per-corner wall-clock limit expired on contended local workers. The 
 
 ## Replay
 
-Run from the repository root with the pinned IHP-Open-PDK v0.3.0 and PSP103 OSDI modules installed. The electrical runs used ngspice 47 and klt 0.10.0 on the local parallel backend. The AWS Batch submit interface was unavailable on the builder host. LVS used klt 0.10.9, the native KLayout 0.30.12 application and Python KLayout 0.30.14. [PDK and model installation](../../../../sim/README.md)
+Run from the repository root with the pinned IHP-Open-PDK v0.3.0 and PSP103 OSDI modules installed. The electrical runs used ngspice 47 and klt 0.10.0 on the local parallel backend of a shared dispatch host, so these reports are supplementary evidence and not the record of a PVT claim. The builder reported the AWS Batch submit interface unavailable and kept no error or job id. The replay below uses the fleet; a [later fleet attempt](../20261230T075017Z/README.md#evidence-status-local-runs-supplementary-only) records its errors. LVS used klt 0.10.9, the native KLayout 0.30.12 application and Python KLayout 0.30.14. [PDK and model installation](../../../../sim/README.md)
 
 ```bash
 set -e
@@ -156,12 +156,14 @@ cmp "$work/drivers.spice" "$r/drivers.spice"
 The composition checks above compare the fresh field-derived capacitor against the record within 0.05 fF. Each request resolves its bench and device includes relative to its record. Use local storage for simulator scratch. A transient that completes with a measured limit violation returns klt exit 3. The completeness checker verifies every requested measurement.
 
 ```bash
-for pair in pin:45 dc/dc:45 pulse:1 column-feed/pulse:6 rail-edges/pulse:3 link:225; do
-    name=${pair%:*}
-    count=${pair#*:}
+for spec in pin:45:45 dc/dc:45:45 pulse:1:1 column-feed/pulse:6:3 rail-edges/pulse:3:3 link:225:1; do
+    IFS=: read -r name count units <<< "$spec"
+    extra=()
+    if [ "$name" = link ]; then extra=(--timeout-s 2400); fi
     out="$work/${name//\//-}-report.json.gz"
     rc=0
-    "${K[@]}" sim "$r/$name.json" --backend local-parallel --max-workers 22 \
+    "${K[@]}" sim "$r/$name.json" --backend batch --wait-for-capacity 600 --max-units-per-job "$units" "${extra[@]}" \
+        -o "$work/${name//\//-}" \
         --portable-paths --report-out "$out" --format json > "$work/stdout.json" || rc=$?
     test "$rc" -eq 0 || test "$rc" -eq 3
     python3 -I sim/harness/check_report_complete.py "$out" --request "$r/$name.json" --corners "$count"

@@ -5,6 +5,11 @@ supply-coupled model exceeds the 100 fF limit by **5.431 fF** at the binding cor
 T-24 remains open. Release requires a decision on the pin load and the physical
 supply feed. [Corrected candidate evidence](../../layout/pex/records/20261230T075017Z/README.md)
 
+**Evidence status.** The candidate's electrical numbers below come from local runs on a
+shared dispatch host. They are supplementary and await a fleet replay; a submission on
+2026-12-30 failed to launch.
+[Errors and job ids](../../layout/pex/records/20261230T075017Z/README.md#evidence-status-local-runs-supplementary-only)
+
 ## Decision history
 
 The December 29 decision round `decide-20261229T1805Z` auto-selected option A under
