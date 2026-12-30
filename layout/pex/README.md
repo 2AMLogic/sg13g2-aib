@@ -14,7 +14,15 @@ and replaces 64.08 fF of deck plate capacitance with a 24.27 fF 3-D field result
 The 45-corner **estimate** is 128.4–156.4 fF. T-24 remains unmet, with a worst estimated
 margin of −56.4 fF. The data TX fleet readings of 217.5–224.1 fF are supplementary.
 [Correction and replay](records/20261229T091612Z/README.md) ·
-[DR-0043, operator disposition pending](../../spec/decisions/0043-data-rx-pin-load.md)
+[DR-0043, option A and integration disposition](../../spec/decisions/0043-data-rx-pin-load.md)
+
+## DR-0043 data RX candidate
+
+The assembled nonlinear pin measures 83.954–98.864 fF across all 135 cases. The new
+GDS matches its schematic and passes all local M3-fed pulse bounds. Both tested remote
+column feeds exceed the negative PAD bound. The final column meets the current 336-marker
+bond-spacing ceiling. The versioned record includes the 1 Gb/s CH campaign and its exact decks.
+[Candidate evidence and replay](records/20261230T023046Z/README.md)
 
 ## Substrate reference of the T-24 benches
 

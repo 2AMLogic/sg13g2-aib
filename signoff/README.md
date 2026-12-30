@@ -13,6 +13,15 @@ the repository root so evidence paths resolve.
 The grader version is pinned in one place, `signoff/KLT_VERSION`; the CI
 workflow reads it too. Do not use a dev-build `klt` to generate the record.
 
+### Data RX redesign under DR-0043
+
+T-24 remains open on the released column. The separately versioned candidate measures
+**98.864 fF maximum** over 45 PVT points and three biases. All 16 T-25 bounds pass at
+the cell's local supply ports. On the drawn rail faces, the modeled negative PAD
+crest reaches 3.020 V at D10 with both ends fed and 3.359 V at D19 with one end fed.
+Both exceed 3 V. The column meets the released 336-marker bond-spacing ceiling. The directly connected 1 Gb/s channel returned complete measurements at 203/225 cases. The remaining 22 cases are open.
+[Measurement record](../layout/pex/records/20261230T023046Z/README.md) · [DR-0043 disposition](../spec/decisions/0043-data-rx-pin-load.md)
+
 ## Regenerate
 
 From the repo root (`klt signoff` exits 3 while rows are unmet; that is expected):

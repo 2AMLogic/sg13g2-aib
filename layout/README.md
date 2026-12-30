@@ -4,6 +4,12 @@ I/O cell and I/O column stream for T1 item 2 (layout, analog partition). Rows: T
 (55 um pitch), T-23 (area per wire), DR-0007 (pitch, pad), DR-0010 (column and skew
 matching).
 
+The optional DR-0043 data RX is assembled in [aib_io_column_dr0043.gds](aib_io_column_dr0043.gds).
+Generate it with `python layout/gen_io_column.py --data-rx dr0043` in the KLayout Python
+environment. Select the same revision with `check_io_column.py --data-rx dr0043 layout/aib_io_column_dr0043.gds`.
+It retains the standard bond opening and the TX and clock cells. Its supply-feed disposition
+is open. [Physical and electrical evidence](pex/records/20261230T023046Z/README.md)
+
 The four analog cells and the 48-unit column match the PDK runset on the
 promoted layout. A fixed TopMetal2 route joins every TX pad of the column to its
 paired RX pad (the L1 on-die loopback, #182); with one compensation capacitor per

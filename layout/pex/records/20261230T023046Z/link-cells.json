@@ -1,0 +1,28 @@
+{
+  "layout": "layout/aib_io_column.gds",
+  "layout_sha256": "f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+  "field_record": "layout/pex/records/20261229T091612Z/field.json",
+  "field_record_sha256": "14aa0c9fd2b29f7bae4c924aa9d4e27a7e4b88e0ec50e1dd0b63d95990664c34",
+  "cells": {
+    "aib_io_rx_clk": {
+      "raw_netlist_sha256": "0ebc9f9d7a65069fc34d941f1d3f155ec56b0c1955b097ad0eb7f013ab1ea8cf",
+      "extracted_devices": 80,
+      "extracted_nets": 10,
+      "restored_diodes": 4
+    },
+    "aib_io_tx": {
+      "raw_netlist_sha256": "b78eb816b8e5b2c50c08cb2c1850be87ba9fcc95c39414f10b28d6398368b380",
+      "extracted_devices": 136,
+      "extracted_nets": 17,
+      "restored_diodes": 2
+    },
+    "aib_io_tx_clk": {
+      "raw_netlist_sha256": "fda60d855311ba1605a1cd26e06c96f7d1dbd6f14e73a6a20ab1cf3361cfc333",
+      "extracted_devices": 272,
+      "extracted_nets": 29,
+      "restored_diodes": 4
+    }
+  },
+  "composed_netlist": "drivers.spice",
+  "composed_sha256": "697191c5146569fdf6d8d318171fa16d8d1d542a97ce34ed25be5b98bcc4e8bb"
+}

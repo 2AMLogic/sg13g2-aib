@@ -1,0 +1,32 @@
+* Candidate full extracted data RX with internal PADI probe
+.include rx_pulse.spice
+Vvsubs vsubs 0 0
+Vddio vddio 0 dc 1.2
+Vmeas_padi padi_m 0 dc 0
+Xstress dout pad_t vddio 0 padi_f aib_io_rx
+Xmeter dout_m pad_ti vddio 0 padi_m aib_io_rx
+Ipos 0 pad_t dc 0 pulse 0 0.5 1n 200p 400p 1p 80n
+Ineg pad_t 0 dc 0 pulse 0 0.5 51n 200p 400p 1p 80n
+Ipos2 0 pad_ti dc 0 pulse 0 0.5 1n 200p 400p 1p 80n
+Ineg2 pad_ti 0 dc 0 pulse 0 0.5 51n 200p 400p 1p 80n
+* --- model-check DUTs (separate nodes; inert during the tran steps) ---
+Vmc1 pad_mc1 0 dc 0
+Xmodel_97 pad_mc1 0 0 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.8658P
++ AD=0.5148P PS=5.42U PD=2.78U
+Xmodel_100 0 0 pad_mc1 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_103 pad_mc1 0 0 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_106 0 0 pad_mc1 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_109 pad_mc1 0 0 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_112 0 0 pad_mc1 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_115 pad_mc1 0 0 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_118 0 0 pad_mc1 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.8658P PS=2.78U PD=5.42U
+Vmc2 pad_mc2 0 dc 0
+Xmc2 vddio_mc2 pad_mc2 0 diodevdd_2kv
+Vmc2r vddio_mc2 0 dc 1.2

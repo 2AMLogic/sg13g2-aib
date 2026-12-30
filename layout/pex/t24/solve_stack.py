@@ -60,6 +60,11 @@ def solve(plates, opening, dielectrics, extent, maxh, filled):
             overlap = [max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])]
             electrode += solid(overlap, below["z_um"][1], above["z_um"][0])
         electrode += solid(above["xy_um"], *above["z_um"])
+    return solve_electrode(electrode, plates[-1]["z_um"][1], opening, dielectrics, extent, maxh, filled)
+
+
+def solve_electrode(electrode, top_z, opening, dielectrics, extent, maxh, filled):
+    """Compute the energy of a conductor at 1 V with an exposed upper face."""
     electrode.faces.name = "pad"
     electrode.faces.maxh = maxh
 
@@ -69,7 +74,7 @@ def solve(plates, opening, dielectrics, extent, maxh, filled):
     oxide.faces.Min(Z).name = "substrate"
     nitride = solid(domain, *dielectrics["nitride"]["z_um"])
     pass_top = dielectrics["nitride"]["z_um"][1]
-    window = solid(opening, plates[-1]["z_um"][1], pass_top)
+    window = solid(opening, top_z, pass_top)
     # The exposed face bounds air inside the opening. It vanishes from the
     # oxide cut, so impose the pad potential on the air side here.
     window.faces.Min(Z).name = "pad"

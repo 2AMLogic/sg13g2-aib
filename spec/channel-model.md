@@ -104,3 +104,9 @@ value.
   as such; the 5 mm stretch is not a requirement.
 - Test-configuration results use [`test-configuration.md`](test-configuration.md)'s
   loads, not this model, and are labelled TC.
+
+
+The DR-0043 candidate connects the extracted, bias-dependent receiver directly to each
+data far end with `cfar=0`. Clocks retain the declared 100 fF fixture. The candidate
+record applies the nominal line and all four independent R/C spread extremes over PVT.
+[1 Gb/s channel record](../layout/pex/records/20261230T023046Z/README.md#1-gbs-ch-3mm-rc)

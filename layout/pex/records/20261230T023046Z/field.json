@@ -1,0 +1,176 @@
+{
+  "ngsolve": "6.2.2608",
+  "netgen": "6.2.2608",
+  "gds_sha256": "44cd431335d6fc330261aafa06b56ed75ea3f3214d970ce70b9fd611a7f2a4e7",
+  "stackup_sha256": "d0747d9051f9c2b4ba60c6007c37cf61707e6c8f1dc8fcf95cb58e467e284acd",
+  "opening_xy_um": [
+    8.0,
+    56.0,
+    38.0,
+    86.0
+  ],
+  "plates": [
+    {
+      "layer": "Metal3",
+      "xy_um": [
+        7.8,
+        54.2,
+        17.6,
+        55.800000000000004
+      ],
+      "z_um": [
+        3.03,
+        3.52
+      ],
+      "deck_ff": 0.9028915200000003
+    },
+    {
+      "layer": "Metal3",
+      "xy_um": [
+        11.6,
+        85.8,
+        32.8,
+        87.4
+      ],
+      "z_um": [
+        3.03,
+        3.52
+      ],
+      "deck_ff": 1.836487680000002
+    },
+    {
+      "layer": "Metal4",
+      "xy_um": [
+        7.8,
+        54.2,
+        17.6,
+        55.800000000000004
+      ],
+      "z_um": [
+        4.06,
+        4.55
+      ],
+      "deck_ff": 0.8033970400000002
+    },
+    {
+      "layer": "Metal4",
+      "xy_um": [
+        11.6,
+        85.8,
+        32.8,
+        87.4
+      ],
+      "z_um": [
+        4.06,
+        4.55
+      ],
+      "deck_ff": 1.6297009600000019
+    },
+    {
+      "layer": "Metal5",
+      "xy_um": [
+        5.4,
+        53.4,
+        40.6,
+        88.60000000000001
+      ],
+      "z_um": [
+        5.09,
+        5.58
+      ],
+      "deck_ff": 12.717591040000004
+    },
+    {
+      "layer": "TopMetal1",
+      "xy_um": [
+        5.4,
+        53.4,
+        40.6,
+        88.60000000000001
+      ],
+      "z_um": [
+        6.43,
+        8.43
+      ],
+      "deck_ff": 12.262863360000003
+    },
+    {
+      "layer": "TopMetal2",
+      "xy_um": [
+        5.4,
+        53.4,
+        40.6,
+        88.60000000000001
+      ],
+      "z_um": [
+        11.23,
+        14.23
+      ],
+      "deck_ff": 8.395256320000001
+    }
+  ],
+  "marginal_deck": [
+    {
+      "layer": "Metal3",
+      "area_um2": 35.349599999999995,
+      "perimeter_um": 49.6,
+      "deck_ff": 1.9790423024
+    },
+    {
+      "layer": "Metal4",
+      "area_um2": 46.085,
+      "perimeter_um": 53.4,
+      "deck_ff": 1.96540078
+    },
+    {
+      "layer": "Metal5",
+      "area_um2": 1229.9075,
+      "perimeter_um": 140.8,
+      "deck_ff": 12.65242152
+    },
+    {
+      "layer": "TopMetal1",
+      "area_um2": 1239.04,
+      "perimeter_um": 140.8,
+      "deck_ff": 12.26286336
+    },
+    {
+      "layer": "TopMetal2",
+      "area_um2": 1239.04,
+      "perimeter_um": 140.8,
+      "deck_ff": 8.395256320000001
+    }
+  ],
+  "runs": [
+    {
+      "domain_half_width_and_height_um": 160,
+      "pad_maxh_um": 2,
+      "filled_via_gaps": true,
+      "pad_surface_um2": 3905.8959999999806,
+      "elements": 26098,
+      "dofs": 39172,
+      "capacitance_ff": 18.667946094730862
+    },
+    {
+      "domain_half_width_and_height_um": 160,
+      "pad_maxh_um": 1,
+      "filled_via_gaps": false,
+      "pad_surface_um2": 8472.66400000008,
+      "elements": 95132,
+      "dofs": 148706,
+      "capacitance_ff": 18.430359922769654
+    },
+    {
+      "domain_half_width_and_height_um": 160,
+      "pad_maxh_um": 1,
+      "filled_via_gaps": true,
+      "pad_surface_um2": 3905.8959999999793,
+      "elements": 70751,
+      "dofs": 105650,
+      "capacitance_ff": 18.536022648785146
+    }
+  ],
+  "isolated_deck_ff": 38.54818792000001,
+  "deck_ff": 37.2549842824,
+  "field_ff": 18.536022648785146
+}
