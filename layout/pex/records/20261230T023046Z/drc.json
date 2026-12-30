@@ -1,0 +1,29 @@
+{
+  "stream_sha256": "44cd431335d6fc330261aafa06b56ed75ea3f3214d970ce70b9fd611a7f2a4e7",
+  "top": "aib_io_rx",
+  "klayout": "0.30.12",
+  "run_mode": "flat",
+  "full": {
+    "deck": "ihp-sg13g2.drc",
+    "deck_sha256": "0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+    "rule_categories": 590,
+    "total_markers": 0,
+    "markers": []
+  },
+  "max": {
+    "deck": "rule_decks/sg13g2_maximal.drc",
+    "deck_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+    "rule_categories": 272,
+    "total_markers": 2,
+    "markers": [
+      {
+        "category": "Pad.d1R",
+        "geometry": "edge-pair: (8,86;38,86)/(39.55,89.42;3.4,89.42)"
+      },
+      {
+        "category": "Pad.d1R",
+        "geometry": "edge-pair: (18.983,56;8,56)/(9.2,45.94;14.06,45.94)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "gds_sha256": "44cd431335d6fc330261aafa06b56ed75ea3f3214d970ce70b9fd611a7f2a4e7",
+  "itf_sha256": "050d57c9764c0ea84ace0ad5da19f07715bdc10effeb0c169b4fbf64d93d9f3f",
+  "feed": "edges",
+  "mesh_max_um": 0.12,
+  "contact_count": {
+    "mn_pad": 28,
+    "mn_src": 35,
+    "mn_bulk": 208
+  },
+  "resistors_ohm": {
+    "pad": {
+      "pad dp_pad": 0.54377231,
+      "pad mn_pad": 1.42824938,
+      "dp_pad mn_pad": 32.71421103
+    },
+    "vddio": {
+      "vddio dp_vdd": 6.20603738,
+      "vddio vddio_left": 0.06174501,
+      "vddio vddio_right": 3.00214451,
+      "dp_vdd vddio_left": 0.51427276,
+      "dp_vdd vddio_right": 11.43674961,
+      "vddio_left vddio_right": 0.04935131
+    },
+    "vss": {
+      "vss mn_src": 163.87740724,
+      "vss mn_bulk": 19.86491546,
+      "vss vss_left": 0.0608932,
+      "vss vss_right": 1.73166798,
+      "mn_src mn_bulk": 0.87573194,
+      "mn_src vss_left": 7.66988635,
+      "mn_src vss_right": 23.56558698,
+      "mn_bulk vss_left": 0.92972429,
+      "mn_bulk vss_right": 2.85653557,
+      "vss_left vss_right": 0.04959101
+    }
+  }
+}

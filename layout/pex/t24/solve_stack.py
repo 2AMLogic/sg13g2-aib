@@ -60,6 +60,11 @@ def solve(plates, opening, dielectrics, extent, maxh, filled):
             overlap = [max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])]
             electrode += solid(overlap, below["z_um"][1], above["z_um"][0])
         electrode += solid(above["xy_um"], *above["z_um"])
+    return solve_electrode(electrode, plates[-1]["z_um"][1], opening, dielectrics, extent, maxh, filled)
+
+
+def solve_electrode(electrode, top_z, opening, dielectrics, extent, maxh, filled, *, vddio=None):
+    """Solve the landing at 1 V, with optional coupling to a separate VDDIO electrode."""
     electrode.faces.name = "pad"
     electrode.faces.maxh = maxh
 
@@ -69,12 +74,19 @@ def solve(plates, opening, dielectrics, extent, maxh, filled):
     oxide.faces.Min(Z).name = "substrate"
     nitride = solid(domain, *dielectrics["nitride"]["z_um"])
     pass_top = dielectrics["nitride"]["z_um"][1]
-    window = solid(opening, plates[-1]["z_um"][1], pass_top)
+    window = solid(opening, top_z, pass_top)
     # The exposed face bounds air inside the opening. It vanishes from the
     # oxide cut, so impose the pad potential on the air side here.
     window.faces.Min(Z).name = "pad"
     window.faces.Min(Z).maxh = maxh
-    regions = [(oxide - electrode - window).mat("oxide"), (nitride - window).mat("nitride"),
+    bulk_oxide = oxide - electrode - window
+    boundaries = "pad|substrate"
+    if vddio is not None:
+        vddio.faces.name = "vddio"
+        vddio.faces.maxh = maxh
+        bulk_oxide -= vddio
+        boundaries += "|vddio"
+    regions = [bulk_oxide.mat("oxide"), (nitride - window).mat("nitride"),
                (solid(domain, pass_top, extent) + window).mat("air")]
     mesh = ng.Mesh(OCCGeometry(Glue(regions)).GenerateMesh(maxh=extent / 4, grading=0.4))
     # Check *all* conductor surfaces, including the floor of the air window,
@@ -85,22 +97,39 @@ def solve(plates, opening, dielectrics, extent, maxh, filled):
     ground_area = ng.Integrate(1, mesh, definedon=mesh.Boundaries("substrate"))
     if not math.isclose(ground_area, (2 * extent) ** 2, rel_tol=1e-8):
         raise ValueError("incomplete substrate boundary")
-    space = ng.H1(mesh, order=2, dirichlet="pad|substrate")
+    if vddio is not None:
+        supply_area = ng.Integrate(1, mesh, definedon=mesh.Boundaries("vddio"))
+        if not math.isclose(supply_area, sum(f.mass for f in vddio.faces), rel_tol=1e-8):
+            raise ValueError(f"incomplete VDDIO boundary ({supply_area} um^2)")
+    space = ng.H1(mesh, order=2, dirichlet=boundaries)
     u, v = space.TnT()
     er = mesh.MaterialCF({k: mat["er"] for k, mat in dielectrics.items()})
     stiffness = ng.BilinearForm(er * ng.grad(u) * ng.grad(v) * ng.dx, symmetric=True)
     pre = ng.Preconditioner(stiffness, "bddc")
     stiffness.Assemble()
-    field = ng.GridFunction(space)
-    field.Set(mesh.BoundaryCF({"pad": 1}, default=0), definedon=mesh.Boundaries("pad|substrate"))
-    inverse = ng.CGSolver(stiffness.mat, pre.mat, tol=1e-10, maxiter=1000)
-    field.vec.data -= inverse * (stiffness.mat * field.vec)
-    if inverse.GetSteps() >= 1000:
-        raise ValueError("field solve did not converge")
-    cap = ng.Integrate(er * ng.grad(field) * ng.grad(field), mesh) * 0.0088541878128
-    return {"domain_half_width_and_height_um": extent, "pad_maxh_um": maxh,
-            "filled_via_gaps": filled, "pad_surface_um2": pad_area, "elements": mesh.ne, "dofs": space.ndof,
-            "capacitance_ff": cap}
+
+    def excite(name):
+        potential = ng.GridFunction(space)
+        potential.Set(mesh.BoundaryCF({name: 1}, default=0), definedon=mesh.Boundaries(boundaries))
+        inverse = ng.CGSolver(stiffness.mat, pre.mat, tol=1e-10, maxiter=1000)
+        potential.vec.data -= inverse * (stiffness.mat * potential.vec)
+        if inverse.GetSteps() >= 1000:
+            raise ValueError(f"field solve did not converge for {name}")
+        return potential
+
+    pad = excite("pad")
+    cap = ng.Integrate(er * ng.grad(pad) * ng.grad(pad), mesh) * 0.0088541878128
+    result = {"domain_half_width_and_height_um": extent, "pad_maxh_um": maxh,
+              "filled_via_gaps": filled, "pad_surface_um2": pad_area, "elements": mesh.ne, "dofs": space.ndof,
+              "capacitance_ff": cap}
+    if vddio is not None:
+        supply = excite("vddio")
+        # The cross term of the Maxwell matrix is the negative mutual capacitance.
+        mutual = -ng.Integrate(er * ng.grad(pad) * ng.grad(supply), mesh) * 0.0088541878128
+        if not 0 < mutual < cap:
+            raise ValueError(f"invalid PAD–VDDIO capacitance ({mutual} fF)")
+        result.update(vddio_surface_um2=supply_area, pad_vddio_ff=mutual, pad_substrate_ff=cap - mutual)
+    return result
 
 
 def main():

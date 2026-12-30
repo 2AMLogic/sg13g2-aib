@@ -216,6 +216,12 @@ on that cell at the same bench, seeds and counts passes: 0 of 900 draws over 150
 DR-0042 target and its decision record does not claim it; the record is the measurement. The
 slew sensitivity (#198) is still unmeasured, and the disposition above is unchanged.
 
+## DR-0043 data RX pad candidate
+
+`aib_rx_pad.sch` and its generated `.spice` implement the DR-0043 data-only option.
+The unit connects PADI to the usual `aib_rx_data`. The other pad types in the versioned
+column use `aib_pad_esd`. [Schematic and physical record](../layout/pex/records/20261230T023046Z/README.md#layout-and-circuit-identity) · [Corrected electrical evidence](../layout/pex/records/20261230T075017Z/README.md)
+
 ## Regenerate and check
 
 From the repo root, with the pinned grader (`signoff/KLT_VERSION`):

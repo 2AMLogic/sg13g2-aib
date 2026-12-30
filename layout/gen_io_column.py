@@ -228,7 +228,13 @@ ESD_RES = ("Resd", 2.0, 1.0, "PAD", "PADI")
 # check compares w * ng against that total for every device.
 
 
-def check_against_netlists(design_dir):
+# DR-0043 option A, data RX only. MOS widths are per drawn finger.
+DATA_PAD_MN1 = ("Mn1", "nmos", 2.34, 0.13, 8, dict(D="PAD", G="VSS", S="VSS"))
+DATA_PAD_MP2 = ("Mp2", "pmos", 0.5, 0.13, 2, dict(D="PADI", G="VDDIO", S="VDDIO"))
+DATA_PAD_RES = ("Resd", 1.0, 3.0, "PAD", "PADI")
+
+
+def check_against_netlists(design_dir, data_rx="dr0034"):
     """Fail if the device table above drifts from the derived design/*.spice."""
     def parse(path):
         devs = {}
@@ -291,6 +297,17 @@ def check_against_netlists(design_dir):
     nodes, kv = esd[rname]
     assert nodes[:2] == [ra, rb], rname
     assert abs(num(kv["w"]) - rw) < 1e-9 and abs(num(kv["l"]) - rl) < 1e-9, rname
+    if data_rx == "dr0043":
+        pad = parse(os.path.join(design_dir, "aib_rx_pad.spice"))
+        assert set(pad) == {"Dp1", "Mn1", "Mclamp", "Resd", "Mp2"}
+        assert pad["Dp1"] == esd["Dp1"]
+        chk_mos(pad, (DATA_PAD_MN1, DATA_PAD_MP2, ESD_CLAMP))
+        for name, bulk in (("Mn1", "VSS"), ("Mclamp", "VSS"), ("Mp2", "VDDIO")):
+            assert pad[name][0][3] == bulk and pad[name][1]["m"] == "1", name
+        name, w, l, a, b = DATA_PAD_RES
+        nodes, kv = pad[name]
+        assert nodes == [a, b, "VSS", "rppd"] and kv["m"] == "1" and kv["b"] == "0", name
+        assert abs(num(kv["w"]) - w) < 1e-9 and abs(num(kv["l"]) - l) < 1e-9, name
     tx = parse(os.path.join(design_dir, "aib_tx_data.spice"))
     for name, w, l, a, b in TX_RES:
         nodes, kv = tx[name]
@@ -364,7 +381,7 @@ def nodes_in_bar(x0, x1, yc):
     return [(cm, row)], (min(x0, gxc - 0.15), max(x1, gxc + 0.15))
 
 
-def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0):
+def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0, single_tap_row=False):
     """Multi-finger MOS. Fingers run vertically, S/D regions alternate (S first).
 
     x0: left edge of Activ. rs: grid row of the source bus (Metal1, horizontal).
@@ -429,9 +446,12 @@ def mos(ctx, kind, w, l, ng, x0, rs, nets, name, gate_row=None, drain_extra=0.0)
     txx, tyy = gx(tc), gy(tr)
 
     def tap(cx):
-        d.rect_c("Activ", cx, tyy, 0.39)
+        # Mn1's auxiliary tap abuts the recommended bond keepout. Its south
+        # contact row needs 0.07 µm active enclosure above the 0.16 µm cut.
+        top = tyy - 0.02 if single_tap_row else tyy + 0.39
+        d.rect("Activ", cx - 0.39, tyy - 0.39, cx + 0.39, top)
         for dx in (-0.17, 0.17):
-            for dy in (-0.17, 0.17):
+            for dy in ((-0.17,) if single_tap_row else (-0.17, 0.17)):
                 d.rect_c("Cont", cx + dx, tyy + dy, 0.08)
         d.rect_c("M1", cx, tyy, TAP_M1)
 
@@ -495,7 +515,7 @@ def rppd(ctx, name, w, l, x0, row, net_a, net_b, strap_rows=None):
     return x0 + l + hl + 0.5
 
 
-def pad_diodes(ctx, router, primitive):
+def pad_diodes(ctx, router, primitive, *, secondary=True):
     """Place the two fixed PDK cells around the pad and bring their pins to the routing grid.
 
     The PDK pins are M2 for VDD and PAD, M1 for VSS. Dp1 is rotated above
@@ -503,7 +523,14 @@ def pad_diodes(ctx, router, primitive):
     Dp2 is upright to its right. Both n-well pins strap directly to the M3 rail.
     """
     d = ctx.d
-    for angle, x, y in ((db.Trans.R90, 40.0, 89.0), (db.Trans.R0, 43.5, 58.0)):
+    placements = [(db.Trans.R90, 40.0, 89.0)]
+    vdd_pins = [(0, 98.4)]
+    vss_pins = [(48, 91.0)]
+    if secondary:
+        placements.append((db.Trans.R0, 43.5, 58.0))
+        vdd_pins.append((65, 64.0))
+        vss_pins.append((60, 58.7))
+    for angle, x, y in placements:
         d.cell.insert(db.CellInstArray(primitive.cell_index(),
                                       db.Trans(angle, round(x / DBU), round(y / DBU))))
     # Dp1 anode: M2 pin overlaps the north edge of the M3 landing.
@@ -511,17 +538,19 @@ def pad_diodes(ctx, router, primitive):
         d.rect_c("V2", 12.0 + 1.6 * i, 87.14, VIA / 2)
     # Dp1 VDD exits west, clear of both interdigitated M2 electrodes.
     d.rect("M2", 0.8, 97.6, 9.0, 98.4)
-    for col, pin_y in ((0, 98.4), (65, 64.0)):
+    for col, pin_y in vdd_pins:
         x = gx(col)
         d.rect("M2", x - 0.4, gy(VDD_RAIL_ROW) - 0.4, x + 0.4, pin_y)
         for row in range(VDD_RAIL_ROW, ROW_HI + 1):
             router.own("VDDIO", 0, col, row)
         # Router.emit places Via2s at the nodes shared with the M3 rail.
     # VSS pins and the protected secondary anode reach the ordinary router.
-    for col, pin_y in ((48, 91.0), (60, 58.7)):
+    for col, pin_y in vss_pins:
         x = gx(col)
         d.rect("M1", x - 0.18, gy(ROW_HI) - 0.15, x + 0.18, pin_y)
         ctx.add_term(Term("VSS", [(col, ROW_HI)], "ESD.VSS"))
+    if not secondary:
+        return
     col = 52
     x, y = gx(col), gy(ROW_HI)
     d.rect("M2", x - 0.25, y - 0.25, x + 0.25, 67.0)
@@ -669,7 +698,7 @@ def power_strap(ctx, net, band_y0, band_y1, rail_y, stack):
         d.rect_c("TV1", x, tv1_y, STACK_TV1 / 2)
 
 
-def rails_and_pad(ctx, router, tx):
+def rails_and_pad(ctx, router, tx, *, shelves=()):
     d = ctx.d
     # Cell boundary.
     d.rect("Bnd", 0, 0, CELL_W, CELL_H)
@@ -703,7 +732,12 @@ def rails_and_pad(ctx, router, tx):
     # Pad stack: M3/M4/M5 plates and via arrays up to the exposed TopMetal2.
     px0, py0, px1, py1 = PAD_PLATE
     for lay in ("M3", "M4"):
-        d.rect(lay, px0, py0, px1, py1)
+        if shelves:
+            for rectangle, _, _, _ in shelves:
+                d.rect(lay, *rectangle)
+        else:
+            d.rect(lay, px0, py0, px1, py1)
+
     def varray(layer, size, pitch):
         nx = int((px1 - px0 - 1.2) // pitch) + 1
         ny = int((py1 - py0 - 1.2) // pitch) + 1
@@ -712,8 +746,14 @@ def rails_and_pad(ctx, router, tx):
                 x = px0 + 0.6 + pitch * i
                 y = py0 + 0.6 + pitch * j
                 d.rect(layer, x, y, x + size, y + size)
-    varray("V3", 0.19, 1.2)
-    varray("V4", 0.19, 1.2)
+    for layer in ("V3", "V4"):
+        if shelves:
+            for _, x0, y0, columns in shelves:
+                for i in range(columns):
+                    for j in range(3):
+                        d.rect_c(layer, x0 + i * 0.5, y0 + j * 0.5, VIA / 2)
+        else:
+            varray(layer, 0.19, 1.2)
     varray("TV1", 0.42, 1.2)
     # Pad.kR keeps each 0.90 um cut outside the bond opening. The four
     # centered rows leave 0.25 um to Passiv and 1.45 um of metal enclosure.
@@ -728,6 +768,8 @@ def rails_and_pad(ctx, router, tx):
         d.rect(layer, *PAD_UPPER)
     d.rect("Pas", *PAD_OPEN)
     d.text("TM1lbl", (PAD_UPPER[0] + PAD_UPPER[2]) / 2, (PAD_UPPER[1] + PAD_UPPER[3]) / 2, "PAD")
+    if shelves:
+        px0, py0, px1, _ = shelves[0][0]
     for c in range(NCOL):
         if px0 + 0.15 <= gx(c) <= px1 - 0.15:
             for r in range(ROW_HI, ROW_HI + 1):
@@ -777,7 +819,11 @@ def build_unit(layout, primitive, name, tx, rxbuild=None):
         build_tx(ctx, router)
     else:
         (rxbuild or build_rx_data)(ctx, router)
-    # Route.
+    route_unit(ctx, router)
+    return cell
+
+
+def route_unit(ctx, router):
     allt = {}
     for t in ctx.terms:
         allt.setdefault(t.net, []).append(t)
@@ -790,10 +836,9 @@ def build_unit(layout, primitive, name, tx, rxbuild=None):
         if net not in allt:
             continue
         router.route_net(net, allt[net], ctx.anchors.get(net, []))
-    router.emit(d)
+    router.emit(ctx.d)
     if router.failed:
-        raise ValueError(f"{name}: unrouted terminals {router.failed}")
-    return cell
+        raise ValueError(f"{ctx.d.cell.name}: unrouted terminals {router.failed}")
 
 
 def wide_bus(ctx, router, net, layer, c0, c1, r0, r1):
@@ -898,7 +943,7 @@ def build_rx_inv(ctx, router):
         x = mos(ctx, t, w, l, ng, r3(x + 2.0), 44, nets, nm)[0]
 
 
-def build_rx_data(ctx, router):
+def build_rx_data(ctx, router, *, input_pair=("Mnp", "Mnn")):
     """The data unit: the adopted supply-referenced receiver (#398). The divider runs the
     full cell width below the ESD band; the pair/mirror/restore stack sits above it."""
     dev = {n: (t, w, l, ng, nets) for n, t, w, l, ng, nets in RX_DATA_DEVICES}
@@ -917,8 +962,8 @@ def build_rx_data(ctx, router):
         x = put(nm, x + 2.0, 29) + 0.6
     x = 3.5
     x = put("Mtail", x, 33) + 2.0
-    x = put("Mnp", x, 36) + 2.0
-    x = put("Mnn", x, 36) + 2.0
+    for transistor in input_pair:
+        x = put(transistor, x, 36) + 2.0
     put("Mi2n", x, 40)
 
 
@@ -1352,15 +1397,17 @@ def draw_l1_caps(d, width, lanes, plan):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("-o", "--output", default="layout/aib_io_column.gds")
+    ap.add_argument("-o", "--output", help="override the revision-specific GDS path")
     ap.add_argument("--check", action="store_true",
                     help="verify the device table against design/*.spice, the L1 route plan (24 lanes "
                          "of equal length) and its compensation capacitors (one per lane, at one path "
                          "distance) and exit 0; stdlib-only (klayout is imported only on the "
                          "geometry path), no layout is allocated and nothing is written")
+    ap.add_argument("--data-rx", choices=("dr0034", "dr0043"), default="dr0034",
+                    help="select the data pad revision for the column (the released stream uses dr0034)")
     args = ap.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
-    check_against_netlists(os.path.join(here, "..", "design"))
+    check_against_netlists(os.path.join(here, "..", "design"), args.data_rx)
     width, lanes = l1_plan()
     squares = check_l1_plan(width, lanes)
     tap = l1_cap_tap(width, lanes)
@@ -1381,7 +1428,13 @@ def main():
     primitive = layout.create_cell("diodevdd_2kv")
     primitive.copy_tree(control.cell("diodevdd_2kv"))
     tx = build_unit(layout, primitive, "aib_io_tx", True)
-    rx = build_unit(layout, primitive, "aib_io_rx", False, build_rx_data)
+    if args.data_rx == "dr0043":
+        import sys
+        sys.path.insert(0, here)
+        from gen_data_rx import build
+        rx = build(layout, primitive)
+    else:
+        rx = build_unit(layout, primitive, "aib_io_rx", False, build_rx_data)
     rxi = build_unit(layout, primitive, "aib_io_rx_inv", False, build_rx_inv)
     txp = build_pair(layout, "aib_io_tx_clk", tx)
     rxp = build_pair(layout, "aib_io_rx_clk", rxi)
@@ -1406,7 +1459,8 @@ def main():
     opts.format = 'GDS2'
     opts.gds2_write_timestamps = False
     opts.gds2_libname = 'aib_io_column'
-    layout.write(args.output, opts)
+    output = 'aib_io_column_dr0043.gds' if args.data_rx == 'dr0043' else 'aib_io_column.gds'
+    layout.write(args.output or os.path.join('layout', output), opts)
 
 
 if __name__ == "__main__":

@@ -13,6 +13,18 @@ the repository root so evidence paths resolve.
 The grader version is pinned in one place, `signoff/KLT_VERSION`; the CI
 workflow reads it too. Do not use a dev-build `klt` to generate the record.
 
+### Data RX redesign under DR-0043
+
+T-24 remains open. The electrical numbers here are supplementary local runs that await a fleet replay. With all nearby VDDIO metal in the landing model the versioned candidate reaches
+**109.092 fF** at FF, 1.08 V, 125 °C and PAD at VDDIO (derived from the local pin report
+and probed at two corners). It exceeds the 100 fF limit in 61 of 135 readings.
+[Pin record](../layout/pex/records/20261230T122800Z/README.md)
+
+The remaining results used the earlier TopMetal1-only field model. All 16 local T-25 bounds pass. Through the drawn rail faces
+the negative PAD crest reaches 3.020 V with both bank ends fed and 3.359 V with
+one end fed, against a 3 V limit. Three corrected channel cases passed all graded limits. Eight
+of the 11 selected cases timed out. [Measurement record](../layout/pex/records/20261230T075017Z/README.md) · [DR-0043 disposition](../spec/decisions/0043-data-rx-pin-load.md)
+
 ## Regenerate
 
 From the repo root (`klt signoff` exits 3 while rows are unmet; that is expected):

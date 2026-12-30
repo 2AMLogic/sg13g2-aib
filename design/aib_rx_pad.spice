@@ -1,0 +1,10 @@
+** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** sch_path: design/aib_rx_pad.sch
+.subckt aib_rx_pad PAD PADI VDDIO VSS
+*.PININFO PAD:B PADI:B VDDIO:B VSS:B
+XDp1 VDDIO PAD VSS diodevdd_2kv m=1
+XMn1 PAD VSS VSS VSS sg13_lv_nmos w=18.72u l=0.13u ng=8 m=1
+XMclamp VDDIO VSS VSS VSS sg13_lv_nmos w=40u l=0.35u ng=20 m=1
+XResd PAD PADI VSS rppd w=1u l=3u m=1 b=0
+XMp2 PADI VDDIO VDDIO VDDIO sg13_lv_pmos w=1u l=0.13u ng=2 m=1
+.ends

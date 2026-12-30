@@ -54,6 +54,8 @@ SLOT_WIRES = sorted([f"D{i}" for i in range(N_DATA)] + [f"SP{i}" for i in range(
 
 def metal_clusters(ly, cell):
     """Extract the cell's interconnect from Metal1 through TopMetal2."""
+    import klayout.db as db
+
     stack = (("M1", 8), ("V1", 19), ("M2", 10), ("V2", 29), ("M3", 30),
              ("V3", 49), ("M4", 50), ("V4", 66), ("M5", 67),
              ("TV1", 125), ("TM1", 126), ("TV2", 133), ("TM2", 134))
@@ -75,6 +77,8 @@ def cluster_at(l2n, r, x, y):
 
 def label_clusters(ly, cell, l2n, r):
     """{cluster id: set of label strings} for the Metal2/Metal3 label purposes, whatever net they name."""
+    import klayout.db as db
+
     out = {}
     for layer, key in (((10, 25), "M2"), ((30, 25), "M3")):
         idx = ly.find_layer(*layer)
@@ -188,6 +192,8 @@ def main(argv=None):
     ap.add_argument("stream", nargs="?", type=Path, help=f"stream to check (default: <root>/{STREAM})")
     ap.add_argument("--root", type=Path, default=ROOT,
                     help="repository root the record's paths resolve against (default: this checkout)")
+    ap.add_argument("--data-rx", choices=("dr0034", "dr0043"), default="dr0034",
+                    help="check the selected data RX protection and landing")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--record", type=Path, help="also write the slot record here")
     mode.add_argument("--check-record", type=Path,
@@ -250,8 +256,16 @@ def main(argv=None):
         # Pad.eR (7 um) is absent from the pinned decks. Measure only exits
         # of the PAD net: unrelated rails can also cross the dfpad boundary.
         marker = db.Region(cell.begin_shapes_rec(ly.layer(41, 0)))
-        pad_net = l2n.probe_net(r["M3"], db.DPoint(23, 71))
+        split_landing = cn == "aib_io_rx" and args.data_rx == "dr0043"
+        probe = db.DPoint(12.0, 55.0) if split_landing else db.DPoint(23, 71)
+        pad_net = l2n.probe_net(r["M3"], probe)
         check(f"{cn}: M3 landing has a PAD conductor", pad_net is not None)
+        if split_landing:
+            north = l2n.probe_net(r["M3"], db.DPoint(20.0, 86.5))
+            top = l2n.probe_net(r["TM2"], db.DPoint(23, 71))
+            check(f"{cn}: both M3 shelves reach the bond opening",
+                  all(n is not None for n in (north, pad_net, top))
+                  and north.cluster_id == pad_net.cluster_id == top.cluster_id)
         if pad_net is not None:
             for key in ("M1", "M2", "M3", "M4", "M5", "TM1", "TM2"):
                 metal = l2n.shapes_of_net(pad_net, r[key], True)
@@ -302,7 +316,8 @@ def main(argv=None):
                   and len(vdd) == 1 and len(vss) == 1 and len(mids) == 1,
                   f"{len(divider)} legs")
         esd = [inst for inst in cell.each_inst() if inst.cell.name == "diodevdd_2kv"]
-        check(f"{cn}: two physical diodevdd_2kv instances", len(esd) == 2)
+        expected_diodes = 1 if split_landing else 2
+        check(f"{cn}: {expected_diodes} physical diodevdd_2kv instances", len(esd) == expected_diodes)
         anodes = set()
         for inst in esd:
             clusters = {}
@@ -319,8 +334,13 @@ def main(argv=None):
                   and labels.get(clusters["VDD"]) == {"VDDIO"}
                   and labels.get(clusters["VSS"]) == {"VSS"})
             anodes.add(clusters.get("PAD"))
-        esd_res = [poly.bbox() for poly in res.each() if poly.bbox().height() == 2000]
-        check(f"{cn}: diode anodes land on opposite sides of Resd", len(esd_res) == 1
+        if split_landing:
+            # M1 at Mp2's centre drain stripe, independent of the LVS device recognizer.
+            anodes.add(cluster_at(l2n, r, 22.42, 36.7))
+        res_width = 1000 if split_landing else 2000
+        esd_res = [poly.bbox() for poly in res.each() if poly.bbox().height() == res_width
+                   and (not split_landing or poly.bbox().width() == 3000)]
+        check(f"{cn}: protection junctions land on opposite sides of Resd", len(esd_res) == 1
               and anodes == {cluster_at(l2n, r, x, esd_res[0].center().y * ly.dbu)
                              for x in (esd_res[0].left * ly.dbu - 0.28,
                                        esd_res[0].right * ly.dbu + 0.28)})

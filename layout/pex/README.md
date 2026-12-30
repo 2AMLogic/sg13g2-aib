@@ -14,7 +14,14 @@ and replaces 64.08 fF of deck plate capacitance with a 24.27 fF 3-D field result
 The 45-corner **estimate** is 128.4–156.4 fF. T-24 remains unmet, with a worst estimated
 margin of −56.4 fF. The data TX fleet readings of 217.5–224.1 fF are supplementary.
 [Correction and replay](records/20261229T091612Z/README.md) ·
-[DR-0043, operator disposition pending](../../spec/decisions/0043-data-rx-pin-load.md)
+[DR-0043, option A and integration disposition](../../spec/decisions/0043-data-rx-pin-load.md)
+
+## DR-0043 data RX candidate
+
+The supply-coupled pin model gives 94.182–109.092 fF across 135 cases. It exceeds
+100 fF in 61 cases: 45 at PAD = VDDIO and 16 at VDDIO/2. The unit and column match their schematic
+references, and the column meets the 336-marker bond-spacing ceiling.
+[Pin evidence](records/20261230T122800Z/README.md) · [Other electrical evidence, TopMetal1-only field model](records/20261230T075017Z/README.md) · [Physical record](records/20261230T023046Z/README.md#layout-and-circuit-identity)
 
 ## Substrate reference of the T-24 benches
 

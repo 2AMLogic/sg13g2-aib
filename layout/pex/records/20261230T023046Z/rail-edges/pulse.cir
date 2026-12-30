@@ -1,0 +1,64 @@
+* Candidate full extracted data RX with internal PADI probe
+.include rx_pulse.spice
+* Each complete quiet data slot uses the rail network of the drawn candidate.
+* Scaling every resistor by N equals N quiet two-port networks in series.
+* The two clock slots are deliberately ideal conductors in this feed sensitivity.
+.param nleft=10 nright=11
+.subckt quiet_vddio vddio_left vddio_right params: pitches=1
+R0 vddio dp_vdd {pitches*6.20603738}
+R1 vddio vddio_left {pitches*0.06174501}
+R2 vddio vddio_right {pitches*3.00214451}
+R3 dp_vdd vddio_left {pitches*0.51427276}
+R4 dp_vdd vddio_right {pitches*11.43674961}
+R5 vddio_left vddio_right {pitches*0.04935131}
+.ends quiet_vddio
+Xfeed_vl vddio vl quiet_vddio pitches={nleft}
+Xfeed_vr vddio vr quiet_vddio pitches={nright}
+Xfeed_ml vddio ml quiet_vddio pitches={nleft}
+Xfeed_mr vddio mr quiet_vddio pitches={nright}
+.subckt quiet_vss vss_left vss_right params: pitches=1
+R0 vss mn_src {pitches*163.87740724}
+R1 vss mn_bulk {pitches*19.86491546}
+R2 vss vss_left {pitches*0.0608932}
+R3 vss vss_right {pitches*1.73166798}
+R4 mn_src mn_bulk {pitches*0.87573194}
+R5 mn_src vss_left {pitches*7.66988635}
+R6 mn_src vss_right {pitches*23.56558698}
+R7 mn_bulk vss_left {pitches*0.92972429}
+R8 mn_bulk vss_right {pitches*2.85653557}
+R9 vss_left vss_right {pitches*0.04959101}
+.ends quiet_vss
+Xfeed_gl 0 gl quiet_vss pitches={nleft}
+Xfeed_gr 0 gr quiet_vss pitches={nright}
+Xfeed_nl 0 nl quiet_vss pitches={nleft}
+Xfeed_nr 0 nr quiet_vss pitches={nright}
+Vvsubs vsubs 0 0
+Vddio vddio 0 dc 1.2
+Vmeas_padi padi_m meter_vss dc 0
+Xstress dout pad_t local_vdd local_vss padi_f vl vr gl gr aib_io_rx
+Xmeter dout_m pad_ti meter_vdd meter_vss padi_m ml mr nl nr aib_io_rx
+Ipos 0 pad_t dc 0 pulse 0 0.5 1n 200p 400p 1p 80n
+Ineg pad_t 0 dc 0 pulse 0 0.5 51n 200p 400p 1p 80n
+Ipos2 0 pad_ti dc 0 pulse 0 0.5 1n 200p 400p 1p 80n
+Ineg2 pad_ti 0 dc 0 pulse 0 0.5 51n 200p 400p 1p 80n
+* --- model-check DUTs (separate nodes; inert during the tran steps) ---
+Vmc1 pad_mc1 0 dc 0
+Xmodel_97 pad_mc1 0 0 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.8658P
++ AD=0.5148P PS=5.42U PD=2.78U
+Xmodel_100 0 0 pad_mc1 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_103 pad_mc1 0 0 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_106 0 0 pad_mc1 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_109 pad_mc1 0 0 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_112 0 0 pad_mc1 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_115 pad_mc1 0 0 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.5148P PS=2.78U PD=2.78U
+Xmodel_118 0 0 pad_mc1 0 sg13_lv_nmos L=0.13U W=2.34U AS=0.5148P
++ AD=0.8658P PS=2.78U PD=5.42U
+Vmc2 pad_mc2 0 dc 0
+Xmc2 vddio_mc2 pad_mc2 0 diodevdd_2kv
+Vmc2r vddio_mc2 0 dc 1.2

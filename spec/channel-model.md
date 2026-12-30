@@ -104,3 +104,10 @@ value.
   as such; the 5 mm stretch is not a requirement.
 - Test-configuration results use [`test-configuration.md`](test-configuration.md)'s
   loads, not this model, and are labelled TC.
+
+
+The DR-0043 candidate connects the extracted, bias-dependent receiver directly to each
+data far end with `cfar=0`. Clocks retain the declared 100 fF fixture. No channel
+result is claimed for the supply-coupled receiver: PVT and R/C coverage awaits a
+fleet replay. The original PVT and R/C campaign used an isolated landing.
+[Corrected channel replay](../layout/pex/records/20261230T075017Z/README.md#channel) · [Original campaign](../layout/pex/records/20261230T023046Z/README.md#1-gbs-ch-3mm-rc)

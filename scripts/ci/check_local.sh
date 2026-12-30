@@ -170,6 +170,8 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I sim/channel-model/test_channel_model.py
   run "Self-test the item 7 pex benches (pin lists, one .include, row split)" \
     python3 -I layout/pex/test_pex_benches.py
+  run "Self-test the DR-0043 RX field composition and replay" \
+    python3 -I layout/pex/t24/test_compose_rx.py
 
   # The maximum-deck regression's verdicts, on synthetic reports and the committed record:
   # the pass case, one increased count, a missing rule category, mismatched provenance and
