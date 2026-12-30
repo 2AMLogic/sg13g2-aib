@@ -8,6 +8,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-29
+
+- **PR #689**: signoff: cite the pin campaign under 7.analog; T-24 fails post-layout (#551)
+- **PR #691**: sim/mc/t16-diag: T-16 screen reached the fleet; three shards measure the sigma's source
+- **PR #690**: Measure the corrected data RX pin load against T-24
+- **Issue #551** (closed): T-24 PEX leg: the extracted pin capacitance depends on the bench's substrate reference, not only on the pin (recorded failing at 101.4–116.2 fF)
+
 ### 2026-12-28
 
 - **PR #685**: layout/pex: the shipped stream's column campaign lands; T-15 column skew passes extracted at 45 corners (Part of #591)
@@ -605,10 +612,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #98**: docs: record stimulus-side bisect of the channel-eye abort (lane-A intrinsic, numerical, not an overshoot)
 - **PR #96**: docs: record cell-level aib_pad_esd bisect of the channel-eye abort
 - **PR #95**: docs: record four-lane channel-eye abort bisect results
-
-### 2026-10-30
-
-- **PR #72**: chore(sim): remove stale pad-ESD bisect probe
-- **Issue #67** (closed): Remove bisect_esd.py: stale #60 probe silently emits mislabelled netlists
-- **Issue #60** (closed): aib_pad_esd: XDn2 dantenna on the inner pad node aborts the channel transient (Timestep too small)
 
