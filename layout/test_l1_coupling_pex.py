@@ -82,9 +82,10 @@ class CheckRecordTests(unittest.TestCase):
 
     def test_the_committed_record_passes(self):
         self.assertIsNone(self.check())
-        self.assertEqual(subprocess.run(
+        result = subprocess.run(
             [sys.executable, "-I", str(CHECKER), "--check-record", str(COUPLING)],
-            capture_output=True, text=True).returncode, 0)
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_committed_record_measures_what_the_readme_states(self):
         record = self.committed

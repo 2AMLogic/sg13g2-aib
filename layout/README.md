@@ -773,11 +773,11 @@ contradictory stdout rule counts, fewer than the pinned 272 categories, or a per
 that is not the total). The record must also match the pinned deck hash, KLayout version,
 top, run mode, shipped stream hash and the PDK release in `sim/pdk.json`. The ceilings are
 the verified counts, all 0: lower them when a defect is
-fixed, never raise one to pass. The PDK-free `--check-record` runs in CI
-(`scripts/ci/check_local.sh`) against the committed record, and `test_check_max_drc.py`
-drives every refusal on fixtures: the committed record passes, one marker added to M2.d
-fails naming the rule and its ceiling, and so do a missing `LU.a` category, each pinned
-field changed and each incomplete-run shape. Both pre-fix baselines fail the same check on
+fixed, never raise one to pass. In CI, `scripts/ci/check_local.sh` runs
+`test_check_max_drc.py`, which invokes the PDK-free `--check-record` on the committed
+record and shipped stream. The suite also exercises refusal cases on fixtures. One marker
+added to M2.d fails with the rule and its ceiling. A missing `LU.a` category, a change to
+any pinned field or an incomplete run also fails. Both pre-fix baselines fail the same check on
 their own streams with `M1.c1 has 7466 markers, ceiling 0`. The two pre-fix baseline records in
 the earlier directory are preserved. The new replays include complete rule coverage. Pad.d1R is outside this
 regression: `check_pad_drc.py` gates it at 336.
