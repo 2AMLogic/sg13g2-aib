@@ -54,12 +54,15 @@ def compose(directory, access, field):
         raise ValueError("unexpected landing contributions to the extracted PAD capacitance")
     if ("vddio_return" in field) != (rail_ff > 0):
         raise ValueError("landing coupling and VDDIO return geometry must be recorded together")
+    # Landing-to-VDDIO crossover already extracted into the raw circuit; count it once.
+    crossover_ff = field.get("landing_crossover_ff", 0)
+    if not 0 <= crossover_ff <= rail_ff:
+        raise ValueError("unexpected landing crossover already present in the extraction")
     substrate_ff = raw_ff - deck_ff + total_ff - rail_ff
     cards = f"CPAD PAD vsubs {substrate_ff:.10g}f"
     if rail_ff:
-        # The analysed TM1 return has no adjacent-layer overlap with PAD.
-        # Retain explicit deck crossovers from the rest of the unit.
-        cards += f"\nClanding_vddio PAD VDDIO {rail_ff:.10g}f"
+        # Retain the explicit deck crossovers of the unit, less the landing's share above.
+        cards += f"\nClanding_vddio PAD VDDIO {rail_ff - crossover_ff:.10g}f"
     raw = raw.replace(f"CPAD PAD vsubs {cap}", cards)
 
     lines = raw.splitlines()

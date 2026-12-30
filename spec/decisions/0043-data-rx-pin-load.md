@@ -1,9 +1,9 @@
 # DR-0043 — Data receiver pin load and the T-12 termination
 
 **Status** — Option A was selected and implemented as a versioned candidate. The
-supply-coupled model exceeds the 100 fF limit by **5.431 fF** at the binding corner.
+supply-coupled model exceeds the 100 fF limit by **9.092 fF** at the binding corner.
 T-24 remains open. Release requires a decision on the pin load and the physical
-supply feed. [Corrected candidate evidence](../../layout/pex/records/20261230T075017Z/README.md)
+supply feed. [Corrected candidate evidence](../../layout/pex/records/20261230T122800Z/README.md)
 
 **Evidence status.** The candidate's electrical numbers below come from local runs on a
 shared dispatch host. They are supplementary and await a fleet replay; a submission on
@@ -57,12 +57,16 @@ match their independently generated schematic references in strict foundry LVS.
 The assembly meets the released 336-marker bond-spacing ceiling.
 [Physical record](../../layout/pex/records/20261230T023046Z/README.md#layout-and-circuit-identity)
 
-The 500 MHz complete-pin replay includes the adjacent TopMetal1 VDDIO strap and
-its return in the landing field model. Thirty of the 135 PVT and bias readings
-exceed 100 fF, all at full-supply PAD bias. The maximum is **105.431 fF** at FF /
-1.08 V / 125 °C and PAD = VDDIO, a **5.431 fF deficit**. TT / 1.20 V / 27 °C
-measures 91.904, 95.657 and 101.629 fF at PAD biases of zero, half supply and
-full supply. [Corrected pin evidence](../../layout/pex/records/20261230T075017Z/README.md#complete-pin-and-dc-static)
+The landing field model includes all VDDIO metal from Metal1 to TopMetal1.
+Sixty-one of the 135 PVT and bias readings exceed 100 fF: all 45 at full-supply
+PAD bias and 16 at half supply. The maximum is **109.092 fF** at FF / 1.08 V /
+125 °C and PAD = VDDIO, a **9.092 fF deficit**. TT / 1.20 V / 27 °C measures
+95.565, 99.318 and 105.290 fF at PAD biases of zero, half supply and full supply.
+These values are derived from the archived local pin report and confirmed by two
+single-corner probes. [Pin evidence](../../layout/pex/records/20261230T122800Z/README.md)
+
+The pulse and channel results below used the earlier field model, which held only
+the TopMetal1 VDDIO return.
 
 The corrected channel replay connects this receiver directly to each data far
 end. Three of 11 selected channel cases returned complete measurements and

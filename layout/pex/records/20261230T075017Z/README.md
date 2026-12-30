@@ -1,5 +1,7 @@
 # DR-0043 supply-coupled data RX
 
+**Superseded for pin load.** This record models only the TopMetal1 VDDIO return. The [all-VDDIO-metal correction](../20261230T122800Z/README.md) gives 109.092 fF worst case. The numbers and replay below describe commit `0b33b9b95bbe9278be5962c61ab6fdb5267ebf93`; run the replay and its `sha256sum -c` there.
+
 The complete 500 MHz pin reaches **105.43100 fF**, exceeding the 100 fF T-24 limit by **5.43100 fF** at FF, 1.08 V, 125 °C and PAD at VDDIO. Thirty of 135 readings exceed the limit, all at full-supply PAD bias. The [isolated-landing campaign](../20261230T023046Z/README.md) and its [channel retry](../20261230T042035Z/README.md) record the earlier model. The [DR-0043 disposition](../../../../spec/decisions/0043-data-rx-pin-load.md) keeps T-24 open.
 
 ## Evidence status: local runs, supplementary only

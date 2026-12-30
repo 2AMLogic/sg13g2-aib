@@ -11,5 +11,15 @@ The retry crosses nominal resistance and capacitance with the four independent 0
 Replay from the repository root with the simulator environment in the original record.
 
 ```bash
-klt sim layout/pex/records/20261230T042035Z/link.json --backend local-parallel --max-workers 5 --timeout-s 2400 --resume --outdir "$work/retry" --portable-paths --report-out "$work/retry.json.gz" --format json
+source sim/harness/env.sh
+r=layout/pex/records/20261230T042035Z
+work=$(mktemp -d)
+rc=0
+uv run --no-project --with klayout-tools==0.10.0 --with klayout==0.30.14 klt sim "$r/link.json" \
+    --backend batch --wait-for-capacity 600 --max-units-per-job 1 --timeout-s 2400 \
+    -o "$work/retry" --portable-paths --report-out "$work/retry.json.gz" --format json > "$work/stdout.json" || rc=$?
+test "$rc" -eq 0 || test "$rc" -eq 3
+python3 -I sim/harness/check_report_complete.py "$work/retry.json.gz" --request "$r/link.json" --corners 5
 ```
+
+The archived report ran locally with five workers. Its provenance is unchanged.

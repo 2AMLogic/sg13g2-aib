@@ -7,10 +7,15 @@ import sys
 import tempfile
 import unittest
 
+try:
+    import klayout.db as db
+except ImportError:  # the composition tests below need no KLayout
+    db = None
+
 
 STUDY = Path(__file__).resolve().parent
 ORIGINAL = STUDY.parent / "records" / "20261230T023046Z"
-CORRECTED = STUDY.parent / "records" / "20261230T075017Z"
+CORRECTED = STUDY.parent / "records" / "20261230T122800Z"
 
 
 class LandingReplay(unittest.TestCase):
@@ -34,10 +39,11 @@ class LandingReplay(unittest.TestCase):
         coupling, *rest = [line for line in out.stdout.splitlines() if line.startswith("Clanding_vddio ")]
         self.assertFalse(rest)
         self.assertTrue(coupling.startswith("Clanding_vddio PAD VDDIO "))
-        self.assertAlmostEqual(float(coupling.split()[-1][:-1]), field["pad_vddio_ff"], places=7)
+        self.assertAlmostEqual(float(coupling.split()[-1][:-1]),
+                               field["pad_vddio_ff"] - field["landing_crossover_ff"], places=7)
         self.assertAlmostEqual(
             float(shunt.split()[-1][:-1]) + float(coupling.split()[-1][:-1]),
-            52.090137 - field["deck_ff"] + field["field_ff"], places=7,
+            52.090137 - field["deck_ff"] + field["field_ff"] - field["landing_crossover_ff"], places=7,
         )
         (deck_crossover,) = [
             line for line in (ORIGINAL / "raw.spice").read_text().splitlines()
@@ -63,6 +69,21 @@ class LandingReplay(unittest.TestCase):
         out = self.replay(field, CORRECTED / "rx.spice")
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("composed replay differs", out.stderr)
+
+
+@unittest.skipIf(db is None, "klayout is not installed")
+class LandingPartition(unittest.TestCase):
+    def test_only_other_nets_remove_substrate_area(self):
+        sys.path.insert(0, str(STUDY))
+        from landing_partition import exposed_region
+
+        def box(x0, x1):
+            return db.Region(db.Box(x0, 0, x1, 10))
+
+        pad, same_net, other_net = box(0, 100), box(10, 30), box(50, 90)
+        exposed = exposed_region(pad, [same_net + other_net], [same_net])
+        self.assertEqual(exposed.area(), 600)
+        self.assertEqual(exposed_region(pad, [same_net], [same_net]).area(), pad.area())
 
 
 if __name__ == "__main__":
