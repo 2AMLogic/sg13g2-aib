@@ -26,9 +26,8 @@
 #      --top); both on the batch backend with the fleet's mandatory capacity wait -- and
 #      records every leg, its request pin being the committed file's own sha256 and its
 #      request, bench and DUT archived beside the reports;
-#   5. `probe` alone stages: each request narrowed to the one typical corner and the
-#      local backend (the pin legs' `envbackend` variant with no `backend` field), its
-#      bench and DUT beside it, no batch flag on the command line, and each staged
+#   5. `probe` alone stages, one call per leg: each request narrowed to the one typical
+#      corner and the local backend, its bench and DUT beside it, no batch flag on the command line, and each staged
 #      request pinned in the record by the sha256 of the bytes `klt pex` was handed;
 #   6. a pin leg of `probe` and `delta`, and every call of `extract`, hands `klt pex`
 #      the manifest's single-top arguments whole and in order -- the stream
@@ -256,18 +255,12 @@ def value(rest, flag):
     return rest[rest.index(flag) + 1]
 
 
-runs = [(leg, "named") for leg in legs]
-if mode == "probe":
-    # The `envbackend` variant exists to reproduce defect 1; that reproduction is
-    # the pin legs', so a link leg is probed once.
-    runs = [(leg, v) for leg in legs
-            for v in (("named", "envbackend") if leg in pins else ("named",))]
 calls = [json.loads(ln) for ln in open(calls_path) if ln.strip()]
-assert len(calls) == len(runs), f"{len(calls)} klt pex calls for {len(runs)} {legset} runs"
+assert len(calls) == len(legs), f"{len(calls)} klt pex calls for {len(legs)} {legset} legs"
 
-for call, (leg, variant) in zip(calls, runs):
+for call, leg in zip(calls, legs):
     s = spec(leg)
-    tag = leg if mode == "delta" else f"{leg}.{variant}"
+    tag = leg if mode == "delta" else f"{leg}.named"
     a = call["argv"]
     i = a.index("pex")
     layout, request, rest = a[i + 1], a[i + 2], a[i + 3:]
@@ -324,10 +317,7 @@ for call, (leg, variant) in zip(calls, runs):
             p["name"] for p in c["corners"]["process"] if p["name"].endswith("tt")], corners
         assert corners["supply_v"] == {k: [1.2] for k in c["corners"]["supply_v"]}, corners
         assert corners["temperature_c"] == [27], corners
-        if variant == "envbackend":
-            assert "backend" not in got, got
-        else:
-            assert got["backend"] == "local", got
+        assert got["backend"] == "local", got
         assert "batch" not in got, got
         assert got["options"].get("keep_artifacts") is True, got["options"]
         # ... and nothing else differs from the committed request.
@@ -344,15 +334,13 @@ for call, (leg, variant) in zip(calls, runs):
         assert open(f"{rec}/{f}", "rb").read() == open(f"{BENCHES}/{f}", "rb").read(), f
 
 r = json.load(open(f"{rec}/record.json"))
-tags = [leg if mode == "delta" else f"{leg}.{v}" for leg, v in runs]
+tags = [leg if mode == "delta" else f"{leg}.named" for leg in legs]
 assert r["mode"] == mode and r["legs"] == legset, r
 assert r["reports"] == sorted(f"{t}.pex.report.json" for t in tags), r["reports"]
 assert all(os.path.isfile(os.path.join(rec, f)) for f in r["reports"]), r["reports"]
 assert ("link_extraction" in r) == any(leg in multi for leg in legs), sorted(r)
 assert set(r.get("link_extraction", {})) == {leg for leg in legs if leg in multi}, r.get("link_extraction")
-assert set(r["request_modifications"]) == (
-    {"_comment", "named", "envbackend"} if mode == "probe" else {"_comment", "named"}), \
-    r["request_modifications"]
+assert set(r["request_modifications"]) == {"_comment", "named"}, r["request_modifications"]
 if mode == "delta":
     # The record names the flags the campaign ran with, the pin legs' `--resume` included.
     assert r["request_modifications"]["named"]["flags"] == (
@@ -378,7 +366,7 @@ for legset in pins links column all; do
   fi
 done
 
-# --- 5. `probe`: one rewritten, staged request per leg and variant ---------------------
+# --- 5. `probe`: one rewritten, staged request per leg ---------------------
 echo "case 5: probe pins, links, column and all"
 for legset in pins links column all; do
   ctx="probe ${legset}"
@@ -487,10 +475,8 @@ pin_legs_alone() { python3 -I - "${TMP}/calls.jsonl" "${TREE}" "$1" "$2" <<'PY'
 import json, os, sys
 calls_path, tree, mode, legset = sys.argv[1:5]
 ex = json.load(open(f"{tree}/layout/pex/benches/extraction.json"))
-# What reached klt pex: the pin legs of `all` alone, each once per variant, in the
-# runner's order (a leg's variants together).
-want = ([t for t, s in ex["tops"].items() if s["rows"] for _ in range(2 if mode == "probe" else 1)]
-        if legset == "all" else [])
+# What reached klt pex: the pin legs of `all` alone, each once, in the runner's order.
+want = [t for t, s in ex["tops"].items() if s["rows"]] if legset == "all" else []
 calls = [json.loads(ln) for ln in open(calls_path) if ln.strip()] if os.path.isfile(calls_path) else []
 got = []
 for call in calls:

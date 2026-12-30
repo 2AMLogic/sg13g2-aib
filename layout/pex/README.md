@@ -2967,8 +2967,11 @@ The largest value is at `mos_ff/1.320V/125C`.
 
 ## The two defects (both fixed in klt 0.10.0; kept as the record of what blocked the item)
 
-Both are reproduced by `records/20261113T130846Z/` (`run_pex.sh probe`), which runs each leg
-twice for exactly this purpose. The reproduction used klt 0.9.0. The pin, 0.10.0
+Both are reproduced by `records/20261113T130846Z/` (`run_pex.sh probe`). The `probe` of that
+time ran each pin leg twice for exactly this purpose: `named`, with the request's `backend`
+field, and `envbackend`, with the field deleted. `probe` now runs each leg once, `named` only
+(#672), so new records do not re-check the `$KLT_SIM_BACKEND` resolution path. The
+reproduction used klt 0.9.0. The pin, 0.10.0
 (`signoff/KLT_VERSION`), includes [PR 5501](https://github.com/2AMLogic/klayout-tools/pull/5501)
 for defect 1 and [PR 5506](https://github.com/2AMLogic/klayout-tools/pull/5506) for defect 2.
 The same probe under the pin is `records/20261210T210105Z/`: all four legs load and simulate,
@@ -3589,7 +3592,7 @@ source sim/harness/env.sh
 K="uvx --from klayout-tools==$(cat signoff/KLT_VERSION) --with klayout==0.30.14"
 $K python -I layout/pex/column_rail_probe.py --write-plan   # after any stream change: re-measure benches/column_plan.json
 layout/pex/run_pex.sh extract                      # four extractions, local, ~4 s
-layout/pex/run_pex.sh probe                        # the two defects' reproduction, one corner, local
+layout/pex/run_pex.sh probe                        # the pin-leg preflight: one corner, explicit local backend
 layout/pex/run_pex.sh delta                        # the pin-leg campaign: PVT-FULL on the batch fleet, ~15 min
 layout/pex/run_pex.sh probe links                  # both link legs, one corner, local, ~5 min
 layout/pex/run_pex.sh delta links                  # the link-leg campaign: PVT-FULL on the batch fleet
