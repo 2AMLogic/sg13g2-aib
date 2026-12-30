@@ -1,0 +1,13 @@
+# DR-0043 channel retry
+
+The five FS / 1.20 V / 125 °C cases completed on retry. Across both records **208/208 fully measured cases pass every graded limit**. The other 17 cases remain ungraded. T-16 spans 490.087–509.738 ps against 470–530 ps. The worst 0.40 UI eye is ±535.431 mV and the minimum width at ±90 mV is 0.85 UI.
+
+The retry crosses nominal resistance and capacitance with the four independent 0.8×/1.2× settings. Every case has the same corner identifier as a timeout in the original report. Both reports record the same circuit include hashes. The retry changes the worker count to five and permits 2,400 wall seconds per corner. Each measurement expression and electrical limit is identical to the original request.
+
+[Request](link.json) · [Native simulator report](link-report.json.gz) · [Binding margins and the 17 remaining corner IDs](coverage.json) · [Original campaign](../20261230T023046Z/README.md#1-gbs-ch-3mm-rc)
+
+Replay from the repository root with the simulator environment in the original record.
+
+```bash
+klt sim layout/pex/records/20261230T042035Z/link.json --backend local-parallel --max-workers 5 --timeout-s 2400 --resume --outdir "$work/retry" --portable-paths --report-out "$work/retry.json.gz" --format json
+```
