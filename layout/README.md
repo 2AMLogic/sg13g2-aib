@@ -7,8 +7,9 @@ matching).
 The optional DR-0043 data RX is assembled in [aib_io_column_dr0043.gds](aib_io_column_dr0043.gds).
 Generate it with `python layout/gen_io_column.py --data-rx dr0043` in the KLayout Python
 environment. Select the same revision with `check_io_column.py --data-rx dr0043 layout/aib_io_column_dr0043.gds`.
-It retains the standard bond opening and the TX and clock cells. Its supply-feed disposition
-is open. [Physical and electrical evidence](pex/records/20261230T023046Z/README.md)
+It uses the standard bond opening, TX and clock cells. The corrected pin model
+exceeds 100 fF, and the column supply-feed disposition is open.
+[Physical record](pex/records/20261230T023046Z/README.md) · [Corrected electrical evidence](pex/records/20261230T075017Z/README.md)
 
 The four analog cells and the 48-unit column match the PDK runset on the
 promoted layout. A fixed TopMetal2 route joins every TX pad of the column to its

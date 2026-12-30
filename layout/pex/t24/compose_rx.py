@@ -1,21 +1,25 @@
 """Compose the simulated data RX from its verified raw extraction and measured access.
 
 Only the single omitted diode, selected terminal series legs and the landing's
-contribution to CPAD change. The original PDK transistor cards retain their
-extracted diffusion geometry. Output is the four-port netlist for AC and CH.
+contributions to CPAD and PAD–VDDIO coupling change. The PDK transistor cards
+retain the extracted diffusion geometry. Output is the four-port netlist for AC and CH.
 """
 
 import argparse
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 
 
-def compose(directory, access):
+FIELD_CAPACITORS = ("CPAD PAD vsubs", "Clanding_vddio PAD VDDIO")
+REPLAY_TOLERANCE_FF = 0.05
+
+
+def compose(directory, access, field):
     raw_bytes = (directory / "raw.spice").read_bytes()
     raw = raw_bytes.decode()
-    field = json.loads((directory / "field.json").read_text())
     extraction = json.loads((directory / "extraction.json").read_text())
     lvs = json.loads((directory / "lvs-report.json").read_text())
     stream_hash = hashlib.sha256((directory / "rx.gds").read_bytes()).hexdigest()
@@ -42,10 +46,21 @@ def compose(directory, access):
     (padi,) = re.findall(r"^X\S+ PAD__t\d+ (\\\$\d+)__t\d+ VSS__t\d+ rppd l=3U w=1U$", raw, re.M)
     raw = re.sub(re.escape(padi) + r"(?=__|\s)", "PADI", raw)
     (cap,) = re.findall(r"^CPAD PAD vsubs (\S+)$", raw, re.M)
-    corrected = float(cap) * 1e15 - field["deck_ff"] + field["field_ff"]
-    if not 0 < field["field_ff"] < field["deck_ff"] < float(cap) * 1e15:
-        raise ValueError("unexpected landing contribution to the extracted PAD shunt")
-    raw = raw.replace(f"CPAD PAD vsubs {cap}", f"CPAD PAD vsubs {corrected:.10g}f")
+    raw_ff = float(cap) * 1e15
+    deck_ff = field["deck_ff"]
+    total_ff = field["field_ff"]
+    rail_ff = field.get("pad_vddio_ff", 0)
+    if not (0 < total_ff < deck_ff < raw_ff and 0 <= rail_ff < total_ff):
+        raise ValueError("unexpected landing contributions to the extracted PAD capacitance")
+    if ("vddio_return" in field) != (rail_ff > 0):
+        raise ValueError("landing coupling and VDDIO return geometry must be recorded together")
+    substrate_ff = raw_ff - deck_ff + total_ff - rail_ff
+    cards = f"CPAD PAD vsubs {substrate_ff:.10g}f"
+    if rail_ff:
+        # The analysed TM1 return has no adjacent-layer overlap with PAD.
+        # Retain explicit deck crossovers from the rest of the unit.
+        cards += f"\nClanding_vddio PAD VDDIO {rail_ff:.10g}f"
+    raw = raw.replace(f"CPAD PAD vsubs {cap}", cards)
 
     lines = raw.splitlines()
     replaced = set()
@@ -126,11 +141,36 @@ def instrument(circuit):
     return "\n".join(lines) + "\n"
 
 
+def check_replay(circuit, recorded):
+    """Require the netlists to match, allowing numerical noise on the field capacitors."""
+    for fresh, archived in zip(circuit.splitlines(), recorded.splitlines(), strict=True):
+        if fresh == archived:
+            continue
+        name, _, fresh_value = fresh.rpartition(" ")
+        archived_name, _, archived_value = archived.rpartition(" ")
+        if (
+            name == archived_name and name in FIELD_CAPACITORS
+            and fresh_value.endswith("f") and archived_value.endswith("f")
+            and math.isclose(
+                float(fresh_value[:-1]), float(archived_value[:-1]), rel_tol=0, abs_tol=REPLAY_TOLERANCE_FF
+            )
+        ):
+            continue
+        raise ValueError(f"composed replay differs (field tolerance {REPLAY_TOLERANCE_FF} fF): "
+                         f"{fresh!r} vs {archived!r}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("record", type=Path)
     parser.add_argument("access", type=Path)
+    parser.add_argument("--field", required=True, type=Path, help="field result used for composition")
+    parser.add_argument("--check", type=Path, help="verify the composed netlist against this record")
     parser.add_argument("--pulse", action="store_true", help="expose PADI and the discharge branch ammeters")
     args = parser.parse_args()
-    circuit = compose(args.record, json.loads(args.access.read_text()))
-    print(instrument(circuit) if args.pulse else circuit, end="")
+    circuit = compose(args.record, json.loads(args.access.read_text()), json.loads(args.field.read_text()))
+    if args.pulse:
+        circuit = instrument(circuit)
+    if args.check:
+        check_replay(circuit, args.check.read_text())
+    print(circuit, end="")

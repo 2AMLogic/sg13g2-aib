@@ -15,14 +15,12 @@ workflow reads it too. Do not use a dev-build `klt` to generate the record.
 
 ### Data RX redesign under DR-0043
 
-T-24 remains open on the released column. The separately versioned candidate measures
-**98.864 fF maximum** over 45 PVT points and three biases. All 16 T-25 bounds pass at
-the cell's local supply ports. On the drawn rail faces, the modeled negative PAD
-crest reaches 3.020 V at D10 with both ends fed and 3.359 V at D19 with one end fed.
-Both exceed 3 V. The column meets the released 336-marker bond-spacing ceiling. The directly connected 1 Gb/s channel returned complete measurements at 203/225 cases. The first run timed out at 22 cases.
-[Measurement record](../layout/pex/records/20261230T023046Z/README.md) · [DR-0043 disposition](../spec/decisions/0043-data-rx-pin-load.md)
-
-The five FS / 1.20 V / 125 °C cases completed on retry. Across both records **208/208 fully measured cases pass every graded limit**. The other 17 cases remain ungraded. T-16 spans 490.087–509.738 ps against 470–530 ps. The worst 0.40 UI eye is ±535.431 mV and the minimum width at ±90 mV is 0.85 UI. [Five recovered channel cases](../layout/pex/records/20261230T042035Z/README.md)
+T-24 remains open. The versioned candidate's supply-coupled model reaches
+**105.431 fF** at FF, 1.08 V, 125 °C and PAD at VDDIO. It exceeds the 100 fF limit
+in 30 of 135 readings. All 16 local T-25 bounds pass. Through the drawn rail faces
+the negative PAD crest reaches 3.020 V with both bank ends fed and 3.359 V with
+one end fed, against a 3 V limit. Three corrected channel cases passed all graded limits. Eight
+of the 11 selected cases timed out. [Measurement record](../layout/pex/records/20261230T075017Z/README.md) · [DR-0043 disposition](../spec/decisions/0043-data-rx-pin-load.md)
 
 ## Regenerate
 

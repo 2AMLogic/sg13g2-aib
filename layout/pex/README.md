@@ -18,11 +18,10 @@ margin of −56.4 fF. The data TX fleet readings of 217.5–224.1 fF are supplem
 
 ## DR-0043 data RX candidate
 
-The assembled nonlinear pin measures 83.954–98.864 fF across all 135 cases. The new
-GDS matches its schematic and passes all local M3-fed pulse bounds. Both tested remote
-column feeds exceed the negative PAD bound. The final column meets the current 336-marker
-bond-spacing ceiling. The versioned record includes the 1 Gb/s CH campaign and its exact decks.
-[Candidate evidence and replay](records/20261230T023046Z/README.md)
+The supply-coupled pin model measures 90.521–105.431 fF across 135 cases. It exceeds
+100 fF in 30 cases at PAD = VDDIO. The unit and column match their schematic
+references, and the column meets the 336-marker bond-spacing ceiling.
+[Corrected electrical evidence and replay](records/20261230T075017Z/README.md) · [Physical record](records/20261230T023046Z/README.md#layout-and-circuit-identity)
 
 ## Substrate reference of the T-24 benches
 

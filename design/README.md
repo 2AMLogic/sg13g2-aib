@@ -220,7 +220,7 @@ slew sensitivity (#198) is still unmeasured, and the disposition above is unchan
 
 `aib_rx_pad.sch` and its generated `.spice` implement the DR-0043 data-only option.
 The unit connects PADI to the usual `aib_rx_data`. The other pad types in the versioned
-column use `aib_pad_esd`. [Schematic, layout and pulse evidence](../layout/pex/records/20261230T023046Z/README.md)
+column use `aib_pad_esd`. [Schematic and physical record](../layout/pex/records/20261230T023046Z/README.md#layout-and-circuit-identity) · [Corrected electrical evidence](../layout/pex/records/20261230T075017Z/README.md)
 
 ## Regenerate and check
 

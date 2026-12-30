@@ -1,5 +1,7 @@
 # DR-0043 data RX redraw
 
+This record uses an isolated landing. See the [supply-coupled correction](../20261230T075017Z/README.md) for the current electrical disposition.
+
 The 500 MHz pin measurement passes all 135 PVT/bias readings. The worst is **98.86394 fF**, leaving **1.13606 fF** at FF, 1.08 V, 125 °C and PAD = VDDIO. The local rail-port test passes all 16 DR-0031/0034 pulse bounds. Feeding the same circuit through the existing column rails exceeds the PAD bounds. The candidate is available for integration and review. The shipped column still has an open T-24. [Disposition](../../../../spec/decisions/0043-data-rx-pin-load.md)
 
 ## Layout and circuit identity
@@ -122,20 +124,20 @@ cmp "$r/raw.spice" "$work/raw.spice"
 
 export OPENBLAS_NUM_THREADS=1
 uv run --no-project --python 3.12 --with ngsolve==6.2.2608 --with klayout==0.30.14 \
-    python -I "$study/rx_landing.py" "$r/rx.gds" > "$work/field.json"
+    python -I "$study/rx_landing.py" "$r/rx.gds" --isolated > "$work/field.json"
 uv run --no-project --with scipy==1.18.1 --with klayout==0.30.14 python -I "$study/rx_access.py" \
     "$r/rx.gds" --feed metal3 > "$work/access.json"
 cmp "$work/access.json" "$r/access.json"
-python3 -I "$study/compose_rx.py" "$r" "$work/access.json" > "$work/rx.spice"
-python3 -I "$study/compose_rx.py" "$r" "$work/access.json" --pulse > "$work/rx_pulse.spice"
-cmp "$work/rx.spice" "$r/rx.spice"
-cmp "$work/rx_pulse.spice" "$r/rx_pulse.spice"
+python3 -I "$study/compose_rx.py" "$r" "$work/access.json" --field "$work/field.json" \
+    --check "$r/rx.spice" > "$work/rx.spice"
+python3 -I "$study/compose_rx.py" "$r" "$work/access.json" --field "$work/field.json" --pulse \
+    --check "$r/rx_pulse.spice" > "$work/rx_pulse.spice"
 
 uv run --no-project --with scipy==1.18.1 --with klayout==0.30.14 python -I "$study/rx_access.py" \
     "$r/rx.gds" --feed edges > "$work/edges.json"
 cmp "$work/edges.json" "$r/rail-edges/access.json"
-python3 -I "$study/compose_rx.py" "$r" "$work/edges.json" --pulse > "$work/edge-pulse.spice"
-cmp "$work/edge-pulse.spice" "$r/rail-edges/rx_pulse.spice"
+python3 -I "$study/compose_rx.py" "$r" "$work/edges.json" --field "$work/field.json" --pulse \
+    --check "$r/rail-edges/rx_pulse.spice" > "$work/edge-pulse.spice"
 
 for cell in aib_io_rx_clk aib_io_tx aib_io_tx_clk; do
     mkdir -p "$work/$cell"
@@ -151,7 +153,7 @@ python3 -I "$study/compose_link_cells.py" "$work" layout/pex/records/20261229T09
 cmp "$work/drivers.spice" "$r/drivers.spice"
 ```
 
-Each request resolves its bench and device includes relative to its record. Use local storage for simulator scratch. A transient that completes with a measured limit violation returns klt exit 3. The completeness checker verifies every requested measurement.
+The composition checks above compare the fresh field-derived capacitor against the record within 0.05 fF. Each request resolves its bench and device includes relative to its record. Use local storage for simulator scratch. A transient that completes with a measured limit violation returns klt exit 3. The completeness checker verifies every requested measurement.
 
 ```bash
 for pair in pin:45 dc/dc:45 pulse:1 column-feed/pulse:6 rail-edges/pulse:3 link:225; do

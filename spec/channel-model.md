@@ -108,5 +108,7 @@ value.
 
 The DR-0043 candidate connects the extracted, bias-dependent receiver directly to each
 data far end with `cfar=0`. Clocks retain the declared 100 fF fixture. The candidate
-record applies the nominal line and all four independent R/C spread extremes over PVT.
-[1 Gb/s channel record](../layout/pex/records/20261230T023046Z/README.md#1-gbs-ch-3mm-rc)
+replay with the supply-coupled receiver measured three of 11 selected PVT/R/C
+combinations. Eight timed out. The original
+PVT and R/C campaign used an isolated landing.
+[Corrected channel replay](../layout/pex/records/20261230T075017Z/README.md#channel) · [Original campaign](../layout/pex/records/20261230T023046Z/README.md#1-gbs-ch-3mm-rc)

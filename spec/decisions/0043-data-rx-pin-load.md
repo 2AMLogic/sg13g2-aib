@@ -1,9 +1,9 @@
 # DR-0043 — Data receiver pin load and the T-12 termination
 
-**Status** — Option A was selected for implementation. The redesigned data RX meets 100 fF at
-every specified bias and PVT point. The released column still fails T-24. Promotion requires
-an operator decision on the physical supply feed.
-[Candidate layout and measurements](../../layout/pex/records/20261230T023046Z/README.md)
+**Status** — Option A was selected and implemented as a versioned candidate. The
+supply-coupled model exceeds the 100 fF limit by **5.431 fF** at the binding corner.
+T-24 remains open. Release requires a decision on the pin load and the physical
+supply feed. [Corrected candidate evidence](../../layout/pex/records/20261230T075017Z/README.md)
 
 ## Decision history
 
@@ -47,35 +47,40 @@ A redesign targeting 100 fF therefore needs savings outside the landing.
 ## Implemented option A and disposition
 
 The new four-pin `aib_io_rx` retains the primary PDK diode and uses a rail-tied PMOS
-secondary behind a higher isolation resistance. The edge shelves, local return buses and
-M3 rail pickups are drawn. The unit and 48-slot assembly both match their independently
-generated schematic references in strict foundry LVS. The worst data pin is **98.86394 fF**
-at FF / 1.08 V / 125 °C and PAD = VDDIO, **1.13606 fF** inside the limit. Every one of
-the 135 cases measures the assembled nonlinear pin at 500 MHz. [Pin evidence](../../layout/pex/records/20261230T023046Z/README.md#complete-pin-at-500-mhz)
+secondary behind a higher isolation resistance. The unit and 48-slot assembly
+match their independently generated schematic references in strict foundry LVS.
+The assembly meets the released 336-marker bond-spacing ceiling.
+[Physical record](../../layout/pex/records/20261230T023046Z/README.md#layout-and-circuit-identity)
 
-**203/225 channel cases returned all 98 requested measurements** and 203/203 passed every graded limit. The initial run timed out at 22 cases. Coverage by process is TT 45/45, SS 45/45, FF 45/45, SF 45/45, FS 23/45. For the measured cases, T-16 spans **490.087–509.738 ps** against 470–530 ps. The lower margin is 20.087 ps at SS / 1.08 V / 125 °C / R×0.8, C×1.2 (`t16_df_cf_long`). The upper margin is 20.262 ps at SS / 1.08 V / 27 °C / R×1.2, C×1.2 (`t16_dr_cr_short`). The minimum 0.40 UI eye is **±535.431 mV** at SS / 1.08 V / 125 °C / R×1.2, C×1.2, 445.431 mV beyond the ±90 mV limit. The narrowest certified eye at ±90 mV is 0.85 UI at SS / 1.08 V / 125 °C / R×0.8, C×1.2. [Channel record and remaining corners](../../layout/pex/records/20261230T023046Z/README.md#1-gbs-ch-3mm-rc)
+The 500 MHz complete-pin replay includes the adjacent TopMetal1 VDDIO strap and
+its return in the landing field model. Thirty of the 135 PVT and bias readings
+exceed 100 fF, all at full-supply PAD bias. The maximum is **105.431 fF** at FF /
+1.08 V / 125 °C and PAD = VDDIO, a **5.431 fF deficit**. TT / 1.20 V / 27 °C
+measures 91.904, 95.657 and 101.629 fF at PAD biases of zero, half supply and
+full supply. [Corrected pin evidence](../../layout/pex/records/20261230T075017Z/README.md#complete-pin-and-dc-static)
 
-The five FS / 1.20 V / 125 °C cases completed on retry. Across both records **208/208 fully measured cases pass every graded limit**. The other 17 cases remain ungraded. T-16 spans 490.087–509.738 ps against 470–530 ps. The worst 0.40 UI eye is ±535.431 mV and the minimum width at ±90 mV is 0.85 UI. [Five recovered channel cases](../../layout/pex/records/20261230T042035Z/README.md)
+The corrected channel replay connects this receiver directly to each data far
+end. Three of 11 selected channel cases returned complete measurements and
+passed every graded limit. The other eight timed out. Full-PVT coverage for the
+corrected load remains open. The 208 complete cases from the first two campaigns
+used the isolated landing. [Corrected channel replay](../../layout/pex/records/20261230T075017Z/README.md#channel) · [Isolated-landing campaign](../../layout/pex/records/20261230T023046Z/README.md#1-gbs-ch-3mm-rc)
 
 At the local M3 power ports, all 16 pulse checks pass. The negative PAD crest has the
-smallest voltage margin, **17.597 mV**. Adding 35 mΩ per rail passes and 40 mΩ fails on
+smallest voltage margin, **17.640 mV**. Adding 35 mΩ per rail passes and 40 mΩ fails on
 that crest. In the lumped sensitivity, feeding the local M3 ports through the DR-0038
-rail resistance gives **7.052 V / 3.120 V** for two end feeds and **7.423 V / 3.492 V**
+rail resistance gives **7.051 V / 3.119 V** for two end feeds and **7.422 V / 3.492 V**
 for one end feed. Both exceed the 7 V positive and 3 V negative bounds.
 
 A separate sheet-network test feeds the two abutting rail faces of the stressed
 unit through the drawn quiet data cells, with idealised clock slots. Even this feed
 reaches **3.020 V** at D10 with both bank ends driven and **3.359 V** at D19 with
-one end driven. The column supply feed is unspecified under DR-0038.
-[Distributed feed test](../../layout/pex/records/20261230T023046Z/README.md#distributed-feed-at-the-actual-abutting-rail-faces) · [DR-0038 column feed assumptions](0038-t15-item6-coverage-disposition.md)
+one end driven. At D19 the powered positive PAD also reaches 7.310 V.
+The column supply feed is unspecified under DR-0038.
+[Corrected pulse results](../../layout/pex/records/20261230T075017Z/README.md#protection) · [DR-0038 column feed assumptions](0038-t15-item6-coverage-disposition.md)
 
-The final assembly meets the released 336-marker bond-spacing ceiling. The local pulse
-test and both end-feed tests use the final cell's geometry-derived electrical network.
-[Physical checks and currents](../../layout/pex/records/20261230T023046Z/README.md#layout-and-circuit-identity)
-
-**Operator decision requested on #687.** Choose the power-delivery boundary for a
-released column, including the allowable feed and return impedance at the most remote
-data RX. A distributed low-resistance feed or a
-further pad/current-path redraw must be checked on its implemented geometry with the
-existing limits. The reviewed design is available as a versioned column. T-24 stays
-open in signoff pending a qualified release. [Issue and decision history](https://github.com/2AMLogic/sg13g2-aib/issues/687)
+**Operator decision requested on #687.** Choose a further receiver redraw under
+the existing 100 fF budget or issue a separate ruling on the 200 fF fallback and
+the corresponding T-12 termination. A release also needs a supply-feed boundary
+with allowable feed and return impedance at the most remote data RX. Qualify the
+implemented current path and complete channel PVT/R/C coverage for the chosen
+design. T-24 stays open. [Issue and decision history](https://github.com/2AMLogic/sg13g2-aib/issues/687)

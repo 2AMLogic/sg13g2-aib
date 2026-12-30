@@ -54,6 +54,8 @@ SLOT_WIRES = sorted([f"D{i}" for i in range(N_DATA)] + [f"SP{i}" for i in range(
 
 def metal_clusters(ly, cell):
     """Extract the cell's interconnect from Metal1 through TopMetal2."""
+    import klayout.db as db
+
     stack = (("M1", 8), ("V1", 19), ("M2", 10), ("V2", 29), ("M3", 30),
              ("V3", 49), ("M4", 50), ("V4", 66), ("M5", 67),
              ("TV1", 125), ("TM1", 126), ("TV2", 133), ("TM2", 134))
@@ -75,6 +77,8 @@ def cluster_at(l2n, r, x, y):
 
 def label_clusters(ly, cell, l2n, r):
     """{cluster id: set of label strings} for the Metal2/Metal3 label purposes, whatever net they name."""
+    import klayout.db as db
+
     out = {}
     for layer, key in (((10, 25), "M2"), ((30, 25), "M3")):
         idx = ly.find_layer(*layer)
