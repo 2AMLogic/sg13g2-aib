@@ -204,6 +204,10 @@ CANDIDATE_GLOBS = ("gen_*.py", "check_*.py", "test_*.py", "test_*.sh")
 # table stays for coverage that lives in a specific non-freshness suite, like
 # the T-19 bench below.
 COVERED = {
+    "layout/check_max_drc.py": (
+        "layout/test_check_max_drc.py",
+        "runs --check-record on the committed maximum-deck record against the shipped stream",
+    ),
     "sim/harness/check_report_complete.py": (
         "sim/harness/test_check_report_complete.py",
         "checks committed DC and ESD reports and distinguishes measured failures from incomplete analyses",
