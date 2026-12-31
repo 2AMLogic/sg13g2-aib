@@ -8,6 +8,29 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-31
+
+- **PR #592**: docs(pex): localize the T-01 failure to the extracted receiver
+- **PR #705**: Share the L1 and L2 setup in the clock-path runner
+- **PR #704**: ci: share first-seen evidence paths between pin and closure checks
+- **PR #702**: Use gen_common.seed for T-16 lane edits with one or two anchors
+- **PR #703**: sim: share the one-sided sigma bound through gen_common (#696)
+- **Issue #577** (closed): T-01 fails post-layout at mos_ss/1.08 V/-40 C with both link ends extracted
+- **Issue #692** (closed): Share the L1 and L2 setup in the clock-path runner
+- **Issue #694** (closed): Share first-seen evidence paths between pin and netlist closure checks
+- **Issue #698** (closed): Use gen_common.seed for T-16 lane edits with one or two anchors
+- **Issue #696** (closed): Share the one-sided sigma bound between the per-corner grader and the T-16 screen summary
+
+### 2026-12-30
+
+- **PR #700**: layout/pex: retire the pin probe's duplicate environment-backend run
+- **PR #701**: Print archived DR-0040 pin and link tables on demand
+- **PR #699**: ci: run the maximum-deck and L1 record checks through their self-tests
+- **PR #695**: feat: redraw the data RX pad for the 100 fF pin budget
+- **Issue #672** (closed): Retire the PEX pin probe's duplicate environment-backend run
+- **Issue #674** (closed): Print archived DR-0040 pin and link tables on demand
+- **Issue #671** (closed): Run the maximum-deck and L1 layout record checks once per evidence job
+
 ### 2026-12-29
 
 - **PR #689**: signoff: cite the pin campaign under 7.analog; T-24 fails post-layout (#551)
@@ -605,11 +628,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **Issue #105** (closed): T-05 after DR-0016: rewrite the RTL to the two-signal shift with both spares at one end, and state the 22-cell span in the clock-tree record
 - **PR #32**: spec: propose two-signal shift with both spares at one end (T-05, DR-0016)
 - **PR #101**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-31
-
-- **PR #100**: docs: record grounded-gate NMOS scratch probe that clears the channel-eye abort
-- **PR #98**: docs: record stimulus-side bisect of the channel-eye abort (lane-A intrinsic, numerical, not an overshoot)
-- **PR #96**: docs: record cell-level aib_pad_esd bisect of the channel-eye abort
-- **PR #95**: docs: record four-lane channel-eye abort bisect results
 

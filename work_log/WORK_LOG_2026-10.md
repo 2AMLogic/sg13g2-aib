@@ -2,6 +2,13 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-31
+
+- **PR #100**: docs: record grounded-gate NMOS scratch probe that clears the channel-eye abort
+- **PR #98**: docs: record stimulus-side bisect of the channel-eye abort (lane-A intrinsic, numerical, not an overshoot)
+- **PR #96**: docs: record cell-level aib_pad_esd bisect of the channel-eye abort
+- **PR #95**: docs: record four-lane channel-eye abort bisect results
+
 ### 2026-10-30
 
 - **PR #72**: chore(sim): remove stale pad-ESD bisect probe
