@@ -41,34 +41,29 @@ case "${kind}" in
       "${t04_bound}" "${t02_bound}")"
     ;;
   l1)
-    req="request_l1.json"
-    post_label="clock-path-l1"
-    extra_args+=(--record-suffix "-l1")
-    units="$(packed TC_UNITS_PER_JOB)"
     claim="TC (L1 on-die RC loopback model: chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load, nominal and independent +-20 % kr_l1/kc_l1; never a CH claim); stimulus is an ideal 50 % complementary 500 MHz clock"
     load_assumptions="Declared L1 on-die RC model (spec/test-configuration.md, DR-0009): 3 mm CH-3MM-RC ladder with route inductance removed (l_mm=0), cfar=0 so the physical aib_pad_esd and aib_rx_clk cells load each far end, swept at nominal (1.0, 1.0) and all four independent +-20 % (kr_l1, kc_l1) box corners. The physical TopMetal2 route is not yet drawn or extracted (#182); on silicon T-17 in L1 is observed indirectly through shmoo asymmetry rather than directly probed at the TX pad."
-    head_fields="$(python3 -I -c 'import json,sys; print(json.dumps({"family": sys.argv[1], "claim_scope": sys.argv[2]}))' \
-      "${kind}" "${claim}")"
-    tail_fields="$(python3 -I -c 'import json,sys; print(json.dumps({"load_assumptions": sys.argv[1], "t04_bound": sys.argv[2], "t02_bound": sys.argv[3]}))' \
-      "${load_assumptions}" "${t04_bound}" "${t02_bound}")"
     ;;
   l2)
-    req="request_l2.json"
-    post_label="clock-path-l2"
-    extra_args+=(--record-suffix "-l2")
-    units="$(packed TC_UNITS_PER_JOB)"
     claim="TC (L2 wire-bond loopback, declared package assumptions: two 2 nH bond wires per loop and 0.5 pF per pin; never a CH claim); stimulus is an ideal 50 % complementary 500 MHz clock"
     load_assumptions="Declared L2 wire-bond package assumptions (spec/test-configuration.md, DR-0009, placeholders until shuttle packaging is known): 0.5 pF pad + package + board stub per pin at TX and RX ends and two 2 nH bond wires in series (4 nH loop) on both clock legs and the data lane; sg13g2_bondpad carries no electrical content in PDK v0.3.0. Reported separately from CH and L1 per spec/test-configuration.md."
-    head_fields="$(python3 -I -c 'import json,sys; print(json.dumps({"family": sys.argv[1], "claim_scope": sys.argv[2]}))' \
-      "${kind}" "${claim}")"
-    tail_fields="$(python3 -I -c 'import json,sys; print(json.dumps({"load_assumptions": sys.argv[1], "t04_bound": sys.argv[2], "t02_bound": sys.argv[3]}))' \
-      "${load_assumptions}" "${t04_bound}" "${t02_bound}")"
     ;;
   *)
     echo "run_clock_path.sh: unknown kind '${kind}' (expected ch, l1, or l2)" >&2
     exit 2
     ;;
 esac
+
+if [[ "${kind}" != ch ]]; then
+  req="request_${kind}.json"
+  post_label="clock-path-${kind}"
+  extra_args+=(--record-suffix "-${kind}")
+  units="$(packed TC_UNITS_PER_JOB)"
+  head_fields="$(python3 -I -c 'import json,sys; print(json.dumps({"family": sys.argv[1], "claim_scope": sys.argv[2]}))' \
+    "${kind}" "${claim}")"
+  tail_fields="$(python3 -I -c 'import json,sys; print(json.dumps({"load_assumptions": sys.argv[1], "t04_bound": sys.argv[2], "t02_bound": sys.argv[3]}))' \
+    "${load_assumptions}" "${t04_bound}" "${t02_bound}")"
+fi
 
 exec "${HERE}/../harness/batch_record.sh" \
   --self run_clock_path.sh \
