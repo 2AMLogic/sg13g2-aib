@@ -7,7 +7,7 @@
 * (see layout/lvs/README.md). Built from the item 1 netlists, whose text is
 * inlined verbatim below:
 *   design/aib_pad_esd.spice sha256:415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f
-*   design/aib_tx_data.spice sha256:667c53139825da4804873cab2f2038c4576063c466dfb9ce16c1a9a527bbf545
+*   design/aib_tx_data.spice sha256:4d8a30f7b8946880c0c6b32eba47805e59fda3b006cd17b4ffaedd508a40c6e8
 *   design/aib_rx_data.spice sha256:b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9
 *   design/aib_rx_inv.spice sha256:8cd42264f8014ff28951be5fb52e9ed94fadb94b89fc99aba5291e6d6b8b90fe
 * cell aib_io_tx
@@ -44,19 +44,20 @@ XResd PAD PADI VSS rppd w=2u l=1u m=1 b=0
 XDp2 VDDIO PADI VSS diodevdd_2kv m=1
 XMn2 PADI VSS VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 .ends
+** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
 ** sch_path: design/aib_tx_data.sch
 .subckt aib_tx_data DIN OE PUN PD PAD VDDIO VSS
 *.PININFO DIN:I OE:I PUN:I PD:I PAD:B VDDIO:B VSS:B
 XMi1p OEB OE VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
 XMi1n OEB OE VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1
-XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1
+XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
+XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
 XMnd1n GP DIN NA VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMnd2n NA OE VSS VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
-XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1
-XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1
-XMnr1n GN DIN VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
-XMnr2n GN OEB VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
+XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
+XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
+XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
+XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
 XMp DP GP VDDIO VDDIO sg13_lv_pmos w=54u l=0.13u ng=54 m=1
 XMn DN GN VSS VSS sg13_lv_nmos w=22u l=0.13u ng=22 m=1
 XMpu PUX PUN VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1

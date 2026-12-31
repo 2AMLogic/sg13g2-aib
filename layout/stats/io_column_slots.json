@@ -7,7 +7,7 @@
   "stream": {
     "path": "layout/aib_io_column.gds",
     "scope": "repo",
-    "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51"
+    "content_hash": "sha256:0d9b0cd1d82d5d5e86d38c3ee44e27ec6e727d64c3286af2f015bbbdfa00da79"
   },
   "tool": {
     "script": "layout/check_io_column.py",
