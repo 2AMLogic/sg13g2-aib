@@ -130,15 +130,16 @@ def level_pwl(edges, tr_ps, end_ps, init=0):
     return pts
 
 
-def seed(text: str, old: str, new: str, what: str) -> str:
-    """`text` with `old` replaced by `new`, which must match exactly once: a seeded defect.
+def seed(text: str, old: str, new: str, what: str, *, expected: int = 1) -> str:
+    """`text` with `old` replaced by `new`, which must match exactly `expected` times (once by
+    default, as for a seeded defect); every match is replaced.
 
     The anchor spans the line it changes (or the part of it the defect is in), so a source
     edit that moves it fails loudly here instead of silently producing a control with no
-    defect, two defects, or a defect in the wrong place."""
+    defect, the wrong number of defects, or a defect in the wrong place."""
     n = text.count(old)
-    if n != 1:
-        raise SystemExit(f"{what}: anchor {old!r} matched {n} times in its source, expected 1")
+    if n != expected:
+        raise SystemExit(f"{what}: anchor {old!r} matched {n} times in its source, expected {expected}")
     return text.replace(old, new)
 
 

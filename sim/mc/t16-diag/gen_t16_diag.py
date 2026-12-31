@@ -62,13 +62,6 @@ def _cards(path: Path) -> list:
     return [l for l in path.read_text().splitlines() if l.strip() and not l.startswith("*")]
 
 
-def _swap(text: str, old: str, new: str, n: int, what: str) -> str:
-    """`text` with `old` replaced by `new` exactly `n` times, else a loud failure."""
-    if text.count(old) != n:
-        raise SystemExit(f"{what}: anchor {old!r} matched {text.count(old)} times in its source, expected {n}")
-    return text.replace(old, new)
-
-
 LANE_TEXT = "\n".join(_cards(MC / "edge_lane.inc")) + "\n"
 WHAT = "sim/mc/edge_lane.inc"
 
@@ -77,30 +70,30 @@ def lane_variants() -> dict:
     """variant -> (lane text, one-line statement of the change)."""
     out = {}
     out["v0"] = (LANE_TEXT, "the bench as it is (edge_lane.inc)")
-    out["v1"] = (_swap(LANE_TEXT, "Xrxi  rxi dout vrx 0 aib_rx_inv", "Xrxi  rxi dout vrx 0 aib_rx_data", 1, WHAT),
+    out["v1"] = (gen_common.seed(LANE_TEXT, "Xrxi  rxi dout vrx 0 aib_rx_inv", "Xrxi  rxi dout vrx 0 aib_rx_data", WHAT),
                  "clock pair on aib_rx_data, the data lane's receiver")
-    out["v2"] = (_swap(LANE_TEXT, "Xrx   rxi dout vrx 0 aib_rx_data", "Xrx   rxi dout vrx 0 aib_rx_inv", 1, WHAT),
+    out["v2"] = (gen_common.seed(LANE_TEXT, "Xrx   rxi dout vrx 0 aib_rx_data", "Xrx   rxi dout vrx 0 aib_rx_inv", WHAT),
                  "data lane on aib_rx_inv, the clock pair's receiver")
-    v3 = _swap(_swap(LANE_TEXT, "Xrx   rxi dout vrx 0 aib_rx_data\n", "", 1, WHAT),
-               "Xrxi  rxi dout vrx 0 aib_rx_inv\n", "", 1, WHAT)
-    out["v3"] = (_swap(v3, "Cdout dout 0 5f\n", "Cdout dout 0 5f\nRdout dout 0 1G\n", 2, WHAT),
+    v3 = gen_common.seed(gen_common.seed(LANE_TEXT, "Xrx   rxi dout vrx 0 aib_rx_data\n", "", WHAT),
+                                         "Xrxi  rxi dout vrx 0 aib_rx_inv\n", "", WHAT)
+    out["v3"] = (gen_common.seed(v3, "Cdout dout 0 5f\n", "Cdout dout 0 5f\nRdout dout 0 1G\n", WHAT, expected=2),
                  "no receiver on any lane: the RX pad carries its ESD cell only (the idle "
                  "DOUT node is closed to ground through 1 Gohm so it is not floating)")
-    v4 = _swap(_swap(LANE_TEXT, "Xrx   rxi dout vrx 0 aib_rx_data", "Xrx   rxp dout vrx 0 aib_rx_data", 1, WHAT),
-               "Xrxi  rxi dout vrx 0 aib_rx_inv", "Xrxi  rxp dout vrx 0 aib_rx_inv", 1, WHAT)
-    out["v4"] = (_swap(v4, "Xesdr rxp rxi vrx 0 aib_pad_esd\n", "", 2, WHAT),
+    v4 = gen_common.seed(gen_common.seed(LANE_TEXT, "Xrx   rxi dout vrx 0 aib_rx_data", "Xrx   rxp dout vrx 0 aib_rx_data", WHAT),
+                                         "Xrxi  rxi dout vrx 0 aib_rx_inv", "Xrxi  rxp dout vrx 0 aib_rx_inv", WHAT)
+    out["v4"] = (gen_common.seed(v4, "Xesdr rxp rxi vrx 0 aib_pad_esd\n", "", WHAT, expected=2),
                  "no RX-side ESD cell: each receiver sits on the pad node directly")
-    out["v5"] = (_swap(LANE_TEXT, "Xesdt txp txi vtx 0 aib_pad_esd\n", "", 2, WHAT), "no TX-side ESD cell")
-    out["v6"] = (_swap(LANE_TEXT, "Xlnk  txp rxp 0 link", "Vlnk  txp rxp 0", 2, WHAT),
+    out["v5"] = (gen_common.seed(LANE_TEXT, "Xesdt txp txi vtx 0 aib_pad_esd\n", "", WHAT, expected=2), "no TX-side ESD cell")
+    out["v6"] = (gen_common.seed(LANE_TEXT, "Xlnk  txp rxp 0 link", "Vlnk  txp rxp 0", WHAT, expected=2),
                  "no channel: TX pad wired to RX pad")
     return out
 
 
 def rename(txt: str, v: str) -> str:
-    txt = _swap(txt, ".subckt lane ", f".subckt lane_{v} ", 1, "rename")
-    txt = _swap(txt, ".subckt lane_clk ", f".subckt lane_clk_{v} ", 1, "rename")
-    txt = _swap(txt, ".ends lane\n", f".ends lane_{v}\n", 1, "rename")
-    return _swap(txt, ".ends lane_clk\n", f".ends lane_clk_{v}\n", 1, "rename")
+    txt = gen_common.seed(txt, ".subckt lane ", f".subckt lane_{v} ", "rename")
+    txt = gen_common.seed(txt, ".subckt lane_clk ", f".subckt lane_clk_{v} ", "rename")
+    txt = gen_common.seed(txt, ".ends lane\n", f".ends lane_{v}\n", "rename")
+    return gen_common.seed(txt, ".ends lane_clk\n", f".ends lane_clk_{v}\n", "rename")
 
 
 def cell_copy(name: str, suffix: str, mm_off: tuple = (), resize: dict | None = None) -> str:
@@ -185,7 +178,7 @@ def lane_bodies(variants: dict) -> tuple:
             n = t.count(f" {cell}\n")          # once per lane that instantiates the cell
             if not n:
                 raise SystemExit(f"{v}/{cell}: no lane in {WHAT} instantiates the cell")
-            t = _swap(t, f" {cell}\n", f" {cell}_{v}\n", n, f"{v}/{cell}")
+            t = gen_common.seed(t, f" {cell}\n", f" {cell}_{v}\n", f"{v}/{cell}", expected=n)
             cells.append(cell_copy(cell, v, spec.get("mm_off", ()), spec.get("resize")))
         texts[v] = t
     return texts, "\n".join(cells)

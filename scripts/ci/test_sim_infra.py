@@ -449,6 +449,15 @@ class WriteOrCheckHelperTests(unittest.TestCase):
     def test_seed_substitutes_an_anchor_that_matches_exactly_once(self):
         self.assertEqual(self.gc.seed("a b c", "b", "B", "what"), "a B c")
 
+    def test_seed_substitutes_every_match_of_an_anchor_with_the_expected_count(self):
+        self.assertEqual(self.gc.seed("a b b", "b", "B", "what", expected=2), "a B B")
+
+    def test_seed_refuses_one_match_where_two_are_expected(self):
+        with self.assertRaises(SystemExit) as cm:
+            self.gc.seed("a b c", "b", "B", "what", expected=2)
+        self.assertIn("matched 1 times", str(cm.exception))
+        self.assertIn("expected 2", str(cm.exception))
+
     def test_seed_refuses_an_anchor_that_does_not_match_once(self):
         for text, anchor, n in (("a b c", "zz", 0), ("a b b", "b", 2)):
             with self.assertRaises(SystemExit) as cm:
