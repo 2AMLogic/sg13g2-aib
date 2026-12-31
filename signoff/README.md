@@ -2,13 +2,19 @@
 
 `block-manifest.json` declares the block (`sg13g2-aib`, `mixed-signal`) and the
 evidence it cites. `block-manifest.signoff.json` is the committed verdict of
-record. The pinned grader credits 16 of 22 T1 rows. Both partitions meet items
+record for the pre-resize TX (stream `f9d84ab6…`). The pinned grader credited
+16 of 22 T1 rows. Both partitions meet items
 1–4 and 9–11. Digital meets items 5 and 7, and digital item 6 is inapplicable.
 Analog item 5 has partial coverage and item 6 fails its statistical checks; analog
 item 7 fails on extracted T-24 (`layout/pex/records/20261228T045443Z/`).
 Both item 8
 aggregates fail on T-09 in L2 and on T-13, T-14 and T-16. Grade from
 the repository root so evidence paths resolve.
+
+The resized TX has verified physical records, six passing schematic DC screens
+and new T-13/T-14 yield grades. The remaining item 5 channel and clock sweeps
+and item 7 delta campaigns require batch execution before refreshing the
+characterization report, attestations and final verdict. [MC](../sim/mc/README.md) · [PEX](../layout/pex/README.md)
 
 The grader version is pinned in one place, `signoff/KLT_VERSION`; the CI
 workflow reads it too. Do not use a dev-build `klt` to generate the record.
@@ -53,14 +59,14 @@ and DR-0034 pads returned `not_detected` for the 500 fF control at `rxi` behind
 `XResd`. Each passed its pooled nominal gate. The [DR-0031 evidence review](../spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md#evidence-review-2026-12-12--promoted-pad-channel-clock-and-skew)
 links the reports and the subsequent per-corner runs.
 
-T-15 passes the MOS-only pair gate. Typical-mean process and four-lane
+The pre-resize TX passed the T-15 MOS-only pair gate. Typical-mean process and four-lane
 mismatch runs add partial coverage (DR-0038). The T-15 campaign with
 poly-resistor mismatch beside the MOS passes at all 45 corners and does not
 resolve a resistor term (`sim/mc/records/20261224T014451Z-t15-rmm/`, #524).
 The T-16 campaign with the same sections misses at the same two corners as its
 MOS-only one (`sim/mc/records/20261224T060329Z-t16-rmm/`).
 Diode mismatch (#524: the pinned PDK has no per-instance model), the rail feed and lateral
-coupling of the extracted column (#541; its 45-corner campaign passes on the shipped stream,
+coupling of the extracted column (#541; its 45-corner campaign passes on the pre-resize stream,
 `layout/pex/records/20261228T134223Z/`) and process sigma off typical mean (#558) remain open. The three statistical questions behind the last gap,
 off-typical sigma, the |`_norm`|·`a` MOS sampling scale and the frozen pmos `muew`, are
 stated in [DR-0039](../spec/decisions/0039-t15-item6-statistical-questions-routed-to-operator.md)
@@ -79,13 +85,14 @@ T-16 campaign with poly-resistor mismatch beside the MOS
 within ±30 ps and misses at the same two corners, by 2.61 ps and 1.54 ps on
 the bound (1.55 ps and 0.55 ps on the point estimates): the resistor term is
 below the resolution of 1,000 draws per corner and does not change the grade. See
-[the per-corner results](../sim/mc/per_corner.md), DR-0035 and DR-0037. T-13 and T-14 cite
-the 2026-12-10 current-pad records (`sim/mc/records/20261210T000625Z-t13/`, `-t14/`, unloaded TX
-pair, TX on PAD; #447). Both fail the pooled gate as measured (lower bounds 5.97 and 5.30 against 7);
-per corner, T-13's 7σ window holds at 45 of 45 corners and T-14's misses at 3 (11 at a one-sided
-95 % bound on σ). The November 12 records on the superseded pad stay committed, uncited. DR-0019
-leaves the skew closure rule provisional. T-13 and T-14 keep `6.analog` at `unmet` /
-`check_failed`. T-19 passes on the DR-0042 cell (`sim/mc/records/20261228T041846Z-t19/`,
+[the per-corner results](../sim/mc/per_corner.md), DR-0035 and DR-0037. T-13 and T-14 cite the December 31 resize records.
+On unloaded schematic pads the pooled 95 % lower bounds are 8.48σ and 7.96σ.
+Each 2 pF control detects all 900 degraded draws. T-13 rejects pooled normality.
+T-14 misses two point-estimate corner windows and ten bounded corner windows.
+The item 6 pins are the SHA-256 digests of the `samples.json` files supplied to
+`klt yield`. T-15 and T-16 still have declared gaps. The 1.08 V T-16 screen on
+the adopted geometry has a worst bounded margin of −2.48 ps (previously −1.80 ps).
+Graded T-16 disposition stays with #609. T-19 passes on the DR-0042 cell (`sim/mc/records/20261228T041846Z-t19/`,
 #591: sigma-to-spec 10.63 against 7, 0 of 900 draws over 150 ps, control detected); the
 adopted receiver's slow asymmetric output edge had widened its capture aperture past 150 ps
 at low-supply ss/sf corners (`sim/mc/records/20261123T094302Z-t19/`, issue #190), and the
@@ -193,7 +200,7 @@ in both supply states with the conducting secondary clamp ([DR-0034](../spec/dec
 proposed; the q314 ruling): peak PADI is 2.338 V powered and 1.138 V unpowered, against
 6.346 V and 5.146 V on the antenna diode (`sim/esd-transient/records/20261203T175539Z/`).
 
-The CH records pass T-09 and T-17 on the DR-0034 pad, re-run on the DR-0042 receiver for the
+The pre-resize CH records passed T-09 and T-17 on the DR-0034 pad, re-run on the DR-0042 receiver for the
 nominal channel (#591: `20261228T022948Z-ch`, `20261228T023238Z`) with T-09 and T-17 unchanged
 to the digit. T-09
 retains TC gaps (#446, #182). T-17 also passes the modeled L1 and L2 sweeps.
@@ -220,7 +227,7 @@ and delay are reported inputs to T-20 and T-13, DR-0023).
 
 | envelope | rows | result |
 |---|---|---|
-| `sim/dc-static/records/20261228T013832Z/report.json.gz` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners on the DR-0042 receiver (#591); T-06, T-07, T-08 and T-28 are bit-identical to the superseded `20261205T073331Z`. The record also supplies partial T-24 evidence. Data RX schematic maxima are 64.57 / 72.60 / 87.54 fF at 0 / half / full VDDIO with the DR-0034 secondary clamp and the pair (62.23 / 69.95 / 86.57 fF before the pair; 41.91 / 46.43 / 55.80 fF before the clamp). Full bias at FF, 1.08 V, 125 °C binds. |
+| `sim/dc-static/records/20261231T193431Z/report.json.gz` | T-06, T-07, T-08, T-11, T-28 | All five cited rows pass at 45/45 corners on the resized TX and DR-0042 receiver. The record also supplies partial T-24 evidence. Data RX schematic maxima are 64.57 / 72.60 / 87.54 fF at 0 / half / full VDDIO with the DR-0034 secondary clamp and the pair (62.23 / 69.95 / 86.57 fF before the pair; 41.91 / 46.43 / 55.80 fF before the clamp). Full bias at FF, 1.08 V, 125 °C binds. |
 | `sim/channel-model/records/20261121T000100Z/report.json` | T-12 | 675/675 corners pass (CH, simulated; netlist vs declared table) |
 | `sim/esd-transient/records/20261224T114521Z/report.json` | T-25 | Passes the 3.5 V isolation bound on the DR-0042 cell. On the positive pulse, data RX peak PADI is 2.338 V powered and 1.138 V unpowered; the secondary clamp carries 23.40 mA. All 16 graded measurements pass. |
 | `sim/channel-eye/records/20261228T022948Z-ch/report.json.gz` | T-15, T-18, T-26 | All three pass at 45 nominal CH corners on the DR-0042 receiver (#591). T-15 and T-18 are bit-identical to the superseded `20261205T112338Z-ch`; T-26 reads 0.699 pJ/bit simulated at its binding corner (0.707 before the pair). |
@@ -382,8 +389,8 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-The item reads `unmet` / `check_failed`: T-24 fails extracted in the pin campaign (below). The
-shipped stream's link campaign passes, `layout/pex/records/20261227T232055Z/`
+The pre-resize record grades the item `unmet` / `check_failed` because T-24 fails
+in the extracted pin campaign. Its link campaign passes, `layout/pex/records/20261227T232055Z/`
 (stream `f9d84ab6…`, #591): `channel_eye.pex.report.json` is cited for T-01, T-09, T-15, T-16,
 T-18 and T-26, and `clock_path.pex.report.json` for T-17. Both ends of each link are extracted in
 one multi-top run, both citations grade `pass` with `input_verified: true` and
@@ -391,7 +398,7 @@ one multi-top run, both citations grade `pass` with `input_verified: true` and
 bit-error test passes at all 45 corners, `t01_bit_errors` = 0 at every one**, `mos_ss/1.080V/-40C`
 included, where the preceding streams read 32. T-17 reads -0.229 % to +0.750 % against +/-3 %.
 5085 `delta[]` rows, 0 fail, 0 error. The numbers and their three qualifications are in
-[`../layout/pex/README.md`](../layout/pex/README.md), "The link campaign on the shipped stream";
+[`../layout/pex/README.md`](../layout/pex/README.md), "The link campaign on the pre-resize stream";
 the first is that the curated deck omits the two pad diodes per unit (`model_mismatch` carries
 `diodevdd_2kv` on the schematic side only), so no T-24 reading is in this campaign and total pad
 capacitance remains open on #687. The pin legs ran on this stream in
@@ -568,7 +575,7 @@ how 13 rows — three of them recorded failures — read `not-yet-measured` here
 while already being cited for item 5 and item 6 (issue #230). The map may still
 carry extra entries the manifest does not cite; the check is one-directional.
 
-**Item 8 reads `unmet` / `check_failed`.** The aggregate records 19 passes,
+**The pre-resize item 8 reads `unmet` / `check_failed`.** That aggregate records 19 passes,
 4 failures and 7 `not-yet-measured` rows. T-02 (RTL, `fv_datapath_n20.json`), T-03 (RTL and the
 layout slot record `layout/stats/io_column_slots.json`: 20 TX and 20 RX data wires in each) and
 T-04 (the netlist structure record `sim/clock-path/clk_pair_structure.json`, which shows
@@ -581,7 +588,7 @@ the stream and netlists they were written from (#660). T-19 passes on the DR-004
 wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
 duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
 and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
-T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap, which is why the report reads it `not-yet-measured`: every current reading passes, the extracted column campaign included (`layout/pex/records/20261228T134223Z/`, PVT-FULL at 45 corners on the shipped stream `f9d84ab6…` with the #609 TopMetal1 straps over the rails: all nine column-spread checks inside 60 ps at every corner, 45.84 ps at the worst, and its 207 readings at `mos_tt/1.200V/27C` the single-corner probe's exactly, `layout/pex/records/20261224T160755Z/`; against 929.39 ps on `bb8237d6…` before the straps). The gap it retains is the rail feed `layout/` does not define and the lateral coupling this deck does not model. T-10 passes on the adopted receiver and T-25 passes
+T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap, which is why the report reads it `not-yet-measured`: every current reading passes, the extracted column campaign included (`layout/pex/records/20261228T134223Z/`, PVT-FULL at 45 corners on the pre-resize stream `f9d84ab6…` with the #609 TopMetal1 straps over the rails: all nine column-spread checks inside 60 ps at every corner, 45.84 ps at the worst, and its 207 readings at `mos_tt/1.200V/27C` the single-corner probe's exactly, `layout/pex/records/20261224T160755Z/`; against 929.39 ps on `bb8237d6…` before the straps). The gap it retains is the rail feed `layout/` does not define and the lateral coupling this deck does not model. T-10 passes on the adopted receiver and T-25 passes
 on the DR-0034 cell.
 
 ## Item 9 attestation

@@ -70,9 +70,11 @@ Sizing set in #130 (details and probe table in `sim/dc-static/README.md`):
 - `aib_tx_data`: `XMp` 54u/54 and `XMn` 22u/22 each drive PAD through a series `rppd`
   (`XRsp`, `XRsn`, `w=10u l=0.5u`, about 18 ohm). The MOS Ron alone spreads 2.1-2.4x over
   PVT-FULL, wider than T-08's 2x window, so no width closes it; the poly leg compresses it.
-- `aib_tx_data` (#142): the predriver NOR pull-up `XMnr1p`/`XMnr2p` is 8u/ng=4 (was 4u/ng=2).
-  The fall edge charged the 22u `XMn` gate through two series PMOS and ran about 41 ps slower
-  than the rise. With the balanced predriver, the earlier pad passed T-16 at 45/45 corners.
+- `aib_tx_data` and its embedded copy in `aib_tx_clk` use the #708 predriver sizing.
+  Each NAND PMOS (`XMnd1p/2p`) is 2.68 µm with one finger. Each NOR PMOS (`XMnr1p/2p`)
+  is 12 µm over six fingers, and each NOR NMOS (`XMnr1n/2n`) is 1.6 µm over two.
+  The original #142 NOR pull-ups were 8 µm over four fingers.
+  [TX mismatch grades](../sim/mc/t14-resize/README.md)
 - `aib_pad_esd`: `XDp1` is the PDK pad diode `diodevdd_2kv` (`sg13g2_esd.lib`, shipped
   `DEV_A=35`; was the 4.5u x 4.5u `dpantenna`), adopted by DR-0031 (issue #196, operator
   ruling q210). `XDp2`, the secondary clamp at PADI, is the same PDK pad diode (was the

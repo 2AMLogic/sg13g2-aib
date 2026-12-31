@@ -10,7 +10,17 @@ table (`sim/pvt_full.py`) rather than restating it; CI checks both that the comm
 requests reproduce (`gen_dc_static.py --check`) and that every committed `sim/` request
 agrees with the table (`scripts/ci/check_corner_bundles.py`).
 
-**Current item 5 record.** `records/20261228T013832Z/` covers all 45 corners on the DR-0042
+**Item 5 with the resized TX (#713).** The nominal batch record completed all 45
+PVT corners. T-06, T-07, T-08, T-11, T-24 and T-28 passed their schematic screens.
+At 1 mA the worst droop was 75.10 mV and VOL was 72.75 mV against 100 mV.
+Driver resistance was 42.86–75.10 Ω pulling up and 44.38–72.75 Ω pulling down
+against 40–80 Ω. TX and RX leakage peaked at 0.842 and 0.172 µA against 1 µA.
+Weak pulls measured 11.57–15.30 kΩ against 10–20 kΩ, and the largest RX crossing
+difference was 0.0033 mV against 60 mV. The data RX pin peaked at 87.54 fF in the
+500 MHz schematic measurement, 12.46 fF inside the 100 fF screen. Physical pin
+capacitance needs the landing and routing. [Binding corners and counts](records/20261231T193431Z/rows.json)
+
+**Previous TX geometry.** `records/20261228T013832Z/` covers all 45 corners on the DR-0042
 cell: the DR-0034 pad (`XDp2` = `diodevdd_2kv`) with the DR-0042 data receiver
 (`design/aib_rx_data.spice` at `b73d51e4`, the #398 supply-referenced stage with the balanced
 PMOS pair from VDDIO that fixes T-01; #591, PR #646). It is the re-run the receiver adoption

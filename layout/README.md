@@ -22,7 +22,7 @@ wire. Curated DRC reports zero violations, and so do the four mandatory
 maximum-deck rules the curated deck omits (M1.c1, pSD.i, M2.d, LU.a; #614);
 336 `Pad.d1R` markers remain (DR-0009). Analog LVS and power delivery
 both grade `met` on the redrawn column. A 20 µm TopMetal1 strap over each rail, joined
-by one via stack per cell (#609), brings the lane skew of the 20-lane column at TT from
+by one via stack per cell (#609), brought the lane skew of the pre-resize 20-lane column at TT from
 929 ps to 28.49 ps at the worst of nine feed and switching cases, inside the 60 ps T-15
 pair limit.
 PEX extraction and the earlier stream's 45-corner measurements are recorded
@@ -30,6 +30,37 @@ separately. [LVS results](lvs/README.md) · [PEX results](pex/README.md)
 
 The digital partition's routed stream (`klt place-and-route` of the synthesized data path) is
 in [`pnr/`](pnr/README.md).
+
+## Resized TX column (#713)
+
+The regenerated column has SHA-256 `0d9b0cd1d82d5d5e86d38c3ee44e27ec6e727d64c3286af2f015bbbdfa00da79`.
+The layout generator compares the total width and terminals against the production netlist
+before drawing any fingers. Each device below has a 0.13 µm channel length.
+
+| Devices | Total width (µm) | Fingers | Drawn width per finger (µm) |
+|---|---:|---:|---:|
+| Mnd1p, Mnd2p | 2.68 | 1 | 2.68 |
+| Mnr1p, Mnr2p | 12 | 6 | 2 |
+| Mnr1n, Mnr2n | 1.6 | 2 | 0.8 |
+
+The PMOS chain starts at x = 5.1 µm. Closing the three gaps between its devices
+to 1 µm keeps the last well tap clear of `Mn`. The structural checks pass on the
+regenerated stream. T-22 measures 55 µm pitch and T-23 measures 5,500 µm² per wire.
+Each reaches its limit. The 24-slot half-column is 1,320 µm long.
+[Bounding boxes](stats/t22-t23.json) · [LVS comparisons](lvs/README.md)
+
+The curated DRC deck reports zero violations. The foundry maximum deck reports zero
+M1.c1, pSD.i, M2.d and LU.a markers. Its 336 remaining markers are Pad.d1R.
+The pad-stack tables with a test ring report zero. ERC reports zero findings with
+one connected island per supply. [DRC and pad records](records/20261231T183612Z/) ·
+[Analog ERC](erc/io_cells.erc-report.json)
+
+All 24 fixed L1 lanes measure 16.52 Ω at typical sheet resistance and 0.6000 pF
+including compensation. Minimum and maximum sheet resistance give 11.26 and 21.78 Ω,
+outside the 13.2–19.8 Ω band. The lateral pass measures 283.58–531.63 fF per adjacent
+pair over 23 pairs. The line budget and the lateral coupling are separate quantities.
+[L1 resistance and capacitance](records/20261231T183612Z/l1_route_extraction.json) ·
+[L1 coupling](records/20261231T185103Z/l1_coupling.json)
 
 ## Files
 
@@ -676,6 +707,7 @@ a re-run, never edit an old one. Each is cited under `3.analog` / `3.digital` in
 | `20261224T044801Z` | `drc_analog.json` | the fixed L1 TopMetal2 loopback route on all 24 lanes (#182), stream `b47a2b92…` | clean, 0 curated violations |
 | `20261224T081721Z` | `drc_analog.json` | the 24 L1 compensation capacitors on that route (#182), stream `1695064d…` | clean, 0 curated violations |
 | `20261224T110207Z` | `drc_analog.json` | DR-0042 / #591 balanced PMOS pair in `aib_io_rx`, stream `f9d84ab6…` | clean, 0 curated violations |
+| `20261231T183612Z` | `drc_analog.json` | adopted TX predriver, stream `0d9b0cd1…` (#713) | clean, 0 curated violations |
 | `20261027T063033Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_datapath.gds` (digital; the pre-remap `aib_datapath` top, superseded by #247) | clean, 0 violations |
 | `20261201T014547Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` (digital; the DR-0024 wrapper with the T-05 remap, re-placed-and-routed for #247) | clean, 0 violations |
 | `20261212T011500Z` | `drc_digital.json` | `pnr/.klt/place-and-route/aib_channel_dir.gds` after the `dig_loop` port rename (#181) | clean, 0 violations |
@@ -702,7 +734,7 @@ markers on a scratch copy with a test EdgeSeal (39/0) 30–40 µm outside the
 column. This ring activates Pas.c. The structural check also measures PAD-net
 exit widths, verifies dfpad coverage and tests individual pad connectivity.
 DR-0009 records the remaining spacing, exit-width and packaging limits.
-[Foundry marker counts](records/20261224T110207Z/pad_stack_pdk_drc.json) ·
+[Foundry marker counts](records/20261231T183612Z/pad_stack_pdk_drc.json) ·
 [Shuttle bonding geometry](../spec/decisions/0009-test-configuration-and-loopbacks.md#shuttle-bonding-geometry)
 
 ### Mandatory rules the curated deck omits (#614)
@@ -729,7 +761,7 @@ both full count maps and the pinned category count.
 | Other | 288 (96 Cnt.b1, 192 Slt.c) | 0 | 0 | cleared by the #523 redraw |
 | Total | 11,738 | 11,760 | 336 | |
 
-[Current record](records/20261224T110207Z/maximal_drc.json) ·
+[Current record](records/20261231T183612Z/maximal_drc.json) ·
 [Record on `b5fe8a73…`](records/20261221T211900Z/maximal_drc.json) ·
 [Baseline on the #523 head](records/20261221T211900Z/maximal_drc.before_pr608_head.json) ·
 [Baseline on main](records/20261221T211900Z/maximal_drc.before_main_270dd12.json)
@@ -785,7 +817,7 @@ regression: `check_pad_drc.py` gates it at 336.
 ```bash
 source sim/harness/env.sh                      # PDK_ROOT, pinned by sim/pdk.json
 python3 -I layout/check_max_drc.py -o layout/records/<utc-stamp>/maximal_drc.json
-python3 -I layout/check_max_drc.py --check-record layout/records/20261224T110207Z/maximal_drc.json
+python3 -I layout/check_max_drc.py --check-record layout/records/20261231T183612Z/maximal_drc.json
 python3 -I layout/test_check_max_drc.py
 ```
 
@@ -795,10 +827,10 @@ NWell regions with 72 pairs 1.00 µm apart and none under the 0.62 µm same-net
 limit, unchanged on `b5fe8a73…` (the second `Mp` tie extends that well toward its gate
 landing and moves no pair) and on `c98eb155…` (the straps draw no well). On `f9d84ab6…`
 the DR-0042 pair's 44 wells bring the census to 378 regions; the 72 pairs at 1.00 µm and
-the count under 0.62 µm (none) are unchanged. The LVS-matched column reference ties all 1,838 PMOS bulks and
-all 96 `diodevdd_2kv` wells to VDDIO, so no different-net pair was found among
-device wells. That is a census read against LVS, not a foundry check.
-[NWell census](records/20261224T110207Z/nwell_spacing.json)
+the count under 0.62 µm (none) are unchanged. On the resized stream (`0d9b0cd1…`), the 378 merged
+regions have 72 pairs at 0.80 µm and none below 0.62 µm. This net-blind census leaves
+the 1.80 µm different-net rule open.
+[NWell census](records/20261231T183612Z/nwell_spacing.json)
 
 Replay from the repository root with the PDK pinned in `sim/pdk.json`
 and the KLayout 0.30.12 application:

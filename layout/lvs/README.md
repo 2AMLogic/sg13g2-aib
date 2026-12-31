@@ -3,13 +3,18 @@
 The analog comparisons use the SG13G2 v0.3.0 PDK runset with klt 0.10.9 and
 KLayout 0.30.12. The digital comparison continues to use the curated SG13G2 deck.
 
-## Promoted pad with connected TopMetal2 (2026-12-21, straps 2026-12-24, receiver pair 2026-12-24)
+## Resized TX on the promoted pad (#713)
 
-Each row below reports a strict port match against the committed schematic-derived
-reference on stream `f9d84ab6…` (the DR-0042 balanced PMOS pair in `aib_io_rx`, #591, over the
-24 L1 compensation capacitors, #182, on the fixed route over the #609 straps; the same counts
-held on `1695064d…` and, before the capacitors, on `b47a2b92…` and `b5fe8a73…`, except the two
-rows the pair changes, marked). Device counts are after the runset's parallel-device
+The five strict comparisons below bind stream `0d9b0cd1…` and the regenerated
+schematic references. The clock TX contains two copies of the resized data driver.
+The runset pairs all 899 devices, 431 nets and 77 named ports on the column. Its four
+negative controls each report `mismatch` for the seeded defect (clamp finger,
+missing join, swapped join, or missing capacitor). Run
+`python3 -I layout/lvs/check_runset_reports.py` to verify the reference and stream
+hashes, positive matches and the individual mismatch markers.
+[Column comparison](aib_io_column.runset.report.json) · [Control reports](neg/)
+
+Device counts are after the runset's parallel-device
 combination. Every external port pairs with its own name.
 The straps carry `VDDIO` and `VSS` texts on `126/25` beside the rails' own on `30/25`; the
 runset reads both as the same net, and no pin count moved.
@@ -25,10 +30,10 @@ runset reads both as the same net, and no pin count moved.
 The pair and column use the runset's deep mode. It extracts the poly resistors in
 their unit's orientation before composing mirrored instances. Each pair and the
 column expose their own datatype-25 port names. Column pads follow physical slots
-0–47, and DIN and DOUT each follow slots 0–23 of their respective half. The four
-sources are `sg13_lv_nmos`, `sg13_lv_pmos`, `rppd`, `diodevdd_2kv` and, in the
-column only, `cap_cmim`. The column report pairs all 431 nets. Moving one clamp finger's gate to VDDIO in the negative
-control produces a mismatch and identifies that reference finger.
+0–47, and DIN and DOUT each follow slots 0–23 of their respective half. The runset pairs
+`sg13_lv_nmos`, `sg13_lv_pmos`, `rppd`, `diodevdd_2kv` and, in the column only,
+`cap_cmim`. Moving one clamp finger's gate to VDDIO produces a mismatch and
+identifies that reference finger.
 
 **The L1 pad joins (#182).** The column now carries a fixed TopMetal2 route from TX pad k
 to RX pad k for all 24 slots (`layout/README.md`). A lane is one net with two bond plates,
@@ -51,7 +56,7 @@ both sides, and the port list itself: `PAD`, `PAD$1` … `PAD$23` and no `PAD$24
 Three column negative controls are derived beside the clamp one, two differing from the
 column reference in RX slot 0's pad net only and one in lane 0's capacitor:
 
-| Control | Seeded change | Result on `f9d84ab6…` (the same on `1695064d…`) |
+| Control | Seeded change | Result on `0d9b0cd1…` |
 |---|---|---|
 | `neg/aib_io_column.missing_join.ref.spice` | RX slot 0 on a pad net of its own again, `PAD$24` a port | `mismatch`: `PAD$24` present only on the reference side, `R0ESD_DP1` and `R0ESD_MN1_F0` without a counterpart, `R0ESD_RESD` paired with different terminals |
 | `neg/aib_io_column.swapped_join.ref.spice` | RX slot 0 on lane 1's pad | `mismatch`: `R0ESD_RESD` paired with different terminals; nets `PAD` and `PAD$1` paired with different connectivity |
@@ -67,8 +72,12 @@ compares 17 / 17 devices, 9 / 9 nets and 4 / 4 pins where it compared 15; no net
 44 new PMOS being the pair in each of the 22 data receive slots (D0–D19 and the two spares);
 the clock receive cells draw no pair, and the 431 nets and 77 pins are unchanged. The clamp
 control and the three join and capacitor controls still read `mismatch` with the markers above,
-their reference side carrying the pair too. Every report binds stream `f9d84ab6…` (klt 0.10.9,
+their reference side carrying the pair too. The December 24 reports bound stream `f9d84ab6…` (klt 0.10.9,
 KLayout 0.30.12).
+
+On a fresh #713 replay, all 431 reference nets and 77 port pairs matched.
+The column report differed in 48 anonymous internal layout-net names. All four
+negative controls reproduced their defect signatures.
 
 Full report replay can differ across runs. On the earlier stream
 (`bb8237d6…`), three consecutive
@@ -81,7 +90,8 @@ observed exit 3 twice on this stream. [Review results](https://github.com/2AMLog
 `4.analog` and `11.analog` both grade **met** with the repository's pinned
 klt 0.10.0 grader. Its own LVS producer returned a null source census for
 the native three-terminal diode cards. The 0.10.9 LVS producer independently
-counted all 96 cards in the source and all 96 devices on each runset side.
+reports 72 combined diode devices in the column source and on each runset side.
+The 24 L1 pad joins account for the difference from the 96 physical instances.
 The isolated positive control still matches one diode on three named pins.
 The digital report still matches. [Positive control](pdk_diodevdd_2kv.runset.report.json) ·
 [Column report](aib_io_column.runset.report.json) ·
@@ -254,7 +264,7 @@ digital=(uvx --from "klayout-tools==$(cat signoff/KLT_VERSION)" --with klayout==
 python3 -I layout/lvs/gen_reference.py --check
 source sim/harness/env.sh   # PDK_ROOT for the primitive and digital checks
 cd layout/lvs
-# A fresh output directory preserves the four archived matches.
+# Write replays to scratch and preserve the archived comparisons.
 out=$(mktemp -d)
 for top in pdk_diodevdd_2kv aib_io_rx aib_io_tx aib_io_rx_clk aib_io_tx_clk aib_io_column; do
   "${analog[@]}" klt lvs "$top.request.json" --format json > "$out/$top.json" || exit 1
