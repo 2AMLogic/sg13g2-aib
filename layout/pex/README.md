@@ -6,7 +6,68 @@ accepts only one evidence kind for it — a `klt pex` JSON report — and reject
 citation of any other kind, because a clean DRC or a pre-layout schematic sim says nothing
 about post-layout behaviour.
 
-## T-24 data receiver on the shipped stream
+## Resized TX column (#713)
+
+The four extraction-only reports bind column GDS
+`0d9b0cd1d82d5d5e86d38c3ee44e27ec6e727d64c3286af2f015bbbdfa00da79`.
+The RX, clock RX, TX and clock TX extract 52, 80, 138 and 276 devices on
+9, 10, 17 and 29 nets respectively. Their contact and parasitic models use
+the curated SG13G2 deck. It omits the physical `diodevdd_2kv` instances.
+[Extraction records](records/20261231T184938Z/record.json)
+
+### One-corner probe of the resized TX
+
+`run_pex.sh probe all` ran the schematic and extracted sides at TT, 1.20 V
+and 27 °C with klt 0.10.0. Each extracted cell matches the netlist digest in
+the extraction-only record above. The archive contains the input decks, original
+full-grid requests and the digest of each narrowed request. Temporary staging paths
+in the probe reports refer to that run. The 45-corner links, pins and column
+campaigns are pending. [All six reports and request hashes](records/20261231T202141Z/record.json)
+
+| Leg | Delta readings | Extracted result at TT |
+|---|---:|---|
+| Data TX pin | 14 | T-06/07/08/28 pass. Pull-up and pull-down resistance measure 59.00 and 56.17 Ω against 40–80 Ω. |
+| Data RX pin | 10 | T-07/11 pass. Three T-24 biases exceed the 100 fF CH limit. |
+| Clock TX pins | 12 | Drive levels and output resistances pass on both clock pins. |
+| Channel eye, nominal CH | 98 | T-01/09/15/16/18/26 pass. The best sampling phase has zero bit errors, with nine of 20 phases open across 2,540 sample comparisons. Usable eye height is 0.599 V against 0.090 V. Energy is 0.645 pJ/bit against 1 pJ/bit. |
+| Forwarded clock, nominal CH | 15 | T-17 duty errors are −0.256% and −0.276% against ±3%. |
+| Composed column, nominal CH | 207 | Nine combinations of feed and switching pattern across 20 data lanes. See below. |
+
+At PAD biases of 0, half and full VDDIO, the 100 fF pin screen measures
+127.46 / 128.01 / 127.83 fF on data RX and 219.02 / 219.06 / 221.71 fF
+on data TX. T-24 specifies the receiver pin, and the TX readings are supplementary.
+These six misses are the only failing readings. At 500 MHz the
+bench holds the substrate at AC ground. The curated extraction omits the pad
+diodes and sums the landing plate capacitances. The corrected data RX model
+on the preceding stream is documented below. The clock RX pin still needs a
+capacitance sweep.
+
+The 24-slot column bench connects each TX and RX through the nominal CH model.
+The drawn Metal3 strip and TopMetal1 strap give 0.04856 Ω per slot on each rail.
+The bench supplies the column at one end, at the centre or at both ends. The
+table gives the latest minus earliest RX pad crossing over 20 data lanes,
+the margin to the 60 ps limit, and the local TX rail extrema at D19 during
+the edge. The supply entry points are assumed, and the model omits lateral
+coupling between neighbouring lanes.
+
+| Feed and switching | Schematic skew (ps) | Extracted skew (ps) | Margin (ps) | D19 VDDIO min (V) | D19 VSS max (V) |
+|---|---:|---:|---:|---:|---:|
+| end all rise | 14.905 | 18.118 | 41.882 | 1.1192 | 0.0211 |
+| end all fall | 19.236 | 21.059 | 38.941 | 1.1737 | 0.0765 |
+| end alternate | 20.244 | 21.573 | 38.427 | 1.1512 | 0.0476 |
+| centre all rise | 3.016 | 3.671 | 56.329 | 1.1773 | 0.0052 |
+| centre all fall | 4.443 | 4.624 | 55.376 | 1.1929 | 0.0221 |
+| centre alternate | 7.620 | 7.010 | 52.990 | 1.1871 | 0.0134 |
+| both all rise | 3.577 | 4.305 | 55.695 | 1.1913 | 0.0023 |
+| both all fall | 5.073 | 5.323 | 54.677 | 1.1970 | 0.0085 |
+| both alternate | 8.281 | 7.790 | 52.210 | 1.1947 | 0.0051 |
+
+One-end feed with alternating edges sets the worst spread at 21.573 ps, leaving
+38.427 ps of margin. Across the nine cases the lowest D19 VDDIO is 1.1192 V
+on an all-rise edge and the highest D19 VSS is 0.0765 V on an all-fall edge.
+Both occur with one-end feed. [Column delta report](records/20261231T202141Z/column_skew.named.pex.report.json)
+
+## T-24 data receiver on the pre-resize stream
 
 On `f9d84ab6…` the complete data RX circuit model measures **131.0 / 137.4 / 149.0 fF**
 at TT, 1.20 V, 27 °C and pad biases 0 / VDDIO/2 / VDDIO. It includes both PDK ESD diodes
@@ -129,7 +190,7 @@ on T-24), and these reports are cited here.
 [Current extraction record](records/20261224T110047Z/record.json)
 
 **The link legs on `f9d84ab6…` are `records/20261227T232055Z/`** ("The link campaign on the
-shipped stream" below): the extracted T-01 bit-error test passes at all 45 corners with both ends
+pre-resize stream" below): the extracted T-01 bit-error test passes at all 45 corners with both ends
 extracted, `t01_bit_errors` 0 everywhere, and every other row the two families measure passes with it. Until it landed, five
 submissions of the same campaign had been refused by the fleet: on 2026-12-24 every shard was
 refused (`batch_no_capacity`, then `lost_shard` on the provisioning budget); on 2026-12-25 at
@@ -138,12 +199,11 @@ against a budget held by in-flight and durable holds; and on 2026-12-27 (`origin
 `99ff099`) three runs between 16:27Z and 17:10Z lost shards the same way against a 640 vCPU
 budget oversubscribed at most readings (up to 50 waiting launches holding 1.7 k vCPU of it).
 
-**The pin legs on `f9d84ab6…` are `records/20261228T045443Z/`** ("The pin campaign on the shipped
+**The pin legs on `f9d84ab6…` are `records/20261228T045443Z/`** ("The pin campaign on the pre-resize
 stream" below): T-06, T-07, T-08, T-11 and T-28 pass on the extracted side in all three legs, and T-24 fails
 as recorded, 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX pad against <= 100 fF
-(#551). The column leg's 45-corner campaign is the one still open: it has run twice on this
-stream with its shards paced and both runs were refused by the fleet ("The 45-corner campaign"
-below).
+(#551). The column campaign on that stream completed in
+[`20261228T134223Z`](records/20261228T134223Z/record.json) after earlier capacity refusals.
 None of the refused submissions wrote a record and nothing ran locally. The link and column
 requests carry `batch.max_concurrent_jobs: 6` (`gen_pex_benches.py`, `LINK_MAX_CONCURRENT_JOBS`,
 #680; the column request since #591's 2026-12-28 pass), so each
@@ -197,17 +257,17 @@ as evidence of that stream only.
 | `records/20261224T034051Z` | extraction only, zero delta rows | `c98eb155…` | superseded by `20261224T045053Z` |
 | `records/20261224T045053Z` | extraction only, zero delta rows | `b47a2b92…` | superseded by `20261224T083828Z` |
 | `records/20261224T083828Z` | extraction only, zero delta rows | `1695064d…` | superseded by `20261224T110047Z` |
-| `records/20261224T110047Z` | extraction only, zero delta rows | `f9d84ab6…` | current (the DR-0042 receiver pair, #591, over the L1 route with its capacitors and the #609 straps; data RX 52 devices) |
-| `records/20261227T232055Z` | channel eye, clock path: both ends extracted, T-01 bit-error test passes at 45 of 45 corners | `f9d84ab6…` | current: the shipped stream's link campaign on the DR-0042 receiver (#591), 5085 delta rows, 0 fail, 0 error |
+| `records/20261224T110047Z` | extraction only, zero delta rows | `f9d84ab6…` | pre-resize (the DR-0042 receiver pair, #591, over the L1 route with its capacitors and the #609 straps; data RX 52 devices) |
+| `records/20261227T232055Z` | channel eye, clock path: both ends extracted, T-01 bit-error test passes at 45 of 45 corners | `f9d84ab6…` | pre-resize: link campaign on the DR-0042 receiver (#591), 5085 delta rows, 0 fail, 0 error |
 | `records/20261224T034255Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `c98eb155…` | superseded by `20261224T160755Z`; measured before the L1 route (#182), which draws no rail and no strap |
-| `records/20261224T160755Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `f9d84ab6…` | current, graded under T-15: the shipped stream, its four cells extracted as `20261224T110047Z` has them |
-| `records/20261228T045443Z` | data RX, data TX and clock TX pins: T-06 / T-07 / T-08 / T-11 / T-28 pass extracted in every leg, T-24 fails as recorded | `f9d84ab6…` | current: the shipped stream's pin campaign on the DR-0042 receiver (#591), 1620 delta rows, 270 fail (T-24 only), 0 error |
+| `records/20261224T160755Z` | column skew, one corner, T-15 within 60 ps in all nine cases | `f9d84ab6…` | pre-resize T-15 probe, its four cells extracted as `20261224T110047Z` has them |
+| `records/20261228T045443Z` | data RX, data TX and clock TX pins: T-06 / T-07 / T-08 / T-11 / T-28 pass extracted in every leg, T-24 fails as recorded | `f9d84ab6…` | pre-resize: pin campaign on the DR-0042 receiver (#591), 1620 delta rows, 270 fail (T-24 only), 0 error |
 
 The column-skew records are cited in `measurements/row-evidence.json`: the
 `bb8237d6…` one made the characterization report grade T-15 `fail`, and the
 `c98eb155…` one grades it `pass` at that corner, as does the `f9d84ab6…` one. Both the link and the pin legs have
-since run on the shipped stream `f9d84ab6…` (`records/20261227T232055Z` and
-`records/20261228T045443Z`); the column leg's 45-corner campaign is the one still open. A
+since run on the pre-resize stream `f9d84ab6…` (`records/20261227T232055Z` and
+`records/20261228T045443Z`). Its completed column campaign is `records/20261228T134223Z`. A
 submission of that campaign on `b5fe8a73…` on 2026-12-24 with the substrate tied
 (#551, `run_pex.sh delta`, `--wait-for-capacity 600`) was refused by the fleet:
 88 of 90 shards were submitted but never launched with `batch_no_capacity` (480
@@ -418,10 +478,10 @@ at most 0.00043 mV of a hysteresis that stays below 0.004 mV everywhere.
 ## Results
 
 `layout/pex/delta_tables.py` generates each campaign's tables from its delta record.
-CI compares the shipped stream's inline tables with their records. The four archived
+The inline tables reproduce the pre-resize campaigns on stream `f9d84ab6…`. The four archived
 campaigns each give a command to print their tables.
 
-#### The pin campaign on the shipped stream (`records/20261228T045443Z/`, stream `f9d84ab6…`)
+#### The pin campaign on the pre-resize stream (`records/20261228T045443Z/`, stream `f9d84ab6…`)
 
 <!-- delta-tables:layout/pex/records/20261228T045443Z -->
 Source: `layout/pex/records/20261228T045443Z/` (`aib_io_tx.pex.report.json`, `aib_io_rx.pex.report.json`, `aib_io_tx_clk.pex.report.json`), klt 0.10.0, input `f9d84ab6…`. Derived from the record's `delta[]` by `python3 -I layout/pex/delta_tables.py layout/pex/records/20261228T045443Z`; CI fails when this block differs from what that prints.
@@ -736,7 +796,7 @@ Source: `layout/pex/records/20261228T045443Z/` (`aib_io_tx.pex.report.json`, `ai
 Each cell is `schematic → extracted (delta %)` and **bold** marks a side that misses its own limit. `delta %` is `klt pex`'s `100 (extracted − schematic) / |schematic|`, so it is noise where the schematic value is near zero (leakage at pA levels, the µV hysteresis). The complete rows, limits and per-side statuses are in the reports' `delta[]`; the TX pin's T-24 is supplementary to the receiver pin's.
 <!-- /delta-tables -->
 
-What it measured. The three pin legs on the shipped stream, PVT-FULL at 45 corners each, `run_pex.sh delta pins` on the batch fleet under the pinned klt 0.10.0 (`--backend batch --wait-for-capacity 600 --max-units-per-job 3`, `--resume` on the kept `PEX_WORK` tree): 1620 delta rows, 135 fail, 0 error, every fail a T-24 `t24_cpin_ff` row. **T-06, T-07, T-08, T-11 and T-28 pass on the extracted side in every leg.** The data TX driver's loaded output resistance reads 45.6-77.8 ohm pull-up and 47.9-76.3 ohm pull-down against 40-80 ohm (binding `ss/1.080V/125C`, 2.2 ohm of margin), 3.6-8.0 % above its schematic reading, with the loaded droop and VOL within 0.078 V against 0.1 V; pin leakage at most 0.84 uA against 1 uA (`ff/1.320V/125C`, pad at 0 V), digit for digit the schematic's; the weak pulls within 0.14 % of schematic; the data RX thresholds within 0.003 of VDDIO/2 on both sides with hysteresis at most 0.0036 mV against 60 mV; the clock TX pair reads the data TX's figures digit for digit. The schematic side is the dc-static re-run's (`sim/dc-static/records/20261228T013832Z`) to the digit.
+What it measured. The three pin legs on the shipped stream, PVT-FULL at 45 corners each, `run_pex.sh delta pins` on the batch fleet under the pinned klt 0.10.0 (`--backend batch --wait-for-capacity 600 --max-units-per-job 3`, `--resume` on the kept `PEX_WORK` tree): 1620 delta rows, 270 fail, 0 error, every fail a T-24 `t24_cpin_ff` row. **T-06, T-07, T-08, T-11 and T-28 pass on the extracted side in every leg.** The data TX driver's loaded output resistance reads 45.6-77.8 ohm pull-up and 47.9-76.3 ohm pull-down against 40-80 ohm (binding `ss/1.080V/125C`, 2.2 ohm of margin), 3.6-8.0 % above its schematic reading, with the loaded droop and VOL within 0.078 V against 0.1 V; pin leakage at most 0.84 uA against 1 uA (`ff/1.320V/125C`, pad at 0 V), digit for digit the schematic's; the weak pulls within 0.14 % of schematic; the data RX thresholds within 0.003 of VDDIO/2 on both sides with hysteresis at most 0.0036 mV against 60 mV; the clock TX pair reads the data TX's figures digit for digit. The schematic side is the dc-static re-run's (`sim/dc-static/records/20261228T013832Z`) to the digit.
 
 **T-24 fails on the extracted side as recorded, 270 of 270 rows**, and the record keeps the failing grade. The extracted pin capacitance is 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX pad against <= 100 fF, where the schematic bench reads 102.3-135.4 fF and 59.4-87.5 fF: +46 to +114 % over schematic, the deck's known shape on this stream (the curated deck omits both ESD diodes per unit, so what the extracted side adds over the schematic bench is the pad stack and the L1 route with its capacitors, #609's straps included). On the DR-0040 stream (`records/20261213T160125Z/`) the same rows read 198.0-210.2 fF (TX) and 101.4-116.2 fF (RX); this stream's L1 route and straps are the difference on the TX pad. The row's disposition is unchanged and outside this campaign's scope (#551; the supplementary substrate-referenced readings under "Promoted pad before the TopMetal2 stack" stand; a total T-24 reading needs the diode and its parasitics). Nothing was tuned. All three reports are cited under item 7 (#551): the data RX and data TX citations grade `check_failed` and the clock TX citation grades `met`, so `7.analog` reads `unmet` / `check_failed`. No citation is credited for T-24, and the number carries both limits of "Substrate reference of the T-24 benches" (ESD diodes not extracted; the pad stack's unshielded per-layer sum has no field-solver reference).
 
@@ -805,7 +865,7 @@ instead of 2400 s, the largest timeout under which the fleet still packs three c
 the RX pad pins, where the schematic bench had the receivers' PADI nodes behind the ESD resistor, so
 its two report-only T-04 `pin` levels read the pad.
 
-#### The link campaign on the shipped stream (`records/20261227T232055Z/`, stream `f9d84ab6…`)
+#### The link campaign on the pre-resize stream (`records/20261227T232055Z/`, stream `f9d84ab6…`)
 
 <!-- delta-tables:layout/pex/records/20261227T232055Z -->
 Source: `layout/pex/records/20261227T232055Z/` (`channel_eye.pex.report.json`, `clock_path.pex.report.json`), klt 0.10.0, input `f9d84ab6…`. Derived from the record's `delta[]` by `python3 -I layout/pex/delta_tables.py layout/pex/records/20261227T232055Z`; CI fails when this block differs from what that prints.
@@ -1713,7 +1773,7 @@ these numbers unchanged: `model_mismatch` carries `diodevdd_2kv` on the schemati
 (the deck omits the two ESD diodes per unit), each cell is extracted independently of the
 others, and the deck's substrate net is a DC reference.
 
-#### The column campaign on the shipped stream (`records/20261228T134223Z/`, stream `f9d84ab6…`)
+#### The column campaign on the pre-resize stream (`records/20261228T134223Z/`, stream `f9d84ab6…`)
 
 <!-- delta-tables:layout/pex/records/20261228T134223Z -->
 Source: `layout/pex/records/20261228T134223Z/` (`column_skew.pex.report.json`), klt 0.10.0, input `f9d84ab6…`. Derived from the record's `delta[]` by `python3 -I layout/pex/delta_tables.py layout/pex/records/20261228T134223Z`; CI fails when this block differs from what that prints.
@@ -3061,7 +3121,7 @@ substrate trial failed to converge, so its effect remains open.
 
 DR-0041 records this diagnosis. DR-0042 (#591) made the receiver change, and the 45-corner
 extracted-link campaign on the redrawn stream reads `t01_bit_errors` = 0 at every corner
-("The link campaign on the shipped stream").
+("The link campaign on the pre-resize stream").
 
 ## The two defects (both fixed in klt 0.10.0; kept as the record of what blocked the item)
 
@@ -3422,7 +3482,7 @@ two of its shards were spot-interrupted. On 2026-12-23 all 30 shards were lost b
 corner ran: 17 to the `batch-runner-submit` credential blink (2AMLogic/2am#10176) and 13
 to `batch_no_capacity`. On 2026-12-24 at 02:11Z 28 of 30 were refused `batch_no_capacity`
 and the two that ran were schematic shards whose extracted twins were lost. On
-2026-12-24 at 16:00Z, on the shipped stream `f9d84ab6…`, the four cells extracted and the
+2026-12-24 at 16:00Z, on the pre-resize stream `f9d84ab6…`, the four cells extracted and the
 first schematic shard's launch was refused `batch_no_capacity` until the run was stopped.
 On 2026-12-28 at 05:38Z, unpaced, the extracted side launched 12 of 15 and lost the 13th's
 single 600 s wait. The capacity cause has been one since December 23: durable `request-*`
@@ -3615,8 +3675,8 @@ the schematic DUTs here are generated separately rather than reusing it.
 | `20261224T022845Z` | `probe` | the three pin legs with the substrate tied (#551), one corner (`tt`, 1.200 V, 27 C), local, klt 0.10.0, before the fleet submit: every leg loads and simulates on both sides in both variants, 0 error rows; all 36 schematic values are the archived campaign's at that corner, and the data RX pin reads 124.72 / 125.73 / 126.53 fF extracted against 59.64 / 66.43 / 79.23 fF schematic. Not cited |
 | `20261224T034051Z` | `extract` | the same extraction on stream `c98eb155…` (#609, TopMetal1 straps over the rails): the same device and net counts, each `extraction.netlist_sha256` moved (every unit now carries its piece of strap) |
 | `20261224T034255Z` | `probe` | the column-skew leg, one corner (`mos_tt`, 1.200 V, 27 C), local, klt 0.10.0, on stream `c98eb155…`: nine steps, 207 `delta[]` rows, 0 errors, every `t15_column_*` within ±60 ps on both sides. Superseded by `20261224T160755Z` |
-| `20261224T160755Z` | `probe` | the column-skew leg, one corner (`mos_tt`, 1.200 V, 27 C), local, klt 0.10.0, on the shipped stream `f9d84ab6…`: nine steps, 207 `delta[]` rows, 0 errors, every `t15_column_*` within ±60 ps on both sides, and the four cells' netlists the current extraction record's (`20261224T110047Z`). Cited under T-15 in `measurements/row-evidence.json`; the campaign below reproduces its 207 readings exactly |
-| `20261228T134223Z` | `delta` | the column-skew campaign on the shipped stream `f9d84ab6…`: the composed 24-slot column, PVT-FULL, batch fleet (9th submission; 30 shards, none lost, 58 min), klt 0.10.0, every drawn cell extracted in one multi-top run. 9315 `delta[]` rows, 0 fail, 0 error; all nine T-15 column spreads within ±60 ps at 45 of 45 corners on both sides, 45.84 ps at the worst (`end_alternate`, `mos_ss/1.080V/-40C`). Cited under 7.analog for T-15 and under T-15 in `measurements/row-evidence.json` |
+| `20261224T160755Z` | `probe` | the column-skew leg, one corner (`mos_tt`, 1.200 V, 27 C), local, klt 0.10.0, on the pre-resize stream `f9d84ab6…`: nine steps, 207 `delta[]` rows, 0 errors, every `t15_column_*` within ±60 ps on both sides, and the four cells' netlists the current extraction record's (`20261224T110047Z`). Cited under T-15 in `measurements/row-evidence.json`; the campaign below reproduces its 207 readings exactly |
+| `20261228T134223Z` | `delta` | the column-skew campaign on the pre-resize stream `f9d84ab6…`: the composed 24-slot column, PVT-FULL, batch fleet (9th submission; 30 shards, none lost, 58 min), klt 0.10.0, every drawn cell extracted in one multi-top run. 9315 `delta[]` rows, 0 fail, 0 error; all nine T-15 column spreads within ±60 ps at 45 of 45 corners on both sides, 45.84 ps at the worst (`end_alternate`, `mos_ss/1.080V/-40C`). Cited under 7.analog for T-15 and under T-15 in `measurements/row-evidence.json` |
 
 `20261120T202530Z` re-binds the extraction to the stream the repo ships after the #387
 `Resd` resize. Unlike #248's label rename, the resize does move geometry inside the unit

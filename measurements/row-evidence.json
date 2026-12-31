@@ -172,6 +172,15 @@
         "scope": "CH",
         "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the pre-resize stream, for T-01",
         "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the pre-resize stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-01's `t01_bit_errors` is 0 at 45 of 45 corners on both sides, `mos_ss/1.080V/-40C` included, where the preceding streams read 32 (layout/pex/records/20261213T064802Z, 20261213T161444Z); `t01_open_phases` reads 6 to 14 extracted against 5 to 11 schematic, and `t01_samples_compared` 2540 at every corner. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the pre-resize stream."
+      },
+      {
+        "record": "layout/pex/records/20261231T202141Z/channel_eye.named.pex.report.json",
+        "field": "delta[measurement=t01_bit_errors].extracted_value",
+        "corner": "TT, 1.20 V, 27 °C (one corner)",
+        "scope": "CH",
+        "basis": "minimum bit errors over 20 sampling phases at 1 Gb/s, extracted",
+        "note": "Both link ends are extracted from the resized column. The declared nominal CH model uses the 100 fF far-end load. Full PVT coverage is pending. Nine phases recover all bits.",
+        "supporting_only": true
       }
     ],
     "T-02": [
@@ -624,6 +633,15 @@
         "scope": "CH",
         "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the pre-resize stream, for T-09",
         "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the pre-resize stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-09's `t09_over_*` reads 0.0102 to 0.0174 ratio extracted against 0.25 (binding mos_sf/1.080V/-40C), `t09_under_*` 0.0103 to 0.0196, and no over- or undershoot lasts longer than 0 s. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the pre-resize stream."
+      },
+      {
+        "record": "layout/pex/records/20261231T202141Z/channel_eye.named.pex.report.json",
+        "field": "delta[measurement=t09_under_c].extracted_value",
+        "corner": "TT, 1.20 V, 27 °C (one corner)",
+        "scope": "CH",
+        "basis": "largest extracted pin excursion on nominal CH, fraction of VOS",
+        "note": "Both link ends are extracted from the resized column. The declared nominal CH model uses the 100 fF far-end load. Full PVT coverage is pending. Pin C undershoots by 0.013215 × VOS against a 0.25 × VOS limit. The longest excursions beyond that limit are zero on all four pins.",
+        "supporting_only": true
       }
     ],
     "T-10": [
@@ -903,6 +921,15 @@
         "scope": "CH",
         "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the pre-resize stream, for T-15",
         "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the pre-resize stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-15's four lane-to-lane skews read -15.73 to +15.63 ps extracted against +/-60 ps. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the pre-resize stream."
+      },
+      {
+        "record": "layout/pex/records/20261231T202141Z/column_skew.named.pex.report.json",
+        "field": "delta[measurement=t15_column_end_alternate].extracted_value",
+        "corner": "TT, 1.20 V, 27 °C (one corner)",
+        "scope": "CH",
+        "basis": "largest extracted lane-to-lane spread over nine ideal-feed and switching cases, seconds",
+        "note": "With one-end rail feed and alternating edges, the latest and earliest of 20 RX pad crossings differ by 21.573 ps against 60 ps. The schematic spread is 20.244 ps. D19 sees a minimum VDDIO of 1.1192 V during all-rise and maximum VSS of 0.0765 V during all-fall, both one-end fed. Supply entry and lateral coupling remain open.",
+        "supporting_only": true
       }
     ],
     "T-16": [
@@ -1069,6 +1096,15 @@
         "scope": "CH",
         "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the pre-resize stream, for T-16",
         "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the pre-resize stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-16's eight data-to-clock skews read 491.0 to 506.8 ps extracted against 470 to 530 ps. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the pre-resize stream."
+      },
+      {
+        "record": "layout/pex/records/20261231T202141Z/channel_eye.named.pex.report.json",
+        "field": "delta[measurement=t16_df_cf_long].extracted_value",
+        "corner": "TT, 1.20 V, 27 °C (one corner)",
+        "scope": "CH",
+        "basis": "extracted data-to-clock crossing interval, seconds",
+        "note": "Both link ends are extracted from the resized column. The declared nominal CH model uses the 100 fF far-end load. Full PVT coverage is pending. The eight crossings span 498.762 to 500.387 ps against 470 to 530 ps. The statistical disposition stays with #609.",
+        "supporting_only": true
       }
     ],
     "T-17": [
@@ -1211,6 +1247,15 @@
         "scope": "CH",
         "basis": "simulated post-layout, klt pex failing delta rows of the extracted clock-path link leg on stream f9d84ab6, the pre-resize stream, for T-17",
         "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the pre-resize stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The clock-path leg's 675 delta rows all pass on the extracted side and on the schematic side. T-17's `t17_dcd_c` and `t17_dcd_cb` read -0.229 % to +0.750 % extracted (-0.414 % to +0.309 % schematic) against +/-3 %. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the pre-resize stream."
+      },
+      {
+        "record": "layout/pex/records/20261231T202141Z/clock_path.named.pex.report.json",
+        "field": "delta[measurement=t17_dcd_cb].extracted_value",
+        "corner": "TT, 1.20 V, 27 °C (one corner)",
+        "scope": "CH",
+        "basis": "extracted complementary clock high-time error relative to half a period, fraction",
+        "note": "Both link ends are extracted from the resized column. The declared nominal CH model uses the 100 fF far-end load. Full PVT coverage is pending. Clock and complementary clock read −0.256% and −0.276% against ±3%.",
+        "supporting_only": true
       }
     ],
     "T-18": [
@@ -1273,6 +1318,15 @@
         "scope": "CH",
         "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the pre-resize stream, for T-18",
         "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the pre-resize stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. Across the 45 corners, T-18's `t18_eye_height_ok_v` ranges from 0.5381923 to 0.6594469 V extracted and from 0.5389558 to 0.6599853 V schematic. Both sides have 11 to 12 open windows (`t18_eye_windows_open`). The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the pre-resize stream."
+      },
+      {
+        "record": "layout/pex/records/20261231T202141Z/channel_eye.named.pex.report.json",
+        "field": "delta[measurement=t18_eye_height_ok_v].extracted_value",
+        "corner": "TT, 1.20 V, 27 °C (one corner)",
+        "scope": "CH",
+        "basis": "extracted usable eye height, volts",
+        "note": "Both link ends are extracted from the resized column. The declared nominal CH model uses the 100 fF far-end load. Full PVT coverage is pending. Usable eye height is 0.599 V against 0.090 V. Eleven sampled windows are open.",
+        "supporting_only": true
       }
     ],
     "T-19": [
@@ -1373,6 +1427,24 @@
         "scope": "BOTH",
         "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO, margin to the 100 fF limit, fF",
         "note": "The DR-0042 data RX schematic maxima are 64.57, 72.60 and 87.54 fF at PAD = 0, VDDIO/2 and VDDIO. The full-bias reading at ff/1.080V/125C leaves 12.46 fF against 100 fF. Total pin load also includes the landing and routing. The clock RX requires a separate sweep."
+      },
+      {
+        "record": "layout/pex/records/20261231T202141Z/aib_io_rx.named.pex.report.json",
+        "field": "delta[measurement=cap_5.t24_cpin_ff].extracted_value",
+        "corner": "TT, 1.20 V, 27 °C (one corner)",
+        "scope": "CH",
+        "basis": "raw extracted data RX pin load at half VDDIO, fF",
+        "note": "With substrate at bench VSS, the 500 MHz readings at zero, half and full VDDIO are 127.46, 128.01 and 127.83 fF against the 100 fF CH limit. The curated extraction omits the physical pad diodes and sums the landing plates.",
+        "supporting_only": true
+      },
+      {
+        "record": "layout/pex/records/20261231T202141Z/aib_io_tx.named.pex.report.json",
+        "field": "delta[measurement=cap_10.t24_cpin_ff].extracted_value",
+        "corner": "TT, 1.20 V, 27 °C (one corner)",
+        "scope": "CH",
+        "basis": "supplementary raw extracted data TX pin load at full VDDIO, fF",
+        "note": "Data TX measures 219.02, 219.06 and 221.71 fF at zero, half and full VDDIO with the same deck. T-24 specifies the receiver pin.",
+        "supporting_only": true
       }
     ],
     "T-26": [
@@ -1435,6 +1507,15 @@
         "scope": "CH",
         "basis": "simulated post-layout, klt pex failing delta rows of the extracted channel-eye link leg on stream f9d84ab6, the pre-resize stream, for T-26",
         "note": "Simulated post-layout, PVT-FULL at 45 corners, both link ends extracted from stream f9d84ab6, the pre-resize stream (the DR-0042 balanced PMOS pair in the data receiver, #591, over the L1 route with its capacitors and the #609 straps). `run_pex.sh delta links` on the batch fleet under the pinned klt 0.10.0 (`--wait-for-capacity 600 --max-units-per-job 3`), every one of the 60 shards launched (`unfinished: []`), 38 min wall clock for the two legs. The channel-eye leg's 4410 delta rows all pass on the extracted side and on the schematic side. T-26's `t26_energy_per_bit_simulated_j` reads 0.447 to 0.775 pJ extracted (0.390 to 0.699 pJ schematic): simulated and labelled so. The curated deck omits the two ESD diodes per unit (`model_mismatch` carries `diodevdd_2kv` on the schematic side only) and each cell is extracted independently of the others, so inter-cell routing and the column rails are in none of these parasitics. CH only: the declared channel model at nominal kr = kc = 1 with the 100 fF far-end load; the TC silicon measurement remains a separate spec requirement. layout/pex/README.md, The link campaign on the pre-resize stream."
+      },
+      {
+        "record": "layout/pex/records/20261231T202141Z/channel_eye.named.pex.report.json",
+        "field": "delta[measurement=t26_energy_per_bit_simulated_j].extracted_value",
+        "corner": "TT, 1.20 V, 27 °C (one corner)",
+        "scope": "CH",
+        "basis": "simulated extracted energy per data bit, joules",
+        "note": "Both link ends are extracted from the resized column. The declared nominal CH model uses the 100 fF far-end load. Full PVT coverage is pending. The nominal-corner value is 0.645 pJ/bit against 1 pJ/bit.",
+        "supporting_only": true
       }
     ],
     "T-27": [
