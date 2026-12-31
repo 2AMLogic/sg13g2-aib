@@ -388,7 +388,7 @@
     "klayout_binary": "/usr/bin/klayout",
     "netgen_binary": null,
     "layout_sha256": "80e8ffe35e70dbfa86003f1b940c7ba6322bc9fe63b3fdd35ccf3ba5a0a71e3d",
-    "reference_sha256": "42474215f07536f4565ebe7870ff805b2b07565507c3d2d7bd6b4f5ebc6bb0dd",
+    "reference_sha256": "213c16abf48bb7ca46db987d7a7b75269ed6e620fd15a2eab1a90f51386ca57b",
     "extracted_netlist": null
   },
   "provenance": {
