@@ -387,8 +387,8 @@ shipped stream's link campaign passes, `layout/pex/records/20261227T232055Z/`
 (stream `f9d84ab6…`, #591): `channel_eye.pex.report.json` is cited for T-01, T-09, T-15, T-16,
 T-18 and T-26, and `clock_path.pex.report.json` for T-17. Both ends of each link are extracted in
 one multi-top run, both citations grade `pass` with `input_verified: true` and
-`body_bias: biased`, and `unfinished: []` on both: every one of the 60 shards ran. **T-01 passes
-at all 45 corners, `t01_bit_errors` = 0 on the extracted side at every one**, `mos_ss/1.080V/-40C`
+`body_bias: biased`, and `unfinished: []` on both: every one of the 60 shards ran. **The extracted T-01
+bit-error test passes at all 45 corners, `t01_bit_errors` = 0 at every one**, `mos_ss/1.080V/-40C`
 included, where the preceding streams read 32. T-17 reads -0.229 % to +0.750 % against +/-3 %.
 5085 `delta[]` rows, 0 fail, 0 error. The numbers and their three qualifications are in
 [`../layout/pex/README.md`](../layout/pex/README.md), "The link campaign on the shipped stream";
@@ -435,7 +435,9 @@ where no sampling phase of the DOUT eye is open (32 bit errors; the other 44 cor
 **Loaded T-08 and T-06 each pass 270/270 measurements** (two rails on data TX, CLK and CLKB
 at 45 corners). T-08 spans 45.21–77.45 Ω pull-up and 47.43–75.81 Ω pull-down against 40–80 Ω
 (DR-0040, #552). T-07, T-11, T-28, T-09, T-15, T-16, T-17, T-18 and T-26 also pass.
-The remaining two failing rows are tracked in #551 and #577.
+Those were the two failing rows of that stream. T-24 is still open (#687). The T-01
+failure does not carry to the shipped stream: DR-0041 is its diagnosis (the receiver's
+mirror-node capacitances) and DR-0042 the receiver change that answered it.
 
 The clock-path citation reads `check_failed` without a failing row. Its report's own status is
 `error`: the four report-only T-02 measurements of the family's request, which are not item 7

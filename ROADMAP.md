@@ -101,10 +101,6 @@ is 19.92 ps. The 470-530 ps bound and the corner are unchanged.
 
 ## Later
 
-- **Post-layout T-01** (#577): with both ends of the link extracted, the data
-  receiver closes the DOUT sampling eye at `mos_ss/1.080V/-40C`. Question: which
-  cell's parasitics do it, the receiver's input behind the ESD resistor, its
-  output, or the forwarded clock's timing?
 - **Post-layout T-24** (#687): the 45-corner re-run with the substrate reference
   pinned fails on the extracted side at 270 of 270 data-pad rows
   (`layout/pex/records/20261228T045443Z/`). Total pin capacitance also rests on
