@@ -16,7 +16,7 @@ stream its `provenance.input` names, so neither can see a netlist in the
 record's include closure move underneath it; this check compares each recorded
 closure hash against the committed bytes.
 
-The population is citation-driven, through check_evidence_pins.citations: a
+The population is citation-driven, through check_evidence_pins.cited_files: a
 glob over `sim/` would flag superseded and probe records that are history by
 design, since committed records are append-only. A cited path under `sim/` is a
 sim record; every other citation (the `signoff/attest/` envelopes, the item 6
@@ -53,7 +53,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest_pins  # noqa: E402  (the one manifest pin definition, #283)
-from check_evidence_pins import citations  # noqa: E402  (the one evidence citation walk)
+from check_evidence_pins import cited_files  # noqa: E402  (the one evidence citation walk)
 
 SIM_ROOT = "sim/"
 ALLOWLIST = "scripts/ci/netlist_closure_allowlist.json"
@@ -199,14 +199,9 @@ def check(root: Path) -> list:
         return [f"{manifest_pins.MANIFEST}: file is missing"]
     allow, errs = load_allowlist(root)
     mismatches = {}
-    seen = set()
     evidence = json.loads(manifest.read_text()).get("evidence") or {}
-    for cited in evidence.values():
-        for entry in citations(cited):
-            name = entry.get("file")
-            if not name or name in seen or not name.startswith(SIM_ROOT):
-                continue
-            seen.add(name)
+    for name in cited_files(evidence):
+        if name.startswith(SIM_ROOT):
             errs += check_record(root, name, mismatches)
     for key in sorted(mismatches):
         if key in allow:
