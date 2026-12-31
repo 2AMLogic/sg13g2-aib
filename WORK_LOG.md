@@ -10,6 +10,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-31
 
+- **PR #714**: sim(mc): grade the T-14 predriver resize candidate; recommend adopt (#708)
+- **PR #710**: sim(mc): trace the T-14 miss to the TX cell's two output edges
+- **Issue #708** (closed): T-14: grade the aib_tx_data predriver resize and decide adoption
+- **Issue #706** (closed): T-14: make the pooled SIM-MC gate pass
 - **PR #592**: docs(pex): localize the T-01 failure to the extracted receiver
 - **PR #705**: Share the L1 and L2 setup in the clock-path runner
 - **PR #704**: ci: share first-seen evidence paths between pin and closure checks

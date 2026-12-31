@@ -6,7 +6,7 @@ Direction lives in the hand-written roadmap: [`ROADMAP.md`](ROADMAP.md).
 The body below is a snapshot of GitHub label state as of the last merged docs-maintenance PR — it may lag live labels until the next one merges. `git log -1 -- WORK_PLAN.md` finds the merge that wrote it, and dates the snapshot.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-31T14:01:47Z (snapshot; compare against live labels)_
+_Generated: 2026-12-31T18:01:13Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -28,6 +28,7 @@ _None._
 - **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608 *(held)*
 - **#670**: T-19 SIM-MC coverage for the falling-edge capture path and TC at the RX pins *(held)*
 - **#687**: T-24: redesign the data RX pad network to meet the 100 fF pin-load limit *(held)*
+- **#713**: Integrate the adopted TX predriver resize: design, layout, LVS, PEX and cited evidence together
 
 ## Ready
 
@@ -47,7 +48,6 @@ Issues currently being built (`loom:building`).
 
 - **#177**: RX receiver buffer adds up to 0.103 UI of DDR half-period off-centring after the pin, where T-16 is graded
 - **#661**: Sweep the clock receiver pins' capacitance against the T-24 limit over PVT
-- **#706**: T-14: make the pooled SIM-MC gate pass
 
 ## PRs Awaiting Review
 
@@ -73,11 +73,10 @@ Issues carrying `loom:curated`.
 - **#609**: Receive lane skew 206–929 ps vs 60 ps (AIB Gen1) and T-16 corner misses: split from #608 *(curated)* *(held)*
 - **#661**: Sweep the clock receiver pins' capacitance against the T-24 limit over PVT *(curated)*
 - **#687**: T-24: redesign the data RX pad network to meet the 100 fF pin-load limit *(curated)* *(held)*
-- **#706**: T-14: make the pooled SIM-MC gate pass *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#709**: Check the committed T-03 and T-04 records through their existing CI suites *(hermit)*
 
 ## Epics
 
@@ -89,13 +88,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 5 |
+| Important | 6 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
-| Held, no other bucket | 5 |
+| In Progress (`loom:building`) | 2 |
+| Held, no other bucket | 7 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 9 |
-| Architect / Hermit proposals | 0 |
+| Curated | 8 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
