@@ -1,0 +1,86 @@
+{
+  "record": "mc-t13-resize-candidate",
+  "utc_stamp": "20261231T160019Z",
+  "kind": "simulated, pre-layout",
+  "geometry": "CANDIDATE predriver resize (#708), NOT the shipped design. The shipped cell's record is records/20261210T000625Z-t13/.",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "row": "T-13",
+  "design_commit": "19a43e3ccc17c636db64a59ef952f92f37c145d5",
+  "candidate_devices_w_ng": {
+    "XMnd1p,XMnd2p": "2.68u/1 (shipped 4u/2)",
+    "XMnr1p,XMnr2p": "12u/6 (shipped 8u/4)",
+    "XMnr1n,XMnr2n": "1.6u/2 (shipped 2u/2)"
+  },
+  "klt_version": "client 0.10.0 (uvx throwaway environment), fleet runner 0.10.9; ngspice 47. The December record ran on a 0.10.0 runner with an earlier ngspice-47 build",
+  "claim_scope": "Pre-layout skew of one unloaded TX-pad pair for the edge combination in this bench, on the candidate cell. No layout, extraction or channel load. Not a signoff citation: nothing in signoff/ or measurements/ cites this record.",
+  "skew_definition": "signed difference, limits +-bound, target_sigma 7 each side (DR-0019)",
+  "inputs_sha256": {
+    "aib_tx_data.spice": "4d8a30f7b8946880c0c6b32eba47805e59fda3b006cd17b4ffaedd508a40c6e8",
+    "aib_tx_clk.spice": "262e7683af2a4c83adda7a31e3cc648fa967e1024b95e44a8a7efc1a1d4825c9",
+    "aib_pad_esd.spice": "415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f",
+    "tb_t13.cir": "0a4bdc4dbbc1351331330b446677ec3984919f8894fee119bc8b292a16e90b9c",
+    "tb_t13_ctl.cir": "3d72009e1dd6a04fe73af3e0ba9efe2ebd1cff102646dadf165e43f49e3f2827",
+    "request_t13.json": "b75fa54b3dddbfcb2e488b49178f6e9ff3c84a1aee5beed92daa8724214b7d86",
+    "request_t13_ctl.json": "7bdacabb288949929678e99a40a583249ddad7fa5dee296c0d849191d457414b"
+  },
+  "replay": "python3 -I sim/mc/t14-resize/replay.py t13 <empty dir>; then from <dir>/sim/mc run klt sim on request_t13.json and request_t13_ctl.json",
+  "requests": {
+    "nominal": "request_t13.json",
+    "negative_control": "request_t13_ctl.json"
+  },
+  "reports": {
+    "nominal": "report.json.gz",
+    "negative_control": "report_ctl.json.gz"
+  },
+  "yield_report": "yield.json",
+  "sample_set": "samples.json",
+  "batch_job_ids": {
+    "nominal": [
+      "klt-sim-b20b5ea46b52",
+      "klt-sim-c4927e4b8466",
+      "klt-sim-edc7b8c15b1d"
+    ],
+    "negative_control": [
+      "klt-sim-ff11d18cc7f5",
+      "klt-sim-119f718eb206",
+      "klt-sim-58f0344374a3"
+    ]
+  },
+  "run_note": "Submitted 2026-12-31T16:00Z with --wait-for-capacity 600. The fleet refused or timed out launches (batch_no_capacity); never-booted jobs were cancelled and their shards resubmitted with --resume and --max-concurrent-jobs 1. The listed jobs are the ones that produced the draws.",
+  "monte_carlo": {
+    "vary": "mismatch",
+    "corners": 45,
+    "samples_per_corner": 20,
+    "seed": 4413,
+    "samples": 900,
+    "errored": 0,
+    "negative_control_seed": 4414,
+    "negative_control_samples": 900,
+    "negative_control_errored": 0
+  },
+  "result": {
+    "status": "pass",
+    "unit": "ps",
+    "mean": 0.18428671485555634,
+    "sigma": 4.47468922746657,
+    "min": -16.8489,
+    "max": 11.85038,
+    "limit": 40,
+    "empirical_yield": 1.0,
+    "empirical_yield_ci": {
+      "low": 0.9959096334824296,
+      "high": 1.0
+    },
+    "sigma_to_spec": 8.89798402998522,
+    "sigma_to_spec_ci": {
+      "low": 8.481540521527435,
+      "high": 9.314427538443006
+    },
+    "target_sigma": 7,
+    "gate_met": true,
+    "normality": "rejected",
+    "negative_control": "detected"
+  }
+}

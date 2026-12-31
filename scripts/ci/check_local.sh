@@ -141,6 +141,8 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest
   run "Self-test the T-14 diagnostic cell source and replay coverage" \
     python3 -I sim/mc/t14-diag/test_t14_diag.py
+  run "Check the #708 resize-candidate per-corner tables reproduce from their records" \
+    python3 -I sim/mc/t14-resize/gen_report.py --check
   run "Self-test the T-19 capture-window bench and its aperture post-processor" \
     python3 -I sim/mc/capture_window/test_t19.py
   # The T-19 Monte Carlo runner's record contract, against a stubbed `uvx` answering klt

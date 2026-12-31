@@ -128,6 +128,14 @@ Monte Carlo readings are three fleet requests in that directory, refused for fle
 capacity on 2026-12-24 (`batch_no_capacity`, 2am#9936); the local probes there are
 single-corner nominal readings, not records. The row's status is unchanged.
 
+## T-14 predriver resize candidate (#708)
+
+[t14-resize/](t14-resize/README.md) grades a predriver resize on the T-13 / T-14 benches:
+pooled 95 % lower bounds of 8.48σ and 7.96σ against 7, both controls detected, and T-14
+still missing the per-corner window at 2 of 45 corners. Its records
+(`records/20261231T160019Z-t13-resize/`, `...-t14-resize/`) are **candidate geometry, not
+the shipped design**. The T-13 / T-14 rows above are unchanged: both still fail.
+
 ## Method
 
 `gen_mc.py` writes one nominal and one negative-control `klt sim` request per row, the

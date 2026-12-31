@@ -10,7 +10,7 @@
     {
       "path": "design/aib_tx_clk.spice",
       "scope": "repo",
-      "sha256": "sha256:262e7683af2a4c83adda7a31e3cc648fa967e1024b95e44a8a7efc1a1d4825c9"
+      "sha256": "sha256:35de4d0bc6f1ad109c1477efa0cde485ae7a39f1b90005e92a2a0fd7db55e248"
     },
     {
       "path": "design/aib_rx_clk.spice",
