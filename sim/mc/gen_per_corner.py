@@ -57,12 +57,11 @@ from gen_common import sigma_upper_factor  # noqa: E402
 # 2026-12-05 records, at 200 / 1000 draws per corner with the per-corner 7-sigma window
 # declared to `klt sim`. They supersede `20261205T103200Z-t15` / `-t16`, which stay
 # committed as append-only evidence. T-19 fails and is out of scope; T-13 / T-14 are the
-# 2026-11-12 TX-output records (#136), pre-layout and on the pad cell that predates the
-# XResd change and DR-0031 (4.5 um dpantenna, 2 um XResd, TX driving PADI).
+# 2026-12-31 runs on the adopted predriver resize (#708 record, adopted by #713), pre-layout.
 RECORDS = [
     ("T-10", "receiver threshold", "records/20261228T002336Z-t10"),
-    ("T-13", "TX data-to-data skew (unloaded pair, current pad)", "records/20261210T000625Z-t13"),
-    ("T-14", "TX data-to-clock skew (unloaded pair, current pad)", "records/20261210T000625Z-t14"),
+    ("T-13", "TX data-to-data skew (unloaded pair, current pad)", "records/20261231T160019Z-t13-resize"),
+    ("T-14", "TX data-to-clock skew (unloaded pair, current pad)", "records/20261231T160019Z-t14-resize"),
     ("T-15", "RX data-to-data skew (CH)", "records/20261208T151641Z-t15"),
     ("T-16", "RX data-to-clock skew (CH)", "records/20261208T151641Z-t16"),
 ]
