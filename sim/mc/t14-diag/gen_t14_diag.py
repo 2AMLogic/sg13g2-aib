@@ -72,10 +72,6 @@ MC_VARIANTS = {
 }
 
 
-def cards(path: Path) -> list:
-    return [l for l in path.read_text().splitlines() if l.strip() and not l.startswith("*")]
-
-
 def width(total: float, fingers, scale: float) -> tuple:
     """A scaled (width string, finger count), the finger width kept near the designed one."""
     if fingers is None:
@@ -84,38 +80,34 @@ def width(total: float, fingers, scale: float) -> tuple:
     return f"{total * scale:.3g}u", ng
 
 
-def cell_copy(cell: str, v: str, mm_off: tuple = (), scale: dict | None = None) -> str:
-    """design/<cell>.spice as `<cell>_<v>`, with `mm_ok=0` on the `mm_off` instances and the
-    widths of the `scale` groups changed."""
+def scaled_widths(scale: dict) -> dict:
     resize = {}
-    for g, s in (scale or {}).items():
-        names, total, fingers = GROUPS[g]
-        resize.update({n: width(total, fingers, s) for n in names})
-    out, hits, res = [], 0, 0
-    for l in cards(ROOT / "design" / f"{cell}.spice"):
-        tok = l.split()
-        if tok[0] == ".subckt":
-            l = f".subckt {cell}_{v} " + " ".join(tok[2:])
-        else:
-            if tok[0] in resize:
-                w, ng = resize[tok[0]]
-                l = " ".join(f"w={w}" if t.startswith("w=") else f"ng={ng}" if ng and t.startswith("ng=") else t
-                             for t in l.split())
-                res += 1
-            if tok[0] in mm_off:
-                l += " mm_ok=0"
-                hits += 1
-        out.append(l)
-    if hits != len(mm_off) or res != len(resize):
-        raise SystemExit(f"{cell}_{v}: anchors matched mm_ok {hits}/{len(mm_off)}, resize {res}/{len(resize)}")
-    return "\n".join(out) + "\n"
+    for group, factor in scale.items():
+        instances, total, fingers = GROUPS[group]
+        resize.update({n: width(total, fingers, factor) for n in instances})
+    return resize
+
+
+def clock_subckt(name: str) -> list[str]:
+    """Read one complete xschem subcircuit from the file included by tb_t14.cir."""
+    path = ROOT / "design" / "aib_tx_clk.spice"
+    lines = path.read_text().splitlines()
+    starts = [i for i, line in enumerate(lines) if line.split()[:2] == [".subckt", name]]
+    if len(starts) != 1:
+        raise SystemExit(f"{path}: expected one .subckt {name}, found {len(starts)}")
+    start = starts[0]
+    for i in range(start + 1, len(lines)):
+        directive = lines[i].split()[:1]
+        if directive == [".ends"]:
+            return lines[start:i + 1]
+        if directive == [".subckt"]:
+            break
+    raise SystemExit(f"{path}: missing .ends for {name}")
 
 
 def clk_copy(v: str) -> str:
-    """aib_tx_clk's own subckt (not its embedded copy of aib_tx_data) on the variant's cell."""
-    text = (ROOT / "design" / "aib_tx_clk.spice").read_text()
-    body = text[text.index(".subckt aib_tx_clk "):]
-    body = body[:body.index(".ends")] + f".ends\n"
+    """Wire both legs of the clock wrapper to the variant's data cell."""
+    body = "\n".join(clock_subckt("aib_tx_clk")) + "\n"
     body = gen_common.seed(body, ".subckt aib_tx_clk ", f".subckt aib_tx_clk_{v} ", "aib_tx_clk")
     return gen_common.seed(body, " VSS aib_tx_data\n", f" VSS aib_tx_data_{v}\n", "aib_tx_clk", expected=2)
 
@@ -157,10 +149,7 @@ def t16_screen() -> dict:
     names = ("m0", "c1", "c2")
     variants = {}
     for v in names:
-        resize = {}
-        for g, sc in MC_VARIANTS[v].get("scale", {}).items():
-            instances, total, fingers = GROUPS[g]
-            resize.update({n: width(total, fingers, sc) for n in instances})
+        resize = scaled_widths(MC_VARIANTS[v].get("scale", {}))
         variants[v] = ({"aib_tx_data": {"resize": resize}} if resize else {}, v)
     texts, cells = gen_t16_diag.lane_bodies(variants)
     deck16 = gen_t16_diag.deck(
@@ -178,11 +167,13 @@ def t16_screen() -> dict:
 
 def deck(name: str, header: str, variants: dict) -> str:
     stim = bench_parts()
+    data = [line for line in clock_subckt("aib_tx_data") if line.strip() and not line.lstrip().startswith("*")]
     cells, body = [], []
     for v, spec in variants.items():
         off = spec.get("mm_off", {})
-        cells.append(cell_copy("aib_tx_data", v, off.get("aib_tx_data", ()), spec.get("scale")))
-        cells.append(cell_copy("aib_pad_esd", v, off.get("aib_pad_esd", ())))
+        cells.append(gen_t16_diag.cell_copy("aib_tx_data", v, off.get("aib_tx_data", ()),
+                                            scaled_widths(spec.get("scale", {})), cards=data))
+        cells.append(gen_t16_diag.cell_copy("aib_pad_esd", v, off.get("aib_pad_esd", ())))
         cells.append(clk_copy(v))
         a, c = f"vdd_atx_{v}", f"vdd_ctx_{v}"
         body += [f"Vdd_atx_{v} {a} 0 DC 1.2", f"Vdd_ctx_{v} {c} 0 DC 1.2",

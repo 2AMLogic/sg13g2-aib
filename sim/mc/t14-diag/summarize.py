@@ -10,44 +10,68 @@
 A screen, not a signoff: the pooled figures here use a normal-model sigma-to-spec with no
 negative control and no `klt yield` confidence interval.
 """
-import gzip
 import itertools
-import json
 import math
 import statistics
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+HERE = Path(__file__).resolve().parent
+SIM = HERE.parents[1]
+sys.path.insert(0, str(SIM))
+sys.path.insert(0, str(SIM / "harness"))
+import check_report_complete  # noqa: E402
 import gen_common  # noqa: E402
 
 LIMIT_PS = 20.0
 
 
-def load(path):
-    p = Path(path)
-    with (gzip.open if p.suffix == ".gz" else open)(p, "rt") as f:
-        return json.load(f)
+def expected_units(request):
+    """Index the requested PVT grid and draws by their klt corner_id."""
+    axes = request["corners"]
+    supplies = axes["supply_v"]
+    # All lane and variant supplies in these three requests sweep in lockstep.
+    voltages, = {tuple(sweep) for sweep in supplies.values()}
+    processes = [p["name"] for p in axes["process"]]
+    mc = request.get("monte_carlo")
+    draws = range(mc["n"]) if mc else (None,)
+    units = {}
+    for proc, volts, temp in itertools.product(processes, voltages, axes["temperature_c"]):
+        rails = "_".join(f"{rail}={volts:.3f}" for rail in sorted(supplies))
+        corner_id = f"{proc}/{rails}V/{temp}C"
+        label = f"{proc}/{volts:.2f}V/{temp}C"
+        pvt = (proc, dict.fromkeys(supplies, volts), temp)
+        for draw in draws:
+            unit_id = corner_id if draw is None else f"{corner_id}/mc{draw}"
+            units[unit_id] = (label, pvt, draw)
+    return units
 
 
-def corner_label(unit):
-    """`ss/1.08V/125C` from a unit's corner_id (the `/mcN` draw suffix dropped)."""
-    cid = unit["corner_id"].rsplit("/mc", 1)[0]
-    proc, rest = cid.split("/", 1)
-    supplies, temp = rest.rsplit("/", 1)
-    volt = supplies.split("=")[1].split("_")[0].split("/")[0]
-    return f"{proc}/{float(volt):.2f}V/{temp}"
+def values(report, request):
+    """Group one valid reading of each requested measurement per corner and draw."""
+    remaining = expected_units(request)
+    problems = check_report_complete.check(report, request, len(remaining))
+    if problems:
+        raise SystemExit(f"incomplete report: {problems[0]}")
 
-
-def values(report):
-    """{corner: {measurement: [value per draw]}}; a missing reading is an error."""
+    names = check_report_complete.declared_names(request)
     out = {}
-    for u in report["corners"]:
-        c = out.setdefault(corner_label(u), {})
-        for m in u["measurements"]:
-            if m.get("value") is None:
-                raise SystemExit(f"{u['corner_id']}: {m['name']} has no value")
-            c.setdefault(m["name"], []).append(float(m["value"]))
+    for unit in report["corners"]:
+        cid = unit["corner_id"]
+        if cid not in remaining:
+            raise SystemExit(f"unexpected or duplicate unit: {cid}")
+        label, pvt, draw = remaining.pop(cid)
+        if (unit.get("process"), unit.get("supply_v"), unit.get("temperature_c")) != pvt:
+            raise SystemExit(f"{cid}: inconsistent PVT coordinates")
+        if (unit.get("monte_carlo") or {}).get("sample_index") != draw:
+            raise SystemExit(f"{cid}: inconsistent Monte Carlo sample index")
+        measurements = unit["measurements"]
+        readings = {m["name"]: m["value"] for m in measurements}
+        if len(readings) != len(measurements):
+            raise SystemExit(f"{cid}: duplicate measurement")
+        corner = out.setdefault(label, {})
+        for name in names:
+            corner.setdefault(name, []).append(readings[name])
     return out
 
 
@@ -66,8 +90,7 @@ def pooled(per_corner):
     return mean, statistics.pstdev(means), within, sigma, (LIMIT_PS - abs(mean)) / sigma
 
 
-def knobs(report):
-    vals = values(report)
+def knobs(vals):
     corners = sorted(vals)
     col = {v: [vals[c][f"skew_{v}"][0] for c in corners] for v in variants(vals)}
     base = col["v0"]
@@ -107,8 +130,7 @@ def knobs(report):
             print(f"  {n}: sd {sd:.2f} mean {mean:+.2f} {changed}")
 
 
-def stages(report):
-    vals = values(report)
+def stages(vals):
     show = [f"{p}/1.08V/-40C" for p in ("tt", "sf", "fs")] + ["tt/1.20V/27C", "sf/1.08V/27C", "fs/1.08V/27C"]
     start = {"d": 2.05e-9, "c": 2.55e-9, "cb": 2.55e-9}   # stimulus midpoints
     print("half-rail crossing after the lane's stimulus midpoint, ps (base variant, nominal devices)\n")
@@ -118,7 +140,8 @@ def stages(report):
         for lane, name in (("d", "data, rising pad"), ("c", "clk, rising pad"), ("cb", "clkb, falling pad")):
             t = [(vals[c][f"edge.t_{n}_{lane}"][0] - start[lane]) * 1e12 for n in ("gp", "gn", "dp", "dn", "pad")]
             print(f"| `{c}` | {name} | " + " | ".join(f"{x:.2f}" for x in t) + " |")
-    print("\n| corner | skew | (clkb fall - clk rise)/2 at pad | clk rise - data rise at pad |")
+    print("\nPad timing differences in ps\n")
+    print("| corner | measured T-14 skew | (clkb fall − clk rise)/2 | clk rise − data rise − 500 ps |")
     print("|---|---:|---:|---:|")
     for c in show:
         v = {k: xs[0] for k, xs in vals[c].items()}
@@ -126,8 +149,7 @@ def stages(report):
         print(f"| `{c}` | {v['skew_v0']:+.2f} | {(f_c - r_c) * 5e11:+.2f} | {(r_c - r_d) * 1e12:+.2f} |")
 
 
-def mc(report):
-    vals = values(report)
+def mc(vals):
     corners = sorted(vals)
     names = variants(vals)
     print("pooled over the grid (normal model, screen only)\n")
@@ -147,9 +169,8 @@ def mc(report):
             for v in names) + " |")
 
 
-def t13(report):
+def t13(vals):
     """T-13 (+-40 ps) read off the clock cells of the T-14 mismatch screen."""
-    vals = values(report)
     corners = sorted(vals)
     print("| variant | mean | sd of corner means | rms within-corner sigma | pooled sigma | sigma-to-spec | worst draw |")
     print("|---|---:|---:|---:|---:|---:|---:|")
@@ -160,10 +181,9 @@ def t13(report):
         print(f"| `{v}` | {mean:+.2f} | {sdm:.2f} | {within:.2f} | {sigma:.2f} | {(40 - abs(mean)) / sigma:.2f} | {worst:+.2f} |")
 
 
-def t16(report):
+def t16(vals):
     """T-16 (+-30 ps) per-corner 7-sigma windows of the side-effect screen."""
     sigma_upper_factor = gen_common.sigma_upper_factor
-    vals = values(report)
     corners = sorted(vals)
     names = variants(vals)
     print("| corner | " + " | ".join(f"`{v}` mean / sigma / bound margin" for v in names) + " |")
@@ -186,6 +206,11 @@ def t16(report):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("knobs", "stages", "mc", "t13", "t16"):
+    modes = {"knobs": ("knobs", knobs), "stages": ("knobs", stages),
+             "mc": ("mc", mc), "t13": ("mc", t13), "t16": ("t16screen", t16)}
+    if len(sys.argv) != 3 or sys.argv[1] not in modes:
         raise SystemExit(__doc__)
-    {"knobs": knobs, "stages": stages, "mc": mc, "t13": t13, "t16": t16}[sys.argv[1]](load(sys.argv[2]))
+    screen, summarize = modes[sys.argv[1]]
+    request = check_report_complete.load(str(HERE / f"request_t14_{screen}.json"))
+    report = check_report_complete.load(sys.argv[2])
+    summarize(values(report, request))

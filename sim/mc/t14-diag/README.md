@@ -8,12 +8,12 @@ unloaded TX pads.
 
 ## Attribution
 
-1. **The skew is the falling edge of `clkb` against the rising edge of `clk`.** The data lane
-   and the `clk` lane are the same cell on the same load, so their rising pads cross together
-   (+0.00 ps at every corner below). What is left of data-to-clock skew is half the difference
-   between `clkb` falling and `clk` rising.
-2. **The two edges are set by different transistor types.** The falling pad waits for GP to
-   rise, which releases the output PMOS `XMp` through the NAND PMOS `XMnd1p`. The output NMOS
+1. **T-14 measures when the clock pads cross relative to the data pad.** For this edge,
+   the signed skew is the time when `V(clk) − V(clkb)` crosses zero rising, minus the time
+   when the data pad rises through half its supply, minus the 500 ps launch offset.
+   [DR-0019](../../../spec/decisions/0019-skew-definition-for-14-sigma-peak-to-peak.md)
+2. **The falling `clkb` and rising `clk` edges respond differently to process.** The falling pad waits
+   for GP to rise, which releases the output PMOS `XMp` through the NAND PMOS `XMnd1p`. The output NMOS
    is already on by then (GN, through the NOR PMOS pair `XMnr1p` / `XMnr2p`), so the two fight.
    From `sf` to `fs` at 1.08 V, -40 C the falling pad moves by 12 ps while the rising pad moves
    by 11 ps the other way.
@@ -50,7 +50,9 @@ half-rail crossing after the lane's stimulus midpoint, ps (base variant, nominal
 | `fs/1.08V/27C` | clk, rising pad | 72.37 | 81.23 | 122.35 | 124.38 | 124.05 |
 | `fs/1.08V/27C` | clkb, falling pad | 167.22 | 82.35 | 136.72 | 132.63 | 135.38 |
 
-| corner | skew | (clkb fall - clk rise)/2 at pad | clk rise - data rise at pad |
+Pad timing differences in ps
+
+| corner | measured T-14 skew | (clkb fall − clk rise)/2 | clk rise − data rise − 500 ps |
 |---|---:|---:|---:|
 | `tt/1.08V/-40C` | -1.92 | -1.81 | +0.00 |
 | `sf/1.08V/-40C` | -8.35 | -7.63 | +0.00 |
@@ -58,6 +60,17 @@ half-rail crossing after the lane's stimulus midpoint, ps (base variant, nominal
 | `tt/1.20V/27C` | +1.68 | +1.70 | +0.00 |
 | `sf/1.08V/27C` | -5.57 | -5.22 | +0.00 |
 | `fs/1.08V/27C` | +5.75 | +5.66 | +0.00 |
+
+With nominal devices, data and `clk` have the same rising delay after their respective
+launches. Half the separation between the clock legs’ half-rail crossings tracks the
+nominal corner trend. This approximation places the differential crossing halfway between
+the two times. Its actual position depends on both edge shapes. At `sf/1.08V/-40C`, the
+half-separation is −7.63 ps and the measured skew is −8.35 ps.
+
+Under mismatch, the data lane’s devices vary independently of the two clock legs. A change
+in data delay shifts T-14 even at fixed clock crossings. On draw `ss/1.08V/-40C/mc4`,
+half the clock-leg separation (`edge.t13_m0 / 2`, converted to ps) is −3.24 ps while the
+measured T-14 skew (`skew_m0`) is +3.82 ps.
 
 ## One-group resize responses
 
@@ -141,6 +154,9 @@ sigma miss at 4 corners for `m0`, 3 for `c1` and 3 for `c2`. The smallest margin
 No other row was screened.
 
 ## Replay
+
+Each summary checks the report against its screen’s request before computing statistics.
+Every requested corner and draw must have one reading for each declared measurement.
 
 ```bash
 python3 -I sim/mc/t14-diag/gen_t14_diag.py --check
