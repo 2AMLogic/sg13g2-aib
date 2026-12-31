@@ -7,7 +7,7 @@ unit is one Monte Carlo draw of the deck with the eight variants side by side (`
 input). Per PVT corner and variant it reports the valid draw count, mean, sample sigma, the
 worst draw, and the two DR-0037 margins against +-30 ps at 7 sigma: the point-estimate
 margin `edge - 7 s` and the margin `edge - 7 s * factor`, the sigma at its one-sided 95 %
-upper bound for the draw count (`gen_per_corner.sigma_upper_factor`). `edge` is the smaller
+upper bound for the draw count (`gen_common.sigma_upper_factor`). `edge` is the smaller
 distance from the mean to either limit.
 
 Attribution: for each mismatch-off variant m1..m5, `variance_removed` is `s2(m0) - s2(mk)`
@@ -26,10 +26,12 @@ factor at n = 200 is about 1.09) and no negative control is carried.
 import argparse
 import gzip
 import json
-import math
 import statistics
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from gen_common import sigma_upper_factor  # noqa: E402
 
 LIMIT_PS = 30.0
 SIGMA = 7.0
@@ -38,28 +40,6 @@ ATTRIBUTION = {"m1": "TX predriver mismatch off", "m2": "TX output pair mismatch
                "m3": "receivers' mismatch off", "m4": "ESD cells' mismatch off",
                "m5": "all TX mismatch off"}
 CANDIDATES = {"c1": "TX NAND pull-up 4u/2 -> 6u/3", "c2": "TX NAND pull-up 4u/2 -> 8u/4"}
-
-
-def _chi2_cdf(df, x):
-    """Regularised lower incomplete gamma P(df/2, x/2), by its series (no scipy here)."""
-    a, x = df / 2, x / 2
-    term = total = 1 / a
-    for k in range(1, 5000):
-        term *= x / (a + k)
-        total += term
-        if term < 1e-15 * total:
-            break
-    return total * math.exp(-x + a * math.log(x) - math.lgamma(a))
-
-
-def sigma_upper_factor(n, confidence=0.95):
-    """sqrt((n-1) / chi2_{1-confidence, n-1}): s times this is the one-sided upper
-    confidence bound on a normal population's sigma from n draws (gen_per_corner's)."""
-    df, lo, hi = n - 1, 1e-9, 1e4
-    for _ in range(200):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if _chi2_cdf(df, mid) < 1 - confidence else (lo, mid)
-    return math.sqrt(df / lo)
 
 
 def load(path):
