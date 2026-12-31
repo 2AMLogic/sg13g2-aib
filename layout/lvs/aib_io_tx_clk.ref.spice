@@ -2,10 +2,10 @@
 * SG13G2 PDK runset dialect; each pad diode is one physical diodevdd_2kv.
 * Plain-element form for `klt lvs`; flattened from the item 1 netlists:
 *   design/aib_pad_esd.spice sha256:415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f
-*   design/aib_tx_data.spice sha256:667c53139825da4804873cab2f2038c4576063c466dfb9ce16c1a9a527bbf545
+*   design/aib_tx_data.spice sha256:4d8a30f7b8946880c0c6b32eba47805e59fda3b006cd17b4ffaedd508a40c6e8
 *   design/aib_rx_data.spice sha256:b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9
 *   design/aib_rx_inv.spice sha256:8cd42264f8014ff28951be5fb52e9ed94fadb94b89fc99aba5291e6d6b8b90fe
-*   design/aib_tx_clk.spice sha256:35de4d0bc6f1ad109c1477efa0cde485ae7a39f1b90005e92a2a0fd7db55e248
+*   design/aib_tx_clk.spice sha256:262e7683af2a4c83adda7a31e3cc648fa967e1024b95e44a8a7efc1a1d4825c9
 *   design/aib_rx_clk.spice sha256:3675d8bb85f776fda07a1183adfd3b846062bd034c49d054a4f905cf58a95bb7
 .SUBCKT aib_io_tx_clk DIN DIN$1 OE PAD PAD$1 PD PUN VDDIO VSS
 Daesd_Dp1 VDDIO PAD VSS diodevdd_2kv m=1
@@ -44,10 +44,8 @@ Daesd_Dp2 VDDIO PADI_A VSS diodevdd_2kv m=1
 Maesd_Mn2_f0 PADI_A VSS VSS VSS sg13_lv_nmos L=0.13U W=1U
 Matx_Mi1p_f0 atx/OEB OE VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Matx_Mi1n_f0 atx/OEB OE VSS VSS sg13_lv_nmos L=0.13U W=1U
-Matx_Mnd1p_f0 atx/GP DIN VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
-Matx_Mnd1p_f1 atx/GP DIN VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
-Matx_Mnd2p_f0 atx/GP OE VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
-Matx_Mnd2p_f1 atx/GP OE VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
+Matx_Mnd1p_f0 atx/GP DIN VDDIO VDDIO sg13_lv_pmos L=0.13U W=2.68U
+Matx_Mnd2p_f0 atx/GP OE VDDIO VDDIO sg13_lv_pmos L=0.13U W=2.68U
 Matx_Mnd1n_f0 atx/GP DIN atx/NA VSS sg13_lv_nmos L=0.13U W=2U
 Matx_Mnd1n_f1 atx/GP DIN atx/NA VSS sg13_lv_nmos L=0.13U W=2U
 Matx_Mnd2n_f0 atx/NA OE VSS VSS sg13_lv_nmos L=0.13U W=2U
@@ -56,14 +54,18 @@ Matx_Mnr1p_f0 atx/NB DIN VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Matx_Mnr1p_f1 atx/NB DIN VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Matx_Mnr1p_f2 atx/NB DIN VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Matx_Mnr1p_f3 atx/NB DIN VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
+Matx_Mnr1p_f4 atx/NB DIN VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
+Matx_Mnr1p_f5 atx/NB DIN VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Matx_Mnr2p_f0 atx/GN atx/OEB atx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
 Matx_Mnr2p_f1 atx/GN atx/OEB atx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
 Matx_Mnr2p_f2 atx/GN atx/OEB atx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
 Matx_Mnr2p_f3 atx/GN atx/OEB atx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
-Matx_Mnr1n_f0 atx/GN DIN VSS VSS sg13_lv_nmos L=0.13U W=1U
-Matx_Mnr1n_f1 atx/GN DIN VSS VSS sg13_lv_nmos L=0.13U W=1U
-Matx_Mnr2n_f0 atx/GN atx/OEB VSS VSS sg13_lv_nmos L=0.13U W=1U
-Matx_Mnr2n_f1 atx/GN atx/OEB VSS VSS sg13_lv_nmos L=0.13U W=1U
+Matx_Mnr2p_f4 atx/GN atx/OEB atx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
+Matx_Mnr2p_f5 atx/GN atx/OEB atx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
+Matx_Mnr1n_f0 atx/GN DIN VSS VSS sg13_lv_nmos L=0.13U W=0.8U
+Matx_Mnr1n_f1 atx/GN DIN VSS VSS sg13_lv_nmos L=0.13U W=0.8U
+Matx_Mnr2n_f0 atx/GN atx/OEB VSS VSS sg13_lv_nmos L=0.13U W=0.8U
+Matx_Mnr2n_f1 atx/GN atx/OEB VSS VSS sg13_lv_nmos L=0.13U W=0.8U
 Matx_Mp_f0 atx/DP atx/GP VDDIO VDDIO sg13_lv_pmos L=0.13U W=1U
 Matx_Mp_f1 atx/DP atx/GP VDDIO VDDIO sg13_lv_pmos L=0.13U W=1U
 Matx_Mp_f2 atx/DP atx/GP VDDIO VDDIO sg13_lv_pmos L=0.13U W=1U
@@ -182,10 +184,8 @@ Dbesd_Dp2 VDDIO PADI_B VSS diodevdd_2kv m=1
 Mbesd_Mn2_f0 PADI_B VSS VSS VSS sg13_lv_nmos L=0.13U W=1U
 Mbtx_Mi1p_f0 btx/OEB OE VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Mbtx_Mi1n_f0 btx/OEB OE VSS VSS sg13_lv_nmos L=0.13U W=1U
-Mbtx_Mnd1p_f0 btx/GP DIN$1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
-Mbtx_Mnd1p_f1 btx/GP DIN$1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
-Mbtx_Mnd2p_f0 btx/GP OE VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
-Mbtx_Mnd2p_f1 btx/GP OE VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
+Mbtx_Mnd1p_f0 btx/GP DIN$1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2.68U
+Mbtx_Mnd2p_f0 btx/GP OE VDDIO VDDIO sg13_lv_pmos L=0.13U W=2.68U
 Mbtx_Mnd1n_f0 btx/GP DIN$1 btx/NA VSS sg13_lv_nmos L=0.13U W=2U
 Mbtx_Mnd1n_f1 btx/GP DIN$1 btx/NA VSS sg13_lv_nmos L=0.13U W=2U
 Mbtx_Mnd2n_f0 btx/NA OE VSS VSS sg13_lv_nmos L=0.13U W=2U
@@ -194,14 +194,18 @@ Mbtx_Mnr1p_f0 btx/NB DIN$1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Mbtx_Mnr1p_f1 btx/NB DIN$1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Mbtx_Mnr1p_f2 btx/NB DIN$1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Mbtx_Mnr1p_f3 btx/NB DIN$1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
+Mbtx_Mnr1p_f4 btx/NB DIN$1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
+Mbtx_Mnr1p_f5 btx/NB DIN$1 VDDIO VDDIO sg13_lv_pmos L=0.13U W=2U
 Mbtx_Mnr2p_f0 btx/GN btx/OEB btx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
 Mbtx_Mnr2p_f1 btx/GN btx/OEB btx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
 Mbtx_Mnr2p_f2 btx/GN btx/OEB btx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
 Mbtx_Mnr2p_f3 btx/GN btx/OEB btx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
-Mbtx_Mnr1n_f0 btx/GN DIN$1 VSS VSS sg13_lv_nmos L=0.13U W=1U
-Mbtx_Mnr1n_f1 btx/GN DIN$1 VSS VSS sg13_lv_nmos L=0.13U W=1U
-Mbtx_Mnr2n_f0 btx/GN btx/OEB VSS VSS sg13_lv_nmos L=0.13U W=1U
-Mbtx_Mnr2n_f1 btx/GN btx/OEB VSS VSS sg13_lv_nmos L=0.13U W=1U
+Mbtx_Mnr2p_f4 btx/GN btx/OEB btx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
+Mbtx_Mnr2p_f5 btx/GN btx/OEB btx/NB VDDIO sg13_lv_pmos L=0.13U W=2U
+Mbtx_Mnr1n_f0 btx/GN DIN$1 VSS VSS sg13_lv_nmos L=0.13U W=0.8U
+Mbtx_Mnr1n_f1 btx/GN DIN$1 VSS VSS sg13_lv_nmos L=0.13U W=0.8U
+Mbtx_Mnr2n_f0 btx/GN btx/OEB VSS VSS sg13_lv_nmos L=0.13U W=0.8U
+Mbtx_Mnr2n_f1 btx/GN btx/OEB VSS VSS sg13_lv_nmos L=0.13U W=0.8U
 Mbtx_Mp_f0 btx/DP btx/GP VDDIO VDDIO sg13_lv_pmos L=0.13U W=1U
 Mbtx_Mp_f1 btx/DP btx/GP VDDIO VDDIO sg13_lv_pmos L=0.13U W=1U
 Mbtx_Mp_f2 btx/DP btx/GP VDDIO VDDIO sg13_lv_pmos L=0.13U W=1U

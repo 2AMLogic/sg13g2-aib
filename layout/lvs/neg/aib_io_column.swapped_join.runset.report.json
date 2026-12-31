@@ -419,13 +419,13 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
-    "reference_sha256": "f118a68ab460b06fe7417ef77bb573b525f2220abe62cb592e79cca90b878c8a",
+    "layout_sha256": "0d9b0cd1d82d5d5e86d38c3ee44e27ec6e727d64c3286af2f015bbbdfa00da79",
+    "reference_sha256": "35cb3f4c4be77542e68594b0d4c10d5961a7dd1f78198d1a5a941dfd8c817d96",
     "reference_netlist_closure": [
       {
         "path": "layout/lvs/neg/aib_io_column.swapped_join.ref.spice",
         "scope": "repo",
-        "sha256": "f118a68ab460b06fe7417ef77bb573b525f2220abe62cb592e79cca90b878c8a"
+        "sha256": "35cb3f4c4be77542e68594b0d4c10d5961a7dd1f78198d1a5a941dfd8c817d96"
       }
     ],
     "extracted_netlist": null
@@ -442,7 +442,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+      "content_hash": "sha256:0d9b0cd1d82d5d5e86d38c3ee44e27ec6e727d64c3286af2f015bbbdfa00da79",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",
@@ -1630,7 +1630,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I377",
+      "layout": "\\$I378",
       "reference": "T0TX/DN",
       "pin": false
     },
@@ -1640,7 +1640,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I378",
+      "layout": "\\$I377",
       "reference": "T0TX/GN",
       "pin": false
     },
@@ -1675,7 +1675,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I307",
+      "layout": "\\$I308",
       "reference": "T10TX/DN",
       "pin": false
     },
@@ -1685,7 +1685,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I308",
+      "layout": "\\$I307",
       "reference": "T10TX/GN",
       "pin": false
     },
@@ -1720,7 +1720,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I397",
+      "layout": "\\$I398",
       "reference": "T11TX/DN",
       "pin": false
     },
@@ -1730,7 +1730,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I398",
+      "layout": "\\$I397",
       "reference": "T11TX/GN",
       "pin": false
     },
@@ -1765,7 +1765,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I387",
+      "layout": "\\$I388",
       "reference": "T12TX/DN",
       "pin": false
     },
@@ -1775,7 +1775,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I388",
+      "layout": "\\$I387",
       "reference": "T12TX/GN",
       "pin": false
     },
@@ -1810,7 +1810,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I207",
+      "layout": "\\$I208",
       "reference": "T13TX/DN",
       "pin": false
     },
@@ -1820,7 +1820,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I208",
+      "layout": "\\$I207",
       "reference": "T13TX/GN",
       "pin": false
     },
@@ -1855,7 +1855,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I287",
+      "layout": "\\$I288",
       "reference": "T14TX/DN",
       "pin": false
     },
@@ -1865,7 +1865,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I288",
+      "layout": "\\$I287",
       "reference": "T14TX/GN",
       "pin": false
     },
@@ -1900,7 +1900,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I217",
+      "layout": "\\$I218",
       "reference": "T15TX/DN",
       "pin": false
     },
@@ -1910,7 +1910,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I218",
+      "layout": "\\$I217",
       "reference": "T15TX/GN",
       "pin": false
     },
@@ -1945,7 +1945,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I277",
+      "layout": "\\$I278",
       "reference": "T16TX/DN",
       "pin": false
     },
@@ -1955,7 +1955,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I278",
+      "layout": "\\$I277",
       "reference": "T16TX/GN",
       "pin": false
     },
@@ -1990,7 +1990,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I227",
+      "layout": "\\$I228",
       "reference": "T17TX/DN",
       "pin": false
     },
@@ -2000,7 +2000,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I228",
+      "layout": "\\$I227",
       "reference": "T17TX/GN",
       "pin": false
     },
@@ -2035,7 +2035,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I297",
+      "layout": "\\$I298",
       "reference": "T18TX/DN",
       "pin": false
     },
@@ -2045,7 +2045,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I298",
+      "layout": "\\$I297",
       "reference": "T18TX/GN",
       "pin": false
     },
@@ -2080,7 +2080,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I237",
+      "layout": "\\$I238",
       "reference": "T19TX/DN",
       "pin": false
     },
@@ -2090,7 +2090,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I238",
+      "layout": "\\$I237",
       "reference": "T19TX/GN",
       "pin": false
     },
@@ -2125,7 +2125,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I267",
+      "layout": "\\$I268",
       "reference": "T1TX/DN",
       "pin": false
     },
@@ -2135,7 +2135,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I268",
+      "layout": "\\$I267",
       "reference": "T1TX/GN",
       "pin": false
     },
@@ -2170,7 +2170,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I317",
+      "layout": "\\$I318",
       "reference": "T20TX/DN",
       "pin": false
     },
@@ -2180,7 +2180,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I318",
+      "layout": "\\$I317",
       "reference": "T20TX/GN",
       "pin": false
     },
@@ -2215,7 +2215,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I247",
+      "layout": "\\$I248",
       "reference": "T21TX/DN",
       "pin": false
     },
@@ -2225,7 +2225,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I248",
+      "layout": "\\$I247",
       "reference": "T21TX/GN",
       "pin": false
     },
@@ -2260,7 +2260,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I347",
+      "layout": "\\$I348",
       "reference": "T22TX/DN",
       "pin": false
     },
@@ -2270,7 +2270,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I348",
+      "layout": "\\$I347",
       "reference": "T22TX/GN",
       "pin": false
     },
@@ -2305,7 +2305,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I257",
+      "layout": "\\$I258",
       "reference": "T23TX/DN",
       "pin": false
     },
@@ -2315,7 +2315,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I258",
+      "layout": "\\$I257",
       "reference": "T23TX/GN",
       "pin": false
     },
@@ -2350,7 +2350,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I367",
+      "layout": "\\$I368",
       "reference": "T2TX/DN",
       "pin": false
     },
@@ -2360,7 +2360,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I368",
+      "layout": "\\$I367",
       "reference": "T2TX/GN",
       "pin": false
     },
@@ -2395,7 +2395,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I167",
+      "layout": "\\$I168",
       "reference": "T3TX/DN",
       "pin": false
     },
@@ -2405,7 +2405,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I168",
+      "layout": "\\$I167",
       "reference": "T3TX/GN",
       "pin": false
     },
@@ -2440,7 +2440,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I357",
+      "layout": "\\$I358",
       "reference": "T4TX/DN",
       "pin": false
     },
@@ -2450,7 +2450,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I358",
+      "layout": "\\$I357",
       "reference": "T4TX/GN",
       "pin": false
     },
@@ -2485,7 +2485,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I177",
+      "layout": "\\$I178",
       "reference": "T5TX/DN",
       "pin": false
     },
@@ -2495,7 +2495,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I178",
+      "layout": "\\$I177",
       "reference": "T5TX/GN",
       "pin": false
     },
@@ -2530,7 +2530,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I337",
+      "layout": "\\$I338",
       "reference": "T6TX/DN",
       "pin": false
     },
@@ -2540,7 +2540,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I338",
+      "layout": "\\$I337",
       "reference": "T6TX/GN",
       "pin": false
     },
@@ -2575,7 +2575,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I187",
+      "layout": "\\$I188",
       "reference": "T7TX/DN",
       "pin": false
     },
@@ -2585,7 +2585,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I188",
+      "layout": "\\$I187",
       "reference": "T7TX/GN",
       "pin": false
     },
@@ -2620,7 +2620,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I327",
+      "layout": "\\$I328",
       "reference": "T8TX/DN",
       "pin": false
     },
@@ -2630,7 +2630,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I328",
+      "layout": "\\$I327",
       "reference": "T8TX/GN",
       "pin": false
     },
@@ -2665,7 +2665,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I197",
+      "layout": "\\$I198",
       "reference": "T9TX/DN",
       "pin": false
     },
@@ -2675,7 +2675,7 @@
       "pin": false
     },
     {
-      "layout": "\\$I198",
+      "layout": "\\$I197",
       "reference": "T9TX/GN",
       "pin": false
     },

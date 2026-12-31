@@ -408,13 +408,13 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
-    "reference_sha256": "ab9ab89c62ac9a7854fb3ee93ab9e41c501c337a9e2fbdf69aacdc3a8a5eef75",
+    "layout_sha256": "0d9b0cd1d82d5d5e86d38c3ee44e27ec6e727d64c3286af2f015bbbdfa00da79",
+    "reference_sha256": "39cce062da6c6bf12d0b5178a122d4b0b44369258f14b3c1a871aeac5b9582ad",
     "reference_netlist_closure": [
       {
         "path": "layout/lvs/aib_io_tx.ref.spice",
         "scope": "repo",
-        "sha256": "ab9ab89c62ac9a7854fb3ee93ab9e41c501c337a9e2fbdf69aacdc3a8a5eef75"
+        "sha256": "39cce062da6c6bf12d0b5178a122d4b0b44369258f14b3c1a871aeac5b9582ad"
       }
     ],
     "extracted_netlist": null
@@ -431,7 +431,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:f9d84ab672cb468d87ccb99f537070d3aef5746c2530e76f65c4d3351aefde51",
+      "content_hash": "sha256:0d9b0cd1d82d5d5e86d38c3ee44e27ec6e727d64c3286af2f015bbbdfa00da79",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",
@@ -490,7 +490,7 @@
       "pin": false
     },
     {
-      "layout": "\\$11",
+      "layout": "\\$10",
       "reference": "TX/GN",
       "pin": false
     },
@@ -510,17 +510,17 @@
       "pin": false
     },
     {
-      "layout": "\\$10",
+      "layout": "\\$9",
       "reference": "TX/OEB",
       "pin": false
     },
     {
-      "layout": "\\$14",
+      "layout": "\\$13",
       "reference": "TX/PDX",
       "pin": false
     },
     {
-      "layout": "\\$13",
+      "layout": "\\$14",
       "reference": "TX/PUX",
       "pin": false
     },

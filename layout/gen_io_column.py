@@ -874,11 +874,13 @@ def build_tx(ctx, router):
     # Row 33 holds the four predriver pmos, then Mn at x = 28.0. The ng = 4
     # pull-ups Mnr1p / Mnr2p (#164) are 1.14 um wider each, so with the 2.0 um
     # device gap this row used, Mnr2p's nwell bulk tap landed on Mn and shorted
-    # DN to VDDIO through a 0.01 um metal1 overlap (#187). Mnd1p keeps its x and
-    # the three gaps behind it close to 1.2 um, leaving the chain clear of Mn.
-    x = 4.3
-    for nm in ("Mnd1p", "Mnd2p", "Mnr1p", "Mnr2p"):
-        x = put(nm, x + 1.2, 33)
+    # DN to VDDIO through a 0.01 um metal1 overlap (#187). The #713 resize
+    # (ng = 6 pull-ups, one-finger Mnd1p / Mnd2p) lengthens the chain by a
+    # further 1.14 um: Mnd1p starts at x = 5.1 and the gaps behind it close to
+    # 1.0 um, so the last bulk tap stays on the grid column it had, clear of Mn.
+    x = 3.9
+    for nm, gap in (("Mnd1p", 1.2), ("Mnd2p", 1.0), ("Mnr1p", 1.0), ("Mnr2p", 1.0)):
+        x = put(nm, x + gap, 33)
     x = 3.5
     for nm in ("Mnd1n", "Mnd2n", "Mnr1n", "Mnr2n"):
         x = put(nm, x + 2.0, 44)
