@@ -24,9 +24,10 @@ limit. Its totals are cross-checked against the control report, and its empirica
 verdict against `yield.json`; a control that does not read `detected` there fails the
 script (#493).
 
-T-10 is the 2026-11-23 record of the #398 receive split (the supply-referenced receiver) and
-passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner. T-15 and T-16 are the
-2026-12-08 re-run of the DR-0035 campaigns on the DR-0034 pad with the implemented TX on PAD
+T-10 uses the December 28 record on the DR-0042 data receiver and
+passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner. T-13 and T-14
+use the adopted predriver on unloaded TX pads. T-15 and T-16 use the
+2026-12-08 re-run of the DR-0035 campaigns on the DR-0034 pad with the pre-resize TX on PAD
 (#518, DR-0037): the same benches, cells and seeds as the 2026-12-05 records, at 200 (T-15)
 and 1000 (T-16) draws per corner, with the 7-sigma window declared to `klt sim` at every
 corner. Their corner windows include MOS mismatch only; the poly-resistor mismatch is measured

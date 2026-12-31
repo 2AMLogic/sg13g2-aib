@@ -39,10 +39,10 @@ DIAG_SEED = 4491   # not one of the recorded campaign seeds (4410..4431) or the 
 
 # device group -> (instances in aib_tx_data, total width in um, fingers) as designed
 GROUPS = {
-    "nandp": (("XMnd1p", "XMnd2p"), 4.0, 2),   # turns the output PMOS off
+    "nandp": (("XMnd1p", "XMnd2p"), 2.68, 1),   # turns the output PMOS off
     "nandn": (("XMnd1n", "XMnd2n"), 4.0, 2),   # turns the output PMOS on
-    "norp": (("XMnr1p", "XMnr2p"), 8.0, 4),    # turns the output NMOS on
-    "norn": (("XMnr1n", "XMnr2n"), 2.0, 2),    # turns the output NMOS off
+    "norp": (("XMnr1p", "XMnr2p"), 12.0, 6),    # turns the output NMOS on
+    "norn": (("XMnr1n", "XMnr2n"), 1.6, 2),    # turns the output NMOS off
     "outp": (("XMp",), 54.0, 54),
     "outn": (("XMn",), 22.0, 22),
     "rsp": (("XRsp",), 10.0, None),

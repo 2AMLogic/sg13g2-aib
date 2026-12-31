@@ -3,8 +3,8 @@
 
     python3 -I sim/mc/t14-resize/replay.py t13|t14 <empty dir>
 
-Stdlib only. The record decks `.include ../../design/...`, which from `sim/mc` is the
-SHIPPED design, not the candidate. This copies the record's archived netlists to
+Stdlib only. The record decks `.include ../../design/...`, which from `sim/mc` names
+the live design. This copies the record's archived netlists to
 `<dir>/design/` and its decks and requests to `<dir>/sim/mc/`, after checking every file
 against the sha256 in `record.json`; run `klt sim` from `<dir>/sim/mc`.
 """

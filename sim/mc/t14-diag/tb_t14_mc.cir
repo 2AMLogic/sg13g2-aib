@@ -2,14 +2,14 @@
 .subckt aib_tx_data_m0 DIN OE PUN PD PAD VDDIO VSS
 XMi1p OEB OE VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
 XMi1n OEB OE VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1
-XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1
+XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
+XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
 XMnd1n GP DIN NA VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMnd2n NA OE VSS VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
-XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1
-XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1
-XMnr1n GN DIN VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
-XMnr2n GN OEB VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
+XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
+XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
+XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
+XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
 XMp DP GP VDDIO VDDIO sg13_lv_pmos w=54u l=0.13u ng=54 m=1
 XMn DN GN VSS VSS sg13_lv_nmos w=22u l=0.13u ng=22 m=1
 XMpu PUX PUN VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
@@ -35,14 +35,14 @@ Xclkb CLKB_D OE PUN PD CLKB_PAD VDDIO VSS aib_tx_data_m0
 .subckt aib_tx_data_m1 DIN OE PUN PD PAD VDDIO VSS
 XMi1p OEB OE VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=0
 XMi1n OEB OE VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=0
-XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1 mm_ok=0
-XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1 mm_ok=0
+XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1 mm_ok=0
+XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1 mm_ok=0
 XMnd1n GP DIN NA VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1 mm_ok=0
 XMnd2n NA OE VSS VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1 mm_ok=0
-XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1 mm_ok=0
-XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1 mm_ok=0
-XMnr1n GN DIN VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1 mm_ok=0
-XMnr2n GN OEB VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1 mm_ok=0
+XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1 mm_ok=0
+XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1 mm_ok=0
+XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1 mm_ok=0
+XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1 mm_ok=0
 XMp DP GP VDDIO VDDIO sg13_lv_pmos w=54u l=0.13u ng=54 m=1
 XMn DN GN VSS VSS sg13_lv_nmos w=22u l=0.13u ng=22 m=1
 XMpu PUX PUN VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=0
@@ -68,14 +68,14 @@ Xclkb CLKB_D OE PUN PD CLKB_PAD VDDIO VSS aib_tx_data_m1
 .subckt aib_tx_data_m2 DIN OE PUN PD PAD VDDIO VSS
 XMi1p OEB OE VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
 XMi1n OEB OE VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1
-XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1
+XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
+XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
 XMnd1n GP DIN NA VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMnd2n NA OE VSS VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
-XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1
-XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1
-XMnr1n GN DIN VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
-XMnr2n GN OEB VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
+XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
+XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
+XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
+XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
 XMp DP GP VDDIO VDDIO sg13_lv_pmos w=54u l=0.13u ng=54 m=1 mm_ok=0
 XMn DN GN VSS VSS sg13_lv_nmos w=22u l=0.13u ng=22 m=1 mm_ok=0
 XMpu PUX PUN VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
@@ -101,14 +101,14 @@ Xclkb CLKB_D OE PUN PD CLKB_PAD VDDIO VSS aib_tx_data_m2
 .subckt aib_tx_data_m3 DIN OE PUN PD PAD VDDIO VSS
 XMi1p OEB OE VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
 XMi1n OEB OE VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1
-XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=4u l=0.13u ng=2 m=1
+XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
+XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
 XMnd1n GP DIN NA VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMnd2n NA OE VSS VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
-XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1
-XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=8u l=0.13u ng=4 m=1
-XMnr1n GN DIN VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
-XMnr2n GN OEB VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
+XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
+XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
+XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
+XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
 XMp DP GP VDDIO VDDIO sg13_lv_pmos w=54u l=0.13u ng=54 m=1
 XMn DN GN VSS VSS sg13_lv_nmos w=22u l=0.13u ng=22 m=1
 XMpu PUX PUN VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
@@ -134,14 +134,14 @@ Xclkb CLKB_D OE PUN PD CLKB_PAD VDDIO VSS aib_tx_data_m3
 .subckt aib_tx_data_c1 DIN OE PUN PD PAD VDDIO VSS
 XMi1p OEB OE VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
 XMi1n OEB OE VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
-XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
+XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=1.8u l=0.13u ng=1 m=1
+XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=1.8u l=0.13u ng=1 m=1
 XMnd1n GP DIN NA VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMnd2n NA OE VSS VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
-XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
-XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
-XMnr1n GN DIN VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
-XMnr2n GN OEB VSS VSS sg13_lv_nmos w=2u l=0.13u ng=2 m=1
+XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=18u l=0.13u ng=9 m=1
+XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=18u l=0.13u ng=9 m=1
+XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
+XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
 XMp DP GP VDDIO VDDIO sg13_lv_pmos w=54u l=0.13u ng=54 m=1
 XMn DN GN VSS VSS sg13_lv_nmos w=22u l=0.13u ng=22 m=1
 XMpu PUX PUN VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
@@ -167,14 +167,14 @@ Xclkb CLKB_D OE PUN PD CLKB_PAD VDDIO VSS aib_tx_data_c1
 .subckt aib_tx_data_c2 DIN OE PUN PD PAD VDDIO VSS
 XMi1p OEB OE VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
 XMi1n OEB OE VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
-XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
+XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=1.8u l=0.13u ng=1 m=1
+XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=1.8u l=0.13u ng=1 m=1
 XMnd1n GP DIN NA VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMnd2n NA OE VSS VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
-XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
-XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
-XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
-XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
+XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=18u l=0.13u ng=9 m=1
+XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=18u l=0.13u ng=9 m=1
+XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.28u l=0.13u ng=2 m=1
+XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.28u l=0.13u ng=2 m=1
 XMp DP GP VDDIO VDDIO sg13_lv_pmos w=54u l=0.13u ng=54 m=1
 XMn DN GN VSS VSS sg13_lv_nmos w=22u l=0.13u ng=22 m=1
 XMpu PUX PUN VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
@@ -200,14 +200,14 @@ Xclkb CLKB_D OE PUN PD CLKB_PAD VDDIO VSS aib_tx_data_c2
 .subckt aib_tx_data_c3 DIN OE PUN PD PAD VDDIO VSS
 XMi1p OEB OE VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
 XMi1n OEB OE VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
-XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
+XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=1.8u l=0.13u ng=1 m=1
+XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=1.8u l=0.13u ng=1 m=1
 XMnd1n GP DIN NA VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMnd2n NA OE VSS VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
-XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
-XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
-XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.34u l=0.13u ng=1 m=1
-XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.34u l=0.13u ng=1 m=1
+XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=18u l=0.13u ng=9 m=1
+XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=18u l=0.13u ng=9 m=1
+XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.07u l=0.13u ng=1 m=1
+XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.07u l=0.13u ng=1 m=1
 XMp DP GP VDDIO VDDIO sg13_lv_pmos w=54u l=0.13u ng=54 m=1
 XMn DN GN VSS VSS sg13_lv_nmos w=14.7u l=0.13u ng=15 m=1
 XMpu PUX PUN VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
@@ -233,14 +233,14 @@ Xclkb CLKB_D OE PUN PD CLKB_PAD VDDIO VSS aib_tx_data_c3
 .subckt aib_tx_data_c4 DIN OE PUN PD PAD VDDIO VSS
 XMi1p OEB OE VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1
 XMi1n OEB OE VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
-XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1
+XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=1.8u l=0.13u ng=1 m=1
+XMnd2p GP OE VDDIO VDDIO sg13_lv_pmos w=1.8u l=0.13u ng=1 m=1
 XMnd1n GP DIN NA VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
 XMnd2n NA OE VSS VSS sg13_lv_nmos w=4u l=0.13u ng=2 m=1
-XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
-XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=12u l=0.13u ng=6 m=1
-XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
-XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1
+XMnr1p NB DIN VDDIO VDDIO sg13_lv_pmos w=18u l=0.13u ng=9 m=1
+XMnr2p GN OEB NB VDDIO sg13_lv_pmos w=18u l=0.13u ng=9 m=1
+XMnr1n GN DIN VSS VSS sg13_lv_nmos w=1.28u l=0.13u ng=2 m=1
+XMnr2n GN OEB VSS VSS sg13_lv_nmos w=1.28u l=0.13u ng=2 m=1
 XMp DP GP VDDIO VDDIO sg13_lv_pmos w=43.2u l=0.13u ng=43 m=1
 XMn DN GN VSS VSS sg13_lv_nmos w=14.7u l=0.13u ng=15 m=1
 XMpu PUX PUN VDDIO VDDIO sg13_lv_pmos w=2u l=0.13u ng=1 m=1

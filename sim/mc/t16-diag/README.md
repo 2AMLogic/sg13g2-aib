@@ -1,10 +1,15 @@
 # T-16 diagnosis: which edge and which stage set the two SS misses (issue #609)
 
-**Status: a diagnosis, not a graded record.** Nothing under `design/`, `sim/mc/tb_t16.cir`,
-`sim/mc/edge_lane.inc` or `spec/` is changed by this directory, so no layout, LVS, extraction
-or signoff record bound to the cells needs re-running and none was re-run. The T-16 row
-stays as `sim/mc/records/20261208T151641Z-t16/` (MOS mismatch) and
-`records/20261224T060329Z-t16-rmm/` (MOS + poly-resistor mismatch) read it: **unmet at
+The recorded #609 experiments used the pre-resize TX. The live benches now include
+the adopted predriver in the base lane. Candidate names such as `nand_p1.5x` refer
+to the original 4 µm NAND pull-up. The candidate still sets that device to 6 µm
+with three fingers. To reproduce or resume the December 29 campaign, use its recorded
+design revision and the original decks. Its three collected shards belong to that
+geometry. [Fleet provenance](fleet/20261229T090933Z/provenance.json)
+
+**Historical T-16 grade.** The pre-resize records
+`sim/mc/records/20261208T151641Z-t16/` (MOS mismatch) and
+`records/20261224T060329Z-t16-rmm/` (MOS + poly-resistor mismatch) agree on the result: **unmet at
 `ss/1.080V/125C` and `ss/1.080V/27C`**, by -2.22 ps and -1.67 ps at the one-sided 95 % bound
 on sigma (DR-0037), -2.61 ps and -1.54 ps with the resistor sections on. The limits and the
 gate are not touched here.

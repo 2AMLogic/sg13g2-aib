@@ -1,12 +1,11 @@
-# T-14 predriver resize: graded candidate and adoption decision (#708)
+# T-14 predriver resize: adopted geometry and graded comparison (#708)
 
-**Recommendation: adopt.** The resize passes the pooled 7σ gate on T-14 and on T-13, and
-both controls are detected. **Nothing shipped changes here.** `design/`, `layout/`,
-`signoff/` and `measurements/` are as before, and **T-14 stays recorded as failing** until
-the integration change lands. Everything below is simulated and pre-layout, on unloaded
-TX pads.
+The adopted predriver passes the pooled 7σ gate on the unloaded, pre-layout T-13
+and T-14 pad pairs. The production TX and clock netlists match the archived candidate
+inputs byte for byte. In this study “candidate” denotes the adopted geometry and
+“shipped” denotes the pre-resize baseline. [Integration](https://github.com/2AMLogic/sg13g2-aib/issues/713)
 
-## Candidate
+## Geometry used in the comparison
 
 Commit [`19a43e3c`](https://github.com/2AMLogic/sg13g2-aib/commit/19a43e3ccc17c636db64a59ef952f92f37c145d5).
 Its netlists are archived in both records.
@@ -82,15 +81,14 @@ with #609. The resize neither closes T-16 nor clearly worsens it.
 
 - T-14 clears 7σ with 0.96σ to spare on the lower bound, and T-13 improves and clears too.
 - Open: the T-14 per-corner misses above; T-16's worst screened margin is 0.68 ps lower;
-  layout, extraction and every other row on the TX cell are unmeasured on the candidate.
+  the 45-corner T-15/T-16 mismatch campaigns predate the resize.
 - The candidate was picked on a screen of the same cell, then graded here on the recorded
   T-13 / T-14 seeds.
 - The December records ran on a 0.10.0 fleet runner, these on 0.10.9 with a later
   ngspice-47 build. Seeds and model-file hashes match. The shipped geometry was not re-run
   on the newer runner.
 
-The integration change (design, layout, LVS, extraction, evidence) is a separate issue,
-linked from #708, #711 and #712.
+The layout and LVS records for this geometry are in [layout](../../../layout/README.md#resized-tx-column-713).
 
 ## Replay
 

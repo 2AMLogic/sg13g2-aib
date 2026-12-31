@@ -12,11 +12,9 @@ does carry (`by_corner` mean and sigma) is cross-checked, and the two it does no
 carry (out-of-limit count, margin-ranked worst draw) are derived from the per-draw
 entries, the same margin ranking `klt`'s `worst_case` uses.
 
-T-13 and T-14 are the 2026-11-12 pre-layout TX-output records (#136), on the pad cell that
-predates the XResd change and DR-0031. Their tables add each corner's sigma-to-spec and its
-one-sided 95 % lower bound (DR-0019); the generator fails when the bound DR-0019 cites at the
-lowest-scoring corner of T-13, T-14, or of the historical T-15 / T-16 records it also cites,
-does not reproduce from the draws.
+T-13 and T-14 use the December 31 pre-layout records on the resized TX. Their tables
+include each corner's sigma-to-spec and its one-sided 95 % lower bound. The generator
+checks the separate historical bounds cited in DR-0019 against its original draws.
 
 The nominal tables also grade each corner's sigma window, on the point estimates and at a
 one-sided 95 % chi-square upper bound on each corner's sigma, and for T-15 and T-16 the
@@ -56,7 +54,7 @@ from gen_common import sigma_upper_factor  # noqa: E402
 # re-run of the DR-0035 campaigns (#518, DR-0037): the same benches, cells and seeds as the
 # 2026-12-05 records, at 200 / 1000 draws per corner with the per-corner 7-sigma window
 # declared to `klt sim`. They supersede `20261205T103200Z-t15` / `-t16`, which stay
-# committed as append-only evidence. T-19 fails and is out of scope; T-13 / T-14 are the
+# committed as append-only evidence. T-19 is tabled separately; T-13 / T-14 are the
 # 2026-12-31 runs on the adopted predriver resize (#708 record, adopted by #713), pre-layout.
 RECORDS = [
     ("T-10", "receiver threshold", "records/20261228T002336Z-t10"),
@@ -118,9 +116,10 @@ limit. Its totals are cross-checked against the control report, and its empirica
 verdict against `yield.json`; a control that does not read `detected` there fails the
 script (#493).
 
-T-10 is the 2026-11-23 record of the #398 receive split (the supply-referenced receiver) and
-passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner. T-15 and T-16 are the
-2026-12-08 re-run of the DR-0035 campaigns on the DR-0034 pad with the implemented TX on PAD
+T-10 uses the December 28 record on the DR-0042 data receiver and
+passes at +-60 mV / 3 sigma with no out-of-limit draw on any corner. T-13 and T-14
+use the adopted predriver on unloaded TX pads. T-15 and T-16 use the
+2026-12-08 re-run of the DR-0035 campaigns on the DR-0034 pad with the pre-resize TX on PAD
 (#518, DR-0037): the same benches, cells and seeds as the 2026-12-05 records, at 200 (T-15)
 and 1000 (T-16) draws per corner, with the 7-sigma window declared to `klt sim` at every
 corner. Their corner windows include MOS mismatch only; the poly-resistor mismatch is measured

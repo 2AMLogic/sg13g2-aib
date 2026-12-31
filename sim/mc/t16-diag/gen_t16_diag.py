@@ -165,8 +165,8 @@ MM_VARIANTS = {
 # resize candidates the nominal screen (sim/mc/t16-diag/README.md) left standing: the NAND
 # pull-up that turns the output PMOS off, at the two sizes that bracket the SS re-centring
 CAND_VARIANTS = {
-    "c1": ({"aib_tx_data": {"resize": NAND_PULLUP["1.5x"]}}, "TX NAND pull-up XMnd1p/XMnd2p 4u/2 -> 6u/3"),
-    "c2": ({"aib_tx_data": {"resize": NAND_PULLUP["2x"]}}, "TX NAND pull-up XMnd1p/XMnd2p 4u/2 -> 8u/4"),
+    "c1": ({"aib_tx_data": {"resize": NAND_PULLUP["1.5x"]}}, "TX NAND pull-up XMnd1p/XMnd2p set to 6u/3"),
+    "c2": ({"aib_tx_data": {"resize": NAND_PULLUP["2x"]}}, "TX NAND pull-up XMnd1p/XMnd2p set to 8u/4"),
 }
 SCREEN_VARIANTS = {**MM_VARIANTS, **CAND_VARIANTS}
 MM_VARIANT_NAMES = tuple(MM_VARIANTS)

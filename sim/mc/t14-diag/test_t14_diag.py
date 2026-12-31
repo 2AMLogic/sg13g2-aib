@@ -27,9 +27,9 @@ class GradedCellTests(unittest.TestCase):
             shutil.copytree(generator.ROOT / "design", design)
             clk = design / "aib_tx_clk.spice"
             original = clk.read_text()
-            card = "XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=4u"
+            card = "XMnd1p GP DIN VDDIO VDDIO sg13_lv_pmos w=2.68u"
             self.assertEqual(original.count(card), 1)
-            edited = card.replace("4u", "6u")
+            edited = card.replace("2.68u", "6u")
             clk.write_text(original.replace(card, edited))
 
             with patch.object(generator, "ROOT", root), patch.object(generator.gen_t16_diag, "ROOT", root):

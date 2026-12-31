@@ -1,10 +1,10 @@
 # T-14 diagnosis: the two output edges of the TX cell do not track over corners (issue #706)
 
-**Status: a diagnosis, not a graded record.** Nothing under `design/`, `spec/`, the T-14 bench
-or its records is changed. T-14 stays recorded as **failing** in
-`sim/mc/records/20261210T000625Z-t14/` (pooled sigma-to-spec 5.57, 95 % lower bound 5.30
-against 7). The proposed repair is #708. Everything here is simulated and pre-layout, on
-unloaded TX pads.
+The archived screen used the pre-resize TX. Its graded T-14 baseline had a pooled 95 %
+lower bound of 5.30σ against 7σ. The selected geometry (`c2` in this screen) is now
+the production predriver. The live diagnostic decks take their baseline and width
+scales from the resized design. Use revision `a9259c5d` to rerun the original screen.
+[Adopted-geometry grades](../t14-resize/README.md)
 
 ## Attribution
 
@@ -175,4 +175,4 @@ uvx --from "klayout-tools[yield]==0.10.0" klt yield <work>/mc.json --limits yiel
 `klt-sim` jobs: knobs `klt-sim-adc3612e98d4`; mismatch `klt-sim-1e5b30ba5601`,
 `klt-sim-9f9470738768`, `klt-sim-1b0dd4192323`; T-16 `klt-sim-93463499feb6`,
 `klt-sim-fe8f4a127bb6`, `klt-sim-ed299d5aae24`. Each report records its netlist sha256
-(`environment.netlist_sha256`), equal to the committed deck's. No unit errored.
+(`environment.netlist_sha256`), equal to the deck at `a9259c5d`. No unit errored.
