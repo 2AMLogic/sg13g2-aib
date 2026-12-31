@@ -516,19 +516,29 @@ class CharacterizationReportTests(unittest.TestCase):
             status, counts = report({"L1.json", "L2.json"})
             self.assertEqual(counts["not-yet-measured"], 1)
 
+    @staticmethod
+    def add_failing_l2_peak(root, evidence):
+        """Seed a current L2 failure independently of the production pad revision."""
+        record = "l2-peak.json"
+        (root / record).write_text(json.dumps({"rows": {"T-09": {"binding": {"value": 0.27}}}}))
+        peak = dict(record=record, field="rows.T-09.binding.value", op="<=", value=0.25,
+                    scope="TC", setup="L2", criterion="peak", corner="fast", basis="peak / VOS")
+        evidence["rows"]["T-09"].append(peak)
+        return peak
+
     def test_supporting_results_do_not_grade_the_row(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
             self.populate(root)
             p = root / "measurements/row-evidence.json"
             evidence = json.loads(p.read_text())
-            # T-06 passes. Cite its numbers for a second row as historical context.
+            # T-06 passes. Cite its current measurements as context for a second row.
             graded = evidence["rows"]["T-06"]
-            supporting = [dict(e, supporting_only=True) for e in graded]
-            evidence["rows"]["T-29"] = supporting
+            supporting = [dict(e, supporting_only=True) for e in graded
+                          if e["record"] not in evidence["historical_records"]]
+            evidence["rows"]["T-29"].extend(supporting)
             # Borrow a failing L2 check. T-09 owns it, so T-06 still passes.
-            l2 = next(e for e in evidence["rows"]["T-09"]
-                      if "20261206T080342Z-tc" in e["record"] and e["field"] == "rows.T-09.binding.value")
+            l2 = self.add_failing_l2_peak(root, evidence)
             graded.append(dict(l2, supporting_only=True))
             p.write_text(json.dumps(evidence))
             result = run(GEN, "--root", root)
@@ -537,6 +547,8 @@ class CharacterizationReportTests(unittest.TestCase):
             partial = next(line for line in lines if line.startswith("| T-29 |"))
             self.assertIn("| not-yet-measured |", partial)
             self.assertIn(supporting[0]["record"], partial)
+            t09 = next(line for line in lines if line.startswith("| T-09 |"))
+            self.assertIn("TC L2: fail", t09)
             self.assertIn("| pass |", next(line for line in lines if line.startswith("| T-06 |")))
 
     def test_supporting_only_citation_cannot_cover_manifest(self):
@@ -565,9 +577,8 @@ class CharacterizationReportTests(unittest.TestCase):
         def edit(root):
             p = root / "measurements/row-evidence.json"
             evidence = json.loads(p.read_text())
-            row = evidence["rows"]["T-09"]
-            check = next(e for e in row if "20261206T080342Z-tc" in e["record"]
-                         and e["field"] == "rows.T-09.binding.value")
+            check = self.add_failing_l2_peak(root, evidence)
+            evidence["rows"]["T-29"].append(dict(check, supporting_only=True))
             evidence["rows"]["T-01"].append(dict(check))
             check["value"] = 0.30
             p.write_text(json.dumps(evidence))
