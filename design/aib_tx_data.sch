@@ -25,12 +25,12 @@ C {lab_pin.sym} 440 170 0 0 {name=l5 lab=OEB}
 C {lab_pin.sym} 400 200 0 0 {name=l6 lab=OE}
 C {lab_pin.sym} 440 230 0 0 {name=l7 lab=VSS}
 C {lab_pin.sym} 440 200 0 0 {name=l8 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 640 200 0 0 {name=Mnd1p model=sg13_lv_pmos w=4u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_pmos.sym} 640 200 0 0 {name=Mnd1p model=sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1}
 C {lab_pin.sym} 660 230 0 0 {name=l9 lab=GP}
 C {lab_pin.sym} 620 200 0 0 {name=l10 lab=DIN}
 C {lab_pin.sym} 660 170 0 0 {name=l11 lab=VDDIO}
 C {lab_pin.sym} 660 200 0 0 {name=l12 lab=VDDIO}
-C {sg13g2_pr/sg13_lv_pmos.sym} 860 200 0 0 {name=Mnd2p model=sg13_lv_pmos w=4u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_pmos.sym} 860 200 0 0 {name=Mnd2p model=sg13_lv_pmos w=2.68u l=0.13u ng=1 m=1}
 C {lab_pin.sym} 880 230 0 0 {name=l13 lab=GP}
 C {lab_pin.sym} 840 200 0 0 {name=l14 lab=OE}
 C {lab_pin.sym} 880 170 0 0 {name=l15 lab=VDDIO}
@@ -45,22 +45,22 @@ C {lab_pin.sym} 1320 170 0 0 {name=l21 lab=NA}
 C {lab_pin.sym} 1280 200 0 0 {name=l22 lab=OE}
 C {lab_pin.sym} 1320 230 0 0 {name=l23 lab=VSS}
 C {lab_pin.sym} 1320 200 0 0 {name=l24 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 200 400 0 0 {name=Mnr1p model=sg13_lv_pmos w=8u l=0.13u ng=4 m=1}
+C {sg13g2_pr/sg13_lv_pmos.sym} 200 400 0 0 {name=Mnr1p model=sg13_lv_pmos w=12u l=0.13u ng=6 m=1}
 C {lab_pin.sym} 220 430 0 0 {name=l25 lab=NB}
 C {lab_pin.sym} 180 400 0 0 {name=l26 lab=DIN}
 C {lab_pin.sym} 220 370 0 0 {name=l27 lab=VDDIO}
 C {lab_pin.sym} 220 400 0 0 {name=l28 lab=VDDIO}
-C {sg13g2_pr/sg13_lv_pmos.sym} 420 400 0 0 {name=Mnr2p model=sg13_lv_pmos w=8u l=0.13u ng=4 m=1}
+C {sg13g2_pr/sg13_lv_pmos.sym} 420 400 0 0 {name=Mnr2p model=sg13_lv_pmos w=12u l=0.13u ng=6 m=1}
 C {lab_pin.sym} 440 430 0 0 {name=l29 lab=GN}
 C {lab_pin.sym} 400 400 0 0 {name=l30 lab=OEB}
 C {lab_pin.sym} 440 370 0 0 {name=l31 lab=NB}
 C {lab_pin.sym} 440 400 0 0 {name=l32 lab=VDDIO}
-C {sg13g2_pr/sg13_lv_nmos.sym} 640 400 0 0 {name=Mnr1n model=sg13_lv_nmos w=2u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_nmos.sym} 640 400 0 0 {name=Mnr1n model=sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1}
 C {lab_pin.sym} 660 370 0 0 {name=l33 lab=GN}
 C {lab_pin.sym} 620 400 0 0 {name=l34 lab=DIN}
 C {lab_pin.sym} 660 430 0 0 {name=l35 lab=VSS}
 C {lab_pin.sym} 660 400 0 0 {name=l36 lab=VSS}
-C {sg13g2_pr/sg13_lv_nmos.sym} 860 400 0 0 {name=Mnr2n model=sg13_lv_nmos w=2u l=0.13u ng=2 m=1}
+C {sg13g2_pr/sg13_lv_nmos.sym} 860 400 0 0 {name=Mnr2n model=sg13_lv_nmos w=1.6u l=0.13u ng=2 m=1}
 C {lab_pin.sym} 880 370 0 0 {name=l37 lab=GN}
 C {lab_pin.sym} 840 400 0 0 {name=l38 lab=OEB}
 C {lab_pin.sym} 880 430 0 0 {name=l39 lab=VSS}
