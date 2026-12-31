@@ -1,0 +1,26 @@
+{
+  "gds_sha256": "44cd431335d6fc330261aafa06b56ed75ea3f3214d970ce70b9fd611a7f2a4e7",
+  "itf_sha256": "050d57c9764c0ea84ace0ad5da19f07715bdc10effeb0c169b4fbf64d93d9f3f",
+  "feed": "metal3",
+  "mesh_max_um": 0.12,
+  "contact_count": {
+    "mn_pad": 28,
+    "mn_src": 35,
+    "mn_bulk": 208
+  },
+  "resistors_ohm": {
+    "pad": {
+      "pad dp_pad": 0.54377231,
+      "pad mn_pad": 1.42824938,
+      "dp_pad mn_pad": 32.71421103
+    },
+    "vddio": {
+      "vddio dp_vdd": 0.6302915
+    },
+    "vss": {
+      "vss mn_src": 7.28113828,
+      "vss mn_bulk": 0.88259965,
+      "mn_src mn_bulk": 0.84818876
+    }
+  }
+}

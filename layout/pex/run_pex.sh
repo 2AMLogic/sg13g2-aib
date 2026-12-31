@@ -3,9 +3,8 @@
 #
 #   layout/pex/run_pex.sh extract        extraction only, all four drawn cells, local
 #                                        (`klt pex --extract-only`: no measurement leg)
-#   layout/pex/run_pex.sh probe          the one-corner local runs: the reproduction of the
-#                                        two tool defects that blocked the delta legs (pins),
-#                                        and the link legs before a submit
+#   layout/pex/run_pex.sh probe          the one-corner local runs, one per leg: the
+#                                        preflight before a submit
 #   layout/pex/run_pex.sh delta          the PVT-FULL delta campaign on the batch fleet
 #                                        (records/20261210T210852Z is the pin-leg campaign)
 #
@@ -160,8 +159,8 @@ esac
 leg_request() { if is_link "$1"; then echo "${HERE}/benches/request_link_$1.json"; else echo "${HERE}/benches/request_dc_static_$1.json"; fi; }
 leg_bench() { if is_link "$1"; then echo "tb_link_$1.cir link.dut.spice"; else echo "tb_dc_static_$1.cir $1.dut.spice"; fi; }
 leg_stage() { local f; for f in $(leg_bench "$1"); do echo "${HERE}/benches/${f}"; done; }
-leg_variants() { if [[ "${MODE}" == "probe" ]] && ! is_link "$1"; then echo "named envbackend"; else echo "named"; fi; }
-leg_tag() { local tag="$1"; [[ "${MODE}" == "probe" ]] && tag="$1.$2"; echo "${tag}"; }
+# A probe's artifacts are `<leg>.named.*`: its request names its backend.
+leg_tag() { local tag="$1"; [[ "${MODE}" == "probe" ]] && tag="$1.named"; echo "${tag}"; }
 
 # Print the reason a delta leg could not run. klt can report it on the
 # extracted backend or on an individual row even when its shard map is empty.
@@ -211,45 +210,32 @@ probe|delta)
   # The delta legs. `probe` narrows the committed request to one corner and keeps
   # it local, staging the rewritten copy; `delta` runs the committed request in
   # place, its 45-corner grid on the batch fleet.
-  # `probe` runs each leg twice, which is what makes the record a reproduction of
-  # both defects rather than just a failed run:
-  #   named       the request as committed, with its `backend` field kept (narrowed
-  #               to `local` for one corner). Gets a correct deck, so the schematic
-  #               leg produces real values and the run reaches -- and reproduces --
-  #               defect 2, the one that actually blocks this item.
-  #   envbackend  the same request with the `backend` field deleted, so the backend
-  #               is resolved from $KLT_SIM_BACKEND instead. Reproduces defect 1:
-  #               `options.osdi_preload` is dropped from the decks even though the
-  #               run still executes on the local ngspice, and both legs die with
-  #               "Unknown model type psp103va".
-  # `delta` only ever runs `named`: every committed request states its backend, so
-  # defect 1 does not bite the campaign and there is no workaround to carry.
+  # `probe` runs each leg once, with the request's `backend` field set to `local`.
+  # The klt 0.9.0 defect on the other resolution path ($KLT_SIM_BACKEND) is
+  # archived in records/20261113T130846Z (README, "The two defects").
   for leg in "${LEGS[@]}"; do
-    # A link leg has no `envbackend` variant: that one exists to reproduce
-    # defect 1, and its reproduction is the pin legs' committed record.
-    for variant in $(leg_variants "${leg}"); do
-      tag="$(leg_tag "${leg}" "${variant}")"
-      req="$(leg_request "${leg}")"
-      if [[ "${MODE}" == "delta" ]]; then
-        # The committed request in place, unmodified, for every leg: `delta` changes
-        # no request field. The report then names repo-scoped inputs -- the request,
-        # and the bench and DUT beside it in benches/ -- that the grader can re-hash;
-        # a staged copy under a temporary directory it can only call unverifiable
-        # (signoff/README.md, item 7).
-        run_req="${req}"
-        sha256sum "${req}" | cut -d' ' -f1 > "${WORK}/request_${tag}.json.sha256"
-      else
-        # `probe` rewrites the request, so it stages that copy with the bench and
-        # DUT beside it: the request's `netlist` and the bench's `.include` are
-        # relative paths.
-        run_req="${WORK}/request_${tag}.json"
-        python3 -I - "${req}" "${run_req}" "${variant}" <<'PY'
+    tag="$(leg_tag "${leg}")"
+    req="$(leg_request "${leg}")"
+    if [[ "${MODE}" == "delta" ]]; then
+      # The committed request in place, unmodified, for every leg: `delta` changes
+      # no request field. The report then names repo-scoped inputs -- the request,
+      # and the bench and DUT beside it in benches/ -- that the grader can re-hash;
+      # a staged copy under a temporary directory it can only call unverifiable
+      # (signoff/README.md, item 7).
+      run_req="${req}"
+      sha256sum "${req}" | cut -d' ' -f1 > "${WORK}/request_${tag}.json.sha256"
+    else
+      # `probe` rewrites the request, so it stages that copy with the bench and
+      # DUT beside it: the request's `netlist` and the bench's `.include` are
+      # relative paths.
+      run_req="${WORK}/request_${tag}.json"
+      python3 -I - "${req}" "${run_req}" <<'PY'
 import hashlib, json, sys
-src, dst, variant = sys.argv[1:4]
+src, dst = sys.argv[1:3]
 r = json.loads(open(src).read())
-# The reproduction is one corner, local: both defects are failures to load a
-# netlist, so they are corner-independent -- 45 of them would say exactly
-# what one says, at 45 times the cost and on fleet capacity other sweeps need.
+# The preflight is one corner, local: a netlist that fails to load does so at
+# every corner, so 45 of them would say what one says, at 45 times the cost and
+# on fleet capacity other sweeps need.
 # The typical corner is `tt` for the dc-static requests and `mos_tt` for the
 # link families', every supply at its nominal 1.200 V.
 r["corners"]["process"] = [c for c in r["corners"]["process"] if c["name"].endswith("tt")]
@@ -258,57 +244,53 @@ r["corners"]["temperature_c"] = [27]
 r["backend"] = "local"
 r.pop("batch", None)
 r["options"]["keep_artifacts"] = True   # the ngspice log is the evidence
-if variant == "envbackend":
-    r.pop("backend", None)
-    r.pop("batch", None)
 text = json.dumps(r, indent=2) + "\n"
 open(dst, "w").write(text)
 open(dst + ".sha256", "w").write(hashlib.sha256(text.encode()).hexdigest() + "\n")
 PY
-        # shellcheck disable=SC2046
-        cp $(leg_stage "${leg}") "${WORK}/"
-      fi
-      echo "  delta ${tag} (${MODE})"
-      if is_link "${leg}"; then load_args link "${leg}"; else load_args options "${leg}"; fi
-      backend=()
-      # `--resume` re-attaches to the shards a kept leg directory records and
-      # re-dispatches only the lost ones. klt refuses it with two or more --top
-      # (`pex_multi_top_unsupported`: a sharded leg's resume fingerprint hashes the
-      # testbench body, not the extracted netlist, so it cannot tell one --top list's
-      # shards from another's), so the link and column legs run without it; on a
-      # fresh pin-leg directory it is a no-op.
-      [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
-      outdir="${WORK}/out/${tag}"
-      if [[ "${MODE}" == "delta" ]] && ! is_link "${leg}"; then
-        backend+=(--resume)
-        outdir="${PEX_WORK:-${WORK}}/out/${tag}"
-        mkdir -p "${outdir}"
-      fi
-      "${K[@]}" pex "${LAYOUT}" "${run_req}" "${args[@]}" "${backend[@]}" \
-        --format json --outdir "${outdir}" -o "${outdir}/extracted.spice" \
-        > "${WORK}/out/${tag}.pex.report.json" 2> "${WORK}/out/${tag}.pex.stderr" || status=$?
-      # klt pex's result exits cover both measured failures and backend errors.
-      [[ ${status} -eq 0 || ${status} -eq 3 || ${status} -eq 4 ]] || { echo "run_pex.sh: ${tag} pex failed (exit ${status})" >&2
-                                 cat "${WORK}/out/${tag}.pex.stderr" >&2; exit 6; }
-      echo "${status}" > "${WORK}/out/${tag}.pex.exit"
-      status=0
-      if [[ "${MODE}" == "delta" ]]; then
-        refusal="$(fleet_refusal "${WORK}/out/${tag}.pex.report.json")" || {
-          echo "run_pex.sh: unreadable ${tag} delta report; no record written" >&2; exit 6; }
-        if [[ -n "${refusal}" ]]; then
-          echo "run_pex.sh: ${tag} ${refusal} (fleet refusal): no record written" >&2
-          if [[ -z "${PEX_WORK:-}" ]]; then
-            echo "  the scratch work tree is removed; set PEX_WORK to keep it" >&2
-          elif is_link "${leg}"; then
-            echo "  leg directory kept at ${outdir}; klt refuses --resume with two or more --top, so this leg starts over" >&2
-          else
-            printf '  resume with: PEX_WORK=%q %q %q %q\n' "${PEX_WORK}" "${0#"${ROOT}/"}" "${MODE}" "${LEGSET}" >&2
-          fi
-          cat "${WORK}/out/${tag}.pex.stderr" >&2
-          exit 7
+      # shellcheck disable=SC2046
+      cp $(leg_stage "${leg}") "${WORK}/"
+    fi
+    echo "  delta ${tag} (${MODE})"
+    if is_link "${leg}"; then load_args link "${leg}"; else load_args options "${leg}"; fi
+    backend=()
+    # `--resume` re-attaches to the shards a kept leg directory records and
+    # re-dispatches only the lost ones. klt refuses it with two or more --top
+    # (`pex_multi_top_unsupported`: a sharded leg's resume fingerprint hashes the
+    # testbench body, not the extracted netlist, so it cannot tell one --top list's
+    # shards from another's), so the link and column legs run without it; on a
+    # fresh pin-leg directory it is a no-op.
+    [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
+    outdir="${WORK}/out/${tag}"
+    if [[ "${MODE}" == "delta" ]] && ! is_link "${leg}"; then
+      backend+=(--resume)
+      outdir="${PEX_WORK:-${WORK}}/out/${tag}"
+      mkdir -p "${outdir}"
+    fi
+    "${K[@]}" pex "${LAYOUT}" "${run_req}" "${args[@]}" "${backend[@]}" \
+      --format json --outdir "${outdir}" -o "${outdir}/extracted.spice" \
+      > "${WORK}/out/${tag}.pex.report.json" 2> "${WORK}/out/${tag}.pex.stderr" || status=$?
+    # klt pex's result exits cover both measured failures and backend errors.
+    [[ ${status} -eq 0 || ${status} -eq 3 || ${status} -eq 4 ]] || { echo "run_pex.sh: ${tag} pex failed (exit ${status})" >&2
+                               cat "${WORK}/out/${tag}.pex.stderr" >&2; exit 6; }
+    echo "${status}" > "${WORK}/out/${tag}.pex.exit"
+    status=0
+    if [[ "${MODE}" == "delta" ]]; then
+      refusal="$(fleet_refusal "${WORK}/out/${tag}.pex.report.json")" || {
+        echo "run_pex.sh: unreadable ${tag} delta report; no record written" >&2; exit 6; }
+      if [[ -n "${refusal}" ]]; then
+        echo "run_pex.sh: ${tag} ${refusal} (fleet refusal): no record written" >&2
+        if [[ -z "${PEX_WORK:-}" ]]; then
+          echo "  the scratch work tree is removed; set PEX_WORK to keep it" >&2
+        elif is_link "${leg}"; then
+          echo "  leg directory kept at ${outdir}; klt refuses --resume with two or more --top, so this leg starts over" >&2
+        else
+          printf '  resume with: PEX_WORK=%q %q %q %q\n' "${PEX_WORK}" "${0#"${ROOT}/"}" "${MODE}" "${LEGSET}" >&2
         fi
+        cat "${WORK}/out/${tag}.pex.stderr" >&2
+        exit 7
       fi
-    done
+    fi
   done
   ;;
 esac
@@ -334,19 +316,17 @@ else
   for leg in "${LEGS[@]}"; do
     # shellcheck disable=SC2046
     cp $(leg_stage "${leg}") "$(leg_request "${leg}")" "${REC}/"
-    for variant in $(leg_variants "${leg}"); do
-      tag="$(leg_tag "${leg}" "${variant}")"
-      collect_report "${tag}.pex"
-      cp "${WORK}/out/${tag}.pex.exit" "${WORK}/request_${tag}.json.sha256" "${REC}/"
-      # The single-corner probe requests keep ngspice logs. A resumed fleet
-      # outdir can contain older logs, so it is never a source of record files.
-      if [[ "${MODE}" == "probe" ]]; then
-        for side in schematic extracted; do
-          log="$(find "${WORK}/out/${tag}" -path "*/${side}/*" -name ngspice.log -print -quit 2>/dev/null || true)"
-          [[ -n "${log}" ]] && cp "${log}" "${REC}/${tag}.${side}.ngspice.log"
-        done
-      fi
-    done
+    tag="$(leg_tag "${leg}")"
+    collect_report "${tag}.pex"
+    cp "${WORK}/out/${tag}.pex.exit" "${WORK}/request_${tag}.json.sha256" "${REC}/"
+    # The single-corner probe requests keep ngspice logs. A resumed fleet
+    # outdir can contain older logs, so it is never a source of record files.
+    if [[ "${MODE}" == "probe" ]]; then
+      for side in schematic extracted; do
+        log="$(find "${WORK}/out/${tag}" -path "*/${side}/*" -name ngspice.log -print -quit 2>/dev/null || true)"
+        [[ -n "${log}" ]] && cp "${log}" "${REC}/${tag}.${side}.ngspice.log"
+      done
+    fi
   done
 fi
 
@@ -377,19 +357,14 @@ if mode != "extract":
                     "request_<tag>.json.sha256: a delta request runs in place for "
                     "every leg, and its pin is the committed file's own sha256; only "
                     "a probe request is staged, rewritten.",
-        **({"named": {"corners": "narrowed to the single typical corner, every "
-                                 "supply 1.200 V, 27 C",
-                      "backend": "local",
-                      "options.keep_artifacts": True},
-            "envbackend": {"corners": "narrowed to the single typical corner, every "
-                                      "supply 1.200 V, 27 C",
-                           "backend": "field deleted, so it resolves from "
-                                      "$KLT_SIM_BACKEND (defect 1 reproduction)",
-                           "options.keep_artifacts": True}}
-           if mode == "probe" else
-           {"named": {"backend": "batch, as committed",
-                      "flags": "--wait-for-capacity 600 --max-units-per-job 3, and --resume on the "
-                               "pin legs alone (klt refuses it with two or more --top)"}}),
+        "named": {"corners": "narrowed to the single typical corner, every "
+                             "supply 1.200 V, 27 C",
+                  "backend": "local",
+                  "options.keep_artifacts": True}
+        if mode == "probe" else
+        {"backend": "batch, as committed",
+         "flags": "--wait-for-capacity 600 --max-units-per-job 3, and --resume on the "
+                  "pin legs alone (klt refuses it with two or more --top)"},
     }
     ran_links = [name for name in link_legs.split(",") if name]
     if ran_links:

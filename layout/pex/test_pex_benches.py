@@ -532,24 +532,24 @@ def main() -> int:
         check(f"{top}: the committed request ran in place", archived == current)
 
     text = (HERE / "README.md").read_text()
-    want = {}
-    for rec, rec_legs in ((record, legs), (link, link_legs)):
-        rel = f"layout/pex/records/{rec.name}"
-        want[rec.name] = dt.tables(rec, rec_legs)
-        span = dt.block_span(text, rel)
-        check(f"README carries exactly one result-table block for {rec.name}", span is not None,
-              f"no `{dt.BEGIN.format(rel)}` ... `{dt.END}` block")
-        got = text.split("\n")[span[0] + 1:span[1]] if span else []
-        check(f"README result tables reproduce from {rec.name}", got == want[rec.name],
-              f"stale -- run python3 -I layout/pex/delta_tables.py {rel}")
+    for archive in (PREV_DELTA_RECORD, PREV_LINK_RECORD, DELTA_RECORD, LINK_RECORD):
+        rel = f"layout/pex/records/{archive}"
+        check(f"README carries no result-table block for {archive}", dt.BEGIN.format(rel) not in text)
+        check(f"README points at --print for {archive}",
+              f"python3 -I layout/pex/delta_tables.py {rel} --print" in text)
+        printed = subprocess.check_output(
+            [sys.executable, "-I", "layout/pex/delta_tables.py", rel, "--print"], cwd=ROOT, text=True)
+        check(f"{archive}: --print renders the cited record's per-corner tables",
+              printed.startswith(f"Source: `{rel}/`") and "\n| Corner |" in printed)
+
+    rel = record.relative_to(ROOT).as_posix()
+    pin_tables = dt.tables(record, legs)
     check("a README with no block for the record is rejected",
           dt.block_span("no tables here\n", rel) is None)
-    seeded = list(got)
-    for i, line in enumerate(seeded):
-        if " → " in line:
-            seeded[i] = line.replace(" → ", " -> ", 1)
-            break
-    check("a hand-edited table line differs from the record", seeded != want[rel.split("/")[-1]])
+    block = "\n".join([dt.BEGIN.format(rel), *pin_tables, dt.END])
+    with mock.patch.object(dt, "README") as readme, mock.patch.object(sys, "stderr"):
+        readme.read_text.return_value = block.replace(" → ", " -> ", 1)
+        check("--check rejects a hand-edited table line", dt.main([str(record), "--check"]) == 1)
     rx = legs["aib_io_rx"]
     i = next(i for i, d in enumerate(rx["report"]["delta"]) if d["status"] == "pass")
     changed = json.loads(json.dumps(rx["report"]))
@@ -559,17 +559,7 @@ def main() -> int:
           dt.tables(record, {"aib_io_rx": {"report": changed, "limits": rx["limits"]},
                              "aib_io_tx": legs["aib_io_tx"],
                              "aib_io_tx_clk": legs["aib_io_tx_clk"]})
-          != want[record.name])
-    for prev in (PREV_DELTA_RECORD, PREV_LINK_RECORD):
-        prev_rel = f"layout/pex/records/{prev}"
-        check(f"README carries no result-table block for the superseded {prev}",
-              dt.block_span(text, prev_rel) is None)
-        check(f"README points at --print for the superseded {prev}",
-              f"python3 -I layout/pex/delta_tables.py {prev_rel} --print" in text)
-        rendered = dt.tables(HERE / "records" / prev)
-        check(f"{prev}: the superseded tables still render from the record alone",
-              bool(rendered) and all(isinstance(ln, str) for ln in rendered)
-              and rendered[0].startswith(f"Source: `{prev_rel}/`"))
+          != pin_tables)
 
     # Change the shared bundle so a private copy of today's tt values fails this check.
     with (
@@ -1092,6 +1082,27 @@ def main() -> int:
           tree.count("max(") == 19 and tree.count(",") == 19
           and g.gen_common.balanced_extreme("min", ["a", "b"]) == "min(a, b)"
           and g.gen_common.balanced_extreme("max", ["a"]) == "a")
+
+    # #687: replay the PVT estimate from its two fleet inputs. In the direct
+    # nominal control the only change from the diode-loaded port is the
+    # replacement of the stack's share of CPAD, exactly once at each bias.
+    study = HERE / "records/20261229T091612Z"
+    field = json.loads((study / "field.json").read_text())
+    replay = subprocess.check_output(
+        [sys.executable, "-I", HERE / "t24/estimate_pvt.py", study / "field.json"])
+    check("T-24: all archived corner/bias estimates reproduce",
+          replay == (study / "pvt-estimate.csv").read_bytes() and len(replay.splitlines()) == 136)
+    corner, = json.loads((study / "rx-probe.json").read_text())["corners"]
+    vals = {m["name"]: m["value"] for m in corner["measurements"]}
+    pin_report = HERE / "records/20261228T045443Z/aib_io_rx.pex.report.json"
+    raw = {r["measurement"]: r["extracted_value"] for r in json.loads(pin_report.read_text())["delta"]
+           if r["corner_id"] == corner["corner_id"]}
+    for step, _ in dt.BIAS:
+        check(f"T-24 {step}: nominal raw control matches fleet pin",
+              vals[f"{step}.raw_ff"] == raw[f"{step}.t24_cpin_ff"])
+        correction = vals[f"{step}.corrected_ff"] - vals[f"{step}.diodes_ff"]
+        check(f"T-24 {step}: one field-for-deck substitution in the diode-loaded circuit",
+              abs(correction - (field["field_ff"] - field["deck_ff"])) < 0.0002)
 
     print(f"\n{len(FAILURES)} failure(s)" if FAILURES else "\nall checks passed")
     return 1 if FAILURES else 0

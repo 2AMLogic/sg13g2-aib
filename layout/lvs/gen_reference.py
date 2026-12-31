@@ -160,8 +160,8 @@ def control(subs):
     return "\n".join(lines) + "\n"
 
 
-def esd(k, pad, padi):
-    return (k + "esd", "aib_pad_esd", dict(PAD=pad, PADI=padi, VDDIO="VDDIO", VSS="VSS"))
+def esd(k, pad, padi, protection="aib_pad_esd"):
+    return (k + "esd", protection, dict(PAD=pad, PADI=padi, VDDIO="VDDIO", VSS="VSS"))
 
 
 def tx(k, din, pad):
@@ -178,7 +178,7 @@ def inv(k, pad, dout):
     return (k + "inv", "aib_rx_inv", dict(PAD=pad, DOUT=dout, VDDIO="VDDIO", VSS="VSS"))
 
 
-def column(subs, rx_pad=None, capacitor=None):
+def column(subs, rx_pad=None, capacitor=None, *, data_protection="aib_pad_esd"):
     """The whole analog stream. Ports follow physical slot order: TX 0..23, RX 24..47.
 
     The L1 route (#182) joins RX pad k to TX pad k on TopMetal2 for all 24 lanes, so RX slot i
@@ -201,7 +201,8 @@ def column(subs, rx_pad=None, capacitor=None):
         if pad not in pads:
             pads.append(pad)
         unit = inv if i in (11, 12) else rx
-        parts += [esd(f"r{i}", pad, f"PADI_R{i}"), unit(f"r{i}", f"PADI_R{i}", sfx("DOUT", i))]
+        protection = "aib_pad_esd" if unit is inv else data_protection
+        parts += [esd(f"r{i}", pad, f"PADI_R{i}", protection), unit(f"r{i}", f"PADI_R{i}", sfx("DOUT", i))]
     pads.sort(key=lambda n: (len(n), n))
     cpins = ([sfx("DIN", i) for i in range(24)] + [sfx("DOUT", i) for i in range(24)] + ["OE"] +
              pads + ["PD", "PUN", "VDDIO", "VSS"])

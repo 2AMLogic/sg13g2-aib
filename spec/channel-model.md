@@ -29,7 +29,7 @@ reproduce the parameters below, not the netlist's topology.
 Everything marked *Declared* is an assumption this repo chose and labels as such.
 A measured or vendor value supersedes it only through a new decision record.
 
-## The far-end load against the estimated pin load
+## December 8 landing-load screen
 
 The declared 0.1 pF is T-24's **target**. The receiver pin is **estimated** above it:
 DR-0031's first-order sum is about 108.9 fF, the data RX pad's 86.57 fF schematic maximum
@@ -62,9 +62,17 @@ establish, for whoever cites the row:
   landing, whose 23.076 ps lies between the two committed fixtures, and at the full 108.9 fF
   the margin is 0.022 ps below it, 0.07 % of the bound.
 
-A larger estimated load, or an extraction of the landing, routing and package, supersedes
-this through a new decision record; until then T-24's total stays open as DR-0034 leaves
-it. The extracted pin-load measurement and its substrate reference are tracked in #551.
+## Data RX load on the shipped stream
+
+The corrected on-die data receiver measures 131.0–149.0 fF at nominal PVT over three pad
+biases. The 45-corner **estimate** is 128.4–156.4 fF. T-12's 100 fF termination therefore
+underloads the modeled receiver by an estimated 28.4–56.4 fF. The December 8 screen reached
+108.9 fF. Timing and eye results with the declared termination apply to that 100 fF channel.
+Evaluation with the corrected receiver requires connecting it directly with `cfar=0`, or
+replacing the declared termination for a linear-load sensitivity study. T-24 remains unmet
+and the disposition is pending on #687.
+[Pin evidence](../layout/pex/records/20261229T091612Z/README.md) ·
+[DR-0043](decisions/0043-data-rx-pin-load.md)
 
 ## Derived quantities (arithmetic from the table, for review)
 
@@ -96,3 +104,10 @@ value.
   as such; the 5 mm stretch is not a requirement.
 - Test-configuration results use [`test-configuration.md`](test-configuration.md)'s
   loads, not this model, and are labelled TC.
+
+
+The DR-0043 candidate connects the extracted, bias-dependent receiver directly to each
+data far end with `cfar=0`. Clocks retain the declared 100 fF fixture. No channel
+result is claimed for the supply-coupled receiver: PVT and R/C coverage awaits a
+fleet replay. The original PVT and R/C campaign used an isolated landing.
+[Corrected channel replay](../layout/pex/records/20261230T075017Z/README.md#channel) · [Original campaign](../layout/pex/records/20261230T023046Z/README.md#1-gbs-ch-3mm-rc)

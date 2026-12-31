@@ -2,16 +2,28 @@
 
 `block-manifest.json` declares the block (`sg13g2-aib`, `mixed-signal`) and the
 evidence it cites. `block-manifest.signoff.json` is the committed verdict of
-record. The pinned grader credits 17 of 22 T1 rows. Both partitions meet items
-1–4, 7 and 9–11. Digital meets item 5, and digital item 6 is inapplicable.
+record. The pinned grader credits 16 of 22 T1 rows. Both partitions meet items
+1–4 and 9–11. Digital meets items 5 and 7, and digital item 6 is inapplicable.
 Analog item 5 has partial coverage and item 6 fails its statistical checks; analog
-item 7 meets on the shipped stream's link campaign (`layout/pex/records/20261227T232055Z/`).
+item 7 fails on extracted T-24 (`layout/pex/records/20261228T045443Z/`).
 Both item 8
 aggregates fail on T-09 in L2 and on T-13, T-14 and T-16. Grade from
 the repository root so evidence paths resolve.
 
 The grader version is pinned in one place, `signoff/KLT_VERSION`; the CI
 workflow reads it too. Do not use a dev-build `klt` to generate the record.
+
+### Data RX redesign under DR-0043
+
+T-24 remains open. The electrical numbers here are supplementary local runs that await a fleet replay. With all nearby VDDIO metal in the landing model the versioned candidate reaches
+**109.092 fF** at FF, 1.08 V, 125 °C and PAD at VDDIO (derived from the local pin report
+and probed at two corners). It exceeds the 100 fF limit in 61 of 135 readings.
+[Pin record](../layout/pex/records/20261230T122800Z/README.md)
+
+The remaining results used the earlier TopMetal1-only field model. All 16 local T-25 bounds pass. Through the drawn rail faces
+the negative PAD crest reaches 3.020 V with both bank ends fed and 3.359 V with
+one end fed, against a 3 V limit. Three corrected channel cases passed all graded limits. Eight
+of the 11 selected cases timed out. [Measurement record](../layout/pex/records/20261230T075017Z/README.md) · [DR-0043 disposition](../spec/decisions/0043-data-rx-pin-load.md)
 
 ## Regenerate
 
@@ -370,7 +382,8 @@ PDK_ROOT=<path containing ihp-sg13g2> python3 verification/klt/run_evidence.py
 
 ## Item 7 / analog evidence
 
-The item meets on the shipped stream's link campaign, `layout/pex/records/20261227T232055Z/`
+The item reads `unmet` / `check_failed`: T-24 fails extracted in the pin campaign (below). The
+shipped stream's link campaign passes, `layout/pex/records/20261227T232055Z/`
 (stream `f9d84ab6…`, #591): `channel_eye.pex.report.json` is cited for T-01, T-09, T-15, T-16,
 T-18 and T-26, and `clock_path.pex.report.json` for T-17. Both ends of each link are extracted in
 one multi-top run, both citations grade `pass` with `input_verified: true` and
@@ -381,11 +394,18 @@ included, where the preceding streams read 32. T-17 reads -0.229 % to +0.750 % a
 [`../layout/pex/README.md`](../layout/pex/README.md), "The link campaign on the shipped stream";
 the first is that the curated deck omits the two pad diodes per unit (`model_mismatch` carries
 `diodevdd_2kv` on the schematic side only), so no T-24 reading is in this campaign and total pad
-capacitance remains open on #551. The pin legs ran on this stream in
+capacitance remains open on #687. The pin legs ran on this stream in
 [`20261228T045443Z`](../layout/pex/records/20261228T045443Z/record.json): T-06, T-07, T-08,
 T-11 and T-28 pass extracted, and T-24 fails, 217.5-224.1 fF on the data TX pad and
-127.3-129.5 fF on the data RX pad against 100 fF; the clock TX leg carries no T-24 row. Those
-reports are not cited under item 7, so T-24 stays `not-yet-measured` in item 8. The column-skew
+127.3-129.5 fF on the data RX pad against 100 fF; the clock TX leg carries no T-24 row. All
+three reports are cited under item 7 (#551; the failure is tracked in #687): `aib_io_rx.pex.report.json` and
+`aib_io_tx.pex.report.json` grade `check_failed`, on T-24 rows only, and
+`aib_io_tx_clk.pex.report.json` grades `met` for T-06 and T-08. The grader grades a whole report,
+so T-07, T-11 and T-28 pass in their `delta[]` rows but sit inside failing citations. No citation
+is credited for T-24. Its two limits travel with the number: the curated deck extracts neither pad
+diode, and it sums the pad stack's plates unshielded, with no field-solver reference
+([`../layout/pex/README.md`](../layout/pex/README.md), "Substrate reference of the T-24
+benches"). Item 8 cites only the schematic reading for T-24 and reads it `not-yet-measured`. The column-skew
 campaign on the same stream ([`20261228T134223Z`](../layout/pex/records/20261228T134223Z/record.json),
 #591) is cited for T-15 beside the link campaign: `column_skew.pex.report.json` grades `met` with
 `input_verified: true` and `body_bias: biased`, `unfinished: []` (every one of its 30 shards ran),
@@ -415,7 +435,7 @@ where no sampling phase of the DOUT eye is open (32 bit errors; the other 44 cor
 **Loaded T-08 and T-06 each pass 270/270 measurements** (two rails on data TX, CLK and CLKB
 at 45 corners). T-08 spans 45.21–77.45 Ω pull-up and 47.43–75.81 Ω pull-down against 40–80 Ω
 (DR-0040, #552). T-07, T-11, T-28, T-09, T-15, T-16, T-17, T-18 and T-26 also pass.
-Those were the two failing rows of that stream. T-24 is still open (#551). The T-01
+Those were the two failing rows of that stream. T-24 is still open (#687). The T-01
 failure does not carry to the shipped stream: DR-0041 is its diagnosis (the receiver's
 mirror-node capacitances) and DR-0042 the receiver change that answered it.
 
@@ -449,7 +469,7 @@ byte for byte.
 
 `spec_rows."7.analog"` declares the five rows no bench measures — T-12, T-20 (#194), T-21
 (#195), T-25 (#196) and T-29 (#446) — with the reason, carried forward as before. The thirteen
-measured rows are not declared as gaps; each citation's `rows` names them. Today's grader does not consume `spec_rows` for item 7
+measured rows (T-24 among them, failing) are not declared as gaps; each citation's `rows` names them. Today's grader does not consume `spec_rows` for item 7
 (only items 5 and 6), so that block is a declaration in the manifest rather than something the
 record rolls up; it is kept so the gap list is machine-readable in one place. The extraction
 of the two clk tops, which have no bench, stays in `layout/pex/records/20261123T093102Z/`
@@ -685,9 +705,10 @@ makes the CI `--check` exit 3 (`drifted`).
   older record under another simulator is legitimate history; a drifted newest
   record is fixed by re-running the smoke under the pinned ngspice, or by
   bumping the pin and re-attesting, never by editing a committed record;
-- `layout/pex/delta_tables.py --check`: the result tables in `layout/pex/README.md` are
-  what the cited delta record prints, so no per-corner value quoted there is a hand
-  retelling;
+- `layout/pex/delta_tables.py --check` compares each shipped-stream table block in
+  `layout/pex/README.md` with its delta record. For the archived DR-0040 and pre-DR-0040
+  pin and link campaigns, the PEX bench self-test exercises the documented `--print`
+  commands against all four records.
 - each checker passes a self-test, including a seeded-bad input it must
   reject, before it is trusted (`scripts/ci/test_checkers.py`).
 

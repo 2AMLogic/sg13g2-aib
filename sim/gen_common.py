@@ -27,6 +27,11 @@ own `500e6` in that conversion; editing the sweep alone would have scaled every 
 capacitance, the graded T-24 included, by the ratio of the two frequencies. Both spellings
 now come from the one `CAP_AC_MHZ` here.
 
+`sigma_upper_factor` is here because the per-corner grader (`sim/mc/gen_per_corner.py`) and the
+T-16 screen summary (`sim/mc/t16-diag/screen_summary.py`) bound a corner's sigma by the same
+factor (#696): a change in only one copy would have made the screen and the graded record
+disagree.
+
 `balanced_extreme` is here because the largest or smallest of many ngspice measurements is
 one expression shape that two generators had copied (#675): the channel-eye generator's T-01
 minimum over its 20 phases and the PEX generator's T-15 spread over 20 arrivals paired the
@@ -42,6 +47,7 @@ change was three coordinated edits, and changing one left the other families' ca
 timeout derived from them, on the old budget.
 """
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -124,15 +130,16 @@ def level_pwl(edges, tr_ps, end_ps, init=0):
     return pts
 
 
-def seed(text: str, old: str, new: str, what: str) -> str:
-    """`text` with `old` replaced by `new`, which must match exactly once: a seeded defect.
+def seed(text: str, old: str, new: str, what: str, *, expected: int = 1) -> str:
+    """`text` with `old` replaced by `new`, which must match exactly `expected` times (once by
+    default, as for a seeded defect); every match is replaced.
 
     The anchor spans the line it changes (or the part of it the defect is in), so a source
     edit that moves it fails loudly here instead of silently producing a control with no
-    defect, two defects, or a defect in the wrong place."""
+    defect, the wrong number of defects, or a defect in the wrong place."""
     n = text.count(old)
-    if n != 1:
-        raise SystemExit(f"{what}: anchor {old!r} matched {n} times in its source, expected 1")
+    if n != expected:
+        raise SystemExit(f"{what}: anchor {old!r} matched {n} times in its source, expected {expected}")
     return text.replace(old, new)
 
 
@@ -193,3 +200,25 @@ FLEET_JOB_OVERHEAD_S = 120
 # the whole capacity wait whatever came before it, and a campaign holds at most this many
 # reservations at a time (#680).
 FLEET_MAX_CONCURRENT_JOBS = 6
+
+
+def _chi2_cdf(df, x):
+    """Regularised lower incomplete gamma P(df/2, x/2), by its series (no scipy here)."""
+    a, x = df / 2, x / 2
+    term = total = 1 / a
+    for k in range(1, 5000):
+        term *= x / (a + k)
+        total += term
+        if term < 1e-15 * total:
+            break
+    return total * math.exp(-x + a * math.log(x) - math.lgamma(a))
+
+
+def sigma_upper_factor(n, confidence=0.95):
+    """sqrt((n-1) / chi2_{1-confidence, n-1}): s times this is the one-sided upper
+    confidence bound on a normal population's sigma from n draws."""
+    df, lo, hi = n - 1, 1e-9, 1e4
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _chi2_cdf(df, mid) < 1 - confidence else (lo, mid)
+    return math.sqrt(df / lo)

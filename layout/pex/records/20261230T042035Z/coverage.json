@@ -1,0 +1,45 @@
+{
+  "fully_measured": 208,
+  "passed_all_limits": 208,
+  "original": 203,
+  "recovered": 5,
+  "remaining_corner_ids": [
+    "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/-40C/params:ch_kc=0.8,ch_kr=1.2",
+    "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/-40C/params:ch_kc=1.2,ch_kr=1.2",
+    "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=1,ch_kr=1",
+    "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=0.8,ch_kr=0.8",
+    "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=1.2,ch_kr=0.8",
+    "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=0.8,ch_kr=1.2",
+    "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=1.2,ch_kr=1.2",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=1,ch_kr=1",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=0.8,ch_kr=0.8",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=1.2,ch_kr=0.8",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=0.8,ch_kr=1.2",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=1.2,ch_kr=1.2",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=1,ch_kr=1",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=0.8,ch_kr=0.8",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=1.2,ch_kr=0.8",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=0.8,ch_kr=1.2",
+    "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=1.2,ch_kr=1.2"
+  ],
+  "t16_low_seconds": [
+    4.90087e-10,
+    "mos_ss/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080_vdd_crx=1.080_vdd_ctx=1.080V/125C/params:ch_kc=1.2,ch_kr=0.8",
+    "t16_df_cf_long"
+  ],
+  "t16_high_seconds": [
+    5.09738e-10,
+    "mos_ss/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080_vdd_crx=1.080_vdd_ctx=1.080V/27C/params:ch_kc=1.2,ch_kr=1.2",
+    "t16_dr_cr_short"
+  ],
+  "eye_height_v": [
+    0.535431,
+    "mos_ss/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080_vdd_crx=1.080_vdd_ctx=1.080V/125C/params:ch_kc=1.2,ch_kr=1.2",
+    "t18_eye_height_ok_v"
+  ],
+  "width_ui": [
+    0.8500000000000001,
+    "mos_ss/vdd_arx=1.080_vdd_atx=1.080_vdd_brx=1.080_vdd_btx=1.080_vdd_crx=1.080_vdd_ctx=1.080V/125C/params:ch_kc=1.2,ch_kr=0.8",
+    "width_ui"
+  ]
+}

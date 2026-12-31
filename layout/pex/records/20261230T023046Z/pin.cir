@@ -1,0 +1,8 @@
+* data RX pin
+.include rx.spice
+Vddio vddio 0 1.2
+Vvsubs vsubs 0 0
+Vpf pf 0 0
+Bpin pb 0 V=v(pf)*v(vddio)
+Vacp pad pb dc 0 ac 1
+Xdut dout pad vddio 0 aib_io_rx

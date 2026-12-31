@@ -97,6 +97,20 @@ def citations(node):
             yield from citations(item)
 
 
+def cited_files(evidence):
+    """Each cited path under the manifest's `evidence` map, once, in first-citation order.
+
+    Each row is walked separately: a row named `file` is a row, not a citation.
+    """
+    seen = set()
+    for row in evidence.values():
+        for entry in citations(row):
+            name = entry["file"]
+            if name and name not in seen:
+                seen.add(name)
+                yield name
+
+
 def stream_of(record):
     """(key, path) of the repo-scoped stream the record names; (None, None) if no key matches."""
     spots = [(INPUT_KEY, (record.get("provenance") or {}).get("input") or {}, "path")]
@@ -215,14 +229,8 @@ def check(root: Path) -> list:
         return [f"{manifest_pins.MANIFEST}: file is missing"]
     evidence = json.loads(manifest.read_text()).get("evidence") or {}
     errs = []
-    seen = set()
-    for row, cited in evidence.items():
-        for entry in citations(cited):
-            name = entry.get("file")
-            if not name or name in seen:
-                continue
-            seen.add(name)
-            errs += check_record(root, name)
+    for name in cited_files(evidence):
+        errs += check_record(root, name)
     return errs
 
 

@@ -1,0 +1,15 @@
+{
+  "engine": "klayout-runset",
+  "layout": {
+    "file": "rx.gds",
+    "top": "aib_io_rx"
+  },
+  "reference": {
+    "netlist": "rx.ref.spice",
+    "top": "aib_io_rx",
+    "form": "plain-element"
+  },
+  "deck_file": "../../../../sim/build/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+  "deck_vars": {},
+  "options": {}
+}

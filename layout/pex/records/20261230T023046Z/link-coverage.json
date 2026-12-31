@@ -1,0 +1,240 @@
+{
+  "requested": 225,
+  "complete_measurements_per_case": 98,
+  "fully_measured": 203,
+  "passed_every_graded_limit": 203,
+  "by_process": {
+    "TT": 45,
+    "SS": 45,
+    "FF": 45,
+    "SF": 45,
+    "FS": 23
+  },
+  "by_rc": {
+    "1,1": 41,
+    "0.8,0.8": 41,
+    "0.8,1.2": 41,
+    "1.2,0.8": 40,
+    "1.2,1.2": 40
+  },
+  "t16_low_seconds": [
+    4.90087e-10,
+    "SS / 1.08 V / 125 \u00b0C / R\u00d70.8, C\u00d71.2",
+    "t16_df_cf_long"
+  ],
+  "t16_high_seconds": [
+    5.09738e-10,
+    "SS / 1.08 V / 27 \u00b0C / R\u00d71.2, C\u00d71.2",
+    "t16_dr_cr_short"
+  ],
+  "eye_height_volts": [
+    0.535431,
+    "SS / 1.08 V / 125 \u00b0C / R\u00d71.2, C\u00d71.2",
+    "t18_eye_height_ok_v"
+  ],
+  "minimum_width_ui": [
+    0.8500000000000001,
+    "SS / 1.08 V / 125 \u00b0C / R\u00d70.8, C\u00d71.2",
+    "width_ui"
+  ],
+  "incomplete": [
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/-40C/params:ch_kc=0.8,ch_kr=1.2",
+      "case": "FS / 1.20 V / -40 \u00b0C / R\u00d71.2, C\u00d70.8",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/-40C/params:ch_kc=1.2,ch_kr=1.2",
+      "case": "FS / 1.20 V / -40 \u00b0C / R\u00d71.2, C\u00d71.2",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=1,ch_kr=1",
+      "case": "FS / 1.20 V / 27 \u00b0C / R\u00d71, C\u00d71",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=0.8,ch_kr=0.8",
+      "case": "FS / 1.20 V / 27 \u00b0C / R\u00d70.8, C\u00d70.8",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=1.2,ch_kr=0.8",
+      "case": "FS / 1.20 V / 27 \u00b0C / R\u00d70.8, C\u00d71.2",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=0.8,ch_kr=1.2",
+      "case": "FS / 1.20 V / 27 \u00b0C / R\u00d71.2, C\u00d70.8",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/27C/params:ch_kc=1.2,ch_kr=1.2",
+      "case": "FS / 1.20 V / 27 \u00b0C / R\u00d71.2, C\u00d71.2",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/125C/params:ch_kc=1,ch_kr=1",
+      "case": "FS / 1.20 V / 125 \u00b0C / R\u00d71, C\u00d71",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/125C/params:ch_kc=0.8,ch_kr=0.8",
+      "case": "FS / 1.20 V / 125 \u00b0C / R\u00d70.8, C\u00d70.8",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/125C/params:ch_kc=1.2,ch_kr=0.8",
+      "case": "FS / 1.20 V / 125 \u00b0C / R\u00d70.8, C\u00d71.2",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/125C/params:ch_kc=0.8,ch_kr=1.2",
+      "case": "FS / 1.20 V / 125 \u00b0C / R\u00d71.2, C\u00d70.8",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.200_vdd_atx=1.200_vdd_brx=1.200_vdd_btx=1.200_vdd_crx=1.200_vdd_ctx=1.200V/125C/params:ch_kc=1.2,ch_kr=1.2",
+      "case": "FS / 1.20 V / 125 \u00b0C / R\u00d71.2, C\u00d71.2",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=1,ch_kr=1",
+      "case": "FS / 1.32 V / -40 \u00b0C / R\u00d71, C\u00d71",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=0.8,ch_kr=0.8",
+      "case": "FS / 1.32 V / -40 \u00b0C / R\u00d70.8, C\u00d70.8",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=1.2,ch_kr=0.8",
+      "case": "FS / 1.32 V / -40 \u00b0C / R\u00d70.8, C\u00d71.2",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=0.8,ch_kr=1.2",
+      "case": "FS / 1.32 V / -40 \u00b0C / R\u00d71.2, C\u00d70.8",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/-40C/params:ch_kc=1.2,ch_kr=1.2",
+      "case": "FS / 1.32 V / -40 \u00b0C / R\u00d71.2, C\u00d71.2",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=1,ch_kr=1",
+      "case": "FS / 1.32 V / 27 \u00b0C / R\u00d71, C\u00d71",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=0.8,ch_kr=0.8",
+      "case": "FS / 1.32 V / 27 \u00b0C / R\u00d70.8, C\u00d70.8",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=1.2,ch_kr=0.8",
+      "case": "FS / 1.32 V / 27 \u00b0C / R\u00d70.8, C\u00d71.2",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=0.8,ch_kr=1.2",
+      "case": "FS / 1.32 V / 27 \u00b0C / R\u00d71.2, C\u00d70.8",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    },
+    {
+      "corner_id": "mos_fs/vdd_arx=1.320_vdd_atx=1.320_vdd_brx=1.320_vdd_btx=1.320_vdd_crx=1.320_vdd_ctx=1.320V/27C/params:ch_kc=1.2,ch_kr=1.2",
+      "case": "FS / 1.32 V / 27 \u00b0C / R\u00d71.2, C\u00d71.2",
+      "status": "error",
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ]
+    }
+  ]
+}
