@@ -96,15 +96,18 @@ def rename(txt: str, v: str) -> str:
     return gen_common.seed(txt, ".ends lane_clk\n", f".ends lane_clk_{v}\n", "rename")
 
 
-def cell_copy(name: str, suffix: str, mm_off: tuple = (), resize: dict | None = None) -> str:
+def cell_copy(name: str, suffix: str, mm_off: tuple = (), resize: dict | None = None, *, cards=None) -> str:
     """design/<name>.spice as a bench copy named <name>_<suffix> with (a) `mm_ok=0` appended to
     every MOS card whose instance name is in `mm_off` (the PDK subckt parameter that sets the
     per-instance mismatch deviation to zero) and (b) `w`/`ng` replaced on every card whose
     instance is a key of `resize` ({instance: (total width, finger count)}; nodes, model, l
-    and m stay as design/ has them). An anchor that matches the wrong number of cards fails."""
+    and m stay as designed). Pass the source cards when the bench uses an embedded subcircuit.
+    An anchor that matches the wrong number of cards fails."""
     out, hits, res = [], 0, 0
     resize = resize or {}
-    for l in _cards(ROOT / "design" / f"{name}.spice"):
+    if cards is None:
+        cards = _cards(ROOT / "design" / f"{name}.spice")
+    for l in cards:
         tok = l.split()
         if tok[0] == ".subckt":
             l = f".subckt {name}_{suffix} " + " ".join(tok[2:])

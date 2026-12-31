@@ -139,6 +139,8 @@ if [ "$want_evidence" = 1 ]; then
   # PDK or ngspice, so it belongs here like every checker above.
   run "Self-test the T-01 receiver margin probe (fixture, request narrowing, coverage check)" \
     python3 -I sim/channel-eye/t01_rx_margin_probe.py --selftest
+  run "Self-test the T-14 diagnostic cell source and replay coverage" \
+    python3 -I sim/mc/t14-diag/test_t14_diag.py
   run "Self-test the T-19 capture-window bench and its aperture post-processor" \
     python3 -I sim/mc/capture_window/test_t19.py
   # The T-19 Monte Carlo runner's record contract, against a stubbed `uvx` answering klt
