@@ -26,8 +26,8 @@ sys.path.insert(0, str(HERE))
 import l1_coupling_pex as c  # noqa: E402
 
 ROOT = HERE.parent
-COUPLING = HERE / "records/20261224T111109Z"
-PINNED = HERE / "records/20261224T110207Z"
+COUPLING = HERE / "records/20261231T185103Z"
+PINNED = HERE / "records/20261231T183612Z"
 CHECKER = HERE / "l1_coupling_pex.py"
 
 

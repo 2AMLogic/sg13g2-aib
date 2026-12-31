@@ -98,10 +98,10 @@ if [ "$want_evidence" = 1 ]; then
   run "Check the committed netlist is fresh against the RTL and the attestation chain" \
     python3 -I scripts/ci/check_design_sources.py
   run "Check the bond-pad DRC record against the shipped column and pad rules" \
-    python3 -I layout/check_pad_drc.py --check-record layout/records/20261224T110207Z/pad_stack_pdk_drc.json
+    python3 -I layout/check_pad_drc.py --check-record layout/records/20261231T183612Z/pad_stack_pdk_drc.json
   # Each L1 self-test runs --check-record on its committed record against the shipped stream.
   run "Self-test the L1 route extraction record checker (non-zero capacitor, verdict follows)" \
-    python3 -I layout/test_l1_route_pex.py layout/records/20261224T110207Z
+    python3 -I layout/test_l1_route_pex.py layout/records/20261231T183612Z
   run "Self-test the L1 lane coupling record checker (scratch copies, seeded defects)" \
     python3 -I layout/test_l1_coupling_pex.py
   run "Self-test the L1 route plan's lane-spacing guard (synthetic lanes across the 20 um grid lines)" \

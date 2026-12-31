@@ -143098,18 +143098,18 @@
   },
   "timing": {
     "stages": {
-      "read_layout": 0.005,
-      "l2n_extract_netlist": 28.601,
-      "parasitics_compute": 11.494,
-      "device_extraction": 20.768,
+      "read_layout": 0.058,
+      "l2n_extract_netlist": 2.732,
+      "parasitics_compute": 53.113,
+      "device_extraction": 19.36,
       "diagnostics": 0.0,
       "unsupported_devices": 0.0,
-      "unmodeled_marker_diagnostic": 0.001,
-      "parasitics_inject": 0.024,
-      "netlist_write": 0.04,
-      "netlist_hash": 0.0
+      "unmodeled_marker_diagnostic": 0.008,
+      "parasitics_inject": 0.306,
+      "netlist_write": 1.812,
+      "netlist_hash": 0.001
     },
-    "total_seconds": 61.56,
-    "unattributed_seconds": 0.627
+    "total_seconds": 104.872,
+    "unattributed_seconds": 27.482
   }
 }

@@ -18,9 +18,9 @@
   "content_hash": "sha256:0d9b0cd1d82d5d5e86d38c3ee44e27ec6e727d64c3286af2f015bbbdfa00da79"
  },
  "extraction": {
-  "file": "layout/records/20261231T183612Z/l1_coupling.extract.report.json",
+  "file": "layout/records/20261231T185103Z/l1_coupling.extract.report.json",
   "scope": "repo",
-  "content_hash": "sha256:56762b0e700f803566cd5af4dd4e9bc06dde5bf3fda636cf06ab70f368c0655c"
+  "content_hash": "sha256:ad59e23b7a166ed06d8f8a2895a778136247c694450f9c39ce6da8d7d372e5ca"
  },
  "supplements": {
   "record": "layout/records/20261231T183612Z/l1_route_extraction.json",
