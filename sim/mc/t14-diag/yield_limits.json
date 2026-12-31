@@ -1,0 +1,29 @@
+{
+ "measurements": {
+  "skew_m0": {
+   "min": -20,
+   "max": 20,
+   "target_sigma": 7
+  },
+  "skew_c1": {
+   "min": -20,
+   "max": 20,
+   "target_sigma": 7
+  },
+  "skew_c2": {
+   "min": -20,
+   "max": 20,
+   "target_sigma": 7
+  },
+  "skew_c3": {
+   "min": -20,
+   "max": 20,
+   "target_sigma": 7
+  },
+  "skew_c4": {
+   "min": -20,
+   "max": 20,
+   "target_sigma": 7
+  }
+ }
+}

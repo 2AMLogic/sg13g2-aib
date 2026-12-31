@@ -1,0 +1,551 @@
+{
+  "engine": "ngspice",
+  "netlist": "tb_t14_knobs.cir",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "tt",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      },
+      {
+        "name": "ss",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ss"
+          }
+        ]
+      },
+      {
+        "name": "ff",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_ff"
+          }
+        ]
+      },
+      {
+        "name": "sf",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_sf"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      },
+      {
+        "name": "fs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_fs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+            "section": "dio_tt"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd_atx_v0": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_v0": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_nandp67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_nandp67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_nandp150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_nandp150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_nandn67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_nandn67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_nandn150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_nandn150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_norp67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_norp67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_norp150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_norp150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_norn67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_norn67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_norn150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_norn150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_outp67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_outp67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_outp150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_outp150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_outn67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_outn67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_outn150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_outn150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_rsp67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_rsp67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_rsp150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_rsp150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_rsn67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_rsn67": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_atx_rsn150": [
+        1.08,
+        1.2,
+        1.32
+      ],
+      "vdd_ctx_rsn150": [
+        1.08,
+        1.2,
+        1.32
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis_steps": [
+    {
+      "name": "edge",
+      "analysis": {
+        "kind": "tran",
+        "args": "2p 5n 0 5p"
+      },
+      "alter": {},
+      "measurements": [
+        {
+          "name": "dly_v0",
+          "unit": "s",
+          "spice": ".meas tran dly_v0 TRIG v(dsa_v0) VAL=0 RISE=1 TARG v(csig_v0) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_nandp67",
+          "unit": "s",
+          "spice": ".meas tran dly_nandp67 TRIG v(dsa_nandp67) VAL=0 RISE=1 TARG v(csig_nandp67) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_nandp150",
+          "unit": "s",
+          "spice": ".meas tran dly_nandp150 TRIG v(dsa_nandp150) VAL=0 RISE=1 TARG v(csig_nandp150) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_nandn67",
+          "unit": "s",
+          "spice": ".meas tran dly_nandn67 TRIG v(dsa_nandn67) VAL=0 RISE=1 TARG v(csig_nandn67) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_nandn150",
+          "unit": "s",
+          "spice": ".meas tran dly_nandn150 TRIG v(dsa_nandn150) VAL=0 RISE=1 TARG v(csig_nandn150) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_norp67",
+          "unit": "s",
+          "spice": ".meas tran dly_norp67 TRIG v(dsa_norp67) VAL=0 RISE=1 TARG v(csig_norp67) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_norp150",
+          "unit": "s",
+          "spice": ".meas tran dly_norp150 TRIG v(dsa_norp150) VAL=0 RISE=1 TARG v(csig_norp150) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_norn67",
+          "unit": "s",
+          "spice": ".meas tran dly_norn67 TRIG v(dsa_norn67) VAL=0 RISE=1 TARG v(csig_norn67) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_norn150",
+          "unit": "s",
+          "spice": ".meas tran dly_norn150 TRIG v(dsa_norn150) VAL=0 RISE=1 TARG v(csig_norn150) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_outp67",
+          "unit": "s",
+          "spice": ".meas tran dly_outp67 TRIG v(dsa_outp67) VAL=0 RISE=1 TARG v(csig_outp67) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_outp150",
+          "unit": "s",
+          "spice": ".meas tran dly_outp150 TRIG v(dsa_outp150) VAL=0 RISE=1 TARG v(csig_outp150) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_outn67",
+          "unit": "s",
+          "spice": ".meas tran dly_outn67 TRIG v(dsa_outn67) VAL=0 RISE=1 TARG v(csig_outn67) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_outn150",
+          "unit": "s",
+          "spice": ".meas tran dly_outn150 TRIG v(dsa_outn150) VAL=0 RISE=1 TARG v(csig_outn150) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_rsp67",
+          "unit": "s",
+          "spice": ".meas tran dly_rsp67 TRIG v(dsa_rsp67) VAL=0 RISE=1 TARG v(csig_rsp67) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_rsp150",
+          "unit": "s",
+          "spice": ".meas tran dly_rsp150 TRIG v(dsa_rsp150) VAL=0 RISE=1 TARG v(csig_rsp150) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_rsn67",
+          "unit": "s",
+          "spice": ".meas tran dly_rsn67 TRIG v(dsa_rsn67) VAL=0 RISE=1 TARG v(csig_rsn67) VAL=0 RISE=1"
+        },
+        {
+          "name": "dly_rsn150",
+          "unit": "s",
+          "spice": ".meas tran dly_rsn150 TRIG v(dsa_rsn150) VAL=0 RISE=1 TARG v(csig_rsn150) VAL=0 RISE=1"
+        },
+        {
+          "name": "t_gp_d",
+          "unit": "s",
+          "spice": ".meas tran t_gp_d WHEN v(s_gp_d)=0 FALL=1"
+        },
+        {
+          "name": "t_gn_d",
+          "unit": "s",
+          "spice": ".meas tran t_gn_d WHEN v(s_gn_d)=0 FALL=1"
+        },
+        {
+          "name": "t_dp_d",
+          "unit": "s",
+          "spice": ".meas tran t_dp_d WHEN v(s_dp_d)=0 RISE=1"
+        },
+        {
+          "name": "t_dn_d",
+          "unit": "s",
+          "spice": ".meas tran t_dn_d WHEN v(s_dn_d)=0 RISE=1"
+        },
+        {
+          "name": "t_pad_d",
+          "unit": "s",
+          "spice": ".meas tran t_pad_d WHEN v(s_pad_d)=0 RISE=1"
+        },
+        {
+          "name": "t_gp_c",
+          "unit": "s",
+          "spice": ".meas tran t_gp_c WHEN v(s_gp_c)=0 FALL=1"
+        },
+        {
+          "name": "t_gn_c",
+          "unit": "s",
+          "spice": ".meas tran t_gn_c WHEN v(s_gn_c)=0 FALL=1"
+        },
+        {
+          "name": "t_dp_c",
+          "unit": "s",
+          "spice": ".meas tran t_dp_c WHEN v(s_dp_c)=0 RISE=1"
+        },
+        {
+          "name": "t_dn_c",
+          "unit": "s",
+          "spice": ".meas tran t_dn_c WHEN v(s_dn_c)=0 RISE=1"
+        },
+        {
+          "name": "t_pad_c",
+          "unit": "s",
+          "spice": ".meas tran t_pad_c WHEN v(s_pad_c)=0 RISE=1"
+        },
+        {
+          "name": "t_gp_cb",
+          "unit": "s",
+          "spice": ".meas tran t_gp_cb WHEN v(s_gp_cb)=0 RISE=1"
+        },
+        {
+          "name": "t_gn_cb",
+          "unit": "s",
+          "spice": ".meas tran t_gn_cb WHEN v(s_gn_cb)=0 RISE=1"
+        },
+        {
+          "name": "t_dp_cb",
+          "unit": "s",
+          "spice": ".meas tran t_dp_cb WHEN v(s_dp_cb)=0 FALL=1"
+        },
+        {
+          "name": "t_dn_cb",
+          "unit": "s",
+          "spice": ".meas tran t_dn_cb WHEN v(s_dn_cb)=0 FALL=1"
+        },
+        {
+          "name": "t_pad_cb",
+          "unit": "s",
+          "spice": ".meas tran t_pad_cb WHEN v(s_pad_cb)=0 FALL=1"
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "name": "skew_v0",
+      "expr": "(edge.dly_v0-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_nandp67",
+      "expr": "(edge.dly_nandp67-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_nandp150",
+      "expr": "(edge.dly_nandp150-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_nandn67",
+      "expr": "(edge.dly_nandn67-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_nandn150",
+      "expr": "(edge.dly_nandn150-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_norp67",
+      "expr": "(edge.dly_norp67-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_norp150",
+      "expr": "(edge.dly_norp150-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_norn67",
+      "expr": "(edge.dly_norn67-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_norn150",
+      "expr": "(edge.dly_norn150-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_outp67",
+      "expr": "(edge.dly_outp67-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_outp150",
+      "expr": "(edge.dly_outp150-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_outn67",
+      "expr": "(edge.dly_outn67-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_outn150",
+      "expr": "(edge.dly_outn150-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_rsp67",
+      "expr": "(edge.dly_rsp67-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_rsp150",
+      "expr": "(edge.dly_rsp150-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_rsn67",
+      "expr": "(edge.dly_rsn67-0.5e-9)*1e12",
+      "unit": "ps"
+    },
+    {
+      "name": "skew_rsn150",
+      "expr": "(edge.dly_rsn150-0.5e-9)*1e12",
+      "unit": "ps"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "fail_on_diagnostic": [
+      "nonconvergence"
+    ],
+    "timeout_s": 600,
+    "keep_artifacts": false,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ]
+  },
+  "backend": "batch",
+  "batch": {
+    "capacity_wait_s": 1800
+  }
+}
