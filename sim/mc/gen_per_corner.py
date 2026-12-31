@@ -49,6 +49,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import gen_common  # noqa: E402  (write_or_check)
 import pvt_full  # noqa: E402
+from gen_common import sigma_upper_factor  # noqa: E402
 
 # The graded STAT rows (sim/mc/README.md). T-10 passes on the #398 adoption record
 # (the supply-referenced cell landed from the #386 study). T-15 / T-16 are the 2026-12-08
@@ -479,28 +480,6 @@ def check_skew_grade(row, rel, sigma_margins, bound_margins, factors, manifest):
     gap_ok = bool(gap) if failures else (not gap or gap.startswith(COVERAGE_GAP_PREFIX))
     if not gap_ok or citations != expected_citations:
         raise SystemExit(f"{row}: item 6 analog must reflect the per-corner sigma-window grade")
-
-
-def _chi2_cdf(df, x):
-    """Regularised lower incomplete gamma P(df/2, x/2), by its series (no scipy here)."""
-    a, x = df / 2, x / 2
-    term = total = 1 / a
-    for k in range(1, 5000):
-        term *= x / (a + k)
-        total += term
-        if term < 1e-15 * total:
-            break
-    return total * math.exp(-x + a * math.log(x) - math.lgamma(a))
-
-
-def sigma_upper_factor(n, confidence=0.95):
-    """sqrt((n-1) / chi2_{1-confidence, n-1}): s times this is the one-sided upper
-    confidence bound on a normal population's sigma from n draws."""
-    df, lo, hi = n - 1, 1e-9, 1e4
-    for _ in range(200):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if _chi2_cdf(df, mid) < 1 - confidence else (lo, mid)
-    return math.sqrt(df / lo)
 
 
 def bound_sigma_margins(groups, lo, hi, target, confidence=0.95):
