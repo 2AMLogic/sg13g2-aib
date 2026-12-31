@@ -250,7 +250,7 @@
     ],
     "T-06": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=drv_nl.t06_voh_droop_v].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -260,7 +260,7 @@
         "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=drv_nl.t06_vol_v].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -270,7 +270,7 @@
         "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=drv_ld.t06_voh_droop_v].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -280,7 +280,7 @@
         "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=drv_ld.t06_vol_v].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -292,7 +292,7 @@
     ],
     "T-07": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=lk_0.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -302,7 +302,7 @@
         "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=lk_5.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -312,7 +312,7 @@
         "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=lk_10.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -322,7 +322,7 @@
         "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=lk_0.t07_rx_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -332,7 +332,7 @@
         "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=lk_5.t07_rx_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -342,7 +342,7 @@
         "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=lk_10.t07_rx_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -354,7 +354,7 @@
     ],
     "T-08": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=drv_ld.t08_rout_up_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -364,7 +364,7 @@
         "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=drv_ld.t08_rout_dn_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -636,7 +636,7 @@
     ],
     "T-11": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=t11_hyst_mv].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -670,46 +670,46 @@
     ],
     "T-13": [
       {
-        "record": "sim/mc/records/20261210T000625Z-t13/yield.json",
+        "record": "sim/mc/records/20261231T160019Z-t13-resize/yield.json",
         "field": "status",
         "op": "==",
         "value": "pass",
         "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
-        "scope": "Unloaded TX pair, current pad",
+        "scope": "Unloaded TX pair, current pad, adopted predriver sizing",
         "basis": "pre-layout TX pad simulation on the current pad, klt yield verdict",
-        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±40 ps. The pooled 95 % lower bound on sigma-to-spec is 5.97 against 7, so the pooled gate fails as measured; 0 of 45 corners miss the per-corner 7-sigma window (smallest margin +8.71 ps at sf/1.080V/-40C; +2.98 ps at a one-sided 95 % bound on sigma, 0 of 45 miss) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw +170.5 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
+        "note": "Adopted predriver sizing (#708, integrated by #713): design/aib_tx_data.spice 4d8a30f7, design/aib_tx_clk.spice 262e7683, the netlists archived in the record, which was run before adoption and labels itself a candidate. Unloaded single TX pad pair, pre-layout, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-31 batch run. Draws span -16.8 to +11.9 ps against ±40 ps. Pooled 95 % lower bound on sigma-to-spec 8.48 against 7 (previous sizing 5.97). 0 of 45 corners miss the per-corner 7-sigma window (smallest margin +9.66 ps; +2.87 ps at the 95 % bound on sigma). The 2 pF negative control detects (0 of 900 in limit). Anderson-Darling rejected pooled normality, so the normal-model sigma distances are indicative. Both lane supplies moved together. CH needs near-side channel loading and TC needs separate array evidence. The 2026-12-10 record of the previous sizing stays committed."
       },
       {
-        "record": "sim/mc/records/20261210T000625Z-t13/yield.json",
+        "record": "sim/mc/records/20261231T160019Z-t13-resize/yield.json",
         "field": "measurements[name=t13_skew_ps].sigma_target.lower_bound",
         "op": ">=",
         "value_field": "measurements[name=t13_skew_ps].sigma_target.k",
         "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
-        "scope": "Unloaded TX pair, current pad",
+        "scope": "Unloaded TX pair, current pad, adopted predriver sizing",
         "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)",
-        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±40 ps. The pooled 95 % lower bound on sigma-to-spec is 5.97 against 7, so the pooled gate fails as measured; 0 of 45 corners miss the per-corner 7-sigma window (smallest margin +8.71 ps at sf/1.080V/-40C; +2.98 ps at a one-sided 95 % bound on sigma, 0 of 45 miss) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw +170.5 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
+        "note": "Same record and adopted predriver sizing as the verdict entry above (#708, #713)."
       }
     ],
     "T-14": [
       {
-        "record": "sim/mc/records/20261210T000625Z-t14/yield.json",
+        "record": "sim/mc/records/20261231T160019Z-t14-resize/yield.json",
         "field": "status",
         "op": "==",
         "value": "pass",
         "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
-        "scope": "Unloaded TX pair, current pad",
+        "scope": "Unloaded TX pair, current pad, adopted predriver sizing",
         "basis": "pre-layout TX pad simulation on the current pad, klt yield verdict",
-        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±20 ps. The pooled 95 % lower bound on sigma-to-spec is 5.30 against 7, so the pooled gate fails as measured; 3 of 45 corners miss the per-corner 7-sigma window on the point estimates (smallest margin -6.50 ps at sf/1.080V/-40C) and 11 of 45 at a one-sided 95 % bound on sigma (-12.91 ps) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw -150.1 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
+        "note": "Adopted predriver sizing (#708, integrated by #713): design/aib_tx_data.spice 4d8a30f7, design/aib_tx_clk.spice 262e7683, the netlists archived in the record, which was run before adoption and labels itself a candidate. Unloaded single TX pad pair, pre-layout, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-31 batch run. Draws span -10.5 to +7.4 ps against ±20 ps. Pooled 95 % lower bound on sigma-to-spec 7.96 against 7 (previous sizing 5.30). Under a per-corner reading the row still misses: 2 of 45 corners on the point estimates (smallest margin -1.83 ps) and 10 of 45 at a one-sided 95 % bound on sigma (-8.04 ps) (sim/mc/per_corner.md); DR-0019 leaves pooled against per-corner closure provisional. The 2 pF negative control detects (0 of 900 in limit). Both lane supplies moved together. CH needs near-side channel loading and TC needs separate array evidence. The 2026-12-10 record of the previous sizing stays committed."
       },
       {
-        "record": "sim/mc/records/20261210T000625Z-t14/yield.json",
+        "record": "sim/mc/records/20261231T160019Z-t14-resize/yield.json",
         "field": "measurements[name=t14_dev_from_half_ui_ps].sigma_target.lower_bound",
         "op": ">=",
         "value_field": "measurements[name=t14_dev_from_half_ui_ps].sigma_target.k",
         "corner": "45 corners (pooled, dio_ss and dio_ff at ss and ff)",
-        "scope": "Unloaded TX pair, current pad",
+        "scope": "Unloaded TX pair, current pad, adopted predriver sizing",
         "basis": "95% lower confidence bound on sigma-to-spec (DR-0019)",
-        "note": "Current pad (design/aib_pad_esd.spice sha256 415582ef, DR-0034 diodevdd_2kv clamps, TX driving PAD, DR-0031), unloaded single TX pad pair, mismatch Monte Carlo, 20 draws at each of 45 corners (900), 2026-12-10 batch run (#447). All 900 draws were within ±20 ps. The pooled 95 % lower bound on sigma-to-spec is 5.30 against 7, so the pooled gate fails as measured; 3 of 45 corners miss the per-corner 7-sigma window on the point estimates (smallest margin -6.50 ps at sf/1.080V/-40C) and 11 of 45 at a one-sided 95 % bound on sigma (-12.91 ps) (sim/mc/per_corner.md). The 2 pF negative control detects (mean control draw -150.1 ps, 0 of 900 in limit). The Anderson-Darling test rejected pooled normality, so the normal-model sigma distances are descriptive. Both lane supplies moved together. Supersedes the November 12 record on the superseded pad (netlist 78e22362, TX on PADI), which stays committed. CH needs near-side channel loading and TC needs separate array evidence."
+        "note": "Same record and adopted predriver sizing as the verdict entry above (#708, #713)."
       }
     ],
     "T-15": [
@@ -1321,7 +1321,7 @@
     ],
     "T-24": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=cap_0.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1331,7 +1331,7 @@
         "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=cap_5.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1341,7 +1341,7 @@
         "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=cap_10.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1427,7 +1427,7 @@
     ],
     "T-28": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=pu_on.t28_rpu_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1437,7 +1437,7 @@
         "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=pd_on.t28_rpd_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1447,7 +1447,7 @@
         "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=lk_0.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1457,7 +1457,7 @@
         "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=lk_5.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
@@ -1467,7 +1467,7 @@
         "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "field": "measurements[name=lk_10.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,

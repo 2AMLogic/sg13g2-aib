@@ -40,7 +40,7 @@
     },
     "5.analog": [
       {
-        "file": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "file": "sim/dc-static/records/20261231T193431Z/report.json.gz",
         "content_hash": "sha256:562f94c06f733d7879c45e1bf8bd3530e69f4d5cf1857a86cdbe34ed61e05548",
         "rows": [
           "T-06",
@@ -135,15 +135,15 @@
     ],
     "6.analog": [
       {
-        "file": "sim/mc/records/20261210T000625Z-t13/yield.json",
-        "content_hash": "sha256:2f7906e70f4e566887b7228b0d630a55f9e0f82c095cdb2bb1e037ce1dbc8ae7",
+        "file": "sim/mc/records/20261231T160019Z-t13-resize/yield.json",
+        "content_hash": "sha256:f9aa9feb142b25a179f35fa9bfbe733b3d1c96e98956d3b6e1f7c001abc22bcf",
         "rows": [
           "T-13"
         ]
       },
       {
-        "file": "sim/mc/records/20261210T000625Z-t14/yield.json",
-        "content_hash": "sha256:4c32b9c475cee1509e7b17899f9e8fe4ecaa4e1604c46b22ccd6c5ebb73e7cf5",
+        "file": "sim/mc/records/20261231T160019Z-t14-resize/yield.json",
+        "content_hash": "sha256:9ae459db943e8b5f673c22fd62f84ae8097d6404e398bd58a04fd7fd88d6c99b",
         "rows": [
           "T-14"
         ]

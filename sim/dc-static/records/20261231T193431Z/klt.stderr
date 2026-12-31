@@ -1,0 +1,6 @@
+klt: batch job klt-sim-c4d3a51858cc submitting to s3://<bucket>/jobs/klt-sim-c4d3a51858cc
+klt sim: batch job klt-sim-c4d3a51858cc: submitted
+klt sim: batch job klt-sim-c4d3a51858cc launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-c4d3a51858cc`
+klt sim: batch job klt-sim-c4d3a51858cc state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-c4d3a51858cc: done
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-aib/.loom/worktrees/issue-713/sim/build/pdk (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.
