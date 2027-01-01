@@ -65,7 +65,7 @@
         ]
       },
       {
-        "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
+        "file": "sim/channel-eye/records/20270101T193746Z-ch/report.json.gz",
         "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
         "rows": [
           "T-15",
@@ -93,7 +93,7 @@
         "content_hash": "sha256:465a1162d4f8c20bd3af3fcc2577c6a6e48a6ad1731e94ff789a7d3ff1a45c7b"
       },
       {
-        "file": "sim/channel-eye/records/20261228T022948Z-ch/report.json.gz",
+        "file": "sim/channel-eye/records/20270101T193746Z-ch/report.json.gz",
         "content_hash": "sha256:065723b1566c391d86ed0540d01d1ab856da50b31c61ce4692ee824c7e1bb28e",
         "rows": [
           "T-01"
@@ -299,7 +299,7 @@
       },
       {
         "id": "T-09",
-        "gap": "CH passes on the DR-0042 cell at all 45 nominal corners (20261228T022948Z-ch, the #591 re-run, with t09_longest_* = 0 s and worst peak 0.015 x VOS vs 0.25; 20261206T084233Z-ch and 20261205T112338Z-ch before the DR-0042 pair read the same) and all 180 declared-load spread corners (20261228T043326Z-ch-spread, the #591 re-run on the DR-0042 cell; worst peak 0.021 x VOS, 0 s dwell, bit-identical to the receiver before the pair, 20261205T111232Z-ch-spread). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
+        "gap": "CH passes on the adopted TX predriver sizing at all 45 nominal corners (20270101T193746Z-ch, #713, with t09_longest_* = 0 s and worst peaks 0.011 x VOS over and 0.015 x VOS under vs 0.25; 0.015 and 0.019 on the previous sizing, 20261228T022948Z-ch). On the previous sizing it also passes all 180 declared-load spread corners (20261228T043326Z-ch-spread; worst peak 0.021 x VOS, 0 s dwell); the adopted-sizing spread run is not yet recorded (#713). TC L1 needs the current-cell rerun (#446) and extracted route parasitics (#182) because the bench omits route inductance. The direct-drive L2 simulation (20261206T080342Z-tc) exceeds the 0.25 x VOS peak limit at four pins while single-excursion duration passes. The historical TC pass used an overdamped bench."
       },
       {
         "id": "T-11"
