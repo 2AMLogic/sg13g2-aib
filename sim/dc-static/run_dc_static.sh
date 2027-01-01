@@ -2,6 +2,7 @@
 # run_dc_static.sh -- PVT-FULL dc-static family (T-06 / T-07 / T-08 / T-11 / T-24 / T-28).
 #
 #   sim/dc-static/run_dc_static.sh nominal     # request.json, the committed cells (the cited record)
+#   sim/dc-static/run_dc_static.sh t24-neg     # request_t24_neg.json, one corner, run locally
 #   sim/dc-static/run_dc_static.sh esd-diode   # request_esd_diode.json, pad-diode extraction only
 #
 # The submit-and-record procedure is shared with sim/channel-eye/run_channel_eye.sh and
@@ -34,7 +35,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-kind="${1:?usage: run_dc_static.sh nominal|esd-diode}"
+kind="${1:?usage: run_dc_static.sh nominal|t24-neg|esd-diode}"
 shift
 
 # T-06, T-08, T-11, T-24, T-28 and the two-row T-07/T-28 pin current; the ungraded
@@ -46,9 +47,11 @@ row_map='{"t06_": "T-06",
           "t11_": "T-11",
           "t24_": "T-24",
           "t28_": "T-28"}'
-t24_label='aib_io_rx data pad (ESD and RX input), extracted-capacitance estimate from model small-signal admittance at 500 MHz; no bond pad (PDK bondpad is an empty placeholder); post-layout PEX out of scope'
+t24_label='data RX pad (ESD and aib_rx_data) and forwarded-clock RX pads CLK_PAD and CLKB_PAD (ESD and aib_rx_inv), extracted-capacitance estimate from model small-signal admittance at 500 MHz; no bond pad (PDK bondpad is an empty placeholder); post-layout PEX out of scope'
 row_source='rows are grouped by the --row-map prefix map in run_dc_static.sh, not by a spec_row tag: the committed request declares none and its graded measurements are step-level. signoff/block-manifest.json still asserts these six rows for item 5 / analog (tool gap 2AMLogic/klayout-tools#5462).'
 t25_note='T-25 (ESD level) is not evaluated by this record: no ESD-transient simulation is run here. See spec/decisions/0031-adopt-diodevdd-2kv-and-t25-transient.md and sim/esd-transient/.'
+# fleet leg by default; a one-corner leg states `local` itself
+backend=(--max-units-per-job 45 --env-prefix DC_STATIC)
 # extra flags for the post-processor, per leg; only a leg may opt itself in
 post_flags=()
 
@@ -61,6 +64,14 @@ case "${kind}" in
        "t24_label": sys.argv[1]}))' "${t24_label}")"
     tail_fields="$(python3 -I -c 'import json,sys; print(json.dumps(
       {"row_source": sys.argv[1], "t25_note": sys.argv[2]}))' "${row_source}" "${t25_note}")"
+    ;;
+  t24-neg)
+    # negative control, not design evidence: T-24 is expected to FAIL (klt exit 3)
+    req=request_t24_neg.json ; suffix="-t24-neg" ; rec=dc-static-t24-neg
+    copy=(--copy tb_dc_static.cir --copy tb_drive.cir --copy tb_pin.cir --copy tb_rx_hyst.cir)
+    backend=(--backend local)
+    head_fields='{"claim_scope": "none: T-24 clock-pin negative control, one corner, 100 fF added on CLK_PAD. A failing T-24 is the expected result; this record is not design evidence for any row."}'
+    tail_fields='{"row_source": "rows are grouped by the --row-map prefix map in run_dc_static.sh."}'
     ;;
   esd-diode)
     # extraction only: request_esd_diode.json carries no `limits` anywhere, so nothing is
@@ -86,8 +97,7 @@ exec "${HERE}/../harness/batch_record.sh" \
   --generator gen_dc_static.py \
   --post-label "${kind}" \
   --record-suffix "${suffix}" \
-  --max-units-per-job 45 \
-  --env-prefix DC_STATIC \
+  "${backend[@]}" \
   ${copy[@]+"${copy[@]}"} \
   --fields-head "${head_fields}" \
   --fields-tail "${tail_fields}" \

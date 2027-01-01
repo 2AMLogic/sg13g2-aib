@@ -416,6 +416,132 @@
           "unit": "frac"
         }
       ]
+    },
+    {
+      "name": "cap_clk_0",
+      "analysis": {
+        "kind": "ac",
+        "args": "lin 1 500meg 500meg"
+      },
+      "alter": {
+        "Vpf": 0,
+        "Vacclk.ac": 1
+      },
+      "measurements": [
+        {
+          "name": "t24_clk_cpin_ff",
+          "expr": "vecmax(imag(-i(vacclk)))/(2*pi*500e6)*1e15",
+          "unit": "fF",
+          "limits": {
+            "max": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "cap_clk_5",
+      "analysis": {
+        "kind": "ac",
+        "args": "lin 1 500meg 500meg"
+      },
+      "alter": {
+        "Vpf": 0.5,
+        "Vacclk.ac": 1
+      },
+      "measurements": [
+        {
+          "name": "t24_clk_cpin_ff",
+          "expr": "vecmax(imag(-i(vacclk)))/(2*pi*500e6)*1e15",
+          "unit": "fF",
+          "limits": {
+            "max": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "cap_clk_10",
+      "analysis": {
+        "kind": "ac",
+        "args": "lin 1 500meg 500meg"
+      },
+      "alter": {
+        "Vpf": 1,
+        "Vacclk.ac": 1
+      },
+      "measurements": [
+        {
+          "name": "t24_clk_cpin_ff",
+          "expr": "vecmax(imag(-i(vacclk)))/(2*pi*500e6)*1e15",
+          "unit": "fF",
+          "limits": {
+            "max": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "cap_clkb_0",
+      "analysis": {
+        "kind": "ac",
+        "args": "lin 1 500meg 500meg"
+      },
+      "alter": {
+        "Vpf": 0,
+        "Vacclkb.ac": 1
+      },
+      "measurements": [
+        {
+          "name": "t24_clkb_cpin_ff",
+          "expr": "vecmax(imag(-i(vacclkb)))/(2*pi*500e6)*1e15",
+          "unit": "fF",
+          "limits": {
+            "max": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "cap_clkb_5",
+      "analysis": {
+        "kind": "ac",
+        "args": "lin 1 500meg 500meg"
+      },
+      "alter": {
+        "Vpf": 0.5,
+        "Vacclkb.ac": 1
+      },
+      "measurements": [
+        {
+          "name": "t24_clkb_cpin_ff",
+          "expr": "vecmax(imag(-i(vacclkb)))/(2*pi*500e6)*1e15",
+          "unit": "fF",
+          "limits": {
+            "max": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "cap_clkb_10",
+      "analysis": {
+        "kind": "ac",
+        "args": "lin 1 500meg 500meg"
+      },
+      "alter": {
+        "Vpf": 1,
+        "Vacclkb.ac": 1
+      },
+      "measurements": [
+        {
+          "name": "t24_clkb_cpin_ff",
+          "expr": "vecmax(imag(-i(vacclkb)))/(2*pi*500e6)*1e15",
+          "unit": "fF",
+          "limits": {
+            "max": 100
+          }
+        }
+      ]
     }
   ],
   "measurements": [

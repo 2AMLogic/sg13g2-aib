@@ -2,9 +2,10 @@
 """Generate the sim/dc-static `klt sim` requests from one description.
 
 Stdlib only. `python3 -I sim/dc-static/gen_dc_static.py [--check]` writes (or
-checks) the two committed requests in sim/dc-static/:
+checks) the three committed requests in sim/dc-static/:
 
   request.json           the T1 item 5 dc-static set on tb_dc_static.cir
+  request_t24_neg.json   the one-corner T-24 clock-pin negative control (tb_t24_neg.cir)
   request_esd_diode.json the DR-0018 pad-diode extraction on tb_esd_diode.cir
 
 The generated JSON is committed and never hand-edited (#203: a hand copy of a
@@ -105,6 +106,33 @@ RX_IPIN = meas("t07_rx_ipin_a", "abs(i(vacrx))", "A", max=1e-06)
 DC_STEPS = dc_steps("Vacrx", {}, [IPIN, RX_IPIN])
 DC_TOP = [meas("t11_hyst_mv", "abs(rx_up.vth_up-rx_dn.vth_dn)*rx_up.vddio_v*1000", "mV", max=60)]
 
+# --- the T-24 forwarded-clock pins (tb_pin.cir: aib_rx_clk behind one ESD cell per pin) ---
+# Deliberately outside dc_steps(): the PEX legs are built from dc_steps() and have one
+# meter on a data pad, so a clock step there would report the data pin under a clock name.
+CLOCK_PINS = (("clk", "Vacclk"), ("clkb", "Vacclkb"))
+
+
+def clock_cap_steps() -> list:
+    """T-24 at CLK_PAD and CLKB_PAD: the data pin's method, at the same three pad biases."""
+    steps = []
+    for pin, probe in CLOCK_PINS:
+        cap_ac, cap_ff = gen_common.cap_ac(probe.lower())
+        cpin = meas(f"t24_{pin}_cpin_ff", cap_ff, "fF", max=100)
+        steps += [step(f"cap_{pin}_{tag}", cap_ac, {"Vpf": v, f"{probe}.ac": 1}, [cpin])
+                  for tag, v in PAD_BIAS]
+    return steps
+
+
+# --- the T-24 negative control (tb_t24_neg.cir) ---
+# One corner (ff/1.08 V/125 C): the data pin's binding corner, within 0.1 fF of the clock pins' worst.
+def t24_neg_request() -> dict:
+    """The clock steps at one corner on the bench that adds a capacitor to CLK_PAD."""
+    r = request("tb_t24_neg.cir", clock_cap_steps())
+    r["corners"] = pvt_full.corners(("vddio",), style="explicit", only=("ff",),
+                                    supply_v=[1.08], temperature_c=[125])
+    return r
+
+
 # --- the DR-0018 pad-diode extraction (tb_esd_diode.cir) ---
 # DUT letter -> the rail the diode is referenced to, which fixes the forward
 # direction: a "vdd" device (anode on the pad) conducts with the pad above
@@ -168,7 +196,8 @@ def request(netlist: str, steps: list, top: list = None, osdi: bool = True) -> d
 
 def requests() -> dict:
     return {
-        "request.json": request("tb_dc_static.cir", DC_STEPS, DC_TOP),
+        "request.json": request("tb_dc_static.cir", DC_STEPS + clock_cap_steps(), DC_TOP),
+        "request_t24_neg.json": t24_neg_request(),
         # The ESD bench instantiates the library diodes directly; it includes no
         # design/ cell, so it needs no OSDI compact models.
         "request_esd_diode.json": request("tb_esd_diode.cir", esd_steps(), osdi=False),

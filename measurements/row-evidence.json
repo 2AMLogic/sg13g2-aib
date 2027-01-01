@@ -250,128 +250,128 @@
     ],
     "T-06": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=drv_nl.t06_voh_droop_v].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, VDDIO - V(pad) driving high, driver unloaded, margin to the 0.1 V limit, V",
-        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
+        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=drv_nl.t06_vol_v].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, V(pad) driving low, driver unloaded, margin to the 0.1 V limit, V",
-        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
+        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=drv_ld.t06_voh_droop_v].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, VDDIO - V(pad) driving high, driver at the 1 mA load, margin to the 0.1 V limit, V",
-        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
+        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=drv_ld.t06_vol_v].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, V(pad) driving low, driver at the 1 mA load, margin to the 0.1 V limit, V",
-        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
+        "note": "Unloaded leg. Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the data receiver not being in this leg."
       }
     ],
     "T-07": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=lk_0.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, TX pin current with the driver tristated and the weak pulls off, pad at 0 V, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: the TX readings are unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=lk_5.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, TX pin current with the driver tristated and the weak pulls off, pad at VDDIO/2, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: the TX readings are unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=lk_10.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, TX pin current with the driver tristated and the weak pulls off, pad at VDDIO, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: the TX readings are unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=lk_0.t07_rx_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, RX pin current through the ESD network and receiver input, pad at 0 V, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: the TX readings are unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=lk_5.t07_rx_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, RX pin current through the ESD network and receiver input, pad at VDDIO/2, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: the TX readings are unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=lk_10.t07_rx_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, RX pin current through the ESD network and receiver input, pad at VDDIO, margin to the 1 uA limit, A",
-        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): the TX readings are bit-identical to 20261205T073331Z (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
+        "note": "T-07's structural half (no resistor from PAD to a termination) is the netlist, not this record. The 1 uA threshold is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: the TX readings are unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md (peak 0.842 uA); the RX leakage through the receiver's input stage reads 0.172 uA at full bias (0.171 before), inside the 1 uA screen in all 270 readings."
       }
     ],
     "T-08": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=drv_ld.t08_rout_up_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, driver chord resistance at 1 mA pulling up, margin to the 40-80 ohm band, ohm",
-        "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
+        "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the data receiver not being in this leg."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=drv_ld.t08_rout_dn_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, driver chord resistance at 1 mA pulling down, margin to the 40-80 ohm band, ohm",
-        "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the data receiver not being in this leg."
+        "note": "Two-sided limit: the margin is to whichever side binds at the worst corner. The 1 mA chord point is Builder-chosen and not ratified (sim/dc-static/README.md, Assumptions). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the data receiver not being in this leg."
       }
     ],
     "T-09": [
@@ -636,14 +636,14 @@
     ],
     "T-11": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=t11_hyst_mv].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, |up trip - down trip| of the receiver, margin to the 60 mV limit, mV",
-        "note": "A structural check that no hysteresis was added, not a measurement of a hysteretic circuit: a DC sweep of a memoryless inverter pair cannot show hysteresis (sim/dc-static/README.md). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. Re-run on the DR-0042 receiver (#591): t11_hyst_mv 0.0033 mV at ff/1.32 V/-40 C (0.0017 mV before the pair), inside the 60 mV limit at 45/45 corners."
+        "note": "A structural check that no hysteresis was added, not a measurement of a hysteretic circuit: a DC sweep of a memoryless inverter pair cannot show hysteresis (sim/dc-static/README.md). Margin is the record's own distance to the binding limit at the worst of the 45 corners; negative is a fail. Simulated, not measured; pre-layout, no PEX. DR-0042 receiver sweep: t11_hyst_mv 0.0033 mV at ff/1.32 V/-40 C (0.0017 mV before the pair), inside the 60 mV limit at 45/45 corners."
       }
     ],
     "T-12": [
@@ -1321,34 +1321,94 @@
     ],
     "T-24": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=cap_0.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at 0 V, margin to the 100 fF limit, fF",
-        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
+        "note": "Simulated, not measured; schematic, pre-layout. All three receiver pins pass the 100 fF screen at all three biases across 45 corners on the DR-0034 pad cell (XDp2 = diodevdd_2kv, a conducting secondary clamp). Data RX pad (aib_rx_data, DR-0042 cell): 64.57 / 72.60 / 87.54 fF worst case, leaving 12.46 fF at full bias (FF, 1.08 V, 125 C). Forwarded-clock RX pads CLK_PAD and CLKB_PAD (aib_rx_inv, identical readings): 65.39 / 81.39 / 83.96 fF, leaving 16.04 fF at full bias (SF, 1.08 V, 125 C). Negative control: 100 fF added on CLK_PAD fails CLK and reads exactly 100 fF higher (sim/dc-static/records/20261225T180559Z-t24-neg). This is the schematic estimate, not the row's total: with DR-0031's first-order pad landing (Metal3 bottom plate about 13.0 fF and Metal5 overhang about 1.1 fF) the data pin is about 101.6 fF before fringe, routing and package, just over the 100 fF target and not a measurement. This reading is schematic-only item 8 evidence. The extracted data RX pin campaign (layout/pex/records/20261228T045443Z), cited under item 7 (7.analog), fails T-24 at 127.3-129.5 fF over three biases x 45 corners, with the ESD diodes omitted from the deck. The full load and extracted clock RX readings remain open."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=cap_5.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO/2, margin to the 100 fF limit, fF",
-        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
+        "note": "Simulated, not measured; schematic, pre-layout. All three receiver pins pass the 100 fF screen at all three biases across 45 corners on the DR-0034 pad cell (XDp2 = diodevdd_2kv, a conducting secondary clamp). Data RX pad (aib_rx_data, DR-0042 cell): 64.57 / 72.60 / 87.54 fF worst case, leaving 12.46 fF at full bias (FF, 1.08 V, 125 C). Forwarded-clock RX pads CLK_PAD and CLKB_PAD (aib_rx_inv, identical readings): 65.39 / 81.39 / 83.96 fF, leaving 16.04 fF at full bias (SF, 1.08 V, 125 C). Negative control: 100 fF added on CLK_PAD fails CLK and reads exactly 100 fF higher (sim/dc-static/records/20261225T180559Z-t24-neg). This is the schematic estimate, not the row's total: with DR-0031's first-order pad landing (Metal3 bottom plate about 13.0 fF and Metal5 overhang about 1.1 fF) the data pin is about 101.6 fF before fringe, routing and package, just over the 100 fF target and not a measurement. This reading is schematic-only item 8 evidence. The extracted data RX pin campaign (layout/pex/records/20261228T045443Z), cited under item 7 (7.analog), fails T-24 at 127.3-129.5 fF over three biases x 45 corners, with the ESD diodes omitted from the deck. The full load and extracted clock RX readings remain open."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=cap_10.t24_cpin_ff].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated, data RX schematic pin capacitance from the model small-signal admittance at 500 MHz, pad at VDDIO, margin to the 100 fF limit, fF",
-        "note": "The data RX schematic passes the 100 fF screen at all three biases across 45 corners on the DR-0034 cell (XDp2 = diodevdd_2kv, a conducting secondary clamp): 62.23 / 69.95 / 86.57 fF, an increment of 20.3 / 23.5 / 30.8 fF over the antenna-diode secondary clamp (sim/dc-static/records/20261203T200536Z). Its maximum is 86.57 fF at full bias (FF, 1.08 V, 125 C), leaving 13.43 fF. This is the schematic estimate, not the row's total: DR-0031's first-order sum with the redrawn pad landing's Metal3 bottom plate (32.7 × 33.2 µm, about 13.0 fF) and the 153.4 µm² Metal5 overhang of the 35.2 µm upper plates (about 1.1 fF) is about 100.7 fF before fringe, routing and package, just over the 100 fF target and not a measurement (the preceding 43.0 × 43.2 µm landing, about 22.3 fF, gave about 108.9 fF). Total receiver-pin capacitance remains open pending the clock-pin bias and PVT sweep and extraction of the landing and routing."
+        "note": "Simulated, not measured; schematic, pre-layout. All three receiver pins pass the 100 fF screen at all three biases across 45 corners on the DR-0034 pad cell (XDp2 = diodevdd_2kv, a conducting secondary clamp). Data RX pad (aib_rx_data, DR-0042 cell): 64.57 / 72.60 / 87.54 fF worst case, leaving 12.46 fF at full bias (FF, 1.08 V, 125 C). Forwarded-clock RX pads CLK_PAD and CLKB_PAD (aib_rx_inv, identical readings): 65.39 / 81.39 / 83.96 fF, leaving 16.04 fF at full bias (SF, 1.08 V, 125 C). Negative control: 100 fF added on CLK_PAD fails CLK and reads exactly 100 fF higher (sim/dc-static/records/20261225T180559Z-t24-neg). This is the schematic estimate, not the row's total: with DR-0031's first-order pad landing (Metal3 bottom plate about 13.0 fF and Metal5 overhang about 1.1 fF) the data pin is about 101.6 fF before fringe, routing and package, just over the 100 fF target and not a measurement. This reading is schematic-only item 8 evidence. The extracted data RX pin campaign (layout/pex/records/20261228T045443Z), cited under item 7 (7.analog), fails T-24 at 127.3-129.5 fF over three biases x 45 corners, with the ESD diodes omitted from the deck. The full load and extracted clock RX readings remain open."
+      },
+      {
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
+        "field": "measurements[name=cap_clk_0.t24_clk_cpin_ff].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "simulated, forwarded-clock RX schematic pin capacitance at CLK_PAD from the model small-signal admittance at 500 MHz, pad at 0 V, margin to the 100 fF limit, fF",
+        "note": "Simulated, not measured; schematic, pre-layout. All three receiver pins pass the 100 fF screen at all three biases across 45 corners on the DR-0034 pad cell (XDp2 = diodevdd_2kv, a conducting secondary clamp). Data RX pad (aib_rx_data, DR-0042 cell): 64.57 / 72.60 / 87.54 fF worst case, leaving 12.46 fF at full bias (FF, 1.08 V, 125 C). Forwarded-clock RX pads CLK_PAD and CLKB_PAD (aib_rx_inv, identical readings): 65.39 / 81.39 / 83.96 fF, leaving 16.04 fF at full bias (SF, 1.08 V, 125 C). Negative control: 100 fF added on CLK_PAD fails CLK and reads exactly 100 fF higher (sim/dc-static/records/20261225T180559Z-t24-neg). This is the schematic estimate, not the row's total: with DR-0031's first-order pad landing (Metal3 bottom plate about 13.0 fF and Metal5 overhang about 1.1 fF) the data pin is about 101.6 fF before fringe, routing and package, just over the 100 fF target and not a measurement. This reading is schematic-only item 8 evidence. The extracted data RX pin campaign (layout/pex/records/20261228T045443Z), cited under item 7 (7.analog), fails T-24 at 127.3-129.5 fF over three biases x 45 corners, with the ESD diodes omitted from the deck. The full load and extracted clock RX readings remain open."
+      },
+      {
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
+        "field": "measurements[name=cap_clk_5.t24_clk_cpin_ff].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "simulated, forwarded-clock RX schematic pin capacitance at CLK_PAD from the model small-signal admittance at 500 MHz, pad at VDDIO/2, margin to the 100 fF limit, fF",
+        "note": "Simulated, not measured; schematic, pre-layout. All three receiver pins pass the 100 fF screen at all three biases across 45 corners on the DR-0034 pad cell (XDp2 = diodevdd_2kv, a conducting secondary clamp). Data RX pad (aib_rx_data, DR-0042 cell): 64.57 / 72.60 / 87.54 fF worst case, leaving 12.46 fF at full bias (FF, 1.08 V, 125 C). Forwarded-clock RX pads CLK_PAD and CLKB_PAD (aib_rx_inv, identical readings): 65.39 / 81.39 / 83.96 fF, leaving 16.04 fF at full bias (SF, 1.08 V, 125 C). Negative control: 100 fF added on CLK_PAD fails CLK and reads exactly 100 fF higher (sim/dc-static/records/20261225T180559Z-t24-neg). This is the schematic estimate, not the row's total: with DR-0031's first-order pad landing (Metal3 bottom plate about 13.0 fF and Metal5 overhang about 1.1 fF) the data pin is about 101.6 fF before fringe, routing and package, just over the 100 fF target and not a measurement. This reading is schematic-only item 8 evidence. The extracted data RX pin campaign (layout/pex/records/20261228T045443Z), cited under item 7 (7.analog), fails T-24 at 127.3-129.5 fF over three biases x 45 corners, with the ESD diodes omitted from the deck. The full load and extracted clock RX readings remain open."
+      },
+      {
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
+        "field": "measurements[name=cap_clk_10.t24_clk_cpin_ff].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "simulated, forwarded-clock RX schematic pin capacitance at CLK_PAD from the model small-signal admittance at 500 MHz, pad at VDDIO, margin to the 100 fF limit, fF",
+        "note": "Simulated, not measured; schematic, pre-layout. All three receiver pins pass the 100 fF screen at all three biases across 45 corners on the DR-0034 pad cell (XDp2 = diodevdd_2kv, a conducting secondary clamp). Data RX pad (aib_rx_data, DR-0042 cell): 64.57 / 72.60 / 87.54 fF worst case, leaving 12.46 fF at full bias (FF, 1.08 V, 125 C). Forwarded-clock RX pads CLK_PAD and CLKB_PAD (aib_rx_inv, identical readings): 65.39 / 81.39 / 83.96 fF, leaving 16.04 fF at full bias (SF, 1.08 V, 125 C). Negative control: 100 fF added on CLK_PAD fails CLK and reads exactly 100 fF higher (sim/dc-static/records/20261225T180559Z-t24-neg). This is the schematic estimate, not the row's total: with DR-0031's first-order pad landing (Metal3 bottom plate about 13.0 fF and Metal5 overhang about 1.1 fF) the data pin is about 101.6 fF before fringe, routing and package, just over the 100 fF target and not a measurement. This reading is schematic-only item 8 evidence. The extracted data RX pin campaign (layout/pex/records/20261228T045443Z), cited under item 7 (7.analog), fails T-24 at 127.3-129.5 fF over three biases x 45 corners, with the ESD diodes omitted from the deck. The full load and extracted clock RX readings remain open."
+      },
+      {
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
+        "field": "measurements[name=cap_clkb_0.t24_clkb_cpin_ff].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "simulated, forwarded-clock RX schematic pin capacitance at CLKB_PAD from the model small-signal admittance at 500 MHz, pad at 0 V, margin to the 100 fF limit, fF",
+        "note": "Simulated, not measured; schematic, pre-layout. All three receiver pins pass the 100 fF screen at all three biases across 45 corners on the DR-0034 pad cell (XDp2 = diodevdd_2kv, a conducting secondary clamp). Data RX pad (aib_rx_data, DR-0042 cell): 64.57 / 72.60 / 87.54 fF worst case, leaving 12.46 fF at full bias (FF, 1.08 V, 125 C). Forwarded-clock RX pads CLK_PAD and CLKB_PAD (aib_rx_inv, identical readings): 65.39 / 81.39 / 83.96 fF, leaving 16.04 fF at full bias (SF, 1.08 V, 125 C). Negative control: 100 fF added on CLK_PAD fails CLK and reads exactly 100 fF higher (sim/dc-static/records/20261225T180559Z-t24-neg). This is the schematic estimate, not the row's total: with DR-0031's first-order pad landing (Metal3 bottom plate about 13.0 fF and Metal5 overhang about 1.1 fF) the data pin is about 101.6 fF before fringe, routing and package, just over the 100 fF target and not a measurement. This reading is schematic-only item 8 evidence. The extracted data RX pin campaign (layout/pex/records/20261228T045443Z), cited under item 7 (7.analog), fails T-24 at 127.3-129.5 fF over three biases x 45 corners, with the ESD diodes omitted from the deck. The full load and extracted clock RX readings remain open."
+      },
+      {
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
+        "field": "measurements[name=cap_clkb_5.t24_clkb_cpin_ff].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "simulated, forwarded-clock RX schematic pin capacitance at CLKB_PAD from the model small-signal admittance at 500 MHz, pad at VDDIO/2, margin to the 100 fF limit, fF",
+        "note": "Simulated, not measured; schematic, pre-layout. All three receiver pins pass the 100 fF screen at all three biases across 45 corners on the DR-0034 pad cell (XDp2 = diodevdd_2kv, a conducting secondary clamp). Data RX pad (aib_rx_data, DR-0042 cell): 64.57 / 72.60 / 87.54 fF worst case, leaving 12.46 fF at full bias (FF, 1.08 V, 125 C). Forwarded-clock RX pads CLK_PAD and CLKB_PAD (aib_rx_inv, identical readings): 65.39 / 81.39 / 83.96 fF, leaving 16.04 fF at full bias (SF, 1.08 V, 125 C). Negative control: 100 fF added on CLK_PAD fails CLK and reads exactly 100 fF higher (sim/dc-static/records/20261225T180559Z-t24-neg). This is the schematic estimate, not the row's total: with DR-0031's first-order pad landing (Metal3 bottom plate about 13.0 fF and Metal5 overhang about 1.1 fF) the data pin is about 101.6 fF before fringe, routing and package, just over the 100 fF target and not a measurement. This reading is schematic-only item 8 evidence. The extracted data RX pin campaign (layout/pex/records/20261228T045443Z), cited under item 7 (7.analog), fails T-24 at 127.3-129.5 fF over three biases x 45 corners, with the ESD diodes omitted from the deck. The full load and extracted clock RX readings remain open."
+      },
+      {
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
+        "field": "measurements[name=cap_clkb_10.t24_clkb_cpin_ff].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "simulated, forwarded-clock RX schematic pin capacitance at CLKB_PAD from the model small-signal admittance at 500 MHz, pad at VDDIO, margin to the 100 fF limit, fF",
+        "note": "Simulated, not measured; schematic, pre-layout. All three receiver pins pass the 100 fF screen at all three biases across 45 corners on the DR-0034 pad cell (XDp2 = diodevdd_2kv, a conducting secondary clamp). Data RX pad (aib_rx_data, DR-0042 cell): 64.57 / 72.60 / 87.54 fF worst case, leaving 12.46 fF at full bias (FF, 1.08 V, 125 C). Forwarded-clock RX pads CLK_PAD and CLKB_PAD (aib_rx_inv, identical readings): 65.39 / 81.39 / 83.96 fF, leaving 16.04 fF at full bias (SF, 1.08 V, 125 C). Negative control: 100 fF added on CLK_PAD fails CLK and reads exactly 100 fF higher (sim/dc-static/records/20261225T180559Z-t24-neg). This is the schematic estimate, not the row's total: with DR-0031's first-order pad landing (Metal3 bottom plate about 13.0 fF and Metal5 overhang about 1.1 fF) the data pin is about 101.6 fF before fringe, routing and package, just over the 100 fF target and not a measurement. This reading is schematic-only item 8 evidence. The extracted data RX pin campaign (layout/pex/records/20261228T045443Z), cited under item 7 (7.analog), fails T-24 at 127.3-129.5 fF over three biases x 45 corners, with the ESD diodes omitted from the deck. The full load and extracted clock RX readings remain open."
       }
     ],
     "T-26": [
@@ -1427,54 +1487,54 @@
     ],
     "T-28": [
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=pu_on.t28_rpu_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, weak pull-up equivalent resistance at VDDIO/2, margin to the 10-20 kohm band, ohm",
-        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
+        "note": "DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=pd_on.t28_rpd_ohm].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, weak pull-down equivalent resistance at VDDIO/2, margin to the 10-20 kohm band, ohm",
-        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
+        "note": "DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=lk_0.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, tristate leakage at the pin with the weak pulls off, pad at 0 V, margin to the 1 uA limit, A",
-        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
+        "note": "DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=lk_5.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, tristate leakage at the pin with the weak pulls off, pad at VDDIO/2, margin to the 1 uA limit, A",
-        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
+        "note": "DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the weak pulls and TX leakage not containing the data receiver."
       },
       {
-        "record": "sim/dc-static/records/20261228T013832Z/report.json.gz",
+        "record": "sim/dc-static/records/20261225T202230Z/report.json",
         "field": "measurements[name=lk_10.t07_t28_ipin_a].worst_case.margin",
         "op": ">=",
         "value": 0,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
         "basis": "simulated DC, tristate leakage at the pin with the weak pulls off, pad at VDDIO, margin to the 1 uA limit, A",
-        "note": "Re-run on the DR-0042 receiver (#591): bit-identical to 20261205T073331Z, the weak pulls and TX leakage not containing the data receiver."
+        "note": "DR-0042 receiver sweep: unchanged from 20261205T073331Z at the precision shown in sim/dc-static/README.md, the weak pulls and TX leakage not containing the data receiver."
       }
     ],
     "T-29": [

@@ -1,0 +1,29 @@
+{
+  "record": "dc-static-t24-neg",
+  "utc_stamp": "20261225T180559Z",
+  "kind": "simulated",
+  "claim_scope": "none: T-24 clock-pin negative control, one corner, 100 fF added on CLK_PAD. A failing T-24 is the expected result; this record is not design evidence for any row.",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "klt_exit_code": 3,
+  "corners": 1,
+  "rows": {
+    "T-24": {
+      "verdict": "fail",
+      "pass": 3,
+      "fail": 3,
+      "error": 0,
+      "binding": {
+        "corner": "ff/1.080V/125C",
+        "measurement": "cap_clk_10.t24_clk_cpin_ff",
+        "value": 183.8941,
+        "why": "fail"
+      }
+    }
+  },
+  "report_only_ranges": {},
+  "row_source": "rows are grouped by the --row-map prefix map in run_dc_static.sh.",
+  "batch_job_ids": [],
+  "runner_klt_version": []
+}

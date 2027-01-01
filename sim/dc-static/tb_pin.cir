@@ -1,4 +1,5 @@
-* Implemented data pads: TX/RX leakage (T-07), TX weak pulls (T-28), RX capacitance (T-24).
+* Implemented pads: data TX/RX leakage (T-07), TX weak pulls (T-28), data RX and
+* forwarded-clock RX capacitance (T-24).
 * Control levels are fractions of VDDIO (Voef/Vdinf/Vpunf/Vpdf) so one request
 * tracks every supply corner. Default state: output disabled, DIN low, weak
 * pull-up off (PUN high), weak pull-down off (PD low).
@@ -21,3 +22,10 @@ Xtx_p din_p oe_p pun_p pd_p pad_p vddio 0 aib_tx_data
 Vacrx pad_rx pb dc 0 ac 0
 Xesd_rx pad_rx padi_rx vddio 0 aib_pad_esd
 Xrx_p padi_rx dout_p vddio 0 aib_rx_data
+* Forwarded-clock RX pins (CLK_PAD, CLKB_PAD), each behind its own pad ESD cell.
+* Vacclk and Vacclkb drive one pin's capacitance step at a time.
+Vacclk pad_clk pb dc 0 ac 0
+Xesd_clk pad_clk padi_clk vddio 0 aib_pad_esd
+Vacclkb pad_clkb pb dc 0 ac 0
+Xesd_clkb pad_clkb padi_clkb vddio 0 aib_pad_esd
+Xrx_clk padi_clk padi_clkb clk_o clkb_o vddio 0 aib_rx_clk

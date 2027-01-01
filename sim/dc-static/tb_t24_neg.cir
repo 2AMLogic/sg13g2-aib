@@ -1,0 +1,5 @@
+* T-24 clock-pin negative control: the dc-static bench plus a known capacitor on CLK_PAD.
+* 100 fF is the whole T-24 limit, so CLK must fail and read exactly 100 fF above the clean
+* bench at the same corner; CLKB carries no defect and must not move.
+.include tb_dc_static.cir
+Cneg pad_clk 0 100f

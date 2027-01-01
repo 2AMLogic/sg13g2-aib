@@ -15,16 +15,18 @@ reference. The data-path RTL and its cocotb benches exist, as do the analog I/O
 cells (`design/`) and a structurally checked I/O column stream (`layout/`).
 Per the committed T1 signoff record
 ([`signoff/block-manifest.signoff.json`](signoff/block-manifest.signoff.json)),
-16 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
+15 of 22 T1 signoff rows read `met`. The redrawn column matches all 879 devices,
 including its 96 pad diodes, on the PDK runset. Analog LVS (`4.analog`) and
-power delivery (`11.analog`) both meet their criteria. Five rows read `unmet`.
+power delivery (`11.analog`) both meet their criteria. Six rows read `unmet`.
+`9.analog` has stale evidence pending the 45-corner batch replay of the updated DC bench.
 `5.analog` reads `partial_coverage`: no cited row fails, and ten simulation
 records cover twelve of the 18 declared rows (DR-0034). T-25's 0.5 A transient passes its
 receiver-isolation screen with the conducting secondary clamp. T-16 passes both
 CH spread fixtures, with 23.42 ps of margin on the physical receiver and 23.00 ps
 on the declared 100 fF load. Item 5 cites the declared-load spread for T-16.
-The data RX schematic passes its 100 fF screen at 86.57 fF. Extracted, T-24
-fails on both data pads (below), and the clock pin's capacitance is unmeasured.
+The schematic T-24 sweep passes at all 45 corners. The data RX pin peaks at
+87.54 fF and each clock RX pin at 83.96 fF against 100 fF. Both data pads fail
+the extracted screen below. The clock RX pins still need extraction.
 For `6.analog`, T-10 and T-19 pass (T-19 since the DR-0042 re-run,
 `sim/mc/records/20261228T041846Z-t19/`) and T-13 and T-14 fail. On December 5, the T-15 and T-16
 controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`. The 10:32Z replacement
@@ -51,8 +53,12 @@ it; T-15 is cited there as well on the shipped stream's 45-corner column campaig
 T-24 fails, 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX pad against
 100 fF (#687). Item 7 cites those reports; the data RX and data TX citations grade
 `check_failed` and the clock TX citation (no T-24 reading) grades `met`. Item 8 cites only the
-schematic reading for T-24 and still counts it as unmeasured. The extraction omits the two pad diodes per unit, so the
-promoted stream's total pad capacitance remains open. T-22 and T-23 meet their geometric limits. The item 8 characterization
+schematic reading for T-24 and still counts it as unmeasured. This extraction omits the two pad
+diodes per unit. A separate data RX estimate includes the diodes and a field-solved landing
+and gives 128.4–156.4 fF across PVT (DR-0043, #687).
+[Data RX evidence](layout/pex/records/20261229T091612Z/README.md)
+
+T-22 and T-23 meet their geometric limits. The item 8 characterization
 report counts 19 passing rows, four failing rows (T-09 in L2, T-13, T-14
 and T-16), and seven unmeasured rows; T-02, T-03 and T-04 pass from RTL,
 layout and netlist structure records (#660), and T-15 left the failing rows
@@ -144,9 +150,9 @@ assembled and LVS-clean → post-layout re-verification → shuttle seat →
 measured silicon. **Current position: spec ratified; digital data-path
 verification, PDK/synthesis smoke, analog I/O cells and a structurally checked
 I/O column stream — graded in the signoff record above. Column DRC passes within the deck's coverage.
-Analog and digital LVS and power delivery pass. Five T1 rows remain unmet.
-They cover analog simulation, statistical verification, post-layout simulation
-and the two characterization aggregates. The four redrawn PEX extractions omit
+Analog and digital LVS and power delivery pass. Six T1 rows remain unmet.
+They cover analog simulation, statistical verification, post-layout verification, the analog
+testbench attestation and the two characterization aggregates. The four redrawn PEX extractions omit
 the ESD diodes. The 45-corner DR-0040 results apply to the preceding stream.**
 
 ## Reproducing results

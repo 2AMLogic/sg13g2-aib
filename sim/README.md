@@ -250,7 +250,7 @@ gives its backend and corner grid.
 
 | family | record | rows covered |
 |---|---|---|
-| dc-static | `dc-static/records/20261228T013832Z/report.json.gz` | T-06, T-07, T-08, T-11, T-28 |
+| dc-static | `dc-static/records/20261225T202230Z/report.json` | T-06, T-07, T-08, T-11, T-28 |
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
 | esd-transient (data RX) | `esd-transient/records/20261224T114521Z/report.json` | T-25 |
 | channel-eye (CH, nominal) | `channel-eye/records/20261228T022948Z-ch/report.json.gz` | T-15, T-18, T-26 (the DR-0042 re-run, #591) |
@@ -271,7 +271,7 @@ The grader still takes the manifest's word, but the grouping itself is no longer
 `sim/harness/test_batch_record.sh` case 8 runs the record harness over a historical dc-static
 `report.json` and checks that `run_dc_static.sh`'s prefix map reproduces the six bench rows,
 their 45-corner pass counts and T-24's binding corner (#228). The data RX schematic
-contributes a T-24 reading. Signoff also requires clock-pin and extracted-load evidence.
+and both clock RX pins contribute T-24 readings. Signoff also requires extracted-load evidence.
 
 The **TC** channel-eye record (`channel-eye/records/20261110T083756Z-tc/`) is deliberately
 **not** cited: it carries the same row ids from the test configuration, and item 5 would then
@@ -294,8 +294,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 | T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20261228T023238Z/rows.json), [225 modeled L1](clock-path/records/20261228T031448Z-l1/rows.json) and [45 modeled L2](clock-path/records/20261228T015247Z-l2/rows.json) corners. L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell) | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
-| T-24 | data RX passes schematic (86.57 fF worst case with the DR-0034 secondary clamp) and fails extracted, 127.3-129.5 fF over three biases x 45 corners ([pin campaign](../layout/pex/records/20261228T045443Z/record.json), uncited); total load with the ESD diodes the curated deck omits is open | #196, #551 |
-| T-24 (clock pin) | capacitance unmeasured: the `aib_io_tx_clk` leg carries no `t24_cpin_ff` rows | #196 |
+| T-24 | Schematic item 8 evidence: data RX passes (87.54 fF worst). Extracted item 7 evidence: data RX fails, 127.3-129.5 fF over three biases x 45 corners ([pin campaign](../layout/pex/records/20261228T045443Z/record.json), cited under `7.analog`). The extraction deck omits ESD diodes. Both clock RX pins pass schematic (83.96 fF worst) and still need extraction. | #196, #551 |
 | T-29 | TC records leave per-group enable and received-bit checks open on the current cells | #446 |
 
 `SIM-MC` rows (T-10, T-13, T-14, T-19) belong to item 6, not here.
@@ -794,8 +793,8 @@ were written whole. See
 [`spec/decisions/0034-secondary-diode-xdp2.md`](../spec/decisions/0034-secondary-diode-xdp2.md).
 
 **The far-end load against the estimated pin load (issue #522):** T-12 declares a 0.1 pF
-far-end load and DR-0031's first-order sum estimates the receiver pin at about 108.9 fF
-once the pad landing is counted, and neither T-16 fixture above carries that load (the
+far-end load. The December 5 receiver with the preceding 22.3 fF landing gave a
+first-order estimate of 108.9 fF (DR-0031). Neither T-16 fixture above carries that load (the
 declared one is a linear 100 fF, the grid the cells alone at `cfar=0`). Another request out
 of the same `request("ch")` builder, `request_t16_landing.json` (`gen_channel_eye.py`,
 `landing_request()`), ran the grid's binding unit -- `mos_ss` / 1.32 V / 27 °C, `kr` 0.8,
@@ -1296,20 +1295,21 @@ pad 0 / VDDIO/2 / VDDIO). Record `20261203T200536Z` measured
 `XDp2 = diodevdd_2kv`: 45/45 corners, 810/810 measurements pass, no verdict moved. T-24's
 data RX schematic capacitance is 62.23 / 69.95 / 86.57 fF at pad 0 / VDDIO/2 / VDDIO, an
 increment of 20.3 / 23.5 / 30.8 fF over `20261203T200536Z` and 13.43 fF inside the 100 fF
-target at the binding corner. The manifest cited it until the DR-0042 re-check below. It is the
-schematic estimate, not the row's total: DR-0031's first-order sum with the pad landing is about
-109 fF, and the extracted load is still open.
+target at the binding corner.
 
-**DR-0042 re-check (#591):** record `dc-static/records/20261228T013832Z/` (batch job
-`klt-sim-07f1727f0a9a`, `run_dc_static.sh nominal`), the same request on the cell with the
-DR-0042 data receiver (`aib_rx_data.spice` at `b73d51e4`): 45/45 corners, 810/810
-measurements pass, no verdict moved. T-06, T-07, T-08 and T-28 are bit-identical to
-`20261205T073331Z`; T-24's data RX schematic capacitance is 64.57 / 72.60 / 87.54 fF at
-pad 0 / VDDIO/2 / VDDIO (the pair adds 2.34 / 2.65 / 0.97 fF), 12.46 fF inside the target
-at the binding corner, and `t11_hyst_mv` reads 0.0033 mV (0.0017 before). The current
-manifest cites this record.
+The current manifest cites `dc-static/records/20261225T202230Z/` (batch job
+`klt-sim-3b42d1dcb007`). The DR-0042 data receiver and both clock RX pins pass
+all 45 corners. The data pin peaks at 87.54 fF and each clock pin at 83.96 fF.
+The redrawn landing adds about 14.1 fF to the data estimate, giving about
+101.6 fF before fringe, routing and package. The extracted data RX leg exceeds
+100 fF even with the ESD diodes omitted. See the [pin campaign](../layout/pex/records/20261228T045443Z/record.json).
 
-The four records above were built by hand. The next run goes through
+The December 28 data-only re-check (#591, `dc-static/records/20261228T013832Z/`,
+batch job `klt-sim-07f1727f0a9a`) confirms the same data RX maxima and 0.0033 mV
+hysteresis. It covers 810 measurements at 45 corners. The December 25 sweep
+also covers 270 clock-pin readings.
+
+The first four records were built by hand. Current runs go through
 `sim/dc-static/run_dc_static.sh nominal|esd-diode` on the shared procedure ("Record
 harness" above, #228); nothing here is back-filled.
 
