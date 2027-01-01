@@ -1,0 +1,15 @@
+{
+ "kind": "partial run of request_t16_screen.json from loom-crew-10 (same overrides as ../20261229T165839Z): two of six one-corner jobs ran, four were never launched. Collected from loom-crew-11 by reading the job bucket. Redundant with ../20261229T165839Z, kept because it was an independent submission.",
+ "submitted_utc": "2026-12-29T13:29Z",
+ "host": "loom-crew-10",
+ "collected": {
+  "klt-sim-6969c77b7a14": "ff/1.080V/27C, 200 of 200 valid",
+  "klt-sim-489486769c65": "sf/1.080V/125C, 200 of 200 valid"
+ },
+ "never_launched": [
+  "klt-sim-0bd7965e113c",
+  "klt-sim-7a267b759cac",
+  "klt-sim-448f7b779413",
+  "klt-sim-1b77374956ef"
+ ]
+}

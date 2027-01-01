@@ -335,41 +335,67 @@ collected shard or run is one command:
 
     python3 -I sim/mc/t16-diag/screen_summary.py <work>/report.json --json <work>/summary.json
 
+**Fleet, 2026-12-29, 16:58 UTC, `loom-crew-11`: the screen is complete.** All 1,200 draws
+ran in six one-corner jobs (`--max-units-per-job 200 --timeout-s 17`), 1,200 of 1,200 units
+passed and 0 errored, runner klt 0.10.9, launched by 17:15 and collected by 17:18 UTC.
+`design/aib_rx_data.spice` is `b73d51e4` (the DR-0042 receiver).
+[Job ids, hashes and command](fleet/20261229T165839Z/provenance.json);
+[report](fleet/20261229T165839Z/report.json.gz), [summary](fleet/20261229T165839Z/summary.json).
+The 700 units already collected by the two earlier partial runs
+([09:09](fleet/20261229T090933Z/provenance.json), runner klt 0.10.0;
+[13:29](fleet/20261229T132900Z/provenance.json), 0.10.9) read identically in this one
+(largest difference in any `skew_*` value: 0).
+
+Margins in ps against +-30 ps at 7 sigma. "200" is at the sigma's 95 % upper bound for the
+200 draws taken; "at 1,000" is the same mean and sigma with the 1,000-draw factor (1.038),
+a projection and not a measurement. `c1` and `c2` are at the 200-draw bound. The shares are
+of s²(m0) removed by switching that group's mismatch off.
+
+| Corner | `m0` mean | `m0` sigma | `m0` margin, 200 | `m0` at 1,000 | `c1` margin | `c2` margin | predriver share | output pair share | `m2` margin |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ss/1.080V/27C` | +4.35 | 3.89 | **-4.02** | **-2.59** | +0.50 | +0.35 | +44% | +64% | +7.54 |
+| `ss/1.080V/125C` | +3.75 | 3.78 | **-2.61** | **-1.22** | **-1.52** | **-4.56** | +14% | +65% | +8.86 |
+| `ff/1.080V/27C` | -2.70 | 3.15 | +3.22 | +4.38 | +0.14 | **-1.38** | +33% | +77% | +15.91 |
+| `ff/1.080V/125C` | -2.35 | 3.08 | +4.15 | +5.28 | **-2.39** | **-2.36** | -7% | +77% | +16.61 |
+| `sf/1.080V/27C` | -0.09 | 3.22 | +5.34 | +6.52 | **-2.35** | **-3.98** | +10% | +65% | +14.90 |
+| `sf/1.080V/125C` | -0.12 | 3.64 | +2.09 | +3.43 | **-1.77** | **-1.57** | +22% | +76% | +16.30 |
+
+- **`m0` misses at `ss/1.080V/27C` and `ss/1.080V/125C` and passes the other four.** The
+  same two corners as the graded records, now read on the current netlist.
+- **The output pair carries about two thirds to three quarters of the variance at all six
+  corners.** With all TX mismatch off (`m5`) sigma is 0.01 ps or less.
+- **Neither candidate is a fix.** At the 200-draw bound `c1` misses four corners and `c2`
+  five. Projected to 1,000 draws `c1` still misses four (`ss/125C` by 0.03 ps, `ff/125C`
+  by 1.11, `sf/27C` by 0.95, `sf/125C` by 0.44).
+- **`m2` (output pair mismatch removed) passes all six.** It is a bound on what that lever
+  could give, not a buildable circuit. At the measured means, the 1,000-draw gate would
+  need `m0`'s sigma to fall from 3.89 to 3.53 ps at `ss/27C` and from 3.78 to 3.61 ps at
+  `ss/125C` (9 % and 5 %). No resized output pair has been simulated, so its mean, its
+  edge rates and its T-08 reading are unknown. A sample sigma from 200 draws is itself
+  uncertain by about 5 %.
+
+The sections above this one that call corners unread were written before this run.
+
 ## Options this leaves for the ruling
 
 The acceptance criterion is "T-16 met at all 45 corners, or the miss recorded with a
 ruling", and the ruling is the operator's. The diagnosis narrows it to:
 
-1. **Reduce sigma.** The predriver fight on the falling edge was the largest candidate for
-   the sigma when this was written (its 40 to 54 ps overlap is set by small devices with
-   2 to 5 mV Vt mismatch driving large gates). **The one measured shard contradicts that at
-   `ss/1.080V/125C`, `sf/1.080V/27C` and `sf/1.080V/125C`:** switching the predriver's
-   mismatch off removes 9 %, -22 % (noise) and 29 % of s²(m0), switching the output pair's
-   off removes 68 %, 57 % and 76 %, and the `nand_p` resizes read 5 to 37 % *more* sigma at
-   two of the three and 11 % less at the third; at `sf/27C` `nand_p1.5x` turns a corner
-   that passes by 7.6 ps into one that misses by 3.7 ps (Fleet, 2026-12-29). A predriver
-   that shortens the fight re-centres the mean by 3 to 4 ps at every corner, and on this
-   reading `nand_p1.5x` and `nand_p2x` are not viable: no measured bound margin reaches
-   zero. Three half-corners at 100 draws; the other shards carry the test. Any such change is a
-   `design/` change and binds the layout, LVS, extraction and signoff records of the cell,
-   so it is its own issue with its own 45 x 1,000 record.
-2. **Compress the mean's corner spread, and the sigma, in the output pair** (`XMp`, `XMn`,
-   `XRsp`, `XRsn`), the lever #130 used for T-08: the drain difference is 11 ps at FF and
-   25 ps at SS, the series-resistor leg is what averages it, and the pair carries two
-   thirds of the mismatch variance at `ss/1.080V/125C`, 57 % at `sf/1.080V/27C` and 76 %
-   at `sf/1.080V/125C` (Fleet, 2026-12-29). On that reading this is the lever for both the
-   mean and the sigma. A study, not a sizing guess; T-08 and
-   the edge-rate rows move with it.
+1. **Shorten the predriver fight** (`nand_p1.5x`, `nand_p2x`). Measured on all six screen
+   corners (table above): neither has a nonnegative margin at every corner. It re-centres
+   the mean by about 3 to 6 ps, which helps SS and spends FF and SF margin.
+2. **Study the output pair** (`XMp`, `XMn`, `XRsp`, `XRsn`), the lever #130 used for T-08:
+   it holds most of the mismatch variance at all six corners. A study, not a sizing guess.
+   It is a `design/` change that moves T-08 and the edge-rate rows and binds layout, LVS,
+   extraction and signoff, so it is its own issue with its own 45 x 1,000 record.
 3. **Record the miss** as it stands, with this diagnosis as its cause: two SS corners at
    1.08 V miss the DR-0037 bound by 2.2 and 1.7 ps (2.6 and 1.5 with resistor mismatch), no
    draw outside +-30 ps in 45,000, and the margins named above.
 
 ## Not shown
 
-- Any sigma beyond 100 draws at `ss/1.080V/125C`, `sf/1.080V/27C` and `sf/1.080V/125C`
-  (Fleet, 2026-12-29): every other reading in this directory is nominal, one corner per
-  run. The attribution at `ss/27C` and both `ff` corners, and the candidates' `ff` sigma,
-  are the fleet requests above.
+- Any sigma outside the six screen corners (ss, ff, sf at 1.08 V, 27 and 125 C) or beyond
+  200 draws. The screen has no negative control and is not a graded record.
 - 37 of the 45 corners of the nominal stage table (the `stages` request carries the grid).
 - Process Monte Carlo, array coverage, diode mismatch and the 7 sigma tail, as DR-0037 and
   DR-0038 list them; post-layout anythings: pre-layout, on the nominal channel, as the

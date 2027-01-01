@@ -1,0 +1,145 @@
+{
+ "kind": "complete fleet run of request_t16_screen.json from loom-crew-11: all 1200 units. Diagnostic screen, not a graded record.",
+ "submitted_utc": "2026-12-29T16:58:39Z",
+ "host": "loom-crew-11",
+ "design_commit_base": "origin/main 76b4d46 (worktree feature/issue-609)",
+ "command": "source sim/harness/env.sh && cd sim/mc/t16-diag && klt sim request_t16_screen.json --backend batch --wait-for-capacity 600 --max-units-per-job 200 --timeout-s 17 -o <work> --format json  (detached)",
+ "overrides": "one job per corner (6) in place of 12; per-unit timeout 17 s so 200 units fit the 3300 s job bound. Same draws: seeds are by unit position in the unchanged corner grid.",
+ "client_klt_version": "0.10.16.dev346+g0863f12a16ff",
+ "pdk_client": {
+  "name": "ihp-sg13g2",
+  "source": "PDK_ROOT environment variable",
+  "version": "fetched:0.3.0",
+  "install": {
+   "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+   "version": "0.3.0",
+   "via": "artifact-broker",
+   "synced": "2026-12-26T06:20:24Z"
+  },
+  "store_layout": "flat"
+ },
+ "runner_netlist_sha256_staged": "0705fe398271ca65c6ca93fd121ab235545307cf858a02f1e33bf19da18daaf1",
+ "input_sha256": {
+  "design/aib_tx_data.spice": "667c53139825da4804873cab2f2038c4576063c466dfb9ce16c1a9a527bbf545",
+  "design/aib_rx_data.spice": "b73d51e4299515ba582b0bce9e83980a894b1ce7954759df04d098496fd1e7e9",
+  "design/aib_rx_inv.spice": "8cd42264f8014ff28951be5fb52e9ed94fadb94b89fc99aba5291e6d6b8b90fe",
+  "design/aib_pad_esd.spice": "415582ef2e1b9cf6f4da3729d0004eaf03c20520641f4f0759de5cbb61fdb59f",
+  "spec/channel/channel_rc.cir": "260eaf4695050d0f3d3ddba448614de5e2bb2855d58dffff1d66a7c322ca33cd",
+  "sim/harness/channel_link.inc": "d1a5d0a04c6a95ec453266eb5a774cc6e79b0caef1a91bf3a3d88f34243690d1",
+  "sim/mc/t16-diag/tb_t16_screen.cir": "0705fe398271ca65c6ca93fd121ab235545307cf858a02f1e33bf19da18daaf1",
+  "sim/mc/t16-diag/request_t16_screen.json": "175977c5bee4d4af03efd910b426e0a1f1fc6a1ed38123c8a7d3ebf89bd97477"
+ },
+ "monte_carlo": {
+  "n": 200,
+  "seed": 4490,
+  "vary": "mismatch"
+ },
+ "report_sha256_uncompressed": "6a32ffb54cb49c6598b08ca56290a4516e1e2d4c12a558dc5380c3cc1ef0b306",
+ "units": {
+  "total": 1200,
+  "passed": 1200,
+  "failed": 0,
+  "errored": 0
+ },
+ "diagnostics": {
+  "by_code": {
+   "dc_homotopy_recovery": 283
+  },
+  "by_severity": {
+   "info": 283
+  },
+  "corners_with_diagnostics": 283
+ },
+ "jobs": [
+  {
+   "job_id": "klt-sim-dab6fe562eaa",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "state": "done",
+   "exit_code": "0",
+   "elapsed_seconds": 170,
+   "client_launched_at": "2026-12-29T17:13:47.106295Z",
+   "client_collected_at": "2026-12-29T17:16:15.634376Z",
+   "runner_klt_version": "0.10.9",
+   "corners": [
+    "ss/1.080V/27C"
+   ],
+   "units": 200
+  },
+  {
+   "job_id": "klt-sim-429d61afcd28",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "state": "done",
+   "exit_code": "0",
+   "elapsed_seconds": 169,
+   "client_launched_at": "2026-12-29T17:15:21.970239Z",
+   "client_collected_at": "2026-12-29T17:17:02.771515Z",
+   "runner_klt_version": "0.10.9",
+   "corners": [
+    "ss/1.080V/125C"
+   ],
+   "units": 200
+  },
+  {
+   "job_id": "klt-sim-0d74cb39e496",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "state": "done",
+   "exit_code": "0",
+   "elapsed_seconds": 170,
+   "client_launched_at": "2026-12-29T17:15:15.300447Z",
+   "client_collected_at": "2026-12-29T17:16:29.826773Z",
+   "runner_klt_version": "0.10.9",
+   "corners": [
+    "ff/1.080V/27C"
+   ],
+   "units": 200
+  },
+  {
+   "job_id": "klt-sim-6dc85ea9206b",
+   "instance_type": "c6i.4xlarge",
+   "lifecycle": "spot",
+   "state": "done",
+   "exit_code": "0",
+   "elapsed_seconds": 224,
+   "client_launched_at": "2026-12-29T17:13:56.387257Z",
+   "client_collected_at": "2026-12-29T17:17:24.670326Z",
+   "runner_klt_version": "0.10.9",
+   "corners": [
+    "ff/1.080V/125C"
+   ],
+   "units": 200
+  },
+  {
+   "job_id": "klt-sim-1c9df0dbbb6b",
+   "instance_type": "c7i.4xlarge",
+   "lifecycle": "spot",
+   "state": "done",
+   "exit_code": "0",
+   "elapsed_seconds": 171,
+   "client_launched_at": "2026-12-29T17:15:13.400975Z",
+   "client_collected_at": "2026-12-29T17:16:59.270268Z",
+   "runner_klt_version": "0.10.9",
+   "corners": [
+    "sf/1.080V/27C"
+   ],
+   "units": 200
+  },
+  {
+   "job_id": "klt-sim-c22a6e4d0856",
+   "instance_type": "m6i.4xlarge",
+   "lifecycle": "spot",
+   "state": "done",
+   "exit_code": "0",
+   "elapsed_seconds": 263,
+   "client_launched_at": "2026-12-29T17:15:17.188558Z",
+   "client_collected_at": "2026-12-29T17:18:05.518487Z",
+   "runner_klt_version": "0.10.9",
+   "corners": [
+    "sf/1.080V/125C"
+   ],
+   "units": 200
+  }
+ ]
+}
