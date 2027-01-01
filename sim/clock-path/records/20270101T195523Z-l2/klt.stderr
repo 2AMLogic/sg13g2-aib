@@ -1,0 +1,23 @@
+klt sim: notice: splitting 45 units into 3 batch jobs of at most 15 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-825e964cb8d7 submitting to s3://<bucket>/jobs/klt-sim-825e964cb8d7
+klt: batch job klt-sim-e81230d028de submitting to s3://<bucket>/jobs/klt-sim-e81230d028de
+klt: batch job klt-sim-5065723d2cce submitting to s3://<bucket>/jobs/klt-sim-5065723d2cce
+klt sim: batch job klt-sim-825e964cb8d7: submitted
+klt sim: shards 0/3 launched, 1 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-e81230d028de: submitted
+klt sim: batch job klt-sim-5065723d2cce: submitted
+klt sim: waiting for capacity: 3 of 3 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 3 of 3 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: shards 0/3 launched, 2 launching, 1 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-e81230d028de launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-e81230d028de`
+klt sim: batch job klt-sim-e81230d028de: running
+klt sim: batch job klt-sim-e81230d028de state=running elapsed=2s
+klt sim: batch job klt-sim-e81230d028de: done
+klt sim: batch job klt-sim-825e964cb8d7 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-825e964cb8d7`
+klt sim: batch job klt-sim-825e964cb8d7 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-825e964cb8d7: done
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 2 collected; launch rate 0.5/min, ETA 0m
+klt sim: batch job klt-sim-5065723d2cce launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-5065723d2cce`
+klt sim: batch job klt-sim-5065723d2cce state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-5065723d2cce: done
+klt: warning: 2 installs provide PDK variant 'ihp-sg13g2'; read /home/ubuntu/GitHub/sg13g2-aib/.loom/worktrees/issue-713/sim/build/pdk (PDK_ROOT environment variable), skipped /home/ubuntu/share/pdk (search root: ~/share/pdk). Resolution is first-match-wins, so a pinned open_pdks build may not be the one this client read -- set $PDK_ROOT to choose which install this client resolves (the only client-side pin backend 'batch' accepts); the runner reads its own install, selected by models.pdk.
