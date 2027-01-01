@@ -1337,6 +1337,46 @@
         "note": "Simulated, not measured; pre-layout. TC L2 record (20261228T015247Z-l2), reported separately from CH and L1 per spec/test-configuration.md: DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), 45/45 PVT-FULL corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.2891 % (mos_fs/1.200V/27C) to +2.1566 % (mos_sf/1.200V/125C); binding leg t17_dcd_c = +2.1566 % (t17_dcd_cb = +2.1565 %, signed margin +0.8434 pp), digit for digit the 20261212T232407Z-l2 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 618.4..1184.8 ps -> 534.3..643.0 ps and t02_df_cf -175.1..369.7 ps -> 344.6..453.9 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. L2 uses assumed package parasitics; the TC gap stands."
       },
       {
+        "record": "sim/clock-path/records/20270101T195523Z-l2/rows.json",
+        "field": "rows.T-17.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated, per-row verdict for T-17 on TC L2 wire-bond loopback (reported separately; CLK and CLKB at TX pad, adopted predriver sizing)",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20270101T195523Z-l2), reported separately from CH and L1 per spec/test-configuration.md: adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), PVT-FULL, 45/45 corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 of 270 T-17 measurements failing). Signed DCD spans -0.7465 % (mos_fs/1.080V/-40C) to +1.9777 % (mos_sf/1.320V/125C); binding leg t17_dcd_c = +1.9777 % at mos_sf/1.320V/125C (t17_dcd_cb = +1.9777 %, signed margin +1.0223 pp); the previous sizing's binding leg read +2.1566 % at mos_sf/1.200V/125C (20261228T015247Z-l2). The report-only T-02 data-to-clock separations read t02_cr_df 534.3..641.9 ps and t02_df_cf 352.7..453.1 ps (534.3..643.0 and 344.6..453.9 ps on the previous sizing). L2 uses assumed package parasitics; the TC gap stands."
+      },
+      {
+        "record": "sim/clock-path/records/20270101T195523Z-l2/rows.json",
+        "field": "rows.T-17.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated, failing T-17 corner-measurements of 270 on TC L2 wire-bond loopback (reported separately)",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20270101T195523Z-l2), reported separately from CH and L1 per spec/test-configuration.md: adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), PVT-FULL, 45/45 corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 of 270 T-17 measurements failing). Signed DCD spans -0.7465 % (mos_fs/1.080V/-40C) to +1.9777 % (mos_sf/1.320V/125C); binding leg t17_dcd_c = +1.9777 % at mos_sf/1.320V/125C (t17_dcd_cb = +1.9777 %, signed margin +1.0223 pp); the previous sizing's binding leg read +2.1566 % at mos_sf/1.200V/125C (20261228T015247Z-l2). The report-only T-02 data-to-clock separations read t02_cr_df 534.3..641.9 ps and t02_df_cf 352.7..453.1 ps (534.3..643.0 and 344.6..453.9 ps on the previous sizing). L2 uses assumed package parasitics; the TC gap stands."
+      },
+      {
+        "record": "sim/clock-path/records/20270101T195523Z-l2/report.json.gz",
+        "field": "measurements[name=t17_dcd_c].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.320V/125C (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L2 binding margin on CLK (t17_dcd_c) to +-3 % DDR limit (reported separately), ratio",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20270101T195523Z-l2), reported separately from CH and L1 per spec/test-configuration.md: adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), PVT-FULL, 45/45 corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 of 270 T-17 measurements failing). Signed DCD spans -0.7465 % (mos_fs/1.080V/-40C) to +1.9777 % (mos_sf/1.320V/125C); binding leg t17_dcd_c = +1.9777 % at mos_sf/1.320V/125C (t17_dcd_cb = +1.9777 %, signed margin +1.0223 pp); the previous sizing's binding leg read +2.1566 % at mos_sf/1.200V/125C (20261228T015247Z-l2). The report-only T-02 data-to-clock separations read t02_cr_df 534.3..641.9 ps and t02_df_cf 352.7..453.1 ps (534.3..643.0 and 344.6..453.9 ps on the previous sizing). L2 uses assumed package parasitics; the TC gap stands."
+      },
+      {
+        "record": "sim/clock-path/records/20270101T195523Z-l2/report.json.gz",
+        "field": "measurements[name=t17_dcd_cb].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.320V/125C (L2 wire-bond loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L2 binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit (reported separately), ratio",
+        "note": "Simulated, not measured; pre-layout. TC L2 record (20270101T195523Z-l2), reported separately from CH and L1 per spec/test-configuration.md: adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), declared placeholder package assumptions (two 2 nH bond wires per loop = 4 nH series, 0.5 pF per pin at TX and RX; sg13g2_bondpad has no electrical content in PDK v0.3.0), PVT-FULL, 45/45 corners passing (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 of 270 T-17 measurements failing). Signed DCD spans -0.7465 % (mos_fs/1.080V/-40C) to +1.9777 % (mos_sf/1.320V/125C); binding leg t17_dcd_c = +1.9777 % at mos_sf/1.320V/125C (t17_dcd_cb = +1.9777 %, signed margin +1.0223 pp); the previous sizing's binding leg read +2.1566 % at mos_sf/1.200V/125C (20261228T015247Z-l2). The report-only T-02 data-to-clock separations read t02_cr_df 534.3..641.9 ps and t02_df_cf 352.7..453.1 ps (534.3..643.0 and 344.6..453.9 ps on the previous sizing). L2 uses assumed package parasitics; the TC gap stands."
+      },
+      {
         "record": "layout/pex/records/20261227T232055Z/clock_path.pex.report.json",
         "field": "status",
         "op": "==",
