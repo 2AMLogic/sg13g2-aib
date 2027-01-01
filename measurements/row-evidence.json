@@ -7,7 +7,8 @@
     "sim/channel-eye/records/20261123T093440Z-ch/rows.json",
     "sim/clock-path/records/20261123T091724Z/rows.json",
     "sim/mc/records/20261123T093311Z-t15/yield.json",
-    "sim/mc/records/20261123T093311Z-t16/yield.json"
+    "sim/mc/records/20261123T093311Z-t16/yield.json",
+    "sim/mc/records/20261123T094302Z-t19/record.json"
   ],
   "rows": {
     "T-01": [
@@ -1253,24 +1254,38 @@
     ],
     "T-19": [
       {
-        "record": "sim/mc/records/20261228T041846Z-t19/record.json",
+        "record": "sim/mc/records/20261123T094302Z-t19/record.json",
         "field": "result.max",
-        "op": "<=",
-        "value": 150,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "simulated pre-layout Monte Carlo, worst draw of 900 (20 per corner, mismatch), aperture = setup + hold at the D-pin 50 % crossing, ps",
-        "note": "Simulated, not measured. A cell property from ideal 100 ps edges; holds for CH and TC only as far as the declared edge slew does (record claim_scope). Pooled grid. T-19 PASSES on the DR-0042 cell (#591: aib_rx_data b73d51e4 with the balanced PMOS pair DR-0042 adopted for the extracted T-01 failure): klt yield pass at the one-sided 150 ps limit / 7 sigma, sigma-to-spec 10.63 (lower bound 10.14), 0 of 900 draws over 150 ps, widest corner mean 51.0 ps at sf/1.080V/-40C, worst draw 66.1 ps, no window saturation, sample size sufficient (required 183), negative control detected (26 of 900 control draws over 150 ps; control mean 97.2 ps). Pooled mean 24.4 ps, sigma 11.8 ps. The 2026-11-23 record on the cell before the pair (151 of 900 over, sigma-to-spec 0.47, window saturation at ss/1.080V/-40C) attributed the failure to the slow d1 fall through the half-width restore inverter; the pair removes that transition (clock-path t02_cr_df max 1200.6 -> 621.3 ps), and this re-run at the same bench, seeds and counts is the measurement that the row closed with it -- T-19 was not a DR-0042 target. Both the failing record (20261123T094302Z-t19) and the pre-adoption passing one (20261112T082047Z-t19, inverter cell) stay committed as append-only evidence. Recorded, not tuned."
+        "basis": "#398 receiver, pre-layout simulation, maximum reported D-pin value (ps, hold clipped), 20 mismatch draws per corner",
+        "note": "The pre-DR-0042 D-pin record reports fail on ideal 100 ps edges. In 405 of 900 draws across 24 corners the first hold offset already captured. All 151 values over 150 ps (maximum 541.2365 ps) and all draws in the eight above-limit corner means lack a hold bracket. The maximum among the other 495 draws was 32.8338 ps. The physical violation is unconfirmed and the pooled score includes clipped values. DR-0042 repaired d1 with a balanced PMOS pair. The bench drove the flop clock directly. Item 6 declares the RX-pin aperture on the current cell open. #591 completed the December 28 D-pin re-run, #190 tracks the sizing study and #670 the pin-referred result across both data polarities and both clock edges in CH and TC (DR-0021).",
+        "supporting_only": true
+      },
+      {
+        "record": "sim/mc/records/20261123T094302Z-t19/record.json",
+        "field": "result.sigma_to_spec",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "#398 receiver, pooled D-pin σ-to-spec (one-sided historical target 7)",
+        "supporting_only": true
+      },
+      {
+        "record": "sim/mc/records/20261228T041846Z-t19/record.json",
+        "field": "result.max",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "BOTH",
+        "basis": "DR-0042 receiver, pre-layout simulation, maximum reported D-pin aperture (ps), 20 mismatch draws per corner",
+        "supporting_only": true,
+        "note": "The December 28 D-pin re-run (#591) on DR-0042 recorded pass: 0 of 900 draws over 150 ps, no window saturation, pooled mean 24.4 ps, sigma 11.8 ps, sigma-to-spec 10.63 (lower bound 10.14), degraded clock-edge control detected (26 of 900 over). Pooled normality was rejected. The bench uses ideal 100 ps edges at the data-cell input and one posedge flop clock, bypassing pad protection and both clock receivers. Current RX-pin SIM-MC remains open under DR-0021 (#670)."
       },
       {
         "record": "sim/mc/records/20261228T041846Z-t19/record.json",
         "field": "result.sigma_to_spec",
-        "op": ">=",
-        "value": 7,
         "corner": "PVT-FULL, 45 corners",
         "scope": "BOTH",
-        "basis": "simulated pre-layout, klt yield sigma-to-spec (one-sided, target 7 = the 14 sigma peak-to-peak reading)",
-        "note": "Simulated, not measured. A cell property from ideal 100 ps edges; holds for CH and TC only as far as the declared edge slew does (record claim_scope). Pooled grid. T-19 PASSES on the DR-0042 cell (#591: aib_rx_data b73d51e4 with the balanced PMOS pair DR-0042 adopted for the extracted T-01 failure): klt yield pass at the one-sided 150 ps limit / 7 sigma, sigma-to-spec 10.63 (lower bound 10.14), 0 of 900 draws over 150 ps, widest corner mean 51.0 ps at sf/1.080V/-40C, worst draw 66.1 ps, no window saturation, sample size sufficient (required 183), negative control detected (26 of 900 control draws over 150 ps; control mean 97.2 ps). Pooled mean 24.4 ps, sigma 11.8 ps. The 2026-11-23 record on the cell before the pair (151 of 900 over, sigma-to-spec 0.47, window saturation at ss/1.080V/-40C) attributed the failure to the slow d1 fall through the half-width restore inverter; the pair removes that transition (clock-path t02_cr_df max 1200.6 -> 621.3 ps), and this re-run at the same bench, seeds and counts is the measurement that the row closed with it -- T-19 was not a DR-0042 target. Both the failing record (20261123T094302Z-t19) and the pre-adoption passing one (20261112T082047Z-t19, inverter cell) stay committed as append-only evidence. Recorded, not tuned."
+        "basis": "DR-0042 receiver, pooled D-pin σ-to-spec (one-sided historical target 7)",
+        "supporting_only": true
       }
     ],
     "T-22": [

@@ -10,16 +10,16 @@ DR-0013). Simulated, pre-layout; post-layout re-runs follow #37.
 | T-14 data-to-clock skew (TX output) | **recorded, pooled 7σ gate fails; per-corner window misses at 3 of 45** (#447) | `records/20261210T000625Z-t14/` (current pad, TX on PAD; the superseded-pad `records/20261112T080126Z-t14/` stays as append-only evidence) |
 | T-15 RX data-to-data skew (CH) | **pair gate passes: MOS mismatch, MOS + poly-resistor mismatch, process MC, four edge combinations** (diode mismatch has no model, #524; DR-0038) | `records/20261208T151641Z-t15/` (200 draws per corner with the per-corner window declared), `records/20261224T014451Z-t15-rmm/` (the same campaign with poly-resistor mismatch beside the MOS), `records/20261208T144647Z-t15-proc/`, `records/20261208T144647Z-t15-arr/` (the DR-0035 control on the DR-0034 pad, TX on PAD; supersede `records/20261123T093311Z-t15/` and `records/20261205T103200Z-t15/`, which stay as append-only evidence) |
 | T-16 RX data-to-clock skew (CH) | **recorded, 7σ gate unmet at 2 of 45 corners, with MOS mismatch and with MOS + poly-resistor mismatch** | `records/20261208T151641Z-t16/` (1000 draws per corner with the per-corner window declared, the DR-0035 control on the DR-0034 pad, TX on PAD; supersedes `records/20261205T103200Z-t16/`, which stays as append-only evidence), `records/20261224T060329Z-t16-rmm/` (the same campaign with poly-resistor mismatch beside the MOS) |
-| T-19 capture window | **recorded, fails on the adopted cell** | `records/20261123T094302Z-t19/` (the #398 re-run; the pre-adoption pass `20261112T082047Z-t19/` stays as append-only evidence; #190 tracks the fix) |
+| T-19 capture window | **not-yet-measured at the RX pins** | D-pin simulations at ideal 100 ps edges: #398 archived fail with clipped hold offsets in `records/20261123T094302Z-t19/`, earlier inverter pass in `records/20261112T082047Z-t19/`, DR-0042 D-pin re-run pass in `records/20261228T041846Z-t19/`. |
 
 The 2026-11-12 TX records for T-13 and T-14 are unloaded pre-layout pairs that fail the pooled 7-sigma gate
 on the pad cell that predates the XResd change in `e47bb80` and DR-0031 (`dpantenna` primary diode, 2 µm `XResd`, TX driving `PADI`). The 2026-12-10 records ([#447](https://github.com/2AMLogic/sg13g2-aib/issues/447), below) re-measure both rows on the current cell (DR-0034, `diodevdd_2kv`, TX on `PAD`). DR-0019 leaves the pooled-vs-per-corner
 closure rule provisional.
 
 Item `6.analog` cites the 2026-12-10 T-13 and T-14 records (both unmet on the pooled gate), declares gaps for T-15 (statistical coverage open) and for T-16
-(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The recorded T-15 and T-16 fixed-corner pair campaigns of 2026-12-08 enable MOS mismatch only; the #524 records repeat them with poly-resistor mismatch beside the MOS ("T-15 and T-16 resistor mismatch" below). T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Diode mismatch has no per-instance model in PDK v0.3.0 and stays unquantified. Layout-dependent 20-lane column skew and process sigma off typical mean are declared not covered, with their reasons, in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) (#541 tracks the column bench; the second is a declared signoff gap by the DR-0039 addendum; "What #535 left declared" below). T-19 fails because the adopted
-cell's slow asymmetric output edge widens the capture aperture past 150 ps at low-supply
-ss/sf corners. Issue #190 tracks the output stage.
+(the per-corner mismatch gate is unmet at 2 of 45 corners, on the point estimates and at a one-sided 95 % bound on sigma; #518, DR-0037). T-10 passes. The recorded T-15 and T-16 fixed-corner pair campaigns of 2026-12-08 enable MOS mismatch only; the #524 records repeat them with poly-resistor mismatch beside the MOS ("T-15 and T-16 resistor mismatch" below). T-15 passes its pair gate for one falling lane against one rising lane at five fixed process corners, under process Monte Carlo and for all four edge combinations ("T-15 process Monte Carlo and edge coverage" below). Diode mismatch has no per-instance model in PDK v0.3.0 and stays unquantified. Layout-dependent 20-lane column skew and process sigma off typical mean are declared not covered, with their reasons, in [DR-0038](../../spec/decisions/0038-t15-item6-coverage-disposition.md) (#541 tracks the column bench; the second is a declared signoff gap by the DR-0039 addendum; "What #535 left declared" below). The pre-DR-0042 D-pin record reports fail.
+Its above-limit values all have an unbracketed hold boundary. Item 6 declares
+a gap for the current RX-pin aperture (#670).
 
 ## T-15 and T-16 resistor mismatch (#524)
 
@@ -511,43 +511,54 @@ requests, not the netlists): `design/aib_rx_data.spice` as drawn driving D of th
 10 ps steps, first rising data (setup), then falling data (hold); the flop output flips at the first
 failing / first capturing cycle and a staircase source reads the offset back. A klt netlist body cannot
 carry a `.control` loop, so this is a swept-offset transient, not a bisection. Aperture = setup + hold at the
-D-pin 50 % crossing, per draw, on one posedge flop instance; the sweep window (-400..+100 ps) is wider than
-every measured edge. Measured cost is about 12 s of ngspice per unit. Limit: one-sided 150 ps with
+D-pin 50 % crossing, per draw, on one posedge flop instance. A boundary
+requires adjacent capturing and failing offsets within the −400 to +100 ps
+sweep. Measured cost is about 12 s of ngspice per unit. Limit: one-sided 150 ps with
 `target_sigma` 7. 45 corners x 20 draws = 900 samples (the 20-draw pilot verdict asked for 183), seed 4430;
-negative control: the flop clock edge ramps over 1500 ps instead of 100 ps, 900 samples, seed 4431, detected.
+negative control: the flop clock edge ramps over 1500 ps instead of 100 ps, 900 samples, seed 4431.
+The November 12 and December 28 records report detection. The November 23 record reports the
+degradation as undetected (see below).
 Both ran on the batch fleet (`--backend batch --wait-for-capacity 600 --max-units-per-job 58`).
 
-**Result: T-19 holds in simulation, pre-layout.** Pooled over the grid the aperture has mean 27.6 ps and
+**November 12 inverter, pre-layout D-pin test: pass.** Pooled over the grid the aperture has mean 27.6 ps and
 sigma 12.5 ps (sigma-to-spec 9.8 against 7); worst draw 68.6 ps (sf, 1.08 V, -40 C); 900 of 900 draws under
-150 ps. The control alone fails the gate (sigma-to-spec 2.6; 12 draws over 150 ps, 72 outside the sweep
-window and counted as failed). The distribution is not normal, so the empirical yield and the worst draw are the
-tail used. `klt yield` pools the 45 corners as for T-10. The manifest pin for this citation is the hash of
-`samples.json` (the document `yield.json` names), which is what `klt signoff` compares for a passing
-yield report.
+150 ps. The control alone fails the historical gate (sigma-to-spec 2.6; 12 draws over 150 ps,
+72 outside the sweep window recorded as errored). Its `yield.json` empirical estimate uses
+816 of the 828 evaluable draws. The distribution is not normal, so the empirical yield and the worst draw are the
+tail diagnostics. `klt yield` pools the 45 corners as for T-10. Its negative control
+verdict is `detected`. The recorded 9.8 describes this D-pin test.
 
-This is a cell property from ideal 100 ps edges at the flop and the input stage: it holds for the modeled
-channel (CH) and for the wire-bond loopback (TC) only as far as the edge slew arriving at the RX pad matches;
-the slew sensitivity is not measured and no separate TC value is recorded. The aperture is not widened by a
-pure delay change (supply, D load): setup and hold move together, so the control degrades the clock edge instead.
+The ideal 100 ps edges drive the receiver cell directly and the flop clock.
+The node named `pad` is downstream of the omitted pad protection. The
+historical matched-cell estimate in DR-0021 therefore starts at the
+receiver-cell inputs. A pure delay change shifts setup and hold in opposite
+directions, so the control degrades the clock edge instead.
 
-**2026-11-23 re-run (#398, `records/20261123T094302Z-t19/`): T-19 FAILS on the adopted cell.**
-On the supply-referenced receiver, at the same counts and seeds, 151 of 900 draws fall outside
-the 150 ps one-sided limit and 8 of 45 corners have mean apertures over it (worst readable
-`ss/1.080V/27C`, 442.1 ps: setup 163.2, hold 278.9 — the hold side dominates); at
-`ss/1.080V/-40C` the capture boundary leaves the bench's -400..+100 ps sweep window, so the row
-is unmeasurable there without a wider sweep. The mechanism is the adopted stage's asymmetric
-output edge — the same mechanism the clock-path t02 separations quantify (data fall-vs-rise
-output-delay mismatch up to +624 ps at that corner) — keeping the D pin moving long after its
-50 % crossing through the half-width restore inverter. The #386 study did not measure T-19; this
-re-run is the row's first record on the adopted cell and its recorded cost, tracked for #190's
-rise/fall symmetry work. The receiver-output
-two-edge disposition (design/README.md) still closes on the separations at every corner, and at
-every corner where this record's window contains the boundary the measured rising-setup and
-falling-hold fit inside them (worst phase-window width 599 ps at `ss/1.080V/27C`); the row's
-own 150 ps budget is what the adopted cell misses. The pre-adoption record stays committed as
-append-only evidence; nothing was tuned.
+**November 23 split receiver (#398, `records/20261123T094302Z-t19/`), archived
+pre-layout D-pin verdict: fail.** At the first hold offset
+(`cw.ys = −0.400 V` on the staircase, encoding −400 ps), the bench has no preceding failing cycle. This clips 405 of 900 draws
+across 24 corners, including all 151 reported values over 150 ps, the maximum
+of 541.2365 ps and every draw in the eight above-limit corner means. The
+remaining 495 draws have a maximum of 32.8338 ps. Neither the archived
+pooled score nor the unclipped subset establishes the physical aperture over
+PVT. The November 23 `yield.json` gives 83.22 % nominal empirical yield and
+92.33 % for the deliberately degraded clock; the negative control verdict is
+`not_detected`. For the pin re-run, verify both setup and hold brackets on each draw and
+extend the sweep wherever either bracket is missing. DR-0042 has since
+changed the receiver.
+The D-pin records remain available. #591 completed the changed-cell re-run,
+#190 the sizing study and #670 the full RX-pin result under [DR-0021](../../spec/decisions/0021-t19-reference-node.md).
+For #670, retain the signed setup and hold brackets for all four pairings
+on each draw. Apply the capture deadline and stable voltage criterion of
+decision 5 at both ends of every bracket and require a detected negative
+control, including late Q at each edge and data polarity. Decisions 3 and 5
+bound the effect of sweep resolution and require finer sweeps when the verdict
+is uncertain. Grade fixed-corner local mismatch and the shared-process
+population at each of the nine supply/temperature points separately with
+the same one-sided 7σ margin rule. Decision 6 uses the signed upper
+requirements translated into the common phase coordinate for T-20 analysis.
 
-**2026-12-28 re-run on the DR-0042 cell (#591, `records/20261228T041846Z-t19/`): T-19 PASSES.** Same bench,
+**2026-12-28 re-run on the DR-0042 cell (#591, `records/20261228T041846Z-t19/`): recorded D-pin pass.** Same bench,
 counts and seeds (`capture_window/run_t19.sh`, both legs on the batch fleet in one pass each, 16 + 16 jobs).
 `klt yield` pass at the one-sided 150 ps limit / 7 sigma: sigma-to-spec 10.63 (lower bound 10.14),
 0 of 900 draws over 150 ps, no corner mean over it (widest 51.0 ps at `sf/1.080V/-40C`), worst draw 66.1 ps,
@@ -557,15 +568,15 @@ inside the sweep window (11 draws at `fs` corners read -0.2 to -2.1 ps, the 10 p
 the pre-adoption record's 4 negative draws did). Against the 2026-11-23 record every figure is inside the
 budget, and the aperture is as tight as the inverter cell's (20261112T082047Z-t19: mean 27.6 ps, sigma 12.5
 ps). The distribution is again not normal (Anderson-Darling rejected), so the empirical yield and the worst
-draw are the tail used, and `klt yield`'s caveats stand: the yield is bounded from below (at least 99.59 % at
+draw are tail diagnostics, and `klt yield`'s caveats stand: the yield is bounded from below (at least 99.59 % at
 95 % confidence), not stated as 100 %, and the pooled estimate is a worst-case envelope over 45 populations.
-The mechanism reading above is what the pair confirms: DR-0042's balanced PMOS pair, adopted for the
+DR-0042's balanced PMOS pair, adopted for the
 *extracted* T-01 failure, removes the slow `d1` fall through the half-width restore inverter (clock-path
-`t02_cr_df` max 1200.6 -> 621.3 ps, `sim/clock-path/records/20261228T023238Z/`), and the hold side that
-dominated the failure closes with it. T-19 was not a DR-0042 target and its decision record does not claim
-it; this record is the measurement. The failing record stays committed as append-only evidence; the row, its
-limit, the bench, the seeds and the counts are unchanged, and nothing was tuned. The slew sensitivity
-(#198) remains unmeasured.
+`t02_cr_df` max 1200.6 -> 621.3 ps, `sim/clock-path/records/20261228T023238Z/`) and the D-pin
+re-run has resolved the old sweep saturation. The failing record stays committed as append-only
+evidence; the D-pin bench, limit, seeds and counts are unchanged. The new record contributes
+supporting evidence on the changed cell. The RX-pin aperture (#670) and slew sensitivity (#198)
+remain unmeasured.
 
 ## Statistical conventions and open assumptions
 
@@ -574,7 +585,7 @@ limit, the bench, the seeds and the counts are unchanged, and nothing was tuned.
   minus 0.5 UI for T-14/T-16) with request limits `+-bound` and `target_sigma` 7 on each side
   (DR-0019). The choice of population for closure and the common-window skew charge for T-20
   remain open. For RX skew, the per-corner rule is in [DR-0035](../../spec/decisions/0035-t15-t16-negative-control-seeds-the-receiver-pad-node.md).
-- T-19 (#138) is a one-sided width limit (150 ps) graded at `target_sigma` 7, the one-sided reading of the same
-  14 sigma peak-to-peak; the negedge flop (same cell, inverted clock) is not run as a second measurement and
-  no posedge/negedge difference was estimated; setup and hold are quantised to the 10 ps sweep step
-  (about 4.1 ps rms on the aperture).
+- The historical T-19 D-pin runs (#138) used a one-sided 150 ps limit at
+  `target_sigma` 7. They sampled only the posedge flop. The 10 ps sweep
+  step gives up to ±5 ps per bracketed boundary and ±10 ps on their sum.
+  The pin campaign needs both edges and the per-corner gate in DR-0021.

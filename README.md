@@ -25,8 +25,10 @@ CH spread fixtures, with 23.42 ps of margin on the physical receiver and 23.00 p
 on the declared 100 fF load. Item 5 cites the declared-load spread for T-16.
 The data RX schematic passes its 100 fF screen at 86.57 fF. Extracted, T-24
 fails on both data pads (below), and the clock pin's capacitance is unmeasured.
-For `6.analog`, T-10 and T-19 pass (T-19 since the DR-0042 re-run,
-`sim/mc/records/20261228T041846Z-t19/`) and T-13 and T-14 fail. On December 5, the T-15 and T-16
+For `6.analog`, T-10 passes and T-13 and T-14 fail. T-19 has an RX-pin
+coverage gap. The #398 D-pin record retains its archived fail verdict; all
+above-limit draws clipped the hold sweep. The December 28 DR-0042 D-pin
+re-run passed its archived bench (`sim/mc/records/20261228T041846Z-t19/`). On December 5, the T-15 and T-16
 controls on both pads missed 500 fF at the receiver input `rxi`, behind `XResd`. The 10:32Z replacement
 controls on DR-0034 added 1.5 pF at the timed pad `rxp`. All 900 degraded
 draws fell outside the limit for each row (DR-0035). T-15 passes the per-corner pair gate, also with
@@ -53,8 +55,8 @@ T-24 fails, 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX 
 `check_failed` and the clock TX citation (no T-24 reading) grades `met`. Item 8 cites only the
 schematic reading for T-24 and still counts it as unmeasured. The extraction omits the two pad diodes per unit, so the
 promoted stream's total pad capacitance remains open. T-22 and T-23 meet their geometric limits. The item 8 characterization
-report counts 19 passing rows, four failing rows (T-09 in L2, T-13, T-14
-and T-16), and seven unmeasured rows; T-02, T-03 and T-04 pass from RTL,
+report counts 18 passing rows, four failing rows (T-09 in L2, T-13, T-14
+and T-16), and eight unmeasured rows; T-02, T-03 and T-04 pass from RTL,
 layout and netlist structure records (#660), and T-15 left the failing rows
 for the unmeasured ones when its column spread came inside the limit and its
 item 6 gap stayed declared. DRC clean carries the deck's own disclosure:

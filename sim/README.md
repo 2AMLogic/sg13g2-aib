@@ -292,7 +292,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 |---|---|---|
 | T-09 | CH passes. L1 needs a current-cell rerun and extracted routing. L2 exceeds the peak excursion limit at four pins. | #446, #182 |
 | T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20261228T023238Z/rows.json), [225 modeled L1](clock-path/records/20261228T031448Z-l1/rows.json) and [45 modeled L2](clock-path/records/20261228T015247Z-l2/rows.json) corners. L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
-| T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell) | #194 |
+| T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; needs RX-pin T-19 and T-21, both open | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
 | T-24 | data RX passes schematic (86.57 fF worst case with the DR-0034 secondary clamp) and fails extracted, 127.3-129.5 fF over three biases x 45 corners ([pin campaign](../layout/pex/records/20261228T045443Z/record.json), uncited); total load with the ESD diodes the curated deck omits is open | #196, #551 |
 | T-24 (clock pin) | capacitance unmeasured: the `aib_io_tx_clk` leg carries no `t24_cpin_ff` rows | #196 |

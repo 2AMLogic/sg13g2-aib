@@ -146,7 +146,8 @@ controls with 500 fF behind `XResd` missed the seed.
 | T-15 / T-16 RX-input skew (mismatch) | pass, unchanged by the split (T-16 pooled mean -0.3 ps, sigma 3.4 ps, worst -15.1 ps vs -30) | `sim/mc/records/20261123T093311Z-t15/`, `...-t16/` |
 | T-16 at the nominal channel | pass 45/45 (binding +9.5 ps-class margins, `mos_sf/mixed/-40C`), with T-01/T-09/T-18/T-26 | `sim/channel-eye/records/20261123T093440Z-ch/` |
 | t02 clock-path separations | the split's cost: `t02_cr_df` 586.8-1089.8 ps, `t02_df_cf` -139.5..392.1 ps at the RX outputs | `sim/clock-path/records/20261123T091724Z/` |
-| T-19 capture aperture, 45 corners x 20 draws, seed 4430 | `klt yield` **pass** on the DR-0042 cell, one-sided 150 ps / 7 sigma: pooled mean 24.4 ps, sigma 11.8 ps, worst draw 66.1 ps, **0 of 900 draws over the limit**, no window saturation; sigma-to-spec 10.63 (lower bound 10.14); control (1500 ps clock edge) detected, 26 of 900 over. **Failed on the cell before the pair** (151 of 900 over, 8 corner means 156-442 ps, window saturation at `ss/1.080V/-40C`; `sim/mc/records/20261123T094302Z-t19/`) | `sim/mc/records/20261228T041846Z-t19/` |
+| T-19 capture aperture | **Archived #398 D-pin verdict: fail.** The first hold offset clipped 405/900 draws, including all 151 values over 150 ps. The largest of the other 495 was 32.8338 ps. The current RX-pin aperture is open. | `sim/mc/records/20261123T094302Z-t19/` |
+| T-19 D-pin re-run (DR-0042), 45 corners × 20 draws | **Recorded pass of the D-pin bench.** Pooled mean 24.4 ps, sigma 11.8 ps, worst 66.1 ps, 0/900 over 150 ps, no saturation, sigma-to-spec 10.63 (lower bound 10.14), degraded clock-edge control detected (26/900 over). | `sim/mc/records/20261228T041846Z-t19/` |
 
 **Costs the ratification sees** (all simulated, labelled as such):
 
@@ -188,33 +189,33 @@ min(a+phi, c-phi) on the rising-data eye and min(b+phi, d-phi) on the falling-da
 - Limiting corner **`mos_ss/1.080V/-40C`**: phi* = +327.4 ps leaves **762.4 ps** of
   rising-eye margin and **187.9 ps** of falling-eye margin (the grid's worst; the best
   corner keeps 481.6 ps).
-- **Decision: the output stage stays as adopted, and the T-19 cost is recorded, not
-  hidden.** By the issue's stated test — one legal phase per operating condition against the
-  existing budget, read from the four separations — the phase exists at all 45 corners and the
-  binding 187.9 ps clears the 150 ps budget with 37.9 ps. The T-19 re-run on the adopted cell
-  (`sim/mc/records/20261123T094302Z-t19/`) adds the measured aperture: **the T-19 row itself
-  fails** (151 of 900 draws over 150 ps; 8 of 45 corners' means 156-442 ps, hold-dominated;
-  at `ss/1.080V/-40C` the capture boundary leaves the bench's sweep window), because the same
-  asymmetric output edge that shifts the t02 separations keeps the D pin moving through the
-  half-width restore inverter. Cross-checking the two records corner by corner: at every corner
-  where T-19's window contains the boundary, the measured rising-setup and falling-hold fit
-  inside the separation margins (worst phase-window width 599 ps at `ss/1.080V/27C`), so the
-  phase choice stands; the row's own 150 ps budget is what the cell misses. **#190 (rise/fall
-  symmetry of this cell) carries the output-stage revision and the T-19 re-run that closes
-  it**; the worst mixed-lane falling-data separation (t02_df_cf = -139.5 ps, the ordering
-  inversion) is included in the four separations above.
+- **Output-stage disposition.** The original #398 decision kept the output
+  stage based on the four separations. The phase analysis included the
+  mixed-lane ordering inversion (`t02_df_cf` = −139.5 ps). Its limiting
+  187.9 ps clearance exceeds the allocated 150 ps aperture by 37.9 ps. The separate T-19 D-pin
+  record reports **fail**. In 24 corners the hold sweep clipped, including
+  all draws in the eight corner means above 150 ps. At `ss/1.080V/27C` this
+  invalidates the aperture used in the earlier 599 ps phase-window estimate.
+  Establishing a physical aperture or its contribution to the common sampling
+  window requires bracketed setup and hold on the data and clock paths.
+
+  *Since this disposition,* [DR-0042](../spec/decisions/0042-t01-receiver-change.md) has
+  repaired `d1`, so the figures above describe the #398 cell. #591 has completed the D-pin
+  re-run on the changed cell. #190 carries the sizing study and #670 the full RX-pin campaign
+  ([DR-0021](../spec/decisions/0021-t19-reference-node.md), decision 5).
 
 #190's rise/fall symmetry question now applies to this data path: the disposition above is
 the pre-#190 reading, and a #190 resize re-measures it. The spec's T-10 row, its +-80 mV
 fallback, the manifest's row set and every limit are untouched by this adoption.
 
 **2026-12-28, the DR-0042 cell.** The balanced PMOS pair DR-0042 added for the extracted T-01
-failure (#591, PR #646) removes the slow `d1` fall this section attributes the T-19 failure to
-(`t02_cr_df` 1200.6 -> 621.3 ps at its max, the `t02_df_cf` inversion gone), and the T-19 re-run
-on that cell at the same bench, seeds and counts passes: 0 of 900 draws over 150 ps, sigma-to-spec
-10.63 against 7, no window saturation (`sim/mc/records/20261228T041846Z-t19/`). T-19 was not a
-DR-0042 target and its decision record does not claim it; the record is the measurement. The
-slew sensitivity (#198) is still unmeasured, and the disposition above is unchanged.
+failure (#591, PR #646) removes the slow `d1` fall implicated in the archived
+T-19 result (`t02_cr_df` 1200.6 -> 621.3 ps at its max, the `t02_df_cf` inversion gone).
+The D-pin re-run on that cell at the same bench, seeds and counts passes: 0 of 900 draws over 150 ps, sigma-to-spec
+10.63 against 7, no window saturation (`sim/mc/records/20261228T041846Z-t19/`).
+This establishes the D-pin result on the repaired cell. The same ideal clock and
+receiver-cell stimulus bypass the clock receiver and pad networks, so the RX-pin
+aperture and the slew sensitivity (#198) remain open.
 
 ## DR-0043 data RX pad candidate
 

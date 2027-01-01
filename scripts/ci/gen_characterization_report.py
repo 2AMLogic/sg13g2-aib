@@ -240,7 +240,7 @@ def build_report(root):
         f"Row-to-record map: {link(MAP)}. Spec: {link(SPEC)}.",
         "",
         f"For the current design, {counts['pass']} of 30 rows pass, {counts['fail']} fail, and "
-        f"{counts[NYM]} are `{NYM}`. Historical readings identify the earlier pad or layout and "
+        f"{counts[NYM]} are `{NYM}`. Historical readings describe superseded designs and "
         "contribute only to the comparison. A declared item 5 or 6 analog gap keeps a row open even "
         "when its available readings pass. Any failing current reading fails the row and the aggregate.",
         "",

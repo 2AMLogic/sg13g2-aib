@@ -154,20 +154,13 @@
         "rows": [
           "T-10"
         ]
-      },
-      {
-        "file": "sim/mc/records/20261228T041846Z-t19/yield.json",
-        "content_hash": "sha256:cc8375f8b3bad97c503e0b7d5769892ff8dabbdaa3eff8648a24154dffd2a930",
-        "rows": [
-          "T-19"
-        ]
       }
     ],
     "6.digital": {
       "not_applicable": {
         "spec": {
           "file": "signoff/item6/digital-spec.json",
-          "content_hash": "sha256:b7f7fa2fd244ede207cf9638dd1c5ccf04b3b7f9e8d308daab9feb2e06e807ae"
+          "content_hash": "sha256:d3f5bbe4177a808ddf141eb794c35c1d4eb496d06bdc378a7f4078c38adb12ac"
         },
         "statement": {
           "file": "signoff/item6/digital-statement.json",
@@ -236,11 +229,11 @@
     },
     "8.analog": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:d6a80656b3767105f87928cc4afa45cc5429ebcb2dd2da90c7e75c3b8538e334"
+      "content_hash": "sha256:33fde82431f9b6ec0cdf17a56a4a9d2d0521508e98545c9ef9b4cc728920475e"
     },
     "8.digital": {
       "file": "signoff/attest/item8.json",
-      "content_hash": "sha256:d6a80656b3767105f87928cc4afa45cc5429ebcb2dd2da90c7e75c3b8538e334"
+      "content_hash": "sha256:33fde82431f9b6ec0cdf17a56a4a9d2d0521508e98545c9ef9b4cc728920475e"
     },
     "9.analog": {
       "file": "signoff/attest/item9-analog.json",
@@ -322,7 +315,7 @@
       },
       {
         "id": "T-20",
-        "gap": "no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell, sim/mc/records/20261228T041846Z-t19). Tracked in #194"
+        "gap": "no end-to-end SIM confirmation and no ANALYSIS roll-up; needs RX-pin T-19 and T-21, both open. Tracked in #194"
       },
       {
         "id": "T-21",
@@ -365,7 +358,8 @@
         "gap": "The DR-0037 per-corner 7-sigma gate fails with MOS mismatch alone at 2 of 45 corners (1000 draws per corner). At ss/1.080V/125C and ss/1.080V/27C, the binding one-sided 95 % upper bound on sigma gives margins of -2.22 ps and -1.67 ps, respectively, against +/-30 ps. The diagnostic point-estimate margins are -1.18 ps and -0.68 ps at those same corners. With poly-resistor mismatch enabled beside the MOS mismatch, the same gate fails at the same two corners (1000 draws per corner; sim/mc/records/20261224T060329Z-t16-rmm/, #524): -2.61 ps and -1.54 ps at the bound, -1.55 ps and -0.55 ps on the point estimates. Beside the MOS-only campaign the per-corner sigma ratio spans 0.96 to 1.05 and the draws exclude a mean added quadrature sigma above 0.33 ps, so the resistor term is below the resolution of this draw count and neither opens nor closes the gate. The pinned PDK has no per-instance mismatch model for the diodevdd_2kv pad clamps, so they vary at the corner only (filed generically as 2AMLogic/klayout-tools#9479, closed; the PDK limitation remains). See DR-0037, sim/mc/per_corner.md and DR-0035. The December 5 controls on the DR-0031 and DR-0034 pads returned not_detected for 500 fF at rxi behind XResd. The 10:32Z DR-0034 replacement control detected 1.5 pF at the timed pad rxp (900/900 degraded draws outside the limit). See the DR-0031 evidence review."
       },
       {
-        "id": "T-19"
+        "id": "T-19",
+        "gap": "No RX-pin aperture on the DR-0042 receiver across both data polarities and both clock edges (DR-0021). The November 23 #398 D-pin record retains its archived fail verdict; all 151/900 values above 150 ps (maximum 541.2365 ps) have unbracketed hold boundaries. The December 28 DR-0042 D-pin re-run (sim/mc/records/20261228T041846Z-t19, #591) recorded pass but bypasses the pad and clock paths. #190 tracks sizing and #670 the pin-referred SIM-MC including valid-by-transfer capture, local mismatch and shared process Monte Carlo, falling-edge capture and TC."
       }
     ],
     "7.analog": [
@@ -375,7 +369,7 @@
       },
       {
         "id": "T-20",
-        "gap": "carried forward from 5.analog, not re-measured post-layout: no end-to-end SIM confirmation and no ANALYSIS roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell). Tracked in #194"
+        "gap": "carried forward from 5.analog, not re-measured post-layout: no end-to-end SIM confirmation and no ANALYSIS roll-up; needs RX-pin T-19 and T-21, both open. Tracked in #194"
       },
       {
         "id": "T-21",
