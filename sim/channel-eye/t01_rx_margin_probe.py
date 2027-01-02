@@ -54,7 +54,7 @@ REQUEST = HERE / "request_ch_1g.json"
 KLT_VERSION = (ROOT / "signoff" / "KLT_VERSION").read_text().strip()
 PHASES = len(ce.t01_phases())
 LOCAL_TIMEOUT_S = 1800
-BATCH_TIMEOUT_S = 400      # the committed spread request's value: ~18x the measured ~22 s per corner
+BATCH_TIMEOUT_S = 400      # the spread request's value until #713 (232 s since): ~18x the measured ~22 s per corner
 CAPACITY_WAIT_S = 600
 STAGED = ("spec/channel/channel_rc.cir", "design/aib_tx_data.spice", "design/aib_rx_inv.spice",
           "design/aib_pad_esd.spice", "sim/harness/channel_link.inc", "sim/channel-eye/tb_ch.cir",

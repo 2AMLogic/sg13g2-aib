@@ -28,7 +28,7 @@ packed() { python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import ge
 case "${kind}" in
   # ch and ch-spread share the bench and its packing: both lower timeout_s so units x
   # timeout_s stays under the fleet's per-job ceiling (CH_TIMEOUT_S, gen_channel_eye.py),
-  # which keeps the 45-corner nominal grid to 6 jobs and the 180-unit spread to 23.
+  # which keeps the 45-corner nominal grid to 3 jobs and the 180-unit spread to 12.
   ch) req=request_ch_1g.json ; claim="CH (modeled channel CH-3MM-RC)"
     units="$(packed CH_UNITS_PER_JOB)" ;;
   ch-spread) req=request_ch_spread_1g.json

@@ -65,10 +65,15 @@ CH_SPREAD = [(0.8, 0.8), (0.8, 1.2), (1.2, 0.8), (1.2, 1.2)]
 # per unit on the fleet, a job's units concurrent -- so they share one pair. The nominal
 # request's former 2400 s predates the Mn1 cell change and allowed one unit per job, and on
 # a busy fleet one-unit jobs launch at a crawl: measured 4 of 180 in 17 min (ETA 9 h) for
-# the spread, and 7 of 45 in 20 min on 2026-12-28 for the nominal (#591). 400 s keeps
-# ~16x margin on the measured cost while one job carries CH_UNITS_PER_JOB corners: the
-# 45-unit nominal grid is 6 jobs and the 180-unit spread 23, which launched at 3.1/min.
-CH_TIMEOUT_S = 400
+# the spread, and 7 of 45 in 20 min on 2026-12-28 for the nominal (#591). 400 s then
+# packed 8 per job: the 45-unit nominal grid in 6 jobs and the 180-unit spread in 23.
+# Every job still needs its own admission against the fleet's shared vCPU budget, and on
+# 2027-01-01 the 23-job spread launched nothing in 9 minutes (#713), so the pair is now
+# the tightest one test_channel_eye.py's bound allows (timeout_s above 10x the 22 s local
+# cost): 232 s packs 15 per job, the nominal grid in 3 jobs and the spread in 12. That
+# is 5.9x the slowest unit measured on the fleet (39.1 s over the 180 units of
+# records/20261228T043326Z-ch-spread, 38.4 s over records/20270101T193746Z-ch).
+CH_TIMEOUT_S = 232
 CH_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                     // CH_TIMEOUT_S)
 # The l1 pair (timeout_s, units per job) is chosen together the same way and pinned by the
@@ -452,7 +457,7 @@ def spread_request():
                         params={"ch_kr": [kr for kr, _ in CH_SPREAD],
                                 "ch_kc": [kc for _, kc in CH_SPREAD]})
     # The nominal request's timeout and packing carry over (CH_TIMEOUT_S above): 180 units
-    # are 23 jobs of CH_UNITS_PER_JOB corners, not 180 one-unit capacity grants.
+    # are 12 jobs of CH_UNITS_PER_JOB corners, not 180 one-unit capacity grants.
     return r
 
 
