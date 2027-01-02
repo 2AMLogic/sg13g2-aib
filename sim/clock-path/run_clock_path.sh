@@ -59,7 +59,8 @@ if [[ "${kind}" != ch ]]; then
   req="request_${kind}.json"
   post_label="clock-path-${kind}"
   extra_args+=(--record-suffix "-${kind}")
-  units="$(packed TC_UNITS_PER_JOB)"
+  # the generator's cap for this request's timeout_s: l1 and l2 each have their own pair
+  if [[ "${kind}" == l1 ]]; then units="$(packed L1_UNITS_PER_JOB)"; else units="$(packed TC_UNITS_PER_JOB)"; fi
   head_fields="$(python3 -I -c 'import json,sys; print(json.dumps({"family": sys.argv[1], "claim_scope": sys.argv[2]}))' \
     "${kind}" "${claim}")"
   tail_fields="$(python3 -I -c 'import json,sys; print(json.dumps({"load_assumptions": sys.argv[1], "t04_bound": sys.argv[2], "t02_bound": sys.argv[3]}))' \

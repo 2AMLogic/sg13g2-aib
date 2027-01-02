@@ -32,7 +32,7 @@ L1_RC_PAIRS = [(0.8, 0.8), (0.8, 1.2), (1.0, 1.0), (1.2, 0.8), (1.2, 1.2)]
 # Batch fleet packing rule, max_units_per_job = floor((3600 - 120) / timeout_s), over the
 # FLEET_JOB_* pair sim/gen_common.py owns. Clock-path corners run in ~4-5 s on the fleet
 # (20261205T101615Z max 5.12 s), so 220 s gives >40x margin and packs 15 units per job
-# (15 jobs for L1's 225 corners, 3 jobs for L2's 45 corners).
+# (3 jobs for L2's 45 corners; L1 has its own pair below).
 TC_TIMEOUT_S = 220
 TC_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                     // TC_TIMEOUT_S)
@@ -45,6 +45,14 @@ TC_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERH
 # extracted cells and states it there.
 CH_TIMEOUT_S = TC_TIMEOUT_S
 CH_UNITS_PER_JOB = TC_UNITS_PER_JOB
+# L1 is the one 225-unit grid of the family, so its pair is chosen for the job count: 77 s is
+# the largest timeout that packs a whole PVT-FULL grid (45 units) into one job, which makes L1
+# five jobs, one per (kr_l1, kc_l1) point's worth of units, instead of fifteen. The measured
+# cost is 3.47-5.63 s per unit over all 225 (20261228T031448Z-l1, 1144 s in total), so 77 s
+# keeps >13x margin. L2 keeps the TC pair its record of 2027-01-01 was run with.
+L1_UNITS_PER_JOB = pvt_full.N_UNITS
+L1_TIMEOUT_S = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
+                // L1_UNITS_PER_JOB)
 
 
 def stim_include():
@@ -117,9 +125,9 @@ def request_l1():
     r["corners"] = dict(r["corners"],
                         params={"kr_l1": [kr for kr, _ in L1_RC_PAIRS],
                                 "kc_l1": [kc for _, kc in L1_RC_PAIRS]})
-    r["options"] = dict(r["options"], timeout_s=TC_TIMEOUT_S)
+    r["options"] = dict(r["options"], timeout_s=L1_TIMEOUT_S)
     l1_units = pvt_full.N_UNITS * len(L1_RC_PAIRS)
-    r["remote"] = {"hosts": -(-l1_units // TC_UNITS_PER_JOB)}
+    r["remote"] = {"hosts": -(-l1_units // L1_UNITS_PER_JOB)}
     return r
 
 
