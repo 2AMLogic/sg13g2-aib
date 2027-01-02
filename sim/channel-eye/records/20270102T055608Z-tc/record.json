@@ -1,0 +1,49 @@
+{
+  "record": "channel-eye",
+  "utc_stamp": "20270102T055608Z",
+  "kind": "simulated",
+  "family": "tc",
+  "claim_scope": "TC (L2 wire-bond loopback, declared values)",
+  "pdk": {
+    "release_tag": "v0.3.0"
+  },
+  "klt_exit_code": 3,
+  "corners": 45,
+  "rows": {
+    "T-01": {
+      "verdict": "reported",
+      "pass": 90,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    },
+    "T-09": {
+      "verdict": "fail",
+      "pass": 716,
+      "fail": 4,
+      "error": 0,
+      "binding": {
+        "corner": "mos_ff/1.320V/-40C",
+        "measurement": "t09_over_c",
+        "value": 0.2683564,
+        "why": "fail"
+      }
+    },
+    "T-26": {
+      "verdict": "reported",
+      "pass": 180,
+      "fail": 0,
+      "error": 0,
+      "binding": null
+    }
+  },
+  "energy_label": "T-26 energy per bit is SIMULATED; no measurement exists",
+  "batch_job_ids": [
+    "klt-sim-2ccc7d0ddedd",
+    "klt-sim-068d1a002777",
+    "klt-sim-dbfa189f85b5"
+  ],
+  "runner_klt_version": [
+    "0.10.15"
+  ]
+}
