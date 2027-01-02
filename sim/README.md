@@ -310,10 +310,10 @@ gives its backend and corner grid.
 | channel-model (CH) | `channel-model/records/20261121T000100Z/report.json` | T-12 |
 | esd-transient (data RX) | `esd-transient/records/20261224T114521Z/report.json` | T-25 |
 | channel-eye (CH, nominal) | `channel-eye/records/20270101T193746Z-ch/report.json.gz` | T-15, T-18, T-26 (the adopted TX predriver sizing, #713; `20261228T022948Z-ch` is the previous sizing) |
-| channel-eye (CH, spread, declared 100 fF load) | `channel-eye/records/20261228T043326Z-ch-spread/report.json.gz` | T-16 on the previous predriver sizing (the DR-0042 re-run, #591: 23.00 ps worst margin). Its netlist closure no longer matches the tree; the adopted-sizing spread run is not yet recorded (#713) |
+| channel-eye (CH, spread, declared 100 fF load) | `channel-eye/records/20270102T125505Z-ch-spread/report.json.gz` | T-16 on the adopted predriver sizing (#713: 23.08 ps worst margin; 23.00 ps on the previous sizing, `20261228T043326Z-ch-spread`) |
 | clock-path (CH) | `clock-path/records/20270102T001738Z/report.json.gz` | T-17 CH passes on the adopted TX predriver sizing (#713: -0.622 % worst, 2.378 pp margin; -0.414 % on the previous sizing, `20261228T023238Z`). The manifest retains its TC gap. |
 | clock-path (TC) | `clock-path/records/20270102T035442Z-l1/report.json.gz`, `clock-path/records/20270101T195523Z-l2/report.json.gz` | T-17 passes the modeled L1 and L2 sweeps, both on the adopted TX predriver sizing (#713). L1: -0.671 % worst, 2.329 pp margin (-0.526 % on the previous sizing, `20261228T031448Z-l1`). L2: +1.978 % worst, 1.022 pp margin (+2.157 % on the previous sizing, `20261228T015247Z-l2`). |
-| channel-eye (CH, sampled bits) | `channel-eye/records/20270101T193746Z-ch/report.json.gz`, `channel-eye/records/20261228T043326Z-ch-spread/report.json.gz` | T-01 sampled-bit comparison at nominal R/C on the adopted predriver sizing (#713: 0 bit errors at 45/45) and across the spread on the previous sizing (#591: 0 bit errors at 180/180; not yet re-run, #713) |
+| channel-eye (CH, sampled bits) | `channel-eye/records/20270101T193746Z-ch/report.json.gz`, `channel-eye/records/20270102T125505Z-ch-spread/report.json.gz` | T-01 sampled-bit comparison on the adopted predriver sizing (#713): 0 bit errors at 45/45 nominal corners and at 180/180 across the R/C spread |
 
 The channel-eye, clock-path and channel-model records' measurements carry `spec_row` tags, so the grader
 derives their coverage from the envelope and catches a wrong `rows` entry. **The dc-static
