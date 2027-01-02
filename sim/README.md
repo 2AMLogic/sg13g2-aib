@@ -109,6 +109,36 @@ units), and so did the T-19 Monte Carlo (`sim/mc/records/20261228T041846Z-t19/`,
 per leg). No sim re-run of #591 is open; of its pex legs the pin campaign has run
 (`layout/pex/records/20261228T045443Z`) and the column campaign is the one still open.
 
+**Job count (#713).** Pacing bounds how many reservations a campaign holds; it does not
+reduce how many admissions it needs, and on 2027-01-01 and 01-02 admissions were the scarce
+thing: the 15-job clock-path CH request collected 2 shards in 42 minutes on the first day and
+had none of 12 launches admitted in 22 minutes on the second (six refused after the full
+600 s wait, six stopped while still waiting), the 23-job spread launched nothing in 9
+minutes, and the 3-job L2 request landed in 11. Each request's `timeout_s` is therefore chosen against its measured
+per-corner cost so the grid packs into as few jobs as the fleet's rule allows:
+
+| Request | Measured per corner | `timeout_s` | Corners per job | Jobs (was) |
+|---|---|---:|---:|---:|
+| clock-path CH | 4.8-5.6 s | 220 | 15 | 3 (15) |
+| clock-path L1 | 3.5-5.6 s | 77 | 45 | 5 (15) |
+| clock-path L2 | 3.7-5.4 s | 220 | 15 | 3 |
+| channel-eye CH | 26.9-38.4 s | 232 | 15 | 3 (6) |
+| channel-eye CH spread | 35.4-39.1 s | 232 | 15 | 12 (23) |
+| channel-eye L1 | 26.0-31.5 s | 480 | 7 | 20 |
+| channel-eye TC | 22.3-32.2 s | 2400 | 1 | 45 |
+
+The re-packed clock-path CH request landed on its first pass in 11 minutes
+(`clock-path/records/20270102T001738Z`). channel-eye L1 and TC are not re-packed: their rows
+show what the same rule would allow, and neither has been run since. The item 7 pin legs take
+their cap the same way (`layout/pex/run_pex.sh`: one job per side); the link legs keep 3 per
+job, because no 45-corner timing of the extracted cells exists.
+
+A pass in which **no** shard launched cannot be resumed on the pinned klt 0.10.0: `--resume`
+finds each shard in state `launching`, waits for a `status.json` that never comes and launches
+nothing (fixed upstream after the pin: klayout-tools#11574, #12370, #12400). Start that leg
+over from an empty work directory; resume only a pass whose shard map shows a launched or
+collected shard.
+
 `rows` is grouped by spec row. channel-eye and clock-path declare `spec_row` on each
 measurement in the request, so the post-processor reads the grouping straight off it.
 dc-static declares none and all its graded measurements are step-level, so the report names
