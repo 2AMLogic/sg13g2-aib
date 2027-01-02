@@ -1257,6 +1257,46 @@
         "note": "Simulated, not measured; pre-layout. CH record (20261228T023238Z): DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), CH-3MM-RC nominal, 45 PVT-FULL corners (including mos_sf and mos_fs), 270/270 T-17 measurements (90 graded t17_dcd_c/t17_dcd_cb inside +-3 %); binding corner mos_sf/1.08 V/-40 C, t17_dcd_c = -0.414 % (+2.586 pp margin), digit for digit the 20261205T101615Z reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 618.2..1200.6 ps -> 542.9..621.3 ps and t02_df_cf -213.7..370.0 ps -> 367.1..446.9 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. CH only; the TC gap stands."
       },
       {
+        "record": "sim/clock-path/records/20270102T001738Z/rows.json",
+        "field": "rows.T-17.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, per-row verdict for T-17 (forwarded-clock duty-cycle distortion on clk and clkb), adopted predriver sizing",
+        "note": "Simulated, not measured; pre-layout. CH record (20270102T001738Z): adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), CH-3MM-RC nominal, 45/45 PVT-FULL corners passing (including mos_sf and mos_fs), 270/270 T-17 measurements (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.6224 % (mos_ff/1.080V/-40C) to +0.1651 % (mos_ss/1.200V/125C); binding leg t17_dcd_cb = -0.6224 % at mos_ff/1.080V/-40C (t17_dcd_c = -0.6224 %, signed margin +2.3776 pp); the previous sizing's binding leg read -0.414 % at mos_sf/1.08 V/-40 C (+2.586 pp, 20261228T023238Z). The report-only T-02 data-to-clock separations read t02_cr_df 545.2..615.7 ps and t02_df_cf 367.5..448.3 ps (542.9..621.3 and 367.1..446.9 ps on the previous sizing). CH only; the TC gap stands."
+      },
+      {
+        "record": "sim/clock-path/records/20270102T001738Z/rows.json",
+        "field": "rows.T-17.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "CH",
+        "basis": "simulated, failing T-17 corner-measurements of 270, adopted predriver sizing",
+        "note": "Simulated, not measured; pre-layout. CH record (20270102T001738Z): adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), CH-3MM-RC nominal, 45/45 PVT-FULL corners passing (including mos_sf and mos_fs), 270/270 T-17 measurements (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.6224 % (mos_ff/1.080V/-40C) to +0.1651 % (mos_ss/1.200V/125C); binding leg t17_dcd_cb = -0.6224 % at mos_ff/1.080V/-40C (t17_dcd_c = -0.6224 %, signed margin +2.3776 pp); the previous sizing's binding leg read -0.414 % at mos_sf/1.08 V/-40 C (+2.586 pp, 20261228T023238Z). The report-only T-02 data-to-clock separations read t02_cr_df 545.2..615.7 ps and t02_df_cf 367.5..448.3 ps (542.9..621.3 and 367.1..446.9 ps on the previous sizing). CH only; the TC gap stands."
+      },
+      {
+        "record": "sim/clock-path/records/20270102T001738Z/report.json.gz",
+        "field": "measurements[name=t17_dcd_c].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_ff/1.080V/-40C",
+        "scope": "CH",
+        "basis": "simulated CH binding margin on CLK (t17_dcd_c) to +-3 % DDR limit, ratio",
+        "note": "Simulated, not measured; pre-layout. CH record (20270102T001738Z): adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), CH-3MM-RC nominal, 45/45 PVT-FULL corners passing (including mos_sf and mos_fs), 270/270 T-17 measurements (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.6224 % (mos_ff/1.080V/-40C) to +0.1651 % (mos_ss/1.200V/125C); binding leg t17_dcd_cb = -0.6224 % at mos_ff/1.080V/-40C (t17_dcd_c = -0.6224 %, signed margin +2.3776 pp); the previous sizing's binding leg read -0.414 % at mos_sf/1.08 V/-40 C (+2.586 pp, 20261228T023238Z). The report-only T-02 data-to-clock separations read t02_cr_df 545.2..615.7 ps and t02_df_cf 367.5..448.3 ps (542.9..621.3 and 367.1..446.9 ps on the previous sizing). CH only; the TC gap stands."
+      },
+      {
+        "record": "sim/clock-path/records/20270102T001738Z/report.json.gz",
+        "field": "measurements[name=t17_dcd_cb].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_ff/1.080V/-40C",
+        "scope": "CH",
+        "basis": "simulated CH binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit, ratio",
+        "note": "Simulated, not measured; pre-layout. CH record (20270102T001738Z): adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), CH-3MM-RC nominal, 45/45 PVT-FULL corners passing (including mos_sf and mos_fs), 270/270 T-17 measurements (90/90 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 exceedances). Signed DCD spans -0.6224 % (mos_ff/1.080V/-40C) to +0.1651 % (mos_ss/1.200V/125C); binding leg t17_dcd_cb = -0.6224 % at mos_ff/1.080V/-40C (t17_dcd_c = -0.6224 %, signed margin +2.3776 pp); the previous sizing's binding leg read -0.414 % at mos_sf/1.08 V/-40 C (+2.586 pp, 20261228T023238Z). The report-only T-02 data-to-clock separations read t02_cr_df 545.2..615.7 ps and t02_df_cf 367.5..448.3 ps (542.9..621.3 and 367.1..446.9 ps on the previous sizing). CH only; the TC gap stands."
+      },
+      {
         "record": "sim/clock-path/records/20261228T031448Z-l1/rows.json",
         "field": "rows.T-17.verdict",
         "op": "==",

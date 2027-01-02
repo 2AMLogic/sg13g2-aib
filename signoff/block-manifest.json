@@ -81,7 +81,7 @@
         ]
       },
       {
-        "file": "sim/clock-path/records/20261228T023238Z/report.json.gz",
+        "file": "sim/clock-path/records/20270102T001738Z/report.json.gz",
         "content_hash": "sha256:3e45187ab910fe0cdeb955f95ee9d852010ad156352190833eee2b7db6a157f1"
       },
       {
@@ -315,7 +315,7 @@
       },
       {
         "id": "T-17",
-        "gap": "CH passes the ±3% DDR duty-cycle distortion limit on the DR-0042 cell at all 45 corners (20261228T023238Z, the #591 re-run; worst -0.414% on CLK at mos_sf/1.08V/-40C, +2.586 pp margin, digit for digit 20261205T101615Z on the receiver before the pair: the clock path does not contain the data receiver). TC simulation also passes ±3% at all 225 L1 on-die RC corners (20261228T031448Z-l1, the #591 re-run; nominal and independent ±20% kr_l1/kc_l1, l_mm=0, cfar=0; worst -0.526% on CLK at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2, +2.474 pp margin) and all 45 L2 wire-bond corners reported separately under declared 4 nH / 0.5 pF-per-pin package assumptions (20270101T195523Z-l2 on the adopted TX predriver sizing, #713; worst +1.978% on CLK at mos_sf/1.320V/125C, +1.022 pp margin, 0 exceedances; +2.157% on the previous sizing, 20261228T015247Z-l2). The CH and L1 records cited here are the previous predriver sizing's; their adopted-sizing re-runs are not yet recorded (#713). Kept open as a gap because L1 physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), planned L1 indirect silicon observation through DDR shmoo asymmetry is unverified (RX/datapath asymmetry adds to TX-pad DCD), and L2 uses declared placeholder package assumptions rather than shuttle package data."
+        "gap": "CH passes the ±3% DDR duty-cycle distortion limit at all 45 corners on the adopted TX predriver sizing (20270102T001738Z, #713; worst -0.622% on CLKB at mos_ff/1.080V/-40C, +2.378 pp margin, 0 exceedances; -0.414% at mos_sf/1.08V/-40C on the previous sizing, 20261228T023238Z). TC simulation also passes ±3% at all 225 L1 on-die RC corners (20261228T031448Z-l1, the #591 re-run; nominal and independent ±20% kr_l1/kc_l1, l_mm=0, cfar=0; worst -0.526% on CLK at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2, +2.474 pp margin) and all 45 L2 wire-bond corners reported separately under declared 4 nH / 0.5 pF-per-pin package assumptions (20270101T195523Z-l2 on the adopted TX predriver sizing, #713; worst +1.978% on CLK at mos_sf/1.320V/125C, +1.022 pp margin, 0 exceedances; +2.157% on the previous sizing, 20261228T015247Z-l2). The L1 record cited here is the previous predriver sizing's; its adopted-sizing re-run is not yet recorded (#713). Kept open as a gap because L1 physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), planned L1 indirect silicon observation through DDR shmoo asymmetry is unverified (RX/datapath asymmetry adds to TX-pad DCD), and L2 uses declared placeholder package assumptions rather than shuttle package data."
       },
       {
         "id": "T-18"
