@@ -125,13 +125,13 @@ per-corner cost so the grid packs into as few jobs as the fleet's rule allows:
 | channel-eye CH | 26.9-38.4 s | 232 | 15 | 3 (6) |
 | channel-eye CH spread | 35.4-39.1 s | 232 | 15 | 12 (23) |
 | channel-eye L1 | 26.0-31.5 s | 480 | 7 | 20 |
-| channel-eye TC | 22.3-32.2 s | 232 | 15 | 3 (45) |
+| channel-eye TC | 22.3-37.3 s | 232 | 15 | 3 (45) |
 
 The re-packed clock-path CH request landed on its first pass in 11 minutes
 (`clock-path/records/20270102T001738Z`), and the re-packed L1 request in 15
-(`clock-path/records/20270102T035442Z-l1`: all five jobs admitted together, 13 minutes after
-the submit). channel-eye TC takes the CH pair's timeout and packing since 2027-01-02 and has
-not run with it yet. channel-eye L1 is not re-packed: the same rule would allow 15 per job
+(`clock-path/records/20270102T035442Z-l1`: all five jobs admitted together, 14 minutes after
+the harness started). channel-eye TC takes the CH pair's timeout and packing since 2027-01-02 and
+landed with it the same day (below). channel-eye L1 is not re-packed: the same rule would allow 15 per job
 (9 jobs), and it has not been run since. The item 7 pin legs take their cap the same way
 (`layout/pex/run_pex.sh`: one job per side) and landed that way in 24 minutes
 (`layout/pex/records/20270102T041115Z`, six jobs one after another, each admitted in 2 to 4
@@ -139,12 +139,15 @@ minutes). The link and column legs keep 3 per job: a three-corner extracted chan
 ran up to 344 s on 2026-12-13, and an extracted column corner about 690 s
 (`layout/pex/README.md`).
 
-How many launches a campaign has waiting mattered as much as how many it needs. On
-2027-01-02 between 04:36Z and 04:52Z the 30-job column leg, six launches at a time, had none
-admitted (three refused after the full 600 s wait), while the one-at-a-time pin legs just
-before it were admitted within minutes. A waiting launch is itself counted against the
-shared vCPU budget (2AMLogic/2am#10327), so six of them take 192 vCPU of headroom the fleet
-did not have. That leg was stopped before any shard launched and wrote no record.
+Packing did not decide the rest of that day. Everything submitted before 04:36Z was admitted
+(L1 and the pin legs above). After it: the 30-job column leg had no launch admitted in 16
+minutes, with three launches refused once and waiting to retry, and was stopped before any
+shard launched; the 12-job channel-eye spread ran one job in 38 minutes, lost three to the
+600 s capacity wait and left eight mid-launch when the client gave up. Neither wrote a
+record. The three-job channel-eye TC request had all three launches refused once, then two admitted 16 minutes after the start and the third refused after its 600 s wait; the harness's resume line ran the last 15 units in one more job and the record landed 28 minutes after the first start (`channel-eye/records/20270102T055608Z-tc`). The sample does not separate how full the fleet was
+from how many launches a campaign had waiting: the admission preview counts a waiting launch
+against the shared vCPU budget (2AMLogic/2am#10327), and the only preview that answered in
+that session (03:54Z) already showed the budget exceeded.
 
 A pass in which **no** shard launched cannot be resumed on the pinned klt 0.10.0: `--resume`
 finds each shard in state `launching`, waits for a `status.json` that never comes and launches
@@ -927,6 +930,10 @@ the resampled copy lowers an RX peak by about 1 % and moves the T-18 windows.
   against 26.5 s). It ran before #499 merged, so it grades T-01 on the edge counts
   (`t01_dout_edges_a` / `_b`), not the bit comparison: it is not the record the
   full sampled-bit campaign below requires.
+- `channel-eye/records/20270102T055608Z-tc/` — the L2 wire-bond loopback on the adopted TX
+  predriver sizing (#713), 45 corners, `klt` exit 3: T-09's peak limit is exceeded at the same
+  four pins at `mos_ff`/1.32 V/−40 °C, 0.266-0.268 × VOS against 0.25 (0.269 at the worst on
+  the record below), and the longest single excursion is 30 ps against 400 ps.
 - `channel-eye/records/20261206T080342Z-tc/` — the L2 wire-bond loopback, 45 corners, `klt`
   exit 3. **The longest excursion is 28 ps on rxa and rxb and 30 ps on rxc and rxcb**, at
   `mos_ff`/1.32 V/−40 °C, where the cumulative integral read 0.96-1.92 ns: the duration

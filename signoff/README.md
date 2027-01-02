@@ -589,7 +589,9 @@ not cite under items 5 or 6; `check_io_column.py --check-record` and
 the stream and netlists they were written from (#660). T-19 passes on the DR-0042 receiver
 (`sim/mc/records/20261228T041846Z-t19/`; it failed on the cell before the pair,
 `sim/mc/records/20261123T094302Z-t19/`). T-09 exceeds the peak limit in the direct-drive L2
-wire-bond setup (`sim/channel-eye/records/20261206T080342Z-tc/`); all 360 single-excursion
+wire-bond setup on the adopted TX predriver sizing (`sim/channel-eye/records/20270102T055608Z-tc/`, #713:
+four pins at 0.266 to 0.268 x VOS against 0.25 at FF, 1.32 V, -40 °C; 0.269 at the worst on the
+previous sizing, `20261206T080342Z-tc`); all 360 single-excursion
 duration checks pass. The T-13 and T-14 TX records of 2026-12-10 (current pad, #447) fail the pooled gate and the report grades both rows `fail`. T-16 passes both single-instance CH spread fixtures
 and misses its per-corner `SIM-MC` gate (DR-0035, DR-0037).
 T-15 passes the MOS-only pair gate on the same pad pre-layout and retains an item 6 coverage gap, which is why the report reads it `not-yet-measured`: every current reading passes, the extracted column campaign included (`layout/pex/records/20261228T134223Z/`, PVT-FULL at 45 corners on the pre-resize stream `f9d84ab6…` with the #609 TopMetal1 straps over the rails: all nine column-spread checks inside 60 ps at every corner, 45.84 ps at the worst, and its 207 readings at `mos_tt/1.200V/27C` the single-corner probe's exactly, `layout/pex/records/20261224T160755Z/`; against 929.39 ps on `bb8237d6…` before the straps). The gap it retains is the rail feed `layout/` does not define and the lateral coupling this deck does not model. T-10 passes on the adopted receiver and T-25 passes

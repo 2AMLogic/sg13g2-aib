@@ -703,6 +703,52 @@
         "note": "All 360 individual-excursion readings pass the 400 ps limit. The longest are 28 ps on A/B and 30 ps on C/CB. Current-cell L1 fixture evidence remains open in #446."
       },
       {
+        "record": "sim/channel-eye/records/20270102T055608Z-tc/rows.json",
+        "field": "rows.T-09.verdict",
+        "corner": "PVT-FULL, 45 corners; binding mos_ff/1.320V/-40C",
+        "scope": "TC",
+        "basis": "simulated L2 wire-bond loop T-09 verdict, adopted predriver sizing",
+        "setup": "L2",
+        "supporting_only": true
+      },
+      {
+        "record": "sim/channel-eye/records/20270102T055608Z-tc/rows.json",
+        "field": "rows.T-09.fail",
+        "corner": "PVT-FULL, 45 corners; binding mos_ff/1.320V/-40C",
+        "scope": "TC",
+        "basis": "simulated L2 wire-bond loop, failing T-09 checks of 720, adopted predriver sizing",
+        "setup": "L2",
+        "supporting_only": true
+      },
+      {
+        "record": "sim/channel-eye/records/20270102T055608Z-tc/rows.json",
+        "field": "rows.T-09.binding.value",
+        "op": "<=",
+        "value": 0.25,
+        "corner": "PVT-FULL, 45 corners; binding mos_ff/1.320V/-40C",
+        "scope": "TC",
+        "basis": "simulated L2 binding peak overshoot on pin C, fraction of VOS, adopted predriver sizing",
+        "setup": "L2",
+        "criterion": "peak",
+        "note": "Adopted TX predriver sizing (#708, integrated by #713: design/aib_tx_data.spice sha256 4d8a30f7), DR-0034 pad and direct-drive TX. The row digest reports 4 failures of 720 checks, all on peak overshoot at mos_ff/1.320V/-40C: A 0.2663149, B 0.2663146, C 0.2683564, CB 0.2672618 × VOS against 0.25 (A/B 0.2675502, C 0.2692231, CB 0.2678272 on the previous sizing, 20261206T080342Z-tc). L2 uses assumed package parasitics."
+      },
+      {
+        "record": "sim/channel-eye/records/20270102T055608Z-tc/report.json.gz",
+        "field": "corners[].measurements[t09_longest_*]",
+        "aggregate": {
+          "name_prefix": "t09_longest_",
+          "count": 360
+        },
+        "op": "<=",
+        "value": 4e-10,
+        "corner": "PVT-FULL, 45 corners",
+        "scope": "TC",
+        "basis": "simulated L2 wire-bond loop, longest single excursion beyond threshold over all 360 t09_longest_* readings, s, adopted predriver sizing",
+        "setup": "L2",
+        "criterion": "single-excursion duration",
+        "note": "All 360 individual-excursion readings pass the 400 ps limit on the adopted TX predriver sizing (#713). The longest is 30 ps on each of the four pins, at mos_ff/1.320V/-40C (28 ps on A/B and 30 ps on C/CB on the previous sizing, 20261206T080342Z-tc); no undershoot excursion exists at any corner. Current-cell L1 fixture evidence remains open in #446."
+      },
+      {
         "record": "layout/pex/records/20261227T232055Z/channel_eye.pex.report.json",
         "field": "status",
         "op": "==",
