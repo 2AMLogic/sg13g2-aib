@@ -165,6 +165,9 @@ nothing (fixed upstream after the pin: klayout-tools#11574, #12370, #12400). Sta
 over from an empty work directory; resume only a pass whose shard map shows a launched or
 collected shard.
 
+A resume also passes `--hosts 1`: klt 0.10.0 splits the remaining units over the request's
+`remote.hosts` again, which turned channel-eye L1's last 15 units into 9 jobs (klayout-tools#12666).
+
 `rows` is grouped by spec row. channel-eye and clock-path declare `spec_row` on each
 measurement in the request, so the post-processor reads the grouping straight off it.
 dc-static declares none and all its graded measurements are step-level, so the report names

@@ -214,10 +214,12 @@ else
   mkdir -p "${WORK}"
   # PREFIX_MAX_JOBS lowers the request's batch.max_concurrent_jobs for this run alone.
   JOBS_VAR="${ENV_PREFIX}_MAX_JOBS" ; JOBS="${!JOBS_VAR:-}"
-  # shellcheck disable=SC2086  # ${RESUME:+--resume} is a deliberate single-word expansion
+  # A resume passes --hosts 1: klt splits what is left over max(remote.hosts, the unit cap), so a
+  # request that states remote.hosts would spread its last few units over that many one-unit jobs.
+  # shellcheck disable=SC2086  # ${RESUME:+--resume --hosts 1} is a deliberate word-split expansion
   "${KLT[@]}" sim "${REQUEST}" --backend batch --max-units-per-job "${MAX_UNITS}" --wait-for-capacity 600 \
     ${JOBS:+--max-concurrent-jobs "${JOBS}"} \
-    -o "${WORK}/out" ${RESUME:+--resume} \
+    -o "${WORK}/out" ${RESUME:+--resume --hosts 1} \
     --report-out "${REC}/report.json.gz" --format json > "${WORK}/stdout" 2> "${WORK}/stderr" || rc=$?
 fi
 # progress lines name the fleet bucket (an account id): keep them out of the record

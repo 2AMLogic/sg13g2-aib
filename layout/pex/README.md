@@ -226,7 +226,8 @@ as recorded, 217.5-224.1 fF on the data TX pad and 127.3-129.5 fF on the data RX
 (#551). The column campaign on that stream completed in
 [`20261228T134223Z`](records/20261228T134223Z/record.json) after earlier capacity refusals.
 None of the refused submissions wrote a record and nothing ran locally. The link and column
-requests carry `batch.max_concurrent_jobs: 6` (`gen_pex_benches.py`, `LINK_MAX_CONCURRENT_JOBS`,
+requests carry `batch.max_concurrent_jobs: 6` (2 on the clock path since #713, whose grid is now
+3 jobs a side; `gen_pex_benches.py`, `LINK_MAX_CONCURRENT_JOBS`,
 #680; the column request since #591's 2026-12-28 pass), so each
 shard's capacity wait starts with its own launch and a leg holds at most six launch
 reservations at a time; the 23:20Z link run went through on that. The refusals were tracked in

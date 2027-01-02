@@ -169,6 +169,8 @@ rc="$(STUB_STDERR_EXTRA='job klt-sim-abc had been submitted but never launched; 
 check "exit code is 0" "${rc}" "0"
 want "the recovered run still writes its record" test -n "$(latest_record)"
 want "TESTFAM_RESUME passes --resume" grep -q -- '--resume' "${STUB_ARGV}"
+check "a resume packs what is left by the unit cap alone, not the request's remote.hosts" \
+  "$(grep -A1 -Fx -- '--hosts' "${STUB_ARGV}" | tail -1)" "1"
 rm -rf "${FAM}/records"
 
 # --- 4. a tool/fleet error: no record, no local fallback ------------------------------

@@ -12,11 +12,12 @@ aggregates fail on T-09 in L2 and on T-13, T-14 and T-16. Grade from
 the repository root so evidence paths resolve.
 
 The resized TX has verified physical records, six passing schematic DC screens
-and new T-13/T-14 yield grades. Its three clock-path sweeps, the nominal
-channel-eye and L2 wire-bond runs and the extracted pin campaign are recorded
-and cited. The channel-eye spread and L1 sweeps and the extracted link and
+and new T-13/T-14 yield grades. Its three clock-path sweeps, the nominal,
+spread and L2 wire-bond channel-eye runs and the extracted pin campaign are recorded
+and cited, and the characterization report is regenerated from them (21 pass, 1 fail,
+8 not yet measured). The channel-eye L1 sweep and the extracted link and
 column campaigns still require batch execution before refreshing the
-characterization report, attestations and final verdict. [MC](../sim/mc/README.md) · [PEX](../layout/pex/README.md)
+attestations and final verdict. [MC](../sim/mc/README.md) · [PEX](../layout/pex/README.md)
 
 The grader version is pinned in one place, `signoff/KLT_VERSION`; the CI
 workflow reads it too. Do not use a dev-build `klt` to generate the record.
