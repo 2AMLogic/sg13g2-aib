@@ -125,13 +125,26 @@ per-corner cost so the grid packs into as few jobs as the fleet's rule allows:
 | channel-eye CH | 26.9-38.4 s | 232 | 15 | 3 (6) |
 | channel-eye CH spread | 35.4-39.1 s | 232 | 15 | 12 (23) |
 | channel-eye L1 | 26.0-31.5 s | 480 | 7 | 20 |
-| channel-eye TC | 22.3-32.2 s | 2400 | 1 | 45 |
+| channel-eye TC | 22.3-32.2 s | 232 | 15 | 3 (45) |
 
 The re-packed clock-path CH request landed on its first pass in 11 minutes
-(`clock-path/records/20270102T001738Z`). channel-eye L1 and TC are not re-packed: their rows
-show what the same rule would allow, and neither has been run since. The item 7 pin legs take
-their cap the same way (`layout/pex/run_pex.sh`: one job per side); the link legs keep 3 per
-job, because no 45-corner timing of the extracted cells exists.
+(`clock-path/records/20270102T001738Z`), and the re-packed L1 request in 15
+(`clock-path/records/20270102T035442Z-l1`: all five jobs admitted together, 13 minutes after
+the submit). channel-eye TC takes the CH pair's timeout and packing since 2027-01-02 and has
+not run with it yet. channel-eye L1 is not re-packed: the same rule would allow 15 per job
+(9 jobs), and it has not been run since. The item 7 pin legs take their cap the same way
+(`layout/pex/run_pex.sh`: one job per side) and landed that way in 24 minutes
+(`layout/pex/records/20270102T041115Z`, six jobs one after another, each admitted in 2 to 4
+minutes). The link and column legs keep 3 per job: a three-corner extracted channel-eye job
+ran up to 344 s on 2026-12-13, and an extracted column corner about 690 s
+(`layout/pex/README.md`).
+
+How many launches a campaign has waiting mattered as much as how many it needs. On
+2027-01-02 between 04:36Z and 04:52Z the 30-job column leg, six launches at a time, had none
+admitted (three refused after the full 600 s wait), while the one-at-a-time pin legs just
+before it were admitted within minutes. A waiting launch is itself counted against the
+shared vCPU budget (2AMLogic/2am#10327), so six of them take 192 vCPU of headroom the fleet
+did not have. That leg was stopped before any shard launched and wrote no record.
 
 A pass in which **no** shard launched cannot be resumed on the pinned klt 0.10.0: `--resume`
 finds each shard in state `launching`, waits for a `status.json` that never comes and launches

@@ -81,8 +81,15 @@ CH_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERH
 L1_TIMEOUT_S = 480
 L1_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                     // L1_TIMEOUT_S)
-# tc keeps the 2400 s its committed records were run with (one unit per job).
-TC_TIMEOUT_S = 2400
+# tc runs the same four-lane bench behind the declared L2 package model: 22.3-32.2 s per
+# unit on the fleet (records/20261206T080342Z-tc, 1163 s over its 45 corners). Its former
+# 2400 s allowed one unit per job, 45 admissions for the grid, and a 6-wide campaign had
+# no launch admitted in 16 minutes on 2027-01-02 where one-job submissions were admitted
+# in 2 to 4 (#713). It takes the ch pair's timeout, 7.2x its slowest measured unit, and
+# the same packing: 45 corners in 3 jobs. `run_channel_eye.sh tc` reads TC_UNITS_PER_JOB.
+TC_TIMEOUT_S = CH_TIMEOUT_S
+TC_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
+                    // TC_TIMEOUT_S)
 # T-01 (#494). The DOUT crossing of an edge launched at bit i lands at i UI + lag, and the
 # lag (channel, then receiver) depends on corner and polarity: 0.26 ns for the fastest rise,
 # 1.17 ns for the slowest fall over 24 probed corners (mos_ss and mos_ff, 1.08 and 1.32 V,

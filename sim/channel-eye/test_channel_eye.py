@@ -153,6 +153,27 @@ class GeneratorTests(unittest.TestCase):
                              check=True, capture_output=True, text=True).stdout
         self.assertEqual(json.loads(cfg)["max_units_per_job"], str(gen.L1_UNITS_PER_JOB))
 
+    def test_the_tc_job_stays_under_the_fleet_ceiling(self):
+        """The tc pair, pinned like the other two (#713): its request declares TC_TIMEOUT_S
+        and `run_channel_eye.sh tc` submits TC_UNITS_PER_JOB units per job, both from the
+        generator. One unit per job made the 45-corner grid 45 fleet admissions."""
+        tc = json.loads((HERE / "request_tc_1g.json").read_text())
+        self.assertEqual(tc["options"]["timeout_s"], gen.TC_TIMEOUT_S)
+        ceiling = gen.gen_common.FLEET_JOB_CEILING_S - gen.gen_common.FLEET_JOB_OVERHEAD_S
+        self.assertEqual(gen.TC_UNITS_PER_JOB, ceiling // gen.TC_TIMEOUT_S)
+        self.assertGreater(gen.TC_UNITS_PER_JOB, 1, "the point is to pack more than one")
+        self.assertLessEqual(gen.TC_UNITS_PER_JOB * gen.TC_TIMEOUT_S, ceiling)
+        # real margin over the slowest unit measured on the fleet (32.2 s,
+        # records/20261206T080342Z-tc)
+        self.assertGreater(gen.TC_TIMEOUT_S, 5 * 32.226)
+        # the 45-corner grid is three jobs
+        grid = (len(tc["corners"]["process"]) * len(tc["corners"]["temperature_c"])
+                * len(next(iter(tc["corners"]["supply_v"].values()))))
+        self.assertEqual((grid, -(-grid // gen.TC_UNITS_PER_JOB)), (45, 3))
+        cfg = subprocess.run([str(HERE / "run_channel_eye.sh"), "tc", "--dry-run"],
+                             check=True, capture_output=True, text=True).stdout
+        self.assertEqual(json.loads(cfg)["max_units_per_job"], str(gen.TC_UNITS_PER_JOB))
+
     def test_nominal_and_spread_use_the_same_declared_rx_load(self):
         def cards(path):
             return [line for line in path.read_text().splitlines()

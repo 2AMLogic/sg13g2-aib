@@ -11,8 +11,9 @@
 # sim/harness/batch_record.sh; this script only names what is specific to this family. Every run
 # is a `klt sim` request on the batch fleet; there is no local loop and no fallback: a failed
 # submit is reported and the script exits non-zero. ch and ch-spread pack CH_UNITS_PER_JOB
-# corners per job at CH_TIMEOUT_S; tc's timeout_s 2400 allows one unit per job
-# (batch_max_units_per_job_invalid above that); l1 packs L1_UNITS_PER_JOB at 480 s.
+# corners per job at CH_TIMEOUT_S; tc packs TC_UNITS_PER_JOB at the same timeout (its former
+# 2400 s allowed one unit per job: batch_max_units_per_job_invalid above that); l1 packs
+# L1_UNITS_PER_JOB at 480 s.
 # Per-corner ngspice cost was ~1100 s before the Mn1 change and about 22 s after it
 # (sim/README.md, channel-eye section, items 3 and the "Measured" paragraph). Writes a new,
 # never-overwritten record under sim/channel-eye/records/<UTC>-<kind>/. After a fleet error no
@@ -23,7 +24,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 kind="${1:?usage: run_channel_eye.sh ch|ch-spread|tc|l1}"
 shift
-units=1   # one unit per job: with tc's timeout_s 2400 the fleet rejects more (sim/README.md)
+units=1   # overwritten below: every kind takes the generator's cap for its own timeout_s
 packed() { python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import gen_channel_eye as g; print(getattr(g, sys.argv[2]))' "${HERE}" "$1"; }
 case "${kind}" in
   # ch and ch-spread share the bench and its packing: both lower timeout_s so units x
@@ -34,7 +35,10 @@ case "${kind}" in
   ch-spread) req=request_ch_spread_1g.json
     claim="CH (modeled channel CH-3MM-RC) at the declared +-20 % R/C spread, kr/kc in {0.8, 1.2}"
     units="$(packed CH_UNITS_PER_JOB)" ;;
-  tc) req=request_tc_1g.json ; claim="TC (L2 wire-bond loopback, declared values)" ;;
+  # tc shares the ch pair's timeout and packing: its 45-corner grid is 3 jobs, not 45
+  # one-unit admissions (TC_UNITS_PER_JOB, gen_channel_eye.py).
+  tc) req=request_tc_1g.json ; claim="TC (L2 wire-bond loopback, declared values)"
+    units="$(packed TC_UNITS_PER_JOB)" ;;
   l1) req=request_l1_1g.json
     claim="TC (L1 on-die loopback: RC model at three paired R/C settings, without route inductance per DR-0009; T-09 peaks and longest single excursions reported only)"
     # l1's request lowers timeout_s to 480 s, so the fleet allows 7 units per job instead of 1:
