@@ -32,10 +32,19 @@ L1_RC_PAIRS = [(0.8, 0.8), (0.8, 1.2), (1.0, 1.0), (1.2, 0.8), (1.2, 1.2)]
 # Batch fleet packing rule, max_units_per_job = floor((3600 - 120) / timeout_s), over the
 # FLEET_JOB_* pair sim/gen_common.py owns. Clock-path corners run in ~4-5 s on the fleet
 # (20261205T101615Z max 5.12 s), so 220 s gives >40x margin and packs 15 units per job
-# (15 jobs for L1's 225 corners, 3 jobs for L2's 45 corners). CH request.json keeps 1100 s.
+# (15 jobs for L1's 225 corners, 3 jobs for L2's 45 corners).
 TC_TIMEOUT_S = 220
 TC_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                     // TC_TIMEOUT_S)
+# The CH request runs the same clock path on the lighter nominal channel (20261228T023238Z:
+# 4.87-5.58 s per corner, 231 s for the whole grid), so it takes the TC pair: 45 corners in 3
+# jobs. Its former 1100 s packed 3 units per job, and each of the 15 jobs needs its own
+# admission against the fleet's shared vCPU budget: on 2027-01-01 and 01-02 (#713) that was 2
+# of 15 shards in 42 min, then 0 of 12 launches in 20 min, while the 3-job L2 request landed
+# in 11 min. The item 7 link request (layout/pex/gen_pex_benches.py) keeps 1100 s for the
+# extracted cells and states it there.
+CH_TIMEOUT_S = TC_TIMEOUT_S
+CH_UNITS_PER_JOB = TC_UNITS_PER_JOB
 
 
 def stim_include():
@@ -95,10 +104,10 @@ def request():
         "measurements": measurements(),
         "batch": {"capacity_wait_s": 600,
                   "max_concurrent_jobs": gen_common.FLEET_MAX_CONCURRENT_JOBS},
-        # ~6 s of ngspice per corner locally (measured, mos_tt/1.20 V/27 C); the per-unit cost in a
-        # fleet job is much higher, so the budget is generous. 3 units x 1100 s fits the 3600 s job ceiling.
+        # ~6 s of ngspice per corner locally (measured, mos_tt/1.20 V/27 C) and 4.9-5.6 s per
+        # unit on the fleet; CH_TIMEOUT_S above is chosen with the packing.
         "options": {"osdi_preload": pvt_full.osdi_preload(),
-                    "timeout_s": 1100},
+                    "timeout_s": CH_TIMEOUT_S},
     }
 
 

@@ -497,11 +497,15 @@ CHANNEL_MODEL = ("spec/channel/channel_rc.cir", "sim/harness/channel_link.inc")
 # run_pex.sh delta submits with --max-units-per-job 3, and the fleet refuses a job
 # whose unit cap exceeds floor((3600 - 120) / options.timeout_s) -- the rule over the
 # FLEET_JOB_* pair sim/gen_common.py owns. The CH request's 2400 s packs 1, so its link
-# request takes the largest timeout that still packs 3. The clock-path request already
-# carries 1100 s, under the same bound.
+# request takes the largest timeout that still packs 3. The clock-path link request
+# keeps the 1100 s it has always carried, under the same bound: the schematic request
+# moved to the 220 s its 5 s corners need (sim/clock-path/gen_clock_path.py, #713), but
+# no 45-corner timing of the extracted cells exists to shorten this one against, and
+# records/20261227T232055Z pins the request's bytes.
 LINK_UNITS_PER_JOB = 3
 LINK_TIMEOUT_S = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                   // LINK_UNITS_PER_JOB)
+CLOCK_PATH_LINK_TIMEOUT_S = 1100
 # Shards in flight at once per side of a link leg (klt's batch.max_concurrent_jobs).
 # Unset, the 15 shards of a side all hold a launch reservation against the fleet's
 # shared vCPU budget at one time and draw on ONE capacity_wait_s deadline from the
@@ -580,7 +584,7 @@ Bcs  csig 0 V = v(rxc) - v(rxcb)""",
         "bench": "sim/clock-path/tb_clock_path.cir",
         "builder": cp.request,
         "rows": ["T-17"],
-        "timeout_s": None,          # the committed request's own, already under the bound
+        "timeout_s": CLOCK_PATH_LINK_TIMEOUT_S,
         "head": """\
 * CH-3MM-RC clock path with both ends drawn cells: sim/clock-path/tb_clock_path.cir
 * for `klt pex` (T1 item 7, analog): aib_tx_clk -> pad ESD -> declared channel ->
@@ -959,8 +963,8 @@ def link_request(name: str) -> dict:
 
     Everything but `netlist` comes from the family builder: corner grid,
     analysis, measurement names, limits and T-01's reference stimulus, so a
-    change under sim/ is a --check failure here. Only the CH request's
-    `timeout_s` is replaced, for the fleet packing rule LINK_TIMEOUT_S quotes,
+    change under sim/ is a --check failure here. Only `timeout_s` is replaced,
+    for the fleet packing rule LINK_TIMEOUT_S and CLOCK_PATH_LINK_TIMEOUT_S quote,
     and the `batch` block states the capacity wait and the shard pacing
     (LINK_MAX_CONCURRENT_JOBS).
     """

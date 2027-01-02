@@ -35,7 +35,8 @@ case "${kind}" in
   ch)
     req="request.json"
     post_label="clock-path"
-    units=3
+    # the generator's cap, derived from the request's timeout_s (as for l1 and l2 below)
+    units="$(packed CH_UNITS_PER_JOB)"
     head_fields='{"claim_scope": "CH (modeled channel CH-3MM-RC, nominal); stimulus is an ideal 50 % complementary 500 MHz clock"}'
     tail_fields="$(python3 -I -c 'import json,sys; print(json.dumps({"t04_bound": sys.argv[1], "t02_bound": sys.argv[2]}))' \
       "${t04_bound}" "${t02_bound}")"

@@ -392,7 +392,7 @@ class EntryPointTests(unittest.TestCase):
         cfg = self.dry_run(SIM / "clock-path/run_clock_path.sh")
         self.assertEqual(cfg["record"], "clock-path")
         self.assertEqual(cfg["record_suffix"], "")
-        self.assertEqual(cfg["max_units_per_job"], "3")
+        self.assertEqual(cfg["max_units_per_job"], "15")
         self.assertEqual(cfg["env_prefix"], "CLOCK_PATH")
         self.assertTrue(cfg["report_only_ranges"])
         self.assert_matches_committed(cfg, *self.committed("clock-path", family=None))
