@@ -36,25 +36,27 @@ fail() {
   exit 1
 }
 
-# run <label> <argv...> — must exit 0.
+# run <label> <argv...> — must exit 0. The group handling lives in run_rc only.
 run() {
-  label="$1"; shift
-  group_begin "$label"
-  rc=0
-  "$@" || rc=$?
-  group_end
-  [ "$rc" = 0 ] || fail "$label exited $rc, expected 0"
+  run_rc "$1" 0 "${@:2}"
 }
 
 # run_rc <label> <want> <argv...> — must exit exactly <want>. For a refusal
 # path, where the point of the check is the specific code and not just failure.
+# The two failure wordings are deliberate: a check that must pass reports
+# "expected 0", a refusal path reports "expected exactly <want>".
 run_rc() {
   label="$1"; want="$2"; shift 2
   group_begin "$label"
   rc=0
   "$@" || rc=$?
   group_end
-  [ "$rc" = "$want" ] || fail "$label exited $rc, expected exactly $want"
+  if [ "$rc" != "$want" ]; then
+    if [ "$want" = 0 ]; then
+      fail "$label exited $rc, expected 0"
+    fi
+    fail "$label exited $rc, expected exactly $want"
+  fi
 }
 
 # Pass each CI group label and suite path to the selected action.
