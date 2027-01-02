@@ -1337,6 +1337,46 @@
         "note": "Simulated, not measured; pre-layout. TC L1 record (20261228T031448Z-l1): DR-0034 pad (415582ef) with the DR-0042 data receiver in the bench's data lane (aib_rx_data b73d51e4, #591), current aib_tx_clk/aib_rx_clk with both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 fail). Signed DCD spans -0.5255 % to +0.4350 %; binding corner mos_sf/1.080V/-40C at kc_l1=0.8/kr_l1=1.2, t17_dcd_c = -0.5255 % (t17_dcd_cb = -0.5255 %, signed margin +2.4745 pp), digit for digit the 20261212T232548Z-l1 reading on the receiver before the pair: T-17 is the clock path, which does not contain the data receiver. The report-only T-02 data-to-clock separations did move with it: t02_cr_df 607.7..1210.8 ps -> 539.4..623.7 ps and t02_df_cf -227.9..377.8 ps -> 364.3..446.6 ps, the slow data fall the old cell had at ss/1.08 V being what the DR-0042 pair removed. Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
       },
       {
+        "record": "sim/clock-path/records/20270102T035442Z-l1/rows.json",
+        "field": "rows.T-17.verdict",
+        "op": "==",
+        "value": "pass",
+        "corner": "PVT-FULL, 45 corners x 5 (kr_l1, kc_l1) L1 RC points (225 units)",
+        "scope": "TC",
+        "basis": "simulated, per-row verdict for T-17 on TC L1 on-die RC loopback (CLK and CLKB at TX pad), adopted predriver sizing",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20270102T035442Z-l1): adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 of 1350 T-17 measurements failing). Signed DCD spans -0.6714 % (mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=0.8) to +0.4331 % (mos_ss/1.320V/125C, kc_l1=1.2/kr_l1=1.2); binding leg t17_dcd_c = -0.6714 % at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=0.8 (t17_dcd_cb = -0.6714 %, signed margin +2.3286 pp); the previous sizing's binding leg read -0.5255 % at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2 (+2.4745 pp, 20261228T031448Z-l1). The report-only T-02 data-to-clock separations read t02_cr_df 540.7..616.9 ps and t02_df_cf 364.6..447.1 ps (539.4..623.7 and 364.3..446.6 ps on the previous sizing). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20270102T035442Z-l1/rows.json",
+        "field": "rows.T-17.fail",
+        "op": "==",
+        "value": 0,
+        "corner": "PVT-FULL, 45 corners x 5 (kr_l1, kc_l1) L1 RC points (225 units)",
+        "scope": "TC",
+        "basis": "simulated, failing T-17 corner-measurements of 1350 on TC L1 on-die RC loopback, adopted predriver sizing",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20270102T035442Z-l1): adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 of 1350 T-17 measurements failing). Signed DCD spans -0.6714 % (mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=0.8) to +0.4331 % (mos_ss/1.320V/125C, kc_l1=1.2/kr_l1=1.2); binding leg t17_dcd_c = -0.6714 % at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=0.8 (t17_dcd_cb = -0.6714 %, signed margin +2.3286 pp); the previous sizing's binding leg read -0.5255 % at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2 (+2.4745 pp, 20261228T031448Z-l1). The report-only T-02 data-to-clock separations read t02_cr_df 540.7..616.9 ps and t02_df_cf 364.6..447.1 ps (539.4..623.7 and 364.3..446.6 ps on the previous sizing). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20270102T035442Z-l1/report.json.gz",
+        "field": "measurements[name=t17_dcd_c].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.080V/-40C, kc_l1=0.8 / kr_l1=0.8 (L1 on-die RC loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L1 binding margin on CLK (t17_dcd_c) to +-3 % DDR limit, ratio",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20270102T035442Z-l1): adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 of 1350 T-17 measurements failing). Signed DCD spans -0.6714 % (mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=0.8) to +0.4331 % (mos_ss/1.320V/125C, kc_l1=1.2/kr_l1=1.2); binding leg t17_dcd_c = -0.6714 % at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=0.8 (t17_dcd_cb = -0.6714 %, signed margin +2.3286 pp); the previous sizing's binding leg read -0.5255 % at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2 (+2.4745 pp, 20261228T031448Z-l1). The report-only T-02 data-to-clock separations read t02_cr_df 540.7..616.9 ps and t02_df_cf 364.6..447.1 ps (539.4..623.7 and 364.3..446.6 ps on the previous sizing). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
+        "record": "sim/clock-path/records/20270102T035442Z-l1/report.json.gz",
+        "field": "measurements[name=t17_dcd_cb].worst_case.margin",
+        "op": ">=",
+        "value": 0,
+        "corner": "mos_sf/1.080V/-40C, kc_l1=0.8 / kr_l1=0.8 (L1 on-die RC loopback)",
+        "scope": "TC",
+        "basis": "simulated TC L1 binding margin on CLKB (t17_dcd_cb) to +-3 % DDR limit, ratio",
+        "note": "Simulated, not measured; pre-layout. TC L1 record (20270102T035442Z-l1): adopted TX predriver sizing in the clock driver (#708, integrated by #713: design/aib_tx_clk.spice sha256 262e7683; DR-0034 pad 415582ef; DR-0042 data receiver b73d51e4 in the bench's data lane), both clock legs loaded through the declared L1 on-die RC model (chan_rlc len_mm=3, l_mm=0 per DR-0009, cfar=0 with physical RX/ESD load) over PVT-FULL x 5 (kr_l1, kc_l1) points (nominal plus all four independent +-20 % box corners), 225/225 corners passing (450/450 graded t17_dcd_c/t17_dcd_cb inside +-3 %, 0 of 1350 T-17 measurements failing). Signed DCD spans -0.6714 % (mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=0.8) to +0.4331 % (mos_ss/1.320V/125C, kc_l1=1.2/kr_l1=1.2); binding leg t17_dcd_c = -0.6714 % at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=0.8 (t17_dcd_cb = -0.6714 %, signed margin +2.3286 pp); the previous sizing's binding leg read -0.5255 % at mos_sf/1.080V/-40C, kc_l1=0.8/kr_l1=1.2 (+2.4745 pp, 20261228T031448Z-l1). The report-only T-02 data-to-clock separations read t02_cr_df 540.7..616.9 ps and t02_df_cf 364.6..447.1 ps (539.4..623.7 and 364.3..446.6 ps on the previous sizing). Covers the TX-pad simulation under the declared RC load only: physical TopMetal2 route parasitics and inductance are not yet drawn or extracted (#182), and planned L1 indirect silicon observation via DDR shmoo asymmetry (where RX/datapath asymmetry adds to TX-pad DCD) remains unverified."
+      },
+      {
         "record": "sim/clock-path/records/20261228T015247Z-l2/rows.json",
         "field": "rows.T-17.verdict",
         "op": "==",
