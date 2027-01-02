@@ -203,7 +203,7 @@
   ],
   "batch": {
     "capacity_wait_s": 600,
-    "max_concurrent_jobs": 6
+    "max_concurrent_jobs": 2
   },
   "options": {
     "osdi_preload": [
@@ -212,6 +212,6 @@
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
     ],
-    "timeout_s": 1100
+    "timeout_s": 232
   }
 }

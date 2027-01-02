@@ -35,8 +35,10 @@
 #   --post-label         --label handed to sim/harness/row_summary.py
 #   --backend            `batch` (default) or `local` (single-corner local path)
 #   --max-units-per-job  corners per batch job (required for batch; forbidden for local)
-#   --env-prefix         PREFIX_WORK / PREFIX_RESUME: reuse a work dir and pass --resume
-#                        (required for batch; forbidden for local)
+#   --env-prefix         PREFIX_WORK / PREFIX_RESUME: reuse a work dir and pass --resume;
+#                        PREFIX_MAX_JOBS: pass --max-concurrent-jobs, pacing this run below
+#                        the request's own batch.max_concurrent_jobs (required for batch;
+#                        forbidden for local)
 #   --self               name used in messages (defaults to the caller's basename)
 #   --record-suffix      appended to the UTC stamp in the record dir name
 #   --copy               extra bench file copied into the record (repeatable); the
@@ -101,7 +103,7 @@ while [[ $# -gt 0 ]]; do
     --allow-empty-rows) ALLOW_EMPTY=1; shift ;;
     --plain-report) PLAIN_REPORT=1; shift ;;
     --dry-run) DRY=1; shift ;;
-    -h|--help) sed -n '2,77p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,79p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "${SELF}: unknown argument '${1}'" >&2; exit 2 ;;
   esac
 done
@@ -208,8 +210,13 @@ else
   WORK="${!WORK_VAR:-$(mktemp -d)}"   # kept on a batch error so `klt sim --resume` can reuse it
   RESUME="${!RESUME_VAR:-}"
   RETRY="${SELF}: retry the same batch jobs with ${WORK_VAR}=${WORK} ${RESUME_VAR}=1"
+  # A caller-named work directory need not exist yet: the redirections below need it.
+  mkdir -p "${WORK}"
+  # PREFIX_MAX_JOBS lowers the request's batch.max_concurrent_jobs for this run alone.
+  JOBS_VAR="${ENV_PREFIX}_MAX_JOBS" ; JOBS="${!JOBS_VAR:-}"
   # shellcheck disable=SC2086  # ${RESUME:+--resume} is a deliberate single-word expansion
   "${KLT[@]}" sim "${REQUEST}" --backend batch --max-units-per-job "${MAX_UNITS}" --wait-for-capacity 600 \
+    ${JOBS:+--max-concurrent-jobs "${JOBS}"} \
     -o "${WORK}/out" ${RESUME:+--resume} \
     --report-out "${REC}/report.json.gz" --format json > "${WORK}/stdout" 2> "${WORK}/stderr" || rc=$?
 fi

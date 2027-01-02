@@ -141,8 +141,16 @@ PY
   want_not "no --resume without TESTFAM_RESUME" grep -q -- '--resume' "${STUB_ARGV}"
   want "--wait-for-capacity is always passed (the fleet is vCPU-budgeted)" \
     grep -q -- '--wait-for-capacity' "${STUB_ARGV}"
+  want_not "no --max-concurrent-jobs without TESTFAM_MAX_JOBS" \
+    grep -q -- '--max-concurrent-jobs' "${STUB_ARGV}"
   rm -rf "${FAM}/records"
 fi
+echo "case 1b: a paced submit into a caller-named work directory that does not exist yet"
+rc="$(TESTFAM_MAX_JOBS=2 TESTFAM_WORK="${TMP}/new/work" run_harness)"
+check "exit code is 0" "${rc}" "0"
+check "TESTFAM_MAX_JOBS is passed as --max-concurrent-jobs" \
+  "$(grep -A1 -Fx -- '--max-concurrent-jobs' "${STUB_ARGV}" | tail -1)" "2"
+rm -rf "${FAM}/records"
 
 # --- 2. klt's summary sentence: no record ---------------------------------------------
 echo "case 2: jobs submitted but never launched"

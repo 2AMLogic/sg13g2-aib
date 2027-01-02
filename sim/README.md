@@ -124,20 +124,19 @@ per-corner cost so the grid packs into as few jobs as the fleet's rule allows:
 | clock-path L2 | 3.7-5.4 s | 220 | 15 | 3 |
 | channel-eye CH | 26.9-38.4 s | 232 | 15 | 3 (6) |
 | channel-eye CH spread | 35.4-39.1 s | 232 | 15 | 12 (23) |
-| channel-eye L1 | 26.0-31.5 s | 480 | 7 | 20 |
+| channel-eye L1 | 26.0-31.5 s | 232 | 15 | 9 (20) |
 | channel-eye TC | 22.3-37.3 s | 232 | 15 | 3 (45) |
 
 The re-packed clock-path CH request landed on its first pass in 11 minutes
 (`clock-path/records/20270102T001738Z`), and the re-packed L1 request in 15
 (`clock-path/records/20270102T035442Z-l1`: all five jobs admitted together, 14 minutes after
 the harness started). channel-eye TC takes the CH pair's timeout and packing since 2027-01-02 and
-landed with it the same day (below). channel-eye L1 is not re-packed: the same rule would allow 15 per job
-(9 jobs), and it has not been run since. The item 7 pin legs take their cap the same way
+landed with it the same day (below). channel-eye L1 takes the same pair, 9 jobs instead of 20. The item 7 pin legs take their cap the same way
 (`layout/pex/run_pex.sh`: one job per side) and landed that way in 24 minutes
 (`layout/pex/records/20270102T041115Z`, six jobs one after another, each admitted in 2 to 4
-minutes). The link and column legs keep 3 per job: a three-corner extracted channel-eye job
-ran up to 344 s on 2026-12-13, and an extracted column corner about 690 s
-(`layout/pex/README.md`).
+minutes). The link legs are packed per leg (`gen_pex_benches.py`, `units_per_job`): no
+three-corner extracted channel-eye job has run longer than 344 s and no clock-path one longer than
+96 s, so they take 6 and 15 per job. The column leg keeps 3: its three-corner jobs run up to 941 s.
 
 Packing did not decide the rest of that day. Everything submitted before 04:36Z was admitted
 (L1 and the pin legs above). After it: the 30-job column leg had no launch admitted in 16
@@ -148,6 +147,17 @@ record. The three-job channel-eye TC request had all three launches refused once
 from how many launches a campaign had waiting: the admission preview counts a waiting launch
 against the shared vCPU budget (2AMLogic/2am#10327), and the only preview that answered in
 that session (03:54Z) already showed the budget exceeded.
+
+**Launchers share the submitting session's CPU (#713, 2027-01-02).** A dispatched session on a worker
+runs in a cgroup capped at one CPU (`cpu.max`). One admission decision made 53 AWS CLI calls in
+sequence at 12:06Z, about 0.6 s of CPU each, because every stranded fleet hold is looked up
+(2AMLogic/2am#10366), and a launch decides twice. With 12 launchers waiting, the calls ran at about
+4 s each and no launch of a 12-job spread and a 15-shard column side was admitted in 30 minutes,
+although the preview showed 320 of 1,024 vCPU free. Started again with `CHANNEL_EYE_MAX_JOBS=3`, the
+same spread had its first three jobs launched in 12 minutes, with cancellations still running beside
+it. So on such a host keep two to four launchers waiting in total, and run nothing heavy beside them:
+`CHANNEL_EYE_MAX_JOBS` / `CLOCK_PATH_MAX_JOBS` (and the other families' `<PREFIX>_MAX_JOBS`) and, for
+the link and column legs, `PEX_MAX_JOBS` pace one run without touching its committed request.
 
 A pass in which **no** shard launched cannot be resumed on the pinned klt 0.10.0: `--resume`
 finds each shard in state `launching`, waits for a `status.json` that never comes and launches

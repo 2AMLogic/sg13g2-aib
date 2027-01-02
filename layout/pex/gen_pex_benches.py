@@ -494,24 +494,32 @@ def bench_text(top: str, dut: str = None) -> str:
 # limits, T-01's reference stimulus), never restated.
 LINK_DUT = "link.dut.spice"
 CHANNEL_MODEL = ("spec/channel/channel_rc.cir", "sim/harness/channel_link.inc")
-# run_pex.sh delta submits each leg with the cap this rule gives for its request's
-# timeout_s -- 3 for the link legs (LINK_UNITS_PER_JOB) -- and the fleet refuses a job
-# whose unit cap exceeds floor((3600 - 120) / options.timeout_s) -- the rule over the
-# FLEET_JOB_* pair sim/gen_common.py owns. The CH request's 2400 s packs 1, so its link
-# request takes the largest timeout that still packs 3. The clock-path link request
-# keeps the 1100 s it has always carried, under the same bound: the schematic request
-# moved to the 220 s its 5 s corners need (sim/clock-path/gen_clock_path.py, #713), but
-# no 45-corner timing of the extracted cells exists to shorten this one against, and
-# records/20261227T232055Z pins the request's bytes.
-LINK_UNITS_PER_JOB = 3
-LINK_TIMEOUT_S = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
-                  // LINK_UNITS_PER_JOB)
-CLOCK_PATH_LINK_TIMEOUT_S = 1100
+# run_pex.sh delta submits each leg with the cap the fleet's rule gives for its request's
+# timeout_s: floor((3600 - 120) / timeout_s), over the FLEET_JOB_* pair sim/gen_common.py
+# owns. So each link leg states how many corners share a job, and its timeout is the
+# largest that still packs them. A job's own elapsed time bounds every corner in it,
+# and the fleet's 8-core instances run that many at once. At 3 per job the slowest of the 15
+# extracted jobs took (records/20261227T232055Z and records/20261228T134223Z,
+# environment.remote.fleet[].elapsed_seconds):
+#   channel_eye  327 s, so 6 per job at 580 s: 8 jobs a side (was 15)
+#   clock_path    96 s, so 15 per job at 232 s: 3 jobs a side (was 15)
+#   column_skew  941 s, so it stays at 3 per job at 1160 s: 15 jobs a side
+# Every job needs its own admission against the fleet's shared vCPU budget, and on a
+# contended fleet that wait, not the simulation, sets how long a campaign takes (#713).
+# Each family's number is its LINKS row's `units_per_job`.
+COLUMN_UNITS_PER_JOB = 3
+
+
+def link_timeout_s(units_per_job: int) -> int:
+    return ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
+            // units_per_job)
+
+
 # The pin legs run the dc-static requests with their own 60 s timeout, which the same
 # rule packs 58 to a job: run_pex.sh derives each leg's cap from its request's timeout_s,
 # so a pin leg's whole PVT-FULL grid is one job per side, as sim/dc-static/run_dc_static.sh
 # submits the schematic request (1.10-1.76 s per corner on the fleet,
-# sim/dc-static/records/20261231T193431Z). At the link legs' 3 per job a pin leg was 15
+# sim/dc-static/records/20261231T193431Z). At 3 per job a pin leg was 15
 # jobs per side: 90 admissions against the fleet's shared vCPU budget for the three legs,
 # where 6 carry the same 270 units (#713).
 # Shards in flight at once per side of a link leg (klt's batch.max_concurrent_jobs).
@@ -522,14 +530,21 @@ CLOCK_PATH_LINK_TIMEOUT_S = 1100
 # cap below the shard count each shard's wait starts with its own launch, so a shard
 # waits out the whole capacity_wait_s whatever came before it, and the leg holds at
 # most this many reservations. sim/mc/gen_mc.py states the same field for T-16.
+# clock_path has only 3 shards a side, so its cap is 2. PEX_MAX_JOBS paces one run lower.
 LINK_MAX_CONCURRENT_JOBS = 6
+
+
+def link_max_jobs(units_per_job: int) -> int:
+    return min(LINK_MAX_CONCURRENT_JOBS, -(-45 // units_per_job) - 1)
+
+
 LINKS = {
     "channel_eye": {
         "family": "channel-eye",
         "bench": "sim/channel-eye/tb_ch.cir",
         "builder": lambda: ce.request("ch"),
         "rows": ["T-01", "T-09", "T-15", "T-16", "T-18", "T-26"],
-        "timeout_s": LINK_TIMEOUT_S,
+        "units_per_job": 6,
         "head": """\
 * CH-3MM-RC with both ends drawn cells: sim/channel-eye/tb_ch.cir for `klt pex`
 * (T1 item 7, analog). Four lanes as in tb_body.inc -- A data (PRBS-7), B its
@@ -592,7 +607,7 @@ Bcs  csig 0 V = v(rxc) - v(rxcb)""",
         "bench": "sim/clock-path/tb_clock_path.cir",
         "builder": cp.request,
         "rows": ["T-17"],
-        "timeout_s": CLOCK_PATH_LINK_TIMEOUT_S,
+        "units_per_job": 15,
         "head": """\
 * CH-3MM-RC clock path with both ends drawn cells: sim/clock-path/tb_clock_path.cir
 * for `klt pex` (T1 item 7, analog): aib_tx_clk -> pad ESD -> declared channel ->
@@ -897,12 +912,12 @@ def column_request() -> dict:
             # step's operating point now and then needs a second homotopy after "Dynamic
             # gmin stepping failed" and recovers, and grading that nonconvergence would
             # mark a corner inconclusive whose crossings are all present.
-            "options": {"osdi_preload": pvt_full.osdi_preload(), "timeout_s": LINK_TIMEOUT_S},
+            "options": {"osdi_preload": pvt_full.osdi_preload(), "timeout_s": link_timeout_s(COLUMN_UNITS_PER_JOB)},
             # Paced like the family link legs (LINK_MAX_CONCURRENT_JOBS): unpaced, the
             # 2026-12-28 05:38Z submit launched 12 of 15 extracted shards and lost the
             # 13th's single 600 s wait to batch_no_capacity (#591).
             "batch": {"capacity_wait_s": dc.CAPACITY_WAIT_S,
-                      "max_concurrent_jobs": LINK_MAX_CONCURRENT_JOBS}}
+                      "max_concurrent_jobs": link_max_jobs(COLUMN_UNITS_PER_JOB)}}
 
 
 def _channel_param(bench: str) -> str:
@@ -972,15 +987,14 @@ def link_request(name: str) -> dict:
     Everything but `netlist` comes from the family builder: corner grid,
     analysis, measurement names, limits and T-01's reference stimulus, so a
     change under sim/ is a --check failure here. Only `timeout_s` is replaced,
-    for the fleet packing rule LINK_TIMEOUT_S and CLOCK_PATH_LINK_TIMEOUT_S quote,
+    for the fleet packing rule (link_timeout_s),
     and the `batch` block states the capacity wait and the shard pacing
     (LINK_MAX_CONCURRENT_JOBS).
     """
     spec = LINKS[name]
     r = spec["builder"]()
     r["netlist"] = f"tb_link_{name}.cir"
-    if spec["timeout_s"] is not None:
-        r["options"] = dict(r["options"], timeout_s=spec["timeout_s"])
+    r["options"] = dict(r["options"], timeout_s=link_timeout_s(spec["units_per_job"]))
     # Key position follows the committed request, which records/20261227T232055Z pins by
     # sha256: the clock-path builder has always carried a `batch` block (updated in place),
     # while the channel-eye builder gained one in #591, after that record pinned this
@@ -988,7 +1002,7 @@ def link_request(name: str) -> dict:
     if name == "channel_eye":
         r.pop("batch", None)
     r["batch"] = {"capacity_wait_s": dc.CAPACITY_WAIT_S,
-                  "max_concurrent_jobs": LINK_MAX_CONCURRENT_JOBS}
+                  "max_concurrent_jobs": link_max_jobs(spec["units_per_job"])}
     return r
 
 

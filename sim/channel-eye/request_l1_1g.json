@@ -278,9 +278,9 @@
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
       "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
     ],
-    "timeout_s": 480
+    "timeout_s": 232
   },
   "remote": {
-    "hosts": 20
+    "hosts": 9
   }
 }

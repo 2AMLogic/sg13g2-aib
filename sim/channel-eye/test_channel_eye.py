@@ -142,8 +142,8 @@ class GeneratorTests(unittest.TestCase):
         two files cannot drift apart, and the cap stays what the fleet's rule allows."""
         l1 = json.loads((HERE / "request_l1_1g.json").read_text())
         self.assertEqual(l1["options"]["timeout_s"], gen.L1_TIMEOUT_S)
-        # floor((3600 - 120) / 480) under the current ceiling
-        self.assertEqual(gen.L1_UNITS_PER_JOB, 7)
+        # floor((3600 - 120) / 232) under the current ceiling
+        self.assertEqual(gen.L1_UNITS_PER_JOB, 15)
         self.assertGreater(gen.L1_UNITS_PER_JOB, 1, "the point is to pack more than one")
         self.assertLessEqual(gen.L1_UNITS_PER_JOB * gen.L1_TIMEOUT_S,
                              gen.gen_common.FLEET_JOB_CEILING_S - gen.gen_common.FLEET_JOB_OVERHEAD_S)

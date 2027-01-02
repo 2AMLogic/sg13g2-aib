@@ -12,8 +12,9 @@
 # is a `klt sim` request on the batch fleet; there is no local loop and no fallback: a failed
 # submit is reported and the script exits non-zero. ch and ch-spread pack CH_UNITS_PER_JOB
 # corners per job at CH_TIMEOUT_S; tc packs TC_UNITS_PER_JOB at the same timeout (its former
-# 2400 s allowed one unit per job: batch_max_units_per_job_invalid above that); l1 packs
-# L1_UNITS_PER_JOB at 480 s.
+# 2400 s allowed one unit per job: batch_max_units_per_job_invalid above that), and so does
+# l1 (L1_UNITS_PER_JOB). CHANNEL_EYE_MAX_JOBS=N paces one run below the request's own
+# batch.max_concurrent_jobs (sim/README.md, "Job count").
 # Per-corner ngspice cost was ~1100 s before the Mn1 change and about 22 s after it
 # (sim/README.md, channel-eye section, items 3 and the "Measured" paragraph). Writes a new,
 # never-overwritten record under sim/channel-eye/records/<UTC>-<kind>/. After a fleet error no
@@ -41,9 +42,8 @@ case "${kind}" in
     units="$(packed TC_UNITS_PER_JOB)" ;;
   l1) req=request_l1_1g.json
     claim="TC (L1 on-die loopback: RC model at three paired R/C settings, without route inductance per DR-0009; T-09 peaks and longest single excursions reported only)"
-    # l1's request lowers timeout_s to 480 s, so the fleet allows 7 units per job instead of 1:
-    # that keeps its 135-corner grid to 20 submits instead of 135 (one submit costs about 45 s).
-    # The cap is the generator's, derived from that timeout, as for ch-spread (#457).
+    # l1 shares the ch pair's timeout and packing too: its 135-corner grid is 9 jobs. The cap
+    # is the generator's, derived from that timeout, as for ch-spread (#457).
     units="$(packed L1_UNITS_PER_JOB)" ;;
   *) echo "run_channel_eye.sh: unknown kind '${kind}'" >&2; exit 2 ;;
 esac

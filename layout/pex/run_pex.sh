@@ -21,7 +21,7 @@
 # extraction each, and for `probe` one corner), which is what the host rules allow to
 # stay off the fleet; `delta` is a 45-corner request per leg and is submitted with
 # `--backend batch --wait-for-capacity 600`, never a local loop: a pin leg's grid as one
-# job per side and a link leg's 3 corners per job (leg_units below). `delta` hands `klt pex`
+# job per side and a link leg's packed per leg (leg_units below). `delta` hands `klt pex`
 # the committed request in place, so a report's inputs are repo-scoped and the grader
 # can re-hash them; only `probe`, which rewrites the request, stages a copy.
 #
@@ -101,8 +101,9 @@ trap cleanup EXIT
 LAYOUT="$(python3 -I "${HERE}/extraction_args.py" layout)"
 # Corners per batch job for a delta leg: the most the fleet's packing rule allows for the
 # request's own timeout_s, floor((ceiling - overhead) / timeout_s) over the FLEET_JOB_*
-# pair sim/gen_common.py owns. A link request's 1160 s (1100 s on the clock path) packs
-# 3; a pin leg's dc-static request carries 60 s, so its 45-corner grid is one job a side.
+# pair sim/gen_common.py owns. The link requests state theirs per leg (gen_pex_benches.py,
+# `units_per_job`); a pin leg's dc-static request carries 60 s, so its 45-corner grid
+# is one job a side.
 leg_units() {
   python3 -I -c 'import json, sys
 sys.path.insert(0, sys.argv[1])
@@ -277,6 +278,8 @@ PY
       units="$(leg_units "${req}")"
       UNITS_RAN+=("${leg}=${units}")
       backend=(--backend batch --wait-for-capacity 600 --max-units-per-job "${units}")
+      # PEX_MAX_JOBS paces a link leg's run below its request's batch.max_concurrent_jobs.
+      if [[ -n "${PEX_MAX_JOBS:-}" ]] && is_link "${leg}"; then backend+=(--max-concurrent-jobs "${PEX_MAX_JOBS}"); fi
     fi
     outdir="${WORK}/out/${tag}"
     if [[ "${MODE}" == "delta" ]] && ! is_link "${leg}"; then
@@ -353,9 +356,9 @@ python3 -I "${ROOT}/sim/harness/write_record.py" "${REC}" --scrub-only
 # The multi-top legs among those that ran, for the record's link_extraction block.
 RAN_LINKS=()
 for leg in "${LEGS[@]}"; do is_link "${leg}" && RAN_LINKS+=("${leg}"); done
-python3 -I - "${REC}" "${MODE}" "${KLT_VERSION}" "${LAYOUT}" "${LEGSET}" "${EX}" "$(IFS=,; echo "${RAN_LINKS[*]-}")" "$(IFS=,; echo "${UNITS_RAN[*]-}")" <<'PY'
+python3 -I - "${REC}" "${MODE}" "${KLT_VERSION}" "${LAYOUT}" "${LEGSET}" "${EX}" "$(IFS=,; echo "${RAN_LINKS[*]-}")" "$(IFS=,; echo "${UNITS_RAN[*]-}")" "${PEX_MAX_JOBS:-}" <<'PY'
 import hashlib, json, os, sys
-rec, mode, klt_version, layout, legset, extraction_json, link_legs, units_ran = sys.argv[1:9]
+rec, mode, klt_version, layout, legset, extraction_json, link_legs, units_ran, max_jobs = sys.argv[1:10]
 link = json.load(open(extraction_json))["links"]
 record = {
     "record": "pex",
@@ -380,7 +383,8 @@ if mode != "extract":
                   "options.keep_artifacts": True}
         if mode == "probe" else
         {"backend": "batch, as committed",
-         "flags": "--wait-for-capacity 600, --max-units-per-job per leg as "
+         "flags": (f"--max-concurrent-jobs {max_jobs} on the link legs, " if max_jobs else "") +
+                  "--wait-for-capacity 600, --max-units-per-job per leg as "
                   "max_units_per_job lists (the fleet rule's cap for the request's "
                   "timeout_s), and --resume on the "
                   "pin legs alone (klt refuses it with two or more --top)",

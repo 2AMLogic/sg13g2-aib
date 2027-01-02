@@ -213,6 +213,9 @@ stream = os.path.realpath(f"{tree}/layout/pex/{ex['layout']}")
 pins = [t for t, s in ex["tops"].items() if s["rows"]]
 # The multi-top legs: the link families with a scalar analysis, the column leg with steps.
 multi = list(ex["links"])
+# The fleet rule over each link request's own timeout_s: floor((3600 - 120) / timeout_s).
+LINK_UNITS = {n: (3600 - 120) // json.load(open(f"{BENCHES}/request_link_{n}.json"))["options"]["timeout_s"]
+              for n in multi}
 column = [n for n in multi if "analysis_steps" in json.load(open(f"{BENCHES}/request_link_{n}.json"))]
 links = [n for n in multi if n not in column]
 assert len(column) == 1, column
@@ -291,9 +294,10 @@ for call, leg in zip(calls, legs):
     # `--resume` on the pin legs alone (klt refuses it with two or more --top);
     # `probe` local, with no batch flag on the command line.
     # The cap is the fleet rule's for the leg's own request: a pin leg's dc-static request
-    # carries 60 s, so 58 (its 45-corner grid in one job a side); a link request packs 3.
+    # carries 60 s, so 58 (its 45-corner grid in one job a side); a link request packs what LINK_UNITS
+    # states (gen_pex_benches.py, `units_per_job`).
     batch = {"--backend": "batch", "--wait-for-capacity": "600",
-             "--max-units-per-job": "58" if s["tie"] else "3"}
+             "--max-units-per-job": "58" if s["tie"] else str(LINK_UNITS[leg])}
     if mode == "delta":
         for flag, wanted in batch.items():
             assert rest.count(flag) == 1 and value(rest, flag) == wanted, (flag, rest)
@@ -352,7 +356,7 @@ if mode == "delta":
         "timeout_s), and --resume on the "
         "pin legs alone (klt refuses it with two or more --top)"), r["request_modifications"]
     assert r["request_modifications"]["named"]["max_units_per_job"] == {
-        leg: 3 if leg in multi else 58 for leg in legs}, r["request_modifications"]
+        leg: LINK_UNITS.get(leg, 58) for leg in legs}, r["request_modifications"]
 # ... and nothing of a leg outside this leg set is in it.
 archived = {f for f in os.listdir(rec) if f.startswith("request_") or f.endswith((".cir", ".spice"))}
 assert archived == ({f for leg in legs for f in spec(leg)["inputs"]}

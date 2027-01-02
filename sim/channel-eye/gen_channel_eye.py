@@ -77,8 +77,12 @@ CH_TIMEOUT_S = 232
 CH_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                     // CH_TIMEOUT_S)
 # The l1 pair (timeout_s, units per job) is chosen together the same way and pinned by the
-# same test: `run_channel_eye.sh l1` reads L1_UNITS_PER_JOB from here (#457).
-L1_TIMEOUT_S = 480
+# same test: `run_channel_eye.sh l1` reads L1_UNITS_PER_JOB from here (#457). Its 480 s
+# packed 7 per job, 20 admissions for the 135-unit grid. No job of
+# records/20261130T195241Z-l1 ran longer than 71 s for its 7 concurrent units, which
+# bounds every unit of it, so l1 takes the ch pair's timeout (3.3x that bound) and
+# packing: 9 jobs (#713).
+L1_TIMEOUT_S = CH_TIMEOUT_S
 L1_UNITS_PER_JOB = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                     // L1_TIMEOUT_S)
 # tc runs the same four-lane bench behind the declared L2 package model: 22.3-32.2 s per

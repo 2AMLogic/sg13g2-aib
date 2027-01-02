@@ -371,12 +371,13 @@ def main() -> int:
             body_cards, _ = _source_cards_and_includes(body)
             check("channel_eye: schematic walk includes every top-level source in tb_body.inc",
                   bool(body_cards) and all(card in cards for card in body_cards))
-        # The fleet packs LINK_UNITS_PER_JOB corners per job only while the
+        # The fleet packs `units_per_job` corners per job only while the
         # request's timeout stays under its ceiling (sim/gen_common.py).
         t = req["options"]["timeout_s"]
-        check(f"{name}: timeout {t} s packs {g.LINK_UNITS_PER_JOB} units per job",
+        units = spec["units_per_job"]
+        check(f"{name}: timeout {t} s packs {units} units per job",
               (g.gen_common.FLEET_JOB_CEILING_S - g.gen_common.FLEET_JOB_OVERHEAD_S)
-              // t >= g.LINK_UNITS_PER_JOB)
+              // t == units)
         c = req["corners"]
         n = len(c["process"]) * len(next(iter(c["supply_v"].values()))) * len(c["temperature_c"])
         check(f"{name}: PVT-FULL, 45 corners", n == 45, f"{n} corners")
@@ -385,10 +386,10 @@ def main() -> int:
         # A cap below the shard count is what gives each shard its own capacity
         # wait (LINK_MAX_CONCURRENT_JOBS); at or above it every shard draws on one
         # run-wide deadline, which is the loss the cap exists to prevent.
-        shards = -(-n // g.LINK_UNITS_PER_JOB)
+        shards = -(-n // units)
         check(f"{name}: shard pacing below the {shards} shards of a side",
-              (req.get("batch") or {}).get("max_concurrent_jobs") == g.LINK_MAX_CONCURRENT_JOBS
-              and 1 <= g.LINK_MAX_CONCURRENT_JOBS < shards,
+              (req.get("batch") or {}).get("max_concurrent_jobs") == g.link_max_jobs(units)
+              and 1 <= g.link_max_jobs(units) < shards,
               f"max_concurrent_jobs={(req.get('batch') or {}).get('max_concurrent_jobs')}")
 
     driver = "Bdrive out 0 V = v(in)"
@@ -525,10 +526,14 @@ def main() -> int:
         # the committed bench, except for the `batch` block: that is the fleet
         # envelope, which never changes what a shard computes (klt's own
         # --submit-only request_sha256 leaves it out), and the link benches gained the
-        # shard pacing (LINK_MAX_CONCURRENT_JOBS) after this record ran.
+        # shard pacing (LINK_MAX_CONCURRENT_JOBS) after this record ran -- and for
+        # `timeout_s`, which #713 shortened to pack more corners per job
+        # (`units_per_job`): a ceiling no recorded corner reached.
         archived = json.loads((link / f"request_link_{top}.json").read_text())
         current = json.loads((HERE / f"benches/request_link_{top}.json").read_text())
         current["batch"].pop("max_concurrent_jobs", None)
+        check(f"{top}: the archived timeout is the longer one",
+              archived["options"].pop("timeout_s") > current["options"].pop("timeout_s"))
         check(f"{top}: the committed request ran in place", archived == current)
 
     text = (HERE / "README.md").read_text()
@@ -1032,12 +1037,12 @@ def main() -> int:
     check(f"{g.COLUMN}: backend batch", req.get("backend") == "batch")
     check(f"{g.COLUMN}: capacity_wait_s 600", (req.get("batch") or {}).get("capacity_wait_s") == 600)
     check(f"{g.COLUMN}: shards paced like the family link legs",
-          (req.get("batch") or {}).get("max_concurrent_jobs") == g.LINK_MAX_CONCURRENT_JOBS)
+          (req.get("batch") or {}).get("max_concurrent_jobs") == g.link_max_jobs(g.COLUMN_UNITS_PER_JOB))
     check(f"{g.COLUMN}: osdi_preload declared", bool(req["options"].get("osdi_preload")))
     t = req["options"]["timeout_s"]
-    check(f"{g.COLUMN}: timeout {t} s packs {g.LINK_UNITS_PER_JOB} units per job",
+    check(f"{g.COLUMN}: timeout {t} s packs {g.COLUMN_UNITS_PER_JOB} units per job",
           (g.gen_common.FLEET_JOB_CEILING_S - g.gen_common.FLEET_JOB_OVERHEAD_S)
-          // t >= g.LINK_UNITS_PER_JOB)
+          // t == g.COLUMN_UNITS_PER_JOB)
     family_t15 = {json.dumps(m["limits"], sort_keys=True) for m in g.ce.measurements("ch")
                   if m.get("spec_row") == "T-15"}
     check(f"{g.COLUMN}: T-15's limits are imported from the channel-eye family, not restated",
