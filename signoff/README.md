@@ -404,8 +404,12 @@ the first is that the curated deck omits the two pad diodes per unit (`model_mis
 capacitance remains open on #687. The pin legs ran on this stream in
 [`20261228T045443Z`](../layout/pex/records/20261228T045443Z/record.json): T-06, T-07, T-08,
 T-11 and T-28 pass extracted, and T-24 fails, 217.5-224.1 fF on the data TX pad and
-127.3-129.5 fF on the data RX pad against 100 fF; the clock TX leg carries no T-24 row. All
-three reports are cited under item 7 (#551; the failure is tracked in #687): `aib_io_rx.pex.report.json` and
+127.3-129.5 fF on the data RX pad against 100 fF; the clock TX leg carries no T-24 row. Item 7
+now cites the pin campaign on the resized stream instead,
+[`20270102T041115Z`](../layout/pex/records/20270102T041115Z/record.json) (#713): the data RX pad
+reads the same 127.3-129.5 fF and the data TX pad 217.4-224.0 fF, the same five rows pass
+extracted, and the clock TX report has no failing row. The verdict of record is not yet regraded
+on it. On the pre-resize record (#551; the failure is tracked in #687) `aib_io_rx.pex.report.json` and
 `aib_io_tx.pex.report.json` grade `check_failed`, on T-24 rows only, and
 `aib_io_tx_clk.pex.report.json` grades `met` for T-06 and T-08. The grader grades a whole report,
 so T-07, T-11 and T-28 pass in their `delta[]` rows but sit inside failing citations. No citation

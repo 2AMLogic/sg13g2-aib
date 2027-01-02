@@ -190,7 +190,7 @@ if [ "$want_evidence" = 1 ]; then
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261227T232055Z --check
 
   run "Check the layout/pex README result tables reproduce from the shipped-stream pin delta record" \
-    python3 -I layout/pex/delta_tables.py layout/pex/records/20261228T045443Z --check
+    python3 -I layout/pex/delta_tables.py layout/pex/records/20270102T041115Z --check
 
   run "Check the layout/pex README result tables reproduce from the shipped-stream column-skew delta record" \
     python3 -I layout/pex/delta_tables.py layout/pex/records/20261228T134223Z --check

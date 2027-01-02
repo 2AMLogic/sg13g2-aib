@@ -324,7 +324,7 @@ register re-times the remap, so T-05's common term in T-20 and select-dependent 
 | T-17 | Duty-cycle distortion passes at all [45 CH](clock-path/records/20270102T001738Z/rows.json), [225 modeled L1](clock-path/records/20270102T035442Z-l1/rows.json) and [45 modeled L2](clock-path/records/20270101T195523Z-l2/rows.json) corners, all three on the adopted TX predriver sizing (#713). L1 still needs route extraction and indirect observation in silicon. L2 uses assumed package parasitics. | #182 (L1 routing) |
 | T-20 | no end-to-end `SIM` confirmation and no `ANALYSIS` roll-up; fed by T-21, which is open (T-19 passes on the DR-0042 cell) | #194 |
 | T-21 | `SIM` half of the dll-interface contract; this repo does not design a DLL (DR-0020) | #195 |
-| T-24 | data RX passes schematic (86.57 fF worst case with the DR-0034 secondary clamp) and fails extracted, 127.3-129.5 fF over three biases x 45 corners ([pin campaign](../layout/pex/records/20261228T045443Z/record.json), uncited); total load with the ESD diodes the curated deck omits is open | #196, #551 |
+| T-24 | data RX passes schematic (86.57 fF worst case with the DR-0034 secondary clamp) and fails extracted, 127.3-129.5 fF over three biases x 45 corners on the resized stream as on the pre-resize one ([pin campaign](../layout/pex/records/20270102T041115Z/record.json), uncited in the row map); total load with the ESD diodes the curated deck omits is open | #196, #551 |
 | T-24 (clock pin) | capacitance unmeasured: the `aib_io_tx_clk` leg carries no `t24_cpin_ff` rows | #196 |
 | T-29 | TC records leave per-group enable and received-bit checks open on the current cells | #446 |
 
