@@ -861,7 +861,9 @@ requests are the family builders' own (`gen_channel_eye.py`, `gen_clock_path.py`
 analysis, measurement names, limits and T-01's reference stimulus, unchanged. Two things differ
 from the schematic benches and are stated rather than hidden: the CH request's `timeout_s` is 1160 s
 instead of 2400 s, the largest timeout under which the fleet still packs three corners per job
-(`run_pex.sh delta` submits `--max-units-per-job 3`); and in the clock-path bench `rxc`/`rxcb` are
+(`run_pex.sh delta` submits the link legs with `--max-units-per-job 3`; the pin legs, whose
+dc-static requests carry 60 s, go one 45-corner grid per job since #713: the cap is the fleet
+rule's for each request's own `timeout_s`); and in the clock-path bench `rxc`/`rxcb` are
 the RX pad pins, where the schematic bench had the receivers' PADI nodes behind the ESD resistor, so
 its two report-only T-04 `pin` levels read the pad.
 

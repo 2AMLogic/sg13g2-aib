@@ -290,7 +290,10 @@ for call, leg in zip(calls, legs):
     # The backend: `delta` on the batch fleet with the mandatory capacity wait, and
     # `--resume` on the pin legs alone (klt refuses it with two or more --top);
     # `probe` local, with no batch flag on the command line.
-    batch = {"--backend": "batch", "--wait-for-capacity": "600", "--max-units-per-job": "3"}
+    # The cap is the fleet rule's for the leg's own request: a pin leg's dc-static request
+    # carries 60 s, so 58 (its 45-corner grid in one job a side); a link request packs 3.
+    batch = {"--backend": "batch", "--wait-for-capacity": "600",
+             "--max-units-per-job": "58" if s["tie"] else "3"}
     if mode == "delta":
         for flag, wanted in batch.items():
             assert rest.count(flag) == 1 and value(rest, flag) == wanted, (flag, rest)
@@ -344,8 +347,12 @@ assert set(r["request_modifications"]) == {"_comment", "named"}, r["request_modi
 if mode == "delta":
     # The record names the flags the campaign ran with, the pin legs' `--resume` included.
     assert r["request_modifications"]["named"]["flags"] == (
-        "--wait-for-capacity 600 --max-units-per-job 3, and --resume on the "
+        "--wait-for-capacity 600, --max-units-per-job per leg as "
+        "max_units_per_job lists (the fleet rule's cap for the request's "
+        "timeout_s), and --resume on the "
         "pin legs alone (klt refuses it with two or more --top)"), r["request_modifications"]
+    assert r["request_modifications"]["named"]["max_units_per_job"] == {
+        leg: 3 if leg in multi else 58 for leg in legs}, r["request_modifications"]
 # ... and nothing of a leg outside this leg set is in it.
 archived = {f for f in os.listdir(rec) if f.startswith("request_") or f.endswith((".cir", ".spice"))}
 assert archived == ({f for leg in legs for f in spec(leg)["inputs"]}

@@ -494,7 +494,8 @@ def bench_text(top: str, dut: str = None) -> str:
 # limits, T-01's reference stimulus), never restated.
 LINK_DUT = "link.dut.spice"
 CHANNEL_MODEL = ("spec/channel/channel_rc.cir", "sim/harness/channel_link.inc")
-# run_pex.sh delta submits with --max-units-per-job 3, and the fleet refuses a job
+# run_pex.sh delta submits each leg with the cap this rule gives for its request's
+# timeout_s -- 3 for the link legs (LINK_UNITS_PER_JOB) -- and the fleet refuses a job
 # whose unit cap exceeds floor((3600 - 120) / options.timeout_s) -- the rule over the
 # FLEET_JOB_* pair sim/gen_common.py owns. The CH request's 2400 s packs 1, so its link
 # request takes the largest timeout that still packs 3. The clock-path link request
@@ -506,6 +507,13 @@ LINK_UNITS_PER_JOB = 3
 LINK_TIMEOUT_S = ((gen_common.FLEET_JOB_CEILING_S - gen_common.FLEET_JOB_OVERHEAD_S)
                   // LINK_UNITS_PER_JOB)
 CLOCK_PATH_LINK_TIMEOUT_S = 1100
+# The pin legs run the dc-static requests with their own 60 s timeout, which the same
+# rule packs 58 to a job: run_pex.sh derives each leg's cap from its request's timeout_s,
+# so a pin leg's whole PVT-FULL grid is one job per side, as sim/dc-static/run_dc_static.sh
+# submits the schematic request (1.10-1.76 s per corner on the fleet,
+# sim/dc-static/records/20261231T193431Z). At the link legs' 3 per job a pin leg was 15
+# jobs per side: 90 admissions against the fleet's shared vCPU budget for the three legs,
+# where 6 carry the same 270 units (#713).
 # Shards in flight at once per side of a link leg (klt's batch.max_concurrent_jobs).
 # Unset, the 15 shards of a side all hold a launch reservation against the fleet's
 # shared vCPU budget at one time and draw on ONE capacity_wait_s deadline from the

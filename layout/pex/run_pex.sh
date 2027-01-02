@@ -20,7 +20,8 @@
 # to overwrite an existing one. `extract` and `probe` are single-unit local runs (one
 # extraction each, and for `probe` one corner), which is what the host rules allow to
 # stay off the fleet; `delta` is a 45-corner request per leg and is submitted with
-# `--backend batch --wait-for-capacity 600`, never a local loop. `delta` hands `klt pex`
+# `--backend batch --wait-for-capacity 600`, never a local loop: a pin leg's grid as one
+# job per side and a link leg's 3 corners per job (leg_units below). `delta` hands `klt pex`
 # the committed request in place, so a report's inputs are repo-scoped and the grader
 # can re-hash them; only `probe`, which rewrites the request, stages a copy.
 #
@@ -98,6 +99,18 @@ cleanup() {
 trap cleanup EXIT
 
 LAYOUT="$(python3 -I "${HERE}/extraction_args.py" layout)"
+# Corners per batch job for a delta leg: the most the fleet's packing rule allows for the
+# request's own timeout_s, floor((ceiling - overhead) / timeout_s) over the FLEET_JOB_*
+# pair sim/gen_common.py owns. A link request's 1160 s (1100 s on the clock path) packs
+# 3; a pin leg's dc-static request carries 60 s, so its 45-corner grid is one job a side.
+leg_units() {
+  python3 -I -c 'import json, sys
+sys.path.insert(0, sys.argv[1])
+import gen_common as g
+t = json.load(open(sys.argv[2]))["options"]["timeout_s"]
+print((g.FLEET_JOB_CEILING_S - g.FLEET_JOB_OVERHEAD_S) // t)' "${ROOT}/sim" "$1"
+}
+UNITS_RAN=()
 # manifest_names ARRAY EXPR: the names EXPR -- Python, over the manifest `d` -- yields,
 # in its order, into ARRAY. A standalone command lets errexit catch a failed reader
 # before mapfile reads any partial output: nothing is launched on a list that was not
@@ -260,7 +273,11 @@ PY
     # testbench body, not the extracted netlist, so it cannot tell one --top list's
     # shards from another's), so the link and column legs run without it; on a
     # fresh pin-leg directory it is a no-op.
-    [[ "${MODE}" == "delta" ]] && backend=(--backend batch --wait-for-capacity 600 --max-units-per-job 3)
+    if [[ "${MODE}" == "delta" ]]; then
+      units="$(leg_units "${req}")"
+      UNITS_RAN+=("${leg}=${units}")
+      backend=(--backend batch --wait-for-capacity 600 --max-units-per-job "${units}")
+    fi
     outdir="${WORK}/out/${tag}"
     if [[ "${MODE}" == "delta" ]] && ! is_link "${leg}"; then
       backend+=(--resume)
@@ -336,9 +353,9 @@ python3 -I "${ROOT}/sim/harness/write_record.py" "${REC}" --scrub-only
 # The multi-top legs among those that ran, for the record's link_extraction block.
 RAN_LINKS=()
 for leg in "${LEGS[@]}"; do is_link "${leg}" && RAN_LINKS+=("${leg}"); done
-python3 -I - "${REC}" "${MODE}" "${KLT_VERSION}" "${LAYOUT}" "${LEGSET}" "${EX}" "$(IFS=,; echo "${RAN_LINKS[*]-}")" <<'PY'
+python3 -I - "${REC}" "${MODE}" "${KLT_VERSION}" "${LAYOUT}" "${LEGSET}" "${EX}" "$(IFS=,; echo "${RAN_LINKS[*]-}")" "$(IFS=,; echo "${UNITS_RAN[*]-}")" <<'PY'
 import hashlib, json, os, sys
-rec, mode, klt_version, layout, legset, extraction_json, link_legs = sys.argv[1:8]
+rec, mode, klt_version, layout, legset, extraction_json, link_legs, units_ran = sys.argv[1:9]
 link = json.load(open(extraction_json))["links"]
 record = {
     "record": "pex",
@@ -363,8 +380,12 @@ if mode != "extract":
                   "options.keep_artifacts": True}
         if mode == "probe" else
         {"backend": "batch, as committed",
-         "flags": "--wait-for-capacity 600 --max-units-per-job 3, and --resume on the "
-                  "pin legs alone (klt refuses it with two or more --top)"},
+         "flags": "--wait-for-capacity 600, --max-units-per-job per leg as "
+                  "max_units_per_job lists (the fleet rule's cap for the request's "
+                  "timeout_s), and --resume on the "
+                  "pin legs alone (klt refuses it with two or more --top)",
+         "max_units_per_job": {leg: int(n) for leg, n in
+                               (pair.split("=") for pair in units_ran.split(",") if pair)}},
     }
     ran_links = [name for name in link_legs.split(",") if name]
     if ran_links:
