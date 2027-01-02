@@ -12,8 +12,10 @@ aggregates fail on T-09 in L2 and on T-13, T-14 and T-16. Grade from
 the repository root so evidence paths resolve.
 
 The resized TX has verified physical records, six passing schematic DC screens
-and new T-13/T-14 yield grades. The remaining item 5 channel and clock sweeps
-and item 7 delta campaigns require batch execution before refreshing the
+and new T-13/T-14 yield grades. Its three clock-path sweeps, the nominal
+channel-eye and L2 wire-bond runs and the extracted pin campaign are recorded
+and cited. The channel-eye spread and L1 sweeps and the extracted link and
+column campaigns still require batch execution before refreshing the
 characterization report, attestations and final verdict. [MC](../sim/mc/README.md) · [PEX](../layout/pex/README.md)
 
 The grader version is pinned in one place, `signoff/KLT_VERSION`; the CI
